@@ -501,15 +501,18 @@ public class RoutineParamLiveMatrixTest {
             ScenarioAssert.equals(9L, auditValue(l, audit), "过程删除参数后写入不正确");
         });
 
-        if (l.dialect == DBDialect.DB2) {
-            check(l, matrix, "db2-overload-specific-name", "DB2 同名重载按 SPECIFIC NAME 精确定位/修改/删除", () -> {
+        boolean overloadFunctionSupported = l.dialect == DBDialect.DB2 || l.dialect == DBDialect.POSTGRESQL;
+        String functionOverloadScene = l.dialect == DBDialect.POSTGRESQL
+                ? "pg-overload-identity-oid" : "db2-overload-specific-name";
+        if (overloadFunctionSupported) {
+            check(l, matrix, functionOverloadScene, "同名函数重载按定位标识精确定位/修改/删除", () -> {
                 String over = "QA_PAR_OVL_" + suffix;
                 List<DBRoutineParam> intParams = List.of(param(l, a, intType(l), null));
                 List<DBRoutineParam> bigParams = List.of(param(l, a, bigType(l), null));
                 createFunction(l, over, intParams, ret(l, intType(l), null), functionBody(l, a + " + 1"), null);
                 createFunction(l, over, bigParams, ret(l, intType(l), null), functionBody(l, a + " + 2"), null);
                 DBFunctionSelectParam select = new DBFunctionSelectParam(l.database, l.schema, over);
-                // 必须走 full 回读，否则目录列表只有名字/SPECIFIC，没有参数和定义
+                // 必须走 full 回读，否则目录列表只有名字/定位标识，没有参数和定义
                 select.setFull(true);
                 List<DBFunction> overloads = l.client.selectFunctions(select);
                 assertEquals("同名重载数量不正确", 2, overloads.size());
@@ -523,26 +526,142 @@ public class RoutineParamLiveMatrixTest {
                 }
                 assertNotNull("未找到整型重载", target);
                 String specific = ((DBRoutine) target).getSpecificName();
-                assertNotNull("DB2 重载未回读 SPECIFIC NAME", specific);
+                assertNotNull("重载未回读定位标识", specific);
 
                 DBFunctionAlertParam<DBFunction> alert = new DBFunctionAlertParam<>(l.database, l.schema);
                 alert.setFunction(newFunction(l, over,
                         List.of(param(l, a, intType(l), null)), ret(l, intType(l), null),
                         functionBody(l, a + " + 10"), specific));
                 l.client.alertFunction(alert);
-                ScenarioAssert.equals(15L, callFunction(l, over, "5"), "SPECIFIC 定位修改未命中整型重载");
+                ScenarioAssert.equals(15L, callFunction(l, over, "5"), "定位标识修改未命中整型重载");
 
+                // 重建后 OID 会变化，重新按定义定位整型重载
+                DBFunction reloaded = null;
+                for (DBFunction f : l.client.selectFunctions(select)) {
+                    if (f instanceof DBRoutine rs && rs.getDefinition() != null
+                            && rs.getDefinition().contains(" + 10")) {
+                        reloaded = f;
+                        break;
+                    }
+                }
+                assertNotNull("重建后未找到整型重载", reloaded);
+                String newSpecific = ((DBRoutine) reloaded).getSpecificName();
                 l.client.dropFunction(newFunction(l, over, List.of(),
-                        ret(l, intType(l), null), "RETURN 0", specific));
-                assertNull("按 SPECIFIC 删除后重载仍存在", findBySpecific(l, over, specific));
+                        ret(l, intType(l), null), "RETURN 0", newSpecific));
+                assertNull("按定位标识删除后重载仍存在", findBySpecific(l, over, newSpecific));
                 ScenarioAssert.equals(7L, callFunction(l, over, "CAST(5 AS BIGINT)"), "删除整型重载影响了 BIGINT 重载");
             });
         } else {
             ScenarioAssert.skip(l.driver, matrix, "db2-overload-specific-name", "capability",
                     "该方言没有 DB2 SPECIFIC NAME 重载定位契约");
         }
+        if (l.dialect != DBDialect.POSTGRESQL) {
+            ScenarioAssert.skip(l.driver, matrix, "pg-overload-identity-oid", "capability",
+                    "该方言没有 PostgreSQL OID 重载定位契约");
+        }
 
-        for (String fnName : List.of(fn, strFn, charFn, retFn, retLenFn, outFn, uiFn, "QA_PAR_OVL_" + suffix)) {
+        if (l.dialect == DBDialect.POSTGRESQL) {
+            check(l, matrix, "pg-procedure-overload-identity-oid", "同名过程重载按定位标识精确定位/修改/删除", () -> {
+                String over = "QA_PRO_OVL_" + suffix;
+                List<DBRoutineParam> intParams = List.of(procedureParam(l, a, intType(l), null));
+                List<DBRoutineParam> bigParams = List.of(procedureParam(l, a, bigType(l), null));
+                createProcedure(l, over, intParams, a + " + 1", audit);
+                createProcedure(l, over, bigParams, a + " + 2", audit);
+                DBProcedureSelectParam select = new DBProcedureSelectParam(l.database, l.schema, over);
+                select.setFull(true);
+                List<DBProcedure> overloads = l.client.selectProcedures(select);
+                assertEquals("同名过程重载数量不正确", 2, overloads.size());
+                DBProcedure target = null;
+                for (DBProcedure p : overloads) {
+                    if (p instanceof DBRoutine rs && rs.getDefinition() != null
+                            && rs.getDefinition().contains(" + 1")) {
+                        target = p;
+                        break;
+                    }
+                }
+                assertNotNull("未找到整型过程重载", target);
+                String specific = ((DBRoutine) target).getSpecificName();
+                assertNotNull("过程重载未回读定位标识", specific);
+
+                DBProcedureAlertParam<DBProcedure> alert = new DBProcedureAlertParam<>(l.database, l.schema);
+                DBProcedure temp = newProcedure(l, over,
+                        List.of(procedureParam(l, a, intType(l), null)), procedureBody(l, a + " + 10", audit));
+                ((DBRoutine) temp).setSpecificName(specific);
+                alert.setProcedure(temp);
+                l.client.alertProcedure(alert);
+                truncate(l, audit);
+                callProcedure(l, over, "5");
+                ScenarioAssert.equals(15L, auditValue(l, audit), "定位标识修改未命中整型过程重载");
+
+                // 重建后 OID 会变化，重新按定义定位整型过程重载
+                DBProcedure reloaded = null;
+                for (DBProcedure p : l.client.selectProcedures(select)) {
+                    if (p instanceof DBRoutine rs && rs.getDefinition() != null
+                            && rs.getDefinition().contains(" + 10")) {
+                        reloaded = p;
+                        break;
+                    }
+                }
+                assertNotNull("重建后未找到整型过程重载", reloaded);
+                String newSpecific = ((DBRoutine) reloaded).getSpecificName();
+                DBProcedure drop = newProcedure(l, over, List.of(), procedureBody(l, "0", audit));
+                ((DBRoutine) drop).setSpecificName(newSpecific);
+                l.client.dropProcedure(drop);
+                assertNull("按定位标识删除后过程重载仍存在", findProcedureBySpecific(l, over, newSpecific));
+                truncate(l, audit);
+                callProcedure(l, over, "CAST(5 AS BIGINT)");
+                ScenarioAssert.equals(7L, auditValue(l, audit), "删除整型重载影响了 BIGINT 重载");
+            });
+        } else {
+            ScenarioAssert.skip(l.driver, matrix, "pg-procedure-overload-identity-oid", "capability",
+                    "该方言没有 PostgreSQL OID 重载定位契约");
+        }
+
+        if (l.dialect == DBDialect.POSTGRESQL) {
+            check(l, matrix, "pg-create-overload-identity-oid", "新建重载后回读标识精确命中新对象", () -> {
+                String over = "QA_PAR_NEW_OVL_" + suffix;
+                String first = createFunction(l, over, List.of(param(l, a, intType(l), null)),
+                        ret(l, intType(l), null), functionBody(l, a + " + 1"), null);
+                String second = createFunction(l, over, List.of(param(l, a, bigType(l), null)),
+                        ret(l, intType(l), null), functionBody(l, a + " + 2"), null);
+                assertNotNull("新建函数未回写 OID", first);
+                assertNotNull("新建重载函数未回写 OID", second);
+                assertFalse("两个重载回写了相同标识", first.equalsIgnoreCase(second));
+
+                DBFunctionSelectParam select = new DBFunctionSelectParam(l.database, l.schema, over);
+                select.setSpecificName(second);
+                select.setFull(true);
+                DBFunction created = l.client.selectFunction(select);
+                assertNotNull("按回写 OID 未找到新函数", created);
+                assertEquals("回写 OID 指向了错误重载", second, ((DBRoutine) created).getSpecificName());
+                assertTrue("回写 OID 未命中刚创建的重载",
+                        ((DBRoutine) created).getDefinition().contains(" + 2"));
+
+                String procOver = "QA_PRO_NEW_OVL_" + suffix;
+                String procFirst = createProcedure(l, procOver,
+                        List.of(procedureParam(l, a, intType(l), null)), a + " + 1", audit);
+                String procSecond = createProcedure(l, procOver,
+                        List.of(procedureParam(l, a, bigType(l), null)), a + " + 2", audit);
+                assertNotNull("新建过程未回写 OID", procFirst);
+                assertNotNull("新建重载过程未回写 OID", procSecond);
+                assertFalse("两个过程重载回写了相同标识", procFirst.equalsIgnoreCase(procSecond));
+
+                DBProcedureSelectParam procSelect = new DBProcedureSelectParam(l.database, l.schema, procOver);
+                procSelect.setSpecificName(procSecond);
+                procSelect.setFull(true);
+                DBProcedure procCreated = l.client.selectProcedure(procSelect);
+                assertNotNull("按回写 OID 未找到新过程", procCreated);
+                assertEquals("过程回写 OID 指向了错误重载", procSecond, ((DBRoutine) procCreated).getSpecificName());
+                assertTrue("过程回写 OID 未命中刚创建的重载",
+                        ((DBRoutine) procCreated).getDefinition().contains(" + 2"));
+            });
+        } else {
+            ScenarioAssert.skip(l.driver, matrix, "pg-create-overload-identity-oid", "capability",
+                    "该方言没有 PostgreSQL OID 重载定位契约");
+        }
+
+        for (String fnName : List.of(fn, strFn, charFn, retFn, retLenFn, outFn, uiFn,
+                "QA_PAR_OVL_" + suffix, "QA_PAR_NEW_OVL_" + suffix)) {
             for (DBFunction f : l.client.selectFunctions(new DBFunctionSelectParam(l.database, l.schema, fnName))) {
                 try {
                     l.client.dropFunction(f);
@@ -551,10 +670,14 @@ public class RoutineParamLiveMatrixTest {
                 }
             }
         }
-        try {
-            l.client.dropProcedureIfExists(findProcedure(l, proc));
-        } catch (Exception ignored) {
-            // 清理失败不掩盖测试结论
+        for (String procName : List.of(proc, "QA_PRO_OVL_" + suffix, "QA_PRO_NEW_OVL_" + suffix)) {
+            for (DBProcedure procedure : l.client.selectProcedures(new DBProcedureSelectParam(l.database, l.schema, procName))) {
+                try {
+                    l.client.dropProcedure(procedure);
+                } catch (Exception ignored) {
+                    // 清理失败不掩盖测试结论
+                }
+            }
         }
         l.execute("DROP TABLE IF EXISTS " + auditRef(l, audit));
     }
@@ -654,11 +777,12 @@ public class RoutineParamLiveMatrixTest {
         return param;
     }
 
-    private static void createFunction(Lane l, String name, List<DBRoutineParam> params,
-                                       DBRoutineParam ret, String body, String specific) {
+    private static String createFunction(Lane l, String name, List<DBRoutineParam> params,
+                                         DBRoutineParam ret, String body, String specific) {
         DBFunctionCreateParam<DBFunction> param = new DBFunctionCreateParam<>(l.database, l.schema);
         param.setFunction(newFunction(l, name, params, ret, body, specific));
         l.client.createFunction(param);
+        return param.getSpecificName();
     }
 
     private static void alterFunction(Lane l, String name, List<DBRoutineParam> params,
@@ -672,11 +796,12 @@ public class RoutineParamLiveMatrixTest {
         l.client.alertFunction(param);
     }
 
-    private static void createProcedure(Lane l, String name, List<DBRoutineParam> params,
-                                        String body, String audit) {
+    private static String createProcedure(Lane l, String name, List<DBRoutineParam> params,
+                                          String body, String audit) {
         DBProcedureCreateParam<DBProcedure> param = new DBProcedureCreateParam<>(l.database, l.schema);
         param.setProcedure(newProcedure(l, name, params, procedureBody(l, body, audit)));
         l.client.createProcedure(param);
+        return param.getSpecificName();
     }
 
     private static void alterProcedure(Lane l, String name, List<DBRoutineParam> params,
@@ -759,6 +884,15 @@ public class RoutineParamLiveMatrixTest {
 
     private static DBProcedure findProcedure(Lane l, String name) {
         return l.client.selectProcedure(new DBProcedureSelectParam(l.database, l.schema, name));
+    }
+
+    private static DBProcedure findProcedureBySpecific(Lane l, String name, String specific) {
+        for (DBProcedure procedure : l.client.selectProcedures(new DBProcedureSelectParam(l.database, l.schema, name))) {
+            if (procedure instanceof DBRoutine rs && specific.equalsIgnoreCase(rs.getSpecificName())) {
+                return procedure;
+            }
+        }
+        return null;
     }
 
     private static Object callFunction(Lane l, String name, String args) {

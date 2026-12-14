@@ -440,8 +440,12 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                 this.functionName = temp.getName();
             }
             if (this.newData) {
-                this.target.designCreateFunction(temp);
-                DBFunction created = this.target.designSelectFunction(this.functionName);
+                String specificName = this.target.designCreateFunction(temp);
+                DBFunction created = this.target.designSelectFunction(this.functionName, specificName);
+                // 同步新对象标识，避免 initInfo 按纯函数名回读命中旧重载
+                if (created instanceof DBRoutine createdRoutine && temp instanceof DBRoutine tempRoutine) {
+                    tempRoutine.setSpecificName(createdRoutine.getSpecificName());
+                }
                 this.target.getFunctionTypeChild().addFunction(created);
                 this.initDBListener();
             } else {

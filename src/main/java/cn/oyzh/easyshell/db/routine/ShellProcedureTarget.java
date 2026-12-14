@@ -124,12 +124,14 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
      *
      * @param procedure 过程对象
      * @param <P>       过程类型
+     * @return 方言回写的重载定位标识，不支持时返回 null
      */
-    default <P extends DBProcedure> void designCreateProcedure(P procedure) {
+    default <P extends DBProcedure> String designCreateProcedure(P procedure) {
         DBProcedureCreateParam<P> param = new DBProcedureCreateParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().applyScope(param, this.dbName(), this.schema());
         this.client().createProcedure(param);
+        return param.getSpecificName();
     }
 
     /**

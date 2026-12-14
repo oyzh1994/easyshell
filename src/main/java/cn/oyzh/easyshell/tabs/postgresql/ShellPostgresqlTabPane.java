@@ -203,10 +203,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param functionName 函数名称
      * @return 结果
      */
-    private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName) {
+    private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName, String specificName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBFunctionDesignTab tab1 && tab1.target() == target
-                    && StringUtil.equals(functionName, tab1.functionName())) {
+                    && StringUtil.equals(functionName, tab1.functionName())
+                    && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
             }
         }
@@ -220,10 +221,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param procedureName 过程名称
      * @return 结果
      */
-    private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName) {
+    private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName, String specificName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBProcedureDesignTab tab1 && tab1.target() == target
-                    && StringUtil.equals(procedureName, tab1.procedureName())) {
+                    && StringUtil.equals(procedureName, tab1.procedureName())
+                    && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
             }
         }
@@ -601,7 +603,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             return;
         }
         try {
-            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName(), event.getSpecificName());
             if (tab != null) {
                 // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
                 tab.reloadRenamed(event.getNewFunctionName());
@@ -626,7 +628,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             return;
         }
         try {
-            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName(), event.getSpecificName());
             if (tab != null) {
                 // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
                 tab.reloadRenamed(event.getNewProcedureName());
@@ -689,7 +691,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             return;
         }
         try {
-            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName(), event.specificName());
             if (tab == null) {
                 tab = new ShellDBFunctionDesignTab();
                 tab.init((DBFunction) event.data(), target);
@@ -714,7 +716,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             return;
         }
         try {
-            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName(), event.specificName());
             if (tab == null) {
                 tab = new ShellDBProcedureDesignTab();
                 tab.init((DBProcedure) event.data(), target);
@@ -1196,7 +1198,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             return;
         }
         try {
-            ShellDBFunctionDesignTab tab1 = this.getFunctionDesignTab(target, event.functionName());
+            ShellDBFunctionDesignTab tab1 = this.getFunctionDesignTab(target, event.functionName(), event.specificName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1220,7 +1222,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             return;
         }
         try {
-            ShellDBProcedureDesignTab tab1 = this.getProcedureDesignTab(target, event.procedureName());
+            ShellDBProcedureDesignTab tab1 = this.getProcedureDesignTab(target, event.procedureName(), event.specificName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

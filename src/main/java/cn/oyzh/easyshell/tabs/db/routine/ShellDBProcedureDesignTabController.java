@@ -335,8 +335,12 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
                 this.procedureName = temp.getName();
             }
             if (this.newData) {
-                this.target.designCreateProcedure(temp);
-                DBProcedure created = this.target.designSelectProcedure(this.procedureName);
+                String specificName = this.target.designCreateProcedure(temp);
+                DBProcedure created = this.target.designSelectProcedure(this.procedureName, specificName);
+                // 同步新对象标识，避免 initInfo 按纯函数名回读命中旧重载
+                if (created instanceof DBRoutine createdRoutine && temp instanceof DBRoutine tempRoutine) {
+                    tempRoutine.setSpecificName(createdRoutine.getSpecificName());
+                }
                 if (this.target.getProcedureTypeChild() instanceof ShellDBProceduresTreeItem<?> group) {
                     group.addProcedure(created);
                 }

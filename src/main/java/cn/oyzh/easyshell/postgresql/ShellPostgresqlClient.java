@@ -95,6 +95,7 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -1184,18 +1185,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 statement.execute(sql);
             }
         }
-    }
-
-    /**
-     * 判断表是否存在GENERATED ALWAYS AS IDENTITY字段
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 结果
-     * @throws Exception 异常
-     */
-    private boolean hasAlwaysIdentityColumn(String schema, String tableName) throws Exception {
-        return this.hasAlwaysIdentityColumn(null, schema, tableName);
     }
 
     /**
@@ -4284,11 +4273,29 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     // ===== 例程（函数/过程） =====
 
+    /**
+     * 将重载标识解析为 pg_proc.oid。
+     *
+     * @param specificName 重载标识
+     * @return OID，标识无效时返回 null
+     */
+    private Long routineOid(String specificName) {
+        if (StringUtil.isBlank(specificName)) {
+            return null;
+        }
+        try {
+            return Long.parseLong(specificName.trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
     @Override
     public PostgresqlFunction selectFunction(DBFunctionSelectParam entry) {
-            String schema = entry.getSchema();
-            String database = entry.getDbName();
-            String functionName = entry.getFunctionName();
+        String schema = entry.getSchema();
+        String database = entry.getDbName();
+        String functionName = entry.getFunctionName();
+        Long identity = this.routineOid(entry.getSpecificName());
         try {
             String sql = """
                     SELECT
@@ -4308,14 +4315,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PRONAME = ?
                     AND
                         P.PROKIND = 'f'
-                    ORDER BY
-                        P.OID
-                    LIMIT 1
                     """;
+            // specificName 承载 pg_proc.oid，非空时精确定位到某个重载
+            if (identity != null) {
+                sql += " AND P.OID = ?";
+            }
+            sql += " ORDER BY P.OID LIMIT 1";
             this.printSql(sql);
             PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, functionName);
+            if (identity != null) {
+                statement.setLong(3, identity);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4329,6 +4341,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 found = true;
                 long oid = resultSet.getLong("OID");
+                // 以目录 OID 为准回写重载标识，保证 DDL/参数/删除取同一对象
+                function.setSpecificName(String.valueOf(oid));
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
                 boolean securityDefiner = resultSet.getBoolean("SECURITY_DEFINER");
@@ -4376,9 +4390,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<PostgresqlFunction> selectFunctions(DBFunctionSelectParam entry) {
-            String schema = entry.getSchema();
-            String database = entry.getDbName();
-            String functionName = entry.getFunctionName();
+        String schema = entry.getSchema();
+        String database = entry.getDbName();
+        String functionName = entry.getFunctionName();
+        Long identity = this.routineOid(entry.getSpecificName());
         try {
             List<PostgresqlFunction> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
@@ -4416,12 +4431,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(functionName)) {
                 sql.append(" AND P.PRONAME = ?");
             }
+            // 重载标识按 OID 精确定位
+            if (identity != null) {
+                sql.append(" AND P.OID = ?");
+            }
             sql.append(" ORDER BY P.PRONAME, P.OID");
             this.printSql(sql.toString());
             PreparedStatement statement = this.connection(database, null).prepareStatement(sql.toString());
-            statement.setString(1, schema);
+            int index = 1;
+            statement.setString(index++, schema);
             if (StringUtil.isNotBlank(functionName)) {
-                statement.setString(2, functionName);
+                statement.setString(index++, functionName);
+            }
+            if (identity != null) {
+                statement.setLong(index, identity);
             }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -4431,6 +4454,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 PostgresqlFunction function = new PostgresqlFunction();
                 long oid = resultSet.getLong("OID");
+                function.setSpecificName(String.valueOf(oid));
                 String name = resultSet.getString("ROUTINE_NAME");
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
@@ -4477,6 +4501,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public PostgresqlProcedure selectProcedure(DBProcedureSelectParam param) {
+        Long identity = this.routineOid(param.getSpecificName());
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -4499,14 +4524,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PRONAME = ?
                     AND
                         P.PROKIND = 'p'
-                    ORDER BY
-                        P.OID
-                    LIMIT 1
                     """;
+            // specificName 承载 pg_proc.oid，非空时精确定位到某个重载
+            if (identity != null) {
+                sql += " AND P.OID = ?";
+            }
+            sql += " ORDER BY P.OID LIMIT 1";
             this.printSql(sql);
             PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
+            if (identity != null) {
+                statement.setLong(3, identity);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4520,6 +4550,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 found = true;
                 long oid = resultSet.getLong("OID");
+                // 以目录 OID 为准回写重载标识，保证 DDL/参数/删除取同一对象
+                procedure.setSpecificName(String.valueOf(oid));
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
                 boolean securityDefiner = resultSet.getBoolean("SECURITY_DEFINER");
@@ -4567,6 +4599,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<PostgresqlProcedure> selectProcedures(DBProcedureSelectParam param) {
+        Long identity = this.routineOid(param.getSpecificName());
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -4594,12 +4627,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(procedureName)) {
                 sql.append(" AND P.PRONAME = ?");
             }
+            // 重载标识按 OID 精确定位
+            if (identity != null) {
+                sql.append(" AND P.OID = ?");
+            }
             sql.append(" ORDER BY P.PRONAME, P.OID");
             this.printSql(sql.toString());
             PreparedStatement statement = this.connection(database, null).prepareStatement(sql.toString());
-            statement.setString(1, schema);
+            int index = 1;
+            statement.setString(index++, schema);
             if (StringUtil.isNotBlank(procedureName)) {
-                statement.setString(2, procedureName);
+                statement.setString(index++, procedureName);
+            }
+            if (identity != null) {
+                statement.setLong(index, identity);
             }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -4609,6 +4650,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 PostgresqlProcedure procedure = new PostgresqlProcedure();
                 long oid = resultSet.getLong("OID");
+                procedure.setSpecificName(String.valueOf(oid));
                 String name = resultSet.getString("ROUTINE_NAME");
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
@@ -4659,6 +4701,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String routineName = entry.getRoutineName();
         String routineType = entry.getRoutineType();
+        Long identity = this.routineOid(entry.getSpecificName());
         try {
             Connection connection = this.connection(database, null);
             String prokind = StringUtil.equalsIgnoreCase(routineType, "PROCEDURE") ? "p" : "f";
@@ -4677,15 +4720,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PRONAME = ?
                     AND
                         P.PROKIND = ?
-                    ORDER BY
-                        P.OID
-                    LIMIT 1
                     """;
+            if (identity != null) {
+                procSql += " AND P.OID = ?";
+            }
+            procSql += " ORDER BY P.OID LIMIT 1";
             this.printSql(procSql);
             PreparedStatement procStatement = connection.prepareStatement(procSql);
             procStatement.setString(1, schema);
             procStatement.setString(2, routineName);
             procStatement.setString(3, prokind);
+            if (identity != null) {
+                procStatement.setLong(4, identity);
+            }
             ResultSet procResultSet = procStatement.executeQuery();
             long oid = 0;
             String returnType = null;
@@ -4880,6 +4927,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
+            // 回写新对象 OID，设计页据此精确定位刚创建的重载；回写失败不影响已完成的创建
+            try {
+                Long oid = this.queryLatestRoutineOid(database, param.getSchema(), param.getFunctionName(), "f");
+                if (oid != null) {
+                    param.setSpecificName(String.valueOf(oid));
+                }
+            } catch (Exception ex) {
+                JulLog.warn("query function identity error", ex);
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4895,6 +4951,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
+            // 回写新对象 OID，设计页据此精确定位刚创建的重载；回写失败不影响已完成的创建
+            try {
+                Long oid = this.queryLatestRoutineOid(database, param.getSchema(), param.getProcedureName(), "p");
+                if (oid != null) {
+                    param.setSpecificName(String.valueOf(oid));
+                }
+            } catch (Exception ex) {
+                JulLog.warn("query procedure identity error", ex);
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4908,6 +4973,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
+            this.prepareOriginalSignature(database, (DBRoutine) param.getFunction(), "f");
             String sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
             connection = this.connection(database, null);
@@ -4916,6 +4982,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement = connection.createStatement();
             statement.executeUpdate(sql);
             connection.commit();
+            this.refreshSpecificName(database, (DBRoutine) param.getFunction(), "f");
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
@@ -4936,11 +5003,13 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         String database = param.getDbName();
         try {
+            this.prepareOriginalSignature(database, (DBRoutine) param.getProcedure(), "p");
             String sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
+            this.refreshSpecificName(database, (DBRoutine) param.getProcedure(), "p");
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4954,7 +5023,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String oldFunctionName = entry.getName();
         String newFunctionName = entry.getNewName();
         try {
-            String arguments = this.functionIdentityArguments(database, schema, oldFunctionName, "f");
+            String arguments = this.functionIdentityArguments(database, schema, oldFunctionName, "f", entry.getSpecificName());
             String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, this.getDialect());
             if (arguments != null) {
                 sql += "(" + arguments + ")";
@@ -4972,30 +5041,94 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询函数/过程的参数标识
+     * 重载例程修改前，按定位标识从系统目录回读原始输入签名，
+     * 供 SQL 生成器精确删除旧对象，避免同名重载相互覆盖。
+     */
+    private void prepareOriginalSignature(String database, DBRoutine routine, String kind) throws Exception {
+        if (routine == null || this.routineOid(routine.getSpecificName()) == null) {
+            return;
+        }
+        String signature = this.functionIdentityArguments(database, routine.getSchema(), routine.getName(),
+                kind, routine.getSpecificName());
+        routine.setOriginalSignature(signature);
+    }
+
+    /**
+     * 例程按旧签名重建后，回写系统目录中的新 OID。
+     * PostgreSQL 的 DROP + CREATE 会改变 OID，必须同步更新重载标识，
+     * 否则后续按旧 OID 删除/修改会落空。
+     */
+    private void refreshSpecificName(String database, DBRoutine routine, String kind) {
+        if (routine == null || StringUtil.isBlank(routine.getSpecificName())) {
+            return;
+        }
+        // DDL 已提交，目录回写失败不能让调用方误判保存失败
+        try {
+            Long oid = this.queryLatestRoutineOid(database, routine.getSchema(), routine.getName(), kind);
+            if (oid != null) {
+                routine.setSpecificName(String.valueOf(oid));
+            }
+        } catch (Exception ex) {
+            JulLog.warn("refresh routine identity error", ex);
+        }
+    }
+
+    /**
+     * 查询同名例程中最新创建的 OID。PostgreSQL 的 OID 单调递增，
+     * 刚创建/重建的对象即为最大 OID，可用于回写重载定位标识。
      *
-     * @param schema 模式名称
-     * @param name   名称
-     * @param kind   f:函数，p:过程
-     * @return 参数标识
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param name     名称
+     * @param kind     f:函数，p:过程
+     * @return OID，未找到时返回 null
      * @throws Exception 异常
      */
-    private String functionIdentityArguments(String schema, String name, String kind) throws Exception {
-        return this.functionIdentityArguments(null, schema, name, kind);
+    private Long queryLatestRoutineOid(String database, String schema, String name, String kind) throws Exception {
+        Connection connection = this.connection(database, null);
+        String sql = """
+                SELECT
+                    P.OID AS "OID"
+                FROM
+                    PG_CATALOG.PG_PROC P
+                JOIN
+                    PG_CATALOG.PG_NAMESPACE N ON N.OID = P.PRONAMESPACE
+                WHERE
+                    N.NSPNAME = ?
+                AND
+                    P.PRONAME = ?
+                AND
+                    P.PROKIND = ?
+                ORDER BY
+                    P.OID DESC
+                LIMIT 1
+                """;
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, schema);
+        statement.setString(2, name);
+        statement.setString(3, kind);
+        ResultSet resultSet = statement.executeQuery();
+        Long oid = resultSet.next() ? resultSet.getLong("OID") : null;
+        IOUtil.close(resultSet);
+        IOUtil.close(statement);
+        return oid;
     }
 
     /**
      * 查询函数/过程的参数标识
      *
-     * @param schema   模式名称
-     * @param name     名称
-     * @param kind     f:函数，p:过程
-     * @param database 库名称
+     * @param database     库名称
+     * @param schema       模式名称
+     * @param name         名称
+     * @param kind         f:函数，p:过程
+     * @param specificName 重载标识（pg_proc.oid），为空时取第一个
      * @return 参数标识
      * @throws Exception 异常
      */
-    private String functionIdentityArguments(String database, String schema, String name, String kind) throws Exception {
+    private String functionIdentityArguments(String database, String schema, String name, String kind,
+                                             String specificName) throws Exception {
         Connection connection = this.connection(database, null);
+        Long identity = this.routineOid(specificName);
         String sql = """
                 SELECT
                     PG_CATALOG.PG_GET_FUNCTION_IDENTITY_ARGUMENTS(P.OID) AS "ARGUMENTS"
@@ -5009,14 +5142,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     P.PRONAME = ?
                 AND
                     P.PROKIND = ?
-                ORDER BY
-                    P.OID
-                LIMIT 1
                 """;
+        if (identity != null) {
+            sql += " AND P.OID = ?";
+        }
+        sql += " ORDER BY P.OID LIMIT 1";
         PreparedStatement statement = connection.prepareStatement(sql);
         statement.setString(1, schema);
         statement.setString(2, name);
         statement.setString(3, kind);
+        if (identity != null) {
+            statement.setLong(4, identity);
+        }
         ResultSet resultSet = statement.executeQuery();
         String arguments = null;
         if (resultSet.next()) {
@@ -5034,7 +5171,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String oldProcedureName = entry.getName();
         String newProcedureName = entry.getNewName();
         try {
-            String arguments = this.functionIdentityArguments(database, schema, oldProcedureName, "p");
+            String arguments = this.functionIdentityArguments(database, schema, oldProcedureName, "p", entry.getSpecificName());
             String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, this.getDialect());
             if (arguments != null) {
                 sql += "(" + arguments + ")";
@@ -5057,7 +5194,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String newFunctionName = entry.getNewName();
         String functionName = entry.getName();
-        String sql = this.showCreateFunction(this.function(database, schema, functionName));
+        DBFunction function = this.function(database, schema, functionName);
+        ((DBRoutine) function).setSpecificName(entry.getSpecificName());
+        String sql = this.showCreateFunction(function);
         try {
             sql = this.replaceRoutineName(sql, "FUNCTION", schema, newFunctionName);
             this.printSql(sql);
@@ -5077,7 +5216,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String newProcedureName = entry.getNewName();
         String procedureName = entry.getName();
-        String sql = this.showCreateProcedure(this.procedure(database, schema, procedureName));
+        DBProcedure procedure = this.procedure(database, schema, procedureName);
+        ((DBRoutine) procedure).setSpecificName(entry.getSpecificName());
+        String sql = this.showCreateProcedure(procedure);
         try {
             sql = this.replaceRoutineName(sql, "PROCEDURE", schema, newProcedureName);
             this.printSql(sql);
@@ -5124,7 +5265,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = function.getDbName();
         try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
+            String arguments = this.dropArguments(database, function.getSchema(), function.getName(), "f",
+                    ((DBRoutine) function).getSpecificName(), function.getParams());
+            String sql = "DROP FUNCTION IF EXISTS "
+                    + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect())
+                    + (StringUtil.isBlank(arguments) ? "" : "(" + arguments + ")");
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -5142,7 +5287,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = routine.getDbName();
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
+            String arguments = this.dropArguments(database, routine.getSchema(), routine.getName(), "p",
+                    ((DBRoutine) routine).getSpecificName(), routine.getParams());
+            String sql = "DROP PROCEDURE IF EXISTS "
+                    + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect())
+                    + (StringUtil.isBlank(arguments) ? "" : "(" + arguments + ")");
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -5153,11 +5302,64 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 构造删除函数/过程时使用的身份参数。优先按重载标识从系统目录读取真实签名，
+     * 避免同名重载下误删；目录未命中时回退用模型参数构造。
+     *
+     * @param database     库名称
+     * @param schema       模式名称
+     * @param name         名称
+     * @param kind         f:函数，p:过程
+     * @param specificName 重载标识（pg_proc.oid）
+     * @param params       模型参数
+     * @return 身份参数，无参数时返回 null
+     * @throws Exception 异常
+     */
+    private String dropArguments(String database, String schema, String name, String kind,
+                                 String specificName, List<PostgresqlRoutineParam> params) throws Exception {
+        String arguments = this.functionIdentityArguments(database, schema, name, kind, specificName);
+        if (StringUtil.isNotBlank(arguments)) {
+            return arguments;
+        }
+        if (params == null) {
+            return null;
+        }
+        StringBuilder builder = new StringBuilder();
+        for (PostgresqlRoutineParam param : params) {
+            if (param.isDeleted() || param.isCreated()) {
+                continue;
+            }
+            String mode = param.getMode();
+            String upper = StringUtil.isBlank(mode) ? "IN" : mode.trim().toUpperCase(Locale.ROOT);
+            // OUT 参数不参与 PostgreSQL 例程身份
+            if (upper.contains("OUT") && !upper.contains("IN")) {
+                continue;
+            }
+            String type = param.getType();
+            if (StringUtil.isBlank(type)) {
+                continue;
+            }
+            int index = type.indexOf('(');
+            if (index > 0) {
+                type = type.substring(0, index).trim();
+            }
+            if (builder.length() > 0) {
+                builder.append(", ");
+            }
+            if (upper.contains("VARIADIC")) {
+                builder.append("VARIADIC ");
+            }
+            builder.append(type);
+        }
+        return builder.length() == 0 ? null : builder.toString();
+    }
+
     @Override
     public String showCreateFunction(DBFunction function) {
         String database = function.getDbName();
         String schema = function.getSchema();
         String functionName = function.getName();
+        Long identity = this.routineOid(((DBRoutine) function).getSpecificName());
         try {
             Connection connection = this.connection(database, null);
             String sql = """
@@ -5175,14 +5377,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PROKIND = 'f'
                     AND
                         NOT EXISTS (SELECT 1 FROM PG_CATALOG.PG_AGGREGATE A WHERE A.AGGFNOID = P.OID)
-                    ORDER BY
-                        P.OID
-                    LIMIT 1
                     """;
+            if (identity != null) {
+                sql += " AND P.OID = ?";
+            }
+            sql += " ORDER BY P.OID LIMIT 1";
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setString(1, schema);
             stmt.setString(2, functionName);
+            if (identity != null) {
+                stmt.setLong(3, identity);
+            }
             ResultSet resultSet = stmt.executeQuery();
             String createDefinition = "";
             if (resultSet.next()) {
@@ -5202,6 +5408,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = procedure.getDbName();
         String schema = procedure.getSchema();
         String procedureName = procedure.getName();
+        Long identity = this.routineOid(((DBRoutine) procedure).getSpecificName());
         try {
             Connection connection = this.connection(database, null);
             String sql = """
@@ -5217,14 +5424,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PRONAME = ?
                     AND
                         P.PROKIND = 'p'
-                    ORDER BY
-                        P.OID
-                    LIMIT 1
                     """;
+            if (identity != null) {
+                sql += " AND P.OID = ?";
+            }
+            sql += " ORDER BY P.OID LIMIT 1";
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setString(1, schema);
             stmt.setString(2, procedureName);
+            if (identity != null) {
+                stmt.setLong(3, identity);
+            }
             ResultSet resultSet = stmt.executeQuery();
             String createDefinition = "";
             if (resultSet.next()) {
@@ -6087,7 +6298,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     String cacheKey = targetSchema + "." + target[1];
                     Boolean alwaysIdentity = identityCache.get(cacheKey);
                     if (alwaysIdentity == null) {
-                        alwaysIdentity = this.hasAlwaysIdentityColumn(targetSchema, target[1]);
+                        // 必须带上 database：导入目标库可能不是连接的默认库，
+                        // 否则在默认库目录里查不到该表，误判为无 ALWAYS identity 列
+                        alwaysIdentity = this.hasAlwaysIdentityColumn(database, targetSchema, target[1]);
                         identityCache.put(cacheKey, alwaysIdentity);
                     }
                     if (alwaysIdentity) {

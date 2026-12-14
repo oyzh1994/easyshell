@@ -204,12 +204,14 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      *
      * @param function 函数对象
      * @param <F>      函数类型
+     * @return 方言回写的重载定位标识，不支持时返回 null
      */
-    default <F extends DBFunction> void designCreateFunction(F function) {
+    default <F extends DBFunction> String designCreateFunction(F function) {
         DBFunctionCreateParam<F> param = new DBFunctionCreateParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         this.client().applyScope(param, this.dbName(), this.schema());
         this.client().createFunction(param);
+        return param.getSpecificName();
     }
 
     /**

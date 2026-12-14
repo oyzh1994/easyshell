@@ -116,6 +116,10 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @return 结果
      */
     private boolean signatureChanged(PostgresqlFunction function) {
+        // 重载定位场景已回读目录原始签名，统一按旧签名重建以精确命中该重载
+        if (StringUtil.isNotBlank(function.getOriginalSignature())) {
+            return true;
+        }
         if (function.getOriginalParams() == null) {
             return false;
         }
@@ -308,6 +312,12 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @return SQL
      */
     private String dropFunctionSql(String schema, PostgresqlFunction function) {
+        String originalSignature = function.getOriginalSignature();
+        if (StringUtil.isNotBlank(originalSignature)) {
+            return "DROP FUNCTION IF EXISTS "
+                    + DBUtil.wrap(schema, function.getName(), this.getDialect())
+                    + "(" + originalSignature + ");";
+        }
         List<String> args = new ArrayList<>();
         List<PostgresqlRoutineParam> params = function.getOriginalParams();
         if (params != null) {

@@ -10,6 +10,7 @@ import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -36,10 +37,8 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
         String fullName = DBUtil.wrap(schema, procedure.getName(), this.getDialect());
         String definition = procedure.getDefinition();
 
-        // PostgreSQL删除后重建，兼容不支持CREATE OR REPLACE PROCEDURE的版本
-        StringBuilder builder = new StringBuilder();
-        builder.append("DROP PROCEDURE IF EXISTS ").append(fullName).append(";");
-        this.sqlList.add(builder.toString());
+        // PostgreSQL删除后重建，必须带参数签名，否则同名重载会报 not unique 或误删其他重载
+        this.sqlList.add(this.dropProcedureSql(schema, procedure));
 
         // 存储过程体已是完整的CREATE语句，原样返回
         if (StringUtil.isNotBlank(definition) && StringUtil.startWithIgnoreCase(definition.trim(), "CREATE ")) {
@@ -47,7 +46,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
             return;
         }
 
-        builder = new StringBuilder();
+        StringBuilder builder = new StringBuilder();
         builder.append("CREATE PROCEDURE ").append(fullName);
         // 参数
         builder.append(" (");
@@ -80,6 +79,47 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
                 .append(definition == null ? "" : definition.trim())
                 .append("\n$$;");
         this.sqlList.add(builder.toString());
+    }
+
+    /**
+     * 生成删除旧过程签名的SQL。优先使用目录回读的原始签名，
+     * 保证同名重载下只删除目标过程。
+     *
+     * @param schema    模式
+     * @param procedure 过程
+     * @return SQL
+     */
+    private String dropProcedureSql(String schema, PostgresqlProcedure procedure) {
+        String originalSignature = procedure.getOriginalSignature();
+        String fullName = DBUtil.wrap(schema, procedure.getName(), this.getDialect());
+        if (StringUtil.isNotBlank(originalSignature)) {
+            return "DROP PROCEDURE IF EXISTS " + fullName + "(" + originalSignature + ");";
+        }
+        List<String> args = new ArrayList<>();
+        List<PostgresqlRoutineParam> params = procedure.getParams();
+        if (params != null) {
+            for (PostgresqlRoutineParam param : params) {
+                if (param.isDeleted() || param.isCreated()) {
+                    continue;
+                }
+                String mode = param.getMode();
+                String upper = StringUtil.isBlank(mode) ? "IN" : mode.trim().toUpperCase(Locale.ROOT);
+                // OUT 参数不参与 PostgreSQL 过程身份
+                if (upper.contains("OUT") && !upper.contains("IN")) {
+                    continue;
+                }
+                String type = param.getType();
+                if (StringUtil.isBlank(type)) {
+                    continue;
+                }
+                int index = type.indexOf('(');
+                if (index > 0) {
+                    type = type.substring(0, index).trim();
+                }
+                args.add(upper.contains("VARIADIC") ? "VARIADIC " + type : type);
+            }
+        }
+        return "DROP PROCEDURE IF EXISTS " + fullName + "(" + String.join(", ", args) + ");";
     }
 
     /**
