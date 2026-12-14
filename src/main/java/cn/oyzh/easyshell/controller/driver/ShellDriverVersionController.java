@@ -6,6 +6,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
+import cn.oyzh.easyshell.driver.ShellDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
@@ -267,13 +268,18 @@ public class ShellDriverVersionController extends StageController {
         if (!MessageBox.confirm(ShellI18nHelper.driverConfirmRemove(label), this.getWindow())) {
             return;
         }
+        String protocol = item.isProtocol() && !item.getDriverPackage().getProtocols().isEmpty()
+                ? item.getDriverPackage().getProtocols().getFirst() : null;
+        // 协议类库接进应用 ClassLoader 后撤不回来；删掉当前生效版本要提醒重启。
+        String previousActive = protocol == null ? null
+                : ShellProtocolDriverRegistry.INSTANCE.activeVersion(protocol);
         try {
             boolean removed;
             if (item.isProtocol()) {
                 removed = ShellProtocolDriverRegistry.INSTANCE.remove(
                         item.getDriverPackage(), item.getVersionText());
-                for (String protocol : item.getDriverPackage().getProtocols()) {
-                    ShellProtocolDriverGuard.forget(protocol);
+                for (String itemProtocol : item.getDriverPackage().getProtocols()) {
+                    ShellProtocolDriverGuard.forget(itemProtocol);
                 }
             } else {
                 removed = this.driverManager.removeVersion(item.getDriver(),
@@ -282,6 +288,22 @@ public class ShellDriverVersionController extends StageController {
             if (!removed) {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 return;
+            }
+            if (item.isProtocol()) {
+                String activeAfter = protocol == null ? null
+                        : ShellProtocolDriverRegistry.INSTANCE.activeVersion(protocol);
+                if (previousActive != null && !sameVersion(previousActive, activeAfter)) {
+                    this.offerRestart(item.getDriverPackage(),
+                            activeAfter == null ? item.getVersionText() : activeAfter);
+                }
+            } else {
+                String preferred = ShellDriverDefaults.versionOf(
+                        ShellJdbcDriverDefaults.driversDir(), item.getDriver().getId());
+                if (StringUtil.isNotBlank(preferred)
+                        && DriverVersions.compare(preferred, item.getVersion().getVersion()) == 0) {
+                    ShellDriverDefaults.clearVersion(
+                            ShellJdbcDriverDefaults.driversDir(), item.getDriver().getId());
+                }
             }
             this.reloadChanged();
         } catch (Exception ex) {
@@ -344,6 +366,20 @@ public class ShellDriverVersionController extends StageController {
         if (changed) {
             this.offerRestart(driverPackage, version);
         }
+    }
+
+    /**
+     * 版本文本是否表示同一版本；缺省按「不同」处理。
+     *
+     * @param left  左版本
+     * @param right 右版本
+     * @return 相同返回 true
+     */
+    private static boolean sameVersion(String left, String right) {
+        if (StringUtil.isBlank(left) || StringUtil.isBlank(right)) {
+            return StringUtil.isBlank(left) && StringUtil.isBlank(right);
+        }
+        return DriverVersions.compare(left, right) == 0;
     }
 
     /**
