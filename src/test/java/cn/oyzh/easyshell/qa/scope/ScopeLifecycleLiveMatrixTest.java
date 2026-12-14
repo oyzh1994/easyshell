@@ -323,6 +323,9 @@ public class ScopeLifecycleLiveMatrixTest {
                         fc.executeSqlSimple(null, null, "DROP TABLE \"" + s + "\".\"QA_SCOPE_T\"");
                     } catch (Exception ignored) { }
                 }
+                public boolean tableExistsInSchema(String s) {
+                    return fc.existObject(s, "QA_SCOPE_T", "TABLE");
+                }
             };
             ScopeLifecycleRunner runner = new ScopeLifecycleRunner(driver, matrix, adapter, "db2");
             runner.runDatabaseLifecycle();

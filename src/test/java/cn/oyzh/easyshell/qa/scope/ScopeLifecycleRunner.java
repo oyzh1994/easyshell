@@ -324,7 +324,7 @@ public final class ScopeLifecycleRunner {
                     } catch (Exception ex) {
                         threw = true;
                     }
-                    // RESTRICT 方言（DB2/SQLServer）应拒绝删除非空模式
+                    // RESTRICT 方言（SQLServer）应拒绝删除非空模式；DB2 已实现预清空，能力位为 true
                     isTrue(threw || adapter.schemaNames().contains(objSch),
                             "RESTRICT 方言不应静默删除含对象模式");
                     adapter.dropTableInSchema(objSch);

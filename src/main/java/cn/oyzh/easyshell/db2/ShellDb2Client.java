@@ -598,7 +598,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Connection connection = null;
         boolean autoCommit = true;
         try {
-            // RESTRICT避免误删Schema内对象；需先清空Schema
+            // DB2 的 DROP SCHEMA 仅支持 RESTRICT（实测 CASCADE 报 SQLCODE=-104），
+            // 因此必须先清空模式内对象，否则含对象的模式报 SQLCODE=-478。
+            this.clearSchemaForDrop(schema);
             String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.getDialect()) + " RESTRICT";
             this.printSql(sql);
             connection = this.connection();
@@ -614,6 +616,72 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             this.rollbackQuietly(connection);
             this.restoreAutoCommitQuietly(connection, autoCommit);
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除模式内的全部对象，使 DROP SCHEMA ... RESTRICT 可以成功。
+     * <p>
+     * DB2 的 DROP SCHEMA 不支持 CASCADE（实测 SQLCODE=-104），必须先清空模式。
+     * 按依赖顺序删除：函数/过程 → 触发器 → 视图/别名/变量 → 表（含 EXPLAIN 生成的 ADVISE_*）→ 序列 → 类型。
+     * 索引随表删除。单个对象删除失败不中断，交由最终 DROP SCHEMA 报错暴露真正残留。
+     *
+     * @param schema 模式名称
+     */
+    private void clearSchemaForDrop(String schema) {
+        String quoted = DBUtil.wrap(schema, this.getDialect());
+        // { 查询SQL, 删除语句模板 }，顺序即依赖删除顺序
+        String[][] objects = {
+                {"SELECT SPECIFICNAME, ROUTINETYPE FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ?",
+                        "DROP_SPECIFIC_ROUTINE"},
+                {"SELECT TRIGNAME FROM SYSCAT.TRIGGERS WHERE TRIGSCHEMA = ?",
+                        "DROP TRIGGER " + quoted + "."},
+                {"SELECT VIEWNAME FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ?",
+                        "DROP VIEW " + quoted + "."},
+                {"SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TYPE = 'A'",
+                        "DROP ALIAS " + quoted + "."},
+                {"SELECT VARNAME FROM SYSCAT.VARIABLES WHERE VARSCHEMA = ?",
+                        "DROP VARIABLE " + quoted + "."},
+                {"SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TYPE = 'T'",
+                        "DROP TABLE " + quoted + "."},
+                {"SELECT SEQNAME FROM SYSCAT.SEQUENCES WHERE SEQSCHEMA = ?",
+                        "DROP SEQUENCE " + quoted + "."},
+                {"SELECT TYPENAME FROM SYSCAT.DATATYPES WHERE TYPESCHEMA = ? AND OWNERTYPE = 'U'",
+                        "DROP TYPE " + quoted + "."}
+        };
+        for (String[] entry : objects) {
+            String query = entry[0];
+            String dropPrefix = entry[1];
+            List<String> names = new ArrayList<>();
+            try (PreparedStatement statement = this.connection(null, schema).prepareStatement(query)) {
+                statement.setString(1, schema);
+                try (ResultSet rs = statement.executeQuery()) {
+                    while (rs.next()) {
+                        String name = rs.getString(1);
+                        if ("DROP_SPECIFIC_ROUTINE".equals(dropPrefix)) {
+                            // 例程用 SPECIFIC NAME + 类型定位，避免同名重载歧义
+                            String type = "P".equals(rs.getString(2)) ? "PROCEDURE" : "FUNCTION";
+                            names.add("SPECIFIC " + type + " " + DBUtil.wrap(name, this.getDialect()));
+                        } else {
+                            names.add(DBUtil.wrap(name, this.getDialect()));
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                JulLog.warn("query schema objects error on drop schema " + schema, ex);
+                continue;
+            }
+            for (String name : names) {
+                try (Statement statement = this.connection(null, schema).createStatement()) {
+                    if ("DROP_SPECIFIC_ROUTINE".equals(dropPrefix)) {
+                        statement.executeUpdate("DROP " + name);
+                    } else {
+                        statement.executeUpdate(dropPrefix + name);
+                    }
+                } catch (Exception ex) {
+                    JulLog.warn("drop schema object " + name + " error", ex);
+                }
+            }
         }
     }
 
@@ -4897,6 +4965,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropFunction(DBFunction function) throws Exception {
+        this.dropFunction(function, false);
+    }
+
+    /**
+     * 删除函数，可通过 quiet 抑制预期错误的堆栈输出。
+     *
+     * @param function 函数
+     * @param quiet    是否静默
+     * @throws Exception 异常
+     */
+    public void dropFunction(DBFunction function, boolean quiet) throws Exception {
         String sql;
         if (function instanceof DBRoutine routine && StringUtil.isNotBlank(routine.getSpecificName())) {
             sql = ShellDb2Helper.buildDropSpecificRoutineSql("FUNCTION", function.getSchema(), routine.getSpecificName());
@@ -4909,13 +4988,26 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            if (!quiet) {
+                ex.printStackTrace();
+            }
             throw new ShellException(ex);
         }
     }
 
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
+        this.dropProcedure(routine, false);
+    }
+
+    /**
+     * 删除过程，可通过 quiet 抑制预期错误的堆栈输出。
+     *
+     * @param routine 过程
+     * @param quiet   是否静默
+     * @throws Exception 异常
+     */
+    public void dropProcedure(DBProcedure routine, boolean quiet) throws Exception {
         String sql;
         if (routine instanceof DBRoutine schema && StringUtil.isNotBlank(schema.getSpecificName())) {
             sql = ShellDb2Helper.buildDropSpecificRoutineSql("PROCEDURE", routine.getSchema(), schema.getSpecificName());
@@ -4928,7 +5020,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            if (!quiet) {
+                ex.printStackTrace();
+            }
             throw new ShellException(ex);
         }
     }

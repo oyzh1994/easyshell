@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -52,6 +53,20 @@ public class ShellDb2Helper {
      */
     private static final Pattern ROUTINE_NOT_EXISTS_PATTERN = Pattern.compile(
             "SQLCODE=-458\\b|SQLSTATE=42883\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * DB2 对象被其他对象依赖、无法删除的判定（SQLCODE=-658 / SQLSTATE=42917）。
+     */
+    private static final Pattern DROP_DEPENDENCY_PATTERN = Pattern.compile(
+            "SQLCODE=-658\\b|SQLSTATE=42917\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * DB2 随库自带的示例/系统函数，转储时应过滤：它们在目标库依赖系统表
+     * （如 EXPLAIN_GET_MSGS 依赖 EXPLAIN_DIAGNOSTIC），还原会报 SQLCODE=-204。
+     * 用精确名称匹配，避免误伤用户自定义函数。
+     */
+    private static final Set<String> DB2_SYSTEM_ROUTINE_NAMES = Set.of(
+            "<", "<=", "<>", "=", ">", ">=", "VARCHAR");
 
     /**
      * SYSCAT.VIEWS.TEXT 中已经是完整 CREATE VIEW 语句的判定。
@@ -792,6 +807,21 @@ public class ShellDb2Helper {
     }
 
     /**
+     * 判断是否为 DB2 随库自带的示例/系统函数，转储时应跳过。
+     *
+     * @param name 例程名称
+     * @return 是否系统函数
+     */
+    public static boolean isSystemRoutine(String name) {
+        if (StringUtil.isBlank(name)) {
+            return false;
+        }
+        String normalized = name.strip().toUpperCase(Locale.ROOT);
+        return DB2_SYSTEM_ROUTINE_NAMES.contains(normalized)
+                || normalized.startsWith("EXPLAIN_");
+    }
+
+    /**
      * 构造 DROP SPECIFIC 语句，用于同名重载例程的精确定位删除。
      *
      * @param routineType  例程类型（FUNCTION/PROCEDURE）
@@ -802,7 +832,23 @@ public class ShellDb2Helper {
     public static String buildDropSpecificRoutineSql(String routineType, String schema, String specificName) {
         String type = routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F")
                 ? "FUNCTION" : "PROCEDURE";
+        if (StringUtil.isBlank(schema)) {
+            return buildDropSpecificRoutineSql(routineType, specificName);
+        }
         return "DROP SPECIFIC " + type + " " + DBUtil.wrap(schema, specificName, DBDialect.DB2);
+    }
+
+    /**
+     * 构造不带模式前缀的 DROP SPECIFIC 语句，供转储 SQL 在目标模式下执行。
+     *
+     * @param routineType  例程类型（FUNCTION/PROCEDURE）
+     * @param specificName 具体名称
+     * @return DROP SPECIFIC 语句
+     */
+    public static String buildDropSpecificRoutineSql(String routineType, String specificName) {
+        String type = routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F")
+                ? "FUNCTION" : "PROCEDURE";
+        return "DROP SPECIFIC " + type + " " + DBUtil.wrap(specificName, DBDialect.DB2);
     }
 
     /**
@@ -839,7 +885,7 @@ public class ShellDb2Helper {
      * @param ex 异常
      * @return 结果
      */
-    public static boolean isRoutineMissing(SQLException ex) {
+    public static boolean isRoutineMissing(Throwable ex) {
         if (ex == null) {
             return false;
         }
@@ -1959,9 +2005,52 @@ public class ShellDb2Helper {
      * @return 结果
      */
     public static boolean isIgnorableDropError(String sql, Throwable ex) {
-        return StringUtil.isNotBlank(sql)
-                && StringUtil.startWithIgnoreCase(stripLeadingComments(sql), "DROP ")
-                && isObjectNotExists(ex);
+        if (StringUtil.isBlank(sql)
+                || !StringUtil.startWithIgnoreCase(stripLeadingComments(sql), "DROP ")) {
+            return false;
+        }
+        // -204/-219 对象不存在、-601 已存在、-530 约束冲突
+        if (isObjectNotExists(ex)) {
+            return true;
+        }
+        // -476(42725) 同名重载歧义、-658(42917) 对象被依赖：
+        // 都是旧库残留对象删不掉，继续运行后续 CREATE 才是正确行为，不能中断整份 SQL
+        if (isDropDependencyError(ex)) {
+            return true;
+        }
+        Throwable cause = ex;
+        while (cause != null) {
+            if (cause instanceof SQLException sqlEx && sqlEx.getErrorCode() == -476) {
+                return true;
+            }
+            String message = cause.getMessage();
+            if (StringUtil.isNotBlank(message) && message.contains("SQLSTATE=42725")) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    /**
+     * 判断异常是否为 DB2 对象被依赖而无法删除（-658 / 42917）。
+     *
+     * @param ex 异常
+     * @return 结果
+     */
+    public static boolean isDropDependencyError(Throwable ex) {
+        Throwable cause = ex;
+        while (cause != null) {
+            if (cause instanceof SQLException sqlEx && sqlEx.getErrorCode() == -658) {
+                return true;
+            }
+            String message = cause.getMessage();
+            if (StringUtil.isNotBlank(message) && DROP_DEPENDENCY_PATTERN.matcher(message).find()) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     /**

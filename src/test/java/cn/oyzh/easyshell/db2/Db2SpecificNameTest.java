@@ -2,7 +2,10 @@ package cn.oyzh.easyshell.db2;
 
 import org.junit.Test;
 
+import java.sql.SQLException;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -63,6 +66,47 @@ public class Db2SpecificNameTest {
         String renamed = ShellDb2Helper.renameRoutineDefinition(ddl, "FUNCTION", "func1", "func2");
         assertTrue(renamed.contains("CREATE FUNCTION \"DEMO\".\"func2\""));
         assertTrue(renamed.contains("SPECIFIC \"SQL261210092908720\""));
+    }
+
+    @Test
+    public void systemRoutineNamesAreFiltered() {
+        assertTrue("< 应识别为系统函数", ShellDb2Helper.isSystemRoutine("<"));
+        assertTrue("VARCHAR 应识别为系统函数", ShellDb2Helper.isSystemRoutine("varchar"));
+        assertTrue("EXPLAIN_* 应识别为系统函数", ShellDb2Helper.isSystemRoutine("EXPLAIN_GET_MSGS"));
+        assertFalse("用户函数不应被误判", ShellDb2Helper.isSystemRoutine("FN_DOUBLE"));
+        assertFalse("包含 explain 字样的用户函数不应被误判",
+                ShellDb2Helper.isSystemRoutine("MY_EXPLAIN_HELPER"));
+    }
+
+    @Test
+    public void ignorableDropErrorCoversAmbiguousRoutineName() {
+        SQLException ambiguous = new SQLException("AMBIGUOUS ROUTINE NAME: SQLSTATE=42725", "42725", -476);
+        assertTrue("DROP 遇到重载歧义应可忽略",
+                ShellDb2Helper.isIgnorableDropError("DROP FUNCTION \"<\"", ambiguous));
+        assertFalse("非 DROP 语句不应被忽略",
+                ShellDb2Helper.isIgnorableDropError("CREATE FUNCTION \"<\"", ambiguous));
+    }
+
+    @Test
+    public void ignorableDropErrorCoversDependentObject() {
+        SQLException dependent = new SQLException("object in use: SQLSTATE=42917", "42917", -658);
+        assertTrue("DROP 遇到对象被依赖应可忽略",
+                ShellDb2Helper.isIgnorableDropError("DROP TYPE \"aa\"", dependent));
+    }
+
+    @Test
+    public void dropDependencyErrorIsDetected() {
+        SQLException dependent = new SQLException("object in use: SQLSTATE=42917", "42917", -658);
+        assertTrue("传输删除遇到依赖应识别", ShellDb2Helper.isDropDependencyError(dependent));
+        assertFalse("其他错误不应被当成依赖",
+                ShellDb2Helper.isDropDependencyError(new SQLException("other", "42704", -204)));
+    }
+
+    @Test
+    public void nonDropErrorIsNotIgnored() {
+        SQLException dependent = new SQLException("object in use: SQLSTATE=42917", "42917", -658);
+        assertFalse("CREATE 遇到对象被依赖不能当成 DROP 容错",
+                ShellDb2Helper.isIgnorableDropError("CREATE TYPE \"aa\" AS INTEGER", dependent));
     }
 
     @Test
