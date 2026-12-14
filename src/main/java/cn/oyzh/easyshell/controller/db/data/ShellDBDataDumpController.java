@@ -165,6 +165,28 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
     }
 
     /**
+     * 构造转储默认文件名（含后缀），库名/表名为空时兜底为 dump，
+     * 避免拼出 "null_full.sql" 或 "_full.sql"。
+     *
+     * @param database  库名
+     * @param table     表名
+     * @param dumpType  转储类型（1=库，2=表）
+     * @param full      是否含数据
+     * @param extension 扩展名
+     * @return 默认文件名
+     */
+    static String defaultDumpFileName(String database, String table, int dumpType, boolean full, String extension) {
+        String name;
+        if (dumpType == 2) {
+            name = StringUtil.blankToDefault(table, "dump");
+        } else {
+            name = StringUtil.blankToDefault(database, "dump");
+        }
+        name += full ? "_full" : "_structure";
+        return appendDumpExtension(name, extension);
+    }
+
+    /**
      * 确保用户选择的文件也带转储扩展名
      *
      * @param file      选择的文件
@@ -187,21 +209,11 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
      */
     private boolean checkDumpFile() {
         if (this.dumpFile == null || !this.dumpFile.exists()) {
-            String name = "";
-            if (this.dumpType == 1) {
-                name = this.database.getText();
-            } else if (this.dumpType == 2) {
-                name = this.table.getText();
-            }
-            if (this.dataType.isFull()) {
-                name += "_full";
-            } else {
-                name += "_structure";
-            }
             String extension = this.capabilities.dumpExtension();
+            String name = defaultDumpFileName(this.database.getText(), this.table.getText(),
+                    this.dumpType, this.dataType.isFull(), extension);
             FileExtensionFilter filter = StringUtil.equalsIgnoreCase(extension, "js")
                     ? FXChooserHelper.jsExtensionFilter() : FXChooserHelper.sqlExtensionFilter();
-            name = appendDumpExtension(name, extension);
             this.dumpFile = FXChooserHelper.save(I18nHelper.saveFile(), name, List.of(filter), this.stage.stage());
             if (this.dumpFile != null) {
                 this.dumpFile = ensureDumpExtension(this.dumpFile, extension);
@@ -314,6 +326,9 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
             }
         }
         this.database.setText(scope);
+//        // 无库节点的方言（如 SQLite）可能传入空作用域，回退到方言默认作用域，
+//        // 避免默认文件名拼成 "null_full.sql" / "_full.sql"
+//        this.database.setText(StringUtil.blankToDefault(scope, this.adapter.defaultScope(this.dbClient)));
         if (this.dbInfo != null) {
             this.connect.setText(this.dbInfo.getName());
         }

@@ -70,7 +70,8 @@ public final class ShellSqliteViewFactory {
      * @param dataType 数据类型
      */
     public static void dumpData(ShellSqliteClient client, String tableName, int dumpType, int dataType) {
-        ShellDataViewFactory.dumpData(client, null, tableName, dumpType, dataType);
+        // SQLite 树无库节点，需显式给出默认库名（main），否则转储页默认文件名会变成 null_full.sql
+        ShellDataViewFactory.dumpData(client, client.defaultDatabaseName(), tableName, dumpType, dataType);
     }
 
     /**

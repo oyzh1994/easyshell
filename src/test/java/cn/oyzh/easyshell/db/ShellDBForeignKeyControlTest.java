@@ -6,6 +6,7 @@ import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
+import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBClient;
@@ -150,6 +151,27 @@ public class ShellDBForeignKeyControlTest {
             assertEquals(1, calls.size());
             assertNull(calls.get(0)[0]);
             assertEquals("demo", calls.get(0)[1]);
+        });
+    }
+
+    /**
+     * SQLite 单连接方言：即使引用库为空也必须查询被引用字段（客户端兜底 main）。
+     * 旧守卫把空库名拦掉，设计页「被引用字段」下拉恒为空。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void sqliteReferencedColumnsQueriedWithBlankScope() throws Exception {
+        runOnFx(() -> {
+            List<DBColumnSelectParam> calls = new ArrayList<>();
+            SQLiteForeignKey key = new SQLiteForeignKey("fk_sqlite");
+            key.setDbClient(trackingClient(calls, DBDialect.SQLITE));
+            key.setReferencedTable("parent");
+            key.getReferencedColumnControl();
+            assertEquals("被引用字段查询次数不正确", 1, calls.size());
+            assertNull("SQLite 单连接方言不应要求库名", calls.get(0).getDbName());
+            assertNull("SQLite 无模式层级", calls.get(0).getSchema());
+            assertEquals("parent", calls.get(0).getTableName());
         });
     }
 

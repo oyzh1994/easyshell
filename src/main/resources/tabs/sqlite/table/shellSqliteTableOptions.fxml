@@ -10,18 +10,23 @@
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableOptionsController" flexWidth="100%" flexHeight="100%">
     <!-- 选项区：WITHOUT ROWID / STRICT，后续新增表级选项在此追加 -->
-    <FXVBox flexWidth="100%">
-        <FXCheckBox fx:id="withoutRowid" text="%shell.sqlite.withoutRowid">
-            <VBox.margin>
+    <FXHBox flexWidth="100%">
+        <AccentLabel realHeight="30" realWidth="85" text="%base.options">
+            <HBox.margin>
                 <Insets left="20" top="10"/>
-            </VBox.margin>
+            </HBox.margin>
+        </AccentLabel>
+        <FXCheckBox fx:id="withoutRowid" text="%shell.sqlite.withoutRowid">
+            <HBox.margin>
+                <Insets left="10" top="15"/>
+            </HBox.margin>
         </FXCheckBox>
         <FXCheckBox fx:id="strict" text="%shell.sqlite.strict">
-            <VBox.margin>
-                <Insets left="20" top="15"/>
-            </VBox.margin>
+            <HBox.margin>
+                <Insets left="10" top="15"/>
+            </HBox.margin>
         </FXCheckBox>
-    </FXVBox>
+    </FXHBox>
     <!-- 表级约束作为选项之一 -->
     <FXHBox flexWidth="100%" realHeight="180">
         <AccentLabel realHeight="30" realWidth="85" text="%shell.sqlite.tableConstraints">

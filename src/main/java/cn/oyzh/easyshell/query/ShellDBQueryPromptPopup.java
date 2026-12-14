@@ -73,8 +73,10 @@ public abstract class ShellDBQueryPromptPopup<E extends DBQueryPromptItem, T ext
             shellEditor.activateIndex();
             T current = this.token;
             if (attempt < 20) {
+                // 需持续轮询：索引首次加载（尤其 SQLite 逐表 PRAGMA）常超过 100ms，
+                // 旧实现只在「已就绪」时才递归，未就绪直接断链，导致补全永久无提示。
                 TaskManager.startDelay(() -> {
-                    if (this.token == current && shellEditor.isIndexReady()) {
+                    if (this.token == current) {
                         this.handleToken(editor, attempt + 1);
                     }
                 }, 100);
