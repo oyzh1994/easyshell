@@ -47,7 +47,6 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
-import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
@@ -153,7 +152,7 @@ public class TreeLazyCountAllDatabaseTest {
         ShellSqliteTreeView sqlite = new ShellSqliteTreeView();
         add(sqlite, new ShellDBTablesTreeItem<ShellSqliteClient>(sqlite), "getTableSize");
         add(sqlite, new ShellDBViewsTreeItem<ShellSqliteClient>(sqlite), "getViewSize");
-        add(sqlite, new ShellSqliteFunctionsTreeItem(sqlite), "getFunctionSize");
+        add(sqlite, new ShellDBFunctionsTreeItem<ShellSqliteClient>(sqlite), "getFunctionSize");
 
         ShellMongoTreeView mongo = new ShellMongoTreeView();
         add(mongo, new ShellMongoCollectionsTreeItem(mongo), "getCollectionsSize");

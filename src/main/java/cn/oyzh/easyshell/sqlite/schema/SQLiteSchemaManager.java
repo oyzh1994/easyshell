@@ -376,7 +376,7 @@
 //        Pattern pattern = Pattern.compile(
 //                "(?is)^(\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?(?:UNIQUE\\s+)?"
 //                        + "(?:TABLE|INDEX|VIEW|TRIGGER)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
-//                        + "(\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|[^\\s(]+)");
+//                        + "(\\\"(?:[^\\\"]|\\\"\\\")*+\\\"|`(?:[^`]|``)*+`|\\[[^\\]]*\\]|[^\\s(]+)");
 //        Matcher matcher = pattern.matcher(sql);
 //        if (!matcher.find()) {
 //            return sql;

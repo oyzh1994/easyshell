@@ -5,12 +5,9 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
-import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutineTreeItem;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.application.Platform;
 import javafx.scene.control.MenuItem;
@@ -33,10 +30,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * H2 例程节点菜单测试。
+ * H2 例程节点菜单与信息页测试。
  * <p>
- * 锁定「过程节点用过程菜单、函数节点用函数菜单」以及两类节点均有信息入口，
- * 防止共用节点类时再次出现过程误用函数菜单、信息按钮缺失的问题。
+ * H2 与其余关系型数据库一致，函数/过程分组及对象节点直接使用 trees/db 公共实现；
+ * 本测试锁定公共节点在 H2 下的菜单文案与 DDL 重建行为。
  *
  * @author oyzh
  * @since 2026-12-14
@@ -50,7 +47,7 @@ public class H2RoutineMenuTest {
 
     @Test
     public void procedureNodeUsesProcedureMenu() throws Throwable {
-        List<String> texts = menuTexts(H2RoutineKind.PROCEDURE, "PROCEDURE");
+        List<String> texts = procedureMenuTexts();
         assertEquals(6, texts.size());
         assertEquals(I18nHelper.designProcedure(), texts.get(0));
         assertEquals(I18nHelper.renameProcedure(), texts.get(1));
@@ -61,7 +58,7 @@ public class H2RoutineMenuTest {
 
     @Test
     public void functionNodeUsesFunctionMenu() throws Throwable {
-        List<String> texts = menuTexts(H2RoutineKind.FUNCTION, "FUNCTION");
+        List<String> texts = functionMenuTexts();
         assertEquals(6, texts.size());
         assertEquals(I18nHelper.designFunction(), texts.get(0));
         assertEquals(I18nHelper.renameFunction(), texts.get(1));
@@ -72,8 +69,8 @@ public class H2RoutineMenuTest {
 
     @Test
     public void functionAndProcedureMenusAreDistinct() throws Throwable {
-        List<String> function = menuTexts(H2RoutineKind.FUNCTION, "FUNCTION");
-        List<String> procedure = menuTexts(H2RoutineKind.PROCEDURE, "PROCEDURE");
+        List<String> function = functionMenuTexts();
+        List<String> procedure = procedureMenuTexts();
         assertNotEquals("函数与过程的设计菜单文案不得相同", function.get(0), procedure.get(0));
         assertNotEquals("函数与过程的信息菜单文案不得相同", function.get(5), procedure.get(5));
     }
@@ -95,13 +92,13 @@ public class H2RoutineMenuTest {
             client.executeSqlSimple(null, schema,
                     "CREATE ALIAS MENU_PROC AS 'void run() { }'");
 
-            ShellInfoDefinition functionInfo = loadInfo(client, schema, "MENU_FN", "FUNCTION");
+            ShellInfoDefinition functionInfo = loadInfo(client, schema, "MENU_FN", true);
             assertNotNull("函数信息不应为空", functionInfo);
             assertTrue("函数信息应含定义", functionInfo.hasDefinition());
             assertTrue("函数信息应含创建语句", functionInfo.hasCreateDefinition());
             assertTrue(functionInfo.getCreateDefinition().contains("CREATE ALIAS"));
 
-            ShellInfoDefinition procedureInfo = loadInfo(client, schema, "MENU_PROC", "PROCEDURE");
+            ShellInfoDefinition procedureInfo = loadInfo(client, schema, "MENU_PROC", false);
             assertNotNull("过程信息不应为空", procedureInfo);
             assertTrue("过程信息应含创建语句", procedureInfo.hasCreateDefinition());
             assertTrue(procedureInfo.getCreateDefinition().contains("CREATE ALIAS"));
@@ -114,32 +111,51 @@ public class H2RoutineMenuTest {
     }
 
     /**
-     * 通过注入 client/schema 的树节点反射加载例程信息。
+     * 通过注入 client/schema 的公共节点反射加载例程信息。
      */
     private static ShellInfoDefinition loadInfo(ShellH2Client client, String schema,
-                                                String name, String type) throws Throwable {
+                                                String name, boolean function) throws Throwable {
         return onFx(() -> {
             H2Routine routine = new H2Routine();
-            routine.setType(type);
+            routine.setType(function ? "FUNCTION" : "PROCEDURE");
             routine.setName(name);
-            ShellH2RoutineTreeItem item = new ShellH2RoutineTreeItem(routine, new ShellH2TreeView()) {
-                @Override
-                public ShellH2Client client() {
-                    return client;
-                }
+            Object item = function
+                    ? new ShellDBFunctionTreeItem<ShellH2Client>(routine, new ShellH2TreeView()) {
+                        @Override
+                        public ShellH2Client client() {
+                            return client;
+                        }
 
-                @Override
-                public String dbName() {
-                    return null;
-                }
+                        @Override
+                        public String dbName() {
+                            return null;
+                        }
 
-                @Override
-                public String schema() {
-                    return schema;
-                }
-            };
+                        @Override
+                        public String schema() {
+                            return schema;
+                        }
+                    }
+                    : new ShellDBProcedureTreeItem<ShellH2Client>(routine, new ShellH2TreeView()) {
+                        @Override
+                        public ShellH2Client client() {
+                            return client;
+                        }
+
+                        @Override
+                        public String dbName() {
+                            return null;
+                        }
+
+                        @Override
+                        public String schema() {
+                            return schema;
+                        }
+                    };
             try {
-                Method method = ShellH2RoutineTreeItem.class.getDeclaredMethod("loadFunctionInfo");
+                String methodName = function ? "loadFunctionInfo" : "loadProcedureInfo";
+                Class<?> type = function ? ShellDBFunctionTreeItem.class : ShellDBProcedureTreeItem.class;
+                Method method = type.getDeclaredMethod(methodName);
                 method.setAccessible(true);
                 return (ShellInfoDefinition) method.invoke(item);
             } catch (Exception ex) {
@@ -160,25 +176,24 @@ public class H2RoutineMenuTest {
         return connect;
     }
 
-    private static List<String> menuTexts(H2RoutineKind kind, String type) throws Throwable {
+    private static List<String> functionMenuTexts() throws Throwable {
         return onFx(() -> {
-            ShellH2TreeView view = new ShellH2TreeView();
-            // 匿名子类暴露 protected 构造：过程/函数分组决定 isProcedure() 分派
-            ShellH2RoutinesTreeItem group = new ShellH2RoutinesTreeItem(view, kind) {
-            };
             H2Routine routine = new H2Routine();
-            routine.setType(type);
+            routine.setType("FUNCTION");
             routine.setName("R1");
-            ShellH2RoutineTreeItem item = new ShellH2RoutineTreeItem(routine, view);
-            group.addChild(item);
-            assertTrue("过程分组判断应与构造类型一致", item.isProcedure() == (kind == H2RoutineKind.PROCEDURE));
-            Object graphic = item.getValue().graphic();
-            Object groupGraphic = group.getValue().graphic();
-            boolean function = kind == H2RoutineKind.FUNCTION;
-            assertTrue("过程节点应使用过程图标",
-                    function ? graphic instanceof FunctionSVGGlyph : graphic instanceof ProcedureSVGGlyph);
-            assertTrue("过程分组应使用过程图标",
-                    function ? groupGraphic instanceof FunctionSVGGlyph : groupGraphic instanceof ProcedureSVGGlyph);
+            ShellDBFunctionTreeItem<ShellH2Client> item =
+                    new ShellDBFunctionTreeItem<>(routine, new ShellH2TreeView());
+            return item.getMenuItems().stream().map(MenuItem::getText).toList();
+        });
+    }
+
+    private static List<String> procedureMenuTexts() throws Throwable {
+        return onFx(() -> {
+            H2Routine routine = new H2Routine();
+            routine.setType("PROCEDURE");
+            routine.setName("R1");
+            ShellDBProcedureTreeItem<ShellH2Client> item =
+                    new ShellDBProcedureTreeItem<>(routine, new ShellH2TreeView());
             return item.getMenuItems().stream().map(MenuItem::getText).toList();
         });
     }

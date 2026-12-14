@@ -1699,8 +1699,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 return;
             }
             Matcher matcher = Pattern.compile(
-                            "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
-                                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
+                            "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)"
+                                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+))?)")
                     .matcher(definition);
             Map<String, String> tableRefs = new LinkedHashMap<>();
             while (matcher.find()) {

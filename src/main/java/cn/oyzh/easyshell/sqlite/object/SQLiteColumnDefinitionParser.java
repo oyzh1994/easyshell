@@ -24,10 +24,10 @@ import java.util.regex.Pattern;
 public final class SQLiteColumnDefinitionParser {
 
     private static final Pattern NAME = Pattern.compile(
-            "^((?:\"(?:[^\"]|\"\")*\")|(?:\\[[^\\]]*\\])|(?:`[^`]*`)|(?:[^\\s(]+))");
+            "^((?:\"(?:[^\"]|\"\")*+\")|(?:\\[[^\\]]*\\])|(?:`[^`]*`)|(?:[^\\s(]+))");
 
     private static final Pattern DEFAULT = Pattern.compile(
-            "\\bDEFAULT\\s+('(?:[^']|'')*'|\\([^)]*\\)|[^\\s,]+)", Pattern.CASE_INSENSITIVE);
+            "\\bDEFAULT\\s+('(?:[^']|'')*+'|\\([^)]*\\)|[^\\s,]+)", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern COLLATE = Pattern.compile(
             "\\bCOLLATE\\s+([^\\s,]+)", Pattern.CASE_INSENSITIVE);
@@ -49,7 +49,7 @@ public final class SQLiteColumnDefinitionParser {
             "\\s+(?:CONSTRAINT|PRIMARY\\s+KEY|NOT\\s+NULL|UNIQUE|DEFAULT|CHECK|COLLATE|GENERATED|REFERENCES)\\b",
             Pattern.CASE_INSENSITIVE);
 
-    private static final String IDENTIFIER = "(?:\"(?:[^\"]|\"\")*\"|\\[[^\\]]*\\]|`[^`]*`|[^\\s(]+)";
+    private static final String IDENTIFIER = "(?:\"(?:[^\"]|\"\")*+\"|\\[[^\\]]*\\]|`[^`]*`|[^\\s(]+)";
 
     private static final Pattern CREATE_TABLE = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?("

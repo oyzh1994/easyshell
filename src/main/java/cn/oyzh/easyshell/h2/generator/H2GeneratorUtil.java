@@ -343,8 +343,8 @@ public final class H2GeneratorUtil {
                 "(?is)^(\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?(?:UNIQUE\\s+)?"
                         + "(?:TABLE|INDEX|VIEW|TRIGGER)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
                         // 可选的「模式.」限定前缀，替换时一并丢弃，避免把模式名误当成对象名
-                        + "(?:(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|[^\\s.(]+)\\s*\\.\\s*)?"
-                        + "(\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|[^\\s(]+)");
+                        + "(?:(?:\\\"(?:[^\\\"]|\\\"\\\")*+\\\"|`(?:[^`]|``)*+`|[^\\s.(]+)\\s*\\.\\s*)?"
+                        + "(\\\"(?:[^\\\"]|\\\"\\\")*+\\\"|`(?:[^`]|``)*+`|[^\\s(]+)");
         Matcher matcher = pattern.matcher(sql);
         if (!matcher.find()) {
             return sql;
@@ -369,7 +369,7 @@ public final class H2GeneratorUtil {
         if (StringUtil.isBlank(sql) || StringUtil.isBlank(tableName)) {
             return sql;
         }
-        String identifier = "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[^\\s.(]+)";
+        String identifier = "(?:\"(?:[^\"]|\"\")*+\"|`(?:[^`]|``)*+`|[^\\s.(]+)";
         Pattern pattern = Pattern.compile(
                 "(?is)^(\\s*CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
                         + "(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
@@ -397,7 +397,7 @@ public final class H2GeneratorUtil {
         if (StringUtil.isBlank(sql) || StringUtil.isBlank(schema)) {
             return sql;
         }
-        String identifier = "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[^\\s.(]+)";
+        String identifier = "(?:\"(?:[^\"]|\"\")*+\"|`(?:[^`]|``)*+`|[^\\s.(]+)";
         Pattern pattern = Pattern.compile(
                 "(?is)^(\\s*CREATE\\s+TRIGGER\\s+)(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
                         + "(.*?)(\\s+ON\\s+)(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")(\\s.*)$");
@@ -424,7 +424,7 @@ public final class H2GeneratorUtil {
         if (StringUtil.isBlank(sql) || StringUtil.isBlank(schema)) {
             return sql;
         }
-        String identifier = "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[^\\s.(]+)";
+        String identifier = "(?:\"(?:[^\"]|\"\")*+\"|`(?:[^`]|``)*+`|[^\\s.(]+)";
         Pattern pattern = Pattern.compile(
                 "(?is)^(\\s*CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
                         + "(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
@@ -454,7 +454,7 @@ public final class H2GeneratorUtil {
         }
         String replacement = Matcher.quoteReplacement(newName);
         // 表名可能带「模式.」限定前缀，替换时保留前缀，只替换对象名
-        String qualifier = "((?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[\\w$]+)\\s*\\.\\s*)?";
+        String qualifier = "((?:\"(?:[^\"]|\"\")*+\"|`(?:[^`]|``)*+`|[\\w$]+)\\s*\\.\\s*)?";
         // 引号化表名：ON "old" / FROM "old" 等
         String result = sql.replaceAll("(?i)(\\b(?:ON|FROM|JOIN|UPDATE|INTO|TABLE)\\s+)"
                         + qualifier + "\"\\Q" + oldName + "\\E\"",
@@ -478,7 +478,7 @@ public final class H2GeneratorUtil {
         }
         Pattern pattern = Pattern.compile(
                 "(?is)(?:FROM|JOIN|UPDATE|INTO)\\s+"
-                        + "(?:(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[\\w$]+)\\s*\\.\\s*)*"
+                        + "(?:(?:\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[\\w$]+)\\s*\\.\\s*)*+"
                         + "(?:\"\\Q" + tableName + "\\E\"|`\\Q" + tableName + "\\E`|\\Q"
                         + tableName + "\\E)(?![\\w$])");
         return pattern.matcher(sql).find();

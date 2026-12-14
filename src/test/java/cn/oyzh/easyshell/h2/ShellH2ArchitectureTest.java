@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Column;
@@ -32,8 +33,8 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
@@ -550,10 +551,10 @@ public class ShellH2ArchitectureTest {
         assertNotNull(ShellDBTablesTreeItem.class.getMethod("onPrimaryDoubleClick"));
         assertNotNull(ShellDBViewsTreeItem.class.getMethod("onPrimaryDoubleClick"));
         assertNotNull(ShellDBQueriesTreeItem.class.getMethod("onPrimaryDoubleClick"));
-        assertNotNull(ShellH2FunctionsTreeItem.class.getMethod(
+        assertNotNull(ShellDBFunctionsTreeItem.class.getMethod(
                 "addFunction", DBFunction.class));
-        assertNotNull(ShellH2RoutinesTreeItem.class.getMethod(
-                "addProcedure", H2Routine.class));
+        assertNotNull(ShellDBProceduresTreeItem.class.getMethod(
+                "addProcedure", DBProcedure.class));
         assertNotNull(ShellH2TabPane.class.getDeclaredMethod(
                 "openFunctionDesign", H2Routine.class,
                 Class.forName("cn.oyzh.easyshell.db.routine.ShellFunctionTarget")));

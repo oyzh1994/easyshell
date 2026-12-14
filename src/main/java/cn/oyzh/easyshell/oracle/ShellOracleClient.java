@@ -1038,7 +1038,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     private static String renameNestedTableStores(String sql, String cloneSuffix, DBDialect dialect) {
         java.util.regex.Matcher matcher = Pattern
                 .compile("(?is)(NESTED\\s+TABLE\\s+(?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)"
-                        + "\\s+STORE\\s+AS\\s+)(\"(?:[^\"]|\"\")*\"|[A-Za-z][A-Za-z0-9_$#]*)")
+                        + "\\s+STORE\\s+AS\\s+)(\"(?:[^\"]|\"\")*+\"|[A-Za-z][A-Za-z0-9_$#]*)")
                 .matcher(sql);
         StringBuffer result = new StringBuffer();
         while (matcher.find()) {

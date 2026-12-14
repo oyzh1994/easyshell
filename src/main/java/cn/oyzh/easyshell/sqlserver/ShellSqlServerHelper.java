@@ -814,7 +814,7 @@ public class ShellSqlServerHelper {
         }
         // AS '...'
         matcher = java.util.regex.Pattern
-                .compile("(?is)\\bAS\\s+'((?:[^']|'')*)'")
+                .compile("(?is)\\bAS\\s+'((?:[^']|'')*+)'")
                 .matcher(createDefinition);
         if (matcher.find()) {
             return matcher.group(1).replace("''", "'").trim();

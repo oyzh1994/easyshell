@@ -13,11 +13,11 @@ import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
-import cn.oyzh.easyshell.trees.h2.procedure.ShellH2ProceduresTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
@@ -100,8 +100,8 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         items.add(new ShellDBViewsTreeItem<ShellH2Client>(this.getTreeView()));
         items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
         items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellH2FunctionsTreeItem(this.getTreeView()));
-        items.add(new ShellH2ProceduresTreeItem(this.getTreeView()));
+        items.add(new ShellDBFunctionsTreeItem<ShellH2Client>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellH2Client>(this.getTreeView()));
         items.add(new ShellDBSequencesTreeItem<ShellH2Client>(this.getTreeView()));
         items.add(new ShellDBQueriesTreeItem<ShellH2Client>(this.getTreeView()));
         items.add(new ShellH2TerminalTreeItem(this.getTreeView()));
@@ -324,29 +324,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         ShellH2QueryUtil.bindCompletion(editor, this.client());
     }
 
-    /**
-     * 获取函数分组节点
-     * <p>
-     * H2 函数与过程共用同一例程分组类型，返回类型由本方言收窄。
-     *
-     * @return 函数分组节点
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public ShellH2FunctionsTreeItem getFunctionTypeChild() {
-        return this.child(ShellH2FunctionsTreeItem.class);
-    }
-
-    /**
-     * 获取过程分组节点
-     *
-     * @return 过程分组节点
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public ShellH2ProceduresTreeItem getProcedureTypeChild() {
-        return this.child(ShellH2ProceduresTreeItem.class);
-    }
+    // 旧实现：函数/过程分组查找已由 ShellDBTreeItem#getFunctionTypeChild/#getProcedureTypeChild 统一提供，原文注释保留待清理
 
     // 旧实现：序列分组已由 ShellDBSchemaTreeItem#getSequenceTypeChild 统一提供，原文注释保留待清理
 

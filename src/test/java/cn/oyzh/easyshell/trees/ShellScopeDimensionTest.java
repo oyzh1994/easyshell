@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
@@ -109,7 +109,7 @@ public class ShellScopeDimensionTest {
             root.addChild(schemaItem);
             ShellDBTablesTreeItem<ShellH2Client> tablesItem = new ShellDBTablesTreeItem<ShellH2Client>(treeView);
             schemaItem.addChild(tablesItem);
-            ShellH2FunctionsTreeItem functionsItem = new ShellH2FunctionsTreeItem(treeView);
+            ShellDBFunctionsTreeItem<ShellH2Client> functionsItem = new ShellDBFunctionsTreeItem<>(treeView);
             schemaItem.addChild(functionsItem);
 
             // 根节点自报两个维度

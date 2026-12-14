@@ -25,16 +25,16 @@ import java.util.regex.Pattern;
 public final class H2ColumnDefinitionParser {
 
     private static final Pattern NAME = Pattern.compile(
-            "^((?:\"(?:[^\"]|\"\")*\")|(?:\\[[^\\]]*\\])|(?:`[^`]*`)|(?:[^\\s(]+))");
+            "^((?:\"(?:[^\"]|\"\")*+\")|(?:\\[[^\\]]*\\])|(?:`[^`]*`)|(?:[^\\s(]+))");
 
     private static final Pattern DEFAULT = Pattern.compile(
-            "\\bDEFAULT\\s+('(?:[^']|'')*'|\\([^)]*\\)|[^\\s,]+)", Pattern.CASE_INSENSITIVE);
+            "\\bDEFAULT\\s+('(?:[^']|'')*+'|\\([^)]*\\)|[^\\s,]+)", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern CHECK = Pattern.compile(
             "\\bCHECK\\s*\\((.*)\\)", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern COMMENT = Pattern.compile(
-            "\\bCOMMENT\\s+('(?:[^']|'')*')", Pattern.CASE_INSENSITIVE);
+            "\\bCOMMENT\\s+('(?:[^']|'')*+')", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern GENERATED = Pattern.compile(
             "\\bGENERATED\\s+ALWAYS\\s+AS\\s*\\((.*)\\)",
@@ -48,10 +48,11 @@ public final class H2ColumnDefinitionParser {
             "\\s+(?:CONSTRAINT|PRIMARY\\s+KEY|NOT\\s+NULL|UNIQUE|DEFAULT|CHECK|COMMENT|GENERATED|REFERENCES)\\b",
             Pattern.CASE_INSENSITIVE);
 
-    private static final String IDENTIFIER = "(?:\"(?:[^\"]|\"\")*\"|\\[[^\\]]*\\]|`[^`]*`|[^\\s(.]+)";
+    // 交替分支与外层量词均使用占有量词，避免未闭合引号/长限定名触发回溯爆栈
+    private static final String IDENTIFIER = "(?:\"(?:[^\"]|\"\")*+\"|\\[[^\\]]*+\\]|`[^`]*+`|[^\\s(.]+)";
 
     private static final String QUALIFIED_IDENTIFIER = IDENTIFIER
-            + "(?:\\s*\\.\\s*" + IDENTIFIER + ")*";
+            + "(?:\\s*\\.\\s*" + IDENTIFIER + ")*+";
 
     private static final Pattern CREATE_TABLE = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:(?:GLOBAL|LOCAL)\\s+)?"
@@ -60,8 +61,8 @@ public final class H2ColumnDefinitionParser {
                     + QUALIFIED_IDENTIFIER + ")");
 
     private static final Pattern FOREIGN_KEY = Pattern.compile(
-            "(?is)^(?:CONSTRAINT\\s+(" + QUALIFIED_IDENTIFIER + ")\\s+)?FOREIGN\\s+KEY\\s*\\((.*?)\\)\\s+"
-                    + "REFERENCES\\s+(" + QUALIFIED_IDENTIFIER + ")\\s*(?:\\((.*?)\\))?(.*)$");
+            "(?is)^(?:CONSTRAINT\\s+(" + QUALIFIED_IDENTIFIER + ")\\s+)?FOREIGN\\s+KEY\\s*\\(([^)]*)\\)\\s+"
+                    + "REFERENCES\\s+(" + QUALIFIED_IDENTIFIER + ")\\s*(?:\\(([^)]*)\\))?(.*)$");
 
     private static final Pattern CHECK_CONSTRAINT = Pattern.compile(
             "(?is)^(?:CONSTRAINT\\s+(" + QUALIFIED_IDENTIFIER + ")\\s+)?"
@@ -346,7 +347,7 @@ public final class H2ColumnDefinitionParser {
             return definition;
         }
         return definition.replaceFirst(
-                "(?is)^\\s*CONSTRAINT\\s+(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[^\\s]+)\\s+",
+                "(?is)^\\s*CONSTRAINT\\s+(?:\"(?:[^\"]|\"\")*+\"|`[^`]*+`|\\[[^\\]]*+\\]|[^\\s]+)\\s+",
                 "");
     }
 

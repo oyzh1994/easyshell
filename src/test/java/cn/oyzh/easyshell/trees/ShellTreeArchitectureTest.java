@@ -241,17 +241,19 @@ public class ShellTreeArchitectureTest {
                             continue;
                         }
                         String content = Files.readString(file);
-                        // H2 函数/过程共用同一例程实现，是薄子类，不计入 typical 分组
-                        if (content.contains("extends ShellH2RoutinesTreeItem")) {
-                            continue;
+                        // 整体注释停用的方言文件不参与编译，只校验其停用标注
+                        String stripped = content.replaceAll("(?m)^//.*$", "").strip();
+                        if (stripped.isEmpty()) {
+                            assertTrue(file.toString(), content.contains("已停用"));
+                        } else {
+                            assertTrue(file.toString(), content.contains("extends ShellDB" + kind[2] + "TreeItem<"));
                         }
-                        assertTrue(file.toString(), content.contains("extends ShellDB" + kind[2] + "TreeItem<"));
                         count++;
                     }
                 }
             }
         }
-        assertEquals(42, count);
+        assertEquals(44, count);
     }
 
     /**
@@ -1224,14 +1226,6 @@ public class ShellTreeArchitectureTest {
                     continue;
                 }
                 String name = file.getFileName().toString();
-                // H2 函数与过程共用同一例程模型，需要两个专属的具体节点值类承载差异，
-                // 它们是有意保留的实现，不属于应被停用的重复节点值。
-                boolean h2RoutineValue = relative.contains("/trees/h2/function/")
-                        && (name.equals("ShellH2RoutineTreeItemValue.java")
-                        || name.equals("ShellH2RoutinesTreeItemValue.java"));
-                if (h2RoutineValue) {
-                    continue;
-                }
                 if (!name.endsWith("TreeItemValue.java")
                         && !name.endsWith("TreeItemFilter.java")
                         && !name.matches("Shell(Mysql|Mariadb|H2)TreeItem\\.java")) {

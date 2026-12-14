@@ -72,7 +72,7 @@ public final class LLMToolAudit {
      * 无法按JSON解析时使用的敏感字段匹配规则
      */
     private static final Pattern SENSITIVE_TEXT_PATTERN = Pattern.compile(
-            "(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|secret[_-]?key|credential|cookie|authorization|sk)\\s*[:=]\\s*)(\"(?:\\\\.|[^\"])*\"|'(?:\\\\.|[^'])*'|[^,}\\s]+)");
+            "(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|secret[_-]?key|credential|cookie|authorization|sk)\\s*[:=]\\s*)(\"(?:\\\\.|[^\"\\\\])*+\"|'(?:\\\\.|[^'\\\\])*+'|[^,}\\s]+)");
 
     private final Path auditFile;
 

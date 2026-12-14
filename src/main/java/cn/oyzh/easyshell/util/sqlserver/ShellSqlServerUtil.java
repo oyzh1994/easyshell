@@ -56,8 +56,8 @@ private ShellSqlServerUtil() {
      */
     private static final Pattern INSERT_TARGET_PATTERN = Pattern.compile(
             "(?is)^\\s*INSERT\\s+INTO\\s+"
-                    + "(\\[(?:\\]\\]|[^\\]])+\\]|[A-Za-z_][A-Za-z0-9_$]*)"
-                    + "(?:\\s*\\.\\s*(\\[(?:\\]\\]|[^\\]])+\\]|[A-Za-z_][A-Za-z0-9_$]*))?");
+                    + "(\\[(?:\\]\\]|[^\\]])++\\]|[A-Za-z_][A-Za-z0-9_$]*)"
+                    + "(?:\\s*\\.\\s*(\\[(?:\\]\\]|[^\\]])++\\]|[A-Za-z_][A-Za-z0-9_$]*))?");
 
     /**
      * 解析INSERT目标表

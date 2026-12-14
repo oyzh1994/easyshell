@@ -35,8 +35,8 @@ public final class ShellViewDefinitionUtil {
      * FROM 后的表引用，支持 `库`.`表` 或 库.表
      */
     private static final Pattern FROM_PATTERN = Pattern.compile(
-            "(?is)\\bFROM\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
-                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)");
+            "(?is)\\bFROM\\s+((?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)"
+                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+))?)");
 
     /**
      * 构造ShellViewDefinitionUtil实例
@@ -93,8 +93,8 @@ public final class ShellViewDefinitionUtil {
         }
         // 字段名里的反引号在视图定义中会被转义成两个反引号
         String quotedSource = sourceColumn.replace("`", "``");
-        Pattern pattern = Pattern.compile("(?is)(?:`(?:[^`]|``)*`\\s*\\.\\s*)*`"
-                + Pattern.quote(quotedSource) + "`\\s+AS\\s+`((?:[^`]|``)+)`");
+        Pattern pattern = Pattern.compile("(?is)(?:`(?:[^`]|``)*+`\\s*\\.\\s*)*+`"
+                + Pattern.quote(quotedSource) + "`\\s+AS\\s+`((?:[^`]|``)++)`");
         Matcher matcher = pattern.matcher(definition);
         if (matcher.find()) {
             return unquote(matcher.group(1));

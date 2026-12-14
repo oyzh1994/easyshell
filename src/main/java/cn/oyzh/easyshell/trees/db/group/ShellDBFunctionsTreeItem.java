@@ -269,10 +269,11 @@ public class ShellDBFunctionsTreeItem<C extends ShellBaseClient & DBClient>
      * @param function 函数对象
      */
     public void addFunction(DBFunction function) {
-        if (function == null) {
+        if (function == null || StringUtil.isBlank(function.getName())) {
             return;
         }
         this.addItem(function);
+        this.refresh();
         ShellDBFunctionEventUtil.functionAdded(function, this.parent());
     }
 

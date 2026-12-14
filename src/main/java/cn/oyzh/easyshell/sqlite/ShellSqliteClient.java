@@ -1542,6 +1542,15 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     .filter(function -> StringUtil.equalsIgnoreCase(function.getName(), functionName))
                     .toList();
         }
+        // 公共信息页从 full 对象读取定义与建对象语句，这里按 SQLite 的模型补齐
+        if (entry.isFull()) {
+            for (SQLiteFunction function : functions) {
+                function.setDefinition(StringUtil.blankToDefault(function.getExpression(), function.getDefinition()));
+                if (!SQLiteFunction.KIND_BUILTIN.equals(function.getKind())) {
+                    function.setCreateDefinition(SQLiteFunctionCreateSqlGenerator.createFunction(function));
+                }
+            }
+        }
         return functions;
     }
 

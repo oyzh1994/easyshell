@@ -429,7 +429,7 @@ public class ShellDdlHelper {
      */
     private static final Pattern CREATE_OBJECT_NAME_PATTERN = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:OR\\s+(?:REPLACE|ALTER)\\s+)?"
-                    + "(?:(?:GLOBAL|LOCAL|TEMPORARY|TEMP|UNLOGGED|EDITIONABLE|NONEDITIONABLE|FORCE|NO\\s+FORCE|UNIQUE|BITMAP)\\s+)*"
+                    + "(?:(?:GLOBAL|LOCAL|TEMPORARY|TEMP|UNLOGGED|EDITIONABLE|NONEDITIONABLE|FORCE|NO\\s+FORCE|UNIQUE|BITMAP)\\s+)*+"
                     + "(?:TABLE|VIEW|SEQUENCE|FUNCTION|PROCEDURE|TRIGGER|TYPE|CLASS|SYNONYM)\\s+([^\\s(]+)");
 
     /**
@@ -466,7 +466,7 @@ public class ShellDdlHelper {
             "(?is)^(\\s*(?:CREATE|ALTER|DROP)\\s+"
                     + "(?:OR\\s+(?:REPLACE|ALTER)\\s+)?"
                     + "(?:(?:GLOBAL|LOCAL|TEMPORARY|TEMP|UNLOGGED|MATERIALIZED|EDITIONABLE|NONEDITIONABLE"
-                    + "|FORCE|NO\\s+FORCE|UNIQUE|BITMAP)\\s+)*"
+                    + "|FORCE|NO\\s+FORCE|UNIQUE|BITMAP)\\s+)*+"
                     + "(?:TABLE|VIEW|SEQUENCE|TRIGGER|FUNCTION|PROCEDURE|TYPE|DOMAIN|CLASS|SYNONYM)\\s+"
                     + "(?:BODY\\s+)?"
                     + "(?:IF\\s+(?:NOT\\s+)?EXISTS\\s+)?)"

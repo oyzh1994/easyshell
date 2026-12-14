@@ -14,9 +14,9 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
-import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
@@ -85,13 +85,25 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         return DEFAULT_DB_NAME;
     }
 
+    // 旧实现：函数分组查找已由 ShellDBTreeItem#getFunctionTypeChild 统一提供，原文注释保留待清理
+
     /**
-     * 获取函数分组节点
-     *
-     * @return 函数分组节点
+     * SQLite 的函数列表来自 PRAGMA function_list，均为不可持久化的内置函数，
+     * 因此公共函数节点不展示重命名、删除与克隆入口。
      */
-    public ShellSqliteFunctionsTreeItem getFunctionTypeChild() {
-        return this.child(ShellSqliteFunctionsTreeItem.class);
+    @Override
+    public boolean supportFunctionRename() {
+        return false;
+    }
+
+    @Override
+    public boolean supportFunctionDrop() {
+        return false;
+    }
+
+    @Override
+    public boolean supportFunctionClone() {
+        return false;
     }
 
     /**
@@ -170,7 +182,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         items.add(new ShellDBViewsTreeItem<ShellSqliteClient>(this.getTreeView()));
         items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
         items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellSqliteFunctionsTreeItem(this.getTreeView()));
+        items.add(new ShellDBFunctionsTreeItem<ShellSqliteClient>(this.getTreeView()));
         items.add(new ShellDBQueriesTreeItem<ShellSqliteClient>(this.getTreeView()));
         items.add(new ShellSqliteTerminalTreeItem(this.getTreeView()));
         return items;

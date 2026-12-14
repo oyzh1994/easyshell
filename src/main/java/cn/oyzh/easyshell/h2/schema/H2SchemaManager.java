@@ -344,7 +344,7 @@
 //        Pattern pattern = Pattern.compile(
 //                "(?is)^(\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?(?:UNIQUE\\s+)?"
 //                        + "(?:TABLE|INDEX|VIEW|TRIGGER)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
-//                        + "(\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|[^\\s(]+)");
+//                        + "(\\\"(?:[^\\\"]|\\\"\\\")*+\\\"|`(?:[^`]|``)*+`|[^\\s(]+)");
 //        Matcher matcher = pattern.matcher(sql);
 //        if (!matcher.find()) {
 //            return sql;
@@ -358,7 +358,7 @@
 //        }
 //        Pattern pattern = Pattern.compile(
 //                "(?is)(?:FROM|JOIN|UPDATE|INTO)\\s+"
-//                        + "(?:(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[\\w$]+)\\s*\\.\\s*)*"
+//                        + "(?:(?:\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[\\w$]+)\\s*\\.\\s*)*"
 //                        + "(?:\"\\Q" + tableName + "\\E\"|`\\Q" + tableName + "\\E`|\\Q"
 //                        + tableName + "\\E)(?![\\w$])");
 //        return pattern.matcher(sql).find();

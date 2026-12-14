@@ -34,16 +34,16 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
                     + "(BEFORE|AFTER|INSTEAD\\s+OF)\\s+(INSERT|UPDATE|DELETE)\\b");
 
     private static final Pattern CALL_CLASS = Pattern.compile(
-            "(?is)\\bCALL\\s+(?:\"((?:[^\"]|\"\")*)\"|'((?:[^']|'')*)'|([^\\s;]+))");
+            "(?is)\\bCALL\\s+(?:\"((?:[^\"]|\"\")*+)\"|'((?:[^']|'')*+)'|([^\\s;]+))");
 
     private static final Pattern AS_SOURCE = Pattern.compile(
-            "(?is)\\bAS\\s+((?:U&)?'(?:[^']|'')*')");
+            "(?is)\\bAS\\s+((?:U&)?'(?:[^']|'')*+')");
 
     private static final Pattern DOLLAR_SOURCE = Pattern.compile(
             "(?is)\\bAS\\s+\\$([A-Za-z_0-9]*)\\$(.*?)\\$\\1\\$");
 
     private static final Pattern JAVA_SQL = Pattern.compile(
-            "(?is)statement\\.execute\\((\"(?:\\\\.|[^\"])*\")\\)");
+            "(?is)statement\\.execute\\((\"(?:\\\\.|[^\"])*+\")\\)");
 
     /**
      * 构造触发器

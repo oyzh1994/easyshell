@@ -24,7 +24,6 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -206,7 +205,7 @@ public class InfoSmokeLocalTest {
                     try {
                         DBFunction fn = d.client().selectFunction(d.client().functionParam(null, null, "abs"));
                         assertNotNull("内置函数 abs 应可查询", fn);
-                        ShellDBFunctionTreeItem item = new ShellSqliteFunctionTreeItem(fn, ui.treeView);
+                        ShellDBFunctionTreeItem item = new ShellDBFunctionTreeItem(fn, ui.treeView);
                         ShellInfoDefinition data =
                                 loadInfo(item, "loadFunctionInfo");
                         assertNotNull("函数信息不应为 null", data);

@@ -23,8 +23,8 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 
     private static final Pattern CREATE_TRIGGER = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:FORCE\\s+)?TRIGGER\\s+"
-                    + "(?:(?:\"((?:[^\"]|\"\")*)\"|([A-Za-z_][\\w$]*))\\s*\\.\\s*)?"
-                    + "(?:\"((?:[^\"]|\"\")*)\"|([A-Za-z_][\\w$]*))");
+                    + "(?:(?:\"((?:[^\"]|\"\")*+)\"|([A-Za-z_][\\w$]*))\\s*\\.\\s*)?"
+                    + "(?:\"((?:[^\"]|\"\")*+)\"|([A-Za-z_][\\w$]*))");
 
     private final ShellH2Client client;
 
