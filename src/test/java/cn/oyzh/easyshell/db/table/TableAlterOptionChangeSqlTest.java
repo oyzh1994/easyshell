@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerat
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import org.junit.Test;
+import cn.oyzh.fx.db.table.DBTable;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -199,7 +200,7 @@ public class TableAlterOptionChangeSqlTest {
         return String.join("\n", sqlList);
     }
 
-    private static <T extends cn.oyzh.fx.db.table.DBTable> DBTableAlertParam<T> alertParam(T table) {
+    private static <T extends DBTable> DBTableAlertParam<T> alertParam(T table) {
         return new DBTableAlertParam<>(table);
     }
 

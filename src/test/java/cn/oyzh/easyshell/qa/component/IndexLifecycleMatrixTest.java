@@ -26,6 +26,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
@@ -215,8 +216,8 @@ public class IndexLifecycleMatrixTest {
 
             // 与树节点 rename 一致：先改库，再同步派发仍持有旧名的事件
             target.renameIndex(source, TAB_RENAMED);
-            cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent event =
-                    new cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent();
+            ShellDBIndexRenamedEvent event =
+                    new ShellDBIndexRenamedEvent();
             event.data(source);
             event.setTarget(target);
             event.setOldName(CLONE);

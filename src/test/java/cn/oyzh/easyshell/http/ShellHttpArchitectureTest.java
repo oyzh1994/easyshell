@@ -25,6 +25,10 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.domain.http.ShellHttpSetting;
+import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
+import cn.oyzh.easyshell.trees.http.collection.ShellHttpCollectionTreeItem;
+import cn.oyzh.i18n.I18nResourceBundle;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -98,7 +102,7 @@ public class ShellHttpArchitectureTest {
             try {
                 FXMLLoader loader = new FXMLLoader(
                         ShellHttpArchitectureTest.class.getResource("/tabs/http/shellHttpTab.fxml"));
-                loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
+                loader.setResources(I18nResourceBundle.INSTANCE);
                 Parent root = loader.load();
                 assertNotNull(root);
                 assertTrue(loader.getController() instanceof ShellHttpTabController);
@@ -142,7 +146,7 @@ public class ShellHttpArchitectureTest {
                         "/tabs/http/environment/shellHttpEnvironmentTab.fxml",
                         "/tabs/http/settings/shellHttpSettingsTab.fxml")) {
                     FXMLLoader loader = new FXMLLoader(ShellHttpArchitectureTest.class.getResource(resource));
-                    loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
+                    loader.setResources(I18nResourceBundle.INSTANCE);
                     Parent root = loader.load();
                     assertNotNull(resource, root);
                     assertNotNull(resource, loader.getController());
@@ -182,7 +186,7 @@ public class ShellHttpArchitectureTest {
                         "/fxml/connect/http/shellAddHttpConnect.fxml",
                         "/fxml/connect/http/shellUpdateHttpConnect.fxml")) {
                     FXMLLoader loader = new FXMLLoader(ShellHttpArchitectureTest.class.getResource(resource));
-                    loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
+                    loader.setResources(I18nResourceBundle.INSTANCE);
                     Parent root = loader.load();
                     assertNotNull(resource, root);
                     Object controller = loader.getController();
@@ -191,7 +195,7 @@ public class ShellHttpArchitectureTest {
                     proxyPane.setAccessible(true);
                     assertNotNull(resource, proxyPane.get(controller));
                     assertTrue(resource, proxyPane.get(controller)
-                            instanceof cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane);
+                            instanceof ShellProxyProviderPane);
                 }
             } catch (Throwable ex) {
                 error.set(ex);
@@ -227,7 +231,7 @@ public class ShellHttpArchitectureTest {
         assertNotNull(treeView.collectionsItem());
         assertEquals(1, treeView.collectionsItem().unfilteredChildren().size());
         assertTrue(treeView.collectionsItem().unfilteredChildren().getFirst()
-                instanceof cn.oyzh.easyshell.trees.http.collection.ShellHttpCollectionTreeItem);
+                instanceof ShellHttpCollectionTreeItem);
         assertEquals(1, treeView.collectionsItem().unfilteredChildren().getFirst()
                 .getChildren().size());
     }
@@ -270,10 +274,10 @@ public class ShellHttpArchitectureTest {
      */
     @Test
     public void defaultsToHttp11ForCompatibility() {
-        cn.oyzh.easyshell.domain.http.ShellHttpSetting settings = new cn.oyzh.easyshell.domain.http.ShellHttpSetting();
-        assertEquals(cn.oyzh.easyshell.domain.http.ShellHttpSetting.VERSION_HTTP_1_1, settings.getHttpVersion());
-        settings.setHttpVersion(cn.oyzh.easyshell.domain.http.ShellHttpSetting.VERSION_HTTP_2);
-        assertEquals(cn.oyzh.easyshell.domain.http.ShellHttpSetting.VERSION_HTTP_2,
+        ShellHttpSetting settings = new ShellHttpSetting();
+        assertEquals(ShellHttpSetting.VERSION_HTTP_1_1, settings.getHttpVersion());
+        settings.setHttpVersion(ShellHttpSetting.VERSION_HTTP_2);
+        assertEquals(ShellHttpSetting.VERSION_HTTP_2,
                 settings.copy().getHttpVersion());
     }
 

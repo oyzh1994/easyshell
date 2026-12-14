@@ -10,6 +10,8 @@ import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 
 import java.util.List;
+import cn.oyzh.fx.db.condition.DBCondition;
+import cn.oyzh.fx.db.condition.DBEqCondition;
 
 /**
  * 高级过滤场景：OR 连接、BETWEEN、IN 列表、混合条件、过滤后 count。
@@ -51,7 +53,7 @@ public class AdvancedFilterScenario implements RecordScenario {
 
         // 3) OR 连接：AGE=10 OR AGE=50
         RecordAssert.check(driver, matrix, name(), "or-join", () -> {
-            cn.oyzh.fx.db.condition.DBCondition eq = cn.oyzh.fx.db.condition.DBEqCondition.of(driver.db().dialect());
+            DBCondition eq = DBEqCondition.of(driver.db().dialect());
             DBRecordFilter f1 = driver.newFilter(age, eq, 10);
             DBRecordFilter f2 = driver.newFilter(age, eq, 50);
             // DBUtil.buildCondition 在拼接完当前条件后读取其 joinSymbol，作为与下一条条件的连接符；
@@ -63,7 +65,7 @@ public class AdvancedFilterScenario implements RecordScenario {
 
         // 4) OR / AND 混合优先级：AGE=10 OR AGE=30 AND AGE=30
         RecordAssert.check(driver, matrix, name(), "or-and-precedence", () -> {
-            cn.oyzh.fx.db.condition.DBCondition eq = cn.oyzh.fx.db.condition.DBEqCondition.of(driver.db().dialect());
+            DBCondition eq = DBEqCondition.of(driver.db().dialect());
             DBRecordFilter f1 = driver.newFilter(age, eq, 10);
             DBRecordFilter f2 = driver.newFilter(age, eq, 30);
             DBRecordFilter f3 = driver.newFilter(age, eq, 30);
@@ -75,7 +77,7 @@ public class AdvancedFilterScenario implements RecordScenario {
 
         // 5) 空连接符按 AND 处理
         RecordAssert.check(driver, matrix, name(), "blank-join-defaults-and", () -> {
-            cn.oyzh.fx.db.condition.DBCondition eq = cn.oyzh.fx.db.condition.DBEqCondition.of(driver.db().dialect());
+            DBCondition eq = DBEqCondition.of(driver.db().dialect());
             DBRecordFilter f1 = driver.newFilter(age, eq, 10);
             DBRecordFilter f2 = driver.newFilter(age, eq, 50);
             f1.setJoinSymbol(null);

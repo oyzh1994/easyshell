@@ -83,6 +83,8 @@ import javafx.scene.control.Tab;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil;
+import cn.oyzh.fx.db.table.DBTable;
 
 /**
  * MySQL 数据库标签页容器，负责各类功能标签的打开、查找与事件响应
@@ -1016,15 +1018,15 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
         // 按公共 Target 契约处理，并用方言隔离事件
-        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+        if (!(event.getDbItem() instanceof ShellTableTarget<?> target)
                 || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            var tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
-                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
-                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
+                tab = new ShellDBTableDesignTab();
+                tab.init((DBTable) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);

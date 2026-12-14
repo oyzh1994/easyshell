@@ -24,6 +24,7 @@ import java.sql.Struct;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.common.util.HexUtil;
 
 /**
  * @author oyzh
@@ -917,7 +918,7 @@ public class ShellDamengDataUtil {
             return DBUtil.wrapString(value.toString(), DBDialect.DAMENG);
         }
         if (value instanceof byte[] bytes) {
-            return "0x" + cn.oyzh.common.util.HexUtil.encodeHexStr(bytes, false);
+            return "0x" + HexUtil.encodeHexStr(bytes, false);
         }
         if (value instanceof Struct || value instanceof Array) {
             Object nested = valueStandardization(value);

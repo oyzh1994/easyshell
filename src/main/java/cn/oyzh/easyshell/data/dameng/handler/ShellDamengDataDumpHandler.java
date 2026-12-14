@@ -38,6 +38,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 
 /**
  * Dameng数据转储处理器
@@ -392,12 +393,12 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
         if (CollectionUtil.isEmpty(fkColumnSets)) {
             return false;
         }
-        List<cn.oyzh.fx.db.index.DBIndexColumn> indexColumns = index.getColumns();
+        List<DBIndexColumn> indexColumns = index.getColumns();
         if (CollectionUtil.isEmpty(indexColumns)) {
             return false;
         }
         Set<String> indexSet = new HashSet<>();
-        for (cn.oyzh.fx.db.index.DBIndexColumn column : indexColumns) {
+        for (DBIndexColumn column : indexColumns) {
             indexSet.add(column.getColumnName().toUpperCase(Locale.ROOT));
         }
         for (Set<String> fkColumns : fkColumnSets) {

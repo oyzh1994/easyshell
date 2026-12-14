@@ -20,6 +20,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.UUID;
+import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
@@ -104,7 +105,7 @@ public class QueryResultTabUiTest {
     private static void assertTabs(CoverageMatrix matrix, DbDriver driver,
                                    ShellDBQueryMainTabController controller,
                                    String scenario, String sql, int expectedTabs, String message) {
-        cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check(driver, matrix, scenario, driver.id(), () -> {
+        ScenarioAssert.check(driver, matrix, scenario, driver.id(), () -> {
             try {
                 runOnFx(() -> {
                     invoke(controller, "doRun", sql);
@@ -115,7 +116,7 @@ public class QueryResultTabUiTest {
                     java.util.List<Tab> tabs = pane.getTabs();
                     return tabs == null ? 0 : tabs.size();
                 });
-                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.equals(expectedTabs, actual, message);
+                ScenarioAssert.equals(expectedTabs, actual, message);
             } catch (Throwable ex) {
                 throw new RuntimeException(ex);
             }

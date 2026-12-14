@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import cn.oyzh.easyshell.ssh.ShellSSHUtil;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -277,7 +278,7 @@ public class TerminalRealMatrixTest {
                 drain(shell.getInputStream(), 300);
                 write(shell, "printf '\\033]7;file://qa-host/tmp/osc-real\\007'; pwd\n");
                 String out = drain(shell.getInputStream(), 800);
-                String resolved = cn.oyzh.easyshell.ssh.ShellSSHUtil.resolveWorkerDir(out, "/root");
+                String resolved = ShellSSHUtil.resolveWorkerDir(out, "/root");
                 ScenarioAssert.equals("/tmp/osc-real", resolved, "真实 OSC7 目录解析");
             } finally {
                 client.close();

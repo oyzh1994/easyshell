@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -328,7 +329,7 @@ public class H2GeneratorSqlTest {
         record.put("D", "2026-01-15 00:00:00");
         record.put("T", "1970-01-01 09:30:00");
 
-        String sql = cn.oyzh.easyshell.util.h2.ShellH2DataUtil.toInsertSql(
+        String sql = ShellH2DataUtil.toInsertSql(
                 "DATETIME_TEST", List.of(date, time), List.of(record)).getFirst();
         assertTrue(sql, sql.contains("'2026-01-15'"));
         assertTrue(sql, sql.contains("'09:30:00'"));
@@ -348,7 +349,7 @@ public class H2GeneratorSqlTest {
         record.put("ENABLED", "true");
         record.put("JSON_DATA", "");
 
-        String sql = cn.oyzh.easyshell.util.h2.ShellH2DataUtil.toInsertSql(
+        String sql = ShellH2DataUtil.toInsertSql(
                 "TYPED_TEST", List.of(enabled, json), List.of(record)).getFirst();
         assertTrue(sql, sql.contains("true"));
         assertFalse(sql, sql.contains("'true'"));

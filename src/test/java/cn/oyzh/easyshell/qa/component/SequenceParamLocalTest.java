@@ -32,6 +32,7 @@ import org.junit.Test;
 
 import java.math.BigInteger;
 import java.util.List;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.scalar;
 import static org.junit.Assert.assertFalse;
@@ -373,14 +374,14 @@ public class SequenceParamLocalTest {
         sequence.setCycle(cycle);
         DBSequenceCreateParam<H2Sequence> param = new DBSequenceCreateParam<>(null, "PUBLIC");
         param.setSequence(sequence);
-        ((cn.oyzh.easyshell.h2.ShellH2Client) d.client()).createSequence(param);
+        ((ShellH2Client) d.client()).createSequence(param);
     }
 
     private void alter(DbDriver d, H2Sequence original, H2Sequence target) {
         DBSequenceAlertParam<H2Sequence> param = new DBSequenceAlertParam<>(null, "PUBLIC");
         param.setOriginalSequence(original);
         param.setSequence(target);
-        ((cn.oyzh.easyshell.h2.ShellH2Client) d.client()).alertSequence(param);
+        ((ShellH2Client) d.client()).alertSequence(param);
     }
 
     private void rejectAlter(DbDriver d, H2Sequence original, H2Sequence target) {
@@ -408,7 +409,7 @@ public class SequenceParamLocalTest {
     }
 
     private H2Sequence select(DbDriver d, String name) {
-        return ((cn.oyzh.easyshell.h2.ShellH2Client) d.client())
+        return ((ShellH2Client) d.client())
                 .selectSequence(new DBSequenceSelectParam(null, "PUBLIC", name));
     }
 

@@ -22,6 +22,7 @@ import org.junit.Test;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
@@ -99,7 +100,7 @@ public class ZkFullMatrixTest {
             String out = eval(() -> {
                 ZKTerminalPane pane = new ZKTerminalPane();
                 pane.init(client);
-                cn.oyzh.fx.terminal.execute.TerminalExecuteResult c = pane.eval("create " + node + " zkfull-value");
+                TerminalExecuteResult c = pane.eval("create " + node + " zkfull-value");
                 if (c == null || c.getException() != null) {
                     throw new AssertionError("create 失败", c == null ? null : c.getException());
                 }

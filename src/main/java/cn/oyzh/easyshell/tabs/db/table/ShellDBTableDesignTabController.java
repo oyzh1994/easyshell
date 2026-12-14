@@ -52,6 +52,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
+import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.util.DBUtil;
 
 /**
  * 统一表设计页内容组件。
@@ -783,7 +785,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
             this.indexTable.selectLast();
         } else if (this.tabPane.isSelectedTab("foreignKeyTab")) {
             DBForeignKey foreignKey = this.target.newForeignKey();
-            foreignKey.setName(cn.oyzh.fx.db.util.DBUtil.genForeignKeyName());
+            foreignKey.setName(DBUtil.genForeignKeyName());
             foreignKey.setCreated(true);
             this.target.initDesignForeignKey(foreignKey, this.typedItems(this.columnTable, DBColumn.class), this.designTableName());
             this.addObject(this.foreignKeyTable, foreignKey);
@@ -796,7 +798,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
             this.triggerTable.selectLast();
         } else if (this.tabPane.isSelectedTab("checkTab")) {
             DBCheck check = this.target.newCheck();
-            check.setName(cn.oyzh.fx.db.util.DBUtil.genCheckName());
+            check.setName(DBUtil.genCheckName());
             this.target.initDesignCheck(check);
             this.addObject(this.checkTable, check);
             this.checkTable.selectLast();
@@ -826,7 +828,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         if (item == null) {
             return;
         }
-        String name = item instanceof cn.oyzh.fx.db.object.DBNameObject named ? named.getName() : null;
+        String name = item instanceof DBNameObject named ? named.getName() : null;
         if (!item.isCreated() && !MessageBox.confirm(ShellI18nHelper.confirmDelete(name), this.getWindow())) {
             return;
         }

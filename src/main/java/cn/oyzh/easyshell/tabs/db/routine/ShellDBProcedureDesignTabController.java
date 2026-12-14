@@ -32,6 +32,8 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 
 /**
  * 统一存储过程设计页控制器。
@@ -93,7 +95,7 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
     private FXTextArea comment;
 
     @FXML
-    private cn.oyzh.easyshell.fx.db.ShellDBEditor preview;
+    private ShellDBEditor preview;
 
     /**
      * 定义编辑器
@@ -335,7 +337,7 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
             if (this.newData) {
                 this.target.designCreateProcedure(temp);
                 DBProcedure created = this.target.designSelectProcedure(this.procedureName);
-                if (this.target.getProcedureTypeChild() instanceof cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem<?> group) {
+                if (this.target.getProcedureTypeChild() instanceof ShellDBProceduresTreeItem<?> group) {
                     group.addProcedure(created);
                 }
                 this.initDBListener();

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import cn.oyzh.easyshell.h2.object.H2Schema;
 
 import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 
@@ -328,8 +329,8 @@ public final class ShellH2QueryUtil {
     private static List<String> userSchemas(ShellH2Client client) {
         List<String> schemas = new ArrayList<>();
         try {
-            for (cn.oyzh.easyshell.h2.object.H2Schema schema
-                    : client.<cn.oyzh.easyshell.h2.object.H2Schema>selectSchemas(null)) {
+            for (H2Schema schema
+                    : client.<H2Schema>selectSchemas(null)) {
                 String name = schema == null ? null : schema.getName();
                 if (name == null || name.isBlank()) {
                     continue;

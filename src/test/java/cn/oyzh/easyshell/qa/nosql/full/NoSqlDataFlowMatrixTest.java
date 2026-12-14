@@ -58,6 +58,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 
 import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.isTrue;
@@ -787,8 +788,8 @@ public class NoSqlDataFlowMatrixTest {
             handler.doAction();
             check(ZK, MATRIX, "zk.acl", "ACL 随导出导入往返保留", () -> {
                 isTrue(ctx.client.exists(ns + "/node"), "ACL 节点应重建");
-                eq(cn.oyzh.easyshell.util.zk.ShellZKACLUtil.toAclStr(digestAcl),
-                        cn.oyzh.easyshell.util.zk.ShellZKACLUtil.toAclStr(ctx.client.getACL(ns + "/node")),
+                eq(ShellZKACLUtil.toAclStr(digestAcl),
+                        ShellZKACLUtil.toAclStr(ctx.client.getACL(ns + "/node")),
                         "ACL 字符串往返一致");
             });
         } finally {

@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
+import cn.oyzh.easyshell.query.redis.ShellRedisQueryResult;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
@@ -313,14 +315,14 @@ public class RedisFullMatrixTest {
         String k = key("q");
         try {
             check(REDIS, MATRIX, "query.get-set", "query() 执行 SET/GET 并回读结果", () -> {
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryParam set = new cn.oyzh.easyshell.query.redis.ShellRedisQueryParam();
+                ShellRedisQueryParam set = new ShellRedisQueryParam();
                 set.setDbIndex(0);
                 set.setContent("SET " + k + " query-value");
                 org.junit.Assert.assertTrue("SET 查询应成功", client.query(set).isSuccess());
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryParam get = new cn.oyzh.easyshell.query.redis.ShellRedisQueryParam();
+                ShellRedisQueryParam get = new ShellRedisQueryParam();
                 get.setDbIndex(0);
                 get.setContent("GET " + k);
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryResult r = client.query(get);
+                ShellRedisQueryResult r = client.query(get);
                 org.junit.Assert.assertTrue("GET 查询应成功", r.isSuccess());
                 String val = r.getResult() instanceof byte[] bytes ? new String(bytes, java.nio.charset.StandardCharsets.UTF_8) : str(r.getResult());
                 org.junit.Assert.assertTrue("结果应为 query-value: " + val, val.contains("query-value"));
@@ -341,12 +343,12 @@ public class RedisFullMatrixTest {
         String lk = key("ql");
         try {
             check(REDIS, MATRIX, "query.hash-list", "query() 执行 HSET/HGETALL/RPUSH/LRANGE", () -> {
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryParam hset = new cn.oyzh.easyshell.query.redis.ShellRedisQueryParam();
+                ShellRedisQueryParam hset = new ShellRedisQueryParam();
                 hset.setDbIndex(0);
                 hset.setContent("HSET " + k + " f v");
                 org.junit.Assert.assertTrue("HSET 查询应成功", client.query(hset).isSuccess());
                 eq("v", client.hget(0, k, "f"), "query 写入后 hget 回读");
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryParam rpush = new cn.oyzh.easyshell.query.redis.ShellRedisQueryParam();
+                ShellRedisQueryParam rpush = new ShellRedisQueryParam();
                 rpush.setDbIndex(0);
                 rpush.setContent("RPUSH " + lk + " a b");
                 org.junit.Assert.assertTrue("RPUSH 查询应成功", client.query(rpush).isSuccess());
@@ -364,10 +366,10 @@ public class RedisFullMatrixTest {
         ShellRedisClientV2 client = open();
         try {
             check(REDIS, MATRIX, "query.malformed", "非法命令 query 返回 success=false 且 message 非空", () -> {
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryParam p = new cn.oyzh.easyshell.query.redis.ShellRedisQueryParam();
+                ShellRedisQueryParam p = new ShellRedisQueryParam();
                 p.setDbIndex(0);
                 p.setContent("DEFINITELY_NOT_A_REDIS_COMMAND arg");
-                cn.oyzh.easyshell.query.redis.ShellRedisQueryResult r = client.query(p);
+                ShellRedisQueryResult r = client.query(p);
                 org.junit.Assert.assertFalse("非法命令应失败", r.isSuccess());
                 org.junit.Assert.assertTrue("失败应带消息", r.getMessage() != null && !r.getMessage().isBlank());
             });

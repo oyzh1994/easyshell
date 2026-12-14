@@ -39,6 +39,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
 import java.util.UUID;
+import cn.oyzh.fx.db.DBClient;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.scalar;
@@ -185,7 +186,7 @@ public class RoutineLiveMatrixTest {
         }
     }
 
-    private void run(DbDriver d, cn.oyzh.fx.db.DBClient client, String database,
+    private void run(DbDriver d, DBClient client, String database,
                      boolean mysql, CoverageMatrix matrix) {
         d.execute("DROP TABLE IF EXISTS `" + AUDIT + "`");
         d.execute("CREATE TABLE `" + AUDIT + "` (`V` VARCHAR(20))");
@@ -312,7 +313,7 @@ public class RoutineLiveMatrixTest {
         d.execute("DROP TABLE IF EXISTS `" + AUDIT + "`");
     }
 
-    private void runDb2(DbDriver d, cn.oyzh.fx.db.DBClient client, String database,
+    private void runDb2(DbDriver d, DBClient client, String database,
                         String schema, CoverageMatrix matrix) {
         d.execute("CREATE TABLE " + schema + "." + AUDIT + " (V VARCHAR(20))");
 
@@ -480,12 +481,12 @@ public class RoutineLiveMatrixTest {
         return procedure;
     }
 
-    private static DBFunction findFunction(cn.oyzh.fx.db.DBClient client, String database,
+    private static DBFunction findFunction(DBClient client, String database,
                                            String schema, String name) {
         return client.selectFunction(new DBFunctionSelectParam(database, schema, name));
     }
 
-    private static DBProcedure findProcedure(cn.oyzh.fx.db.DBClient client, String database,
+    private static DBProcedure findProcedure(DBClient client, String database,
                                              String schema, String name) {
         return client.selectProcedure(new DBProcedureSelectParam(database, schema, name));
     }
@@ -572,11 +573,11 @@ public class RoutineLiveMatrixTest {
         return param;
     }
 
-    private static DBFunction findFunction(cn.oyzh.fx.db.DBClient client, String database, String name) {
+    private static DBFunction findFunction(DBClient client, String database, String name) {
         return client.selectFunction(new DBFunctionSelectParam(database, null, name));
     }
 
-    private static DBProcedure findProcedure(cn.oyzh.fx.db.DBClient client, String database, String name) {
+    private static DBProcedure findProcedure(DBClient client, String database, String name) {
         return client.selectProcedure(new DBProcedureSelectParam(database, null, name));
     }
 

@@ -49,6 +49,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.http.ShellHttpLLMTools;
+import cn.oyzh.easyshell.internal.ShellLLMTools;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -152,8 +154,8 @@ public class LLMToolsLiveRegressionTest {
                 new ShellFileLLMTools<>(),
                 new ShellLocalLLMTools(),
                 new ShellLocalExecutionLLMTools(),
-                new cn.oyzh.easyshell.http.ShellHttpLLMTools(),
-                new cn.oyzh.easyshell.internal.ShellLLMTools()
+                new ShellHttpLLMTools(),
+                new ShellLLMTools()
         );
         for (Object tool : tools) {
             for (ToolSpecification specification : ToolSpecifications.toolSpecificationsFrom(tool)) {

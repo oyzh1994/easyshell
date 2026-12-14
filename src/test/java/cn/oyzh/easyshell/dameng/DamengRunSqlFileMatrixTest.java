@@ -254,7 +254,7 @@ public class DamengRunSqlFileMatrixTest {
                 isTrue(!content.contains("Index structure for INDEX"), "单表转储不应含外键自动索引"));
         // 单表转储文件不含父表建表语句，带 FK 的子表在「全空库」无法独立建表（被引用表不存在）。
         // 这是单表转储的固有语义限制（父表需预先存在或走整库转储），显式 SKIP 记录，不静默略过。
-        cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(DRIVER, MATRIX, "single-dump-restore-fk",
+        ScenarioAssert.skip(DRIVER, MATRIX, "single-dump-restore-fk",
                 "单表带FK在纯空库还原", "单表转储按设计不含父表；带FK子表需目标库已存在父表或改走整库转储");
 
         dropSchema(SINGLE);

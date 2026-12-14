@@ -26,6 +26,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import cn.oyzh.easyshell.dameng.object.DamengForeignKey;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 
 /**
  * db工具类
@@ -843,12 +845,12 @@ private ShellDamengUtil() {
         if (client == null || StringUtil.isEmpty(schema) || StringUtil.isEmpty(tableName)) {
             return names;
         }
-        List<cn.oyzh.easyshell.dameng.object.DamengForeignKey> foreignKeys = client.selectForeignKeys(
-                new cn.oyzh.fx.db.param.DBForeignKeySelectParam(null, schema, tableName));
+        List<DamengForeignKey> foreignKeys = client.selectForeignKeys(
+                new DBForeignKeySelectParam(null, schema, tableName));
         if (CollectionUtil.isEmpty(foreignKeys)) {
             return names;
         }
-        for (cn.oyzh.easyshell.dameng.object.DamengForeignKey fk : foreignKeys) {
+        for (DamengForeignKey fk : foreignKeys) {
             String refTable = fk.getReferencedTable();
             String name = fk.getName();
             if (StringUtil.isNotEmpty(name) && StringUtil.equalsIgnoreCase(refTable, tableName)) {

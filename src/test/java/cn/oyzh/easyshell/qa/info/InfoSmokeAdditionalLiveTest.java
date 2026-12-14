@@ -54,6 +54,28 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
+import cn.oyzh.easyshell.db.info.ShellInfoDatabase;
+import cn.oyzh.easyshell.db2.object.Db2Sequence;
+import cn.oyzh.easyshell.oracle.object.OracleSequence;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
+import cn.oyzh.easyshell.qa.data.DataExtremeSupport;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
+import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
+import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
+import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
+import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
+import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.easyshell.util.db.ShellDBDatabaseInfoUtil;
+import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.info.InfoSmokeSupport.assertDatabase;
@@ -88,7 +110,7 @@ public class InfoSmokeAdditionalLiveTest {
     public void postgresqlAdditionalInfo() throws Throwable {
         caseOf("PG", "127.0.0.1", 15432, "postgres", "postgres", "public",
                 ShellPrototype.POSTGRESQL, ShellPostgresqlClient::new, DBDialect.POSTGRESQL, "pg",
-                (c, tree) -> new cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem(
+                (c, tree) -> new ShellPostgresqlSchemaTreeItem(
                         ((ShellPostgresqlClient) c).schema(null, "public"), tree),
                 false);
     }
@@ -97,7 +119,7 @@ public class InfoSmokeAdditionalLiveTest {
     public void sqlServerAdditionalInfo() throws Throwable {
         caseOf("SQLSERVER", "127.0.0.1", 14333, "sa", "master", "dbo",
                 ShellPrototype.SQLSERVER, ShellSqlServerClient::new, DBDialect.SQLSERVER, "sqlserver",
-                (c, tree) -> new cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem(
+                (c, tree) -> new ShellSqlServerSchemaTreeItem(
                         ((ShellSqlServerClient) c).schema(null, "dbo"), tree),
                 true);
     }
@@ -107,7 +129,7 @@ public class InfoSmokeAdditionalLiveTest {
         String db = env("MYSQL_DATABASE", "mysql");
         caseOf("MYSQL", "127.0.0.1", 13306, "root", db, null,
                 ShellPrototype.MYSQL, ShellMysqlClient::new, DBDialect.MYSQL, "mysql",
-                (c, tree) -> new cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem(
+                (c, tree) -> new ShellMysqlDatabaseTreeItem(
                         ((ShellMysqlClient) c).database(db), tree),
                 false);
     }
@@ -117,7 +139,7 @@ public class InfoSmokeAdditionalLiveTest {
         String db = env("MARIADB_DATABASE", "mysql");
         caseOf("MARIADB", "127.0.0.1", 33306, "root", db, null,
                 ShellPrototype.MARIADB, ShellMariadbClient::new, DBDialect.MARIADB, "mariadb",
-                (c, tree) -> new cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem(
+                (c, tree) -> new ShellMariadbDatabaseTreeItem(
                         ((ShellMariadbClient) c).database(db), tree),
                 false);
     }
@@ -127,7 +149,7 @@ public class InfoSmokeAdditionalLiveTest {
         String user = env("ORACLE_USER", "system").toUpperCase(Locale.ROOT);
         caseOf("ORACLE", "127.0.0.1", 31521, "system", "FREEPDB1", user,
                 ShellPrototype.ORACLE, ShellOracleClient::new, DBDialect.ORACLE, "oracle",
-                (c, tree) -> new cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem(
+                (c, tree) -> new ShellOracleSchemaTreeItem(
                         ((ShellOracleClient) c).schema(null, user), tree),
                 false);
     }
@@ -136,7 +158,7 @@ public class InfoSmokeAdditionalLiveTest {
     public void db2AdditionalInfo() throws Throwable {
         caseOf("DB2", "127.0.0.1", 15000, "db2inst1", "testdb", "DB2INST1",
                 ShellPrototype.DB2, ShellDb2Client::new, DBDialect.DB2, "db2",
-                (c, tree) -> new cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem(
+                (c, tree) -> new ShellDb2SchemaTreeItem(
                         ((ShellDb2Client) c).schema(null, "DB2INST1"), tree),
                 false);
     }
@@ -146,7 +168,7 @@ public class InfoSmokeAdditionalLiveTest {
         String schema = System.getProperty("dameng.schema", env("DAMENG_SCHEMA", "SYSDBA"));
         caseOf("DAMENG", "127.0.0.1", 15237, "SYSDBA", "DAMENG", schema,
                 ShellPrototype.DAMENG, ShellDamengClient::new, DBDialect.DAMENG, "dameng",
-                (c, tree) -> new cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem(
+                (c, tree) -> new ShellDamengSchemaTreeItem(
                         ((ShellDamengClient) c).schema(null, schema), tree),
                 false);
     }
@@ -200,12 +222,12 @@ public class InfoSmokeAdditionalLiveTest {
         String trigger = "QA_ISX_TR_" + sfx;
         String sequence = "QA_ISX_S_" + sfx;
         String type = "QA_ISX_Y_" + sfx;
-        String qt = cn.oyzh.easyshell.qa.data.DataExtremeSupport.qname(d, lane.schema, table);
-        String qa = cn.oyzh.easyshell.qa.data.DataExtremeSupport.qname(d, lane.schema, audit);
+        String qt = DataExtremeSupport.qname(d, lane.schema, table);
+        String qa = DataExtremeSupport.qname(d, lane.schema, audit);
 
         ShellDBTreeView tree = runOnFx(() -> {
             ShellDBTreeView view = lane.treeFactory.get();
-            view.setClient((cn.oyzh.easyshell.internal.ShellBaseClient) lane.client);
+            view.setClient((ShellBaseClient) lane.client);
             return view;
         });
         ShellDBTreeItem scope = runOnFx(() -> {
@@ -380,11 +402,11 @@ public class InfoSmokeAdditionalLiveTest {
 
     private static void createSequence(DBClient client, Lane lane, String name) {
         DBSequence seq = switch (lane.id) {
-            case "pg" -> new cn.oyzh.easyshell.postgresql.object.PostgresqlSequence(name);
-            case "sqlserver" -> new cn.oyzh.easyshell.sqlserver.object.SqlServerSequence(name);
-            case "db2" -> new cn.oyzh.easyshell.db2.object.Db2Sequence(name);
-            case "oracle" -> new cn.oyzh.easyshell.oracle.object.OracleSequence(name);
-            case "dameng" -> new cn.oyzh.easyshell.dameng.object.DamengSequence(name);
+            case "pg" -> new PostgresqlSequence(name);
+            case "sqlserver" -> new SqlServerSequence(name);
+            case "db2" -> new Db2Sequence(name);
+            case "oracle" -> new OracleSequence(name);
+            case "dameng" -> new DamengSequence(name);
             default -> throw new IllegalStateException("no sequence for " + lane.id);
         };
         seq.setDbName(lane.dbName);
@@ -404,7 +426,7 @@ public class InfoSmokeAdditionalLiveTest {
 
     private static DBSequence sequenceOf(Lane lane, String name) {
         return lane.client.selectSequence(
-                new cn.oyzh.fx.db.param.DBSequenceSelectParam(lane.dbName, lane.schema, name));
+                new DBSequenceSelectParam(lane.dbName, lane.schema, name));
     }
 
     private static boolean hasSequence(String id) {
@@ -447,12 +469,12 @@ public class InfoSmokeAdditionalLiveTest {
         };
     }
 
-    private static cn.oyzh.easyshell.db.info.ShellInfoDatabase databaseInfo(Lane lane, Object databaseObject)
+    private static ShellInfoDatabase databaseInfo(Lane lane, Object databaseObject)
             throws Exception {
-        java.lang.reflect.Method method = cn.oyzh.easyshell.util.db.ShellDBDatabaseInfoUtil.class
-                .getDeclaredMethod("of", DBDialect.class, String.class, cn.oyzh.fx.db.object.DBObject.class);
+        java.lang.reflect.Method method = ShellDBDatabaseInfoUtil.class
+                .getDeclaredMethod("of", DBDialect.class, String.class, DBObject.class);
         method.setAccessible(true);
-        return (cn.oyzh.easyshell.db.info.ShellInfoDatabase) method.invoke(null,
+        return (ShellInfoDatabase) method.invoke(null,
                 lane.dialect, lane.dbName, databaseObject);
     }
 
@@ -499,13 +521,13 @@ public class InfoSmokeAdditionalLiveTest {
             this.client = client;
             this.scopeFactory = scopeFactory;
             this.treeFactory = switch (dialect) {
-                case POSTGRESQL -> cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView::new;
-                case SQLSERVER -> cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView::new;
-                case MYSQL -> cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView::new;
-                case MARIADB -> cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView::new;
-                case ORACLE -> cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView::new;
-                case DB2 -> cn.oyzh.easyshell.trees.db2.ShellDb2TreeView::new;
-                case DAMENG -> cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView::new;
+                case POSTGRESQL -> ShellPostgresqlTreeView::new;
+                case SQLSERVER -> ShellSqlServerTreeView::new;
+                case MYSQL -> ShellMysqlTreeView::new;
+                case MARIADB -> ShellMariadbTreeView::new;
+                case ORACLE -> ShellOracleTreeView::new;
+                case DB2 -> ShellDb2TreeView::new;
+                case DAMENG -> ShellDamengTreeView::new;
                 default -> throw new IllegalStateException("no tree for " + dialect);
             };
         }

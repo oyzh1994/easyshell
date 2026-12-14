@@ -14,6 +14,7 @@ import java.lang.reflect.Method;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.i18n.I18nResourceBundle;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -40,7 +41,7 @@ public class ShellHttpRequestSyncTest {
             try {
                 FXMLLoader loader = new FXMLLoader(ShellHttpRequestSyncTest.class.getResource(
                         "/tabs/http/request/shellHttpRequestTab.fxml"));
-                loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
+                loader.setResources(I18nResourceBundle.INSTANCE);
                 Parent root = loader.load();
                 ShellHttpRequestTabController controller = loader.getController();
                 Field requestField = ShellHttpRequestTabController.class.getDeclaredField("request");

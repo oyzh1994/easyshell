@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Objects;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库视图节点
@@ -228,7 +229,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      * @return 克隆视图名称
      */
     protected String cloneName() {
-        return cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+        return ShellDdlHelper.cloneObjectName(
                 this.viewName(), DBUtil.genCloneName(), this.getDialect());
     }
 

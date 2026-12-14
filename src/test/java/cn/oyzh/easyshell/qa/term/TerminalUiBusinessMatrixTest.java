@@ -12,6 +12,8 @@ import org.junit.Test;
 
 import java.lang.reflect.Method;
 import java.util.List;
+import cn.oyzh.easyshell.ssh.exec.ShellSSHDiskInfo;
+import cn.oyzh.easyshell.ssh.exec.ShellSSHExecParser;
 
 import static org.junit.Assert.assertFalse;
 
@@ -215,13 +217,13 @@ public class TerminalUiBusinessMatrixTest {
     @Test
     public void serverInfoParsing() {
         ScenarioAssert.check(UI, MATRIX, "ui.server-info", "磁盘/进程/端口解析", () -> {
-            List<?> disks = cn.oyzh.easyshell.ssh.exec.ShellSSHExecParser.diskForLinux(
+            List<?> disks = ShellSSHExecParser.diskForLinux(
                     "Filesystem Size Used Avail Use% Mounted on\n/dev/sda1 100G 40G 60G 40% /\n");
             ScenarioAssert.equals(1, disks.size(), "磁盘解析条数");
             ScenarioAssert.equals("40%",
-                    ((cn.oyzh.easyshell.ssh.exec.ShellSSHDiskInfo) disks.get(0)).getUse(), "磁盘使用率");
+                    ((ShellSSHDiskInfo) disks.get(0)).getUse(), "磁盘使用率");
             ScenarioAssert.equals(List.of(),
-                    cn.oyzh.easyshell.ssh.exec.ShellSSHExecParser.diskForLinux(""), "空输出解析");
+                    ShellSSHExecParser.diskForLinux(""), "空输出解析");
             List<ShellProcessInfo> processes =
                     ShellProcessParser.psForUnix(
                             "USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND\n"

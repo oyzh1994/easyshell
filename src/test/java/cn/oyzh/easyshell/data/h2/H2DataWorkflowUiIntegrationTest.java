@@ -55,6 +55,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 
 /**
  * H2 数据工作流 UI 层真实调用测试。
@@ -328,7 +329,7 @@ public class H2DataWorkflowUiIntegrationTest {
     public void transportsObjectsToAnotherSchema() throws Throwable {
         client.createSchema(new H2Schema(TARGET_SCHEMA));
         try {
-            Map<ShellDataObjectType, List<cn.oyzh.fx.db.data.dto.DBDataTransportObject>> objects =
+            Map<ShellDataObjectType, List<DBDataTransportObject>> objects =
                     new EnumMap<>(ShellDataObjectType.class);
             objects.put(ShellDataObjectType.TABLE, List.of(transportObject(TABLE)));
             objects.put(ShellDataObjectType.VIEW, List.of(transportObject(VIEW)));
@@ -608,8 +609,8 @@ public class H2DataWorkflowUiIntegrationTest {
      * @param name 名称
      * @return 传输对象
      */
-    private static cn.oyzh.fx.db.data.dto.DBDataTransportObject transportObject(String name) {
-        cn.oyzh.fx.db.data.dto.DBDataTransportObject object = new cn.oyzh.fx.db.data.dto.DBDataTransportObject();
+    private static DBDataTransportObject transportObject(String name) {
+        DBDataTransportObject object = new DBDataTransportObject();
         object.setName(name);
         return object;
     }

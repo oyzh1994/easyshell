@@ -7,6 +7,7 @@ import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.Cursor;
+import cn.oyzh.easyshell.domain.ShellConnect;
 
 /**
  * 数据库终端标签页
@@ -97,7 +98,7 @@ public class ShellDBTerminalTab extends RichTab {
      *
      * @return 连接信息
      */
-    public cn.oyzh.easyshell.domain.ShellConnect shellConnect() {
+    public ShellConnect shellConnect() {
         return this.controller().shellConnect();
     }
 }

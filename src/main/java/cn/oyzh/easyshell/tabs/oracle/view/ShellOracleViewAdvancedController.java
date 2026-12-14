@@ -7,6 +7,7 @@ import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import javafx.fxml.FXML;
+import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 
 /**
  * Oracle 视图高级特性面板（只读 + 安全性）
@@ -46,13 +47,13 @@ public class ShellOracleViewAdvancedController implements ShellDBViewAdvanced {
 
     @Override
     public void bindChanged(DBStatusListener listener) {
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.readonly, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.securityType, listener);
+        DBStatusListenerManager.bindListener(this.readonly, listener);
+        DBStatusListenerManager.bindListener(this.securityType, listener);
     }
 
     @Override
     public void unbindChanged(DBStatusListener listener) {
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.readonly, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.securityType, listener);
+        DBStatusListenerManager.unbindListener(this.readonly, listener);
+        DBStatusListenerManager.unbindListener(this.securityType, listener);
     }
 }

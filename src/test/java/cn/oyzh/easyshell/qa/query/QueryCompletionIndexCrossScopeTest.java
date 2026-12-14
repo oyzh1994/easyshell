@@ -26,6 +26,13 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
+import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
+import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
+import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 
 import static org.junit.Assert.assertTrue;
 
@@ -61,11 +68,11 @@ public class QueryCompletionIndexCrossScopeTest {
             String scopeA = PostgresqlDataAdapter.scopeName(ep.database, a);
             String scopeB = PostgresqlDataAdapter.scopeName(ep.database, b);
             run("pg", client, scopeA, scopeB,
-                    (c, sc) -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellPostgresqlQueryUtil.useScope(fc, sc),
+                    () -> ShellPostgresqlQueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellPostgresqlQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellPostgresqlQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, ep.database, b, "\""));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + a + "\" CASCADE",
@@ -88,11 +95,11 @@ public class QueryCompletionIndexCrossScopeTest {
             String scopeA = SqlServerDataAdapter.scopeName(ep.database, a);
             String scopeB = SqlServerDataAdapter.scopeName(ep.database, b);
             run("sqlserver", client, scopeA, scopeB,
-                    (c, sc) -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellSqlServerQueryUtil.useScope(fc, sc),
+                    () -> ShellSqlServerQueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellSqlServerQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellSqlServerQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, ep.database, b, "\""));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS [" + a + "]", "DROP SCHEMA IF EXISTS [" + b + "]");
@@ -112,11 +119,11 @@ public class QueryCompletionIndexCrossScopeTest {
             ddl(client, "CREATE DATABASE `" + a + "`");
             ddl(client, "CREATE DATABASE `" + b + "`");
             run("mysql", client, a, b,
-                    (c, sc) -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellMysqlQueryUtil.useScope(fc, sc),
+                    () -> ShellMysqlQueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellMysqlQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellMysqlQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, b, null, "`"));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + a + "`", "DROP DATABASE IF EXISTS `" + b + "`");
@@ -136,11 +143,11 @@ public class QueryCompletionIndexCrossScopeTest {
             ddl(client, "CREATE DATABASE `" + a + "`");
             ddl(client, "CREATE DATABASE `" + b + "`");
             run("mariadb", client, a, b,
-                    (c, sc) -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellMariadbQueryUtil.useScope(fc, sc),
+                    () -> ShellMariadbQueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellMariadbQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellMariadbQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, b, null, "`"));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + a + "`", "DROP DATABASE IF EXISTS `" + b + "`");
@@ -160,11 +167,11 @@ public class QueryCompletionIndexCrossScopeTest {
             ddl(client, "CREATE SCHEMA " + a);
             ddl(client, "CREATE SCHEMA " + b);
             run("db2", client, a, b,
-                    (c, sc) -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellDb2QueryUtil.useScope(fc, sc),
+                    () -> ShellDb2QueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellDb2QueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellDb2QueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, ep.database, b, "\""));
         } finally {
             close(client, ep.database, "DROP SCHEMA " + a + " RESTRICT", "DROP SCHEMA " + b + " RESTRICT");
@@ -184,11 +191,11 @@ public class QueryCompletionIndexCrossScopeTest {
             ddl(client, "CREATE SCHEMA \"" + a + "\"");
             ddl(client, "CREATE SCHEMA \"" + b + "\"");
             run("dameng", client, a, b,
-                    (c, sc) -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellDamengQueryUtil.useScope(fc, sc),
+                    () -> ShellDamengQueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellDamengQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellDamengQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, ep.database, b, "\""));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + a + "\" CASCADE",
@@ -217,11 +224,11 @@ public class QueryCompletionIndexCrossScopeTest {
             client.start(10000);
             final ShellOracleClient fc = client;
             run("oracle", client, a, b,
-                    (c, sc) -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.useScope(fc, sc),
-                    () -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.refreshIndex(fc),
+                    (c, sc) -> ShellOracleQueryUtil.useScope(fc, sc),
+                    () -> ShellOracleQueryUtil.refreshIndex(fc),
                     (cid, sc) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.getTables(cid, sc)),
-                    (cid, sc) -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                            ShellOracleQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellOracleQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, ep.database, b, "\""));
         } finally {
             dropOracleSchema(ep, a);

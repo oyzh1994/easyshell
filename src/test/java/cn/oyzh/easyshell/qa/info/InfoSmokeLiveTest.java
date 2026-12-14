@@ -61,6 +61,43 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengView;
+import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db2.object.Db2Table;
+import cn.oyzh.easyshell.db2.object.Db2View;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
+import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleView;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
+import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
+import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
+import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
+import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
+import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
+import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
+import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
+import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
+import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.view.DBView;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.info.InfoSmokeSupport.assertDefinition;
@@ -278,15 +315,15 @@ public class InfoSmokeLiveTest {
             java.util.List<DBIndex> indexes = ((DBClient) lane.client).selectIndexes(
                     ((DBClient) lane.client).indexesParam(lane.dbName, lane.schema, table));
             if (indexes.isEmpty()) {
-                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-index", "capability",
+                ScenarioAssert.skip(driver, matrix, "info-index", "capability",
                         "方言未回读该表索引（主键索引目录差异）");
             } else {
                 final DBIndex idx0 = indexes.get(0);
                 final String idxName = idx0.getName();
                 assertIndex(driver, matrix, lane.id, "info-index", lane.id + " 索引信息加载", idxName, () -> {
                     try {
-                        cn.oyzh.easyshell.db.index.ShellIndexTarget target =
-                                (cn.oyzh.easyshell.db.index.ShellIndexTarget) scopeItem;
+                        ShellIndexTarget target =
+                                (ShellIndexTarget) scopeItem;
                         return runOnFx(() -> loadInfoDirect(new ShellDBIndexTreeItem(idx0, lane.tree, target), "loadIndexInfo"));
                     } catch (Throwable ex) {
                         throw ComponentTestSupport.rethrow(ex);
@@ -294,13 +331,13 @@ public class InfoSmokeLiveTest {
                 });
             }
             // 函数信息（用户点名）：从目录取一个现有函数，用公共基类节点反射加载
-            java.util.List<? extends cn.oyzh.fx.db.routine.DBFunction> functions =
+            java.util.List<? extends DBFunction> functions =
                     ((DBClient) lane.client).selectFunctions(lane.dbName, lane.schema);
             if (functions.isEmpty()) {
-                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-function", "capability",
+                ScenarioAssert.skip(driver, matrix, "info-function", "capability",
                         "方言目录无可查询函数");
             } else {
-                final cn.oyzh.fx.db.routine.DBFunction fn0 = functions.get(0);
+                final DBFunction fn0 = functions.get(0);
                 assertDefinition(driver, matrix, lane.id, "info-function", lane.id + " 函数信息加载", fn0.getName(), () -> {
                     try {
                         return runOnFx(() -> {
@@ -314,18 +351,18 @@ public class InfoSmokeLiveTest {
                 });
             }
             // 过程信息：目录有过程则加载，否则 SKIP（引擎/权限差异）
-            java.util.List<? extends cn.oyzh.fx.db.routine.DBProcedure> procedures =
+            java.util.List<? extends DBProcedure> procedures =
                     ((DBClient) lane.client).selectProcedures(lane.dbName, lane.schema);
             if (procedures.isEmpty()) {
-                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-procedure", "capability",
+                ScenarioAssert.skip(driver, matrix, "info-procedure", "capability",
                         "方言目录无可查询过程");
             } else {
-                final cn.oyzh.fx.db.routine.DBProcedure pr0 = procedures.get(0);
+                final DBProcedure pr0 = procedures.get(0);
                 assertDefinition(driver, matrix, lane.id, "info-procedure", lane.id + " 过程信息加载", pr0.getName(), () -> {
                     try {
                         return runOnFx(() -> {
-                            cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem item =
-                                    new cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem(pr0, lane.tree);
+                            ShellDBProcedureTreeItem item =
+                                    new ShellDBProcedureTreeItem(pr0, lane.tree);
                             scopeItem.addChild(item);
                             return loadInfoDirect(item, "loadProcedureInfo");
                         });
@@ -339,7 +376,7 @@ public class InfoSmokeLiveTest {
             if (lane.dialect == DBDialect.MYSQL || lane.dialect == DBDialect.MARIADB) {
                 eventCreated = createEvent(lane, event, table);
                 if (!eventCreated) {
-                    cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-event",
+                    ScenarioAssert.skip(driver, matrix, "info-event",
                             "capability", "方言未能创建事件");
                 } else {
                     assertDefinition(driver, matrix, lane.id, "info-event", lane.id + " 事件信息加载", event, () -> {
@@ -360,7 +397,7 @@ public class InfoSmokeLiveTest {
                     });
                 }
             } else {
-                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-event",
+                ScenarioAssert.skip(driver, matrix, "info-event",
                         "capability", "方言不支持数据库事件");
             }
         } finally {
@@ -409,33 +446,33 @@ public class InfoSmokeLiveTest {
         assertNotNull("表对象未回读", table);
         ShellDBTableTreeItem item;
         try {
-            item = (ShellDBTableTreeItem) this.dialectTableItem(lane, (cn.oyzh.fx.db.table.DBTable) table, lane.tree);
+            item = (ShellDBTableTreeItem) this.dialectTableItem(lane, (DBTable) table, lane.tree);
         } catch (Exception ex) {
             throw ComponentTestSupport.rethrow(ex);
         }
-        cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem group =
-                new cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem(lane.tree);
+        ShellDBTablesTreeItem group =
+                new ShellDBTablesTreeItem(lane.tree);
         scopeItem.addChild(group);
         group.addChild(item);
         return new DBTableHolder(item);
     }
 
-    private Object dialectTableItem(Lane lane, cn.oyzh.fx.db.table.DBTable table, RichTreeView tree) throws Exception {
+    private Object dialectTableItem(Lane lane, DBTable table, RichTreeView tree) throws Exception {
         return switch (lane.dialect) {
-            case POSTGRESQL -> new cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem(
-                    (cn.oyzh.easyshell.postgresql.object.PostgresqlTable) table, tree);
-            case SQLSERVER -> new cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem(
-                    (cn.oyzh.easyshell.sqlserver.object.SqlServerTable) table, tree);
-            case MYSQL -> new cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem(
-                    (cn.oyzh.easyshell.mysql.object.MysqlTable) table, tree);
-            case MARIADB -> new cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem(
-                    (cn.oyzh.easyshell.mariadb.object.MariadbTable) table, tree);
-            case ORACLE -> new cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem(
-                    (cn.oyzh.easyshell.oracle.object.OracleTable) table, tree);
-            case DB2 -> new cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem(
-                    (cn.oyzh.easyshell.db2.object.Db2Table) table, tree);
-            case DAMENG -> new cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem(
-                    (cn.oyzh.easyshell.dameng.object.DamengTable) table, tree);
+            case POSTGRESQL -> new ShellPostgresqlTableTreeItem(
+                    (PostgresqlTable) table, tree);
+            case SQLSERVER -> new ShellSqlServerTableTreeItem(
+                    (SqlServerTable) table, tree);
+            case MYSQL -> new ShellMysqlTableTreeItem(
+                    (MysqlTable) table, tree);
+            case MARIADB -> new ShellMariadbTableTreeItem(
+                    (MariadbTable) table, tree);
+            case ORACLE -> new ShellOracleTableTreeItem(
+                    (OracleTable) table, tree);
+            case DB2 -> new ShellDb2TableTreeItem(
+                    (Db2Table) table, tree);
+            case DAMENG -> new ShellDamengTableTreeItem(
+                    (DamengTable) table, tree);
             default -> throw new UnsupportedOperationException("no table item for " + lane.dialect);
         };
     }
@@ -445,33 +482,33 @@ public class InfoSmokeLiveTest {
         assertNotNull("视图对象未回读", view);
         ShellDBViewTreeItem item;
         try {
-            item = this.dialectViewItem(lane, (cn.oyzh.fx.db.view.DBView) view, lane.tree);
+            item = this.dialectViewItem(lane, (DBView) view, lane.tree);
         } catch (Exception ex) {
             throw ComponentTestSupport.rethrow(ex);
         }
-        cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem group =
-                new cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem(lane.tree);
+        ShellDBViewsTreeItem group =
+                new ShellDBViewsTreeItem(lane.tree);
         scopeItem.addChild(group);
         group.addChild(item);
         return new DBViewHolder(item);
     }
 
-    private ShellDBViewTreeItem dialectViewItem(Lane lane, cn.oyzh.fx.db.view.DBView view, RichTreeView tree) throws Exception {
+    private ShellDBViewTreeItem dialectViewItem(Lane lane, DBView view, RichTreeView tree) throws Exception {
         return switch (lane.dialect) {
-            case POSTGRESQL -> new cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem(
-                    (cn.oyzh.easyshell.postgresql.object.PostgresqlView) view, tree);
-            case SQLSERVER -> new cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem(
-                    (cn.oyzh.easyshell.sqlserver.object.SqlServerView) view, tree);
-            case MYSQL -> new cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem(
-                    (cn.oyzh.easyshell.mysql.object.MysqlView) view, tree);
-            case MARIADB -> new cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem(
-                    (cn.oyzh.easyshell.mariadb.object.MariadbView) view, tree);
-            case ORACLE -> new cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem(
-                    (cn.oyzh.easyshell.oracle.object.OracleView) view, tree);
-            case DB2 -> new cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem(
-                    (cn.oyzh.easyshell.db2.object.Db2View) view, tree);
-            case DAMENG -> new cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem(
-                    (cn.oyzh.easyshell.dameng.object.DamengView) view, tree);
+            case POSTGRESQL -> new ShellPostgresqlViewTreeItem(
+                    (PostgresqlView) view, tree);
+            case SQLSERVER -> new ShellSqlServerViewTreeItem(
+                    (SqlServerView) view, tree);
+            case MYSQL -> new ShellMysqlViewTreeItem(
+                    (MysqlView) view, tree);
+            case MARIADB -> new ShellMariadbViewTreeItem(
+                    (MariadbView) view, tree);
+            case ORACLE -> new ShellOracleViewTreeItem(
+                    (OracleView) view, tree);
+            case DB2 -> new ShellDb2ViewTreeItem(
+                    (Db2View) view, tree);
+            case DAMENG -> new ShellDamengViewTreeItem(
+                    (DamengView) view, tree);
             default -> throw new UnsupportedOperationException("no view item for " + lane.dialect);
         };
     }

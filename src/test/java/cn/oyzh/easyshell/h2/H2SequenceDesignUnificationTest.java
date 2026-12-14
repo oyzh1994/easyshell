@@ -32,6 +32,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -124,9 +128,9 @@ public class H2SequenceDesignUnificationTest {
         assertTrue("H2 序列生成器不得独立维护一套拼接",
                 DBSqlGenerator.class.isAssignableFrom(H2SequenceSqlGenerator.class));
         assertNotNull(H2SequenceSqlGenerator.class.getConstructor());
-        assertEquals(cn.oyzh.fx.db.DBDialect.H2, new H2SequenceSqlGenerator().getDialect());
+        assertEquals(DBDialect.H2, new H2SequenceSqlGenerator().getDialect());
         assertNotNull("公共模板方法应允许把原序列交给 DBClient",
-                cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget.class.getMethod(
+                ShellDBScopeTarget.class.getMethod(
                         "alertSequence", DBSequence.class, DBSequence.class));
     }
 
@@ -172,7 +176,7 @@ public class H2SequenceDesignUnificationTest {
             client.alertSequence(param);
 
             H2Sequence saved = client.selectSequence(
-                    new cn.oyzh.fx.db.param.DBSequenceSelectParam(null, schema, "SEQ_UNIFY"));
+                    new DBSequenceSelectParam(null, schema, "SEQ_UNIFY"));
             assertNotNull("修改后应能回读序列", saved);
             assertEquals("公共路径应能写入当前值", BigInteger.TEN, saved.getCurrentVal());
         } finally {
@@ -274,7 +278,7 @@ public class H2SequenceDesignUnificationTest {
                 "openSequenceDesign", DBSequence.class, ShellSequenceTarget.class));
         try {
             ShellH2TabPane.class.getMethod("openSequenceDesign",
-                    H2Sequence.class, cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem.class);
+                    H2Sequence.class, ShellDBSequencesTreeItem.class);
             fail("旧独立设计页的 openSequenceDesign 签名不应保留");
         } catch (NoSuchMethodException expected) {
             // 预期：旧签名已移除

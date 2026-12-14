@@ -37,6 +37,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
  * mariadb数据库节点
@@ -56,7 +57,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param database 数据库对象
      * @param treeView 树视图
      */
-    public ShellMariadbDatabaseTreeItem(MariadbDatabase database, cn.oyzh.fx.gui.tree.view.RichTreeView treeView) {
+    public ShellMariadbDatabaseTreeItem(MariadbDatabase database, RichTreeView treeView) {
         super(treeView, database);
         super.setSortable(false);
         super.setFilterable(true);

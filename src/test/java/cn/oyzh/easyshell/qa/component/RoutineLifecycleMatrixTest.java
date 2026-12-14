@@ -22,6 +22,8 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
@@ -121,7 +123,7 @@ public class RoutineLifecycleMatrixTest {
         });
 
         ScenarioAssert.check(d, matrix, "function-clone", "树节点菜单调用的克隆能力", () -> {
-            ((cn.oyzh.fx.db.DBClient) this.ui.scopeItem.client()).cloneFunction(
+            ((DBClient) this.ui.scopeItem.client()).cloneFunction(
                     new DBRenameParam(null, "PUBLIC", FUNC, FUNC_CLONE));
             assertTrue("克隆函数未回读", this.function(FUNC_CLONE) != null);
             ScenarioAssert.equals(2L, this.callFunction(FUNC_CLONE), "克隆函数定义不正确");
@@ -162,12 +164,12 @@ public class RoutineLifecycleMatrixTest {
     }
 
     private DBFunction function(String name) {
-        return ((cn.oyzh.fx.db.DBClient) this.ui.scopeItem.client()).selectFunction(
+        return ((DBClient) this.ui.scopeItem.client()).selectFunction(
                 new DBFunctionSelectParam(null, "PUBLIC", name));
     }
 
     private DBProcedure procedure(String name) {
-        return ((cn.oyzh.fx.db.DBClient) this.ui.scopeItem.client()).selectProcedure(
+        return ((DBClient) this.ui.scopeItem.client()).selectProcedure(
                 new DBProcedureSelectParam(null, "PUBLIC", name));
     }
 
@@ -209,8 +211,8 @@ public class RoutineLifecycleMatrixTest {
     }
 
     private static final class TestFunctionTreeItem extends ShellDBFunctionTreeItem {
-        private TestFunctionTreeItem(cn.oyzh.fx.db.routine.DBFunction function,
-                                     cn.oyzh.fx.gui.tree.view.RichTreeView treeView) {
+        private TestFunctionTreeItem(DBFunction function,
+                                     RichTreeView treeView) {
             super(function, treeView);
         }
 

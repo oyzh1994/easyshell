@@ -116,8 +116,8 @@ public class DatabaseValueStandardizationTest {
         UUID uuid = UUID.randomUUID();
         assertEquals(uuid.toString(), ShellPostgresqlDataUtil.valueStandardization(uuid));
 
-        cn.oyzh.easyshell.postgresql.object.PostgresqlColumn bitColumn =
-                new cn.oyzh.easyshell.postgresql.object.PostgresqlColumn();
+        PostgresqlColumn bitColumn =
+                new PostgresqlColumn();
         bitColumn.setType("BIT");
         assertArrayEquals(new byte[]{1},
                 (byte[]) ShellPostgresqlDataUtil.valueStandardization(bitColumn, true));

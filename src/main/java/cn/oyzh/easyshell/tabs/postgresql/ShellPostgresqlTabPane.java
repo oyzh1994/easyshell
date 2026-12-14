@@ -90,6 +90,9 @@ import javafx.scene.control.Tab;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil;
+import cn.oyzh.fx.db.table.DBTable;
 
 /**
  * PostgreSQL数据库标签页容器，负责各类设计、查询、终端标签页的创建、切换与关闭
@@ -234,7 +237,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param sequenceName 序列名称
      * @return 结果
      */
-    private ShellDBSequenceDesignTab getSequenceDesignTab(cn.oyzh.easyshell.db.sequence.ShellSequenceTarget<?> target, String sequenceName) {
+    private ShellDBSequenceDesignTab getSequenceDesignTab(ShellSequenceTarget<?> target, String sequenceName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBSequenceDesignTab tab1 && tab1.target() == target && StringUtil.equals(sequenceName, tab1.sequenceName())) {
                 return tab1;
@@ -1084,15 +1087,15 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
         // 按公共 Target 契约处理，并用方言隔离事件
-        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+        if (!(event.getDbItem() instanceof ShellTableTarget<?> target)
                 || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            var tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
-                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
-                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
+                tab = new ShellDBTableDesignTab();
+                tab.init((DBTable) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);

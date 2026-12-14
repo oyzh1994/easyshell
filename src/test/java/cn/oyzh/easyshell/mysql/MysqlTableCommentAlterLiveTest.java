@@ -23,6 +23,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -146,8 +147,8 @@ public class MysqlTableCommentAlterLiveTest {
      *
      * @return 参数
      */
-    private static cn.oyzh.fx.db.param.DBCheckSelectParam checkParam() {
-        return new cn.oyzh.fx.db.param.DBCheckSelectParam(DATABASE, null, TABLE);
+    private static DBCheckSelectParam checkParam() {
+        return new DBCheckSelectParam(DATABASE, null, TABLE);
     }
 
     /**

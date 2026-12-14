@@ -39,6 +39,7 @@ import javafx.stage.WindowEvent;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.easyshell.db.data.ui.ShellDataDBTextField;
 
 /**
  * 数据传输业务
@@ -124,13 +125,13 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      * 来源库组件（可搜索、可选择）
      */
     @FXML
-    private cn.oyzh.easyshell.db.data.ui.ShellDataDBTextField sourceDatabase;
+    private ShellDataDBTextField sourceDatabase;
 
     /**
      * 目标库组件（可搜索、可选择）
      */
     @FXML
-    private cn.oyzh.easyshell.db.data.ui.ShellDataDBTextField targetDatabase;
+    private ShellDataDBTextField targetDatabase;
 
     /**
      * 来源主机

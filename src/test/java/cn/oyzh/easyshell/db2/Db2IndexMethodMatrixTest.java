@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check;
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.checkThrows;
@@ -208,7 +209,7 @@ public class Db2IndexMethodMatrixTest {
         index.setName(name);
         index.setTableName("T_QA");
         index.setMethod(method);
-        cn.oyzh.fx.db.index.DBIndexColumn col = new cn.oyzh.fx.db.index.DBIndexColumn("A");
+        DBIndexColumn col = new DBIndexColumn("A");
         index.setColumns(java.util.List.of(col));
         return index;
     }
@@ -223,7 +224,7 @@ public class Db2IndexMethodMatrixTest {
         a.initStatus();
         index.setCreated(true);
         // 建表生成器以参数 columns 对应的列名 wrap，索引列需与列定义同名
-        index.setColumns(java.util.List.of(new cn.oyzh.fx.db.index.DBIndexColumn("a")));
+        index.setColumns(java.util.List.of(new DBIndexColumn("a")));
         DBTableCreateParam<Db2Table> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(java.util.List.of(a)));

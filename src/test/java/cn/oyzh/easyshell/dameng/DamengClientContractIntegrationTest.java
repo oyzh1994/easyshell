@@ -53,6 +53,8 @@ import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.column.DBColumns;
 
 /**
  * 达梦客户端契约集成测试。
@@ -350,7 +352,7 @@ public class DamengClientContractIntegrationTest {
         try {
             client.alterSchema(schema);
             throw new AssertionError("alterSchema should reject on Dameng");
-        } catch (cn.oyzh.easyshell.exception.ShellException ex) {
+        } catch (ShellException ex) {
             assertNotNull(ex.getMessage());
             String message = ex.getMessage().toLowerCase(java.util.Locale.ROOT);
             assertTrue(ex.getMessage(), message.contains("不支持")
@@ -387,7 +389,7 @@ public class DamengClientContractIntegrationTest {
         }
         DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new cn.oyzh.fx.db.column.DBColumns<>(columns));
+        param.setColumns(new DBColumns<>(columns));
         return param;
     }
 

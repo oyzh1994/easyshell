@@ -74,6 +74,7 @@ import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.easyshell.exception.ShellException;
 
 /**
  * DB2 模式对象完整生命周期集成测试。
@@ -405,7 +406,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                 client.executeIndexSql(null, SCHEMA,
                         ShellIndexHelper.parseSqlList(cloneDefinition, DBDialect.DB2));
                 throw new AssertionError("DB2 should reject an index with a matching definition");
-            } catch (cn.oyzh.easyshell.exception.ShellException expected) {
+            } catch (ShellException expected) {
                 assertTrue(expected.getMessage(), expected.getMessage().contains("SQL0605W")
                         || expected.getMessage().contains("01550"));
             }

@@ -40,6 +40,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.fx.db.DBSqlGenerator;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -62,53 +72,53 @@ public class DBClientScopeArchitectureTest {
      * 全部数据库客户端实现类
      */
     private static final List<Class<?>> CLIENTS = List.of(
-            cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-            cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
-            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
-            cn.oyzh.easyshell.db2.ShellDb2Client.class,
-            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
-            cn.oyzh.easyshell.h2.ShellH2Client.class,
-            cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+            ShellMysqlClient.class,
+            ShellMariadbClient.class,
+            ShellOracleClient.class,
+            ShellDamengClient.class,
+            ShellDb2Client.class,
+            ShellPostgresqlClient.class,
+            ShellSqlServerClient.class,
+            ShellH2Client.class,
+            ShellSqliteClient.class
     );
 
     /**
      * 支持函数设计的客户端
      */
     private static final List<Class<?>> FUNCTION_CLIENTS = List.of(
-            cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-            cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
-            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
-            cn.oyzh.easyshell.db2.ShellDb2Client.class,
-            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
-            cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+            ShellMysqlClient.class,
+            ShellMariadbClient.class,
+            ShellOracleClient.class,
+            ShellDamengClient.class,
+            ShellDb2Client.class,
+            ShellPostgresqlClient.class,
+            ShellSqlServerClient.class,
+            ShellSqliteClient.class
     );
 
     /**
      * 支持过程设计的客户端
      */
     private static final List<Class<?>> PROCEDURE_CLIENTS = List.of(
-            cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-            cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
-            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
-            cn.oyzh.easyshell.db2.ShellDb2Client.class,
-            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class
+            ShellMysqlClient.class,
+            ShellMariadbClient.class,
+            ShellOracleClient.class,
+            ShellDamengClient.class,
+            ShellDb2Client.class,
+            ShellPostgresqlClient.class,
+            ShellSqlServerClient.class
     );
 
     /**
      * 支持序列设计的客户端
      */
     private static final List<Class<?>> SEQUENCE_CLIENTS = List.of(
-            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
-            cn.oyzh.easyshell.db2.ShellDb2Client.class,
-            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class
+            ShellOracleClient.class,
+            ShellDamengClient.class,
+            ShellDb2Client.class,
+            ShellPostgresqlClient.class,
+            ShellSqlServerClient.class
     );
 
     /**
@@ -423,8 +433,8 @@ public class DBClientScopeArchitectureTest {
      */
     @Test
     public void testEventEntryDeclaresDatabaseAndSchema() {
-        for (Class<?> client : List.of(cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-                cn.oyzh.easyshell.mariadb.ShellMariadbClient.class)) {
+        for (Class<?> client : List.of(ShellMysqlClient.class,
+                ShellMariadbClient.class)) {
             assertNotNull(client.getSimpleName() + " 缺少 selectEvents(database, schema)",
                     this.findMethodRecursive(client, "selectEvents", String.class, String.class));
             assertNotNull(client.getSimpleName() + " 缺少 selectEvent(DBEventSelectParam)",
@@ -467,8 +477,8 @@ public class DBClientScopeArchitectureTest {
                 "createEvent", "alertEvent", "renameEvent", "cloneEvent", "dropEvent");
         List<String> sqlMethods = List.of("eventDefinitionSql", "eventIntervalClause", "eventStatusClause",
                 "eventCreateSql", "eventAlertSql");
-        for (Class<?> client : List.of(cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-                cn.oyzh.easyshell.mariadb.ShellMariadbClient.class)) {
+        for (Class<?> client : List.of(ShellMysqlClient.class,
+                ShellMariadbClient.class)) {
             List<String> declared = Stream.of(client.getDeclaredMethods()).map(Method::getName).toList();
             for (String name : methods) {
                 assertTrue(client.getSimpleName() + " 缺少事件实现 " + name, declared.contains(name));
@@ -502,7 +512,7 @@ public class DBClientScopeArchitectureTest {
                 "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator")) {
             Class<?> generator = Class.forName(className);
             assertTrue(className + " 应继承 DBSqlGenerator",
-                    cn.oyzh.fx.db.DBSqlGenerator.class.isAssignableFrom(generator));
+                    DBSqlGenerator.class.isAssignableFrom(generator));
             List<String> declared = Stream.of(generator.getDeclaredMethods()).map(Method::getName).toList();
             for (String name : List.of("generateCreateSql", "generateAlertSql",
                     "generateRenameSql", "generateCloneSql", "generateDropSql")) {

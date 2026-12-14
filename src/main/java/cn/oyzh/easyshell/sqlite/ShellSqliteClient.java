@@ -99,6 +99,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 
 /**
  * SQLite 数据库客户端。
@@ -1005,7 +1006,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     //String type = resultSet.getString("type");
                     //column.setType(ShellSqliteColumnUtil.normalizeJdbcType(type));
                     column.setType(resultSet.getString("type"));
-                    column.setSize(cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil.parseSize(column.getType()));
+                    column.setSize(ShellSqliteColumnUtil.parseSize(column.getType()));
                     column.setNullable(resultSet.getInt("notnull") == 0);
                     column.setDefaultValue(resultSet.getString("dflt_value"));
                     column.setPrimaryKey(resultSet.getInt("pk") > 0);

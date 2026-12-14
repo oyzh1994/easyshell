@@ -17,6 +17,7 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -146,7 +147,7 @@ public class SqlServerTypeRenameScopeIntegrationTest {
 
             @Override
             public List<? extends DBType> selectTypes() {
-                return client.selectTypes(new cn.oyzh.fx.db.param.DBTypeSelectParam(DATABASE, SCHEMA));
+                return client.selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA));
             }
 
             @Override
@@ -184,7 +185,7 @@ public class SqlServerTypeRenameScopeIntegrationTest {
 
     private static DBType findType(String name) {
         List<SqlServerTypeDefinition> types = client.selectTypes(
-                new cn.oyzh.fx.db.param.DBTypeSelectParam(DATABASE, SCHEMA, name));
+                new DBTypeSelectParam(DATABASE, SCHEMA, name));
         if (types == null || types.isEmpty()) {
             return null;
         }

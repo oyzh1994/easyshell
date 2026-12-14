@@ -35,6 +35,8 @@ import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
+import cn.oyzh.easyshell.db2.object.Db2Record;
 
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check;
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.checkThrows;
@@ -139,7 +141,7 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
             Db2ForeignKey fk = fk("FK_ALERT_R", "PID", "QA_FK_PARENT", "ID", "RESTRICT", "RESTRICT");
             fk.setCreated(true);
             param.setForeignKeys(DBForeignKeys.of(List.of(fk)));
-            String sql = String.join("\n", cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator.generateSql(param));
+            String sql = String.join("\n", Db2TableAlertSqlGenerator.generateSql(param));
             assertTrue("改表应输出 ON DELETE RESTRICT: " + sql,
                     sql.contains(" ON DELETE RESTRICT"));
             assertTrue("改表应输出 ON UPDATE RESTRICT: " + sql,
@@ -377,7 +379,7 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
                 "SELECT " + column + " AS \"value\" FROM SYSCAT.REFERENCES "
                         + "WHERE TABSCHEMA = '" + SCHEMA + "' AND CONSTNAME = '" + constraint + "'");
         for (ShellDb2ExecuteResult result : rs.getResults()) {
-            for (cn.oyzh.easyshell.db2.object.Db2Record record : result.getRecords()) {
+            for (Db2Record record : result.getRecords()) {
                 Object value = record.getValue("value");
                 if (value != null) {
                     return Objects.toString(value, "").trim();
@@ -398,7 +400,7 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
                 "SELECT \"ID\" AS \"value\" FROM " + quoted(tableName)
                         + " ORDER BY \"ID\" DESC FETCH FIRST 1 ROW ONLY");
         for (ShellDb2ExecuteResult result : rs.getResults()) {
-            for (cn.oyzh.easyshell.db2.object.Db2Record record : result.getRecords()) {
+            for (Db2Record record : result.getRecords()) {
                 return ((Number) record.getValue("value")).longValue();
             }
         }

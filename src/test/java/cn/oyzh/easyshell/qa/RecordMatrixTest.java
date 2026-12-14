@@ -45,7 +45,7 @@ public class RecordMatrixTest {
      */
     @BeforeClass
     public static void startJavaFx() {
-        cn.oyzh.easyshell.qa.JavaFxToolkitSupport.ensureStarted();
+        JavaFxToolkitSupport.ensureStarted();
     }
 
     /**

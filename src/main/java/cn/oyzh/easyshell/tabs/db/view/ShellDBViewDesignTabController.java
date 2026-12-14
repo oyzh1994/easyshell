@@ -27,6 +27,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 
 /**
  * 视图设计标签内容组件
@@ -88,7 +89,7 @@ public class ShellDBViewDesignTabController extends RichTabController {
      * 预览
      */
     @FXML
-    private cn.oyzh.easyshell.fx.db.ShellDBEditor preview;
+    private ShellDBEditor preview;
 
     /**
      * 切换面板

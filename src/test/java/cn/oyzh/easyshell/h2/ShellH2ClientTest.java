@@ -45,6 +45,9 @@ import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
+import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 
 /**
  * H2 客户端集成测试：生命周期、元数据、SQL 执行、事务、记录与对象生命周期。
@@ -697,9 +700,9 @@ public class ShellH2ClientTest {
         Assert.assertTrue(tableDdl, tableDdl.contains("UNIQUE"));
         Assert.assertTrue(tableDdl, tableDdl.contains("CHECK"));
         Assert.assertTrue(tableDdl, tableDdl.contains("FOREIGN KEY"));
-        Assert.assertEquals(1, cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser
+        Assert.assertEquals(1, H2ColumnDefinitionParser
                 .checks(tableDdl).size());
-        Assert.assertEquals(1, cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser
+        Assert.assertEquals(1, H2ColumnDefinitionParser
                 .foreignKeys(tableDdl).size());
 
         String viewDdl = client.showCreate("child_view");
@@ -803,8 +806,8 @@ public class ShellH2ClientTest {
         source.executeSqlSimple(null, source.schema(), "INSERT INTO child VALUES(2, 1)");
 
         Path dumpFile = this.tempDir.resolve("foreign-key-dump.sql");
-        cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler handler =
-                new cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler(
+        H2DataDumpHandler handler =
+                new H2DataDumpHandler(
                         source, source.defaultDatabaseName());
         handler.dumpFile(dumpFile.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
         handler.doAction();
@@ -1116,15 +1119,15 @@ public class ShellH2ClientTest {
         ShellH2Client targetClient = new ShellH2Client(this.connect(target, false, true));
         targetClient.start(5);
 
-        cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler handler = new cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler();
+        H2DataTransportHandler handler = new H2DataTransportHandler();
         handler.setSourceClient(sourceClient);
         handler.setTargetClient(targetClient);
-        List<cn.oyzh.fx.db.data.dto.DBDataTransportObject> tables = new java.util.ArrayList<>();
-        cn.oyzh.fx.db.data.dto.DBDataTransportObject table = new cn.oyzh.fx.db.data.dto.DBDataTransportObject();
+        List<DBDataTransportObject> tables = new java.util.ArrayList<>();
+        DBDataTransportObject table = new DBDataTransportObject();
         table.setName("t");
         tables.add(table);
         handler.setTables(tables);
-        cn.oyzh.fx.db.data.dto.DBDataTransportObject view = new cn.oyzh.fx.db.data.dto.DBDataTransportObject();
+        DBDataTransportObject view = new DBDataTransportObject();
         view.setName("v");
         handler.setViews(List.of(view));
         handler.doAction();

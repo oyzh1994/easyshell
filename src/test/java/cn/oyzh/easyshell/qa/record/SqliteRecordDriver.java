@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 
 /**
  * SQLite 记录页测试适配器。
@@ -73,7 +74,7 @@ public class SqliteRecordDriver implements RecordDriver {
     public ShellRecordTarget tableTarget(String tableName) {
         this.ensureTree();
         return RecordFx.onFx(() -> {
-            ShellDBTablesTreeItem<cn.oyzh.easyshell.sqlite.ShellSqliteClient> tables =
+            ShellDBTablesTreeItem<ShellSqliteClient> tables =
                     new ShellDBTablesTreeItem<>(treeView);
             treeView.root().addChild(tables);
             SQLiteTable table = new SQLiteTable(tableName);
@@ -87,7 +88,7 @@ public class SqliteRecordDriver implements RecordDriver {
     public ShellRecordTarget viewTarget(String viewName) {
         this.ensureTree();
         return RecordFx.onFx(() -> {
-            ShellDBViewsTreeItem<cn.oyzh.easyshell.sqlite.ShellSqliteClient> views =
+            ShellDBViewsTreeItem<ShellSqliteClient> views =
                     new ShellDBViewsTreeItem<>(treeView);
             treeView.root().addChild(views);
             SQLiteView view = new SQLiteView(viewName);

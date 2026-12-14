@@ -11,6 +11,7 @@ import org.junit.Test;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import cn.oyzh.fx.db.query.DBQueryPromptPopup;
 
 import static org.junit.Assert.assertTrue;
 
@@ -46,7 +47,7 @@ public class ShellDBQueryPromptPopupRetryTest {
                 TestPopup popup = new TestPopup(promptCalls);
                 ShellQueryEditor editor = new ShellQueryEditor() {
                     @Override
-                    protected cn.oyzh.fx.db.query.DBQueryPromptPopup<?, ?> promptPopup() {
+                    protected DBQueryPromptPopup<?, ?> promptPopup() {
                         return popup;
                     }
 

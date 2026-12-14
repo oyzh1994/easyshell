@@ -69,6 +69,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.record.DBRecordFilter;
 
 /**
  * DB2 复杂类型完整数据库能力集成测试。
@@ -276,7 +278,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         try {
             sourceClient.updateRecord(oversizedUpdate);
             throw new AssertionError("oversized BINARY value should fail before SQL execution");
-        } catch (cn.oyzh.easyshell.exception.ShellException ex) {
+        } catch (ShellException ex) {
             assertTrue(ex.getMessage(), ex.getMessage().contains("BINARY_VALUE"));
             assertTrue(ex.getMessage(), ex.getMessage().contains("BINARY(8)"));
         }
@@ -311,7 +313,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         try {
             sourceClient.updateRecord(invalidUpdate);
             throw new AssertionError("out-of-range DECIMAL should fail before JDBC binding");
-        } catch (cn.oyzh.easyshell.exception.ShellException expected) {
+        } catch (ShellException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().contains("DECIMAL_VALUE"));
             assertTrue(expected.getMessage(), expected.getMessage().contains("DECIMAL(18,4)"));
             assertFalse(expected.getMessage(), expected.getMessage().contains("-4220"));
@@ -1406,7 +1408,7 @@ public class Db2ComplexTypeClientIntegrationTest {
      */
     private static List<Db2Record> viewRecords(ShellDb2Client client, String schema, String viewName,
                                                Long start, Long limit,
-                                               List<? extends cn.oyzh.fx.db.record.DBRecordFilter> filters,
+                                               List<? extends DBRecordFilter> filters,
                                                List<Db2Column> columns) {
         DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param =
                 new DBRecordSelectParam<>(null, schema, viewName);

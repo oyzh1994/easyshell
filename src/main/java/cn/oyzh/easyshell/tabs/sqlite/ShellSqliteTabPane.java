@@ -75,6 +75,9 @@ import javafx.scene.control.Tab;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil;
+import cn.oyzh.fx.db.table.DBTable;
 
 /**
  * SQLite 标签页容器。
@@ -559,15 +562,15 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      */
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
-        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+        if (!(event.getDbItem() instanceof ShellTableTarget<?> target)
                 || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            var tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
-                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
-                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
+                tab = new ShellDBTableDesignTab();
+                tab.init((DBTable) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);

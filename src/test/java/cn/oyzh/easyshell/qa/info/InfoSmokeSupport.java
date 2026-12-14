@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.fx.db.DBDialect;
 
 import java.util.function.Supplier;
+import cn.oyzh.easyshell.qa.component.ComponentTestSupport;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertNotNull;
@@ -46,7 +47,7 @@ public final class InfoSmokeSupport {
 
     /** 调用方已在 FX 线程时直接反射加载，避免嵌套 runOnFx 造成死锁。 */
     public static <T> T loadInfoDirect(Object treeItem, String method) throws Exception {
-        return (T) cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke(treeItem, method);
+        return (T) ComponentTestSupport.invoke(treeItem, method);
     }
 
     private static final class AtomicRef<T> {

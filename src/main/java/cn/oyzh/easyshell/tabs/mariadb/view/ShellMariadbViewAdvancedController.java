@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import javafx.fxml.FXML;
+import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 
 /**
  * MariaDB 视图高级特性面板
@@ -78,17 +79,17 @@ public class ShellMariadbViewAdvancedController implements ShellDBViewAdvanced {
 
     @Override
     public void bindChanged(DBStatusListener listener) {
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.definer, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.algorithm, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.checkOption, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.securityType, listener);
+        DBStatusListenerManager.bindListener(this.definer, listener);
+        DBStatusListenerManager.bindListener(this.algorithm, listener);
+        DBStatusListenerManager.bindListener(this.checkOption, listener);
+        DBStatusListenerManager.bindListener(this.securityType, listener);
     }
 
     @Override
     public void unbindChanged(DBStatusListener listener) {
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.definer, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.algorithm, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.checkOption, listener);
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.securityType, listener);
+        DBStatusListenerManager.unbindListener(this.definer, listener);
+        DBStatusListenerManager.unbindListener(this.algorithm, listener);
+        DBStatusListenerManager.unbindListener(this.checkOption, listener);
+        DBStatusListenerManager.unbindListener(this.securityType, listener);
     }
 }

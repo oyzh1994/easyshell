@@ -33,6 +33,7 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import cn.oyzh.easyshell.qa.record.RecordDriver;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -128,7 +129,7 @@ public class MysqlFamilyRecordLiveTest {
                 "SET SESSION sql_mode = CONCAT(@@sql_mode, ',ANSI_QUOTES')");
     }
 
-    private static void runScenarios(cn.oyzh.easyshell.qa.record.RecordDriver driver,
+    private static void runScenarios(RecordDriver driver,
                                      CoverageMatrix matrix) {
         List<RecordScenario> scenarios = List.of(
                 new ColumnMetadataScenario(),

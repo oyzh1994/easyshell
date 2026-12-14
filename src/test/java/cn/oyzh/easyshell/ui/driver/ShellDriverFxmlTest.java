@@ -33,6 +33,18 @@ import java.util.stream.Stream;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.controller.driver.ShellDriverVersionController;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.domain.ShellJumpConfig;
+import cn.oyzh.easyshell.domain.ShellProxyConfig;
+import cn.oyzh.easyshell.fx.driver.ShellDriverPathField;
+import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn;
+import cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane;
+import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import cn.oyzh.i18n.I18nResourceBundle;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -84,25 +96,25 @@ public class ShellDriverFxmlTest {
                 // 没有「驱动类」列（只参与搜索），也没有「支持服务端」列——服务端范围由版本列表页逐版本给出
                 assertEquals(8, tableView.getColumns().size());
                 // 第 1 列是驱动名称，认名字最快；驱动类不占列，但仍参与搜索
-                assertEquals("name", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                assertEquals("name", ((FXTableColumn<?, ?>)
                         tableView.getColumns().get(0)).getValueName());
                 // 协议列只显示协议标签，厂商只是后端、不再单独占标签
                 assertTrue(tableView.getColumns().get(1) instanceof ShellDriverTagTableColumn);
                 // 第 3、4、5 列是已安装版本、要求版本、默认版本，都是普通文本列
-                assertEquals("installedText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                assertEquals("installedText", ((FXTableColumn<?, ?>)
                         tableView.getColumns().get(2)).getValueName());
                 // 已装版本列要放得下逗号拼接的多个版本，比只会放单个驱动名称的名称列更宽
                 double nameWidth = tableView.getColumns().get(0).getPrefWidth();
                 double installedWidth = tableView.getColumns().get(2).getPrefWidth();
                 assertTrue("已安装版本列 " + installedWidth + " 应宽于名称列 " + nameWidth,
                         installedWidth > nameWidth);
-                assertEquals("requiredText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                assertEquals("requiredText", ((FXTableColumn<?, ?>)
                         tableView.getColumns().get(3)).getValueName());
-                assertEquals("defaultVersionText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                assertEquals("defaultVersionText", ((FXTableColumn<?, ?>)
                         tableView.getColumns().get(4)).getValueName());
                 // 状态列按已安装 / 未安装 / 需升级上色
                 assertTrue(tableView.getColumns().get(6)
-                        instanceof cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn);
+                        instanceof ShellDriverUnifiedStatusTableColumn);
                 // 操作列两个动作：安装或升级、已安装版本列表
                 assertTrue(tableView.getColumns().get(7) instanceof ShellDriverActionTableColumn);
                 // 列宽合计要装得进内容区，否则表格底部出现横向滚动条：
@@ -121,8 +133,8 @@ public class ShellDriverFxmlTest {
                         + " 太远，右侧会留大片空白", totalWidth >= pageWidth - 44 - 18 - 80);
                 Field searchField = ShellDriverController.class.getDeclaredField("searchField");
                 searchField.setAccessible(true);
-                cn.oyzh.fx.gui.text.field.ClearableTextField field =
-                        (cn.oyzh.fx.gui.text.field.ClearableTextField) searchField.get(result.getController());
+                ClearableTextField field =
+                        (ClearableTextField) searchField.get(result.getController());
                 assertNotNull(field);
                 // 连接表单「管理」按钮带过来的关键字直接落在搜索框里
                 ((ShellDriverController) result.getController()).applyKeyword("zookeeper");
@@ -145,10 +157,10 @@ public class ShellDriverFxmlTest {
                 Field typeCombo = ShellDriverImportController.class.getDeclaredField("typeCombo");
                 typeCombo.setAccessible(true);
                 ShellDriverTypeComboBox inferredType = (ShellDriverTypeComboBox) typeCombo.get(importPage.getController());
-                ((cn.oyzh.easyshell.fx.driver.ShellDriverPathField) pathField.get(importPage.getController()))
+                ((ShellDriverPathField) pathField.get(importPage.getController()))
                         .setText("/tmp/h2-1.4.200.jar");
                 assertEquals("H2", inferredType.value().value());
-                ((cn.oyzh.easyshell.fx.driver.ShellDriverPathField) pathField.get(importPage.getController()))
+                ((ShellDriverPathField) pathField.get(importPage.getController()))
                         .setText("/tmp/ojdbc11-23.26.4.0.0.jar");
                 assertEquals("ORACLE", inferredType.value().value());
 
@@ -163,8 +175,8 @@ public class ShellDriverFxmlTest {
                 assertNotNull(serverCombo.get(installPage.getController()));
                 Field progressLabel = ShellDriverInstallController.class.getDeclaredField("progressLabel");
                 progressLabel.setAccessible(true);
-                cn.oyzh.fx.plus.controls.label.FXLabel progress =
-                        (cn.oyzh.fx.plus.controls.label.FXLabel) progressLabel.get(installPage.getController());
+                FXLabel progress =
+                        (FXLabel) progressLabel.get(installPage.getController());
                 // 进度文案要能压缩，避免长文本把安装页撑宽
                 assertEquals(0, progress.getMinWidth(), 0);
                 assertFalse(progress.isWrapText());
@@ -173,8 +185,8 @@ public class ShellDriverFxmlTest {
 
                 FXMLResult versionPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverVersion.fxml");
                 assertTrue(versionPage.getController()
-                        instanceof cn.oyzh.easyshell.controller.driver.ShellDriverVersionController);
-                Field versionTableField = cn.oyzh.easyshell.controller.driver.ShellDriverVersionController.class
+                        instanceof ShellDriverVersionController);
+                Field versionTableField = ShellDriverVersionController.class
                         .getDeclaredField("versionTable");
                 versionTableField.setAccessible(true);
                 javafx.scene.control.TableView<?> versionTable =
@@ -327,7 +339,7 @@ public class ShellDriverFxmlTest {
             try {
                 for (String resource : resources) {
                     FXMLLoader loader = new FXMLLoader(ShellDriverFxmlTest.class.getResource(resource));
-                    loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
+                    loader.setResources(I18nResourceBundle.INSTANCE);
                     Parent view = loader.load();
                     assertNotNull(resource, view);
                     Object controller = loader.getController();
@@ -365,10 +377,10 @@ public class ShellDriverFxmlTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane proxy =
-                        new cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane();
-                cn.oyzh.easyshell.domain.ShellConnect connect = new cn.oyzh.easyshell.domain.ShellConnect();
-                cn.oyzh.easyshell.domain.ShellProxyConfig config = new cn.oyzh.easyshell.domain.ShellProxyConfig();
+                ShellProxyProviderPane proxy =
+                        new ShellProxyProviderPane();
+                ShellConnect connect = new ShellConnect();
+                ShellProxyConfig config = new ShellProxyConfig();
                 config.setIid("conn-1");
                 config.setHost("127.0.0.1");
                 config.setPort(7890);
@@ -381,7 +393,7 @@ public class ShellDriverFxmlTest {
                 proxy.configure(connect);
                 assertTrue(proxy.isEnabledProxy());
                 assertTrue(proxy.validate());
-                cn.oyzh.easyshell.domain.ShellProxyConfig applied = proxy.getConfig(connect);
+                ShellProxyConfig applied = proxy.getConfig(connect);
                 assertEquals("conn-1", applied.getIid());
                 assertEquals("127.0.0.1", applied.getHost());
                 assertEquals("password", applied.getAuthType());
@@ -394,9 +406,9 @@ public class ShellDriverFxmlTest {
                 assertNull(proxy.getConfig(connect).getUser());
                 assertNull(proxy.getConfig(connect).getPassword());
 
-                cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane jump =
-                        new cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane();
-                cn.oyzh.easyshell.domain.ShellJumpConfig jumpConfig = new cn.oyzh.easyshell.domain.ShellJumpConfig();
+                ShellJumpProviderPane jump =
+                        new ShellJumpProviderPane();
+                ShellJumpConfig jumpConfig = new ShellJumpConfig();
                 jumpConfig.setName("jump-1");
                 jump.setItems(java.util.List.of(jumpConfig));
                 assertEquals(1, jump.getItems().size());

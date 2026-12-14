@@ -73,6 +73,9 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteQueryResult;
+import cn.oyzh.fx.db.query.DBQueryResult;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -90,7 +93,7 @@ public class ShellSqliteArchitectureTest {
 
     static {
         // 测试进程不会走应用启动流程，需要手动注册 JDBC Provider
-        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+        ShellJdbcDriverContext.initialize();
     }
 
     private static final String[] FXML_RESOURCES = {
@@ -915,8 +918,8 @@ public class ShellSqliteArchitectureTest {
         assertTrue(controller.contains("DBStatusListenerManager.removeListener(this.changeListener)"));
         assertTrue(controller.contains("this.recordTable.setCtrlSAction(this::apply)"));
         // 是否可编辑的判断已提升到公共查询结果基类，SQLite 结果类继承该能力
-        assertTrue(cn.oyzh.fx.db.query.DBQueryResult.class
-                .isAssignableFrom(cn.oyzh.easyshell.query.sqlite.ShellSQLiteQueryResult.class));
+        assertTrue(DBQueryResult.class
+                .isAssignableFrom(ShellSQLiteQueryResult.class));
         String fxml = this.resourceText("/tabs/db/query/shellDBQuerySelectTab.fxml");
         assertTrue(fxml.contains("ShellDBRecordTableView"));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#addRecord\""));

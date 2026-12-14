@@ -305,7 +305,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      */
     @Override
     public DBView newView() {
-        cn.oyzh.easyshell.h2.object.H2View view = new cn.oyzh.easyshell.h2.object.H2View();
+        H2View view = new H2View();
         view.setDbName(this.dbName());
         view.setSchema(this.schema());
         return view;

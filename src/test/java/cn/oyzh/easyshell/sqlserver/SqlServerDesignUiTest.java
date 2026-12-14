@@ -75,6 +75,8 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordProperty;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -94,7 +96,7 @@ public class SqlServerDesignUiTest {
     @BeforeClass
     public static void startJavaFx() throws Exception {
         // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
-        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+        ShellJdbcDriverContext.initialize();
         CountDownLatch startup = new CountDownLatch(1);
         try {
             Platform.startup(startup::countDown);
@@ -904,7 +906,7 @@ public class SqlServerDesignUiTest {
      * @return 获取到的节点
      */
     private static Node getNode(SqlServerRecord record, String columnName) {
-        return (Node) ((cn.oyzh.easyshell.sqlserver.object.SqlServerRecordProperty)
+        return (Node) ((SqlServerRecordProperty)
                 record.getProperty(columnName)).getValue();
     }
 

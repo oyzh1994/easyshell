@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.llm;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
+import cn.oyzh.easyshell.llm.tool.LLMAskUserRequest;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.property.BooleanProperty;
@@ -67,7 +68,7 @@ public class LLMMessage {
     /**
      * 模型发起的“询问用户”请求。仅运行时使用，不持久化；历史中的询问消息以纯文本展示。
      */
-    private transient cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest;
+    private transient LLMAskUserRequest askUserRequest;
 
     /** 上下文压缩提示的 i18n key（渲染时按当前语言翻译；见 shell.llm.context.compacting）。 */
     public static final String CONTEXT_COMPACTING = ShellI18nHelper.llmContextCompacting();
@@ -172,7 +173,7 @@ public class LLMMessage {
      * @param request 询问请求
      * @return 消息
      */
-    public static LLMMessage askUser(cn.oyzh.easyshell.llm.tool.LLMAskUserRequest request) {
+    public static LLMMessage askUser(LLMAskUserRequest request) {
         LLMMessage result = new LLMMessage(LLMMessageType.ASK_USER);
         result.setAskUserRequest(request);
         result.setMessage(request == null ? "" : request.getQuestion());
@@ -188,11 +189,11 @@ public class LLMMessage {
         return this.type == LLMMessageType.ASK_USER;
     }
 
-    public cn.oyzh.easyshell.llm.tool.LLMAskUserRequest getAskUserRequest() {
+    public LLMAskUserRequest getAskUserRequest() {
         return askUserRequest;
     }
 
-    public void setAskUserRequest(cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest) {
+    public void setAskUserRequest(LLMAskUserRequest askUserRequest) {
         this.askUserRequest = askUserRequest;
     }
 
@@ -203,11 +204,11 @@ public class LLMMessage {
      * @return 持久化消息；无需持久化时返回 null
      */
     public LLMMessage toPersistedAskUserMessage() {
-        cn.oyzh.easyshell.llm.tool.LLMAskUserRequest request = this.askUserRequest;
+        LLMAskUserRequest request = this.askUserRequest;
         if (request == null) {
             return null;
         }
-        cn.oyzh.easyshell.llm.tool.LLMAskUserRequest.Result result;
+        LLMAskUserRequest.Result result;
         try {
             result = request.await();
         } catch (InterruptedException ex) {

@@ -29,6 +29,25 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.object.DamengTypeDefinition;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeDesignEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeDroppedEvent;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition;
+import cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane;
+import cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane;
+import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane;
+import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -331,10 +350,10 @@ public class ShellTypeSharedTest {
     @Test
     public void allTypeModelsImplementDBTypeDefinition() {
         List<DBType> types = List.of(
-                new cn.oyzh.easyshell.oracle.object.OracleTypeDefinition(),
-                new cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition(),
-                new cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition(),
-                new cn.oyzh.easyshell.dameng.object.DamengTypeDefinition()
+                new OracleTypeDefinition(),
+                new PostgresqlTypeDefinition(),
+                new SqlServerTypeDefinition(),
+                new DamengTypeDefinition()
         );
         for (DBType type : types) {
             type.setName("T_ADDRESS");
@@ -356,17 +375,17 @@ public class ShellTypeSharedTest {
     public void allClientsExposeSharedTypeContracts() throws NoSuchMethodException {
         // DBClient 提供公共类型契约，不支持的数据库使用默认空实现
         List<Class<?>> clients = List.of(
-                cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-                cn.oyzh.easyshell.db2.ShellDb2Client.class,
-                cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-                cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
-                cn.oyzh.easyshell.dameng.ShellDamengClient.class
+                ShellOracleClient.class,
+                ShellDb2Client.class,
+                ShellPostgresqlClient.class,
+                ShellSqlServerClient.class,
+                ShellDamengClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTypes", DBTypeSelectParam.class));
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("showCreateType", DBType.class));
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("existType", DBType.class));
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("dropType", DBType.class));
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("dropTypeIfExists", DBType.class));
+        assertNotNull(DBClient.class.getMethod("selectTypes", DBTypeSelectParam.class));
+        assertNotNull(DBClient.class.getMethod("showCreateType", DBType.class));
+        assertNotNull(DBClient.class.getMethod("existType", DBType.class));
+        assertNotNull(DBClient.class.getMethod("dropType", DBType.class));
+        assertNotNull(DBClient.class.getMethod("dropTypeIfExists", DBType.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTypes", DBTypeSelectParam.class));
@@ -393,10 +412,10 @@ public class ShellTypeSharedTest {
     @Test
     public void allSchemaNodesSupportTypeTarget() {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class
+                ShellOracleSchemaTreeItem.class,
+                ShellPostgresqlSchemaTreeItem.class,
+                ShellSqlServerSchemaTreeItem.class,
+                ShellDamengSchemaTreeItem.class
         );
         for (Class<?> node : nodes) {
             assertTrue(node.getSimpleName(), ShellTypeTarget.class.isAssignableFrom(node));
@@ -411,18 +430,18 @@ public class ShellTypeSharedTest {
     @Test
     public void allTabPanesHandleTypeEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class
+                ShellOracleTabPane.class,
+                ShellPostgresqlTabPane.class,
+                ShellSqlServerTabPane.class,
+                ShellDamengTabPane.class
         );
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTypeDesign",
-                            cn.oyzh.easyshell.event.db.type.ShellDBTypeDesignEvent.class));
+                            ShellDBTypeDesignEvent.class));
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTypeDropped",
-                            cn.oyzh.easyshell.event.db.type.ShellDBTypeDroppedEvent.class));
+                            ShellDBTypeDroppedEvent.class));
         }
     }
 
@@ -469,10 +488,10 @@ public class ShellTypeSharedTest {
     @Test
     public void allTypeTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class);
+                ShellOracleSchemaTreeItem.class,
+                ShellPostgresqlSchemaTreeItem.class,
+                ShellSqlServerSchemaTreeItem.class,
+                ShellDamengSchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
                     node.getMethod("renameType", String.class, String.class, String.class));
@@ -489,10 +508,10 @@ public class ShellTypeSharedTest {
     @Test
     public void allTabPanesHandleTypeRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class);
+                ShellOracleTabPane.class,
+                ShellPostgresqlTabPane.class,
+                ShellSqlServerTabPane.class,
+                ShellDamengTabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTypeRenamed", ShellDBTypeRenamedEvent.class));

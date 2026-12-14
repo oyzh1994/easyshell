@@ -37,6 +37,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
  * mysql数据库节点
@@ -56,7 +57,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param database 数据库对象
      * @param treeView 树视图
      */
-    public ShellMysqlDatabaseTreeItem(MysqlDatabase database, cn.oyzh.fx.gui.tree.view.RichTreeView treeView) {
+    public ShellMysqlDatabaseTreeItem(MysqlDatabase database, RichTreeView treeView) {
         super(treeView, database);
         super.setSortable(false);
         super.setFilterable(true);

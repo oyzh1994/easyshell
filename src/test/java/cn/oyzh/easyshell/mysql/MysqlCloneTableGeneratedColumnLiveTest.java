@@ -17,6 +17,7 @@ import java.net.Socket;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -101,7 +102,7 @@ public class MysqlCloneTableGeneratedColumnLiveTest {
     @Test
     public void cloneWithRecordsSkipsGeneratedColumns() {
         List<MysqlColumn> sourceColumns = client.selectColumns(
-                new cn.oyzh.fx.db.param.DBColumnSelectParam(DATABASE, null, SOURCE));
+                new DBColumnSelectParam(DATABASE, null, SOURCE));
         assertTrue("source table must expose generated columns",
                 sourceColumns.stream().anyMatch(MysqlColumn::isGenerated));
 
@@ -110,7 +111,7 @@ public class MysqlCloneTableGeneratedColumnLiveTest {
         assertEquals("3", queryValue("SELECT COUNT(*) FROM `" + CLONE + "`"));
         // 生成列在克隆表里仍是生成列，且值是算出来的
         List<MysqlColumn> cloneColumns = client.selectColumns(
-                new cn.oyzh.fx.db.param.DBColumnSelectParam(DATABASE, null, CLONE));
+                new DBColumnSelectParam(DATABASE, null, CLONE));
         assertEquals(2, cloneColumns.stream().filter(MysqlColumn::isGenerated).count());
         assertEquals("10.00", queryValue("SELECT `total` FROM `" + CLONE + "` WHERE `label` = 'abc'"));
         assertEquals("ABC", queryValue("SELECT `label_upper` FROM `" + CLONE + "` WHERE `label` = 'abc'"));

@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.ssh.process.ShellProcessParser;
 
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.easyshell.ssh.exec.ShellSSHDiskInfo;
 
 /**
  * SSH 专有场景：服务端命令输出解析（磁盘 / Docker / 进程）。
@@ -42,10 +43,10 @@ public class ServerParserScenario implements TermScenario {
             List<?> disks = ShellSSHExecParser.diskForLinux(output);
             TermAssert.equals(1, disks.size(), "Linux 磁盘解析条数错误");
             TermAssert.equals("/dev/sda1",
-                    ((cn.oyzh.easyshell.ssh.exec.ShellSSHDiskInfo) disks.get(0)).getFileSystem(),
+                    ((ShellSSHDiskInfo) disks.get(0)).getFileSystem(),
                     "文件系统名解析错误");
             TermAssert.equals("40%",
-                    ((cn.oyzh.easyshell.ssh.exec.ShellSSHDiskInfo) disks.get(0)).getUse(),
+                    ((ShellSSHDiskInfo) disks.get(0)).getUse(),
                     "使用率解析错误");
             TermAssert.equals(List.of(), ShellSSHExecParser.diskForLinux(""),
                     "空输出应解析为空列表");

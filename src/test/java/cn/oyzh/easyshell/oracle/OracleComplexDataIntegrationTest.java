@@ -80,6 +80,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 
 /**
  * Oracle 11g/23c 复杂类型、数据交换和生成列真实客户端集成测试。
@@ -150,7 +151,7 @@ public class OracleComplexDataIntegrationTest {
     public static void initColumns() throws Exception {
         ShellOracleColumnUtil.init();
         // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
-        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+        ShellJdbcDriverContext.initialize();
         CountDownLatch startup = new CountDownLatch(1);
         try {
             Platform.startup(startup::countDown);

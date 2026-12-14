@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -72,11 +74,11 @@ public class RealMouseH2ViewsGroupTest {
                     }
                 };
                 RichTreeItemValue schemaValue = new RichTreeItemValue(schemaItem) {
-                    private final cn.oyzh.fx.plus.controls.svg.SVGGlyph glyph =
-                            new cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph();
+                    private final SVGGlyph glyph =
+                            new DatabaseSVGGlyph();
 
                     @Override
-                    public cn.oyzh.fx.plus.controls.svg.SVGGlyph graphic() {
+                    public SVGGlyph graphic() {
                         return this.glyph;
                     }
 
@@ -104,11 +106,11 @@ public class RealMouseH2ViewsGroupTest {
                     }
                 };
                 RichTreeItemValue rootValue = new RichTreeItemValue(root) {
-                    private final cn.oyzh.fx.plus.controls.svg.SVGGlyph glyph =
-                            new cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph();
+                    private final SVGGlyph glyph =
+                            new DatabaseSVGGlyph();
 
                     @Override
-                    public cn.oyzh.fx.plus.controls.svg.SVGGlyph graphic() {
+                    public SVGGlyph graphic() {
                         return this.glyph;
                     }
 

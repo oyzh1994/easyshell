@@ -22,6 +22,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库树触发器节点
@@ -181,7 +182,7 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
      */
     private void doCloneTrigger() {
         try {
-            String newName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+            String newName = ShellDdlHelper.cloneObjectName(
                     this.triggerName(), DBUtil.genCloneName(), this.target.getDialect());
             this.target.cloneTrigger(this.value, newName);
             this.target.reloadTriggers();

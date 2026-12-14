@@ -128,6 +128,16 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 
 // 旧实现（按具体基类逐层判定）依赖以下 import，随实现一并注释保留待清理：
 // import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
@@ -564,22 +574,22 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public void initRoutineParam(DBRoutineParam param, boolean functionParam) {
         if (param instanceof MysqlRoutineParam p) {
             p.setFunctionParam(functionParam);
-            p.setDbClient((cn.oyzh.easyshell.mysql.ShellMysqlClient) this.client());
+            p.setDbClient((ShellMysqlClient) this.client());
         } else if (param instanceof MariadbRoutineParam p) {
             p.setFunctionParam(functionParam);
-            p.setDbClient((cn.oyzh.easyshell.mariadb.ShellMariadbClient) this.client());
+            p.setDbClient((ShellMariadbClient) this.client());
         } else if (param instanceof SqlServerRoutineParam p) {
             p.setFunctionParam(functionParam);
-            p.setDbClient((cn.oyzh.easyshell.sqlserver.ShellSqlServerClient) this.client());
+            p.setDbClient((ShellSqlServerClient) this.client());
         } else if (param instanceof Db2RoutineParam p) {
             p.setFunctionParam(functionParam);
-            p.setDbClient((cn.oyzh.easyshell.db2.ShellDb2Client) this.client());
+            p.setDbClient((ShellDb2Client) this.client());
         } else if (param instanceof PostgresqlRoutineParam p) {
-            p.setDbClient((cn.oyzh.easyshell.postgresql.ShellPostgresqlClient) this.client());
+            p.setDbClient((ShellPostgresqlClient) this.client());
         } else if (param instanceof OracleRoutineParam p) {
-            p.setDbClient((cn.oyzh.easyshell.oracle.ShellOracleClient) this.client());
+            p.setDbClient((ShellOracleClient) this.client());
         } else if (param instanceof DamengRoutineParam p) {
-            p.setDbClient((cn.oyzh.easyshell.dameng.ShellDamengClient) this.client());
+            p.setDbClient((ShellDamengClient) this.client());
         }
     }
 
@@ -1042,7 +1052,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         // 新增状态只能由新增入口（表设计页 doAdd）设置，这里只刷新上下文，
         // 否则增删字段会把库里已有的索引全部误标为新增，保存时重复 CREATE。
         index.setTableName(tableName);
-        if (index instanceof cn.oyzh.easyshell.db.base.ShellDBIndexBase base) {
+        if (index instanceof ShellDBIndexBase base) {
             base.setColumnList(columns);
         }
     }
@@ -1055,28 +1065,28 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 MysqlForeignKey item = (MysqlForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
-                item.setDbClient((cn.oyzh.easyshell.mysql.ShellMysqlClient) this.client());
+                item.setDbClient((ShellMysqlClient) this.client());
             }
             case MARIADB -> {
                 MariadbForeignKey item = (MariadbForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
-                item.setDbClient((cn.oyzh.easyshell.mariadb.ShellMariadbClient) this.client());
+                item.setDbClient((ShellMariadbClient) this.client());
             }
             case POSTGRESQL -> {
                 PostgresqlForeignKey item = (PostgresqlForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.postgresql.ShellPostgresqlClient) this.client());
+                item.setDbClient((ShellPostgresqlClient) this.client());
             }
             case ORACLE -> {
                 OracleForeignKey item = (OracleForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.oracle.ShellOracleClient) this.client());
+                item.setDbClient((ShellOracleClient) this.client());
             }
             case SQLSERVER -> {
                 SqlServerForeignKey item = (SqlServerForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.sqlserver.ShellSqlServerClient) this.client());
+                item.setDbClient((ShellSqlServerClient) this.client());
                 // SQL Server 是「库+模式」方言，外键设计页“引用库/模式”列承载的是引用表所属模式。
                 // 新增外键若不补写作用域，引用模式下拉会落到 SYS.SCHEMAS 的第一个系统角色（如 db_datareader），
                 // 引用表下拉按该系统模式查询必然为空。按当前设计表所在模式补写，与 H2 同类修复对齐。
@@ -1091,18 +1101,18 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> {
                 Db2ForeignKey item = (Db2ForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.db2.ShellDb2Client) this.client());
+                item.setDbClient((ShellDb2Client) this.client());
             }
             case DAMENG -> {
                 DamengForeignKey item = (DamengForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.dameng.ShellDamengClient) this.client());
+                item.setDbClient((ShellDamengClient) this.client());
             }
             case H2 -> {
                 H2ForeignKey item = (H2ForeignKey) foreignKey;
                 item.setColumnList(columns);
-                cn.oyzh.easyshell.h2.ShellH2Client h2Client =
-                        (cn.oyzh.easyshell.h2.ShellH2Client) this.client();
+                ShellH2Client h2Client =
+                        (ShellH2Client) this.client();
                 item.setDbClient(h2Client);
                 // H2 外键的“引用库/模式”列在设计页隐藏，新增外键必须按当前表所在模式定作用域，
                 // 否则引用表下拉固定查询连接默认模式（PUBLIC），非默认模式下的父表全部不可见。
@@ -1118,7 +1128,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> {
                 SQLiteForeignKey item = (SQLiteForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client());
+                item.setDbClient((ShellSqliteClient) this.client());
             }
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         }
@@ -1157,7 +1167,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         H2Table table = this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
         data.setTable(table);
         data.setComment(table == null ? null : table.getComment());
-        String createSql = ((cn.oyzh.easyshell.h2.ShellH2Client) this.client()).showCreate(this.schema(), tableName);
+        String createSql = ((ShellH2Client) this.client()).showCreate(this.schema(), tableName);
         if (table != null) {
             table.setConstraints(H2ColumnDefinitionParser.baseTableConstraints(createSql));
         }
@@ -1176,7 +1186,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     private void loadSqliteDesignData(ShellDBTableDesignData data, String tableName) {
         SQLiteTable table = this.client().selectTable(this.client().tableParam(this.dbName(), null, tableName));
         data.setTable(table);
-        String createSql = ((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client()).showCreate(tableName);
+        String createSql = ((ShellSqliteClient) this.client()).showCreate(tableName);
         if (table != null) {
             table.setConstraints(SQLiteColumnDefinitionParser.baseTableConstraints(createSql));
         }
@@ -1306,7 +1316,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             List<String> dropTriggerNames = this.sqliteDropTriggerNames(param.getTriggers());
             List<String> createTriggerSql = this.sqliteCreateTriggerSql(
                     param.getTriggers(), originalName, param.tableName());
-            ((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client()).updateTable(
+            ((ShellSqliteClient) this.client()).updateTable(
                     this.dbName(), this.schema(), originalName, (SQLiteTable) param.getTable(),
                     dropIndexNames, createIndexSql, dropTriggerNames, createTriggerSql);
         } else {

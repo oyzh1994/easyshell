@@ -24,6 +24,7 @@ import org.junit.Test;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.editor.incubator.EditorSkin;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -165,7 +166,7 @@ public class LLMListViewAgentTraceInlineTest {
             HBox header = runFx(() -> (HBox) collapsed.lookup(".editor-fold-header"));
             assertTrue("fold header not found, folds=" + collapsed.getFolds()
                     + ", text=" + collapsed.getText()
-                    + ", content=" + runFx(() -> ((cn.oyzh.fx.editor.incubator.EditorSkin)
+                    + ", content=" + runFx(() -> ((EditorSkin)
                     collapsed.getSkin()).getVFlow().getCell(0).getContent().getClass()), header != null);
             Label title = (Label) header.lookup(".editor-fold-title");
             assertTrue(title != null);

@@ -22,6 +22,10 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.UUID;
+import cn.oyzh.easyshell.terminal.mongo.MongoTerminalManager;
+import cn.oyzh.fx.terminal.command.TerminalCommand;
+import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
+import cn.oyzh.fx.terminal.util.TerminalManager;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
@@ -184,7 +188,7 @@ public class NoSqlTerminalSmokeTest {
         String password = System.getProperty("mongo.password", "mongo@2026");
         String authDb = System.getProperty("mongo.authDatabase", "admin");
         Assume.assumeTrue("MongoDB 不可达", NoSqlSupport.reachable(host));
-        cn.oyzh.easyshell.terminal.mongo.MongoTerminalManager.registerHandlers();
+        MongoTerminalManager.registerHandlers();
         ShellMongoColumnUtil.init();
         ShellConnect connect = new ShellConnect();
         connect.setName("qa-term-mongo");
@@ -202,13 +206,13 @@ public class NoSqlTerminalSmokeTest {
             String cmdOut = runOnFx(() -> {
                 MongoTerminalPane pane = new MongoTerminalPane();
                 pane.init(client, db);
-                cn.oyzh.fx.terminal.command.TerminalCommandHandler handler =
-                        cn.oyzh.fx.terminal.util.TerminalManager.findHandler(
+                TerminalCommandHandler handler =
+                        TerminalManager.findHandler(
                                 MongoTerminalPane.TERMINAL_NAME, "show dbs;");
                 if (handler == null) {
                     throw new AssertionError("未找到 show dbs 命令处理器");
                 }
-                cn.oyzh.fx.terminal.command.TerminalCommand command = handler.parseCommand("show dbs;");
+                TerminalCommand command = handler.parseCommand("show dbs;");
                 TerminalExecuteResult result = handler.execute(command, pane);
                 if (result.getException() != null) {
                     throw new AssertionError("show dbs 执行异常", result.getException());

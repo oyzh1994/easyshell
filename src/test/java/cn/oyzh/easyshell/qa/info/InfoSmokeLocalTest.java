@@ -38,6 +38,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.h2.generator.trigger.H2TriggerCreateSqlGenerator;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.sql.DBSqlParser;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.info.InfoSmokeSupport.assertDefinition;
@@ -101,10 +108,10 @@ public class InfoSmokeLocalTest {
                 d.execute("CREATE TRIGGER \"" + trigger + "\" AFTER INSERT ON \"" + table
                         + "\" BEGIN INSERT INTO \"" + audit + "\" (\"V\") VALUES ('v1'); END");
             } else {
-                cn.oyzh.easyshell.h2.object.H2Trigger t = new cn.oyzh.easyshell.h2.object.H2Trigger(trigger);
+                H2Trigger t = new H2Trigger(trigger);
                 t.setDefinition("INSERT INTO \"" + audit + "\" (\"V\") VALUES ('v1')");
-                String def = cn.oyzh.easyshell.h2.generator.trigger.H2TriggerCreateSqlGenerator.generateSqlSingle(t, table);
-                java.util.List<String> sqls = cn.oyzh.fx.db.sql.DBSqlParser.getParser(def, d.dialect())
+                String def = H2TriggerCreateSqlGenerator.generateSqlSingle(t, table);
+                java.util.List<String> sqls = DBSqlParser.getParser(def, d.dialect())
                         .parseSql().stream().filter(x -> x != null && !x.isBlank()).toList();
                 for (String sql : sqls) {
                     d.execute(sql);
@@ -150,8 +157,8 @@ public class InfoSmokeLocalTest {
                                     .filter(x -> index.equalsIgnoreCase(x.getName()))
                                     .findFirst().orElse(null);
                             assertNotNull("索引不存在", idx);
-                            cn.oyzh.easyshell.db.index.ShellIndexTarget target =
-                                    (cn.oyzh.easyshell.db.index.ShellIndexTarget) ui.scopeItem;
+                            ShellIndexTarget target =
+                                    (ShellIndexTarget) ui.scopeItem;
                             return loadInfo(new ShellDBIndexTreeItem(idx, ui.treeView, target), "loadIndexInfo");
                         } catch (Throwable ex) {
                             throw new RuntimeException(ex);
@@ -167,8 +174,8 @@ public class InfoSmokeLocalTest {
                                         .filter(x -> trigger.equalsIgnoreCase(x.getName()))
                                         .findFirst().orElse(null);
                                 assertNotNull("触发器不存在", trg);
-                                cn.oyzh.easyshell.db.trigger.ShellTriggerTarget target =
-                                        (cn.oyzh.easyshell.db.trigger.ShellTriggerTarget) ui.scopeItem;
+                                ShellTriggerTarget target =
+                                        (ShellTriggerTarget) ui.scopeItem;
                                 return loadInfo(new ShellDBTriggerTreeItem(trg, ui.treeView, target), "loadTriggerInfo");
                             } catch (Throwable ex) {
                                 throw new RuntimeException(ex);
@@ -183,7 +190,7 @@ public class InfoSmokeLocalTest {
                         () -> {
                             try {
                                 DBSequence sq = ((ShellH2Client) d.client()).selectSequence(
-                                        new cn.oyzh.fx.db.param.DBSequenceSelectParam(null, "PUBLIC", seq));
+                                        new DBSequenceSelectParam(null, "PUBLIC", seq));
                                 assertNotNull("序列不存在", sq);
                                 return loadInfo(new ShellDBSequenceTreeItem(sq, ui.treeView), "loadSequenceInfo");
                             } catch (Throwable ex) {
@@ -200,7 +207,7 @@ public class InfoSmokeLocalTest {
                         DBFunction fn = d.client().selectFunction(d.client().functionParam(null, null, "abs"));
                         assertNotNull("内置函数 abs 应可查询", fn);
                         ShellDBFunctionTreeItem item = new ShellSqliteFunctionTreeItem(fn, ui.treeView);
-                        cn.oyzh.easyshell.db.info.ShellInfoDefinition data =
+                        ShellInfoDefinition data =
                                 loadInfo(item, "loadFunctionInfo");
                         assertNotNull("函数信息不应为 null", data);
                         assertTrue("函数名应为 abs，实际=" + data.getName(), "abs".equalsIgnoreCase(data.getName()));

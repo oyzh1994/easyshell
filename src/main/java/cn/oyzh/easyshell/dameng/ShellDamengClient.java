@@ -3988,7 +3988,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void rebuildIndex(DBIndex index, String newName, String definition) {
         // 达梦禁止同一列组合重复建索引（此列列表已索引），改名必须先删后建。
-        cn.oyzh.easyshell.db.ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
+        ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
     }
 
 }

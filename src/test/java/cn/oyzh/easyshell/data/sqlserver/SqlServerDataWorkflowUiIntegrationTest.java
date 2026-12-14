@@ -64,6 +64,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 
 /**
  * SQL Server 数据工作流 UI 层真实调用测试。
@@ -861,7 +862,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
             quiet(() -> client.executeSqlSimple(DATABASE, schema,
                     "DROP VIEW IF EXISTS " + q(schema, view.getName())));
         }
-        for (var table : client.<cn.oyzh.easyshell.sqlserver.object.SqlServerTable>selectTables(DATABASE, schema)) {
+        for (var table : client.<SqlServerTable>selectTables(DATABASE, schema)) {
             quiet(() -> client.executeSqlSimple(DATABASE, schema,
                     "DROP TABLE IF EXISTS " + q(schema, table.getName())));
         }

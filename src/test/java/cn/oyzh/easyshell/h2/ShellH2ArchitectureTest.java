@@ -81,6 +81,16 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
+import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.tabs.h2.ShellH2Tab;
+import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
+import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
+import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
  * H2 架构与资源完整性测试。
@@ -91,7 +101,7 @@ public class ShellH2ArchitectureTest {
 
     static {
         // 测试进程不会走应用启动流程，需要手动注册 JDBC Provider
-        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+        ShellJdbcDriverContext.initialize();
     }
 
     private static final List<String> I18N_RESOURCES = List.of(
@@ -180,12 +190,12 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testEventHandlingInfrastructure() {
-        assertTrue(FXEventListener.class.isAssignableFrom(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class));
-        long handlers = Arrays.stream(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getDeclaredMethods())
-                .filter(method -> method.isAnnotationPresent(cn.oyzh.event.EventSubscribe.class))
+        assertTrue(FXEventListener.class.isAssignableFrom(ShellH2TabPane.class));
+        long handlers = Arrays.stream(ShellH2TabPane.class.getDeclaredMethods())
+                .filter(method -> method.isAnnotationPresent(EventSubscribe.class))
                 .count();
         assertTrue("H2 tab event handlers are missing", handlers >= 9);
-        assertTrue(LLMTabCapability.class.isAssignableFrom(cn.oyzh.easyshell.tabs.h2.ShellH2Tab.class));
+        assertTrue(LLMTabCapability.class.isAssignableFrom(ShellH2Tab.class));
         assertNotNull(ShellH2ArchitectureTest.class.getResourceAsStream("/llm/h2_tool.txt"));
     }
 
@@ -544,20 +554,20 @@ public class ShellH2ArchitectureTest {
                 "addFunction", DBFunction.class));
         assertNotNull(ShellH2RoutinesTreeItem.class.getMethod(
                 "addProcedure", H2Routine.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getDeclaredMethod(
+        assertNotNull(ShellH2TabPane.class.getDeclaredMethod(
                 "openFunctionDesign", H2Routine.class,
                 Class.forName("cn.oyzh.easyshell.db.routine.ShellFunctionTarget")));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getDeclaredMethod(
+        assertNotNull(ShellH2TabPane.class.getDeclaredMethod(
                 "openProcedureDesign", H2Routine.class,
                 Class.forName("cn.oyzh.easyshell.db.routine.ShellProcedureTarget")));
         assertNotNull(ShellDBSequencesTreeItem.class.getMethod(
                 "addSequence", DBSequence.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
+        assertNotNull(ShellH2TabPane.class.getMethod(
                 "openSequenceDesign", DBSequence.class,
-                cn.oyzh.easyshell.db.sequence.ShellSequenceTarget.class));
-        assertNotNull(cn.oyzh.easyshell.util.h2.ShellH2ViewFactory.class.getMethod(
+                ShellSequenceTarget.class));
+        assertNotNull(ShellH2ViewFactory.class.getMethod(
                 "exportData", ShellH2Client.class, String.class, String.class,
-                int.class, cn.oyzh.easyshell.data.h2.dto.H2DataExportTable.class));
+                int.class, H2DataExportTable.class));
     }
 
     /**
@@ -703,17 +713,17 @@ public class ShellH2ArchitectureTest {
                 ShellDBTreeItem.class);
 
         assertNotNull(ShellH2TableTreeItem.class
-                .getConstructor(H2Table.class, cn.oyzh.fx.gui.tree.view.RichTreeView.class));
+                .getConstructor(H2Table.class, RichTreeView.class));
         assertNotNull(ShellH2ViewTreeItem.class
-                .getConstructor(H2View.class, cn.oyzh.fx.gui.tree.view.RichTreeView.class));
+                .getConstructor(H2View.class, RichTreeView.class));
         assertNotNull(ShellDBQueryTreeItem.class
-                .getConstructor(cn.oyzh.easyshell.domain.ShellQuery.class,
-                        cn.oyzh.fx.gui.tree.view.RichTreeView.class));
+                .getConstructor(ShellQuery.class,
+                        RichTreeView.class));
 
         assertNotNull(ShellDBTablesTreeItem.class.getMethod("addTable", DBTable.class));
         assertNotNull(ShellDBViewsTreeItem.class.getMethod("addView", DBView.class));
         assertNotNull(ShellDBQueriesTreeItem.class.getMethod("addQuery",
-                cn.oyzh.easyshell.domain.ShellQuery.class));
+                ShellQuery.class));
     }
 
     /**
@@ -862,7 +872,7 @@ public class ShellH2ArchitectureTest {
                         (ShellDBQueriesTreeItem) schema.unfilteredChildren().get(7);
                 queryGroups.set(queryGroup);
 
-                cn.oyzh.easyshell.domain.ShellQuery query = new cn.oyzh.easyshell.domain.ShellQuery();
+                ShellQuery query = new ShellQuery();
                 query.setUid("query-1");
                 query.setName("first");
                 query.setDbName("PUBLIC");
@@ -874,7 +884,7 @@ public class ShellH2ArchitectureTest {
                         (ShellDBQueryTreeItem) queryGroup.unfilteredChildren().getFirst();
                 assertEquals("first", item.queryName());
 
-                cn.oyzh.easyshell.domain.ShellQuery renamed = new cn.oyzh.easyshell.domain.ShellQuery();
+                ShellQuery renamed = new ShellQuery();
                 renamed.setUid("query-1");
                 renamed.setName("renamed");
                 renamed.setContent("SELECT 2");
@@ -933,7 +943,7 @@ public class ShellH2ArchitectureTest {
                 ShellH2SchemaTreeItem schema = root.schemaGroup("PUBLIC");
                 assertNotNull(schema);
                 // 复现新增/打开查询事件的入参：模式节点而非根节点
-                target.set(cn.oyzh.easyshell.db.query.ShellQueryTargets.of(schema));
+                target.set(ShellQueryTargets.of(schema));
             });
             assertNotNull("H2 模式节点应能构建查询页目标，否则新建查询 NPE", target.get());
             assertEquals(DBDialect.H2, target.get().getDialect());

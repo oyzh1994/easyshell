@@ -40,6 +40,7 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
+import cn.oyzh.easyshell.db.view.ShellViewTarget;
 
 /**
  * SQLite树根节点
@@ -51,7 +52,7 @@ import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
  */
 public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellSqliteClient>
         // 旧实现曾额外实现 ShellDBDatabaseScopeItem，该标记接口已整段注释保留（见 ShellDBDatabaseScopeItem.java）
-        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget, cn.oyzh.easyshell.db.view.ShellViewTarget<ShellSqliteClient> {
+        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget, ShellViewTarget<ShellSqliteClient> {
 
     /**
      * SQLite 默认数据库名称
@@ -110,7 +111,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      */
     @Override
     public DBView newView() {
-        return new cn.oyzh.easyshell.sqlite.object.SQLiteView();
+        return new SQLiteView();
     }
 
     // 旧实现：库名经 ShellDBDatabaseScopeItem#databaseName() 回答，与 dbName() 重复，原文注释保留待清理

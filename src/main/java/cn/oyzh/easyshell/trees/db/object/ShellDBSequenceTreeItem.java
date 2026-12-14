@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Objects;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库序列节点
@@ -130,7 +131,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneSequence() {
         try {
-            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+            String cloneName = ShellDdlHelper.cloneObjectName(
                     this.sequenceName(), DBUtil.genCloneName(), this.getDialect());
             this.client().cloneSequence(new DBCloneParam(this.dbName(), this.schema(), this.sequenceName(), cloneName, false));
             DBSequenceSelectParam param = new DBSequenceSelectParam(this.dbName(), this.schema(), cloneName);

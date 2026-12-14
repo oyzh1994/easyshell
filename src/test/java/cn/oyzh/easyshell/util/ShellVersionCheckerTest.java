@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.domain.ShellSetting;
 import org.junit.Test;
 
 import java.util.concurrent.TimeUnit;
+import cn.oyzh.common.dto.Project;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -45,7 +46,7 @@ public class ShellVersionCheckerTest {
     @Test
     public void loadsReleaseUrlFromProjectProperties() {
         assertEquals("https://github.com/oyzh1994/easyshell/releases",
-                cn.oyzh.common.dto.Project.load().getReleaseUrl());
+                Project.load().getReleaseUrl());
     }
 
     /**

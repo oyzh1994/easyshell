@@ -10,6 +10,7 @@ import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import javafx.fxml.FXML;
+import cn.oyzh.easyshell.util.db.ShellRoutineCharacteristicUtil;
 
 /**
  * Mysql 函数高级特性面板（函数设计页动态加载）。
@@ -33,7 +34,7 @@ public class ShellMysqlFunctionAdvancedController implements ShellDBRoutineAdvan
         this.securityType.init(DBDialect.MYSQL);
         if (newData) {
             this.definer.text("`root`@`%`");
-            this.characteristic.select(cn.oyzh.easyshell.util.db.ShellRoutineCharacteristicUtil.CONTAINS_SQL);
+            this.characteristic.select(ShellRoutineCharacteristicUtil.CONTAINS_SQL);
             this.securityType.selectFirst();
             return;
         }

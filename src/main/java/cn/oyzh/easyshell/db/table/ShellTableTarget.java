@@ -40,6 +40,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 
 import java.util.List;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 /**
  * 表设计目标（库节点或模式节点）
@@ -249,7 +250,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default void alterTableDesign(String originalName, DBTableAlertParam<?> param) {
         this.alterTable(param);
-        ShellDBTableEventUtil.tableAlerted(originalName, (cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) this);
+        ShellDBTableEventUtil.tableAlerted(originalName, (ShellDBTreeItem<?, ?>) this);
     }
 
     /**

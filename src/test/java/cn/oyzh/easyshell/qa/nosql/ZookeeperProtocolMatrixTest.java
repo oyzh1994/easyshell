@@ -13,6 +13,7 @@ import org.junit.Test;
 
 import java.util.List;
 import java.util.UUID;
+import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -264,7 +265,7 @@ public class ZookeeperProtocolMatrixTest {
             boolean anyUsable = (conf != null && !conf.isBlank() && !conf.toLowerCase().contains("whitelist"))
                     || (mntr != null && !mntr.isBlank() && !mntr.toLowerCase().contains("whitelist"));
             if (!anyUsable) {
-                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(ID, MATRIX,
+                ScenarioAssert.skip(ID, MATRIX,
                         "four-letter-commands", "capability", "四字命令被服务端白名单限制，属环境能力差异");
                 return;
             }

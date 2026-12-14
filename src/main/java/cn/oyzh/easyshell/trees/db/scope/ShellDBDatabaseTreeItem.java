@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.easyshell.db.view.ShellViewTarget;
 
 /**
  * 数据库节点
@@ -51,7 +52,7 @@ import cn.oyzh.fx.db.param.DBIndexSelectParam;
  * @since 2026-12-02
  */
 public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget, cn.oyzh.easyshell.db.view.ShellViewTarget<C> {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget, ShellViewTarget<C> {
 
     /**
      * 数据库对象

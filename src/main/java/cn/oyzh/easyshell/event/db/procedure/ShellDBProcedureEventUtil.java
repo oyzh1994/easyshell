@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBName;
 
 /**
  * 数据库procedure对象事件工具
@@ -55,7 +56,7 @@ public class ShellDBProcedureEventUtil {
      * @param procedure 过程对象
      * @param dbItem 数据库节点
      */
-    public static void designProcedure(cn.oyzh.fx.db.DBName procedure, ShellDBTreeItem<?, ?> dbItem) {
+    public static void designProcedure(DBName procedure, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);

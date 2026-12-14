@@ -22,6 +22,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库树自定义类型节点
@@ -180,7 +181,7 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
      */
     private void doCloneType() {
         try {
-            String newName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+            String newName = ShellDdlHelper.cloneObjectName(
                     this.typeName(), DBUtil.genCloneName(), this.target.getDialect());
             this.target.cloneType(this.typeName(), newName, this.objectType());
             this.target.reloadTypes();

@@ -32,6 +32,7 @@ import org.bson.BsonValue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 
 /**
  * mongodb树集合节点
@@ -175,7 +176,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
      */
     private void doCloneCollection(boolean includeRecords) {
         try {
-            String cloneName = this.collectionName() + cn.oyzh.easyshell.util.mongo.ShellMongoUtil.genCloneName();
+            String cloneName = this.collectionName() + ShellMongoUtil.genCloneName();
             this.client().cloneCollection(
                     this.dbName(), this.collectionName(), cloneName, includeRecords);
             MongoCollection collection = new MongoCollection();

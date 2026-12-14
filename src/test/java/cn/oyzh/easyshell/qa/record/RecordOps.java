@@ -9,6 +9,8 @@ import cn.oyzh.fx.db.record.DBRecordFilter;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 
 /**
  * 记录页操作辅助：以方言无关的方式驱动 {@link ShellRecordTarget} 的增删改查、过滤与分页。
@@ -70,7 +72,7 @@ public final class RecordOps {
         // data() 会优先返回显式主键值，空值时回退到自增生成的 returnData。
         // 不能用 shouldReturnData() 判定：部分方言在生成键回写后会同步设置 data，
         // 此时该标志已经变为 false，但主键对象上仍有正确的生成值。
-        if (key instanceof cn.oyzh.fx.db.record.DBRecordPrimaryKey<?> primary) {
+        if (key instanceof DBRecordPrimaryKey<?> primary) {
             return primary.data();
         }
         return null;
@@ -89,7 +91,7 @@ public final class RecordOps {
             record.putValue(col, values[i + 1]);
             // UI 单元格编辑经 listener 调 setChanged(true)，测试需模拟该标记，
             // 否则 getChangedRecordData() 不会收集该列（生成空 update）。
-            cn.oyzh.fx.db.record.DBRecordProperty property = record.getProperty(col);
+            DBRecordProperty property = record.getProperty(col);
             if (property != null) {
                 property.setChanged(true);
             }

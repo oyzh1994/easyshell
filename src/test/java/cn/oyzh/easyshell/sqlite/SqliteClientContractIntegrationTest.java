@@ -39,6 +39,7 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 
 /**
  * SQLite 客户端契约集成测试。
@@ -198,7 +199,7 @@ public class SqliteClientContractIntegrationTest {
     public void missingObjectsReturnNull() {
         assertTrue(client.selectTable(client.tableParam(DATABASE, null, "no_such_table")) == null);
         assertTrue(client.selectView(new DBViewSelectParam(DATABASE, null, "no_such_view")) == null);
-        assertTrue(client.selectFunction(new cn.oyzh.fx.db.param.DBFunctionSelectParam(DATABASE, null, "no_such_fn")) == null);
+        assertTrue(client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "no_such_fn")) == null);
 
         assertFalse(client.existView(client.view(DATABASE, null, "no_such_view")));
         assertFalse(client.existIndex(client.index(DATABASE, null, "no_such_index")));

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.index.DBIndexBase;
 
 /**
  * 建对象语句文本助手
@@ -97,8 +98,8 @@ public class ShellDdlHelper {
                 continue;
             }
             // 只有"被删除"或"被变更（先删后建）"的索引才可能在批次里被 DROP
-            boolean dropped = cn.oyzh.fx.db.object.DBObjectList.isDeleted(index)
-                    || cn.oyzh.fx.db.object.DBObjectList.isChanged(index);
+            boolean dropped = DBObjectList.isDeleted(index)
+                    || DBObjectList.isChanged(index);
             if (!dropped) {
                 continue;
             }
@@ -109,8 +110,8 @@ public class ShellDdlHelper {
             }
             try {
                 // 变更索引的 getName() 已是新名，须按原名构造探针读取仍存在于库中的旧定义
-                cn.oyzh.fx.db.index.DBIndexBase probe =
-                        new cn.oyzh.fx.db.index.DBIndexBase(index.getDialect());
+                DBIndexBase probe =
+                        new DBIndexBase(index.getDialect());
                 probe.setDbName(index.getDbName());
                 probe.setSchema(index.getSchema());
                 probe.setTableName(index.getTableName());

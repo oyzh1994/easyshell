@@ -64,6 +64,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * PostgreSQL 数据工作流 UI 层真实调用测试。
@@ -589,8 +591,8 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         assertEquals("ok", client.queryString(DATABASE, SCHEMA,
                 "SELECT feel::text FROM " + qualified("t_mood_life")));
         client.executeSqlSimple(DATABASE, SCHEMA, "DROP TABLE " + qualified("t_mood_life"));
-        client.dropType(client.<cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition>selectTypes(
-                        new cn.oyzh.fx.db.param.DBTypeSelectParam(DATABASE, SCHEMA)).stream()
+        client.dropType(client.<PostgresqlTypeDefinition>selectTypes(
+                        new DBTypeSelectParam(DATABASE, SCHEMA)).stream()
                 .filter(item -> "mood_life".equalsIgnoreCase(item.getName()))
                 .findFirst()
                 .orElseThrow());

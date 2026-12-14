@@ -40,6 +40,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.db.DBClient;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
@@ -133,7 +134,7 @@ public class EventLifecycleMatrixTest {
         }
     }
 
-    private void run(DbDriver d, cn.oyzh.fx.db.DBClient client, String database,
+    private void run(DbDriver d, DBClient client, String database,
                      boolean mysql, CoverageMatrix matrix) {
         d.execute("DROP TABLE IF EXISTS `" + AUDIT + "`");
         d.execute("CREATE TABLE `" + AUDIT + "` (`V` VARCHAR(20))");
@@ -224,7 +225,7 @@ public class EventLifecycleMatrixTest {
      * <p>跳过 save() 的事件名输入弹窗，手动补齐新建页默认未绑定的周期计划控件，
      * 随后调用与设计页保存相同的 client.createEvent 契约。</p>
      */
-    private static DBEvent createEventFromDesign(cn.oyzh.fx.db.DBClient client, String database,
+    private static DBEvent createEventFromDesign(DBClient client, String database,
                                                  String name, String value, boolean mysql) throws Throwable {
         DBEvent seed = newEvent(mysql, database, name, value);
         seed.setDefinition("");
@@ -272,7 +273,7 @@ public class EventLifecycleMatrixTest {
      * <p>跳过 save() 的事件名输入弹窗，但 doInit/tempData/initPreview 与设计页保存走的是同一组方法，
      * 最后仍调用设计页保存使用的 client.alertEvent 契约。</p>
      */
-    private static DBEvent alterEventFromDesign(cn.oyzh.fx.db.DBClient client, String database,
+    private static DBEvent alterEventFromDesign(DBClient client, String database,
                                                 String name, String value, boolean mysql) throws Throwable {
         DBEvent before = findEvent(client, database, name);
         assertTrue("设计页测试前事件不存在", before != null);
@@ -307,7 +308,7 @@ public class EventLifecycleMatrixTest {
         return tempRef.get();
     }
 
-    private static RichTreeHolder newDatabaseItem(cn.oyzh.fx.db.DBClient client,
+    private static RichTreeHolder newDatabaseItem(DBClient client,
                                                   String database, boolean mysql) {
         if (mysql) {
             ShellMysqlTreeView treeView = new ShellMysqlTreeView();
@@ -344,7 +345,7 @@ public class EventLifecycleMatrixTest {
         return event;
     }
 
-    private static DBEvent findEvent(cn.oyzh.fx.db.DBClient client, String database, String name) {
+    private static DBEvent findEvent(DBClient client, String database, String name) {
         DBEventSelectParam param = new DBEventSelectParam(database, null, name);
         List<? extends DBEvent> events = client.selectEvents(param);
         return events.stream().filter(e -> name.equalsIgnoreCase(e.getName())).findFirst().orElse(null);

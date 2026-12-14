@@ -147,6 +147,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * Db2数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -6480,7 +6481,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void rebuildIndex(DBIndex index, String newName, String definition) {
         // DB2 禁止同一列组合重复建索引（SQL0605W/01550），改名必须先删后建。
-        cn.oyzh.easyshell.db.ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
+        ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
     }
 
 }

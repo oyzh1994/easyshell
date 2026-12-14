@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Objects;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库事件节点
@@ -128,7 +129,7 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneEvent() {
         try {
-            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+            String cloneName = ShellDdlHelper.cloneObjectName(
                     this.eventName(), DBUtil.genCloneName(), this.getDialect());
             this.client().cloneEvent(new DBCloneParam(this.dbName(), this.schema(), this.eventName(), cloneName, false));
             DBEvent event = this.client().selectEvent(this.client().eventParam(this.dbName(), this.schema(), cloneName));

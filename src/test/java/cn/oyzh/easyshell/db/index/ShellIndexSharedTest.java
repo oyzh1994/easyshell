@@ -30,6 +30,37 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.object.DamengIndex;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
+import cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane;
+import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
+import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane;
+import cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane;
+import cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane;
+import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane;
+import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
+import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -475,19 +506,19 @@ public class ShellIndexSharedTest {
     @Test
     public void allIndexTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
-                cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
+                ShellOracleSchemaTreeItem.class,
+                ShellMysqlDatabaseTreeItem.class,
+                ShellMariadbDatabaseTreeItem.class,
+                ShellPostgresqlSchemaTreeItem.class,
+                ShellSqlServerSchemaTreeItem.class,
+                ShellDamengSchemaTreeItem.class,
+                ShellSqliteRootTreeItem.class,
+                ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("renameIndex", cn.oyzh.fx.db.index.DBIndex.class, String.class));
+                    node.getMethod("renameIndex", DBIndex.class, String.class));
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("cloneIndex", cn.oyzh.fx.db.index.DBIndex.class, String.class));
+                    node.getMethod("cloneIndex", DBIndex.class, String.class));
             assertThrows(node.getSimpleName() + " 不应再声明 renameIndex(name, newName, table)",
                     NoSuchMethodException.class, () -> node.getMethod(
                             "renameIndex", String.class, String.class, String.class));
@@ -505,14 +536,14 @@ public class ShellIndexSharedTest {
     @Test
     public void allTabPanesHandleIndexRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
-                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
-                cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
+                ShellOracleTabPane.class,
+                ShellMysqlTabPane.class,
+                ShellMariadbTabPane.class,
+                ShellPostgresqlTabPane.class,
+                ShellSqlServerTabPane.class,
+                ShellDamengTabPane.class,
+                ShellSqliteTabPane.class,
+                ShellH2TabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onIndexRenamed", ShellDBIndexRenamedEvent.class));
@@ -596,28 +627,28 @@ public class ShellIndexSharedTest {
     public void allClientsExposeSharedIndexContracts() throws NoSuchMethodException {
         // DBClient 提供公共索引契约，对象级查询统一走对象/Param 入参
         List<Class<?>> clients = List.of(
-                cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-                cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-                cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
-                cn.oyzh.easyshell.db2.ShellDb2Client.class,
-                cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-                cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
-                cn.oyzh.easyshell.dameng.ShellDamengClient.class,
-                cn.oyzh.easyshell.h2.ShellH2Client.class,
-                cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+                ShellOracleClient.class,
+                ShellMysqlClient.class,
+                ShellMariadbClient.class,
+                ShellDb2Client.class,
+                ShellPostgresqlClient.class,
+                ShellSqlServerClient.class,
+                ShellDamengClient.class,
+                ShellH2Client.class,
+                ShellSqliteClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+        assertNotNull(DBClient.class.getMethod(
                 "selectIndexes", DBIndexSelectParam.class));
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+        assertNotNull(DBClient.class.getMethod(
                 "selectIndexDefinition", DBIndex.class));
         assertThrows("DBClient 不应保留多参数 selectIndexes", NoSuchMethodException.class,
-                () -> cn.oyzh.fx.db.DBClient.class.getMethod(
+                () -> DBClient.class.getMethod(
                         "selectIndexes", String.class, String.class, String.class));
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+        assertNotNull(DBClient.class.getMethod(
                 "executeIndexSql", String.class, String.class, List.class));
         for (Class<?> client : clients) {
             assertTrue(client.getSimpleName(),
-                    cn.oyzh.fx.db.DBClient.class.isAssignableFrom(client));
+                    DBClient.class.isAssignableFrom(client));
             assertThrows(client.getSimpleName() + " 不应保留多参数 selectIndexes",
                     NoSuchMethodException.class, () ->
                             client.getMethod("selectIndexes", String.class, String.class, String.class));
@@ -648,13 +679,13 @@ public class ShellIndexSharedTest {
     @Test
     public void allIndexModelsImplementShellIndex() {
         List<DBIndex> indexes = List.of(
-                new cn.oyzh.easyshell.oracle.object.OracleIndex(),
-                new cn.oyzh.easyshell.mysql.object.MysqlIndex(),
-                new cn.oyzh.easyshell.mariadb.object.MariadbIndex(),
-                new cn.oyzh.easyshell.postgresql.object.PostgresqlIndex(),
-                new cn.oyzh.easyshell.sqlserver.object.SqlServerIndex(),
-                new cn.oyzh.easyshell.dameng.object.DamengIndex(),
-                new cn.oyzh.easyshell.sqlite.object.SQLiteIndex()
+                new OracleIndex(),
+                new MysqlIndex(),
+                new MariadbIndex(),
+                new PostgresqlIndex(),
+                new SqlServerIndex(),
+                new DamengIndex(),
+                new SQLiteIndex()
         );
         for (DBIndex index : indexes) {
             index.setName("IDX_NAME");

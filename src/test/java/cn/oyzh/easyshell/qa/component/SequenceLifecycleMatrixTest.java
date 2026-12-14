@@ -23,6 +23,10 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.h2.object.H2Sequence;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
@@ -169,17 +173,17 @@ public class SequenceLifecycleMatrixTest {
     private void editFromDesign(String existingName, String targetName, String increment) {
         ShellH2Client client = (ShellH2Client) this.driver.client();
         DBSequence original = existingName == null ? null : this.sequence(this.driver, existingName);
-        DBSequence sequence = new cn.oyzh.easyshell.h2.object.H2Sequence(targetName);
+        DBSequence sequence = new H2Sequence(targetName);
         sequence.setMinVal(BigInteger.ONE);
         sequence.setIncrementBy(new BigInteger(increment));
         if (existingName == null) {
-            cn.oyzh.fx.db.param.DBSequenceCreateParam<DBSequence> param =
-                    new cn.oyzh.fx.db.param.DBSequenceCreateParam<>(null, "PUBLIC");
+            DBSequenceCreateParam<DBSequence> param =
+                    new DBSequenceCreateParam<>(null, "PUBLIC");
             param.setSequence(sequence);
             client.createSequence(param);
         } else {
-            cn.oyzh.fx.db.param.DBSequenceAlertParam<DBSequence> param =
-                    new cn.oyzh.fx.db.param.DBSequenceAlertParam<>(null, "PUBLIC");
+            DBSequenceAlertParam<DBSequence> param =
+                    new DBSequenceAlertParam<>(null, "PUBLIC");
             param.setSequence(sequence);
             param.setOriginalSequence(original);
             client.alertSequence(param);
@@ -234,7 +238,7 @@ public class SequenceLifecycleMatrixTest {
 
         private void uiClone(DbDriver d, String source, String target) {
             // H2 cloneSequence 内部有 FXUtil.runWait，不能在 FX 线程调用
-            d.client().cloneSequence(new cn.oyzh.fx.db.param.DBCloneParam(
+            d.client().cloneSequence(new DBCloneParam(
                     null, "PUBLIC", source, target, false));
         }
 

@@ -32,6 +32,27 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
+import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
+import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
+import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
+import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
+import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
+import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
+import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
+import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
@@ -66,18 +87,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             final ShellPostgresqlClient fc = client;
             execute(client, ep.database, "CREATE SCHEMA " + schema);
             run("pg-live", DBDialect.POSTGRESQL, client, ep.database, schema, "\"",
-                    () -> new cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem(
+                    () -> new ShellPostgresqlTreeView(),
+                    (v, c) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView) v),
-                    () -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.invalidateOtherScopes(fc),
+                            (ShellPostgresqlTreeView) v),
+                    () -> ShellPostgresqlQueryUtil.refreshTables(fc),
+                    () -> ShellPostgresqlQueryUtil.refreshViews(fc),
+                    () -> ShellPostgresqlQueryUtil.refreshIndex(fc),
+                    () -> ShellPostgresqlQueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.getTables(cid, scope)),
+                            ShellPostgresqlQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil.getViews(cid, scope)),
+                            ShellPostgresqlQueryUtil.getViews(cid, scope)),
                     true, false, false);
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
@@ -95,18 +116,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             final ShellSqlServerClient fc = client;
             execute(client, ep.database, "CREATE SCHEMA [" + schema + "]");
             run("sqlserver-live", DBDialect.SQLSERVER, client, ep.database, schema, "\"",
-                    () -> new cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem(
+                    () -> new ShellSqlServerTreeView(),
+                    (v, c) -> new ShellSqlServerSchemaTreeItem(
                             ((ShellSqlServerClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView) v),
-                    () -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.invalidateOtherScopes(fc),
+                            (ShellSqlServerTreeView) v),
+                    () -> ShellSqlServerQueryUtil.refreshTables(fc),
+                    () -> ShellSqlServerQueryUtil.refreshViews(fc),
+                    () -> ShellSqlServerQueryUtil.refreshIndex(fc),
+                    () -> ShellSqlServerQueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.getTables(cid, scope)),
+                            ShellSqlServerQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil.getViews(cid, scope)),
+                            ShellSqlServerQueryUtil.getViews(cid, scope)),
                     true, true, false);
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS [" + schema + "]");
@@ -124,18 +145,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             final ShellMysqlClient fc = client;
             execute(client, null, "CREATE DATABASE `" + database + "`");
             run("mysql-live", DBDialect.MYSQL, client, database, null, "`",
-                    () -> new cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem(
+                    () -> new ShellMysqlTreeView(),
+                    (v, c) -> new ShellMysqlDatabaseTreeItem(
                             ((ShellMysqlClient) c).database(database),
-                            (cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView) v),
-                    () -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.invalidateOtherScopes(fc),
+                            (ShellMysqlTreeView) v),
+                    () -> ShellMysqlQueryUtil.refreshTables(fc),
+                    () -> ShellMysqlQueryUtil.refreshViews(fc),
+                    () -> ShellMysqlQueryUtil.refreshIndex(fc),
+                    () -> ShellMysqlQueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.getTables(cid, scope)),
+                            ShellMysqlQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil.getViews(cid, scope)),
+                            ShellMysqlQueryUtil.getViews(cid, scope)),
                     true, false, true);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
@@ -153,18 +174,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             final ShellMariadbClient fc = client;
             execute(client, null, "CREATE DATABASE `" + database + "`");
             run("mariadb-live", DBDialect.MARIADB, client, database, null, "`",
-                    () -> new cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem(
+                    () -> new ShellMariadbTreeView(),
+                    (v, c) -> new ShellMariadbDatabaseTreeItem(
                             ((ShellMariadbClient) c).database(database),
-                            (cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView) v),
-                    () -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.invalidateOtherScopes(fc),
+                            (ShellMariadbTreeView) v),
+                    () -> ShellMariadbQueryUtil.refreshTables(fc),
+                    () -> ShellMariadbQueryUtil.refreshViews(fc),
+                    () -> ShellMariadbQueryUtil.refreshIndex(fc),
+                    () -> ShellMariadbQueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.getTables(cid, scope)),
+                            ShellMariadbQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil.getViews(cid, scope)),
+                            ShellMariadbQueryUtil.getViews(cid, scope)),
                     true, false, true);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
@@ -182,18 +203,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             final ShellDb2Client fc = client;
             execute(client, ep.database, "CREATE SCHEMA " + schema);
             run("db2-live", DBDialect.DB2, client, ep.database, schema, "\"",
-                    () -> new cn.oyzh.easyshell.trees.db2.ShellDb2TreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem(
+                    () -> new ShellDb2TreeView(),
+                    (v, c) -> new ShellDb2SchemaTreeItem(
                             ((ShellDb2Client) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.db2.ShellDb2TreeView) v),
-                    () -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.invalidateOtherScopes(fc),
+                            (ShellDb2TreeView) v),
+                    () -> ShellDb2QueryUtil.refreshTables(fc),
+                    () -> ShellDb2QueryUtil.refreshViews(fc),
+                    () -> ShellDb2QueryUtil.refreshIndex(fc),
+                    () -> ShellDb2QueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.getTables(cid, scope)),
+                            ShellDb2QueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil.getViews(cid, scope)),
+                            ShellDb2QueryUtil.getViews(cid, scope)),
                     true, true, false);
         } finally {
             close(client, ep.database, "DROP SCHEMA " + schema + " RESTRICT");
@@ -211,18 +232,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             final ShellDamengClient fc = client;
             execute(client, null, "CREATE SCHEMA \"" + schema + "\"");
             run("dameng-live", DBDialect.DAMENG, client, ep.database, schema, "\"",
-                    () -> new cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem(
+                    () -> new ShellDamengTreeView(),
+                    (v, c) -> new ShellDamengSchemaTreeItem(
                             ((ShellDamengClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView) v),
-                    () -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.invalidateOtherScopes(fc),
+                            (ShellDamengTreeView) v),
+                    () -> ShellDamengQueryUtil.refreshTables(fc),
+                    () -> ShellDamengQueryUtil.refreshViews(fc),
+                    () -> ShellDamengQueryUtil.refreshIndex(fc),
+                    () -> ShellDamengQueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.getTables(cid, scope)),
+                            ShellDamengQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil.getViews(cid, scope)),
+                            ShellDamengQueryUtil.getViews(cid, scope)),
                     true, true, false);
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
@@ -248,18 +269,18 @@ public class QueryCompletionIndexLiveMatrixTest {
             client.start(10000);
             final ShellOracleClient fc = client;
             run("oracle-live", DBDialect.ORACLE, client, ep.database, schema, "\"",
-                    () -> new cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem(
+                    () -> new ShellOracleTreeView(),
+                    (v, c) -> new ShellOracleSchemaTreeItem(
                             ((ShellOracleClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView) v),
-                    () -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.refreshTables(fc),
-                    () -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.refreshViews(fc),
-                    () -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.refreshIndex(fc),
-                    () -> cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.invalidateOtherScopes(fc),
+                            (ShellOracleTreeView) v),
+                    () -> ShellOracleQueryUtil.refreshTables(fc),
+                    () -> ShellOracleQueryUtil.refreshViews(fc),
+                    () -> ShellOracleQueryUtil.refreshIndex(fc),
+                    () -> ShellOracleQueryUtil.invalidateOtherScopes(fc),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.getTables(cid, scope)),
+                            ShellOracleQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
-                            cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil.getViews(cid, scope)),
+                            ShellOracleQueryUtil.getViews(cid, scope)),
                     true, true, false);
         } finally {
             dropOracleSchema(ep, schema);

@@ -51,6 +51,7 @@ import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库表节点
@@ -360,7 +361,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 克隆表名称
      */
     protected String cloneName() {
-        return cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+        return ShellDdlHelper.cloneObjectName(
                 this.tableName(), DBUtil.genCloneName(), this.getDialect());
     }
 

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
 
 /**
  * 数据传输极端矩阵共用夹具。
@@ -121,7 +122,7 @@ public final class DataTransportSupport {
                                  int selectLimit, int insertLimit, boolean continueWithErrors) throws Exception {
         DataTransportHandler handler = adapter.createTransportHandler();
         handler.setContinueWithErrors(continueWithErrors);
-        if (handler instanceof cn.oyzh.fx.db.data.handler.DBDataTransportHandler<?> dbHandler) {
+        if (handler instanceof DBDataTransportHandler<?> dbHandler) {
             dbHandler.setSelectLimit(selectLimit);
             dbHandler.setInsertLimit(insertLimit);
         }

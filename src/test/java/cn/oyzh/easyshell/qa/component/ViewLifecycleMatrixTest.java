@@ -25,6 +25,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.db.view.ShellViewTarget;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.count;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.exists;
@@ -237,7 +238,7 @@ public class ViewLifecycleMatrixTest {
             tab.loadForTest();
             ShellDBViewDesignTabController controller = tab.controllerForTest();
             setField(controller, "target", this.ui.scopeItem);
-            DBView view = (DBView) ((cn.oyzh.easyshell.db.view.ShellViewTarget) this.ui.scopeItem).newView();
+            DBView view = (DBView) ((ShellViewTarget) this.ui.scopeItem).newView();
             view.setName(targetName);
             setField(controller, "view", view);
             setField(controller, "newData", existingName == null);
@@ -267,8 +268,8 @@ public class ViewLifecycleMatrixTest {
         });
         temp.setName(targetName);
         runOnFx(() -> {
-            cn.oyzh.easyshell.db.view.ShellViewTarget target =
-                    (cn.oyzh.easyshell.db.view.ShellViewTarget) this.ui.scopeItem;
+            ShellViewTarget target =
+                    (ShellViewTarget) this.ui.scopeItem;
             if (existingName == null) {
                 target.designCreateView(temp);
             } else {

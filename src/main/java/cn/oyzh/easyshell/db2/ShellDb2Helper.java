@@ -1750,12 +1750,12 @@ public class ShellDb2Helper {
      * @param params 参数列表
      * @return 参数字符串，无参数时返回 null
      */
-    public static String buildRoutineParams(java.util.List<cn.oyzh.easyshell.db2.object.Db2RoutineParam> params) {
+    public static String buildRoutineParams(java.util.List<Db2RoutineParam> params) {
         if (CollectionUtil.isEmpty(params)) {
             return null;
         }
         StringBuilder builder = new StringBuilder();
-        for (cn.oyzh.easyshell.db2.object.Db2RoutineParam routineParam : params) {
+        for (Db2RoutineParam routineParam : params) {
             if (routineParam.isDeleted()) {
                 continue;
             }

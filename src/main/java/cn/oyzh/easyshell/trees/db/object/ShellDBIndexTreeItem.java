@@ -22,6 +22,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库树索引节点
@@ -185,7 +186,7 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
      */
     private void doCloneIndex() {
         try {
-            String newName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+            String newName = ShellDdlHelper.cloneObjectName(
                     this.indexName(), DBUtil.genCloneName(), this.target.getDialect());
             this.target.cloneIndex(this.value, newName);
             this.target.reloadIndexes();

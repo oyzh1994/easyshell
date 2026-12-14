@@ -9,6 +9,9 @@ import cn.oyzh.fx.db.record.DBRecord;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.condition.DBCondition;
+import cn.oyzh.fx.db.condition.DBGtEqCondition;
+import cn.oyzh.fx.db.record.DBRecordFilter;
 
 /**
  * 组合记录场景：一次会话内的新增→多删→编辑→过滤→分页端到端，带数据指纹与失败原子性。
@@ -70,8 +73,8 @@ public class CompositeRecordScenario implements RecordScenario {
                     + driver.qualified(table) + " WHERE \"ID\"=1"), "组合编辑备注");
 
             // 过滤 + 分页：AMT >= 10 的按页取
-            cn.oyzh.fx.db.column.DBColumn amt = RecordOps.column(target, "AMT");
-            var ge = cn.oyzh.fx.db.condition.DBGtEqCondition.of(driver.db().dialect());
+            DBColumn amt = RecordOps.column(target, "AMT");
+            var ge = DBGtEqCondition.of(driver.db().dialect());
             DBRecordFilterHolder holder = new DBRecordFilterHolder(driver, amt, ge, 10);
             Paging<DBRecord> p0 = RecordOps.page(target, 0, 3, List.of(holder.filter));
             RecordAssert.isTrue(p0.count() >= 3, "组合过滤分页总数");
@@ -124,10 +127,10 @@ public class CompositeRecordScenario implements RecordScenario {
      * 过滤条件持有者（避免局部变量在 lambda 中的类型推断问题）。
      */
     private static final class DBRecordFilterHolder {
-        final cn.oyzh.fx.db.record.DBRecordFilter filter;
+        final DBRecordFilter filter;
 
-        DBRecordFilterHolder(RecordDriver driver, cn.oyzh.fx.db.column.DBColumn column,
-                             cn.oyzh.fx.db.condition.DBCondition condition, Object value) {
+        DBRecordFilterHolder(RecordDriver driver, DBColumn column,
+                             DBCondition condition, Object value) {
             this.filter = driver.newFilter(column, condition, value);
         }
     }

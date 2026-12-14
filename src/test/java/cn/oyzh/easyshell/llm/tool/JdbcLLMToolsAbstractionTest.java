@@ -64,7 +64,7 @@ public class JdbcLLMToolsAbstractionTest {
      */
     @Test
     public void thinShellsInheritAbstractBase() throws Exception {
-        Class<?> base = Class.forName("cn.oyzh.easyshell.llm.tool.AbstractJdbcLLMTools");
+        Class<?> base = AbstractJdbcLLMTools.class;
         for (Object[] item : CASES) {
             Class<?> clazz = Class.forName((String) item[0]);
             assertTrue(clazz.getSimpleName() + " 未继承 AbstractJdbcLLMTools", base.isAssignableFrom(clazz));

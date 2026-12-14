@@ -18,6 +18,8 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.UUID;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
@@ -73,12 +75,12 @@ public class QueryExecutionLocalMatrixTest {
             ShellDBTreeItem root;
             if ("h2".equals(driver.id())) {
                 ShellH2TreeView h2View = new ShellH2TreeView();
-                h2View.setClient((cn.oyzh.easyshell.h2.ShellH2Client) driver.client());
+                h2View.setClient((ShellH2Client) driver.client());
                 root = new ShellH2RootTreeItem(h2View);
                 treeView = h2View;
             } else {
                 ShellSqliteTreeView sqliteView = new ShellSqliteTreeView();
-                sqliteView.setClient((cn.oyzh.easyshell.sqlite.ShellSqliteClient) driver.client());
+                sqliteView.setClient((ShellSqliteClient) driver.client());
                 root = new ShellSqliteRootTreeItem(sqliteView);
                 treeView = sqliteView;
             }

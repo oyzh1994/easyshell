@@ -44,6 +44,7 @@ import javafx.stage.WindowEvent;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.db.DBName;
 
 /**
  * 数据导出业务
@@ -466,7 +467,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
                     : this.adapter.exportObjects(this.dbClient, this.scope);
             AtomicReference<ShellDataExportTable> ref = new AtomicReference<>();
             for (Object object : objects) {
-                String name = object instanceof cn.oyzh.fx.db.DBName nameObject ? nameObject.getName() : null;
+                String name = object instanceof DBName nameObject ? nameObject.getName() : null;
                 ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                 exportTable.setName(name);
                 exportTable.setSelected(StringUtil.equals(name, this.tableName));

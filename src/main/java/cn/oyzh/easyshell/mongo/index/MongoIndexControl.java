@@ -7,6 +7,7 @@ import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 import org.bson.Document;
+import cn.oyzh.common.util.StringUtil;
 
 /**
  * MongoDB 索引编辑控件。
@@ -144,7 +145,7 @@ public class MongoIndexControl extends MongoIndex {
      */
     public ClearableTextField getNameControl() {
         ClearableTextField textField = new ClearableTextField();
-        if (cn.oyzh.common.util.StringUtil.isBlank(this.getName())) {
+        if (StringUtil.isBlank(this.getName())) {
             this.setName(DBUtil.genIndexName());
         }
         textField.setText(this.getName());

@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
 
 /**
  * H2 触发器回读测试。
@@ -80,10 +81,10 @@ public class H2TriggerReadbackTest {
                 """;
         client.executeSqlSimple(null, SCHEMA, ddl);
 
-        List<cn.oyzh.easyshell.h2.object.H2Trigger> triggers =
+        List<H2Trigger> triggers =
                 client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, "TRG_TAB"));
         Assert.assertEquals("应回读到 1 个触发器", 1, triggers.size());
-        cn.oyzh.easyshell.h2.object.H2Trigger loaded = triggers.getFirst();
+        H2Trigger loaded = triggers.getFirst();
         Assert.assertFalse("Java 源码触发器的 definition 不得为空（否则表设计页过滤后不显示）："
                         + "\nDDL=" + loaded.getCreateDefinition()
                         + "\ndefinition=" + loaded.getDefinition(),
@@ -109,18 +110,18 @@ public class H2TriggerReadbackTest {
      */
     @Test
     public void sqlBodyTriggerStillReadbackAsSql() {
-        cn.oyzh.easyshell.h2.object.H2Trigger trigger =
-                new cn.oyzh.easyshell.h2.object.H2Trigger("TRG_SQL");
+        H2Trigger trigger =
+                new H2Trigger("TRG_SQL");
         trigger.setPolicy("AFTER INSERT");
         trigger.setDefinition("INSERT INTO SCRIPT_TRG.AUDIT (ID) VALUES (9);");
         client.executeSqlSimple(null, SCHEMA, trigger.toCreateSql("TRG_TAB"));
 
-        cn.oyzh.easyshell.h2.object.H2Trigger loaded =
+        H2Trigger loaded =
                 client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, "TRG_TAB")).getFirst();
         Assert.assertEquals("SQL 主体触发器回读应为纯 SQL，不得带 Java 源码特征",
                 "INSERT INTO SCRIPT_TRG.AUDIT (ID) VALUES (9);", loaded.getDefinition());
         Assert.assertFalse("SQL 主体不应被识别为 Java 源码",
-                cn.oyzh.easyshell.h2.object.H2Trigger.isJavaSource(loaded.getDefinition()));
+                H2Trigger.isJavaSource(loaded.getDefinition()));
     }
 
     private static int countIgnoreCase(String value, String token) {

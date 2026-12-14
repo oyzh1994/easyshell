@@ -28,6 +28,40 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.object.DamengTrigger;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.object.OracleTrigger;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
+import cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane;
+import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
+import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane;
+import cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane;
+import cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane;
+import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane;
+import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
+import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -449,13 +483,13 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTriggerModelsImplementShellTrigger() {
         List<DBTrigger> triggers = List.of(
-                new cn.oyzh.easyshell.oracle.object.OracleTrigger(),
-                new cn.oyzh.easyshell.mysql.object.MysqlTrigger(),
-                new cn.oyzh.easyshell.mariadb.object.MariadbTrigger(),
-                new cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger(),
-                new cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger(),
-                new cn.oyzh.easyshell.dameng.object.DamengTrigger(),
-                new cn.oyzh.easyshell.sqlite.object.SQLiteTrigger()
+                new OracleTrigger(),
+                new MysqlTrigger(),
+                new MariadbTrigger(),
+                new PostgresqlTrigger(),
+                new SqlServerTrigger(),
+                new DamengTrigger(),
+                new SQLiteTrigger()
         );
         for (DBTrigger trigger : triggers) {
             assertTrue(trigger.getClass().getSimpleName(), trigger instanceof DBTrigger);
@@ -475,20 +509,20 @@ public class ShellTriggerSharedTest {
     public void allClientsExposeSharedTriggerContracts() throws NoSuchMethodException {
         // DBClient 提供公共触发器契约，各数据库保留参数重载用于内部精确查询
         List<Class<?>> clients = List.of(
-                cn.oyzh.easyshell.oracle.ShellOracleClient.class,
-                cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
-                cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
-                cn.oyzh.easyshell.db2.ShellDb2Client.class,
-                cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
-                cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
-                cn.oyzh.easyshell.dameng.ShellDamengClient.class,
-                cn.oyzh.easyshell.h2.ShellH2Client.class,
-                cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+                ShellOracleClient.class,
+                ShellMysqlClient.class,
+                ShellMariadbClient.class,
+                ShellDb2Client.class,
+                ShellPostgresqlClient.class,
+                ShellSqlServerClient.class,
+                ShellDamengClient.class,
+                ShellH2Client.class,
+                ShellSqliteClient.class
         );
         // DBClient 只保留参数入口，多参数重载已下线
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTriggers", DBTriggerSelectParam.class));
+        assertNotNull(DBClient.class.getMethod("selectTriggers", DBTriggerSelectParam.class));
         assertThrows(NoSuchMethodException.class, () ->
-                cn.oyzh.fx.db.DBClient.class.getMethod("selectTriggers", String.class, String.class, String.class));
+                DBClient.class.getMethod("selectTriggers", String.class, String.class, String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTriggers", DBTriggerSelectParam.class));
@@ -496,7 +530,7 @@ public class ShellTriggerSharedTest {
                     NoSuchMethodException.class, () ->
                             client.getMethod("selectTriggers", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("showCreateTrigger", cn.oyzh.fx.db.trigger.DBTrigger.class));
+                    client.getMethod("showCreateTrigger", DBTrigger.class));
             assertThrows(client.getSimpleName() + " 不应再声明 showCreateTrigger(database, schema, name)",
                     NoSuchMethodException.class, () -> client.getDeclaredMethod(
                             "showCreateTrigger", String.class, String.class, String.class));
@@ -521,13 +555,13 @@ public class ShellTriggerSharedTest {
     @Test
     public void allSchemaNodesSupportTriggerTarget() {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class
+                ShellOracleSchemaTreeItem.class,
+                ShellMysqlDatabaseTreeItem.class,
+                ShellMariadbDatabaseTreeItem.class,
+                ShellPostgresqlSchemaTreeItem.class,
+                ShellSqlServerSchemaTreeItem.class,
+                ShellDamengSchemaTreeItem.class,
+                ShellSqliteRootTreeItem.class
         );
         for (Class<?> node : nodes) {
             assertTrue(node.getSimpleName(), ShellTriggerTarget.class.isAssignableFrom(node));
@@ -542,21 +576,21 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTabPanesHandleTriggerEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
-                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class
+                ShellOracleTabPane.class,
+                ShellMysqlTabPane.class,
+                ShellMariadbTabPane.class,
+                ShellPostgresqlTabPane.class,
+                ShellSqlServerTabPane.class,
+                ShellDamengTabPane.class,
+                ShellSqliteTabPane.class
         );
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTriggerDesign",
-                            cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent.class));
+                            ShellDBTriggerDesignEvent.class));
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTriggerDropped",
-                            cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent.class));
+                            ShellDBTriggerDroppedEvent.class));
         }
     }
 
@@ -604,14 +638,14 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTriggerTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
-                cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
+                ShellOracleSchemaTreeItem.class,
+                ShellMysqlDatabaseTreeItem.class,
+                ShellMariadbDatabaseTreeItem.class,
+                ShellPostgresqlSchemaTreeItem.class,
+                ShellSqlServerSchemaTreeItem.class,
+                ShellDamengSchemaTreeItem.class,
+                ShellSqliteRootTreeItem.class,
+                ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
                     node.getMethod("renameTrigger", DBTrigger.class, String.class));
@@ -634,14 +668,14 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTabPanesHandleTriggerRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
-                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
-                cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
+                ShellOracleTabPane.class,
+                ShellMysqlTabPane.class,
+                ShellMariadbTabPane.class,
+                ShellPostgresqlTabPane.class,
+                ShellSqlServerTabPane.class,
+                ShellDamengTabPane.class,
+                ShellSqliteTabPane.class,
+                ShellH2TabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTriggerRenamed", ShellDBTriggerRenamedEvent.class));

@@ -162,9 +162,9 @@ public class TableClearTruncateMatrixTest {
         String table = "QA_TR_" + sfx;
         String identTable = "QA_TRI_" + sfx;
         String missing = "QA_TR_MISSING_" + sfx;
-        String qt = cn.oyzh.easyshell.qa.data.DataExtremeSupport.qname(d, lane.schema, table);
-        String qi = cn.oyzh.easyshell.qa.data.DataExtremeSupport.qname(d, lane.schema, identTable);
-        String qm = cn.oyzh.easyshell.qa.data.DataExtremeSupport.qname(d, lane.schema, missing);
+        String qt = DataExtremeSupport.qname(d, lane.schema, table);
+        String qi = DataExtremeSupport.qname(d, lane.schema, identTable);
+        String qm = DataExtremeSupport.qname(d, lane.schema, missing);
         try {
             d.execute("CREATE TABLE " + qt + " (" + q(lane, "ID") + " INT NOT NULL PRIMARY KEY, "
                     + q(lane, "NAME") + " VARCHAR(40))");

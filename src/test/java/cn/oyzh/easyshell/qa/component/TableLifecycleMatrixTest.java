@@ -46,6 +46,7 @@ import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -224,7 +225,7 @@ public class TableLifecycleMatrixTest {
             DBTableAlertParam<?> param = this.alterFromDesignUnchecked(CREATED);
             assertTrue("改表参数为空", param != null);
             runOnFx(() -> {
-                ((cn.oyzh.easyshell.db.table.ShellTableTarget) this.ui.scopeItem)
+                ((ShellTableTarget) this.ui.scopeItem)
                         .alterTableDesign(CREATED, param);
                 return null;
             });
@@ -344,7 +345,7 @@ public class TableLifecycleMatrixTest {
         });
         DBTableCreateParam<?> param = runOnFx(() -> (DBTableCreateParam<?>) invoke(controller, "createParam"));
         runOnFx(() -> {
-            ((cn.oyzh.easyshell.db.table.ShellTableTarget) this.ui.scopeItem).createTableDesign(param);
+            ((ShellTableTarget) this.ui.scopeItem).createTableDesign(param);
             return null;
         });
     }
@@ -380,7 +381,7 @@ public class TableLifecycleMatrixTest {
             setField(controller, "tableName", tableName);
             setField(controller, "originalName", newData ? null : tableName);
             setField(controller, "newData", newData);
-            if (newData && this.ui.scopeItem instanceof cn.oyzh.easyshell.db.table.ShellTableTarget target) {
+            if (newData && this.ui.scopeItem instanceof ShellTableTarget target) {
                 DBTable newTable = target.newTable();
                 // tableName() 优先读 table 对象名，新建模型默认是 Unnamed_Table，
                 // 必须同步写入目标表名，否则 createParam 会按默认名建表。
@@ -409,7 +410,7 @@ public class TableLifecycleMatrixTest {
 
     private static DBColumn newUiColumn(UiContext ui, String name, String type,
                                         boolean pk, Integer size, boolean nullable) {
-        DBColumn column = (DBColumn) ((cn.oyzh.easyshell.db.table.ShellTableTarget) ui.scopeItem).newColumn();
+        DBColumn column = (DBColumn) ((ShellTableTarget) ui.scopeItem).newColumn();
         column.setName(name);
         column.setType(type);
         column.setSize(size);

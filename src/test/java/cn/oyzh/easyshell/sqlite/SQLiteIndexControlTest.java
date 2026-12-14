@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
 import org.junit.Test;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -90,7 +91,7 @@ public class SQLiteIndexControlTest {
         assertFalse("列控件回填解析字段不应把索引标为已变更", copy.isChanged());
 
         // 真正编辑字段后仍应正确标记已变更
-        copy.setColumns(java.util.List.of(new cn.oyzh.fx.db.index.DBIndexColumn("name")));
+        copy.setColumns(java.util.List.of(new DBIndexColumn("name")));
         assertTrue("编辑字段后应标记为已变更", copy.isChanged());
     }
 

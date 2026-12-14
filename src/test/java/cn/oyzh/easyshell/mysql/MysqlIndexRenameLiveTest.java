@@ -18,6 +18,7 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import cn.oyzh.fx.db.DBClient;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -139,7 +140,7 @@ public class MysqlIndexRenameLiveTest {
             }
 
             @Override
-            public cn.oyzh.fx.db.DBClient client() {
+            public DBClient client() {
                 return client;
             }
 

@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -220,7 +221,7 @@ public class ShellZKDataHandlerTest {
         handler.doAction();
 
         assertEquals("new", new String(client.get("/app/exist"), utf8));
-        assertEquals("world:anyone:wr", cn.oyzh.easyshell.util.zk.ShellZKACLUtil.toAclStr(client.getAcls("/app/exist")));
+        assertEquals("world:anyone:wr", ShellZKACLUtil.toAclStr(client.getAcls("/app/exist")));
     }
 
     /**

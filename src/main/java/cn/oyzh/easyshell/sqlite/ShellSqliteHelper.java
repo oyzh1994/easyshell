@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * SQLite 业务辅助工具。
@@ -355,7 +356,7 @@ public final class ShellSqliteHelper {
      * @return 标识符
      */
     public static String quote(String name) {
-        return DBUtil.wrap(name, cn.oyzh.fx.db.DBDialect.SQLITE);
+        return DBUtil.wrap(name, DBDialect.SQLITE);
     }
 
     /**

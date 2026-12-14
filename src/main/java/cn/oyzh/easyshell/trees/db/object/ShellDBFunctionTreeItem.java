@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库函数节点
@@ -145,7 +146,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneFunction() {
         try {
-            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+            String cloneName = ShellDdlHelper.cloneObjectName(
                     this.functionName(), DBUtil.genCloneName(), this.getDialect());
             DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), this.functionName(), cloneName);
             if (this.value instanceof DBRoutine routine) {

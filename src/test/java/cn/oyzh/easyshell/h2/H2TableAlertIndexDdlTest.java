@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -137,7 +138,7 @@ public class H2TableAlertIndexDdlTest {
     @Test
     public void triggerDdlIsSchemaQualified() {
         String sql = "CREATE TRIGGER \"trg_a\" AFTER INSERT ON \"T1\" AS CALL \"java.lang.Object\"";
-        String qualified = cn.oyzh.easyshell.h2.generator.H2GeneratorUtil.qualifyCreateTrigger(sql, "APP");
+        String qualified = H2GeneratorUtil.qualifyCreateTrigger(sql, "APP");
         assertTrue(qualified, qualified.toUpperCase(Locale.ROOT).contains("TRIGGER \"APP\".\"TRG_A\""));
         assertTrue(qualified, qualified.toUpperCase(Locale.ROOT).contains("ON \"APP\".\"T1\""));
     }

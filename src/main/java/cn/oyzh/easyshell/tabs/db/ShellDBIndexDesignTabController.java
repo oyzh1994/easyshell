@@ -20,6 +20,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.List;
+import cn.oyzh.easyshell.exception.ShellException;
 
 /**
  * 索引设计标签内容组件
@@ -215,7 +216,7 @@ public class ShellDBIndexDesignTabController extends RichTabController {
                 String definitionText = String.join("\n", sqlList);
                 String clusterMessage = ShellIndexHelper.damengClusterCloneMessage(definitionText, this.getDialect());
                 if (clusterMessage != null) {
-                    throw new cn.oyzh.easyshell.exception.ShellException(clusterMessage);
+                    throw new ShellException(clusterMessage);
                 }
             }
             if (!newData && !nameChanged && this.needDropBeforeSave(sqlList)) {

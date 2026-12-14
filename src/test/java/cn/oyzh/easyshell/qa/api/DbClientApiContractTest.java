@@ -50,6 +50,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import cn.oyzh.fx.db.DBDatabase;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -445,7 +448,7 @@ public class DbClientApiContractTest {
                     api.getGeneratedKeys(statement);
                 }
                 if (p.supportsDatabaseAlter) {
-                    cn.oyzh.fx.db.DBDatabase database = api.database(p.database);
+                    DBDatabase database = api.database(p.database);
                     assertNotNull(database);
                     database.setOriginalName(database.getName());
                     database.setName(database.getName());
@@ -649,12 +652,12 @@ public class DbClientApiContractTest {
         method.invoke(target, value);
     }
 
-    private static cn.oyzh.fx.db.param.DBCheckSelectParam checkParam(Profile p, String table) {
-        return new cn.oyzh.fx.db.param.DBCheckSelectParam(p.database, p.schema, table);
+    private static DBCheckSelectParam checkParam(Profile p, String table) {
+        return new DBCheckSelectParam(p.database, p.schema, table);
     }
 
-    private static cn.oyzh.fx.db.param.DBForeignKeySelectParam fkParam(Profile p, String table) {
-        return new cn.oyzh.fx.db.param.DBForeignKeySelectParam(p.database, p.schema, table);
+    private static DBForeignKeySelectParam fkParam(Profile p, String table) {
+        return new DBForeignKeySelectParam(p.database, p.schema, table);
     }
 
     private static DBTypeSelectParam typeParam(Profile p) {

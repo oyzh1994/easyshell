@@ -26,6 +26,9 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
+import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecord;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
@@ -233,7 +236,7 @@ public class MongoFullMatrixTest {
                 DBRecordSelectParam param = new DBRecordSelectParam(db, null, c);
                 eq(3L, client.selectCollectionRecordCount(param), "记录计数 3");
                 org.junit.Assert.assertNotNull("按 id 查记录", client.selectCollectionRecord(db, c, "r2"));
-                List<? extends cn.oyzh.fx.db.record.DBRecord> page = client.selectCollectionRecords(param);
+                List<? extends DBRecord> page = client.selectCollectionRecords(param);
                 eq(3, page.size(), "selectCollectionRecords 返回 3 条");
                 // deleteCollectionRecord 需要具体记录，改为脚本删除一条并回读
                 org.junit.Assert.assertTrue("删除一条",
@@ -347,7 +350,7 @@ public class MongoFullMatrixTest {
             check(MONGO, MATRIX, "query.execute-script", "executeScript 多语句执行与结果", () -> {
                 String script = "db.createCollection('" + c + "');\n"
                         + "db.getCollection('" + c + "').insertOne({v:42});";
-                cn.oyzh.fx.db.query.DBQueryResults<ShellMongoExecuteResult> results = client.executeScript(db, script);
+                DBQueryResults<ShellMongoExecuteResult> results = client.executeScript(db, script);
                 org.junit.Assert.assertNotNull("executeScript 返回结果", results);
                 org.junit.Assert.assertTrue("查询应成功", results.isSuccess());
                 org.junit.Assert.assertFalse("结果集非空", results.getResults().isEmpty());
@@ -388,7 +391,7 @@ public class MongoFullMatrixTest {
                 DBRecordSelectParam param = new DBRecordSelectParam(db, null, c);
                 param.setStart(1L);
                 param.setLimit(1L);
-                List<? extends cn.oyzh.fx.db.record.DBRecord> page = client.selectCollectionRecords(param);
+                List<? extends DBRecord> page = client.selectCollectionRecords(param);
                 eq(1, page.size(), "分页返回 1 条");
             });
         } finally {
@@ -475,7 +478,7 @@ public class MongoFullMatrixTest {
                 ObjectId id = client.uploadBucketRecord(db, bucket, "qa.txt", new ByteArrayInputStream(payload));
                 org.junit.Assert.assertNotNull("upload 返回 id", id);
                 org.junit.Assert.assertTrue("桶存在", client.existBucket(db, bucket));
-                cn.oyzh.easyshell.mongo.bucket.MongoBucketFile file = client.selectBucketRecord(db, bucket, id);
+                MongoBucketFile file = client.selectBucketRecord(db, bucket, id);
                 org.junit.Assert.assertNotNull("文件记录非空", file);
                 eq((long) payload.length, file.getLength(), "文件长度一致");
                 ByteArrayOutputStream out = new ByteArrayOutputStream();

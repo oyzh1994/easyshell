@@ -15,6 +15,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.db.DBDialect;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -42,7 +43,7 @@ public class ShowCreateTypeScopeMatrixTest {
     private static final String TARGET = "T_ADDRESS1_clone_d67c";
 
     private static DBType type(String name) {
-        DBTypeBase t = new DBTypeBase(cn.oyzh.fx.db.DBDialect.ORACLE);
+        DBTypeBase t = new DBTypeBase(DBDialect.ORACLE);
         t.setName(name);
         t.setSchema("DEMO");
         return t;

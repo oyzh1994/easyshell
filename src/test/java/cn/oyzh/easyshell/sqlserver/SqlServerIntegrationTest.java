@@ -75,6 +75,7 @@ import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 
 /**
  * SQL Server真实实例端到端测试。
@@ -114,7 +115,7 @@ public class SqlServerIntegrationTest {
         password = System.getProperty("sqlserver.password", "easyshell@2026");
         ShellSqlServerColumnUtil.init();
         // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
-        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+        ShellJdbcDriverContext.initialize();
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 3000);
         }

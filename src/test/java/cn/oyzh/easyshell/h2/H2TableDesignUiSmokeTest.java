@@ -33,6 +33,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import cn.oyzh.easyshell.h2.object.H2Column;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -164,9 +165,9 @@ public class H2TableDesignUiSmokeTest {
         // 与设计页保存调用同一落库入口（ShellTableTarget#alterTableDesign -> client.alertTable）
         this.client.alertTable(paramRef.get());
 
-        List<cn.oyzh.easyshell.h2.object.H2Column> columns =
+        List<H2Column> columns =
                 this.client.selectColumns(new DBColumnSelectParam(null, SCHEMA, TABLE));
-        cn.oyzh.easyshell.h2.object.H2Column nameColumn = columns.stream()
+        H2Column nameColumn = columns.stream()
                 .filter(c -> "NAME".equalsIgnoreCase(c.getName()))
                 .findFirst().orElse(null);
         assertNotNull("落库后缺少 NAME 字段", nameColumn);

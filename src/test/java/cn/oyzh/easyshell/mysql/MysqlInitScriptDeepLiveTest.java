@@ -24,6 +24,7 @@ import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -115,7 +116,7 @@ public class MysqlInitScriptDeepLiveTest {
         client.alertTable(param);
 
         assertTrue("新增字段未落库", client.selectColumns(
-                new cn.oyzh.fx.db.param.DBColumnSelectParam(DATABASE, null, TABLE)).stream()
+                new DBColumnSelectParam(DATABASE, null, TABLE)).stream()
                 .anyMatch(item -> "note".equalsIgnoreCase(item.getName())));
         assertTrue("新检查约束未落库", client.selectChecks(new DBCheckSelectParam(DATABASE, null, TABLE)).stream()
                 .anyMatch(item -> "ck_init_amount_floor".equalsIgnoreCase(item.getName())));

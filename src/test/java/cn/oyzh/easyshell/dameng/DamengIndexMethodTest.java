@@ -20,6 +20,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -155,13 +157,13 @@ public class DamengIndexMethodTest {
         DamengTable table = new DamengTable();
         table.setSchema("DEMO");
         table.setName("t1");
-        cn.oyzh.easyshell.dameng.object.DamengColumn id =
-                new cn.oyzh.easyshell.dameng.object.DamengColumn("ID");
+        DamengColumn id =
+                new DamengColumn("ID");
         id.setType("INT");
         id.setPrimaryKey(true);
         DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table);
         param.setTableName("t1");
-        param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(List.of(id)));
+        param.setColumns(DBColumns.of(List.of(id)));
         param.setIndexes(DBIndexs.of(List.of(hash)));
         String sql = String.join("\n", DamengTableCreateSqlGenerator.generateSql(param));
         assertFalse("建表 SQL 不得含 CREATE HASH INDEX:\n" + sql,
@@ -217,7 +219,7 @@ public class DamengIndexMethodTest {
         table.setName("t1");
         DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table);
         param.setTableName("t1");
-        param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(
+        param.setColumns(DBColumns.of(
                 List.of(column("name22", "VARCHAR"))));
         param.setIndexes(DBIndexs.of(List.of(spatial)));
 
@@ -346,14 +348,14 @@ public class DamengIndexMethodTest {
         table.setName("t1");
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("t1");
-        param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(columns));
+        param.setColumns(DBColumns.of(columns));
         param.setIndexes(DBIndexs.of(indexes));
         return DamengTableAlertSqlGenerator.generateSql(param);
     }
 
     private static DBColumn column(String name, String type) {
-        cn.oyzh.easyshell.dameng.object.DamengColumn column =
-                new cn.oyzh.easyshell.dameng.object.DamengColumn(name);
+        DamengColumn column =
+                new DamengColumn(name);
         column.setType(type);
         return column;
     }

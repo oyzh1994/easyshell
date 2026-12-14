@@ -19,6 +19,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -35,7 +36,7 @@ public class ShellSqliteBrokenViewNavigationTest {
 
     static {
         // 测试进程不会走应用启动流程，需要手动注册 JDBC Provider
-        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+        ShellJdbcDriverContext.initialize();
     }
 
     private AutoCloseable provider;

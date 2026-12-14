@@ -14,6 +14,7 @@ import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.util.zk.ShellZKNodeUtil;
 
 /**
  * zk节点分类节点
@@ -65,7 +66,7 @@ public class ShellZKNodesTreeItem extends ShellZKTreeItem<ShellZKNodesTreeItemVa
         }
         try {
             this.setLoading(true);
-            ShellZKNode node = cn.oyzh.easyshell.util.zk.ShellZKNodeUtil.getNode(this.client(), path);
+            ShellZKNode node = ShellZKNodeUtil.getNode(this.client(), path);
             ShellZKNodeTreeItem item = new ShellZKNodeTreeItem(node, this.getTreeView());
             this.currentPath = path;
             this.setChild(item);

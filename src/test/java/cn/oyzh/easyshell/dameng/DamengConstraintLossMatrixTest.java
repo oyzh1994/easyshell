@@ -33,6 +33,7 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check;
 import static org.junit.Assert.assertFalse;
@@ -443,7 +444,7 @@ public class DamengConstraintLossMatrixTest {
 
     private static void requireLive(String scenario) {
         if (!liveReady) {
-            cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(
+            ScenarioAssert.skip(
                     DRIVER, MATRIX, scenario, "真库连接不可用", "Dameng endpoint unreachable");
             Assume.assumeTrue("Dameng endpoint unreachable", false);
         }

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -244,7 +245,7 @@ public class DamengForeignKeyRestoreTest {
         table.setName("object_test");
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("object_test");
-        param.setForeignKeys(cn.oyzh.fx.db.foreignKey.DBForeignKeys.of(List.of(changed)));
+        param.setForeignKeys(DBForeignKeys.of(List.of(changed)));
         List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
 
         String drop = "DROP CONSTRAINT \"fk_2ba96\"";
@@ -281,7 +282,7 @@ public class DamengForeignKeyRestoreTest {
         table.setName("object_test");
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("object_test");
-        param.setForeignKeys(cn.oyzh.fx.db.foreignKey.DBForeignKeys.of(List.of(created)));
+        param.setForeignKeys(DBForeignKeys.of(List.of(created)));
         List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
 
         String expected = sqlList.stream()

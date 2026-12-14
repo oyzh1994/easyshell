@@ -19,6 +19,8 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -56,8 +58,8 @@ public class DamengCloneIndexIntegrationTest {
         if (client.existSchema(SCHEMA)) {
             client.dropSchema(null, SCHEMA);
         }
-        cn.oyzh.easyshell.dameng.object.DamengSchema schema =
-                new cn.oyzh.easyshell.dameng.object.DamengSchema();
+        DamengSchema schema =
+                new DamengSchema();
         schema.setName(SCHEMA);
         client.createSchema(schema);
         client.executeSqlSimple(null, SCHEMA,
@@ -178,7 +180,7 @@ public class DamengCloneIndexIntegrationTest {
 
             @Override
             public List<? extends DBIndex> selectIndexes() {
-                return client.selectIndexes(new cn.oyzh.fx.db.param.DBIndexSelectParam(null, SCHEMA, null));
+                return client.selectIndexes(new DBIndexSelectParam(null, SCHEMA, null));
             }
 
             @Override

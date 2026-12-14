@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * 数据库对象可搜索选择输入框。
@@ -100,7 +101,7 @@ public class ShellDBSelectTextField extends SelectTextFiled<String> {
 
     @Override
     public void initNode() {
-        this.setTipText(cn.oyzh.i18n.I18nHelper.pleaseInputContent());
+        this.setTipText(I18nHelper.pleaseInputContent());
         this.setItemList(new ArrayList<>());
         this.skin().setConverter(new SimpleStringConverter<String>() {
             @Override

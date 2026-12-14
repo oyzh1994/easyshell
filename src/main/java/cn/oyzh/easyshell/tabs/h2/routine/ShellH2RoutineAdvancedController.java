@@ -10,6 +10,7 @@ import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
+import cn.oyzh.common.util.StringUtil;
 
 /**
  * H2 函数/过程统一设计页的高级面板。
@@ -40,7 +41,7 @@ public class ShellH2RoutineAdvancedController implements ShellDBRoutineAdvanced 
     @Override
     public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         boolean external = !newData && routine instanceof H2Routine h2
-                && (h2.isExternalMethodMode() || cn.oyzh.common.util.StringUtil.isNotBlank(h2.getExternalName()));
+                && (h2.isExternalMethodMode() || StringUtil.isNotBlank(h2.getExternalName()));
         this.externalMethod.setSelected(external);
         this.method.setText(routine instanceof H2Routine h2 ? h2.getExternalName() : null);
         this.method.setDisable(!external);

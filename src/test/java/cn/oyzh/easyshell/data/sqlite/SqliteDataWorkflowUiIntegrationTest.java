@@ -48,6 +48,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 
 /**
  * SQLite 数据工作流 UI 层真实调用测试。
@@ -300,13 +301,13 @@ public class SqliteDataWorkflowUiIntegrationTest {
     public void transportsTableAndViewThroughAdapter() throws Throwable {
         ShellSqliteClient target = openClient(workDirectory.resolve("transport.db"));
         try {
-            cn.oyzh.fx.db.data.dto.DBDataTransportObject table = new cn.oyzh.fx.db.data.dto.DBDataTransportObject();
+            DBDataTransportObject table = new DBDataTransportObject();
             table.setName(TABLE);
-            cn.oyzh.fx.db.data.dto.DBDataTransportObject view = new cn.oyzh.fx.db.data.dto.DBDataTransportObject();
+            DBDataTransportObject view = new DBDataTransportObject();
             view.setName(VIEW);
 
             DataTransportHandler handler = adapter.createTransportHandler();
-            java.util.Map<ShellDataObjectType, List<cn.oyzh.fx.db.data.dto.DBDataTransportObject>> objects =
+            java.util.Map<ShellDataObjectType, List<DBDataTransportObject>> objects =
                     new java.util.EnumMap<>(ShellDataObjectType.class);
             objects.put(ShellDataObjectType.TABLE, List.of(table));
             objects.put(ShellDataObjectType.VIEW, List.of(view));

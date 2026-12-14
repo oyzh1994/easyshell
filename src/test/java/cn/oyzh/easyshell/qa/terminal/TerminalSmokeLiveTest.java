@@ -42,6 +42,20 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
+import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
+import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
+import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
+import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
@@ -77,10 +91,10 @@ public class TerminalSmokeLiveTest {
             client = open(ep, ShellPrototype.POSTGRESQL, ShellPostgresqlClient::new);
             execute(client, ep.database, "CREATE SCHEMA " + schema);
             run("pg", DBDialect.POSTGRESQL, ep.database, schema, client,
-                    () -> new cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem(
+                    () -> new ShellPostgresqlTreeView(),
+                    (v, c) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView) v));
+                            (ShellPostgresqlTreeView) v));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -97,10 +111,10 @@ public class TerminalSmokeLiveTest {
             client = open(ep, ShellPrototype.SQLSERVER, ShellSqlServerClient::new);
             execute(client, ep.database, "CREATE SCHEMA [" + schema + "]");
             run("sqlserver", DBDialect.SQLSERVER, ep.database, schema, client,
-                    () -> new cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem(
+                    () -> new ShellSqlServerTreeView(),
+                    (v, c) -> new ShellSqlServerSchemaTreeItem(
                             ((ShellSqlServerClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView) v));
+                            (ShellSqlServerTreeView) v));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS [" + schema + "]");
         }
@@ -117,10 +131,10 @@ public class TerminalSmokeLiveTest {
             client = open(ep, ShellPrototype.MYSQL, ShellMysqlClient::new);
             execute(client, null, "CREATE DATABASE `" + database + "`");
             run("mysql", DBDialect.MYSQL, database, null, client,
-                    () -> new cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem(
+                    () -> new ShellMysqlTreeView(),
+                    (v, c) -> new ShellMysqlDatabaseTreeItem(
                             ((ShellMysqlClient) c).database(database),
-                            (cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView) v));
+                            (ShellMysqlTreeView) v));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }
@@ -137,10 +151,10 @@ public class TerminalSmokeLiveTest {
             client = open(ep, ShellPrototype.MARIADB, ShellMariadbClient::new);
             execute(client, null, "CREATE DATABASE `" + database + "`");
             run("mariadb", DBDialect.MARIADB, database, null, client,
-                    () -> new cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem(
+                    () -> new ShellMariadbTreeView(),
+                    (v, c) -> new ShellMariadbDatabaseTreeItem(
                             ((ShellMariadbClient) c).database(database),
-                            (cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView) v));
+                            (ShellMariadbTreeView) v));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }
@@ -157,10 +171,10 @@ public class TerminalSmokeLiveTest {
             client = open(ep, ShellPrototype.DB2, ShellDb2Client::new);
             execute(client, ep.database, "CREATE SCHEMA " + schema);
             run("db2", DBDialect.DB2, ep.database, schema, client,
-                    () -> new cn.oyzh.easyshell.trees.db2.ShellDb2TreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem(
+                    () -> new ShellDb2TreeView(),
+                    (v, c) -> new ShellDb2SchemaTreeItem(
                             ((ShellDb2Client) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.db2.ShellDb2TreeView) v));
+                            (ShellDb2TreeView) v));
         } finally {
             close(client, ep.database, "DROP SCHEMA " + schema + " RESTRICT");
         }
@@ -177,10 +191,10 @@ public class TerminalSmokeLiveTest {
             client = open(ep, ShellPrototype.DAMENG, ShellDamengClient::new);
             execute(client, null, "CREATE SCHEMA \"" + schema + "\"");
             run("dameng", DBDialect.DAMENG, null, schema, client,
-                    () -> new cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem(
+                    () -> new ShellDamengTreeView(),
+                    (v, c) -> new ShellDamengSchemaTreeItem(
                             ((ShellDamengClient) c).schema(null, schema),
-                            (cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView) v));
+                            (ShellDamengTreeView) v));
         } finally {
             close(client, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
         }
@@ -206,10 +220,10 @@ public class TerminalSmokeLiveTest {
             client.start(10000);
             assertTrue("Oracle 真库连接失败", client.isConnected());
             run("oracle", DBDialect.ORACLE, ep.database, schema, client,
-                    () -> new cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView(),
-                    (v, c) -> new cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem(
+                    () -> new ShellOracleTreeView(),
+                    (v, c) -> new ShellOracleSchemaTreeItem(
                             ((ShellOracleClient) c).schema(ep.database, schema),
-                            (cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView) v));
+                            (ShellOracleTreeView) v));
         } finally {
             dropOracleSchema(ep, schema);
             if (client != null) {

@@ -51,6 +51,8 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.fx.db.query.DBQueryResults;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.scalar;
@@ -312,7 +314,7 @@ public class SequenceLiveMatrixTest {
 
     private static boolean nextValueRejected(DbDriver driver, Lane lane, String name) {
         try {
-            cn.oyzh.fx.db.query.DBQueryResults<?> results = driver.executeResult(lane.nextSql.apply(name));
+            DBQueryResults<?> results = driver.executeResult(lane.nextSql.apply(name));
             if (results == null || !results.isSuccess()) {
                 return true;
             }
@@ -322,7 +324,7 @@ public class SequenceLiveMatrixTest {
             if (results.getResults() == null || results.getResults().isEmpty()) {
                 return true;
             }
-            for (cn.oyzh.fx.db.query.DBQueryResult result : results.getResults()) {
+            for (DBQueryResult result : results.getResults()) {
                 if (!result.isSuccess()
                         || result.getMsg() != null && !result.getMsg().trim().isEmpty()
                         || result.getRecords() == null

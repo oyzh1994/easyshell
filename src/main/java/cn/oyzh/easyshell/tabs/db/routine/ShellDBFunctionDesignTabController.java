@@ -37,6 +37,7 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 
 /**
  * 统一函数设计页控制器。
@@ -122,7 +123,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
     private FXTextArea comment;
 
     @FXML
-    private cn.oyzh.easyshell.fx.db.ShellDBEditor preview;
+    private ShellDBEditor preview;
 
     /**
      * 定义编辑器

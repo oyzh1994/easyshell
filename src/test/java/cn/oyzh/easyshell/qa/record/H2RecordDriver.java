@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 
 /**
  * H2 记录页测试适配器。
@@ -80,7 +81,7 @@ public class H2RecordDriver implements RecordDriver {
     public ShellRecordTarget tableTarget(String tableName) {
         this.ensureTree();
         return RecordFx.onFx(() -> {
-            ShellDBTablesTreeItem<cn.oyzh.easyshell.h2.ShellH2Client> tables =
+            ShellDBTablesTreeItem<ShellH2Client> tables =
                     new ShellDBTablesTreeItem<>(treeView);
             schemaItem.addChild(tables);
             H2Table table = new H2Table(tableName);
@@ -94,7 +95,7 @@ public class H2RecordDriver implements RecordDriver {
     public ShellRecordTarget viewTarget(String viewName) {
         this.ensureTree();
         return RecordFx.onFx(() -> {
-            ShellDBViewsTreeItem<cn.oyzh.easyshell.h2.ShellH2Client> views =
+            ShellDBViewsTreeItem<ShellH2Client> views =
                     new ShellDBViewsTreeItem<>(treeView);
             schemaItem.addChild(views);
             H2View view = new H2View(viewName);

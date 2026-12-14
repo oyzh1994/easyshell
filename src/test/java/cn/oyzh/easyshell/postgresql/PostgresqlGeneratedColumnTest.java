@@ -10,6 +10,7 @@ import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.Test;
 
 import java.util.List;
+import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
@@ -64,7 +65,7 @@ public class PostgresqlGeneratedColumnTest {
         json.put("name", "row10");
         json.put("tags", List.of("a", "b"));
 
-        String text = cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil.toJsonText(json);
+        String text = ShellPostgresqlDataUtil.toJsonText(json);
 
         assertTrue(text, text.contains("\"id\":10"));
         assertTrue(text, text.contains("\"name\":\"row10\""));
@@ -82,9 +83,9 @@ public class PostgresqlGeneratedColumnTest {
         varbit.setType("BIT VARYING");
         varbit.setSize(4);
 
-        String bitText = cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil.toBitText(
+        String bitText = ShellPostgresqlDataUtil.toBitText(
                 bit, new byte[]{1});
-        String varbitText = cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil.toBitText(
+        String varbitText = ShellPostgresqlDataUtil.toBitText(
                 varbit, new byte[]{10});
 
         assertTrue(bitText, bitText.equals("1"));
@@ -100,7 +101,7 @@ public class PostgresqlGeneratedColumnTest {
         bit.setType("BIT");
         bit.setSize(1);
 
-        String text = cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil.toBitText(
+        String text = ShellPostgresqlDataUtil.toBitText(
                 bit, "00000001");
 
         assertTrue(text, text.equals("1"));

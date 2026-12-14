@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.tabs.db.view.ShellDBViewAdvanced;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.view.DBView;
 import javafx.fxml.FXML;
+import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 
 /**
  * PostgreSQL 视图高级特性面板（仅含「安全性」选项）
@@ -37,11 +38,11 @@ public class ShellPostgresqlViewAdvancedController implements ShellDBViewAdvance
 
     @Override
     public void bindChanged(DBStatusListener listener) {
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.bindListener(this.securityType, listener);
+        DBStatusListenerManager.bindListener(this.securityType, listener);
     }
 
     @Override
     public void unbindChanged(DBStatusListener listener) {
-        cn.oyzh.fx.db.listener.DBStatusListenerManager.unbindListener(this.securityType, listener);
+        DBStatusListenerManager.unbindListener(this.securityType, listener);
     }
 }

@@ -21,6 +21,8 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
+import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check;
 import static org.junit.Assert.assertFalse;
@@ -48,7 +50,7 @@ public class ObjectCloneBoundaryLiveMatrixTest {
     public static void setUp() throws Throwable {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
-        cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil.init();
+        ShellOracleColumnUtil.init();
     }
 
     @AfterClass
@@ -158,8 +160,8 @@ public class ObjectCloneBoundaryLiveMatrixTest {
                         source, DBUtil.genCloneName(), DBDialect.ORACLE);
                 assertTrue("方言安全克隆名必须不超过 30: " + cloneName, cloneName.length() <= 30);
                 assertFalse("克隆名不能与原名相同", cloneName.equalsIgnoreCase(source));
-                String newDefinition = cn.oyzh.easyshell.db.trigger.ShellTriggerHelper.ensureTerminator(
-                        cn.oyzh.easyshell.db.trigger.ShellTriggerHelper.renameDefinition(definition, cloneName),
+                String newDefinition = ShellTriggerHelper.ensureTerminator(
+                        ShellTriggerHelper.renameDefinition(definition, cloneName),
                         DBDialect.ORACLE);
                 client.executeTriggerSql(null, SCHEMA,
                         ShellIndexHelper.parseSqlList(newDefinition, DBDialect.ORACLE));

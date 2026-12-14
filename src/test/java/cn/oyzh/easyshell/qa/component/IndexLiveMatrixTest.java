@@ -54,6 +54,8 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.fx.db.query.DBQueryResults;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
@@ -465,7 +467,7 @@ public class IndexLiveMatrixTest {
 
     private static boolean queryRejected(DbDriver driver, String sql) {
         try {
-            cn.oyzh.fx.db.query.DBQueryResults<?> results = driver.executeResult(sql);
+            DBQueryResults<?> results = driver.executeResult(sql);
             if (results == null || !results.isSuccess()) {
                 return true;
             }
@@ -475,7 +477,7 @@ public class IndexLiveMatrixTest {
             if (results.getResults() == null || results.getResults().isEmpty()) {
                 return true;
             }
-            for (cn.oyzh.fx.db.query.DBQueryResult result : results.getResults()) {
+            for (DBQueryResult result : results.getResults()) {
                 if (!result.isSuccess()
                         || result.getMsg() != null && !result.getMsg().trim().isEmpty()
                         || result.getRecords() == null

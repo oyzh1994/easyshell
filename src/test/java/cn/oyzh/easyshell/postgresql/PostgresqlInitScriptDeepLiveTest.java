@@ -28,6 +28,7 @@ import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -136,7 +137,7 @@ public class PostgresqlInitScriptDeepLiveTest {
         param.setColumns(columns);
         param.setChecks(checks);
         param.setForeignKeys(DBForeignKeys.of(client.selectForeignKeys(
-                new cn.oyzh.fx.db.param.DBForeignKeySelectParam(DATABASE, SCHEMA, TABLE))));
+                new DBForeignKeySelectParam(DATABASE, SCHEMA, TABLE))));
         param.setIndexes(DBIndexs.of(client.selectIndexes(
                 new DBIndexSelectParam(DATABASE, SCHEMA, null))));
         param.setExistAutoIncrement(true);
@@ -149,7 +150,7 @@ public class PostgresqlInitScriptDeepLiveTest {
         assertTrue(client.selectChecks(new DBCheckSelectParam(DATABASE, SCHEMA, TABLE)).stream()
                 .anyMatch(item -> "ck_init_amount_floor".equalsIgnoreCase(item.getName())));
         assertTrue(client.selectForeignKeys(
-                new cn.oyzh.fx.db.param.DBForeignKeySelectParam(DATABASE, SCHEMA, TABLE)).size() >= 2);
+                new DBForeignKeySelectParam(DATABASE, SCHEMA, TABLE)).size() >= 2);
 
         assertTrue("init 数据丢失", "root one".equals(scalar(
                 "SELECT name AS value FROM " + SCHEMA + "." + TABLE + " WHERE code='ROOT-1'")));

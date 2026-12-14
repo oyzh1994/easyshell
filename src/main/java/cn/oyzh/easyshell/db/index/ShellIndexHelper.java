@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.object.DBObjectList;
 
 /**
  * 索引工具类
@@ -440,7 +441,7 @@ public class ShellIndexHelper {
             return null;
         }
         for (DBColumn column : columns) {
-            if (column != null && !cn.oyzh.fx.db.object.DBObjectList.isDeleted(column)
+            if (column != null && !DBObjectList.isDeleted(column)
                     && StringUtil.equalsIgnoreCase(column.getName(), name)) {
                 return column;
             }

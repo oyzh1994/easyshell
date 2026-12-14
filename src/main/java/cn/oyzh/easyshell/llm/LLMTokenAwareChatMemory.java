@@ -14,6 +14,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import cn.oyzh.easyshell.llm.context.LLMContextCompactor;
 
 /**
  * Message-count and token-budget aware chat memory.
@@ -307,7 +308,7 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
          */
         private boolean containsSummary() {
             return this.messages.stream().anyMatch(
-                    cn.oyzh.easyshell.llm.context.LLMContextCompactor::hasSummary);
+                    LLMContextCompactor::hasSummary);
         }
     }
 
