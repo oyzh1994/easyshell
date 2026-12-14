@@ -1375,8 +1375,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     String definition = resultSet.next() ? resultSet.getString(1) : null;
                     if (StringUtil.isNotBlank(definition)) {
                         Matcher matcher = Pattern.compile(
-                                        "(?is)\\b(?:FROM|JOIN)\\s+((?:\"(?:\"\"|[^\"])+\"|[A-Za-z0-9_$#]+)"
-                                                + "(?:\\s*\\.\\s*(?:\"(?:\"\"|[^\"])+\"|[A-Za-z0-9_$#]+))?)")
+                                        "(?is)\\b(?:FROM|JOIN)\\s+((?:\"(?:\"\"|[^\"])++\"|[A-Za-z0-9_$#]+)"
+                                                + "(?:\\s*\\.\\s*(?:\"(?:\"\"|[^\"])++\"|[A-Za-z0-9_$#]+))?)")
                                 .matcher(definition);
                         while (matcher.find()) {
                             String[] parts = matcher.group(1).split("\\s*\\.\\s*");

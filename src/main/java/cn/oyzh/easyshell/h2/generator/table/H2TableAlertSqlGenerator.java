@@ -279,7 +279,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
             return names;
         }
         Matcher matcher = Pattern.compile(
-                "CONSTRAINT\\s+(\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z_][A-Za-z0-9_]*)",
+                "CONSTRAINT\\s+(\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z_][A-Za-z0-9_]*)",
                 Pattern.CASE_INSENSITIVE).matcher(definition);
         while (matcher.find()) {
             names.add(H2GeneratorUtil.unquote(matcher.group(1)));

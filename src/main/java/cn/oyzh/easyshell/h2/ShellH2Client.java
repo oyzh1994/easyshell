@@ -2125,7 +2125,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             String sourceExpression = expression.trim();
             String outputName = null;
             Matcher aliasMatcher = Pattern.compile(
-                            "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*\"|[^\\s]+)\\s*$")
+                            "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*+\"|[^\\s]+)\\s*$")
                     .matcher(sourceExpression);
             if (aliasMatcher.matches()) {
                 sourceExpression = aliasMatcher.group(1).trim();
@@ -2209,7 +2209,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             String sourceExpression = expression.trim();
             String outputName = null;
             Matcher aliasMatcher = Pattern.compile(
-                            "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*\"|[^\\s]+)\\s*$")
+                            "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*+\"|[^\\s]+)\\s*$")
                     .matcher(sourceExpression);
             if (aliasMatcher.matches()) {
                 sourceExpression = aliasMatcher.group(1).trim();
@@ -2304,8 +2304,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     private static String viewSourceTable(String fromClause) {
         Matcher matcher = Pattern.compile(
-                "^(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[^\\s.]+)"
-                        + "(?:\\s*\\.\\s*(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[^\\s.]+))*",
+                "^(?:\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[^\\s.]+)"
+                        + "(?:\\s*\\.\\s*(?:\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[^\\s.]+))*+",
                 Pattern.CASE_INSENSITIVE).matcher(fromClause);
         return matcher.find() ? lastIdentifier(matcher.group()) : null;
     }
@@ -2318,8 +2318,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     private static String simpleColumnName(String expression) {
         Matcher matcher = Pattern.compile(
-                        "^(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+)"
-                                + "(?:\\s*\\.\\s*(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+))*$")
+                        "^(?:\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+)"
+                                + "(?:\\s*\\.\\s*(?:\"(?:[^\"]|\"\")*+\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+))*+$")
                 .matcher(expression.trim());
         return matcher.matches() ? lastIdentifier(matcher.group()) : null;
     }
@@ -2937,6 +2937,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     .filter(function -> StringUtil.equalsIgnoreCase(function.getName(), entry.getFunctionName()))
                     .toList();
         }
+        if (entry.isFull()) {
+            for (H2Routine routine : routines) {
+                routine.setCreateDefinition(H2RoutineSqlGenerator.create(routine));
+            }
+        }
         return routines;
     }
 
@@ -3011,6 +3016,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             routines = routines.stream()
                     .filter(procedure -> StringUtil.equalsIgnoreCase(procedure.getName(), param.getProcedureName()))
                     .toList();
+        }
+        if (param.isFull()) {
+            for (H2Routine routine : routines) {
+                routine.setCreateDefinition(H2RoutineSqlGenerator.create(routine));
+            }
         }
         return routines;
     }

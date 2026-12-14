@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureCreateSqlGenerator;
@@ -25,7 +24,6 @@ import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
-import cn.oyzh.easyshell.trees.h2.procedure.ShellH2ProceduresTreeItem;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 
@@ -101,9 +99,6 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
 
     /**
      * 把新建成功的过程挂到过程分组节点。
-     * <p>
-     * H2 的函数与过程共用 {@code ShellH2RoutinesTreeItem}，不属于通用过程分组类，
-     * 因此由契约层按分组类型分派，设计页不再依赖具体方言节点。
      *
      * @param procedure 已创建的过程
      */
@@ -114,10 +109,6 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
         RichTreeItem<?> child = this.getProcedureTypeChild();
         if (child instanceof ShellDBProceduresTreeItem<?> group) {
             group.addProcedure(procedure);
-            return;
-        }
-        if (child instanceof ShellH2ProceduresTreeItem group && procedure instanceof H2Routine routine) {
-            group.addProcedure(routine);
         }
     }
 

@@ -246,10 +246,17 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.designFunction(this::design));
-        items.add(MenuItemHelper.renameFunction(this::rename));
-        items.add(MenuItemHelper.deleteFunction(this::delete));
-        items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.cloneFunction(this::cloneObject));
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item == null || item.supportFunctionRename()) {
+            items.add(MenuItemHelper.renameFunction(this::rename));
+        }
+        if (item == null || item.supportFunctionDrop()) {
+            items.add(MenuItemHelper.deleteFunction(this::delete));
+            items.add(MenuItemHelper.separator());
+        }
+        if (item == null || item.supportFunctionClone()) {
+            items.add(MenuItemHelper.cloneFunction(this::cloneObject));
+        }
         if (this.infoSupported()) {
             items.add(MenuItemHelper.functionInfo(this::showInfo));
         }

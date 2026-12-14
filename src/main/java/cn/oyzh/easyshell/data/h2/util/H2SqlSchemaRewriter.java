@@ -16,15 +16,15 @@ import java.util.regex.Pattern;
 public final class H2SqlSchemaRewriter {
 
     private static final Pattern SOURCE_MARKER = Pattern.compile(
-            "(?im)^\\s*--\\s*EasyShell H2 source schema:\\s*(?:\"((?:[^\"]|\"\")*)\"|([^\\s]+))\\s*$");
+            "(?im)^\\s*--\\s*EasyShell H2 source schema:\\s*(?:\"((?:[^\"]|\"\")*+)\"|([^\\s]+))\\s*$");
 
     private static final Pattern CREATE_SCHEMA = Pattern.compile(
             "(?is)\\bCREATE\\s+SCHEMA\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?"
-                    + "(?:\"((?:[^\"]|\"\")*)\"|([A-Za-z_][\\w$]*))");
+                    + "(?:\"((?:[^\"]|\"\")*+)\"|([A-Za-z_][\\w$]*))");
 
     private static final Pattern QUALIFIED_SCHEMA = Pattern.compile(
-            "(?s)\"((?:[^\"]|\"\")*)\"\\s*\\.\\s*"
-                    + "(?:\"(?:[^\"]|\"\")*\"|[A-Za-z_][\\w$]*)");
+            "(?s)\"((?:[^\"]|\"\")*+)\"\\s*\\.\\s*"
+                    + "(?:\"(?:[^\"]|\"\")*+\"|[A-Za-z_][\\w$]*)");
 
     private static final Pattern SCHEMA_STATEMENT = Pattern.compile(
             "(?is).*\\b(?:CREATE\\s+SCHEMA(?:\\s+IF\\s+NOT\\s+EXISTS)?"

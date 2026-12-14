@@ -21,7 +21,7 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -1067,7 +1067,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
                 || rootItem.getTreeView() != this.treeView) {
             return;
         }
-        ShellSqliteFunctionsTreeItem group = rootItem.getFunctionTypeChild();
+        ShellDBFunctionsTreeItem<?> group = rootItem.getFunctionTypeChild();
         if (group != null) {
             // 未加载的分组不主动拉取数据，只更新显示内容
             if (group.isLoaded()) {

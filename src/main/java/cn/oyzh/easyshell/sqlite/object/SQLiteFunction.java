@@ -6,6 +6,7 @@ import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.routine.DBFunctionBase;
 
 /**
  * SQLite 函数定义。
@@ -15,16 +16,11 @@ import cn.oyzh.fx.db.DBName;
  *
  * @since 2026-11-03
  */
-public class SQLiteFunction implements DBFunction {
+public class SQLiteFunction extends DBFunctionBase {
 
     public  SQLiteFunction(){
-        super();
-        DBFunction.super.setDbName(ShellSqliteClient.DEFAULT_DB_NAME);
-    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.SQLITE;
+        super(DBDialect.SQLITE);
+        super.setDbName(ShellSqliteClient.DEFAULT_DB_NAME);
     }
 
     public static final String KIND_BUILTIN = "BUILTIN";

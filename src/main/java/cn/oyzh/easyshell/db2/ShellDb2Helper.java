@@ -94,7 +94,7 @@ public class ShellDb2Helper {
      * 创建索引语句匹配模式
      */
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
-            "(?is)^\\s*CREATE\\s+(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+)*"
+            "(?is)^\\s*CREATE\\s+(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+)*+"
                     + "INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([^\\s(]+)");
 
     /**
@@ -764,7 +764,7 @@ public class ShellDb2Helper {
         }
 
         String result = removeSqlPlusTerminator(definition);
-        String identifier = "(?:\"(?:[^\"]|\"\")*\"|[A-Za-z][A-Za-z0-9_$#]*)";
+        String identifier = "(?:\"(?:[^\"]|\"\")*+\"|[A-Za-z][A-Za-z0-9_$#]*)";
         Pattern pattern = Pattern.compile(
                 "(?is)(\\bCREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:(?:NON)?EDITIONABLE\\s+)?"
                         + Pattern.quote(routineType) + "\\s+)((?:" + identifier + "\\s*\\.\\s*)?)(" + identifier + ")");

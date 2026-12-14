@@ -7,6 +7,9 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureAddedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureAlertedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceAddedEvent;
@@ -78,10 +81,9 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
-import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
@@ -726,7 +728,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
                 || schemaItem.getTreeView() != this.treeView) {
             return;
         }
-        ShellH2RoutinesTreeItem group = procedure
+        RichTreeItem<?> group = procedure
                 ? schemaItem.getProcedureTypeChild()
                 : schemaItem.getFunctionTypeChild();
         this.reloadGroup(group);
@@ -960,6 +962,52 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         } else {
             this.openFunctionDesign(routine, dbItem);
         }
+    }
+
+    /**
+     * 过程设计事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        H2Routine routine = event.data() instanceof H2Routine item ? item : null;
+        if (routine == null) {
+            return;
+        }
+        if (routine.getName() == null) {
+            routine.setName(event.procedureName());
+        }
+        this.openProcedureDesign(routine, dbItem);
+    }
+
+    /**
+     * 过程删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeRoutineDesignTabs(dbItem, event.procedureName());
+    }
+
+    /**
+     * 过程重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.reloadRoutineDesignTabs(dbItem, event.procedureName(), event.getNewProcedureName());
     }
 
     /**

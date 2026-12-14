@@ -75,6 +75,18 @@ public class H2ForeignKeySchemaScopeTest {
                 foreignKey.toConstraintSql().contains("REFERENCES \"OTHER\".\"PARENT\""));
     }
 
+    /**
+     * 未闭合的引号约束名不得让外键正则回溯爆栈。
+     */
+    @Test
+    public void parserDoesNotOverflowOnUnclosedQuotedName() {
+        String createSql = "CREATE TABLE \"DEMO\".\"CHILD\" (\n"
+                + "  CONSTRAINT \"" + "A".repeat(20000) + "\n"
+                + ")";
+        List<H2ForeignKey> parsed = H2ColumnDefinitionParser.foreignKeys(createSql);
+        assertTrue(parsed.isEmpty());
+    }
+
     private H2ForeignKey foreignKey(String schema) {
         H2ForeignKey foreignKey = new H2ForeignKey("fk_scope");
         foreignKey.setDbName(schema);

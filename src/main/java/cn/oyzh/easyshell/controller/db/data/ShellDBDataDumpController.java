@@ -268,8 +268,8 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
                 this.dumpHandler.doAction();
                 // 更新状态
                 this.updateStatus(I18nHelper.dumpFinished());
-            } catch (Exception e) {
-                if (e.getClass().isAssignableFrom(InterruptedException.class)) {
+            } catch (Throwable e) {
+                if (e instanceof InterruptedException) {
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.okToast(I18nHelper.operationCancel(), this.getWindow());
                 } else {

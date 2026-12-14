@@ -529,6 +529,35 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     /**
+     * 函数节点是否支持重命名
+     * <p>
+     * 不支持持久化函数的方言（如 SQLite 的内置函数）覆写为 false，公共菜单据此裁剪。
+     *
+     * @return 结果
+     */
+    public boolean supportFunctionRename() {
+        return true;
+    }
+
+    /**
+     * 函数节点是否支持删除
+     *
+     * @return 结果
+     */
+    public boolean supportFunctionDrop() {
+        return true;
+    }
+
+    /**
+     * 函数节点是否支持克隆
+     *
+     * @return 结果
+     */
+    public boolean supportFunctionClone() {
+        return true;
+    }
+
+    /**
      * 创建方言的函数模型
      * <p>
      * 各方言的函数实现类不同，由库节点或模式节点提供；不支持持久化函数的方言返回 null。
@@ -749,8 +778,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
 
     /**
      * 获取过程分组子节点
-     * <p>
-     * H2 的过程分组与函数分组共用同一父类型，因此这里只保证返回树节点。
      *
      * @return 过程分组子节点
      */

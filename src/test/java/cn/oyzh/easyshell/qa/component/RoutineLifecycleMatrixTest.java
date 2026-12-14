@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.h2.procedure.ShellH2ProceduresTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
@@ -176,8 +176,8 @@ public class RoutineLifecycleMatrixTest {
             assertTrue("新建过程类型不正确", ((H2Routine) created).isProcedure());
             runOnFx(() -> {
                 Object child = ((ShellProcedureTarget) this.ui.scopeItem).getProcedureTypeChild();
-                assertTrue("H2 过程分组节点不存在", child instanceof ShellH2ProceduresTreeItem);
-                ShellH2ProceduresTreeItem group = (ShellH2ProceduresTreeItem) child;
+                assertTrue("H2 过程分组节点不存在", child instanceof ShellDBProceduresTreeItem);
+                ShellDBProceduresTreeItem<?> group = (ShellDBProceduresTreeItem<?>) child;
                 assertTrue("新建过程未即时挂到过程分组", group.richChildren().stream()
                         .anyMatch(item -> item.getValue() instanceof RichTreeItemValue value
                                 && PROC.equalsIgnoreCase(value.name())));

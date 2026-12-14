@@ -39,7 +39,7 @@ public class ShellIndexHelper {
      */
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
             "(?mis)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?"
-                    + "(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+|CLUSTER\\s+|FULLTEXT\\s+|SPATIAL\\s+|HASH\\s+)*"
+                    + "(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+|CLUSTER\\s+|FULLTEXT\\s+|SPATIAL\\s+|HASH\\s+)*+"
                     + "INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([^\\s(]+)");
 
     /**
