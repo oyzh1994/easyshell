@@ -11,8 +11,8 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
@@ -310,7 +310,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
             this.function = this.target.designSelectFunction(this.function.getName(), this.specificName());
-            DBRoutineSchema rs = this.function instanceof DBRoutineSchema s ? s : null;
+            DBRoutine rs = this.function instanceof DBRoutine s ? s : null;
             this.comment.text(rs == null ? null : rs.getComment());
             if (this.definition != null) {
                 this.definition.text(rs == null ? null : rs.getDefinition());
@@ -323,13 +323,13 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         }
         this.initReturnInfo();
         if (this.advanced != null) {
-            this.advanced.init(this.target, (DBRoutineSchema) this.function, this.newData);
+            this.advanced.init(this.target, (DBRoutine) this.function, this.newData);
         }
         FXUtil.runPulse(() -> this.initiating = false);
     }
 
     @SuppressWarnings("unchecked")
-    private java.util.List<DBObject> routineParams(DBRoutineSchema routine) {
+    private java.util.List<DBObject> routineParams(DBRoutine routine) {
         Object params = null;
         try {
             params = routine.getClass().getMethod("getParams").invoke(routine);
@@ -423,7 +423,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         try {
             DBFunction temp = this.tempData();
             if (this.advanced != null) {
-                String validation = this.advanced.validate(temp instanceof DBRoutineSchema rs ? rs : null);
+                String validation = this.advanced.validate(temp instanceof DBRoutine rs ? rs : null);
                 if (StringUtil.isNotBlank(validation)) {
                     MessageBox.error(validation, this.getWindow());
                     return;
@@ -470,7 +470,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                 temp.setSchema(this.function.getSchema());
             }
         }
-        if (temp instanceof DBRoutineSchema rs) {
+        if (temp instanceof DBRoutine rs) {
             this.target.setRoutineParams(rs, this.tableParams());
             if (StringUtil.isNotBlank(this.specificName())) {
                 rs.setSpecificName(this.specificName());
@@ -600,7 +600,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
      * @return 具体名称
      */
     public String specificName() {
-        return this.function instanceof DBRoutineSchema rs && StringUtil.isNotBlank(rs.getSpecificName())
+        return this.function instanceof DBRoutine rs && StringUtil.isNotBlank(rs.getSpecificName())
                 ? rs.getSpecificName() : null;
     }
 

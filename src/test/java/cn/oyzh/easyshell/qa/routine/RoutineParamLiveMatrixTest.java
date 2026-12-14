@@ -56,7 +56,7 @@ import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -515,14 +515,14 @@ public class RoutineParamLiveMatrixTest {
                 assertEquals("同名重载数量不正确", 2, overloads.size());
                 DBFunction target = null;
                 for (DBFunction f : overloads) {
-                    if (f instanceof DBRoutineSchema rs && rs.getDefinition() != null
+                    if (f instanceof DBRoutine rs && rs.getDefinition() != null
                             && rs.getDefinition().contains(" + 1")) {
                         target = f;
                         break;
                     }
                 }
                 assertNotNull("未找到整型重载", target);
-                String specific = ((DBRoutineSchema) target).getSpecificName();
+                String specific = ((DBRoutine) target).getSpecificName();
                 assertNotNull("DB2 重载未回读 SPECIFIC NAME", specific);
 
                 DBFunctionAlertParam<DBFunction> alert = new DBFunctionAlertParam<>(l.database, l.schema);
@@ -578,7 +578,7 @@ public class RoutineParamLiveMatrixTest {
         function.setSchema(l.schema);
         ShellRoutineTarget.writeProperty(function, "setParams", params);
         ShellRoutineTarget.writeProperty(function, "setReturnParam", ret);
-        DBRoutineSchema schema = (DBRoutineSchema) function;
+        DBRoutine schema = (DBRoutine) function;
         schema.setDefinition(body);
         if (specific != null) {
             schema.setSpecificName(specific);
@@ -605,7 +605,7 @@ public class RoutineParamLiveMatrixTest {
         procedure.setDbName(l.database);
         procedure.setSchema(l.schema);
         ShellRoutineTarget.writeProperty(procedure, "setParams", params);
-        ((DBRoutineSchema) procedure).setDefinition(body);
+        ((DBRoutine) procedure).setDefinition(body);
         return procedure;
     }
 
@@ -750,7 +750,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static DBFunction findBySpecific(Lane l, String name, String specific) {
         for (DBFunction function : l.client.selectFunctions(new DBFunctionSelectParam(l.database, l.schema, name))) {
-            if (function instanceof DBRoutineSchema rs && specific.equalsIgnoreCase(rs.getSpecificName())) {
+            if (function instanceof DBRoutine rs && specific.equalsIgnoreCase(rs.getSpecificName())) {
                 return function;
             }
         }

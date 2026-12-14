@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.db2.object;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
@@ -89,27 +89,27 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
-//
-//    private DBCharsetComboBox charsetControl;
-//
-//    /**
-//     * 获取字符集组件
-//     *
-//     * @return 字符集组件
-//     */
-//    public DBCharsetComboBox getCharsetControl() {
-//        if (this.charsetControl != null) {
-//            return this.charsetControl;
-//        }
-//        //ShellDb2Client dbClient = CacheHelper.get("db2:dbClient");
-//        DBCharsetComboBox comboBox = new DBCharsetComboBox();
-//        this.charsetControl = comboBox;
-//        comboBox.init(this.dbClient);
-//        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
-//        comboBox.select(this.getCharset());
-//        TableViewUtil.selectRowOnMouseClicked(comboBox);
-//        return comboBox;
-//    }
+    //
+    //    private DBCharsetComboBox charsetControl;
+    //
+    //    /**
+    //     * 获取字符集组件
+    //     *
+    //     * @return 字符集组件
+    //     */
+    //    public DBCharsetComboBox getCharsetControl() {
+    //        if (this.charsetControl != null) {
+    //            return this.charsetControl;
+    //        }
+    //        //ShellDb2Client dbClient = CacheHelper.get("db2:dbClient");
+    //        DBCharsetComboBox comboBox = new DBCharsetComboBox();
+    //        this.charsetControl = comboBox;
+    //        comboBox.init(this.dbClient);
+    //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
+    //        comboBox.select(this.getCharset());
+    //        TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //        return comboBox;
+    //    }
 
     private NumberTextField digitsControl;
 
@@ -214,7 +214,7 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
         return textField;
     }
 
-//    private DBCollationComboBox collationControl;
+    //    private DBCollationComboBox collationControl;
 
     //    /**
     //     * 获取排序组件
@@ -261,21 +261,13 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-    /**
-     * 是否为返回值参数
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isReturnParam() {
         return Objects.equals(this.getPosition(), 0) && StringUtil.equalsIgnoreCase(this.getMode(), "OUT");
     }
 
-    /**
-     * 获取字段定义
-     *
-     * @return 字段定义
-     */
-    public String getDefinition() {
+    @Override
+    public String getDefinition(boolean mode) {
         String definition = "";
         // DB2 的双向参数关键字是 INOUT（一个词），不是 IN OUT
         if (!this.functionParam && StringUtil.isNotBlank(this.getMode())) {
@@ -294,11 +286,7 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
         return definition;
     }
 
-    /**
-     * 获取类型定义（用于函数返回类型、参数类型，含长度/精度）。
-     *
-     * @return 类型定义
-     */
+    @Override
     public String getTypeDefinition() {
         if (StringUtil.isBlank(this.getType())) {
             return "";

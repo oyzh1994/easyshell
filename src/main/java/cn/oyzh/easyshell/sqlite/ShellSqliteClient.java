@@ -108,6 +108,8 @@ import java.util.stream.Collectors;
  */
 public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
+    public static final String DEFAULT_DB_NAME = "main";
+
     // ===== 连接与属性 =====
 
     /**

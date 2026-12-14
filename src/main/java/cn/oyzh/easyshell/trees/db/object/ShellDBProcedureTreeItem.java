@@ -12,11 +12,10 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -92,7 +91,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      */
     public String displayName() {
         String name = this.objectName();
-        if (this.value instanceof DBRoutineSchema routine && StringUtil.isNotBlank(routine.getSpecificName())) {
+        if (this.value instanceof DBRoutine routine && StringUtil.isNotBlank(routine.getSpecificName())) {
             return name + "." + routine.getSpecificName();
         }
         return name;
@@ -149,7 +148,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
             String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
                     this.procedureName(), DBUtil.genCloneName(), this.getDialect());
             DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), this.procedureName(), cloneName);
-            if (this.value instanceof DBRoutineSchema routine) {
+            if (this.value instanceof DBRoutine routine) {
                 param.setSpecificName(routine.getSpecificName());
             }
             this.client().cloneProcedure(param);
@@ -215,7 +214,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      * @param newName 新名称
      */
     protected void renameObject(String oldName, String newName) {
-        String specificName = this.value instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
+        String specificName = this.value instanceof DBRoutine routine ? routine.getSpecificName() : null;
         DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), oldName, newName);
         param.setSpecificName(specificName);
         ShellDBTreeItem<?, C> item = this.dbItem();
@@ -318,7 +317,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
     protected ShellInfoDefinition loadProcedureInfo() {
         // DDL 比定义更完整，只有 full 参数才会读取 SHOW CREATE PROCEDURE
         DBProcedureSelectParam procedureParam = this.client().procedureParam(this.dbName(), this.schema(), this.procedureName());
-        if (this.value instanceof DBRoutineSchema routine) {
+        if (this.value instanceof DBRoutine routine) {
             procedureParam.setSpecificName(routine.getSpecificName());
         }
         DBProcedure procedure = this.client().selectProcedure(procedureParam);
@@ -327,7 +326,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
         }
         ShellInfoDefinition data = ShellInfoDefinition.of(this.getDialect(), procedure.getName());
         // 定义与注释由例程公共模型提供，未实现该模型的方言只展示名称
-        if (procedure instanceof DBRoutineSchema routine) {
+        if (procedure instanceof DBRoutine routine) {
             data.definition(routine.getDefinition())
                     .createDefinition(routine.getCreateDefinition());
             if (StringUtil.isNotBlank(routine.getComment())) {

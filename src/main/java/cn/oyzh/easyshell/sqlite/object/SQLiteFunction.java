@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.object;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.common.util.StringUtil;
@@ -14,7 +15,12 @@ import cn.oyzh.fx.db.DBName;
  *
  * @since 2026-11-03
  */
-public class SQLiteFunction implements DBFunction, DBName {
+public class SQLiteFunction implements DBFunction {
+
+    public  SQLiteFunction(){
+        super();
+        DBFunction.super.setDbName(ShellSqliteClient.DEFAULT_DB_NAME);
+    }
 
     @Override
     public DBDialect getDialect() {
@@ -28,10 +34,6 @@ public class SQLiteFunction implements DBFunction, DBName {
     public static final String KIND_TABLE_VIEW = "TABLE_VIEW";
 
     public static final String KIND_SQL_EXPRESSION = "SQL_EXPRESSION";
-
-    private String dbName = "main";
-
-    private String name;
 
     private String kind = KIND_BUILTIN;
 
@@ -49,45 +51,9 @@ public class SQLiteFunction implements DBFunction, DBName {
 
     private String expression;
 
-    private String definition;
+//    private String definition;
 
     private String generatedStorage = "VIRTUAL";
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 获取到的数据库名称
-     */
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    /**
-     * 设置数据库名称
-     *
-     * @param dbName 数据库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    /**
-     * 获取名称
-     *
-     * @return 获取到的名称
-     */
-    public String getName() {
-        return this.name;
-    }
-
-    /**
-     * 设置名称
-     *
-     * @param name 名称
-     */
-    public void setName(String name) {
-        this.name = name;
-    }
 
     /**
      * 获取Kind
@@ -251,23 +217,23 @@ public class SQLiteFunction implements DBFunction, DBName {
         this.generatedStorage = generatedStorage;
     }
 
-    /**
-     * 获取Definition
-     *
-     * @return 获取到的Definition
-     */
-    public String getDefinition() {
-        return this.definition;
-    }
-
-    /**
-     * 设置Definition
-     *
-     * @param definition 参数
-     */
-    public void setDefinition(String definition) {
-        this.definition = definition;
-    }
+//    /**
+//     * 获取Definition
+//     *
+//     * @return 获取到的Definition
+//     */
+//    public String getDefinition() {
+//        return this.definition;
+//    }
+//
+//    /**
+//     * 设置Definition
+//     *
+//     * @param definition 参数
+//     */
+//    public void setDefinition(String definition) {
+//        this.definition = definition;
+//    }
 
     /**
      * 校验保存数据
@@ -310,17 +276,18 @@ public class SQLiteFunction implements DBFunction, DBName {
         throw new IllegalArgumentException("Unsupported SQLite function kind: " + kind);
     }
 
-    /**
-     * 转换为生成列定义。
-     *
-     * @return SQLite字段
-     */
-    public SQLiteColumn toColumn() {
-        SQLiteColumn column = new SQLiteColumn();
-        column.setName(this.name);
-        column.setType(this.returnType);
-        column.setGeneratedExpression(this.expression);
-        column.setGeneratedStorage(this.generatedStorage);
-        return column;
-    }
+//    /**
+//     * 转换为生成列定义。
+//     *
+//     * @return SQLite字段
+//     */
+//    public SQLiteColumn toColumn() {
+//        SQLiteColumn column = new SQLiteColumn();
+//        column.setName(this.getName());
+//        column.setDbName(this.getDbName());
+//        column.setType(this.returnType);
+//        column.setGeneratedExpression(this.expression);
+//        column.setGeneratedStorage(this.generatedStorage);
+//        return column;
+//    }
 }

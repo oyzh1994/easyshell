@@ -2,12 +2,12 @@ package cn.oyzh.easyshell.tabs.postgresql.procedure;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import javafx.fxml.FXML;
 
@@ -26,7 +26,7 @@ public class ShellPostgresqlProcedureAdvancedController implements ShellDBRoutin
     private FXCheckBox parallelEnable;
 
     @Override
-    public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {
+    public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         this.securityType.init(DBDialect.POSTGRESQL, false);
         if (newData) {
             this.securityType.selectFirst();
@@ -40,7 +40,7 @@ public class ShellPostgresqlProcedureAdvancedController implements ShellDBRoutin
     }
 
     @Override
-    public void apply(DBRoutineSchema routine) {
+    public void apply(DBRoutine routine) {
         routine.setCharacteristic(this.parallelEnable.isSelected() ? "PARALLEL_ENABLE" : null);
         routine.setSecurityType(this.securityType.getSelectedItem());
     }

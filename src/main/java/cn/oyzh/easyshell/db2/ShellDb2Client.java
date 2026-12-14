@@ -96,7 +96,7 @@ import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -4897,7 +4897,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         String sql;
-        if (function instanceof DBRoutineSchema routine && StringUtil.isNotBlank(routine.getSpecificName())) {
+        if (function instanceof DBRoutine routine && StringUtil.isNotBlank(routine.getSpecificName())) {
             sql = ShellDb2Helper.buildDropSpecificRoutineSql("FUNCTION", function.getSchema(), routine.getSpecificName());
         } else {
             sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
@@ -4916,7 +4916,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
         String sql;
-        if (routine instanceof DBRoutineSchema schema && StringUtil.isNotBlank(schema.getSpecificName())) {
+        if (routine instanceof DBRoutine schema && StringUtil.isNotBlank(schema.getSpecificName())) {
             sql = ShellDb2Helper.buildDropSpecificRoutineSql("PROCEDURE", routine.getSchema(), schema.getSpecificName());
         } else {
             sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
@@ -4937,7 +4937,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String database = function.getDbName();
         String schema = function.getSchema();
         String functionName = function.getName();
-        String specificName = function instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
+        String specificName = function instanceof DBRoutine routine ? routine.getSpecificName() : null;
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -4953,7 +4953,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String database = procedure.getDbName();
         String schema = procedure.getSchema();
         String procedureName = procedure.getName();
-        String specificName = procedure instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
+        String specificName = procedure instanceof DBRoutine routine ? routine.getSpecificName() : null;
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);

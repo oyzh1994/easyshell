@@ -27,7 +27,7 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -193,7 +193,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         if (this.getDialect() != DBDialect.POSTGRESQL) {
             return definition;
         }
-        List<DBRoutineParam> params = function instanceof DBRoutineSchema rs ? this.routineParams(rs) : null;
+        List<DBRoutineParam> params = function instanceof DBRoutine rs ? this.routineParams(rs) : null;
         boolean hasOutputParam = params != null && params.stream()
                 .anyMatch(param -> !param.isDeleted() && StringUtil.containsIgnoreCase(param.getMode(), "OUT"));
         return ShellPostgresqlHelper.normalizeFunctionBody(definition, hasOutputParam);

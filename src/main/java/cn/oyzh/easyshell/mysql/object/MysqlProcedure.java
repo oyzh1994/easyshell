@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.mysql.object;
 
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.easyshell.mysql.object.MysqlRoutineSchema;
 
 /**
  * MySQL存储过程
@@ -10,15 +9,10 @@ import cn.oyzh.easyshell.mysql.object.MysqlRoutineSchema;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlProcedure extends MysqlRoutineSchema implements DBProcedure, ObjectCopier<MysqlProcedure> {
+public class MysqlProcedure extends MysqlRoutine implements DBProcedure, ObjectCopier<MysqlProcedure> {
 
     @Override
     public void copy(MysqlProcedure procedure) {
-        this.setParams(procedure.getParams());
-        this.setDefiner(procedure.getDefiner());
-        this.setComment(procedure.getComment());
-        this.setDefinition(procedure.getDefinition());
-        this.setSecurityType(procedure.getSecurityType());
-        this.setCharacteristic(procedure.getCharacteristic());
+        super.copyRoutine(procedure);
     }
 }

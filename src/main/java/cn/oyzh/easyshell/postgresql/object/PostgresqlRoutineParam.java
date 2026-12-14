@@ -235,21 +235,13 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-    /**
-     * 是否为返回值参数
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isReturnParam() {
         return StringUtil.equals(this.getName(), "V_RET") && StringUtil.equalsIgnoreCase(this.getMode(), "OUT") && Objects.equals(this.getPosition(), 0);
     }
 
-    /**
-     * 获取字段定义
-     *
-     * @return 字段定义
-     */
-    public String getDefinition() {
+    @Override
+    public String getDefinition(boolean mode) {
         // PostgreSQL 语法：模式在名称之前，且函数/过程参数类型不允许长度与小数位
         StringBuilder definition = new StringBuilder();
         if (StringUtil.isNotBlank(this.getMode())) {

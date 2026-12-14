@@ -4,7 +4,7 @@ import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-06-29
  */
-public class MongoFunction extends DBObject implements DBRoutineSchema, ObjectCopier<MongoFunction>, ObjectComparator<MongoFunction> {
+public class MongoFunction extends DBObject implements DBRoutine, ObjectCopier<MongoFunction>, ObjectComparator<MongoFunction> {
 
     private String code;
 

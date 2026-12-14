@@ -225,21 +225,13 @@ public class OracleRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-    /**
-     * 是否为返回值参数
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isReturnParam() {
         return Objects.equals(this.getPosition(), 0) && StringUtil.equalsIgnoreCase(this.getMode(), "OUT");
     }
 
-    /**
-     * 获取字段定义
-     *
-     * @return 字段定义
-     */
-    public String getDefinition() {
+    @Override
+    public String getDefinition(boolean mode) {
         String definition = "";
         if (StringUtil.isNotBlank(this.getName())) {
             definition += DBUtil.wrap(this.getName(), DBDialect.ORACLE);
@@ -261,11 +253,7 @@ public class OracleRoutineParam extends DBObject implements DBRoutineParam {
         return definition;
     }
 
-    /**
-     * 获取类型定义（用于函数返回类型）。
-     *
-     * @return 类型定义
-     */
+    @Override
     public String getTypeDefinition() {
         if (StringUtil.isBlank(this.getType())) {
             return "";

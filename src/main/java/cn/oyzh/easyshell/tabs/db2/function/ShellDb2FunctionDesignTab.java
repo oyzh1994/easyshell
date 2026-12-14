@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.db2.object.Db2Function;
 // import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-// import cn.oyzh.fx.db.routine.DBRoutineSchema;
+// import cn.oyzh.fx.db.routine.DBRoutine;
 // import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.information.MessageBox;
@@ -72,7 +72,7 @@
 //      * @return 具体名称
 //      */
 //     public String specificName() {
-//         return this.controller().getFunction() instanceof DBRoutineSchema routine
+//         return this.controller().getFunction() instanceof DBRoutine routine
 //                 ? routine.getSpecificName() : null;
 //     }
 //

@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.dameng.object;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
@@ -62,27 +62,27 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
-//
-//    private DBCharsetComboBox charsetControl;
-//
-//    /**
-//     * 获取字符集组件
-//     *
-//     * @return 字符集组件
-//     */
-//    public DBCharsetComboBox getCharsetControl() {
-//        if (this.charsetControl != null) {
-//            return this.charsetControl;
-//        }
-//        //ShellDamengClient dbClient = CacheHelper.get("dameng:dbClient");
-//        DBCharsetComboBox comboBox = new DBCharsetComboBox();
-//        this.charsetControl = comboBox;
-//        comboBox.init(this.dbClient);
-//        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
-//        comboBox.select(this.getCharset());
-//        TableViewUtil.selectRowOnMouseClicked(comboBox);
-//        return comboBox;
-//    }
+    //
+    //    private DBCharsetComboBox charsetControl;
+    //
+    //    /**
+    //     * 获取字符集组件
+    //     *
+    //     * @return 字符集组件
+    //     */
+    //    public DBCharsetComboBox getCharsetControl() {
+    //        if (this.charsetControl != null) {
+    //            return this.charsetControl;
+    //        }
+    //        //ShellDamengClient dbClient = CacheHelper.get("dameng:dbClient");
+    //        DBCharsetComboBox comboBox = new DBCharsetComboBox();
+    //        this.charsetControl = comboBox;
+    //        comboBox.init(this.dbClient);
+    //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
+    //        comboBox.select(this.getCharset());
+    //        TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //        return comboBox;
+    //    }
 
     private NumberTextField digitsControl;
 
@@ -187,7 +187,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
         return textField;
     }
 
-//    private DBCollationComboBox collationControl;
+    //    private DBCollationComboBox collationControl;
 
     //    /**
     //     * 获取排序组件
@@ -225,21 +225,13 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-    /**
-     * 是否为返回值参数
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isReturnParam() {
         return StringUtil.equals(this.getName(), "V_RET") && StringUtil.equalsIgnoreCase(this.getMode(), "OUT") && Objects.equals(this.getPosition(), 0);
     }
 
-    /**
-     * 获取字段定义
-     *
-     * @return 字段定义
-     */
-    public String getDefinition() {
+    @Override
+    public String getDefinition(boolean mode) {
         String definition = "";
         if (StringUtil.isNotBlank(this.getName())) {
             definition += DBUtil.wrap(this.getName(), DBDialect.DAMENG);

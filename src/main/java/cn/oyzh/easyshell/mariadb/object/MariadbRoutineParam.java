@@ -245,21 +245,12 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-    /**
-     * 是否为返回值参数
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isReturnParam() {
         return StringUtil.isBlank(this.getName()) && StringUtil.isBlank(this.getMode());
     }
 
-    /**
-     * 获取字段定义
-     *
-     * @param mode 包含mode类型
-     * @return 字段定义
-     */
+    @Override
     public String getDefinition(boolean mode) {
         String definition = "";
         if (mode && this.getMode() != null) {

@@ -245,11 +245,7 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-    /**
-     * 是否为返回值参数
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isReturnParam() {
         return StringUtil.isBlank(this.getName()) && StringUtil.isBlank(this.getMode());
     }

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 
 /**
  * 数据库函数已删除事件
@@ -31,7 +31,7 @@ public class ShellDBFunctionDroppedEvent extends Event<ShellDBFunctionTreeItem<?
      * @return 具体名称
      */
     public String specificName() {
-        return this.data() != null && this.data().value() instanceof DBRoutineSchema routine
+        return this.data() != null && this.data().value() instanceof DBRoutine routine
                 ? routine.getSpecificName() : null;
     }
 

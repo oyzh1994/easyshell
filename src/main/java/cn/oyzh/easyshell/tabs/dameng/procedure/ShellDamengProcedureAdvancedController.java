@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 // 【已取代】达梦 DM8 的 CREATE PROCEDURE 不接受 PARALLEL_ENABLE 子句（真库实测任何
 // 参数形式/顺序均报「PARALLEL_ENABLE 附近语法分析出错」），特征复选框已从 FXML 移除。
 // import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -34,7 +34,7 @@ public class ShellDamengProcedureAdvancedController implements ShellDBRoutineAdv
     // private FXCheckBox parallelEnable;
 
     @Override
-    public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {
+    public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         this.securityType.init(DBDialect.DAMENG);
         if (newData) {
             this.securityType.selectFirst();
@@ -49,7 +49,7 @@ public class ShellDamengProcedureAdvancedController implements ShellDBRoutineAdv
     }
 
     @Override
-    public void apply(DBRoutineSchema routine) {
+    public void apply(DBRoutine routine) {
         // 【已取代】达梦过程不支持任何高级特征，固定写入 null，避免旧值被带入 DDL。
         // routine.setCharacteristic(this.parallelEnable.isSelected() ? "PARALLEL_ENABLE" : null);
         routine.setCharacteristic(null);
