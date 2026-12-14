@@ -184,13 +184,6 @@ public class ShellRedisDatabaseTreeItem extends ShellRedisTreeItem<ShellRedisDat
         }
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取键列表节点
      *

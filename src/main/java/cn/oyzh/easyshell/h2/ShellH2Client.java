@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.h2.object.H2ForeignKey;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.generator.function.H2FunctionSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.routine.H2RoutineSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
@@ -1655,24 +1655,34 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void createView(DBViewCreateParam<?> param) {
-        this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.generateSqlSingle(param));
+        // 视图定义里的非限定对象名按视图所属模式解析，不能固定在 PUBLIC 下执行，
+        // 否则 DEMO.COMPLEX_TYPES 这类业务表会报 Table ... not found（42102）。旧调用原文注释保留待清理
+        // this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.generateSqlSingle(param));
+        String scope = this.schemaName(param.getView().getDbName(), param.getView().getSchema());
+        this.executeSqlSimple(null, scope, H2ViewCreateSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void alertView(DBViewAlertParam<?> param) {
-        String scope = StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName());
+        // 与 createView 同理：DROP+CREATE 必须切到视图所属模式，定义中的非限定表名才能解析。
+        // 旧实现固定在 PUBLIC 下执行，原文注释保留待清理
+        // String scope = StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName());
+        String scope = this.schemaName(param.getView().getDbName(), param.getView().getSchema());
         String originalName = StringUtil.blankToDefault(
                 param.getView().originalName(), param.getView().getName());
         H2View existing = this.selectView(this.viewParam(null, scope, originalName));
         String restoreDefinition = existing == null
                 ? param.getView().originalDefinition() : existing.getDefinition();
         try {
-            this.executeSqlSimple(null, this.schema(), H2ViewAlertSqlGenerator.generateSqlSingle(param));
+            // this.executeSqlSimple(null, this.schema(), H2ViewAlertSqlGenerator.generateSqlSingle(param));
+            this.executeSqlSimple(null, scope, H2ViewAlertSqlGenerator.generateSqlSingle(param));
         } catch (Exception ex) {
             // H2 的 DROP VIEW 会隐式提交，新定义失败时旧视图不会自动回来，必须显式恢复。
             if (StringUtil.isNotBlank(restoreDefinition)) {
                 try {
-                    this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.createView(
+                    // this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.createView(
+                    //         scope, originalName, restoreDefinition));
+                    this.executeSqlSimple(null, scope, H2ViewCreateSqlGenerator.createView(
                             scope, originalName, restoreDefinition));
                 } catch (Exception restoreEx) {
                     ex.addSuppressed(restoreEx);
@@ -2684,26 +2694,29 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.createSequenceInternal(sequence);
     }
 
-    /**
-     * 修改序列
-     *
-     * @param originalName 参数
-     * @param sequence 序列
-     * @return 序列
-     */
-    private H2Sequence alterSequenceInternal(String originalName, H2Sequence sequence) {
-        H2Sequence original = this.selectSequenceInternal(sequence.getSchema(), originalName);
-        for (String sql : H2SequenceSqlGenerator.alter(originalName, original, sequence)) {
-            this.executeSqlSimple(null, this.schema(), sql);
-        }
-        return this.selectSequenceInternal(sequence.getSchema(), sequence.getName());
-    }
+    // 旧实现：无原对象时私有回读，已由 DBClient 参数携带 originalSequence 取代，原文注释保留待清理
+    //    private H2Sequence alterSequenceInternal(String originalName, H2Sequence sequence) {
+    //        H2Sequence original = this.selectSequenceInternal(sequence.getSchema(), originalName);
+    //        for (String sql : H2SequenceSqlGenerator.alter(originalName, original, sequence)) {
+    //            this.executeSqlSimple(null, this.schema(), sql);
+    //        }
+    //        return this.selectSequenceInternal(sequence.getSchema(), sequence.getName());
+    //    }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void alertSequence(DBSequenceAlertParam<?> param) {
         H2Sequence sequence = param.sequence();
         sequence.setSchema(this.schemaName(param.getDbName(), param.getSchema()));
-        this.alterSequenceInternal(param.originalSequence().getName(), sequence);
+        H2Sequence original = (H2Sequence) param.getOriginalSequence();
+        if (original == null) {
+            // 原序列必须随 DBSequenceAlertParam 经 DBClient 传入，禁止在 client 内部另走私有回读链路。
+            throw new IllegalArgumentException("Original sequence is required for H2 alertSequence");
+        }
+        String originalName = original.getName();
+        for (String sql : H2SequenceSqlGenerator.alter(originalName, original, sequence)) {
+            this.executeSqlSimple(null, this.schema(), sql);
+        }
     }
 
     /**
@@ -2995,7 +3008,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 已创建的函数
      */
     private H2Routine doCreateFunction(H2Routine function) {
-        this.executeSqlSimple(null, this.schema(), H2FunctionSqlGenerator.create(function));
+        this.executeSqlSimple(null, this.schema(), H2RoutineSqlGenerator.create(function));
         return this.selectRoutine(null, function.getSchema(), function.getName());
     }
 
@@ -3055,7 +3068,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param functionName 函数名称
      */
     private void dropFunctionInternal(String schema, String functionName) {
-        this.executeSqlSimple(null, this.schema(), H2FunctionSqlGenerator.drop(schema, functionName));
+        this.executeSqlSimple(null, this.schema(), H2RoutineSqlGenerator.drop(schema, functionName));
     }
 
     //    /**
@@ -3156,7 +3169,28 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (routine == null) {
             return null;
         }
-        return ShellIndexHelper.stripTerminator(H2FunctionSqlGenerator.create(routine));
+        return ShellIndexHelper.stripTerminator(H2RoutineSqlGenerator.create(routine));
+    }
+
+    /**
+     * 查询建过程语句。
+     * <p>
+     * H2 的过程同样是 ALIAS，复用函数侧重建逻辑，信息页与函数页展示一致的可执行 DDL。
+     *
+     * @param procedure 过程
+     * @return 建过程语句，不存在时返回 {@code null}
+     */
+    @Override
+    public String showCreateProcedure(DBProcedure procedure) {
+        if (procedure == null || StringUtil.isBlank(procedure.getName())) {
+            return null;
+        }
+        H2Routine routine = this.selectProcedure(
+                this.procedureParam(procedure.getDbName(), procedure.getSchema(), procedure.getName()));
+        if (routine == null) {
+            return null;
+        }
+        return ShellIndexHelper.stripTerminator(H2RoutineSqlGenerator.create(routine));
     }
 
     @Override

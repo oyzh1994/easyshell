@@ -184,13 +184,6 @@ public class ShellValkeyDatabaseTreeItem extends ShellValkeyTreeItem<ShellValkey
         }
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取键列表节点
      *

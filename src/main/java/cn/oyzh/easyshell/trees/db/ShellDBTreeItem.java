@@ -629,6 +629,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/function/shellSqlServerFunctionAdvanced.fxml";
             case DB2 -> "/tabs/db2/function/shellDb2FunctionAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/function/shellDamengFunctionAdvanced.fxml";
+            case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
     }
@@ -646,6 +647,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/procedure/shellSqlServerProcedureAdvanced.fxml";
             case DB2 -> "/tabs/db2/procedure/shellDb2ProcedureAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/procedure/shellDamengProcedureAdvanced.fxml";
+            case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
     }
@@ -1075,6 +1077,16 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 SqlServerForeignKey item = (SqlServerForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((cn.oyzh.easyshell.sqlserver.ShellSqlServerClient) this.client());
+                // SQL Server 是「库+模式」方言，外键设计页“引用库/模式”列承载的是引用表所属模式。
+                // 新增外键若不补写作用域，引用模式下拉会落到 SYS.SCHEMAS 的第一个系统角色（如 db_datareader），
+                // 引用表下拉按该系统模式查询必然为空。按当前设计表所在模式补写，与 H2 同类修复对齐。
+                // 仅处理尚未显式设置引用模式的新增外键，不覆盖库里回读出的已有引用模式。
+                String schema = this.schema();
+                if (StringUtil.isNotBlank(schema) && StringUtil.isBlank(item.explicitReferencedSchema())) {
+                    item.setDbName(this.dbName());
+                    item.setSchema(schema);
+                    item.setReferencedDatabase(schema);
+                }
             }
             case DB2 -> {
                 Db2ForeignKey item = (Db2ForeignKey) foreignKey;

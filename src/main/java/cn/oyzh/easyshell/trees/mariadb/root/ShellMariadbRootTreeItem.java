@@ -88,11 +88,7 @@ public class ShellMariadbRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeIte
         this.expend();
         this.doFilter();
         this.doSort();
-    }
-
-    @Override
-    public void reloadChild() {
-        this.loadChild();
+        super.loadChild();
     }
 
     @Override

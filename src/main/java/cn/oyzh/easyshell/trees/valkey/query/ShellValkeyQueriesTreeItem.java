@@ -134,9 +134,7 @@ public class ShellValkeyQueriesTreeItem extends ShellValkeyTreeItem<ShellValkeyQ
     @Override
     public void reloadChild() {
         this.clearQuerySize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+        super.reloadChild();
     }
 
     /**

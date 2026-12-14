@@ -521,14 +521,9 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     @Override
-    public void clearChild() {
-        super.clearChild();
-        this.setLoaded(false);
-    }
-
-    @Override
     public void loadChild() {
         ShellEventUtil.connectionOpened(this.value);
+        super.loadChild();
     }
 
     /**

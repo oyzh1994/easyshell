@@ -88,11 +88,7 @@ public class ShellSqlServerRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeI
         this.expend();
         this.doFilter();
         this.doSort();
-    }
-
-    @Override
-    public void reloadChild() {
-        this.loadChild();
+        super.loadChild();
     }
 
     @Override

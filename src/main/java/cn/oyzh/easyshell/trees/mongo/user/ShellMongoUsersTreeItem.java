@@ -136,14 +136,6 @@ public class ShellMongoUsersTreeItem extends ShellMongoTreeItem<ShellMongoUsersT
         }
     }
 
-    @Override
-    public void reloadChild() {
-//        this.clearUserSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取数据库名称
      *

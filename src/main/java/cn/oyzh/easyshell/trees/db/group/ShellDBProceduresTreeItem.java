@@ -170,13 +170,6 @@ public class ShellDBProceduresTreeItem<C extends ShellBaseClient & DBClient>
         children.addAll(addList);
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取过程数量
      * <p>

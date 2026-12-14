@@ -167,13 +167,6 @@ public class ShellMongoFunctionTreeItem extends ShellMongoTreeItem<ShellMongoFun
     }
 
     @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
-    @Override
     public void loadChild() {
         try {
             this.setLoaded(true);

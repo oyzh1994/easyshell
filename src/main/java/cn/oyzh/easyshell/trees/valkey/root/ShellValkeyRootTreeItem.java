@@ -71,13 +71,6 @@ public class ShellValkeyRootTreeItem extends ShellValkeyTreeItem<ShellValkeyRoot
         ShellValkeyViewFactory.exportData(this.shellConnect(), null);
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取当前键节点数量
      *
@@ -96,7 +89,7 @@ public class ShellValkeyRootTreeItem extends ShellValkeyTreeItem<ShellValkeyRoot
 
     @Override
     public void loadChild() {
-        if (!this.isLoading()) {
+        if (!this.isLoading() && !this.isLoaded()) {
             Task task = TaskBuilder.newBuilder()
                     .onSuccess(this::refresh)
                     .onStart(this::loadDatabase)

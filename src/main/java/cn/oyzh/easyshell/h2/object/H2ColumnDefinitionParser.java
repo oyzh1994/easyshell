@@ -68,6 +68,13 @@ public final class H2ColumnDefinitionParser {
                     + "CHECK\\s*\\((.*)\\)(?:\\s+NOCHECK)?\\s*$");
 
     /**
+     * H2 未命名 CHECK 的自动约束名（CONSTRAINT_ + 十六进制）。
+     * 只有这类自动名的单列 CHECK 才能回填到列属性；显式命名的 CHECK 必须留在检查页签，
+     * 否则会被 checksExcludingColumns 当作列级检查过滤掉，从表设计页消失。
+     */
+    private static final Pattern AUTO_CHECK_NAME = Pattern.compile("CONSTRAINT_[0-9A-F]+", Pattern.CASE_INSENSITIVE);
+
+    /**
      * 构造H2ColumnDefinitionParser实例
      */
     private H2ColumnDefinitionParser() {
@@ -121,6 +128,12 @@ public final class H2ColumnDefinitionParser {
             return;
         }
         for (H2Check check : checks) {
+            // H2 只把自动命名的单列 CHECK 作为列属性处理；显式命名（如 CK_STATUS）
+            // 的检查约束属于表级对象，必须保留在检查页签，不能被回填到列后过滤掉。
+            String checkName = check.getName();
+            if (StringUtil.isBlank(checkName) || !AUTO_CHECK_NAME.matcher(checkName).matches()) {
+                continue;
+            }
             List<H2Column> referenced = columns.stream()
                     .filter(column -> referencesColumn(check.getClause(), column.getName()))
                     .toList();
@@ -405,17 +418,30 @@ public final class H2ColumnDefinitionParser {
             String actions = StringUtil.blankToDefault(matcher.group(5), "");
             Matcher deleteMatcher = Pattern.compile("(?i)ON\\s+DELETE\\s+(NO\\s+ACTION|RESTRICT|CASCADE|SET\\s+NULL|SET\\s+DEFAULT)")
                     .matcher(actions);
-            if (deleteMatcher.find()) {
-                foreignKey.setDeletePolicy(deleteMatcher.group(1).toUpperCase(Locale.ROOT));
-            }
             Matcher updateMatcher = Pattern.compile("(?i)ON\\s+UPDATE\\s+(NO\\s+ACTION|RESTRICT|CASCADE|SET\\s+NULL|SET\\s+DEFAULT)")
                     .matcher(actions);
-            if (updateMatcher.find()) {
-                foreignKey.setUpdatePolicy(updateMatcher.group(1).toUpperCase(Locale.ROOT));
-            }
+            // H2 SCRIPT NODATA 对默认的 NO ACTION 不输出子句；解析器必须回填真实默认，
+            // 否则设计页下拉会用首项 CASCADE 回显并在再次保存时改掉库中外键。
+            foreignKey.setDeletePolicy(StringUtil.blankToDefault(
+                    referentialAction(deleteMatcher), "NO ACTION"));
+            foreignKey.setUpdatePolicy(StringUtil.blankToDefault(
+                    referentialAction(updateMatcher), "NO ACTION"));
             foreignKeys.add(foreignKey);
         }
         return foreignKeys;
+    }
+
+    /**
+     * 归一化引用动作：显式动作大写、连续空白压缩为单空格，未声明返回 null。
+     *
+     * @param matcher 动作匹配器
+     * @return 动作字符串或 null
+     */
+    private static String referentialAction(Matcher matcher) {
+        if (matcher == null || !matcher.find()) {
+            return null;
+        }
+        return matcher.group(1).replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
     }
 
     /**

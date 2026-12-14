@@ -54,13 +54,7 @@ public class ShellHttpCollectionsTreeItem extends ShellHttpTreeItem<ShellHttpCol
             items.add(new ShellHttpCollectionTreeItem(collection, this.getTreeView()));
         }
         this.setChild(items);
-        this.setLoaded(true);
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
+        super.loadChild();
     }
 
     /**

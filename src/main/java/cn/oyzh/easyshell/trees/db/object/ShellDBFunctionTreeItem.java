@@ -316,18 +316,6 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
         this.open();
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
-
     /**
      * 加载函数信息
      *

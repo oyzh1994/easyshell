@@ -378,10 +378,10 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTree
         this.client().dropView(view);
     }
 
-    @Override
-    protected void onDropped() {
-        super.onDropped();
-    }
+//    @Override
+//    protected void onDropped() {
+//        super.onDropped();
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {

@@ -239,6 +239,66 @@ report `Duplicate foreign key constraint name`. Also assert the generated statem
 order, not just the text, and assert that a delete-only change emits no empty
 `ALTER TABLE ` that would fail with a syntax error.
 
+### 8.1 SQL Server referenced-schema / referenced-table dropdown scope (2026-12-14)
+
+**Symptom (live UI):** on a table in a non-default database (e.g.
+`EASYSHELL_SQLSERVER.EASYSHELL_SRC.OBJECT_TEST`), a newly added foreign key shows a `db_*`
+system role (`db_datareader`) in the *Referenced schema* column, and the *Referenced table*
+dropdown is empty. Existing keys may load fine.
+
+**Root cause — four separate gaps**, all rooted in `SQLSERVER` being `connectByDatabase()`
+(connection scoped by database; schema is statement-level only):
+
+| Gap | Code path | Effect |
+| --- | --- | --- |
+| New FK had no scope snapshot | `ShellDBTreeItem.initDesignForeignKey` (SQLSERVER branch) | `getReferencedDatabase()` → null → `selectFirstIfNull()` picks the first `SYS.SCHEMAS` entry |
+| Schema dropdown queried the wrong DB | `DBSchemaComboBox.init(client)` → no-arg `selectSchemas()` → `connection(null,null)` | connection falls back to `master`; only 13 system schemas, none of the user schemas |
+| Table dropdown forced a null database | `initReferencedTable` → `comboBox.init(null, scope, ...)` | even with the right schema, tables are looked up in `master` → empty |
+| Loaded FK lost its database | `ShellSqlServerClient.selectForeignKeys` never called `setDbName` | existing keys had no database context either |
+| Referenced-column dropdown forced a null database | `referencedColumnControl` (supportSchema branch) set `dbName = null` | `selectColumns` calls `connection(param.getDbName(), null)` → `master` → the referenced table's columns are not found, so the *Referenced column* dropdown stays empty even after a valid table is chosen |
+
+Live probe (`14333/sa`, URL without `databaseName`) returned exactly 13 schemas — the same
+`INFORMATION_SCHEMA` + `db_*` list as the user screenshot; adding
+`databaseName=EASYSHELL_SQLSERVER` returned 17 including all four `EASYSHELL_*` schemas.
+
+**Fix:**
+- `SqlServerForeignKey.explicitReferencedSchema()` separates the explicit value from the
+  fallback; `getReferencedDatabase()` falls back **explicit → schema only** — never to
+  `dbName`, which is a database name and would poison the scope.
+- `initDesignForeignKey` backfills dbName/schema/referencedDatabase only for newly added
+  FKs (explicit value blank), leaving loaded FK snapshots untouched.
+- `referencedDatabaseControl` calls `client.selectSchemas(dbName)` when `connectByDatabase()`,
+  so the dropdown lists the current database's schemas.
+- `initReferencedTable` passes the same `dbName` into the four-arg `DBTableComboBox.init`.
+- `selectForeignKeys` records `setDbName(database)` on every loaded FK.
+- `referencedColumnControl` passes `foreignKey.getDbName()` as the connection database when
+  `connectByDatabase()` (schema still goes in `DBColumnSelectParam.schema`); non-connectByDatabase
+  schema dialects (H2/Dameng/Oracle/DB2) keep `null` and use the connection's configured DB.
+- H2 (`SINGLE`) and DB2 (`SCHEMA`) are unaffected; PostgreSQL (`DATABASE_SCHEMA`) needs the
+  same database argument.
+
+**Test:** `SqlServerForeignKeySchemaScopeTest` (9 cases, no live DB required) covers the
+model fallback chain, designer backfill, schema-dropdown scope, table-dropdown scope,
+referenced-column scope and non-overwrite of explicit values; `H2ForeignKeySchemaScopeTest`
+(4) guards the symmetric H2 behaviour. Run with
+`mvn -o -Dtest=SqlServerForeignKeySchemaScopeTest,H2ForeignKeySchemaScopeTest,ShellDBTableDesignUiTest test`.
+
+**Reverse validation (mandatory):**
+- disable the designer backfill → `expected:<EASYSHELL_SRC> but was:<null>`;
+- add a `dbName` fallback to the getter →
+  `expected:<EASYSHELL_S[RC]> but was:<EASYSHELL_S[QLSERVER]>`;
+- restore the no-arg schema query → `模式下拉未按外键所属库查询 expected:<EASYSHELL_SQLSERVER> but was:<null>`;
+- force the table query's database to `master` →
+  `引用表下拉未传外键所属库 expected:<[EASYSHELL_SQLSERVER]> but was:<[master]>`;
+- restore the referenced-column query's null database →
+  `被引用字段查询未传外键所属库（会连到master） expected:<EASYSHELL_SQLSERVER> but was:<null>`.
+
+A live probe confirms the last gap: `SYS.COLUMNS` for `EASYSHELL_SRC.t1` returned 0 columns
+when connecting without `databaseName` (lands in `master`) and 2 columns (`id`, `age`) when
+connecting to `EASYSHELL_SQLSERVER`.
+
+All five fail precisely; restoring the code makes the 23 targeted tests pass.
+
 ## 9. Trigger lifecycle
 
 At minimum generate and fire row-level triggers for all supported timing/event pairs:

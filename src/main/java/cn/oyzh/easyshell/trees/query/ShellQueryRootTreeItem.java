@@ -42,13 +42,6 @@ public class ShellQueryRootTreeItem extends RichTreeItem<ShellQueryRootTreeItemV
     }
 
     @Override
-    public void reloadChild() {
-        super.reloadChild();
-        this.clearChild();
-        this.loadChild();
-    }
-
-    @Override
     public void loadChild() {
         String iid = this.getTreeView().getIid();
         // 初始化查询
@@ -61,6 +54,7 @@ public class ShellQueryRootTreeItem extends RichTreeItem<ShellQueryRootTreeItemV
             this.addChild(list);
         }
         this.refresh();
+        super.loadChild();
     }
 
     @Override

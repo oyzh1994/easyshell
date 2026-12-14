@@ -61,8 +61,15 @@ import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.h2.home.ShellH2HomeTab;
-import cn.oyzh.easyshell.tabs.h2.function.ShellH2FunctionDesignTab;
-import cn.oyzh.easyshell.tabs.h2.sequence.ShellH2SequenceDesignTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
@@ -324,11 +331,14 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (tab instanceof ShellDBViewDesignTab designTab) {
             return StringUtil.equalsIgnoreCase(designTab.scope(), schema);
         }
-        if (tab instanceof ShellH2FunctionDesignTab designTab) {
-            return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
+        if (tab instanceof ShellDBFunctionDesignTab designTab && designTab.target() != null) {
+            return StringUtil.equalsIgnoreCase(designTab.scope(), schema);
         }
-        if (tab instanceof ShellH2SequenceDesignTab designTab) {
-            return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
+        if (tab instanceof ShellDBProcedureDesignTab designTab && designTab.target() != null) {
+            return StringUtil.equalsIgnoreCase(designTab.scope(), schema);
+        }
+        if (tab instanceof ShellDBSequenceDesignTab designTab) {
+            return StringUtil.equalsIgnoreCase(designTab.scope(), schema);
         }
         if (tab instanceof ShellDBQueryMainTab queryTab) {
             return StringUtil.equalsIgnoreCase(queryTab.query().getDbName(), schema);
@@ -588,53 +598,54 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
     }
 
     /**
-     * 打开函数设计标签页。
+     * 打开 H2 函数设计标签页（统一设计页）。
      *
      * @param function 函数
-     * @param group    函数分组节点
+     * @param target   作用域节点
      */
-    public void openFunctionDesign(H2Routine function, ShellH2FunctionsTreeItem group) {
-        this.openRoutineDesign(function, group);
-    }
-
-    /**
-     * 打开函数或过程设计标签页。
-     *
-     * @param function 例程
-     * @param group    例程分组
-     */
-    public void openRoutineDesign(H2Routine function, ShellH2RoutinesTreeItem group) {
-        String schema = group.schema();
-        String functionName = function == null ? null : function.getName();
-        ShellH2FunctionDesignTab existing = this.getRoutineDesignTab(
-                schema, group.kind(), functionName);
-        if (existing != null) {
-            this.select(existing);
-            return;
+    private void openFunctionDesign(H2Routine function, ShellFunctionTarget<?> target) {
+        ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, function == null ? null : function.getName());
+        if (tab == null) {
+            tab = new ShellDBFunctionDesignTab();
+            tab.init((DBFunction) function, target);
+            this.addTab(tab);
         }
-        ShellH2FunctionDesignTab tab = new ShellH2FunctionDesignTab();
-        this.addTab(tab);
-        tab.init(function, group);
         this.select(tab);
     }
 
     /**
-     * 打开序列设计页。
+     * 打开 H2 过程设计标签页（统一设计页）。
+     *
+     * @param procedure 过程
+     * @param target    作用域节点
+     */
+    private void openProcedureDesign(H2Routine procedure, ShellProcedureTarget<?> target) {
+        ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, procedure == null ? null : procedure.getName());
+        if (tab == null) {
+            tab = new ShellDBProcedureDesignTab();
+            tab.init((DBProcedure) procedure, target);
+            this.addTab(tab);
+        }
+        this.select(tab);
+    }
+
+    /**
+     * 打开公共序列设计页。
      *
      * @param sequence 序列
-     * @param group    序列分组
+     * @param target   序列作用域节点
      */
-    public void openSequenceDesign(H2Sequence sequence, ShellDBSequencesTreeItem<ShellH2Client> group) {
-        String schema = group.schema();
+    public void openSequenceDesign(DBSequence sequence, ShellSequenceTarget<?> target) {
+        String scope = target == null ? null : target.schema();
         String sequenceName = sequence == null ? null : sequence.getName();
-        ShellH2SequenceDesignTab existing = this.getSequenceDesignTab(schema, sequenceName);
+        ShellDBSequenceDesignTab existing = this.getSequenceDesignTab(scope, sequenceName);
         if (existing != null) {
             this.select(existing);
             return;
         }
-        ShellH2SequenceDesignTab tab = new ShellH2SequenceDesignTab();
+        ShellDBSequenceDesignTab tab = new ShellDBSequenceDesignTab();
         this.addTab(tab);
-        tab.init(sequence, group);
+        tab.init(sequence, target);
         this.select(tab);
     }
 
@@ -935,16 +946,17 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
             return;
         }
         H2Routine routine = event.data() instanceof H2Routine item ? item : null;
-        if (routine != null && routine.getName() == null) {
-            routine.setName(event.functionName());
-        }
-        ShellH2RoutinesTreeItem group = routine != null && routine.isProcedure()
-                ? dbItem.getProcedureTypeChild()
-                : dbItem.getFunctionTypeChild();
-        if (group == null) {
+        if (routine == null) {
             return;
         }
-        this.openRoutineDesign(routine, group);
+        if (routine.getName() == null) {
+            routine.setName(event.functionName());
+        }
+        if (routine.isProcedure()) {
+            this.openProcedureDesign(routine, dbItem);
+        } else {
+            this.openFunctionDesign(routine, dbItem);
+        }
     }
 
     /**
@@ -957,7 +969,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        this.closeFunctionDesignTabs(dbItem.schema(), event.functionName());
+        this.closeRoutineDesignTabs(dbItem, event.functionName());
     }
 
     /**
@@ -971,7 +983,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
             return;
         }
         // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
-        this.reloadFunctionDesignTabs(dbItem.schema(), event.functionName(), event.getNewFunctionName());
+        this.reloadRoutineDesignTabs(dbItem, event.functionName(), event.getNewFunctionName());
     }
 
     /**
@@ -989,7 +1001,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (group == null) {
             return;
         }
-        this.openSequenceDesign(sequence, group);
+        this.openSequenceDesign(sequence, dbItem);
     }
 
     /**
@@ -1537,19 +1549,21 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         }
     }
 
-    /** H2 函数重命名后原地刷新各重载设计页。 */
-    private void reloadFunctionDesignTabs(String schema, String oldName, String newName) {
-        for (H2RoutineKind kind : H2RoutineKind.values()) {
-            ShellH2FunctionDesignTab tab = this.getRoutineDesignTab(schema, kind, oldName);
-            if (tab != null) {
-                tab.reloadRenamed(newName);
-            }
+    /** H2 函数/过程重命名后原地刷新设计页。 */
+    private void reloadRoutineDesignTabs(ShellH2SchemaTreeItem dbItem, String oldName, String newName) {
+        ShellDBFunctionDesignTab functionTab = this.getFunctionDesignTab(dbItem, oldName);
+        if (functionTab != null) {
+            functionTab.reloadRenamed(newName);
+        }
+        ShellDBProcedureDesignTab procedureTab = this.getProcedureDesignTab(dbItem, oldName);
+        if (procedureTab != null) {
+            procedureTab.reloadRenamed(newName);
         }
     }
 
-    /** H2 序列重命名后原地刷新设计页。 */
+    /** H2 序列重命名后原地刷新公共设计页。 */
     private void reloadSequenceDesignTab(String schema, String oldName, String newName) {
-        ShellH2SequenceDesignTab tab = this.getSequenceDesignTab(schema, oldName);
+        ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(schema, oldName);
         if (tab != null) {
             tab.reloadRenamed(newName);
         }
@@ -1574,22 +1588,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
     }
 
     /**
-     * 获取RoutineDesignTab
-     *
-     * @param schema 参数
-     * @param kind 参数
-     * @param functionName function名称
-     * @return 获取到的RoutineDesignTab
+     * 获取统一函数设计页。
      */
-    private ShellH2FunctionDesignTab getRoutineDesignTab(String schema, H2RoutineKind kind,
-                                                         String functionName) {
+    private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2FunctionDesignTab designTab
-                    && StringUtil.equalsIgnoreCase(designTab.schema(), schema)
-                    && designTab.isProcedure() == (kind == H2RoutineKind.PROCEDURE)
-                    && (StringUtil.isBlank(functionName)
-                    ? designTab.isNewData()
-                    : StringUtil.equalsIgnoreCase(designTab.originalName(), functionName))) {
+            if (tab instanceof ShellDBFunctionDesignTab designTab && designTab.target() == target
+                    && StringUtil.equals(functionName, designTab.functionName())) {
                 return designTab;
             }
         }
@@ -1597,18 +1601,30 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
     }
 
     /**
-     * 关闭函数设计页。
-     *
-     * @param schema        模式
-     * @param functionNames 函数名称
+     * 获取统一过程设计页。
      */
-    public void closeFunctionDesignTabs(String schema, String... functionNames) {
-        for (String functionName : functionNames) {
-            for (H2RoutineKind kind : H2RoutineKind.values()) {
-                ShellH2FunctionDesignTab tab = this.getRoutineDesignTab(schema, kind, functionName);
-                if (tab != null) {
-                    tab.closeTab();
-                }
+    private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName) {
+        for (Tab tab : this.getTabs()) {
+            if (tab instanceof ShellDBProcedureDesignTab designTab && designTab.target() == target
+                    && StringUtil.equals(procedureName, designTab.procedureName())) {
+                return designTab;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 关闭函数/过程设计页。
+     */
+    private void closeRoutineDesignTabs(ShellH2SchemaTreeItem dbItem, String... names) {
+        for (String name : names) {
+            ShellDBFunctionDesignTab functionTab = this.getFunctionDesignTab(dbItem, name);
+            if (functionTab != null) {
+                functionTab.closeTab();
+            }
+            ShellDBProcedureDesignTab procedureTab = this.getProcedureDesignTab(dbItem, name);
+            if (procedureTab != null) {
+                procedureTab.closeTab();
             }
         }
     }
@@ -1620,13 +1636,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      * @param sequenceName sequence名称
      * @return 获取到的SequenceDesignTab
      */
-    private ShellH2SequenceDesignTab getSequenceDesignTab(String schema, String sequenceName) {
+    private ShellDBSequenceDesignTab getSequenceDesignTab(String schema, String sequenceName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2SequenceDesignTab designTab
-                    && StringUtil.equalsIgnoreCase(designTab.schema(), schema)
+            if (tab instanceof ShellDBSequenceDesignTab designTab
+                    && StringUtil.equalsIgnoreCase(designTab.scope(), schema)
                     && (StringUtil.isBlank(sequenceName)
-                    ? designTab.isNewData()
-                    : StringUtil.equalsIgnoreCase(designTab.originalName(), sequenceName))) {
+                    ? StringUtil.isBlank(designTab.sequenceName())
+                    : StringUtil.equalsIgnoreCase(designTab.sequenceName(), sequenceName))) {
                 return designTab;
             }
         }
@@ -1641,7 +1657,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     public void closeSequenceDesignTabs(String schema, String... sequenceNames) {
         for (String sequenceName : sequenceNames) {
-            ShellH2SequenceDesignTab tab = this.getSequenceDesignTab(schema, sequenceName);
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(schema, sequenceName);
             if (tab != null) {
                 tab.closeTab();
             }

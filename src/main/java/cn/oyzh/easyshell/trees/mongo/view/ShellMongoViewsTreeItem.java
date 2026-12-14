@@ -123,14 +123,6 @@ public class ShellMongoViewsTreeItem extends ShellMongoTreeItem<ShellMongoViewsT
         }
     }
 
-    @Override
-    public void reloadChild() {
-//        this.clearViewSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取数据库名称
      *

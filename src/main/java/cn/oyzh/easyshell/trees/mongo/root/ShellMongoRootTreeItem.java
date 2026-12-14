@@ -108,12 +108,6 @@ public class ShellMongoRootTreeItem extends ShellMongoTreeItem<ShellMongoRootTre
     }
 
     @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
-    }
-
-    @Override
     public void loadChild() {
         List<MongoDatabase> databases = this.getClient().listDatabases();
         List<TreeItem<?>> list = new ArrayList<>();

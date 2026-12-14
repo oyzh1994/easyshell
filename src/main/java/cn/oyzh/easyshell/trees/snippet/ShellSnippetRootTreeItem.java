@@ -42,13 +42,6 @@ public class ShellSnippetRootTreeItem extends RichTreeItem<ShellSnippetRootTreeI
     }
 
     @Override
-    public void reloadChild() {
-        super.reloadChild();
-        this.clearChild();
-        this.loadChild();
-    }
-
-    @Override
     public void loadChild() {
         // 初始化片段
         List<ShellSnippet> snippets = this.snippetStore.selectList();
@@ -60,6 +53,7 @@ public class ShellSnippetRootTreeItem extends RichTreeItem<ShellSnippetRootTreeI
             this.addChild(list);
         }
         this.refresh();
+        super.loadChild();
     }
 
     @Override

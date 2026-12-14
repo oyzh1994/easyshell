@@ -121,16 +121,16 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
     private ShellConnectTextField targetInfo;
 
     /**
-     * 来源库组件
+     * 来源库组件（可搜索、可选择）
      */
     @FXML
-    private cn.oyzh.easyshell.db.data.ui.ShellDataDBComboBox sourceDatabase;
+    private cn.oyzh.easyshell.db.data.ui.ShellDataDBTextField sourceDatabase;
 
     /**
-     * 目标库组件
+     * 目标库组件（可搜索、可选择）
      */
     @FXML
-    private cn.oyzh.easyshell.db.data.ui.ShellDataDBComboBox targetDatabase;
+    private cn.oyzh.easyshell.db.data.ui.ShellDataDBTextField targetDatabase;
 
     /**
      * 来源主机
@@ -436,7 +436,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
         this.targetInfo.selectedItemChanged(newValue -> {
             StageManager.showMask(this.getWindow(), () -> this.doConnect(2, newValue));
         });
-        this.sourceDatabase.selectedItemChanged((observable, oldValue, newValue) -> {
+        this.sourceDatabase.selectedItemChanged(newValue -> {
             if (newValue != null) {
                 this.sourceDatabaseName.setText(newValue);
             } else {
@@ -444,7 +444,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
             }
             this.clearList();
         });
-        this.targetDatabase.selectedItemChanged((observable, oldValue, newValue) -> {
+        this.targetDatabase.selectedItemChanged(newValue -> {
             if (newValue != null) {
                 this.targetDatabaseName.setText(newValue);
             } else {

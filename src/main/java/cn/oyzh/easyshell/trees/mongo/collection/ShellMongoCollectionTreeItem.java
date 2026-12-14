@@ -264,13 +264,6 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
         ShellMongoEventUtil.collectionOpen(this, this.dbItem());
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取集合对象
      *

@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.object.Db2Record;
 import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
@@ -62,6 +63,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
@@ -770,109 +772,16 @@ public final class ShellQueryTargets {
                     });
         }
         if (source instanceof ShellH2SchemaTreeItem item) {
-            // H2 查询分组挂在模式节点下，新增/打开查询事件传入的是模式节点；
-            // 模式节点不是连接根节点（ShellH2RootTreeItem）的子类，必须显式转换为
-            // 父级根节点复用查询目标构建逻辑，否则 of() 返回 null 导致新建查询 NPE。
-            // 与 ShellH2TabPane#openQuery() 默认以 treeView.root() 构建目标保持一致。
-            return of(item.parent());
+            // 旧实现：return of(item.parent());（把模式节点降级为根节点，保存维度变成 (库,null)，
+            // 与查询分组的 (库,模式) 回读维度不一致，原文注释保留待清理）
+            // H2 查询分组挂在模式节点下，新增/打开查询事件传入的就是模式节点；
+            // 这里直接按模式节点构建目标，保证保存、回读、节点回写都在同一模式维度。
+            return h2Target(item, item.parent(), item.dbName(), item.schema());
         }
         if (source instanceof ShellH2RootTreeItem item) {
-            TargetBuilder target = builder(item, DBDialect.H2, item.connectName(), item.dbName());
-            target.editor(ShellH2QueryEditor::new)
-                    .executor(sql -> item.executeSql(item.client().schemaName(target.schema()), sql))
-                    .explainer(sql -> item.explainSql(item.client().schemaName(target.schema()), sql))
-                    .singleExecutor(sql -> item.executeSingleSql(item.client().schemaName(target.schema()), sql))
-                    .infoId(() -> item.connect().getId())
-                    .indexReady(indexReady(() -> ShellH2QueryUtil.index(item.connect().getId()), null))
-                    .index(() -> ShellH2QueryUtil.activateIndex(item.client()))
-                    .refreshIndex(() -> ShellH2QueryUtil.refreshIndex(item.client()))
-                    .save(query -> {
-                        query.setDbName(item.dbName());
-                        query.setSchema(null);
-                        query.setIid(item.connect().getId());
-                        boolean result;
-                        if (query.isNew()) {
-                            result = ShellQueryStore.INSTANCE.insert(query);
-                            if (result) {
-                                item.upsertQuery(query);
-                            }
-                        } else {
-                            result = ShellQueryStore.INSTANCE.update(query);
-                        }
-                        return result;
-                    })
-                    .insert((record, result) -> {
-                        H2Record r = (H2Record) record;
-                        H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
-                        DBRecordInsertParam<H2RecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
-                        param.setRecord(r.getRecordData());
-                        param.setPrimaryKey(key);
-                        param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
-                        item.client().insertRecord(param);
-                        if (key != null) {
-                            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
-                            selectParam.setPrimaryKey(key);
-                            selectParam.setDbName(result.dbName());
-                            selectParam.setTableName(result.tableName());
-                            selectParam.setColumns(result.columnList());
-                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
-                        }
-                    })
-                    .update((record, result) -> {
-                        H2Record r = (H2Record) record;
-                        H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
-                        DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
-                        param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
-                        if (key != null) {
-                            DBRecordData recordData = r.getChangedRecordData();
-                            if (!r.isColumnChanged(key.getColumnName())) {
-                                recordData.remove(key.getColumnName());
-                            }
-                            if (recordData.isEmpty()) {
-                                return;
-                            }
-                            param.setUpdateRecord(recordData);
-                            param.setPrimaryKey(key);
-                            item.client().updateRecord(param);
-                            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
-                            selectParam.setPrimaryKey(key);
-                            selectParam.setDbName(result.dbName());
-                            selectParam.setTableName(result.tableName());
-                            selectParam.setColumns(result.columnList());
-                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
-                        } else {
-                            param.setRecord(r.getOriginalRecordData());
-                            param.setUpdateRecord(r.getChangedRecordData());
-                            item.client().updateRecord(param);
-                        }
-                    })
-                    .delete((record, result) -> {
-                        H2Record r = (H2Record) record;
-                        H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
-                        DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
-                        param.setDbName(result.dbName());
-                        param.setTableName(result.tableName());
-                        param.setPrimaryKey(key);
-                        param.setRecord(r.getOriginalRecordData());
-                        return item.client().deleteRecord(param) == 1;
-                    })
-                    .export((result, name) -> {
-                        H2DataExportTable exportTable = new H2DataExportTable();
-                        exportTable.setSelected(true);
-                        exportTable.setName("query_result");
-                        exportTable.columns(result.columnList());
-                        exportTable.setRecords(result.getRecords().stream().map(record -> {
-                            Map<String, Object> values = new LinkedHashMap<>();
-                            for (DBColumn column : result.getColumns()) {
-                                values.put(column.getName(), record.getValue(column));
-                            }
-                            return values;
-                        }).toList());
-                        ShellH2ViewFactory.exportData(item.client(), item.client().schemaName(target.schema()), null, 1, exportTable);
-                    });
-            return target;
+            // 旧实现：builder(item, DBDialect.H2, item.connectName(), item.dbName()) + query.setSchema(null)，
+            // 根节点新建查询时同样写成 (库,null)；已改为统一走库+模式维度，原文关键行注释保留待清理。
+            return h2Target(item, item, item.dbName(), item.schema());
         }
         if (source instanceof ShellSqliteRootTreeItem item) {
             return builder(item, DBDialect.SQLITE, item.connectName(), item.dbName())
@@ -972,6 +881,127 @@ public final class ShellQueryTargets {
                     });
         }
         return null;
+    }
+
+    /**
+     * 构造 H2 查询页目标。
+     * <p>
+     * H2 是单库多模式方言：查询分组挂在模式节点下，保存、回读与节点回写必须统一按
+     * {@code (dbName, schema)} 两个维度。根节点新建查询回退连接默认模式，模式节点
+     * 新增/打开查询则使用节点自身模式。补全索引仍按连接单作用域缓存，因此
+     * {@code indexScope} 固定为 null，与 {@link ShellH2QueryUtil} 保持一致。
+     *
+     * @param source 事件来源节点（模式节点或根节点）
+     * @param root   连接根节点
+     * @param dbName 库名称
+     * @param schema 模式名称
+     * @return 查询目标
+     */
+    private static ShellQueryTarget h2Target(ShellDBTreeItem<?, ShellH2Client> source,
+                                             ShellH2RootTreeItem root,
+                                             String dbName,
+                                             String schema) {
+        TargetBuilder target = builder(source, DBDialect.H2, root.connectName(), schema)
+                .indexScope(null)
+                .editor(ShellH2QueryEditor::new)
+                .executor(sql -> root.executeSql(schema, sql))
+                .explainer(sql -> root.explainSql(schema, sql))
+                .singleExecutor(sql -> root.executeSingleSql(schema, sql))
+                .infoId(() -> root.connect().getId())
+                .indexReady(indexReady(() -> ShellH2QueryUtil.index(root.connect().getId()), null))
+                .index(() -> ShellH2QueryUtil.activateIndex(root.client()))
+                .refreshIndex(() -> ShellH2QueryUtil.refreshIndex(root.client()))
+                .save(query -> {
+                    query.setDbName(dbName);
+                    query.setSchema(schema);
+                    query.setIid(root.connect().getId());
+                    boolean result;
+                    if (query.isNew()) {
+                        result = ShellQueryStore.INSTANCE.insert(query);
+                        if (result) {
+                            if (source instanceof ShellH2SchemaTreeItem item) {
+                                item.upsertQuery(query);
+                            } else {
+                                root.upsertQuery(query);
+                            }
+                        }
+                    } else {
+                        result = ShellQueryStore.INSTANCE.update(query);
+                    }
+                    return result;
+                })
+                .insert((record, result) -> {
+                    H2Record r = (H2Record) record;
+                    H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
+                    DBRecordInsertParam<H2RecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                    param.setRecord(r.getRecordData());
+                    param.setPrimaryKey(key);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    root.client().insertRecord(param);
+                    if (key != null) {
+                        DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(result.dbName());
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    }
+                })
+                .update((record, result) -> {
+                    H2Record r = (H2Record) record;
+                    H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
+                    DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    if (key != null) {
+                        DBRecordData recordData = r.getChangedRecordData();
+                        if (!r.isColumnChanged(key.getColumnName())) {
+                            recordData.remove(key.getColumnName());
+                        }
+                        if (recordData.isEmpty()) {
+                            return;
+                        }
+                        param.setUpdateRecord(recordData);
+                        param.setPrimaryKey(key);
+                        root.client().updateRecord(param);
+                        DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(result.dbName());
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    } else {
+                        param.setRecord(r.getOriginalRecordData());
+                        param.setUpdateRecord(r.getChangedRecordData());
+                        root.client().updateRecord(param);
+                    }
+                })
+                .delete((record, result) -> {
+                    H2Record r = (H2Record) record;
+                    H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
+                    DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    param.setPrimaryKey(key);
+                    param.setRecord(r.getOriginalRecordData());
+                    return root.client().deleteRecord(param) == 1;
+                })
+                .export((result, name) -> {
+                    H2DataExportTable exportTable = new H2DataExportTable();
+                    exportTable.setSelected(true);
+                    exportTable.setName("query_result");
+                    exportTable.columns(result.columnList());
+                    exportTable.setRecords(result.getRecords().stream().map(record -> {
+                        Map<String, Object> values = new LinkedHashMap<>();
+                        for (DBColumn column : result.getColumns()) {
+                            values.put(column.getName(), record.getValue(column));
+                        }
+                        return values;
+                    }).toList());
+                    ShellH2ViewFactory.exportData(root.client(), schema, null, 1, exportTable);
+                });
+        return target;
     }
 
     /**
@@ -1378,8 +1408,10 @@ public final class ShellQueryTargets {
 
         @Override
         public String schema() {
-            if (this.dialect == DBDialect.H2 && this.query != null) {
-                return this.query.getDbName();
+            // 旧实现：H2 未绑定查询时恒返回 null，绑定后又误把库名当模式名。
+            // H2 目标现在按「库+模式」构造，scope 即当前会话模式，原文注释保留待清理。
+            if (this.dialect == DBDialect.H2) {
+                return this.scope;
             }
             return null;
         }

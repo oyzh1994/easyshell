@@ -108,12 +108,52 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param definition 视图定义
      * @return SQL语句
      */
+    // 旧实现：两参数预览丢弃模式且只兜底空定义，新增带 schema 与 param 入口，原文注释保留待清理
+//    public static String createViewPreview(String name, String definition) {
+//        String viewName = StringUtil.blankToDefault(name, "Unnamed_View");
+//        String viewDefinition = StringUtil.blankToDefault(definition, "SELECT 1");
+//        viewDefinition = StringUtil.blankToDefault(
+//                H2GeneratorUtil.stripSemicolon(viewDefinition), "SELECT 1");
+//        return createViewSql(null, viewName, viewDefinition);
+//    }
+
+    /**
+     * 创建视图预览SQL（兼容旧调用，不带模式）。
+     *
+     * @param name       视图名称
+     * @param definition 视图定义
+     * @return SQL语句
+     */
     public static String createViewPreview(String name, String definition) {
+        return createViewPreview(null, name, definition);
+    }
+
+    /**
+     * 创建视图预览SQL，保留视图所属模式。
+     *
+     * @param schema     模式名称
+     * @param name       视图名称
+     * @param definition 视图定义
+     * @return SQL语句
+     */
+    public static String createViewPreview(String schema, String name, String definition) {
         String viewName = StringUtil.blankToDefault(name, "Unnamed_View");
         String viewDefinition = StringUtil.blankToDefault(definition, "SELECT 1");
         viewDefinition = StringUtil.blankToDefault(
                 H2GeneratorUtil.stripSemicolon(viewDefinition), "SELECT 1");
-        return createViewSql(null, viewName, viewDefinition);
+        return createViewSql(schema, viewName, viewDefinition);
+    }
+
+    /**
+     * 从创建参数生成预览SQL，名称和定义为空时使用占位值，避免预览打断设计页。
+     *
+     * @param param 创建视图参数
+     * @return SQL语句
+     */
+    public static String createViewPreview(DBViewCreateParam<?> param) {
+        String schema = StringUtil.blankToDefault(
+                param.getView().getSchema(), param.getView().getDbName());
+        return createViewPreview(schema, param.getViewName(), param.getView().getDefinition());
     }
 
     /**

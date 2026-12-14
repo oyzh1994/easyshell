@@ -1,3 +1,5 @@
+<!-- 已停用：H2 函数/过程设计页已由 tabs/db/routine 公共设计页取代，本文件仅作历史参考。 -->
+<!--
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor?>
@@ -73,3 +75,5 @@
         </FixedTab>
     </RichTabPane>
 </FXVBox>
+
+-->

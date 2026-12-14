@@ -146,13 +146,25 @@ public final class ShellH2QueryUtil {
         ThreadUtil.start(() -> {
             try {
                 List<String> databases = new ArrayList<>(client.databaseNames());
+                // 旧实现：只加载 client.schema()（固定 PUBLIC）的对象；H2 是单库多模式方言，
+                // 业务表常位于 DEMO 等自定义模式，导致补全候选一个表都没有。原文注释保留待清理。
+//                List<String> tables = new ArrayList<>();
+//                List<String> views = new ArrayList<>();
+//                for (H2Table table : client.<H2Table>selectTables(null, client.schema())) {
+//                    tables.add(table.getName());
+//                }
+//                for (H2View view : client.<H2View>selectViews(null, client.schema())) {
+//                    views.add(view.getName());
+//                }
                 List<String> tables = new ArrayList<>();
                 List<String> views = new ArrayList<>();
-                for (H2Table table : client.<H2Table>selectTables(null, client.schema())) {
-                    tables.add(table.getName());
-                }
-                for (H2View view : client.<H2View>selectViews(null, client.schema())) {
-                    views.add(view.getName());
+                for (String schema : userSchemas(client)) {
+                    for (H2Table table : client.<H2Table>selectTables(null, schema)) {
+                        tables.add(table.getName());
+                    }
+                    for (H2View view : client.<H2View>selectViews(null, schema)) {
+                        views.add(view.getName());
+                    }
                 }
                 if (!isAvailable(client)) {
                     return;
@@ -235,9 +247,16 @@ public final class ShellH2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
+                // 旧实现：只取 client.schema()（固定 PUBLIC）；改为覆盖所有用户模式，原文注释保留待清理。
+//                List<String> tables = new ArrayList<>();
+//                for (H2Table table : client.<H2Table>selectTables(null, client.schema())) {
+//                    tables.add(table.getName());
+//                }
                 List<String> tables = new ArrayList<>();
-                for (H2Table table : client.<H2Table>selectTables(null, client.schema())) {
-                    tables.add(table.getName());
+                for (String schema : userSchemas(client)) {
+                    for (H2Table table : client.<H2Table>selectTables(null, schema)) {
+                        tables.add(table.getName());
+                    }
                 }
                 if (!isAvailable(client)) {
                     return;
@@ -262,9 +281,16 @@ public final class ShellH2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
+                // 旧实现：只取 client.schema()（固定 PUBLIC）；改为覆盖所有用户模式，原文注释保留待清理。
+//                List<String> views = new ArrayList<>();
+//                for (H2View view : client.<H2View>selectViews(null, client.schema())) {
+//                    views.add(view.getName());
+//                }
                 List<String> views = new ArrayList<>();
-                for (H2View view : client.<H2View>selectViews(null, client.schema())) {
-                    views.add(view.getName());
+                for (String schema : userSchemas(client)) {
+                    for (H2View view : client.<H2View>selectViews(null, schema)) {
+                        views.add(view.getName());
+                    }
                 }
                 if (!isAvailable(client)) {
                     return;
@@ -286,6 +312,41 @@ public final class ShellH2QueryUtil {
      */
     public static ShellQueryIndex<String, String, String, Object, Object, Object, Object> index(String connectId) {
         return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取参与查询补全的用户模式列表。
+     * <p>
+     * H2 为单库多模式方言，业务对象常位于 PUBLIC 之外的自定义模式（如 DEMO）。
+     * 补全索引按连接单作用域缓存，故这里汇总所有用户模式的对象；排除
+     * INFORMATION_SCHEMA 等系统模式，避免系统表混入候选。目录读取失败时回退默认模式，
+     * 保证索引至少能覆盖默认模式，不会因一次目录异常导致候选全空。
+     *
+     * @param client H2客户端
+     * @return 用户模式名称列表
+     */
+    private static List<String> userSchemas(ShellH2Client client) {
+        List<String> schemas = new ArrayList<>();
+        try {
+            for (cn.oyzh.easyshell.h2.object.H2Schema schema
+                    : client.<cn.oyzh.easyshell.h2.object.H2Schema>selectSchemas(null)) {
+                String name = schema == null ? null : schema.getName();
+                if (name == null || name.isBlank()) {
+                    continue;
+                }
+                // 系统模式不参与业务对象补全
+                if ("INFORMATION_SCHEMA".equalsIgnoreCase(name)) {
+                    continue;
+                }
+                schemas.add(name);
+            }
+        } catch (Exception ex) {
+            logRefreshError("Read h2 schemas for query index failed", client, ex);
+        }
+        if (schemas.isEmpty()) {
+            schemas.add(client.schema());
+        }
+        return schemas;
     }
 
     /**

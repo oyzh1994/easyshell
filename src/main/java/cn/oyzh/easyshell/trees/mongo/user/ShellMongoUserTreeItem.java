@@ -143,13 +143,6 @@ public class ShellMongoUserTreeItem extends ShellMongoTreeItem<ShellMongoUserTre
         this.viewUser();
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取用户对象
      *

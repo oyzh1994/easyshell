@@ -146,14 +146,6 @@ public class ShellMongoBucketsTreeItem extends ShellMongoTreeItem<ShellMongoBuck
         }
     }
 
-    @Override
-    public void reloadChild() {
-//        this.clearBucketsSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取数据库名称
      *

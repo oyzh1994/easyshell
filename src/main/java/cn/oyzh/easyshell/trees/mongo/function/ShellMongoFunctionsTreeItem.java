@@ -130,14 +130,6 @@ public class ShellMongoFunctionsTreeItem extends ShellMongoTreeItem<ShellMongoFu
         }
     }
 
-    @Override
-    public void reloadChild() {
-//        this.clearFunctionSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取数据库名称
      *

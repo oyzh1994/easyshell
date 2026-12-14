@@ -562,10 +562,10 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
     //        this.client().dropView(this.value());
     //    }
 
-    @Override
-    protected void onDropped() {
-        super.onDropped();
-    }
+//    @Override
+//    protected void onDropped() {
+//        super.onDropped();
+//    }
 
     // 旧实现：已由父类 ShellDBViewTreeItem#renameObject 统一为模板方法，原文注释保留待清理
     //    @Override

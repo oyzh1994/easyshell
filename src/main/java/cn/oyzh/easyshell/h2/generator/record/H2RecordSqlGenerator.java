@@ -4,6 +4,8 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,12 +18,13 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-11-29
  */
-public final class H2RecordSqlGenerator {
+public class H2RecordSqlGenerator extends DBSqlGenerator {
 
     /**
      * 构造H2RecordSqlGenerator实例
      */
-    private H2RecordSqlGenerator() {
+    public H2RecordSqlGenerator() {
+        super(DBDialect.H2);
     }
 
     /**

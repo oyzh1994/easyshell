@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.connect.ShellConnectTextField?>
-<?import cn.oyzh.easyshell.db.data.ui.ShellDataDBComboBox?>
+<?import cn.oyzh.easyshell.db.data.ui.ShellDataDBTextField?>
 <?import cn.oyzh.fx.gui.button.NextStepButton?>
 <?import cn.oyzh.fx.gui.button.PrevStepButton?>
 <?import cn.oyzh.fx.gui.button.StopButton?>
@@ -101,11 +101,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellDataDBComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
+                <ShellDataDBTextField fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDataDBComboBox>
+                </ShellDataDBTextField>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16"
                          style="-fx-text-fill: yellowgreen">
                     <VBox.margin>
@@ -171,11 +171,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellDataDBComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
+                <ShellDataDBTextField fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDataDBComboBox>
+                </ShellDataDBTextField>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16"
                          style="-fx-text-fill: mediumturquoise">
                     <VBox.margin>

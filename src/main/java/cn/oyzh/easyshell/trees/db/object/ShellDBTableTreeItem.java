@@ -543,9 +543,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     public void reloadChild() {
         // 重新加载意味着表结构可能已变更，字段缓存随之失效
         this.clearColumnsCache();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+        super.reloadChild();
     }
 
     /**
@@ -565,6 +563,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
             if (table != null && this.value() instanceof ObjectCopier copier) {
                 copier.copy(table);
             }
+            super.loadChild();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }

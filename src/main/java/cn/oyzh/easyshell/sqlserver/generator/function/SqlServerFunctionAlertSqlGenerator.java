@@ -37,9 +37,13 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
         String definition = ShellSqlServerHelper.normalizeFunctionDefinition(function.getDefinition());
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
         if (this.signatureChanged(function)) {
+            // 【修复】SQLServer 要求 CREATE/ALTER FUNCTION 必须是所在批次的第一条语句。
+            // 函数签名变化（如新增/删除参数）时需先 DROP 旧签名，DROP 与 CREATE 之间必须用 GO 分隔，
+            // 否则两者落在同一批次执行会报 "'CREATE FUNCTION' must be the first statement in a query batch"
+            // ——表现为「新增参数后保存失败、参数没添加成功」。
             this.sqlBuilder.append("DROP FUNCTION IF EXISTS ")
                     .append(DBUtil.wrap(schema, function.getName(), this.getDialect()))
-                    .append(";\n");
+                    .append(";\nGO\n");
         }
         this.sqlBuilder.append("CREATE OR ALTER FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), this.getDialect()));

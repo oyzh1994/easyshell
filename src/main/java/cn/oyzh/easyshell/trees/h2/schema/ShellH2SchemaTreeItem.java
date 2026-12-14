@@ -3,7 +3,9 @@ package cn.oyzh.easyshell.trees.h2.schema;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Index;
+import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.h2.object.H2Table;
@@ -29,16 +31,21 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -189,6 +196,48 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
     @Override
     public DBTrigger newTrigger() {
         return new H2Trigger();
+    }
+
+    // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+
+    @Override
+    public boolean supportsSequenceOrder() {
+        return false;
+    }
+
+    @Override
+    public void applySequenceDefaults(DBSequence sequence) {
+        sequence.setCurrentVal(BigInteger.ONE);
+        sequence.setIncrementBy(BigInteger.ONE);
+    }
+
+    /**
+     * 创建预览 SQL：把公共参数中的作用域补齐到 H2 序列对象。
+     *
+     * @param param 创建参数
+     * @return SQL
+     */
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        H2Sequence sequence = (H2Sequence) param.getSequence();
+        if (StringUtil.isBlank(sequence.getSchema())) {
+            sequence.setSchema(param.getSchema());
+        }
+        if (StringUtil.isBlank(sequence.getName())) {
+            sequence.setName(param.getSequenceName());
+        }
+        return H2SequenceSqlGenerator.create(sequence);
+    }
+
+    /**
+     * 修改预览 SQL：直接使用公共参数，由生成器读取 originalSequence。
+     *
+     * @param param 修改参数
+     * @return SQL
+     */
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return H2SequenceSqlGenerator.generateSqlSingle(param);
     }
 
     // ===== 对象查询 =====
@@ -435,5 +484,33 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         if (group != null) {
             group.removeQuery(query);
         }
+    }
+
+    /**
+     * 创建 H2 函数模型。
+     *
+     * @return 函数模型
+     */
+    @Override
+    public DBFunction newFunction() {
+        H2Routine function = new H2Routine();
+        function.setDbName(this.dbName());
+        function.setSchema(this.schema());
+        function.setType("FUNCTION");
+        return function;
+    }
+
+    /**
+     * 创建 H2 过程模型。
+     *
+     * @return 过程模型
+     */
+    @Override
+    public DBProcedure newProcedure() {
+        H2Routine procedure = new H2Routine();
+        procedure.setDbName(this.dbName());
+        procedure.setSchema(this.schema());
+        procedure.setType("PROCEDURE");
+        return procedure;
     }
 }

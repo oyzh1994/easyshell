@@ -80,4 +80,21 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
     public static String generateSqlSingle(DBViewAlertParam<?> param) {
         return new H2ViewAlertSqlGenerator().generateSingle(param);
     }
+
+    /**
+     * 从修改参数生成预览SQL。
+     * <p>预览允许定义暂为空：创建段走占位定义，不打断设计页；实际保存仍走严格校验入口。</p>
+     *
+     * @param param 修改视图参数
+     * @return SQL语句
+     */
+    public static String alertViewPreview(DBViewAlertParam<?> param) {
+        String schema = StringUtil.blankToDefault(
+                param.getView().getSchema(), param.getView().getDbName());
+        String originalName = StringUtil.blankToDefault(
+                param.getView().originalName(), param.getView().getName());
+        return "DROP VIEW IF EXISTS " + H2GeneratorUtil.qualified(schema, originalName) + ";\n"
+                + H2ViewCreateSqlGenerator.createViewPreview(
+                        schema, param.getView().getName(), param.getView().getDefinition());
+    }
 }

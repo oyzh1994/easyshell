@@ -148,14 +148,6 @@ public class ShellMongoCollectionsTreeItem extends ShellMongoTreeItem<ShellMongo
         }
     }
 
-    @Override
-    public void reloadChild() {
-//        this.clearCollectionSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取数据库名称
      *

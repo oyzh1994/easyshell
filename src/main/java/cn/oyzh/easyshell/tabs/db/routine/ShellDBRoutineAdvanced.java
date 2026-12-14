@@ -34,6 +34,16 @@ public interface ShellDBRoutineAdvanced {
     void apply(DBRoutineSchema routine);
 
     /**
+     * 保存前校验方言高级选项。
+     *
+     * @param routine 例程对象
+     * @return 错误文案，{@code null} 表示通过
+     */
+    default String validate(DBRoutineSchema routine) {
+        return null;
+    }
+
+    /**
      * 绑定面板控件的数据变更监听
      *
      * @param listener 数据监听器

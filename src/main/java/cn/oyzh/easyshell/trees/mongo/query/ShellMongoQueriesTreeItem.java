@@ -100,9 +100,7 @@ public class ShellMongoQueriesTreeItem extends ShellMongoTreeItem<ShellMongoQuer
     @Override
     public void reloadChild() {
         this.clearQuerySize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+        super.reloadChild();
     }
 
     /**

@@ -3,6 +3,10 @@ package cn.oyzh.easyshell.h2.generator.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -14,12 +18,41 @@ import java.util.Objects;
  *
  * @since 2026-11-29
  */
-public final class H2SequenceSqlGenerator {
+public class H2SequenceSqlGenerator extends DBSqlGenerator {
 
     /**
      * 构造H2SequenceSqlGenerator实例
      */
-    private H2SequenceSqlGenerator() {
+    public H2SequenceSqlGenerator() {
+        super(DBDialect.H2);
+    }
+
+    /**
+     * 生成创建预览SQL。
+     *
+     * @param param 创建参数
+     * @return SQL
+     */
+    public String generateSingle(DBSequenceCreateParam<?> param) {
+        H2Sequence sequence = param.sequence();
+        if (sequence == null) {
+            throw new IllegalArgumentException("Sequence is required");
+        }
+        if (StringUtil.isBlank(sequence.getSchema())) {
+            sequence.setSchema(param.getSchema());
+        }
+        return this.generateSingle(sequence);
+    }
+
+    /**
+     * 生成创建SQL。
+     *
+     * @param sequence 序列
+     * @return SQL
+     */
+    public String generateSingle(H2Sequence sequence) {
+        this.appendCreate(sequence);
+        return this.buildSqlSingle();
     }
 
     /**
@@ -29,12 +62,63 @@ public final class H2SequenceSqlGenerator {
      * @return 结果字符串
      */
     public static String create(H2Sequence sequence) {
+        return new H2SequenceSqlGenerator().generateSingle(sequence);
+    }
+
+    /**
+     * 创建预览静态入口。
+     *
+     * @param param 创建参数
+     * @return SQL
+     */
+    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
+        return new H2SequenceSqlGenerator().generateSingle(param);
+    }
+
+    /**
+     * 追加创建SQL片段。
+     *
+     * @param sequence 序列
+     */
+    private void appendCreate(H2Sequence sequence) {
         H2GeneratorUtil.requireName(sequence == null ? null : sequence.getName());
         validate(sequence, null);
-        StringBuilder sql = new StringBuilder("CREATE SEQUENCE ")
+        this.sqlBuilder.append("CREATE SEQUENCE ")
                 .append(H2GeneratorUtil.qualified(sequence.getSchema(), sequence.getName()));
-        appendOptions(sql, sequence, true, true, false);
-        return sql.toString();
+        appendOptions(this.sqlBuilder, sequence, true, true, false);
+    }
+
+    /**
+     * 生成修改SQL列表。
+     *
+     * @param param 修改参数
+     * @return SQL列表
+     */
+    public List<String> generate(DBSequenceAlertParam<?> param) {
+        if (param == null || param.getSequence() == null) {
+            throw new IllegalArgumentException("Sequence is required");
+        }
+        H2Sequence sequence = param.sequence();
+        if (StringUtil.isBlank(sequence.getSchema())) {
+            sequence.setSchema(param.getSchema());
+        }
+        H2Sequence original = param.getOriginalSequence() == null
+                ? null : (H2Sequence) param.getOriginalSequence();
+        String originalName = original == null ? sequence.getName() : original.getName();
+        return this.generate(originalName, original, sequence);
+    }
+
+    /**
+     * 生成修改SQL列表。
+     *
+     * @param originalName 原始名称
+     * @param original 原始序列
+     * @param sequence 目标序列
+     * @return SQL列表
+     */
+    public List<String> generate(String originalName, H2Sequence original, H2Sequence sequence) {
+        this.appendAlter(originalName, original, sequence);
+        return this.buildSql();
     }
 
     /**
@@ -47,12 +131,44 @@ public final class H2SequenceSqlGenerator {
      */
     public static List<String> alter(String originalName, H2Sequence original,
                                      H2Sequence sequence) {
+        return new H2SequenceSqlGenerator().generate(originalName, original, sequence);
+    }
+
+    /**
+     * 修改预览静态入口。
+     *
+     * @param param 修改参数
+     * @return SQL列表
+     */
+    public static List<String> generateSql(DBSequenceAlertParam<?> param) {
+        return new H2SequenceSqlGenerator().generate(param);
+    }
+
+    /**
+     * 修改预览静态入口（单条）。
+     *
+     * @param param 修改参数
+     * @return SQL
+     */
+    public static String generateSqlSingle(DBSequenceAlertParam<?> param) {
+        List<String> scripts = generateSql(param);
+        return scripts.isEmpty() ? "-- No changes" : String.join(";\n", scripts);
+    }
+
+    /**
+     * 追加修改SQL片段。
+     *
+     * @param originalName 原始名称
+     * @param original 原始序列
+     * @param sequence 目标序列
+     */
+    private void appendAlter(String originalName, H2Sequence original, H2Sequence sequence) {
         H2GeneratorUtil.requireName(sequence == null ? null : sequence.getName());
         validate(sequence, original);
-        List<String> scripts = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("ALTER SEQUENCE ")
-                .append(H2GeneratorUtil.qualified(sequence.getSchema(), originalName));
-        int optionStart = sql.length();
+        String name = StringUtil.isBlank(originalName) ? sequence.getName() : originalName;
+        this.sqlBuilder.append("ALTER SEQUENCE ")
+                .append(H2GeneratorUtil.qualified(sequence.getSchema(), name));
+        int optionStart = this.sqlBuilder.length();
         BigInteger currentValue = original == null ? null : original.getCurrentVal();
         boolean restart = original == null || !Objects.equals(currentValue, sequence.getCurrentVal());
         // H2 同时校验 BASE_VALUE 和 START_VALUE：只改 MINVALUE/MAXVALUE 时，
@@ -64,12 +180,10 @@ public final class H2SequenceSqlGenerator {
                 && sequence.getCurrentVal() != null
                 && (rangeChanged || !inRange(original.getCurrentVal(),
                 sequence.getMinVal(), sequence.getMaxVal()));
-        appendOptions(sql, sequence, false, updateStart, restart);
-        if (sql.length() == optionStart) {
-            return scripts;
+        appendOptions(this.sqlBuilder, sequence, false, updateStart, restart);
+        if (optionStart == this.sqlBuilder.length()) {
+            StringUtil.clear(this.sqlBuilder);
         }
-        scripts.add(sql.toString());
-        return scripts;
     }
 
     /**
