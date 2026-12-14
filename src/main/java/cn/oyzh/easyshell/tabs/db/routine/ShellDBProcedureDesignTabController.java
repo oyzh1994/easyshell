@@ -33,7 +33,6 @@ import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 
 /**
  * 统一存储过程设计页控制器。
@@ -347,9 +346,7 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
                 if (created instanceof DBRoutine createdRoutine && temp instanceof DBRoutine tempRoutine) {
                     tempRoutine.setSpecificName(createdRoutine.getSpecificName());
                 }
-                if (this.target.getProcedureTypeChild() instanceof ShellDBProceduresTreeItem<?> group) {
-                    group.addProcedure(created);
-                }
+                this.target.addProcedureNode(created);
                 this.initDBListener();
             } else {
                 this.target.designAlertProcedure(temp);

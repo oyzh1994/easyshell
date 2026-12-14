@@ -88,6 +88,75 @@ public class TriggerLifecycleMatrixTest {
         assertTrue("触发器生命周期矩阵存在失败:\n" + matrix.failureSummary(), !matrix.hasFailure());
     }
 
+    @Test
+    public void h2TriggerCloneUsesScriptedDefinition() throws Throwable {
+        this.driver = new H2Driver();
+        this.driver.open();
+        this.cleanup();
+        this.driver.execute("CREATE TABLE \"" + BASE + "\" (\"ID\" INT PRIMARY KEY, \"NAME\" VARCHAR(40))");
+        this.driver.execute("CREATE TABLE \"" + AUDIT + "\" (\"V\" VARCHAR(40))");
+        this.ui = new ComponentTestSupport.UiContext(this.driver);
+        try {
+            this.executeTriggerDefinition(this.driver, this.definition(this.driver, TRIGGER, "script"));
+            DBTrigger source = this.findTrigger(this.driver, TRIGGER);
+            assertTrue("触发器未回读", source != null);
+            String definition = this.target().triggerDefinition(source);
+            assertTrue("未回读完整建触发器定义: " + definition,
+                    definition != null && definition.contains("CREATE") && definition.contains("TRIGGER")
+                            && definition.contains("AS"));
+            runOnFx(() -> {
+                this.target().cloneTrigger(source, CLONE);
+                return null;
+            });
+            assertTrue("克隆触发器未回读", this.findTrigger(this.driver, CLONE) != null);
+            this.driver.execute("INSERT INTO \"" + BASE + "\" (\"ID\", \"NAME\") VALUES (1, 'one')");
+            ScenarioAssert.equals(2L, this.auditCount(this.driver, "script"), "克隆触发器动作未生效");
+        } finally {
+            this.ui = null;
+            this.cleanup();
+            this.driver.execute("DROP TABLE \"" + AUDIT + "\"");
+            this.driver.execute("DROP TABLE \"" + BASE + "\"");
+            this.driver.close();
+            this.driver = null;
+        }
+    }
+
+    @Test
+    public void h2TriggerCloneThenRenameKeepsTrigger() throws Throwable {
+        String cloneName = "QA_COMP_TRG_clone_a1b2c";
+        this.driver = new H2Driver();
+        this.driver.open();
+        this.cleanup();
+        this.driver.execute("CREATE TABLE \"" + BASE + "\" (\"ID\" INT PRIMARY KEY, \"NAME\" VARCHAR(40))");
+        this.driver.execute("CREATE TABLE \"" + AUDIT + "\" (\"V\" VARCHAR(40))");
+        this.ui = new ComponentTestSupport.UiContext(this.driver);
+        try {
+            this.executeTriggerDefinition(this.driver, this.definition(this.driver, TRIGGER, "script"));
+            DBTrigger source = this.findTrigger(this.driver, TRIGGER);
+            assertTrue("触发器未回读", source != null);
+            runOnFx(() -> {
+                this.target().cloneTrigger(source, cloneName);
+                return null;
+            });
+            DBTrigger clone = this.findTrigger(this.driver, cloneName);
+            assertTrue("克隆触发器未回读: " + cloneName, clone != null);
+            String definition = this.target().triggerDefinition(clone);
+            assertTrue("克隆触发器定义为空: " + definition, definition != null && !definition.isBlank());
+            runOnFx(() -> {
+                this.target().renameTrigger(clone, RENAMED);
+                return null;
+            });
+            assertTrue("重命名后新触发器不存在", this.findTrigger(this.driver, RENAMED) != null);
+        } finally {
+            this.ui = null;
+            this.cleanup();
+            this.driver.execute("DROP TABLE \"" + AUDIT + "\"");
+            this.driver.execute("DROP TABLE \"" + BASE + "\"");
+            this.driver.close();
+            this.driver = null;
+        }
+    }
+
     private void runScenarios(DbDriver d, CoverageMatrix matrix) {
         ScenarioAssert.check(d, matrix, "trigger-create-from-design", "设计页定义落库且真实触发", () -> {
             this.executeTriggerDefinition(d, this.definition(d, TRIGGER, "v1"));

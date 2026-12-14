@@ -1220,12 +1220,17 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                         String timing = resultSet.getString("ACTION_TIMING");
                         String event = resultSet.getString("EVENT_MANIPULATION");
                         String javaClass = resultSet.getString("JAVA_CLASS");
-                        String definition = scriptedDefinitions.get(triggerName);
+                        String definition = scriptedDefinitions.get(schema + "." + triggerName);
+                        if (StringUtil.isBlank(definition)) {
+                            definition = scriptedDefinitions.get(triggerName);
+                        }
                         if (StringUtil.isBlank(definition)) {
                             definition = this.buildTriggerDefinition(
                                     schema, triggerName, tableName, timing, event, javaClass);
                         }
-                        triggers.add(H2Trigger.of(triggerName, tableName, definition));
+                        H2Trigger trigger = H2Trigger.of(triggerName, tableName, definition);
+                        trigger.setSchema(schema);
+                        triggers.add(trigger);
                     }
                 }
             }
@@ -1253,15 +1258,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             Pattern namePattern = Pattern.compile(
                     "(?is)^\\s*CREATE\\s+(?:FORCE\\s+)?TRIGGER\\s+"
                             + "(?:IF\\s+NOT\\s+EXISTS\\s+)?"
-                            + "(?:(?:\"[^\"]+\"|`[^`]+`|\\[[^]]+]|[^.\\s]+)\\s*\\.\\s*)?"
-                            + "(\"[^\"]+\"|`[^`]+`|\\[[^]]+]|[^.\\s(]+)");
+                            + "(?:(?<schema>\"[^\"]+\"|`[^`]+`|\\[[^]]+]|[^.\\s]+)\\s*\\.\\s*)?"
+                            + "(?<name>\"[^\"]+\"|`[^`]+`|\\[[^]]+]|[^.\\s(]+)");
             for (String ddl : DBSqlParser.parseSql(script.toString(), DBDialect.H2)) {
                 if (H2GeneratorUtil.keywordIndex(ddl, "TRIGGER", 0) < 0) {
                     continue;
                 }
                 Matcher matcher = namePattern.matcher(ddl);
                 if (matcher.find()) {
-                    result.put(H2GeneratorUtil.unquote(matcher.group(1)), ddl);
+                    // SCRIPT 输出为 "SCHEMA"."TRIGGER_NAME"，直接 unquote 整个限定名
+                    // 会得到 SCHEMA"."TRIGGER_NAME，既匹配不到定义，也会让同名触发器跨模式串味。
+                    String triggerSchema = matcher.group("schema");
+                    String triggerName = H2GeneratorUtil.unquote(matcher.group("name"));
+                    result.putIfAbsent(triggerName, ddl);
+                    if (StringUtil.isNotBlank(triggerSchema)) {
+                        result.put(H2GeneratorUtil.unquote(triggerSchema) + "." + triggerName, ddl);
+                    }
                 }
             }
         } catch (Exception ex) {
@@ -1334,6 +1346,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     private String buildTriggerDefinition(String schema, String triggerName, String tableName,
                                           String timing, String event, String javaClass) {
         if (StringUtil.isBlank(triggerName)) {
+            return null;
+        }
+        // 动作主体无法从元数据还原；SCRIPT 定义缺失时宁可报“定义不存在”，
+        // 也不要拼出缺少 FOR EACH ROW / AS 的半截 DDL 让克隆静默失败。
+        if (StringUtil.isBlank(javaClass)) {
             return null;
         }
         StringBuilder builder = new StringBuilder("CREATE TRIGGER ")
@@ -4148,33 +4165,43 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 创建存储过程。
      * <p>
-     * H2 没有存储过程，只有别名函数；这里明确拒绝，避免调用方以为创建成功。
+     * H2 没有 SQL 标准存储过程，但无返回值的 {@code CREATE ALIAS} 会登记为
+     * {@code ROUTINE_TYPE=PROCEDURE}，与过程设计页的契约一致。
      *
      * @param param 创建参数
      */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
-        throw new ShellException("H2 does not support stored procedures; use alias functions instead");
+        if (param == null || !(param.getProcedure() instanceof H2Routine procedure)) {
+            throw new IllegalArgumentException("H2 requires a routine to create a procedure");
+        }
+        procedure.setSchema(this.schemaName(param.getDbName(), param.getSchema()));
+        this.doCreateFunction(procedure);
     }
 
     /**
-     * 修改存储过程。H2 无存储过程，明确拒绝。
+     * 修改存储过程。H2 不支持 ALTER ALIAS，复用 DROP + CREATE。
      *
      * @param param 修改参数
      */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
-        throw new ShellException("H2 does not support stored procedures; use alias functions instead");
+        if (param == null || !(param.getProcedure() instanceof H2Routine procedure)) {
+            throw new IllegalArgumentException("H2 requires a routine to alter a procedure");
+        }
+        procedure.setSchema(this.schemaName(param.getDbName(), param.getSchema()));
+        this.alterFunction(procedure.getName(), procedure);
     }
 
     /**
-     * 重命名存储过程。H2 无存储过程，明确拒绝。
+     * 重命名存储过程。别名例程改名沿用 DROP + CREATE 的事务式重建。
      *
      * @param entry 库名称；模式名称；原名称；新名称
      */
     @Override
     public void renameProcedure(DBRenameParam entry) {
-        throw new ShellException("H2 does not support stored procedures; use alias functions instead");
+        String scope = this.schemaName(entry.getDbName(), entry.getSchema());
+        this.renameFunctionInternal(scope, entry.getName(), entry.getNewName());
     }
 
     @Override

@@ -66,14 +66,14 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL, MARIADB -> """
                     BEGIN
                         #Routine body goes here...
-
+                    
                         RETURN 0;
                     END
                     """;
             case POSTGRESQL, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
-
+                    
                         RETURN 0;
                     END;
                     """;
@@ -153,7 +153,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @param original 原始函数
      */
     default void applyOriginalFunctionParams(DBFunction function, DBFunction original) {
-        if (function == null || original == null) {
+        if (function == null || original == null || !this.supportRoutineParams()) {
             return;
         }
         // 不能把原始参数对象直接挂到快照上：设计页删除参数时会在同一对象上写 isDeleted，
