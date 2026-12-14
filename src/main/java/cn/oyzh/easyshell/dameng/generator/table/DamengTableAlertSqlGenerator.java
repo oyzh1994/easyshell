@@ -17,6 +17,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -402,21 +403,63 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 修改索引：CREATE OR REPLACE INDEX 原子替换，不再先 DROP。
-        // 达梦 DDL 隐式提交、rollback 无法回滚已执行的 DROP；若沿用「先 DROP 旧 → CREATE 新」，
-        // 一旦新索引因数据不满足（如改唯一索引遇重复值）而建失败，旧索引已永久丢失（真机验证）。
-        // CREATE OR REPLACE INDEX 在建新失败时保留旧索引、成功时原子替换（真机验证）。
-        // 改名场景：新名 REPLACE 建成后才会 DROP 旧名，避免新索引建失败时旧的先被删。
+        // 修改索引：纯改名用 ALTER INDEX ... RENAME TO 原地修改，避免同列列表重复；
+        // 其余定义变更继续用 CREATE OR REPLACE INDEX 原子替换，避免 DDL 隐式提交下先删后建丢旧索引。
+        // 改名且定义同时变化时，仍是新名 REPLACE 建成后再 DROP 旧名。
         for (DBIndex index : indexes) {
             if (DBObjectList.isChanged(index)) {
-                this.sqlList.add(this.indexCreateSql(index, tableFullName, true));
-                if (index.isNameChanged() && StringUtil.isNotBlank(index.originalName())) {
-                    StringBuilder drop = new StringBuilder("DROP INDEX ");
-                    drop.append(DBUtil.wrap(index.originalName(), this.getDialect())).append(";");
-                    this.sqlList.add(drop.toString());
+                if (this.isPureIndexRename(index)) {
+                    this.sqlList.add(this.indexRenameSql(index, param.getSchema()));
+                } else {
+                    this.sqlList.add(this.indexCreateSql(index, tableFullName, true));
+                    if (index.isNameChanged() && StringUtil.isNotBlank(index.originalName())) {
+                        StringBuilder drop = new StringBuilder("DROP INDEX ");
+                        drop.append(DBUtil.wrap(index.originalName(), this.getDialect())).append(";");
+                        this.sqlList.add(drop.toString());
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * 是否仅修改索引名称。达梦禁止同一列列表存在多个索引，纯改名必须走 ALTER INDEX RENAME，
+     * 不能通过 CREATE OR REPLACE 新名再 DROP 旧名实现。
+     *
+     * @param index 索引
+     * @return 是否仅改名
+     */
+    private boolean isPureIndexRename(DBIndex index) {
+        if (!index.isNameChanged()
+                || !StringUtil.isNotBlank(index.originalName())
+                || !StringUtil.isNotBlank(index.getName())
+                || ShellDamengUtil.isSystemGeneratedIndexName(index.originalName())) {
+            return false;
+        }
+        return !index.isColumnsChanged()
+                && !index.isUniqueChanged()
+                && !index.isTypeChanged()
+                && !index.isMethodChanged()
+                && !index.isSeqIndexChanged()
+                && !index.isCommentChanged()
+                && !index.isDefinitionChanged()
+                && !index.isCreateDefinitionChanged()
+                && !index.isWhereChanged();
+    }
+
+    /**
+     * 构造达梦索引改名语句。新名称不带模式名，沿用当前模式。
+     *
+     * @param index  索引
+     * @param schema 模式名
+     * @return 改名语句
+     */
+    private String indexRenameSql(DBIndex index, String schema) {
+        return "ALTER INDEX "
+                + DBUtil.wrap(schema, index.originalName(), this.getDialect())
+                + " RENAME TO "
+                + DBUtil.wrap(index.getName(), this.getDialect())
+                + ";";
     }
 
     /**

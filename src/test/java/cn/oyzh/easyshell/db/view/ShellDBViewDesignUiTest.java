@@ -60,7 +60,7 @@ public class ShellDBViewDesignUiTest {
     }
 
     /**
-     * 四个方言的高级特性面板均可动态加载
+     * 五个方言的高级特性面板均可动态加载
      */
     @Test
     public void advancedPanelsLoad() throws Throwable {
@@ -68,7 +68,8 @@ public class ShellDBViewDesignUiTest {
                 "/tabs/mysql/view/shellMysqlViewAdvanced.fxml",
                 "/tabs/mariadb/view/shellMariadbViewAdvanced.fxml",
                 "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml",
-                "/tabs/oracle/view/shellOracleViewAdvanced.fxml"
+                "/tabs/oracle/view/shellOracleViewAdvanced.fxml",
+                "/tabs/dameng/view/shellDamengViewAdvanced.fxml"
         );
         for (String path : paths) {
             FXMLResult result = runOnFx(() -> FXMLLoaderExt.loadFromUrl(path));
@@ -90,7 +91,9 @@ public class ShellDBViewDesignUiTest {
                 target(DBDialect.POSTGRESQL).viewAdvancedFxml());
         org.junit.Assert.assertEquals("/tabs/oracle/view/shellOracleViewAdvanced.fxml",
                 target(DBDialect.ORACLE).viewAdvancedFxml());
-        for (DBDialect dialect : List.of(DBDialect.SQLSERVER, DBDialect.DB2, DBDialect.DAMENG,
+        org.junit.Assert.assertEquals("/tabs/dameng/view/shellDamengViewAdvanced.fxml",
+                target(DBDialect.DAMENG).viewAdvancedFxml());
+        for (DBDialect dialect : List.of(DBDialect.SQLSERVER, DBDialect.DB2,
                 DBDialect.H2, DBDialect.SQLITE)) {
             assertNull(dialect.name(), target(dialect).viewAdvancedFxml());
         }
@@ -105,7 +108,8 @@ public class ShellDBViewDesignUiTest {
                 "src/main/java/cn/oyzh/easyshell/tabs/mysql/view/ShellMysqlViewAdvancedController.java",
                 "src/main/java/cn/oyzh/easyshell/tabs/mariadb/view/ShellMariadbViewAdvancedController.java",
                 "src/main/java/cn/oyzh/easyshell/tabs/postgresql/view/ShellPostgresqlViewAdvancedController.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/oracle/view/ShellOracleViewAdvancedController.java"
+                "src/main/java/cn/oyzh/easyshell/tabs/oracle/view/ShellOracleViewAdvancedController.java",
+                "src/main/java/cn/oyzh/easyshell/tabs/dameng/view/ShellDamengViewAdvancedController.java"
         );
         for (String path : controllerPaths) {
             assertTrue("方言高级控制器缺失: " + path,
@@ -184,17 +188,8 @@ public class ShellDBViewDesignUiTest {
 
             targetField.set(controller, target(DBDialect.DAMENG));
             initAdvanced.invoke(controller);
-            assertNull("达梦不应残留高级特性面板", advancedField.get(controller));
-            return null;
-        });
-        // removeTab() 走 FXUtil.runLater 异步移除，等 FX 队列处理完再断言页签是否已移除
-        CountDownLatch settled = new CountDownLatch(1);
-        Platform.runLater(settled::countDown);
-        assertTrue("FX 队列处理超时", settled.await(20, TimeUnit.SECONDS));
-        runOnFx(() -> {
-            ShellDBViewDesignTabController controller = controllerRef.get();
-            assertFalse("达梦无高级特性时应移除页签",
-                    containsAdvancedTab(controller, field("tabPane"), field("advancedTab")));
+            assertTrue("达梦应保留高级特性页签", containsAdvancedTab(controller, tabPaneField, advancedTabField));
+            assertNotNull("达梦高级特性面板未加载", advancedField.get(controller));
             return null;
         });
     }

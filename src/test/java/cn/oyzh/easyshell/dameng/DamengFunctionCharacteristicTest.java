@@ -2,10 +2,17 @@ package cn.oyzh.easyshell.dameng;
 
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import org.junit.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -74,6 +81,78 @@ public class DamengFunctionCharacteristicTest {
         int pipelined = sql.indexOf("PIPELINED");
         int as = sql.lastIndexOf("\nAS");
         assertTrue(sql, pipelined >= 0 && as > pipelined);
+    }
+
+    /**
+     * PIPELINED 只影响特征输出，不得裁剪函数参数，否则保存后回读会表现为参数丢失。
+     */
+    @Test
+    public void pipelinedFunctionKeepsParamsInSql() {
+        DamengFunction function = function("PARALLEL_ENABLE,PIPELINED,DETERMINISTIC,RESULT_CACHE", "DEFINER");
+        DamengRoutineParam param = new DamengRoutineParam();
+        param.setName("P_IN");
+        param.setMode("IN");
+        param.setType("INT");
+        function.setParams(List.of(param));
+        DBFunctionAlertParam<DamengFunction> alert = new DBFunctionAlertParam<>(null, "DEMO");
+        alert.setSchema("DEMO");
+        alert.setFunction(function);
+        String sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(alert);
+        assertTrue("PIPELINED 函数不得丢失参数:\n" + sql,
+                sql.replaceAll("\\s+", " ").contains("\"P_IN\" IN INT"));
+    }
+
+    /**
+     * 达梦 PIPELINED 函数返回值名称不一定是 V_RET，按 position=0 + OUT 识别。
+     */
+    @Test
+    public void returnParamRecognitionDoesNotDependOnName() {
+        DamengRoutineParam param = new DamengRoutineParam();
+        param.setName("RETURN_VALUE");
+        param.setMode("OUT");
+        param.setPosition(0);
+        assertTrue("position=0 且 OUT 应识别为返回值", param.isReturnParam());
+        param.setPosition(1);
+        assertFalse("普通参数不得识别为返回值", param.isReturnParam());
+    }
+
+    /**
+     * 达梦 PIPELINED 函数不在 ALL_ARGUMENTS 登记参数，DDL 回退解析必须恢复参数与返回值。
+     */
+    @Test
+    public void parsePipelinedDdlRestoresParamsAndReturn() {
+        String ddl = """
+                CREATE OR REPLACE FUNCTION "DEMO"."FN_PIPE" (
+                "P_IN" IN  INT ,
+                "P_NAME" IN VARCHAR2(20)
+                )
+                RETURN  INT
+                PARALLEL_ENABLE
+                PIPELINED
+                AS
+                BEGIN RETURN P_IN; END;
+                """;
+        List<DamengRoutineParam> params = ShellDamengClient.parseFunctionParamsFromDdl(ddl);
+        assertEquals(3, params.size());
+        assertEquals("P_IN", params.get(0).getName());
+        assertEquals("IN", params.get(0).getMode());
+        assertEquals("INT", params.get(0).getType());
+        assertEquals("VARCHAR2(20)", params.get(1).getType());
+        assertTrue(params.get(2).isReturnParam());
+        assertEquals("INT", params.get(2).getType());
+    }
+
+    /**
+     * 参数查询需兼容 PIPELINED 函数的字典表示，并按对象类型隔离同名包。
+     */
+    @Test
+    public void routineParamQuerySupportsPipelinedMetadata() throws IOException {
+        String source = Files.readString(Paths.get(
+                "src/main/java/cn/oyzh/easyshell/dameng/ShellDamengClient.java"));
+        assertTrue("参数查询需兼容 PIPELINED 的 PACKAGE_NAME",
+                source.contains("(A.PACKAGE_NAME IS NULL OR A.PACKAGE_NAME = A.OBJECT_NAME)"));
+        assertTrue("参数查询需按 OBJECT_TYPE 隔离同名对象",
+                source.contains("A.OBJECT_ID IN"));
     }
 
     private static void assertFeatureOrder(String sql) {

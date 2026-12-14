@@ -24,7 +24,9 @@ public class DamengRoutineParam extends ShellDBRoutineParamBase {
 
     @Override
     public boolean isReturnParam() {
-        return StringUtil.equals(this.getName(), "V_RET") && StringUtil.equalsIgnoreCase(this.getMode(), "OUT") && Objects.equals(this.getPosition(), 0);
+        // 达梦 PIPELINED 函数的返回值在 ALL_ARGUMENTS 中不一定叫 V_RET，
+        // 统一按 Oracle 兼容语义识别：position=0 且 OUT 即为函数返回值。
+        return Objects.equals(this.getPosition(), 0) && StringUtil.equalsIgnoreCase(this.getMode(), "OUT");
     }
 
     @Override

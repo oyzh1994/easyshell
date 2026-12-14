@@ -919,6 +919,23 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     // ===== 视图 =====
 
+    /**
+     * 解析视图的“只读模式”开关。
+     * <p>
+     * DM 的 {@code READ_ONLY} 同时包含显式 WITH READ ONLY 与视图定义本身不可更新两种情况；
+     * 设计页的只读选项只控制建视图 SQL 是否带 WITH READ ONLY，因此优先按 DDL 中是否存在该子句判断。
+     *
+     * @param readOnly         数据字典 READ_ONLY
+     * @param createDefinition 视图 DDL
+     * @return 是否为非只读模式
+     */
+    static boolean resolveViewUpdatable(String readOnly, String createDefinition) {
+        if (StringUtil.isNotBlank(createDefinition)) {
+            return !StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY");
+        }
+        return !StringUtil.equalsIgnoreCase("Y", readOnly);
+    }
+
     @Override
     public DamengView selectView(DBViewSelectParam entry) {
             String schema = entry.getSchema();
@@ -965,16 +982,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (readOnly == null) {
                     readOnly = ShellDamengHelper.getViewReadOnly(connection, schema, viewName);
                 }
-                if (readOnly == null) {
-                    readOnly = StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY;") ? "Y" : "N";
-                }
                 view = new DamengView();
                 view.setName(name);
                 view.setSchema(schema);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setCreateDefinition(createDefinition);
-                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
+                view.setUpdatable(ShellDamengClient.resolveViewUpdatable(readOnly, createDefinition));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -1035,15 +1049,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (readOnly == null) {
                     readOnly = ShellDamengHelper.getViewReadOnly(connection, schema, name);
                 }
-                if (readOnly == null) {
-                    readOnly = StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY;") ? "Y" : "N";
-                }
                 view.setSchema(schema);
                 view.setName(name);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setCreateDefinition(createDefinition);
-                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
+                view.setUpdatable(ShellDamengClient.resolveViewUpdatable(readOnly, createDefinition));
                 list.add(view);
             }
             // 关闭连接和释放资源
@@ -2679,6 +2690,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 StringBuilder characteristic = new StringBuilder();
                 if (entry.isFull()) {
                     List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, schema, functionName, "FUNCTION"));
+                    // 达梦 PIPELINED 函数不在 ALL_ARGUMENTS 暴露参数，回退解析 DBMS_METADATA 的 DDL
+                    if (CollectionUtil.isEmpty(params) && StringUtil.isNotBlank(createDefinition)) {
+                        params = parseFunctionParamsFromDdl(createDefinition);
+                    }
                     function.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -3005,12 +3020,21 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     AND
                     	A.OBJECT_NAME = ?
                     AND
-                    	A.PACKAGE_NAME IS NULL
+                        (A.PACKAGE_NAME IS NULL OR A.PACKAGE_NAME = A.OBJECT_NAME)
+                    AND
+                        (A.OBJECT_ID IS NULL OR A.OBJECT_ID IN (
+                            SELECT O.OBJECT_ID
+                            FROM ALL_OBJECTS O
+                            WHERE O.OWNER = A.OWNER
+                            AND O.OBJECT_NAME = A.OBJECT_NAME
+                            AND O.OBJECT_TYPE = ?
+                        ))
                     """;
             List<DamengRoutineParam> params = new ArrayList<>();
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, routineName);
+            statement.setString(3, entry.getRoutineType().toUpperCase(Locale.ROOT));
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             while (resultSet.next()) {
@@ -3032,6 +3056,101 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * 从 DDL 解析函数参数与返回值。
+     * <p>
+     * 达梦的 PIPELINED 函数不在 ALL_ARGUMENTS 中登记参数和返回值，
+     * 只能从 DBMS_METADATA.GET_DDL 的函数签名回读。
+     *
+     * @param ddl 函数 DDL
+     * @return 参数列表，最后一项为返回值参数
+     */
+    static List<DamengRoutineParam> parseFunctionParamsFromDdl(String ddl) {
+        List<DamengRoutineParam> params = new ArrayList<>();
+        if (StringUtil.isBlank(ddl)) {
+            return params;
+        }
+        String sql = ddl.trim();
+        int open = sql.indexOf('(');
+        if (open < 0) {
+            return params;
+        }
+        int close = matchingParen(sql, open);
+        if (close < 0) {
+            return params;
+        }
+        Pattern paramPattern = Pattern.compile("^\"?([^\"\\s]+)\"?\\s*(IN\\s+OUT|IN|OUT)?\\s*(.+)$", Pattern.CASE_INSENSITIVE);
+        for (String item : splitParams(sql.substring(open + 1, close))) {
+            String definition = item.trim();
+            if (definition.isEmpty()) {
+                continue;
+            }
+            Matcher matcher = paramPattern.matcher(definition);
+            if (!matcher.matches()) {
+                continue;
+            }
+            DamengRoutineParam param = new DamengRoutineParam();
+            param.setName(matcher.group(1));
+            String mode = matcher.group(2);
+            param.setMode(StringUtil.isBlank(mode) ? "IN" : mode.toUpperCase(Locale.ROOT).replaceAll("\\s+", " "));
+            param.setType(matcher.group(3).trim());
+            param.setPosition(params.size() + 1);
+            params.add(param);
+        }
+        Pattern returnPattern = Pattern.compile("(?is)\\bRETURN\\s+(.+?)(?=\\r?\\n|\\b(?:PARALLEL_ENABLE|DETERMINISTIC|AUTHID|RESULT_CACHE|PIPELINED|AGGREGATE|AS|IS)\\b|$)");
+        Matcher returnMatcher = returnPattern.matcher(sql.substring(close + 1));
+        if (returnMatcher.find()) {
+            DamengRoutineParam returnParam = new DamengRoutineParam();
+            returnParam.setName("V_RET");
+            returnParam.setMode("OUT");
+            returnParam.setPosition(0);
+            returnParam.setType(returnMatcher.group(1).trim());
+            params.add(returnParam);
+        }
+        return params;
+    }
+
+    private static int matchingParen(String text, int open) {
+        int depth = 0;
+        boolean quoted = false;
+        for (int i = open; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '"') {
+                quoted = !quoted;
+            } else if (!quoted && c == '(') {
+                depth++;
+            } else if (!quoted && c == ')') {
+                depth--;
+                if (depth == 0) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static List<String> splitParams(String text) {
+        List<String> items = new ArrayList<>();
+        int depth = 0;
+        boolean quoted = false;
+        int start = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '"') {
+                quoted = !quoted;
+            } else if (!quoted && c == '(') {
+                depth++;
+            } else if (!quoted && c == ')') {
+                depth--;
+            } else if (!quoted && c == ',' && depth == 0) {
+                items.add(text.substring(start, i));
+                start = i + 1;
+            }
+        }
+        items.add(text.substring(start));
+        return items;
     }
 
     @Override
@@ -3987,7 +4106,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     @Override
     public void rebuildIndex(DBIndex index, String newName, String definition) {
-        // 达梦禁止同一列组合重复建索引（此列列表已索引），改名必须先删后建。
+        // 带定义重建时达梦禁止同一列组合重复建索引（此列列表已索引），仍需先删后建。
+        // 表设计页的纯改名走 ALTER INDEX ... RENAME TO，不经过这里。
         ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
     }
 

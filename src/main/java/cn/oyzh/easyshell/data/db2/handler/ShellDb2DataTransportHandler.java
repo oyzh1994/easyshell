@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.object.Db2Record;
 import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
@@ -27,6 +28,8 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
@@ -135,12 +138,21 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             }
             if (CollectionUtil.isNotEmpty(this.functions)) {
                 for (DBDataTransportObject function : this.functions) {
-                    this.transportFunction(function.getName());
+                    // 随库示例/系统函数依赖系统表，跨库还原会报 -204，直接跳过
+                    if (ShellDb2Helper.isSystemRoutine(function.getName())) {
+                        this.message("Skip System Function " + function.getName());
+                        continue;
+                    }
+                    this.transportFunction(function.getName(), function.getSpecificName());
                 }
             }
             if (CollectionUtil.isNotEmpty(this.procedures)) {
                 for (DBDataTransportObject procedure : this.procedures) {
-                    this.transportProcedure(procedure.getName());
+                    if (ShellDb2Helper.isSystemRoutine(procedure.getName())) {
+                        this.message("Skip System Procedure " + procedure.getName());
+                        continue;
+                    }
+                    this.transportProcedure(procedure.getName(), procedure.getSpecificName());
                 }
             }
             if (CollectionUtil.isNotEmpty(this.sequences)) {
@@ -420,30 +432,40 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     }
 
     /**
-     * 传输函数
+     * 传输函数（按 SPECIFICNAME 精确定位同名重载）
      *
      * @param functionName 函数名称
-     * @throws InterruptedException 异常
+     * @param specificName 具体名称，为空时从来源目录解析
+     * @throws Exception 异常
      */
-    private void transportFunction(String functionName) throws Exception {
+    private void transportFunction(String functionName, String specificName) throws Exception {
         try {
             this.checkInterrupt();
-            // 创建函数
+            String targetSpecificName = this.resolveFunctionSpecificName(functionName, specificName);
             DBFunction functionTarget = new DBFunctionBase(this.sourceClient.getDialect());
             functionTarget.setDbName(null);
             functionTarget.setSchema(this.sourceSchema);
             functionTarget.setName(functionName);
+            functionTarget.setSpecificName(targetSpecificName);
             String createDefinition = this.sourceClient.showCreateFunction(functionTarget);
-            // TODO: 去除特定架构
-            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            if (StringUtil.isBlank(createDefinition)) {
+                // SYSCAT.ROUTINES.TEXT 为空（外部 UDF 等）时无法重建，跳过而不是执行空 SQL
+                this.message("Skip Function " + functionName + " (no DDL in source catalog)");
+                this.processedIncr();
+                return;
+            }
             createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
+            // 保留 SPECIFIC，目标库重建后仍可按具体名定位，不会在下次传输时报 -476
+            createDefinition = ShellDb2Helper.ensureSpecificClause(createDefinition, targetSpecificName);
 
-            // 删除函数
-            this.dropTargetObject("FUNCTION", functionName, "Function");
-
-            // 创建函数
+            boolean dropped = this.dropTargetRoutine("FUNCTION", functionName, targetSpecificName, "Function");
+            if (!dropped) {
+                // 目标函数被依赖时 DROP 会报 -658，改用原位替换
+                createDefinition = ShellDb2Helper.ensureCreateOrReplace(createDefinition);
+            }
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
-            this.message("Create Function " + functionName);
+            this.message("Create Function " + functionName
+                    + (StringUtil.isNotBlank(targetSpecificName) ? " (SPECIFIC " + targetSpecificName + ")" : ""));
             this.processedIncr();
         } catch (Exception ex) {
             if (this.isContinueWithErrors()) {
@@ -457,28 +479,37 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     }
 
     /**
-     * 传输过程
+     * 传输过程（按 SPECIFICNAME 精确定位同名重载）
      *
      * @param procedureName 过程名称
-     * @throws InterruptedException 异常
+     * @param specificName 具体名称，为空时从来源目录解析
+     * @throws Exception 异常
      */
-    private void transportProcedure(String procedureName) throws Exception {
+    private void transportProcedure(String procedureName, String specificName) throws Exception {
         try {
             this.checkInterrupt();
-            // 删除过程
-            this.dropTargetObject("PROCEDURE", procedureName, "Procedure");
-
-            // 创建过程
+            String targetSpecificName = this.resolveProcedureSpecificName(procedureName, specificName);
             DBProcedure procedureTarget = new DBProcedureBase(this.sourceClient.getDialect());
             procedureTarget.setDbName(null);
             procedureTarget.setSchema(this.sourceSchema);
             procedureTarget.setName(procedureName);
+            procedureTarget.setSpecificName(targetSpecificName);
             String createDefinition = this.sourceClient.showCreateProcedure(procedureTarget);
-            // TODO: 去除特定架构
-            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            if (StringUtil.isBlank(createDefinition)) {
+                this.message("Skip Procedure " + procedureName + " (no DDL in source catalog)");
+                this.processedIncr();
+                return;
+            }
             createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
+            createDefinition = ShellDb2Helper.ensureSpecificClause(createDefinition, targetSpecificName);
+
+            boolean dropped = this.dropTargetRoutine("PROCEDURE", procedureName, targetSpecificName, "Procedure");
+            if (!dropped) {
+                createDefinition = ShellDb2Helper.ensureCreateOrReplace(createDefinition);
+            }
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
-            this.message("Create Procedure " + procedureName);
+            this.message("Create Procedure " + procedureName
+                    + (StringUtil.isNotBlank(targetSpecificName) ? " (SPECIFIC " + targetSpecificName + ")" : ""));
             this.processedIncr();
         } catch (Exception ex) {
             if (this.isContinueWithErrors()) {
@@ -488,6 +519,107 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             } else {
                 throw ex;
             }
+        }
+    }
+
+    /**
+     * 来源函数缺少 SPECIFICNAME 时，从目录按名称解析一个重载。
+     */
+    private String resolveFunctionSpecificName(String functionName, String specificName) {
+        if (StringUtil.isNotBlank(specificName)) {
+            return specificName;
+        }
+        try {
+            DBFunction function = this.sourceClient.selectFunction(
+                    new DBFunctionSelectParam(null, this.sourceSchema, functionName));
+            return function == null ? null : function.getSpecificName();
+        } catch (Exception ex) {
+            this.message("Unable to resolve SPECIFIC for Function " + functionName + ": " + ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 来源过程缺少 SPECIFICNAME 时，从目录按名称解析一个重载。
+     */
+    private String resolveProcedureSpecificName(String procedureName, String specificName) {
+        if (StringUtil.isNotBlank(specificName)) {
+            return specificName;
+        }
+        try {
+            DBProcedure procedure = this.sourceClient.selectProcedure(
+                    new DBProcedureSelectParam(null, this.sourceSchema, procedureName));
+            return procedure == null ? null : procedure.getSpecificName();
+        } catch (Exception ex) {
+            this.message("Unable to resolve SPECIFIC for Procedure " + procedureName + ": " + ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 按 SPECIFICNAME 删除目标例程，避免同名重载删除时报 SQLCODE=-476。
+     *
+     * @return 是否已删除；因依赖未删除时返回 false，调用方需改用 CREATE OR REPLACE
+     */
+    private boolean dropTargetRoutine(String routineType, String routineName,
+                                      String specificName, String objectLabel) throws Exception {
+        if (StringUtil.isBlank(specificName)) {
+            this.dropTargetObject(routineType, routineName, objectLabel);
+            return true;
+        }
+        // 先查目录再删，避免 dropFunction 对不存在的 SPECIFIC 打印整段 -204 堆栈
+        if (!this.targetRoutineExists(routineType, routineName, specificName)) {
+            this.message("Skip Drop " + objectLabel + " " + routineName + " (not exists)");
+            return true;
+        }
+        try {
+            if ("FUNCTION".equals(routineType)) {
+                DBFunction target = new DBFunctionBase(this.targetClient.getDialect());
+                target.setDbName(null);
+                target.setSchema(this.targetSchema);
+                target.setName(routineName);
+                target.setSpecificName(specificName);
+                this.targetClient.dropFunction(target, true);
+            } else {
+                DBProcedure target = new DBProcedureBase(this.targetClient.getDialect());
+                target.setDbName(null);
+                target.setSchema(this.targetSchema);
+                target.setName(routineName);
+                target.setSpecificName(specificName);
+                this.targetClient.dropProcedure(target, true);
+            }
+            this.message("Drop " + objectLabel + " " + routineName + " (SPECIFIC " + specificName + ")");
+            return true;
+        } catch (Exception ex) {
+            if (ShellDb2Helper.isRoutineMissing(ex) || ShellDb2Helper.isObjectNotExists(ex)) {
+                this.message("Skip Drop " + objectLabel + " " + routineName + " (not exists)");
+                return true;
+            }
+            if (ShellDb2Helper.isDropDependencyError(ex)) {
+                this.message("Skip Drop " + objectLabel + " " + routineName
+                        + " (referenced by other objects, replace in place)");
+                return false;
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * 目标模式内是否存在指定 SPECIFICNAME 的例程。
+     */
+    private boolean targetRoutineExists(String routineType, String routineName, String specificName) {
+        try {
+            if ("FUNCTION".equals(routineType)) {
+                DBFunctionSelectParam param = new DBFunctionSelectParam(null, this.targetSchema, routineName);
+                param.setSpecificName(specificName);
+                return this.targetClient.selectFunction(param) != null;
+            }
+            DBProcedureSelectParam param = new DBProcedureSelectParam(null, this.targetSchema, routineName);
+            param.setSpecificName(specificName);
+            return this.targetClient.selectProcedure(param) != null;
+        } catch (Exception ex) {
+            // 查询失败时仍尝试删除，由后续异常分支兜底
+            return true;
         }
     }
 
@@ -571,8 +703,17 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      */
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
-            this.targetClient.dropObjectIfExists(new DBObjectParam(null, this.targetSchema, objectName, objectType, false));
-            this.message("Drop " + objectLabel + " " + objectName);
+            try {
+                this.targetClient.dropObjectIfExists(new DBObjectParam(null, this.targetSchema, objectName, objectType, false));
+                this.message("Drop " + objectLabel + " " + objectName);
+            } catch (Exception ex) {
+                if (ShellDb2Helper.isDropDependencyError(ex)) {
+                    this.message("Skip Drop " + objectLabel + " " + objectName
+                            + " (referenced by other objects)");
+                    return;
+                }
+                throw ex;
+            }
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);
         }

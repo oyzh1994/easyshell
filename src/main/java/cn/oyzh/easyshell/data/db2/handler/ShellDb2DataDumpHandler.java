@@ -491,15 +491,25 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         List<Db2Function> functions = this.dbClient.selectFunctions(null, this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (Db2Function function : functions) {
+                // DB2 随库示例函数（EXPLAIN_*、操作符函数）依赖系统表，还原会失败，转储时跳过
+                if (ShellDb2Helper.isSystemRoutine(function.getName())) {
+                    continue;
+                }
                 try {
                     this.checkInterrupt();
                     this.message("Dumping Function " + function.getName());
                     String line0 = "";
                     String line1 = "-- ----------------------------";
-                    String line2 = "-- Function structure for " + function.getName();
+                    String line2 = "-- Function structure for " + function.getName()
+                            + (StringUtil.isNotBlank(function.getSpecificName())
+                            ? " (SPECIFIC " + function.getSpecificName() + ")" : "");
                     String line3 = "-- ----------------------------";
-                    String dropFunction = ShellDb2Helper.buildDropIfExistsSql("FUNCTION", function.getName());
+                    // 同名重载必须按 SPECIFIC NAME 删除：DROP FUNCTION name 会报 -476 歧义
+                    String dropFunction = this.buildRoutineDropSql("FUNCTION", function.getName(),
+                            function.getSpecificName());
                     String createDefinition = function.getCreateDefinition();
+                    // 重建时保留 SPECIFIC，否则 DB2 重新生成名称，下次转储/运行无法按 Original 定位
+                    createDefinition = ShellDb2Helper.ensureSpecificClause(createDefinition, function.getSpecificName());
                     // TODO: 去除特定架构
                     //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(function.getSchema(), this.dialect) + ".", "");
@@ -522,15 +532,25 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         List<Db2Procedure> procedures = this.dbClient.selectProcedures(null, this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (Db2Procedure procedure : procedures) {
+                // DB2 随库示例过程依赖系统表，还原会失败，转储时跳过
+                if (ShellDb2Helper.isSystemRoutine(procedure.getName())) {
+                    continue;
+                }
                 try {
                     this.checkInterrupt();
                     this.message("Dumping Procedure " + procedure.getName());
                     String line0 = "";
                     String line1 = "-- ----------------------------";
-                    String line2 = "-- Procedure structure for " + procedure.getName();
+                    String line2 = "-- Procedure structure for " + procedure.getName()
+                            + (StringUtil.isNotBlank(procedure.getSpecificName())
+                            ? " (SPECIFIC " + procedure.getSpecificName() + ")" : "");
                     String line3 = "-- ----------------------------";
-                    String dropProcedure = ShellDb2Helper.buildDropIfExistsSql("PROCEDURE", procedure.getName());
+                    // 同名重载必须按 SPECIFIC NAME 删除：DROP PROCEDURE name 会报 -476 歧义
+                    String dropProcedure = this.buildRoutineDropSql("PROCEDURE", procedure.getName(),
+                            procedure.getSpecificName());
                     String createDefinition = procedure.getCreateDefinition();
+                    // 重建时保留 SPECIFIC，避免重建后名称变化导致下次定位失败
+                    createDefinition = ShellDb2Helper.ensureSpecificClause(createDefinition, procedure.getSpecificName());
                     //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(procedure.getSchema(), this.dialect) + ".", "");
@@ -542,6 +562,23 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                 }
             }
         }
+    }
+
+    /**
+     * 构造例程转储的 DROP 语句。有 SPECIFIC NAME 时按 SPECIFIC 精确定位重载，
+     * 否则退化为按名称删除，由运行端忽略不存在错误。
+     *
+     * @param routineType  例程类型（FUNCTION/PROCEDURE）
+     * @param routineName  例程名称
+     * @param specificName 具体名称
+     * @return DROP 语句
+     */
+    private String buildRoutineDropSql(String routineType, String routineName, String specificName) {
+        if (StringUtil.isNotBlank(specificName)) {
+            // 转储 SQL 会在目标模式执行，DROP 不能带来源模式前缀
+            return ShellDb2Helper.buildDropSpecificRoutineSql(routineType, specificName) + ";";
+        }
+        return ShellDb2Helper.buildDropIfExistsSql(routineType, routineName);
     }
 
     /**

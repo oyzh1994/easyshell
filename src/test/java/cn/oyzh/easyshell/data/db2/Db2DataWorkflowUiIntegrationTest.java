@@ -499,6 +499,88 @@ public class Db2DataWorkflowUiIntegrationTest {
     }
 
     /**
+     * 同名重载函数必须按 SPECIFICNAME 传输，且 EXPLAIN_* 随库函数不能被传输。
+     * 连续传输两次验证目标库不会因 -476 歧义中断。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void transportOverloadedFunctionsBySpecificName() throws Exception {
+        cleanSchema(TARGET_SCHEMA);
+        createSchema(TARGET_SCHEMA);
+        String fn = "FN_UI_OVL";
+        execute(SCHEMA, "CREATE FUNCTION " + q(fn) + "(\"X\" INTEGER) RETURNS INTEGER "
+                + "SPECIFIC \"UI_FN_INT\" LANGUAGE SQL RETURN \"X\" + 1");
+        execute(SCHEMA, "CREATE FUNCTION " + q(fn) + "(\"X\" VARCHAR(20)) RETURNS INTEGER "
+                + "SPECIFIC \"UI_FN_STR\" LANGUAGE SQL RETURN 100");
+        execute(SCHEMA, "CREATE FUNCTION \"EXPLAIN_UI_TRANSPORT\"(\"X\" INTEGER) "
+                + "RETURNS INTEGER LANGUAGE SQL RETURN \"X\"");
+
+        Map<ShellDataObjectType, List<DBDataTransportObject>> objects = transportObjects(Map.of());
+        List<DBDataTransportObject> functions = new ArrayList<>();
+        DBDataTransportObject intOverload = new DBDataTransportObject();
+        intOverload.setName(fn);
+        intOverload.setSpecificName("UI_FN_INT");
+        DBDataTransportObject strOverload = new DBDataTransportObject();
+        strOverload.setName(fn);
+        strOverload.setSpecificName("UI_FN_STR");
+        DBDataTransportObject systemFunction = new DBDataTransportObject();
+        systemFunction.setName("EXPLAIN_UI_TRANSPORT");
+        functions.add(intOverload);
+        functions.add(strOverload);
+        functions.add(systemFunction);
+        objects.put(ShellDataObjectType.FUNCTION, functions);
+
+        DataTransportHandler handler = adapter.createTransportHandler();
+        adapter.applyTransportHandler(handler, client, client,
+                scope(SCHEMA), scope(TARGET_SCHEMA), 0, objects);
+        handler.doAction();
+        // 目标函数被视图依赖时 DROP 会报 -658，传输应改用 CREATE OR REPLACE 原位替换
+        execute(TARGET_SCHEMA, "CREATE VIEW " + q(TARGET_SCHEMA, "V_OVL_DEP")
+                + " (\"X\") AS VALUES " + q(TARGET_SCHEMA, fn) + "(1)");
+        // 二次传输应幂等：DROP SPECIFIC 精确定位，不会再报 -476
+        handler = adapter.createTransportHandler();
+        adapter.applyTransportHandler(handler, client, client,
+                scope(SCHEMA), scope(TARGET_SCHEMA), 0, objects);
+        handler.doAction();
+
+        assertEquals("两个重载都应传输", "2", query(TARGET_SCHEMA,
+                "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = '" + TARGET_SCHEMA
+                        + "' AND ROUTINENAME = '" + fn + "' AND ROUTINETYPE = 'F'"));
+        assertEquals("SPECIFICNAME 应保留", "2", query(TARGET_SCHEMA,
+                "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = '" + TARGET_SCHEMA
+                        + "' AND SPECIFICNAME IN ('UI_FN_INT', 'UI_FN_STR')"));
+        assertEquals("EXPLAIN_* 系统函数不应被传输", "0", query(TARGET_SCHEMA,
+                "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = '" + TARGET_SCHEMA
+                        + "' AND ROUTINENAME = 'EXPLAIN_UI_TRANSPORT'"));
+    }
+
+    /**
+     * 来源目录取不到 DDL（例如 TEXT 为空的外部函数或名称已失效的节点）时必须跳过，
+     * 不能执行空 SQL 触发 DB2 的 -4462。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void transportSkipsFunctionWithoutDdl() throws Exception {
+        cleanSchema(TARGET_SCHEMA);
+        createSchema(TARGET_SCHEMA);
+        Map<ShellDataObjectType, List<DBDataTransportObject>> objects = transportObjects(Map.of());
+        DBDataTransportObject missing = new DBDataTransportObject();
+        missing.setName("FN_NO_DDL_IN_CATALOG");
+        objects.put(ShellDataObjectType.FUNCTION, List.of(missing));
+
+        DataTransportHandler handler = adapter.createTransportHandler();
+        adapter.applyTransportHandler(handler, client, client,
+                scope(SCHEMA), scope(TARGET_SCHEMA), 0, objects);
+        handler.doAction();
+
+        assertEquals("无 DDL 的函数不应在目标库创建", "0", query(TARGET_SCHEMA,
+                "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = '" + TARGET_SCHEMA
+                        + "' AND ROUTINENAME = 'FN_NO_DDL_IN_CATALOG'"));
+    }
+
+    /**
      * 对象族生命周期：表克隆/改名、视图改定义/改名/克隆、序列克隆/改名、
      * 函数与过程克隆/改名、触发器增删、索引克隆、自定义类型、CHECK 约束行为。
      *

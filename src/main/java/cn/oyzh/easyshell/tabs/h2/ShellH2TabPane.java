@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2;
 
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
+
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAddedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAlertedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
@@ -1174,7 +1176,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
     private List<ShellDBIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
         List<ShellDBIndexDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -1190,7 +1192,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
     private List<ShellDBTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
         List<ShellDBTriggerDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -1230,7 +1232,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     private ShellDBTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建触发器的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(triggerName) ? tab1.isNew() : StringUtil.equals(triggerName, tab1.triggerName())) {
                     return tab1;
@@ -1338,7 +1340,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     private ShellDBIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建索引的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(indexName) ? tab1.isNew() : StringUtil.equals(indexName, tab1.indexName())) {
                     return tab1;
@@ -1643,7 +1645,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBFunctionDesignTab designTab && designTab.target() == target
+            if (tab instanceof ShellDBFunctionDesignTab designTab && ShellDBTabIdentity.sameScope(designTab.target(), target)
                     && StringUtil.equals(functionName, designTab.functionName())) {
                 return designTab;
             }
@@ -1656,7 +1658,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBProcedureDesignTab designTab && designTab.target() == target
+            if (tab instanceof ShellDBProcedureDesignTab designTab && ShellDBTabIdentity.sameScope(designTab.target(), target)
                     && StringUtil.equals(procedureName, designTab.procedureName())) {
                 return designTab;
             }

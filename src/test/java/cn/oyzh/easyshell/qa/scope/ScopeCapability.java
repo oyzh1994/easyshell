@@ -106,7 +106,7 @@ public final class ScopeCapability {
         return new ScopeCapability("db2",
                 false, false, false, true,
                 true, false, true, true,
-                false, false, false, false, true);
+                false, false, false, true, true);
     }
 
     // ---- 只有模式；库不可删；模式改名明确抛异常 ----
