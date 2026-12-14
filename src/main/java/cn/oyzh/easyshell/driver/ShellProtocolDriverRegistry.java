@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverArtifactResolver;
-import cn.oyzh.common.driver.DriverFiles;
+import cn.oyzh.fx.db.driver.JdbcDriverFiles;
 import cn.oyzh.common.driver.DriverJars;
 import cn.oyzh.common.driver.DriverLayout;
 import cn.oyzh.common.driver.DriverLibrary;
@@ -563,7 +563,7 @@ public final class ShellProtocolDriverRegistry {
         Path dir;
         // 只允许删除驱动根目录内的版本目录，软链接逃逸同样拒绝
         try {
-            dir = DriverFiles.ensureUnder(root, target.dir());
+            dir = JdbcDriverFiles.ensureUnder(root, target.dir());
             if (dir.equals(root.toAbsolutePath().normalize())) {
                 throw new IOException("refuse to remove drivers root");
             }
