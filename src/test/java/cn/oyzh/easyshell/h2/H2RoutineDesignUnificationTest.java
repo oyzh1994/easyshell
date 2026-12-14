@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import org.junit.Test;
 
 import java.lang.reflect.InvocationHandler;
@@ -124,7 +124,7 @@ public class H2RoutineDesignUnificationTest {
     @Test
     public void routineModelSatisfiesUnifiedDesignContract() {
         H2Routine routine = new H2Routine();
-        assertTrue(routine instanceof DBRoutineSchema);
+        assertTrue(routine instanceof DBRoutine);
         routine.setDefinition("int evaluate(int value) { return value; }");
         assertEquals("int evaluate(int value) { return value; }", routine.getDefinition());
     }

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.db.base;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.fx.db.ShellDBSelectTextField;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
-import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
@@ -94,7 +94,7 @@ public abstract class ShellDBForeignKeyBase extends DBForeignKeyBase {
      *
      * @return 引用模式选择控件
      */
-    public FXComboBox<String> getReferencedDatabaseControl() {
+    public ShellDBSelectTextField getReferencedDatabaseControl() {
         return ShellDBForeignKeyControlHelper.referencedDatabaseControl(this, this.dbClient);
     }
 
@@ -103,7 +103,7 @@ public abstract class ShellDBForeignKeyBase extends DBForeignKeyBase {
      *
      * @return 引用表选择控件
      */
-    public DBTableComboBox getReferencedTableControl() {
+    public ShellDBSelectTextField getReferencedTableControl() {
         return ShellDBForeignKeyControlHelper.referencedTableControl(this, this.dbClient);
     }
 

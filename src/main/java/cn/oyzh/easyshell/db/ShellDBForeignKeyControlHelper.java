@@ -4,11 +4,11 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
-import cn.oyzh.fx.db.table.DBTableComboBox;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.easyshell.fx.db.ShellDBSelectTextField;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
-import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -114,35 +114,36 @@ public class ShellDBForeignKeyControlHelper {
      * @param client     数据库客户端
      * @return 引用模式选择控件
      */
-    public static FXComboBox<String> referencedDatabaseControl(DBForeignKey foreignKey, DBClient client) {
-        // 库级方言（MySQL、MariaDB）的模式列表为空，引用库要列数据库；
-        // 模式级方言沿用模式下拉，否则这里会是一个永远没有选项的空列表。
-        FXComboBox<String> comboBox;
+    public static ShellDBSelectTextField referencedDatabaseControl(DBForeignKey foreignKey, DBClient client) {
+        ShellDBSelectTextField field = new ShellDBSelectTextField();
+        List<String> scopes = new ArrayList<>();
         if (client.getDialect().supportDatabase() && !client.getDialect().supportSchema()) {
-            DBDatabaseComboBox databaseComboBox = new DBDatabaseComboBox();
-            databaseComboBox.init(client);
-            comboBox = databaseComboBox;
-        } else {
-            DBSchemaComboBox schemaComboBox = new DBSchemaComboBox();
-            // 旧实现：schemaComboBox.init(client) 内部走无参 selectSchemas()，对 SQL Server 会用连接
-            // 配置里的库；连接未指定库时落到 master，下拉只剩 db_* 系统角色，当前库的用户模式全不可见。
-            // 【已取代】按外键所属库显式查询模式列表，与树节点 selectSchemas(dbName()) 对齐。
-            String dbName = foreignKey.getDbName();
-            if (StringUtil.isNotBlank(dbName) && client.getDialect().connectByDatabase()) {
-                List<? extends DBSchema> schemas = client.selectSchemas(dbName);
-                if (schemas != null && !schemas.isEmpty()) {
-                    schemaComboBox.setItem(schemas.stream().map(DBSchema::getName).toList());
-                }
-            } else {
-                schemaComboBox.init(client);
+            List<? extends DBDatabase> databases = client.selectDatabases();
+            if (databases != null) {
+                scopes.addAll(databases.stream().map(DBDatabase::getName).toList());
             }
-            comboBox = schemaComboBox;
+        } else {
+            String dbName = foreignKey.getDbName();
+            List<? extends DBSchema> schemas;
+            if (StringUtil.isNotBlank(dbName) && client.getDialect().connectByDatabase()) {
+                schemas = client.selectSchemas(dbName);
+            } else {
+                schemas = client.selectSchemas();
+            }
+            if (schemas != null) {
+                scopes.addAll(schemas.stream().map(DBSchema::getName).toList());
+            }
         }
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedDatabase(newValue));
-        comboBox.selectFirstIfNull(foreignKey.getReferencedDatabase());
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
+        field.setItems(scopes);
+        field.selectedItemChanged(foreignKey::setReferencedDatabase);
+        String selected = foreignKey.getReferencedDatabase();
+        if (StringUtil.isBlank(selected) && !scopes.isEmpty()) {
+            selected = scopes.get(0);
+        }
+        field.selectItemQuiet(selected);
+        TableViewUtil.rowOnCtrlS(field);
+        TableViewUtil.selectRowOnMouseClicked(field);
+        return field;
     }
 
     /**
@@ -152,42 +153,45 @@ public class ShellDBForeignKeyControlHelper {
      * @param client     数据库客户端
      * @return 引用表选择控件
      */
-    public static DBTableComboBox referencedTableControl(DBForeignKey foreignKey, DBClient client) {
-        DBTableComboBox comboBox = new DBTableComboBox();
-        initReferencedTable(comboBox, foreignKey, client);
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedTable(newValue));
-        comboBox.selectFirstIfNull(foreignKey.getReferencedTable());
+    public static ShellDBSelectTextField referencedTableControl(DBForeignKey foreignKey, DBClient client) {
+        ShellDBSelectTextField field = new ShellDBSelectTextField();
+        initReferencedTable(field, foreignKey, client);
+        field.selectedItemChanged(foreignKey::setReferencedTable);
+        String selected = foreignKey.getReferencedTable();
+        if (StringUtil.isBlank(selected) && !field.getAllItems().isEmpty()) {
+            selected = field.getAllItems().get(0);
+        }
+        field.selectItemQuiet(selected);
         foreignKey.referencedDatabaseProperty().addListener((observable, oldValue, newValue) -> {
-            initReferencedTable(comboBox, foreignKey, client);
-            comboBox.selectFirst();
+            initReferencedTable(field, foreignKey, client);
+            field.selectItemQuiet(null);
         });
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
+        TableViewUtil.rowOnCtrlS(field);
+        TableViewUtil.selectRowOnMouseClicked(field);
+        return field;
     }
 
     /**
-     * 按方言作用域初始化引用表下拉。
+     * 按方言作用域初始化引用表候选。
      * <p>
-     * 库+模式方言（PostgreSQL、SQL Server、DB2）的“引用库/模式”下拉选的是模式，
+     * 库+模式方言（PostgreSQL、SQL Server、DB2）的“引用库/模式”选的是模式，
      * 不能当数据库名传给表查询，否则会去连接一个同名数据库。
      *
-     * @param comboBox   引用表下拉
+     * @param field      引用表输入框
      * @param foreignKey 外键
      * @param client     数据库客户端
      */
-    private static void initReferencedTable(DBTableComboBox comboBox, DBForeignKey foreignKey, DBClient client) {
+    private static void initReferencedTable(ShellDBSelectTextField field, DBForeignKey foreignKey, DBClient client) {
         String scope = foreignKey.getReferencedDatabase();
-        // 四参重载明确区分库名和模式名；单作用域方言继续用单参重载。
+        List<? extends DBTable> tables;
         if (client.getDialect().supportDatabase() && client.getDialect().supportSchema()) {
-            // 旧实现：comboBox.init(null, scope, null, client) 把库名写死为 null。SQL Server 连接按库划分，
-            // 库名为空时连到 master，再按引用模式查表必然为空（即使模式名正确）。
-            // 【已取代】显式传入外键所属库，与「库+模式」作用域一致；H2 等单连接方言库名本来就为空，不受影响。
             String dbName = client.getDialect().connectByDatabase() ? foreignKey.getDbName() : null;
-            comboBox.init(dbName, scope, null, client);
+            tables = client.selectTablesSimple(dbName, scope);
         } else {
-            comboBox.init(scope, client);
+            tables = client.selectTablesSimple(null, scope);
         }
+        List<String> names = tables == null ? new ArrayList<>() : tables.stream().map(DBTable::getName).toList();
+        field.setItems(names);
     }
 
     /**
@@ -230,7 +234,10 @@ public class ShellDBForeignKeyControlHelper {
                     dbName = StringUtil.blankToDefault(scope, foreignKey.getDbName());
                     scopeSchema = null;
                 }
-                if (!supportDatabase || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(scopeSchema)) {
+                // 单连接方言（SQLite）客户端会把空库名兜底成默认库（main），允许空作用域查询；
+                // 按库连接方言（MySQL/MariaDB）空库名会拼出 Unknown database 'null'，必须拦截。
+                if (!supportDatabase || client.getDialect().connectSingle()
+                        || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(scopeSchema)) {
                     columns = client.selectColumns(new DBColumnSelectParam(dbName, scopeSchema, tableName));
                 }
             }

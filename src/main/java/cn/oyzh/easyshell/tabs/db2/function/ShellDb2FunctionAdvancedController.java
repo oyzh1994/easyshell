@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 // import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import javafx.fxml.FXML;
@@ -45,7 +45,7 @@ public class ShellDb2FunctionAdvancedController implements ShellDBRoutineAdvance
     private FXCheckBox resultCache;
 
     @Override
-    public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {
+    public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         // 【已取代】安全性控件已移除，不再 init/select。
         // this.securityType.init(DBDialect.DB2);
         // if (newData) {
@@ -77,7 +77,7 @@ public class ShellDb2FunctionAdvancedController implements ShellDBRoutineAdvance
     }
 
     @Override
-    public void apply(DBRoutineSchema routine) {
+    public void apply(DBRoutine routine) {
         StringBuilder c = new StringBuilder();
         if (this.parallelEnable.isSelected()) {
             c.append(",PARALLEL_ENABLE");

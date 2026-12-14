@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.tabs.sqlserver.procedure;
 
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import javafx.fxml.FXML;
 
 /**
@@ -21,7 +21,7 @@ public class ShellSqlServerProcedureAdvancedController implements ShellDBRoutine
     private DBSecurityTypeComboBox securityType;
 
     @Override
-    public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {
+    public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         this.securityType.init(DBDialect.SQLSERVER);
         if (newData) {
             this.securityType.selectFirst();
@@ -31,7 +31,7 @@ public class ShellSqlServerProcedureAdvancedController implements ShellDBRoutine
     }
 
     @Override
-    public void apply(DBRoutineSchema routine) {
+    public void apply(DBRoutine routine) {
         routine.setSecurityType(this.securityType.getSelectedItem());
     }
 

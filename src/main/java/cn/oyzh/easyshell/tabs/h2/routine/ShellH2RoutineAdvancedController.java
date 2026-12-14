@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.i18n.I18nResourceBundle;
@@ -38,7 +38,7 @@ public class ShellH2RoutineAdvancedController implements ShellDBRoutineAdvanced 
     private boolean modeListenerBound;
 
     @Override
-    public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {
+    public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         boolean external = !newData && routine instanceof H2Routine h2
                 && (h2.isExternalMethodMode() || cn.oyzh.common.util.StringUtil.isNotBlank(h2.getExternalName()));
         this.externalMethod.setSelected(external);
@@ -54,7 +54,7 @@ public class ShellH2RoutineAdvancedController implements ShellDBRoutineAdvanced 
     }
 
     @Override
-    public void apply(DBRoutineSchema routine) {
+    public void apply(DBRoutine routine) {
         H2RoutineAdvancedSupport.apply(routine instanceof H2Routine h2 ? h2 : null,
                 this.externalMethod.isSelected(), this.method.getTextTrim(), this.deterministic.isSelected());
     }
@@ -66,7 +66,7 @@ public class ShellH2RoutineAdvancedController implements ShellDBRoutineAdvanced 
      * @return 校验错误文案，{@code null} 表示通过
      */
     @Override
-    public String validate(DBRoutineSchema routine) {
+    public String validate(DBRoutine routine) {
         String key = H2RoutineAdvancedSupport.validate(routine instanceof H2Routine h2 ? h2 : null);
         return key == null ? null : I18nResourceBundle.i18nString(key);
     }

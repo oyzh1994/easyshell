@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.data;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -15,6 +16,7 @@ import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
+import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
@@ -193,6 +195,13 @@ public class DataImportExportLiveMatrixTest {
         assertNotNull("data adapter is required: " + lane.id, adapter);
         String suffix = randomSuffix();
         try {
+            ScenarioAssert.check(driver, matrix, "ui-default-scope", "数据页面可解析并选中默认作用域", () -> {
+                String defaultScope = adapter.defaultScope(client);
+                String scope = StringUtil.isNotBlank(defaultScope) ? defaultScope : lane.scope();
+                ScenarioAssert.isTrue(StringUtil.isNotBlank(scope), "默认作用域不能为空: " + lane.id);
+                ScenarioAssert.isTrue(adapter.scopes(client).contains(scope),
+                        "默认作用域不在可选列表中: " + scope + ", 可选=" + adapter.scopes(client));
+            });
             DataImportExportSupport.runMatrix(driver, adapter, matrix, work, lane.id,
                     lane.scope(), lane.schema, suffix, lane.escapeBackslash, 1000);
         } finally {

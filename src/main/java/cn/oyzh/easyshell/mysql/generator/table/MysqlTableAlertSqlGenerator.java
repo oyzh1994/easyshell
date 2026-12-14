@@ -85,32 +85,36 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
         // 统一在表选项追加完成后再删除最后一个逗号。
         // 表选项仅在界面值相对数据库加载值发生变更时生成，未变更的加载值不产生 DDL
         // 表字符集
-        if (table.isCharsetChanged()) {
+        if (table.isCharsetChanged() && StringUtil.isNotBlank(table.getCharset())) {
             this.sqlBuilder.append(" CHARACTER SET = ").append(table.getCharset()).append(",");
             this.changeFlag = true;
         }
         // 表排序
-        if (table.isCollationChanged()) {
+        if (table.isCollationChanged() && StringUtil.isNotBlank(table.getCollation())) {
             this.sqlBuilder.append(" COLLATE = ").append(table.getCollation()).append(",");
             this.changeFlag = true;
         }
         // 表引擎
-        if (table.isEngineChanged()) {
+        if (table.isEngineChanged() && StringUtil.isNotBlank(table.getEngine())) {
             this.sqlBuilder.append(" ENGINE = ").append(table.getEngine()).append(",");
             this.changeFlag = true;
         }
-        // 表注释
+        // 表注释：界面清空注释会写成 null，SQL 中必须用空字符串才能清除注释
         if (table.isCommentChanged()) {
-            this.sqlBuilder.append(" COMMENT = ").append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(",");
+            String comment = table.getComment();
+            this.sqlBuilder.append(" COMMENT = ")
+                    .append(DBUtil.wrapData(comment == null ? "" : comment, this.getDialect()))
+                    .append(",");
             this.changeFlag = true;
         }
         // 行格式
-        if (table.isRowFormatChanged()) {
+        if (table.isRowFormatChanged() && StringUtil.isNotBlank(table.getRowFormat())) {
             this.sqlBuilder.append(" ROW_FORMAT = ").append(table.getRowFormat()).append(",");
             this.changeFlag = true;
         }
-        // 表自动递增
-        if (table.isAutoIncrementChanged()) {
+        // 表自动递增：MySQL/MariaDB 不接受 AUTO_INCREMENT = null，
+        // 清空输入框视为未变更，只有有效数字才生成 DDL
+        if (table.isAutoIncrementChanged() && table.getAutoIncrement() != null) {
             this.sqlBuilder.append(" AUTO_INCREMENT = ").append(table.getAutoIncrement()).append(",");
             this.changeFlag = true;
         }

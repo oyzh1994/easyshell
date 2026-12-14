@@ -3033,7 +3033,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         A.ATTNAME AS "Column_name",
                         K.ORD AS "Seq_in_index",
                         CASE WHEN IX.INDISUNIQUE THEN 0 ELSE 1 END AS "Non_unique",
-                        AM.AMNAME AS "Index_type"
+                        AM.AMNAME AS "Index_type",
+                        PG_CATALOG.PG_GET_EXPR(IX.INDPRED, IX.INDRELID) AS "Where_clause"
                     FROM
                         PG_CATALOG.PG_INDEX IX
                     JOIN
@@ -3099,6 +3100,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     index.setSeqIndex(seqInIndex);
                     index.setType(noneUnique == 0 ? "UNIQUE" : "NORMAL");
                     index.setMethod(indexType == null ? null : indexType.toUpperCase(Locale.ROOT));
+                    index.setWhere(resultSet.getString("Where_clause"));
                     indexMap.put(mapKey, index);
                 }
                 if (StringUtil.isNotBlank(columnName)) {

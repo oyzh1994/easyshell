@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.easyshell.fx.db.ShellDBSelectTextField;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
+import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBClient;
@@ -144,11 +146,32 @@ public class ShellDBForeignKeyControlTest {
                     });
             PostgresqlForeignKey key = new PostgresqlForeignKey();
             key.setReferencedDatabase("demo");
-            DBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
-            assertNotNull(combo);
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
+            assertNotNull(field);
             assertEquals(1, calls.size());
             assertNull(calls.get(0)[0]);
             assertEquals("demo", calls.get(0)[1]);
+        });
+    }
+
+    /**
+     * SQLite 单连接方言：即使引用库为空也必须查询被引用字段（客户端兜底 main）。
+     * 旧守卫把空库名拦掉，设计页「被引用字段」下拉恒为空。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void sqliteReferencedColumnsQueriedWithBlankScope() throws Exception {
+        runOnFx(() -> {
+            List<DBColumnSelectParam> calls = new ArrayList<>();
+            SQLiteForeignKey key = new SQLiteForeignKey("fk_sqlite");
+            key.setDbClient(trackingClient(calls, DBDialect.SQLITE));
+            key.setReferencedTable("parent");
+            key.getReferencedColumnControl();
+            assertEquals("被引用字段查询次数不正确", 1, calls.size());
+            assertNull("SQLite 单连接方言不应要求库名", calls.get(0).getDbName());
+            assertNull("SQLite 无模式层级", calls.get(0).getSchema());
+            assertEquals("parent", calls.get(0).getTableName());
         });
     }
 
@@ -175,9 +198,9 @@ public class ShellDBForeignKeyControlTest {
     public void mysqlReferencedDatabaseUsesDatabaseList() throws Exception {
         runOnFx(() -> {
             MysqlForeignKey key = foreignKey(null);
-            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
                     key, scopeClient(DBDialect.MYSQL, List.of("demo2"), List.of()));
-            assertTrue(combo.getItems().contains("demo2"));
+            assertTrue(field.getAllItems().contains("demo2"));
             assertEquals("demo2", key.getReferencedDatabase());
         });
     }
@@ -191,9 +214,9 @@ public class ShellDBForeignKeyControlTest {
     public void schemaDialectUsesSchemaList() throws Exception {
         runOnFx(() -> {
             PostgresqlForeignKey key = new PostgresqlForeignKey();
-            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
                     key, scopeClient(DBDialect.POSTGRESQL, List.of(), List.of("public")));
-            assertTrue(combo.getItems().contains("public"));
+            assertTrue(field.getAllItems().contains("public"));
             assertEquals("public", key.getReferencedDatabase());
         });
     }

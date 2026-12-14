@@ -343,6 +343,30 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
+     * SQLite 根节点承担库节点角色，菜单顺序须与 MySQL 库节点一致：刷新在前，数据操作在后。
+     */
+    @Test
+    public void sqliteRootMenuOrderMatchesMysqlDatabaseNode() throws Exception {
+        String file = "src/main/java/cn/oyzh/easyshell/trees/sqlite/root/ShellSqliteRootTreeItem.java";
+        String source = stripComments(Files.readString(Path.of(file)));
+        Matcher method = Pattern.compile("public List<MenuItem> getMenuItems\\(\\) \\{(.*?)\\n    \\}", Pattern.DOTALL)
+                .matcher(source);
+        assertTrue(file, method.find());
+        Matcher items = Pattern.compile("items\\.add\\(([^;]*)\\);").matcher(method.group(1));
+        List<String> adds = new ArrayList<>();
+        while (items.find()) {
+            adds.add(items.group(1).trim());
+        }
+        assertEquals(file + " 菜单项数量不正确", 7, adds.size());
+        assertTrue(file + " 刷新须排在最前: " + adds.get(0), adds.get(0).contains("reloadDatabase("));
+        assertTrue(file + " 刷新后须有分隔符: " + adds.get(1), adds.get(1).contains("separator("));
+        assertTrue(file + " 导入须在分隔符后: " + adds.get(2), adds.get(2).contains("importData("));
+        assertTrue(file + " 转储须在导入导出后: " + adds.get(4), adds.get(4).contains("dumpData("));
+        assertTrue(file + " 运行SQL须在转储后: " + adds.get(5), adds.get(5).contains("runSqlFile("));
+        assertTrue(file + " 传输须在最后: " + adds.get(6), adds.get(6).contains("transportData("));
+    }
+
+    /**
      * 凌晨删除的树节点文件已恢复并整体注释
      */
     @Test

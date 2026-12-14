@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -119,7 +120,7 @@ public final class OracleFunctionCharacteristicHelper {
         if (!resultCache || function.getParams() == null) {
             return resultCache;
         }
-        for (OracleRoutineParam param : function.getParams()) {
+        for (DBRoutineParam param : function.getParams()) {
             if (param == null || param.isDeleted()) {
                 continue;
             }

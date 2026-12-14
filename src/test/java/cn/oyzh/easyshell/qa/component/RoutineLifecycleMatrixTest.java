@@ -16,7 +16,6 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;

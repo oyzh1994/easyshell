@@ -27,8 +27,9 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -151,8 +152,34 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         if (function == null || original == null) {
             return;
         }
-        ShellRoutineTarget.writeProperty(function, "setOriginalParams", ShellRoutineTarget.readProperty(original, "getParams"));
-        ShellRoutineTarget.writeProperty(function, "setOriginalReturnParam", ShellRoutineTarget.readProperty(original, "getReturnParam"));
+        // 不能把原始参数对象直接挂到快照上：设计页删除参数时会在同一对象上写 isDeleted，
+        // 快照随之被改写，PG/SQLServer 会误判签名没变，最终用旧签名 CREATE OR REPLACE，
+        // 删除的参数保存后再次回显。这里复制参数对象和 originalData，隔离编辑态。
+        List<DBRoutineParam> snapshots = new ArrayList<>();
+        Object rawParams = ShellRoutineTarget.readProperty(original, "getParams");
+        if (rawParams instanceof List<?> params) {
+            for (Object item : params) {
+                DBRoutineParam param = (DBRoutineParam) item;
+                DBRoutineParam snapshot = this.newRoutineParam(true);
+                snapshot.copyParam(param);
+                snapshot.setName(param.getName());
+                snapshot.setOriginalName(param.originalName());
+                snapshot.originalData().putAll(param.originalData());
+                snapshots.add(snapshot);
+            }
+        }
+        ShellRoutineTarget.writeProperty(function, "setOriginalParams", snapshots);
+
+        DBRoutineParam originalReturn = (DBRoutineParam) ShellRoutineTarget.readProperty(original, "getReturnParam");
+        if (originalReturn == null) {
+            ShellRoutineTarget.writeProperty(function, "setOriginalReturnParam", null);
+        } else {
+            DBRoutineParam returnSnapshot = this.newReturnParam();
+            returnSnapshot.copyParam(originalReturn);
+            returnSnapshot.setName(originalReturn.getName());
+            returnSnapshot.originalData().putAll(originalReturn.originalData());
+            ShellRoutineTarget.writeProperty(function, "setOriginalReturnParam", returnSnapshot);
+        }
     }
 
     /**
@@ -166,7 +193,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         if (this.getDialect() != DBDialect.POSTGRESQL) {
             return definition;
         }
-        List<DBRoutineParam> params = function instanceof DBRoutineSchema rs ? this.routineParams(rs) : null;
+        List<DBRoutineParam> params = function instanceof DBRoutine rs ? this.routineParams(rs) : null;
         boolean hasOutputParam = params != null && params.stream()
                 .anyMatch(param -> !param.isDeleted() && StringUtil.containsIgnoreCase(param.getMode(), "OUT"));
         return ShellPostgresqlHelper.normalizeFunctionBody(definition, hasOutputParam);

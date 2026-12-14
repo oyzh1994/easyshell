@@ -2,18 +2,18 @@ package cn.oyzh.easyshell.tabs.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
-import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.routine.DBFunction;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -21,11 +21,11 @@ import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
-import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
+import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
@@ -74,28 +74,28 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
     private DBStatusTableView<DBObject> paramTable;
 
     @FXML
-    private FXTableColumn nameColumn;
+    private FXTableColumn<?, ?> nameColumn;
 
     @FXML
-    private FXTableColumn typeColumn;
+    private FXTableColumn<?, ?> typeColumn;
 
     @FXML
-    private FXTableColumn modeColumn;
+    private FXTableColumn<?, ?> modeColumn;
 
     @FXML
-    private FXTableColumn sizeColumn;
+    private FXTableColumn<?, ?> sizeColumn;
 
     @FXML
-    private FXTableColumn digitsColumn;
+    private FXTableColumn<?, ?> digitsColumn;
 
     @FXML
-    private FXTableColumn charsetColumn;
+    private FXTableColumn<?, ?> charsetColumn;
 
     @FXML
-    private FXTableColumn collationColumn;
+    private FXTableColumn<?, ?> collationColumn;
 
     @FXML
-    private FXTableColumn valueColumn;
+    private FXTableColumn<?, ?> valueColumn;
 
     @FXML
     private DBFiledTypeComboBox returnType;
@@ -247,8 +247,13 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
      */
     private void initParamTableStyle() {
         boolean showCharset = this.target.showCharsetColumns();
-        this.charsetColumn.setVisible(showCharset);
-        this.collationColumn.setVisible(showCharset);
+        if (showCharset) {
+            this.charsetColumn.display();
+            this.collationColumn.display();
+        } else {
+            this.charsetColumn.disappear();
+            this.collationColumn.disappear();
+        }
         // 函数/过程参数表统一展示 mode 列；函数下拉只给 IN（由参数对象按 functionParam 构造）
     }
 
@@ -305,7 +310,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
             this.function = this.target.designSelectFunction(this.function.getName(), this.specificName());
-            DBRoutineSchema rs = this.function instanceof DBRoutineSchema s ? s : null;
+            DBRoutine rs = this.function instanceof DBRoutine s ? s : null;
             this.comment.text(rs == null ? null : rs.getComment());
             if (this.definition != null) {
                 this.definition.text(rs == null ? null : rs.getDefinition());
@@ -318,13 +323,13 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         }
         this.initReturnInfo();
         if (this.advanced != null) {
-            this.advanced.init(this.target, (DBRoutineSchema) this.function, this.newData);
+            this.advanced.init(this.target, (DBRoutine) this.function, this.newData);
         }
         FXUtil.runPulse(() -> this.initiating = false);
     }
 
     @SuppressWarnings("unchecked")
-    private java.util.List<DBObject> routineParams(DBRoutineSchema routine) {
+    private java.util.List<DBObject> routineParams(DBRoutine routine) {
         Object params = null;
         try {
             params = routine.getClass().getMethod("getParams").invoke(routine);
@@ -418,7 +423,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         try {
             DBFunction temp = this.tempData();
             if (this.advanced != null) {
-                String validation = this.advanced.validate(temp instanceof DBRoutineSchema rs ? rs : null);
+                String validation = this.advanced.validate(temp instanceof DBRoutine rs ? rs : null);
                 if (StringUtil.isNotBlank(validation)) {
                     MessageBox.error(validation, this.getWindow());
                     return;
@@ -465,7 +470,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                 temp.setSchema(this.function.getSchema());
             }
         }
-        if (temp instanceof DBRoutineSchema rs) {
+        if (temp instanceof DBRoutine rs) {
             this.target.setRoutineParams(rs, this.tableParams());
             if (StringUtil.isNotBlank(this.specificName())) {
                 rs.setSpecificName(this.specificName());
@@ -595,7 +600,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
      * @return 具体名称
      */
     public String specificName() {
-        return this.function instanceof DBRoutineSchema rs && StringUtil.isNotBlank(rs.getSpecificName())
+        return this.function instanceof DBRoutine rs && StringUtil.isNotBlank(rs.getSpecificName())
                 ? rs.getSpecificName() : null;
     }
 

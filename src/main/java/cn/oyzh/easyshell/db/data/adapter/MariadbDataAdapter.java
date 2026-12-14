@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataDumpHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
@@ -97,7 +98,9 @@ public class MariadbDataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return null;
+        String database = ((ShellMariadbClient) client).getShellConnect() == null
+                ? null : ((ShellMariadbClient) client).getShellConnect().getDatabase();
+        return StringUtil.isBlank(database) ? null : database;
     }
 
     @Override

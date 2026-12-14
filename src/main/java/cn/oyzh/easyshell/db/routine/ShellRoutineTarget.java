@@ -8,11 +8,10 @@ import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -132,7 +131,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
      * @return 参数列表，读取失败返回 {@code null}
      */
     @SuppressWarnings("unchecked")
-    default List<DBRoutineParam> routineParams(DBRoutineSchema routine) {
+    default List<DBRoutineParam> routineParams(DBRoutine routine) {
         Object value = ShellRoutineTarget.readProperty(routine, "getParams");
         return value instanceof List<?> list ? (List<DBRoutineParam>) list : null;
     }
@@ -143,7 +142,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
      * @param routine 方言例程对象
      * @param params  参数列表
      */
-    default void setRoutineParams(DBRoutineSchema routine, List<? extends DBRoutineParam> params) {
+    default void setRoutineParams(DBRoutine routine, List<? extends DBRoutineParam> params) {
         ShellRoutineTarget.writeProperty(routine, "setParams", params);
     }
 

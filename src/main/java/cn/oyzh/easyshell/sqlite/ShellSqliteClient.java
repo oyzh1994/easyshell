@@ -108,6 +108,8 @@ import java.util.stream.Collectors;
  */
 public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
+    public static final String DEFAULT_DB_NAME = "main";
+
     // ===== 连接与属性 =====
 
     /**
@@ -498,11 +500,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         try {
             this.executeSqlSimple(dbName, null, renameSql);
         } catch (ShellException ex) {
-            // SQLite 重命名会解析全部视图，存在失效视图时需临时卸载再恢复
-            if (!this.isBrokenViewRenameError(ex)) {
+            // SQLite 重命名会重新解析全部视图与触发器，存在失效对象时需临时卸载再恢复
+            if (!this.isBrokenSchemaRenameError(ex)) {
                 throw ex;
             }
-            this.renameTableWithBrokenViews(dbName, renameSql, ex);
+            this.renameTableWithBrokenSchema(dbName, oldName, newName, renameSql, ex);
         }
     }
 
@@ -1603,6 +1605,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         Map<String, String> views = this.dependentViews(dbName, originalName);
         List<SQLiteIndex> indexes = this.selectIndexes(this.indexesParam(dbName, null, originalName));
         Collection<SQLiteTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, originalName));
+        // 重命名临时表时 SQLite 会重新解析全部视图与触发器，库中失效对象会阻断修改；
+        // 临时卸载与本表无关的对象，待重建完成后按原定义恢复并同步改写表名引用。
+        Map<String, String> otherViews = this.dependentViews(dbName, null).entrySet().stream()
+                .filter(entry -> !views.containsKey(entry.getKey()))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                        (left, right) -> left, LinkedHashMap::new));
+        Map<String, String> otherTriggers = new LinkedHashMap<>();
+        for (SQLiteTrigger trigger : this.loadTriggers(dbName)) {
+            if (StringUtil.equalsIgnoreCase(trigger.getTableName(), originalName)) {
+                continue;
+            }
+            if (StringUtil.isNotBlank(trigger.getCreateDefinition())) {
+                otherTriggers.put(trigger.getName(), trigger.getCreateDefinition());
+            }
+        }
 
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
         String createTemporary = SQLiteTableCreateSqlGenerator.createTable(
@@ -1611,7 +1628,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         List<String> copyTargetColumns = new ArrayList<>();
         List<String> copySourceColumns = new ArrayList<>();
         for (SQLiteColumn column : table.getColumns()) {
-            if (column.isGenerated()) {
+            // 改名后立即删除的字段仍会随 deleteItems 传入，建表定义已过滤，拷贝列表也需同步过滤
+            if (column == null || column.isDeleted() || column.isGenerated()) {
                 continue;
             }
             String sourceName = StringUtil.blankToDefault(column.originalName(), column.getName());
@@ -1624,6 +1642,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             copySourceColumns.add(SQLiteGeneratorUtil.quote(sourceName));
         }
         StringBuilder script = new StringBuilder("BEGIN;\n");
+        otherTriggers.keySet().forEach(name -> script.append("DROP TRIGGER IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        otherViews.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
         for (String name : dropIndexNames) {
             if (StringUtil.isNotBlank(name)) {
                 script.append("DROP INDEX IF EXISTS ")
@@ -1678,6 +1700,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
         }
         views.forEach((name, definition) -> script.append(SQLiteGeneratorUtil.replaceTableReference(
+                definition, originalName, table.getName())).append(";\n"));
+        otherViews.forEach((name, definition) -> script.append(SQLiteGeneratorUtil.replaceTableReference(
+                definition, originalName, table.getName())).append(";\n"));
+        otherTriggers.forEach((name, definition) -> script.append(SQLiteGeneratorUtil.replaceTableReference(
                 definition, originalName, table.getName())).append(";\n"));
         script.append("COMMIT;");
         this.executeScript(dbName, script.toString());
@@ -2650,74 +2676,65 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 在存在失效视图时完成表重命名。
+     * 在存在失效视图或触发器时完成表重命名。
      * <p>
-     * SQLite 重命名表会解析全部视图，库中若有失效视图会阻断重命名；
-     * 此处临时卸载失效视图及其触发器，重命名完成后再按原定义恢复。
+     * SQLite 重命名表会重新解析库中全部视图与触发器，任一对象存在失效引用
+     * （如触发器引用了表中不存在的 NEW.id）都会阻断重命名；此处临时卸载全部
+     * 视图与触发器，重命名完成后按原定义恢复并同步改写被引用的表名。
      *
      * @param dbName    库名称
+     * @param oldName   原表名
+     * @param newName   新表名
      * @param renameSql 重命名语句
      * @param cause     原始异常
      */
-    private void renameTableWithBrokenViews(String dbName, String renameSql, ShellException cause) {
-        Map<String, String> brokenViews = this.dependentViews(dbName, null).entrySet().stream()
-                .filter(entry -> this.isBrokenView(dbName, entry.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
-                        (left, right) -> left, LinkedHashMap::new));
-        if (brokenViews.isEmpty()) {
+    private void renameTableWithBrokenSchema(String dbName, String oldName, String newName,
+                                             String renameSql, ShellException cause) {
+        Map<String, String> views = this.dependentViews(dbName, null);
+        Map<String, String> triggers = this.schemaTriggers(dbName);
+        if (views.isEmpty() && triggers.isEmpty()) {
             throw cause;
         }
-        Map<String, String> triggers = this.viewTriggers(dbName, brokenViews.keySet());
         StringBuilder script = new StringBuilder("BEGIN;\n");
         triggers.keySet().forEach(name -> script.append("DROP TRIGGER IF EXISTS ")
                 .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
-        brokenViews.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
+        views.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
                 .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
         script.append(renameSql).append(";\n");
-        brokenViews.values().forEach(definition -> script.append(definition).append(";\n"));
-        triggers.values().forEach(definition -> script.append(definition).append(";\n"));
+        views.values().forEach(definition -> script.append(
+                SQLiteGeneratorUtil.replaceTableReference(definition, oldName, newName)).append(";\n"));
+        triggers.values().forEach(definition -> script.append(
+                SQLiteGeneratorUtil.replaceTableReference(definition, oldName, newName)).append(";\n"));
         script.append("COMMIT;");
         this.executeScript(dbName, script.toString());
     }
 
     /**
-     * 是否失效视图。
-     *
-     * @param viewName 视图名称
-     * @param dbName 数据库名称
-     * @return 结果
-     */
-    private boolean isBrokenView(String dbName, String viewName) {
-        try {
-            this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
-            return false;
-        } catch (Exception ex) {
-            return this.isMissingSchemaReference(ex);
-        }
-    }
-
-    /**
-     * 是否失效视图导致的表重命名错误。
+     * 是否失效视图或触发器导致的表重命名错误。
      *
      * @param throwable 异常
      * @return 结果
      */
-    private boolean isBrokenViewRenameError(Throwable throwable) {
-        return this.errorMessage(throwable).toLowerCase(Locale.ROOT).contains("error in view ");
-    }
-
-    /**
-     * 是否缺少表、字段或函数引用。
-     *
-     * @param throwable 异常
-     * @return 结果
-     */
-    private boolean isMissingSchemaReference(Throwable throwable) {
+    private boolean isBrokenSchemaRenameError(Throwable throwable) {
         String message = this.errorMessage(throwable).toLowerCase(Locale.ROOT);
-        return message.contains("no such table")
-                || message.contains("no such column")
-                || message.contains("no such function")
-                || message.contains("malformed database schema");
+        return message.contains("error in view ") || message.contains("error in trigger ");
+    }
+
+    /**
+     * 加载库中全部触发器定义。
+     *
+     * @param dbName 库名称
+     * @return 触发器名称与创建语句
+     */
+    private Map<String, String> schemaTriggers(String dbName) {
+        Map<String, String> triggers = new LinkedHashMap<>();
+        for (SQLiteTrigger trigger : this.loadTriggers(dbName)) {
+            String definition = trigger.getCreateDefinition();
+            if (StringUtil.isNotBlank(definition)) {
+                triggers.put(trigger.getName(), definition);
+            }
+        }
+        return triggers;
     }
 
     /**

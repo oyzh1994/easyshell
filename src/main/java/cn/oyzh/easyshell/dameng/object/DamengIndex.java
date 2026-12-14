@@ -105,8 +105,7 @@ public class DamengIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     @Override
     public DBIndexMethodComboBox getMethodControl() {
         DBIndexMethodComboBox comboBox = new DBIndexMethodComboBox(this.getDialect());
-        comboBox.clearItems();
-        comboBox.addItems(ShellIndexHelper.damengIndexMethodOptions(this.getMethod()));
+        comboBox.setItem(ShellIndexHelper.damengIndexMethodOptions(this.getMethod()));
         return ShellDBIndexControlHelper.methodControl(comboBox, this);
     }
 

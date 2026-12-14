@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-29
  */
-public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBRoutineSchema, DBNameObject, ObjectCopier<H2Routine> {
+public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBRoutine, DBNameObject, ObjectCopier<H2Routine> {
 
     @Override
     public DBDialect getDialect() {

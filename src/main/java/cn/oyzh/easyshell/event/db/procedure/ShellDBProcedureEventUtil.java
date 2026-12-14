@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.event.db.procedure;
 
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
@@ -43,7 +43,7 @@ public class ShellDBProcedureEventUtil {
         event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewProcedureName(newName);
-        if (treeItem.value() instanceof DBRoutineSchema routine) {
+        if (treeItem.value() instanceof DBRoutine routine) {
             event.setSpecificName(routine.getSpecificName());
         }
         // 树节点随后会把对象名改为 newName，必须同步派发，否则按旧名定位的 tab 关不掉

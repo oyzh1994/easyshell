@@ -753,9 +753,14 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         // MySQL/MariaDB 不支持 CREATE OR REPLACE TRIGGER，变更触发器被生成器拆成
         // 「DROP TRIGGER 旧 → CREATE TRIGGER 新」两条独立语句；DDL 隐式提交使 rollback
         // 无法撤销已执行的 DROP，一旦 CREATE 失败旧触发器永久丢失。
-        // 与索引/外键一致：批次执行前按 originalName 捕获旧定义，catch 里重建。
+        // 同理，外键变更被拆成「DROP FOREIGN KEY 旧 → ADD CONSTRAINT 新」两条独立语句，
+        // 后续任一语句失败都会让旧外键永久丢失（再次保存会报 Can't DROP FOREIGN KEY）。
+        // 批次执行前按 originalName 捕获旧定义，catch 里重建。
         Map<String, String[]> triggerBackup = ShellDdlHelper.captureDroppedTriggers(
                 this, param.getTriggers());
+        Map<String, String[]> fkBackup = ShellDdlHelper.captureDroppedForeignKeys(
+                param.getForeignKeys(), this.getDialect(),
+                param.dbName(), param.getSchema(), param.tableName());
         try {
             List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
             // 无变化
@@ -775,7 +780,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
-            // 补偿：按快照重建批次里被 DROP 的触发器，恢复保存前状态（恢复失败以 suppressed 附加）
+            // 补偿：按快照重建批次里被 DROP 的外键/触发器，恢复保存前状态（恢复失败以 suppressed 附加）
+            ShellDdlHelper.restoreForeignKeys(this, fkBackup, ex);
             ShellDdlHelper.restoreTriggers(this, triggerBackup, ex);
             throw new ShellException(ex);
         }

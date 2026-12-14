@@ -1,24 +1,24 @@
 package cn.oyzh.easyshell.sqlite.object;
 
-import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.fx.plus.controls.button.FXCheckBox;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
-import cn.oyzh.fx.db.index.DBIndexColumn;
-import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
-import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
+import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.i18n.I18nHelper;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -119,7 +119,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     /**
      * 创建索引
      *
-     * @param tableName 表名称
+     * @param tableName  表名称
      * @param columnName 列名称
      * @return 处理结果
      */
@@ -134,11 +134,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         return index;
     }
 
-    /**
-     * 获取名称控件
-     *
-     * @return 获取到的名称控件
-     */
+    @Override
     public ClearableTextField getNameControl() {
         ClearableTextField field = new ClearableTextField();
         if (StringUtil.isEmpty(this.getName())) {
@@ -340,11 +336,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
                 ? value : value.substring(0, end);
     }
 
-    /**
-     * 获取Where控件
-     *
-     * @return 获取到的Where控件
-     */
+    @Override
     public ClearableTextField getWhereControl() {
         ClearableTextField field = new ClearableTextField();
         field.setPromptText(I18nHelper.pleaseInputContent());
@@ -359,11 +351,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         return field;
     }
 
-    /**
-     * 创建定义编辑控件
-     *
-     * @return 定义编辑控件
-     */
+   @Override
     public EditorEnlargeTextFiled getDefinitionControl() {
         return ShellDBIndexControlHelper.definitionControl(this, true);
     }
@@ -384,11 +372,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
                 : sql.substring(open + 1, close).trim();
     }
 
-    /**
-     * 获取Where
-     *
-     * @return 获取到的Where
-     */
+    @Override
     public String getWhere() {
         String sql = StringUtil.blankToDefault(this.getDefinition(), "");
         int open = this.indexColumnStart(sql);
@@ -416,9 +400,9 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     /**
      * 构建Definition
      *
-     * @param name 名称
+     * @param name    名称
      * @param columns 参数
-     * @param where 参数
+     * @param where   参数
      * @return 结果字符串
      */
     private String buildDefinition(String name, String columns, String where) {
@@ -484,7 +468,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     /**
      * 获取skipIdentifier
      *
-     * @param sql SQL
+     * @param sql   SQL
      * @param start 参数
      * @return 处理结果
      */
@@ -522,7 +506,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     /**
      * 获取skipWhitespace
      *
-     * @param sql SQL
+     * @param sql   SQL
      * @param start 参数
      * @return 处理结果
      */
@@ -537,8 +521,8 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     /**
      * 判断是否matchesKeyword
      *
-     * @param sql SQL
-     * @param start 参数
+     * @param sql     SQL
+     * @param start   参数
      * @param keyword 参数
      * @return 是否满足条件
      */
@@ -552,7 +536,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     /**
      * 获取matchingParenthesis
      *
-     * @param sql SQL
+     * @param sql       SQL
      * @param openIndex open索引
      * @return 处理结果
      */

@@ -157,6 +157,10 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
+            // UI「新增后删除」的字段仍会随 deleteItems 传入，建表定义必须忽略它们
+            if (column == null || column.isDeleted()) {
+                continue;
+            }
             String serialType = ((PostgresqlColumn) column).getSerialType();
             builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(" ").append(serialType == null ? column.getType() : serialType);
@@ -270,7 +274,12 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
-                builder.append(");");
+                builder.append(")");
+                String where = ShellIndexHelper.stripTerminator(index.getWhere());
+                if (StringUtil.isNotBlank(where)) {
+                    builder.append(" WHERE ").append(where);
+                }
+                builder.append(";");
                 this.sqlList.add(builder.toString());
             }
         }

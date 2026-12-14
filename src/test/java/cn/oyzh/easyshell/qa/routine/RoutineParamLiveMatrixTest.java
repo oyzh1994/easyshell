@@ -43,6 +43,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
@@ -55,11 +56,13 @@ import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -78,8 +81,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * 函数/过程参数与返回值深入矩阵 · 真库。
  *
- * <p>覆盖参数新增、类型/长度/名称变更、删除、返回值类型/长度/名称变更、定义变更、
- * 过程参数生命周期，以及 DB2 同名重载的 SPECIFIC NAME 精确定位。各方言按能力分流，
+ * <p>覆盖参数新增、类型/长度/名称变更、删除、设计页删除共享参数快照、返回值类型/长度/名称变更、定义变更、
+ * 过程参数生命周期、MySQL/MariaDB 字符串参数「带字符集/排序规则但不填长度」的默认长度回退，
+ * 以及 DB2 同名重载的 SPECIFIC NAME 精确定位。各方言按能力分流，
  * 不支持的场景显式 SKIP 并给出原因。</p>
  *
  * @author oyzh
@@ -251,9 +255,11 @@ public class RoutineParamLiveMatrixTest {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
         String fn = "QA_PAR_FN_" + suffix;
         String strFn = "QA_PAR_STR_" + suffix;
+        String charFn = "QA_PAR_CHAR_" + suffix;
         String retFn = "QA_PAR_RET_" + suffix;
         String retLenFn = "QA_PAR_RETLEN_" + suffix;
         String outFn = "QA_PAR_OUT_" + suffix;
+        String uiFn = "QA_PAR_UI_" + suffix;
         String proc = "QA_PAR_PROC_" + suffix;
         String audit = "QA_PAR_AUDIT_" + suffix;
         String a = name(l, "A");
@@ -334,6 +340,46 @@ public class RoutineParamLiveMatrixTest {
             ScenarioAssert.equals(18L, callFunction(l, fn, "9"), "函数定义变更未生效");
         });
 
+        if (l.dialect == DBDialect.POSTGRESQL) {
+            check(l, matrix, "function-delete-param-design-snapshot",
+                    "设计页删除参数对象后保存不会回显", () -> {
+                        createFunction(l, uiFn,
+                                List.of(param(l, a, bigType(l), null), param(l, b, intType(l), null)),
+                                ret(l, bigType(l), null), functionBody(l, a + " + " + b), null);
+                        DBFunctionSelectParam select = new DBFunctionSelectParam(l.database, l.schema, uiFn);
+                        select.setFull(true);
+                        DBFunction original = l.client.selectFunctions(select).get(0);
+                        List<DBRoutineParam> params = mutableParams(l, original);
+                        DBFunction temp = newFunction(l, uiFn, params, ret(l, bigType(l), null),
+                                functionBody(l, a + " + 1"), null);
+                        // 模拟设计页：编辑参数与原函数共享对象，删除标记直接写在共享对象上
+                        ShellRoutineTarget.writeProperty(original, "setParams", params);
+                        params.get(1).setDeleted(true);
+                        ShellFunctionTarget snapshotTarget = (ShellFunctionTarget) Proxy.newProxyInstance(
+                                ShellFunctionTarget.class.getClassLoader(),
+                                new Class<?>[]{ShellFunctionTarget.class},
+                                (proxy, method, args) -> switch (method.getName()) {
+                                    case "newRoutineParam" -> new PostgresqlRoutineParam();
+                                    case "newReturnParam" -> new PostgresqlRoutineParam();
+                                    case "applyOriginalFunctionParams" ->
+                                            InvocationHandler.invokeDefault(proxy, method, args);
+                                    default -> null;
+                                });
+                        snapshotTarget.applyOriginalFunctionParams(temp, original);
+
+                        DBFunctionAlertParam alert = new DBFunctionAlertParam<>(l.database, l.schema);
+                        alert.setFunction(temp);
+                        l.client.alertFunction(alert);
+
+                        List<DBRoutineParam> reloaded = mutableParams(l, l.client.selectFunctions(select).get(0));
+                        ScenarioAssert.equals(1, reloaded.size(), "删除的参数保存后又回显");
+                        ScenarioAssert.equals(10L, callFunction(l, uiFn, "9"), "删除后函数结果不正确");
+                    });
+        } else {
+            ScenarioAssert.skip(l.driver, matrix, "function-delete-param-design-snapshot", "capability",
+                    "该方言不存在 PostgreSQL 重建函数签名场景");
+        }
+
         if (l.dialect == DBDialect.ORACLE) {
             ScenarioAssert.skip(l.driver, matrix, "function-change-param-length", "capability",
                     "Oracle PL/SQL 例程形参不允许长度约束");
@@ -350,6 +396,20 @@ public class RoutineParamLiveMatrixTest {
                 st.strRet = nextRet;
                 ScenarioAssert.equals(longText, callFunction(l, strFn, "'" + longText + "'"), "参数长度扩展未生效");
             });
+        }
+
+        if (l.dialect == DBDialect.MYSQL || l.dialect == DBDialect.MARIADB) {
+            check(l, matrix, "function-param-charset-default-size", "字符串参数带字符集/排序规则但未填长度时可创建并调用", () -> {
+                DBRoutineParam charParam = param(l, a, strType(l), null);
+                charParam.setCharset("UTF8MB4");
+                charParam.setCollation("UTF8MB4_GENERAL_CI");
+                charParam.initStatus();
+                createFunction(l, charFn, List.of(charParam), ret(l, strType(l), 60), functionBody(l, a), null);
+                ScenarioAssert.equals("abc", callFunction(l, charFn, "'abc'"), "带字符集参数的字符串函数调用失败");
+            });
+        } else {
+            ScenarioAssert.skip(l.driver, matrix, "function-param-charset-default-size", "capability",
+                    "该方言不使用 MySQL/MariaDB 的字符集/排序规则例程参数语法");
         }
 
         check(l, matrix, "function-return-type-change", "返回值类型由整型改为大整数", () -> {
@@ -455,14 +515,14 @@ public class RoutineParamLiveMatrixTest {
                 assertEquals("同名重载数量不正确", 2, overloads.size());
                 DBFunction target = null;
                 for (DBFunction f : overloads) {
-                    if (f instanceof DBRoutineSchema rs && rs.getDefinition() != null
+                    if (f instanceof DBRoutine rs && rs.getDefinition() != null
                             && rs.getDefinition().contains(" + 1")) {
                         target = f;
                         break;
                     }
                 }
                 assertNotNull("未找到整型重载", target);
-                String specific = ((DBRoutineSchema) target).getSpecificName();
+                String specific = ((DBRoutine) target).getSpecificName();
                 assertNotNull("DB2 重载未回读 SPECIFIC NAME", specific);
 
                 DBFunctionAlertParam<DBFunction> alert = new DBFunctionAlertParam<>(l.database, l.schema);
@@ -482,7 +542,7 @@ public class RoutineParamLiveMatrixTest {
                     "该方言没有 DB2 SPECIFIC NAME 重载定位契约");
         }
 
-        for (String fnName : List.of(fn, strFn, retFn, retLenFn, outFn, "QA_PAR_OVL_" + suffix)) {
+        for (String fnName : List.of(fn, strFn, charFn, retFn, retLenFn, outFn, uiFn, "QA_PAR_OVL_" + suffix)) {
             for (DBFunction f : l.client.selectFunctions(new DBFunctionSelectParam(l.database, l.schema, fnName))) {
                 try {
                     l.client.dropFunction(f);
@@ -518,7 +578,7 @@ public class RoutineParamLiveMatrixTest {
         function.setSchema(l.schema);
         ShellRoutineTarget.writeProperty(function, "setParams", params);
         ShellRoutineTarget.writeProperty(function, "setReturnParam", ret);
-        DBRoutineSchema schema = (DBRoutineSchema) function;
+        DBRoutine schema = (DBRoutine) function;
         schema.setDefinition(body);
         if (specific != null) {
             schema.setSpecificName(specific);
@@ -545,7 +605,7 @@ public class RoutineParamLiveMatrixTest {
         procedure.setDbName(l.database);
         procedure.setSchema(l.schema);
         ShellRoutineTarget.writeProperty(procedure, "setParams", params);
-        ((DBRoutineSchema) procedure).setDefinition(body);
+        ((DBRoutine) procedure).setDefinition(body);
         return procedure;
     }
 
@@ -690,7 +750,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static DBFunction findBySpecific(Lane l, String name, String specific) {
         for (DBFunction function : l.client.selectFunctions(new DBFunctionSelectParam(l.database, l.schema, name))) {
-            if (function instanceof DBRoutineSchema rs && specific.equalsIgnoreCase(rs.getSpecificName())) {
+            if (function instanceof DBRoutine rs && specific.equalsIgnoreCase(rs.getSpecificName())) {
                 return function;
             }
         }

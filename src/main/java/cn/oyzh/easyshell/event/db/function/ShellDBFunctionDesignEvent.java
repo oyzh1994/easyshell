@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.event.db.function;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.routine.DBFunction;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 
 /**
  * 数据库函数设计事件
@@ -32,7 +32,7 @@ public class ShellDBFunctionDesignEvent extends Event<DBFunction> {
      * @return 具体名称
      */
     public String specificName() {
-        return this.data() instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
+        return this.data() instanceof DBRoutine routine ? routine.getSpecificName() : null;
     }
 
     /**

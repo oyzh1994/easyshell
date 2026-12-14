@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.tabs.oracle.function;
 
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import javafx.fxml.FXML;
@@ -39,7 +39,7 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
     private FXCheckBox resultCache;
 
     @Override
-    public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {
+    public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         this.securityType.init(DBDialect.ORACLE);
         if (newData) {
             this.securityType.selectFirst();
@@ -68,7 +68,7 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
     }
 
     @Override
-    public void apply(DBRoutineSchema routine) {
+    public void apply(DBRoutine routine) {
         StringBuilder c = new StringBuilder();
         if (this.parallelEnable.isSelected()) {
             c.append(",PARALLEL_ENABLE");

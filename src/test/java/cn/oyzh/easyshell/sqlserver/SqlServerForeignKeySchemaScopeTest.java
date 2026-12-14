@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlserver;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.fx.db.ShellDBSelectTextField;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerForeignKey;
@@ -150,12 +151,12 @@ public class SqlServerForeignKeySchemaScopeTest {
             SqlServerForeignKey foreignKey = new SqlServerForeignKey("fk_new");
             foreignKey.setDbName(DB);
             foreignKey.setReferencedDatabase(SCHEMA);
-            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
                     foreignKey, trackingClient);
             assertEquals("模式下拉查询次数不正确", 1, queriedDatabases.size());
             assertEquals("模式下拉未按外键所属库查询", DB, queriedDatabases.get(0));
-            assertTrue("模式下拉未列出当前库的用户模式: " + combo.getItems(),
-                    combo.getItems().contains(SCHEMA));
+            assertTrue("模式下拉未列出当前库的用户模式: " + field.getAllItems(),
+                    field.getAllItems().contains(SCHEMA));
         });
     }
 
@@ -185,12 +186,12 @@ public class SqlServerForeignKeySchemaScopeTest {
             foreignKey.setDbName(DB);
             foreignKey.setSchema(SCHEMA);
             foreignKey.setReferencedDatabase(SCHEMA);
-            DBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedTableControl(
                     foreignKey, trackingClient);
             assertEquals("引用表下拉查询次数不正确", 1, calls.size());
             assertEquals("引用表下拉未传外键所属库", DB, calls.get(0)[0]);
             assertEquals("引用表下拉未按当前模式查询", SCHEMA, calls.get(0)[1]);
-            assertEquals("引用表下拉未列出父表", "PARENT", combo.getItems().get(0));
+            assertEquals("引用表下拉未列出父表", "PARENT", field.getAllItems().get(0));
         });
     }
 

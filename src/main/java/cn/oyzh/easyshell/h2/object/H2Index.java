@@ -141,11 +141,7 @@ public class H2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<H
         return index;
     }
 
-    /**
-     * 获取名称控件
-     *
-     * @return 获取到的名称控件
-     */
+    @Override
     public ClearableTextField getNameControl() {
         ClearableTextField field = new ClearableTextField();
         if (StringUtil.isEmpty(this.getName())) {
@@ -365,11 +361,7 @@ public class H2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<H
         return comboBox;
     }
 
-    /**
-     * 创建定义编辑控件
-     *
-     * @return 定义编辑控件
-     */
+    @Override
     public EditorEnlargeTextFiled getDefinitionControl() {
         return ShellDBIndexControlHelper.definitionControl(this, true);
     }

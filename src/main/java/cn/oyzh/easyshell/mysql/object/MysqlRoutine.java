@@ -3,10 +3,8 @@ package cn.oyzh.easyshell.mysql.object;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.object.DBObject;
-
-import java.util.List;
 
 /**
  * MySQL存储程序结构
@@ -14,39 +12,39 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlRoutineSchema extends DBObject implements DBRoutineSchema, ObjectComparator<MysqlRoutineSchema> {
+public class MysqlRoutine extends DBObject implements DBRoutine, ObjectComparator<MysqlRoutine> {
 
     @Override
     public DBDialect getDialect() {
         return DBDialect.MYSQL;
     }
 
-    /**
-     * 参数列表
-     */
-    private List<MysqlRoutineParam> params;
-
-    /**
-     * 获取参数列表
-     *
-     * @return 参数列表
-     */
-    public List<MysqlRoutineParam> getParams() {
-        return params;
-    }
-
-    /**
-     * 设置参数列表
-     *
-     * @param params 参数列表
-     */
-    public void setParams(List<MysqlRoutineParam> params) {
-        this.params = params;
-    }
+//    /**
+//     * 参数列表
+//     */
+//    private List<MysqlRoutineParam> params;
+//
+//    /**
+//     * 获取参数列表
+//     *
+//     * @return 参数列表
+//     */
+//    public List<MysqlRoutineParam> getParams() {
+//        return params;
+//    }
+//
+//    /**
+//     * 设置参数列表
+//     *
+//     * @param params 参数列表
+//     */
+//    public void setParams(List<MysqlRoutineParam> params) {
+//        this.params = params;
+//    }
 
     @Override
     public void setCreateDefinition(String createDefinition) {
-        DBRoutineSchema.super.setCreateDefinition(createDefinition);
+        DBRoutine.super.setCreateDefinition(createDefinition);
         if (StringUtil.isNotBlank(createDefinition)) {
             String[] arr = createDefinition.split(" ");
             for (String string : arr) {
@@ -67,7 +65,7 @@ public class MysqlRoutineSchema extends DBObject implements DBRoutineSchema, Obj
     }
 
     @Override
-    public boolean compare(MysqlRoutineSchema routine) {
+    public boolean compare(MysqlRoutine routine) {
         if (routine == null) {
             return false;
         }

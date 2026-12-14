@@ -113,6 +113,26 @@ public class ShellDataDBTextField extends SelectTextFiled<String> {
     }
 
     /**
+     * 获取全部候选作用域（未过滤）。
+     *
+     * @return 候选作用域
+     */
+    public List<String> getAllScopes() {
+        return new ArrayList<>(this.scopes);
+    }
+
+    /**
+     * 未选中作用域时自动选中首个候选。
+     */
+    public void selectFirstIfBlank() {
+        FXUtil.runWait(() -> {
+            if (StringUtil.isBlank(this.getSelectedItem()) && !this.scopes.isEmpty()) {
+                this.selectItem(this.scopes.get(0));
+            }
+        });
+    }
+
+    /**
      * 获取适配器
      *
      * @return 适配器

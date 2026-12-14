@@ -142,6 +142,29 @@ public class ShellDBIndexControlHelper {
     }
 
     /**
+     * 构造索引条件编辑控件。
+     *
+     * @param index       索引
+     * @param markChanged 编辑后是否标记为已变更
+     * @return 条件编辑控件
+     */
+    public static ClearableTextField whereControl(DBIndex index, boolean markChanged) {
+        ClearableTextField textField = new ClearableTextField();
+        textField.setFlexWidth("100% - 12");
+        textField.setPromptText(I18nHelper.pleaseInputContent());
+        textField.setText(index.getWhere());
+        textField.addTextChangeListener((observable, oldValue, newValue) -> {
+            index.setWhere(newValue);
+            if (markChanged) {
+                index.setChanged(true);
+            }
+        });
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
      * 构造方式选择控件。
      *
      * @param comboBox 方言提供的方式下拉框

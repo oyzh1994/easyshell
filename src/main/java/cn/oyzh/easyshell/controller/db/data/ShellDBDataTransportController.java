@@ -489,6 +489,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
                     this.sourceDatabase.enable();
                     this.sourceDatabase.init(this.adapter, client, StringUtil.blankToDefault(this.defaultScope,
                             this.adapter.defaultScope(client)));
+                    this.sourceDatabase.selectFirstIfBlank();
                 } else {
                     this.sourceHost.clear();
                     this.sourceType.clear();
@@ -516,6 +517,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
                     this.targetVersion.text(targetAdapter.version(client));
                     this.targetDatabase.enable();
                     this.targetDatabase.init(targetAdapter, client, targetAdapter.defaultScope(client));
+                    this.targetDatabase.selectFirstIfBlank();
                 } else {
                     this.targetHost.clear();
                     this.targetType.clear();

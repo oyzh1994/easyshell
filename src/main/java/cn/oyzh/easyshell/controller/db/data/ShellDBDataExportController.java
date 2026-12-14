@@ -386,6 +386,10 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
             // 未指定作用域时预选默认作用域，避免首次打开时对象列表为空
             this.database.init(this.adapter, this.dbClient, this.adapter.defaultScope(this.dbClient));
             this.database.enable();
+            // 方言未给出默认作用域时回退到首个候选项，避免对象列表为空
+            if (StringUtil.isBlank(this.database.getSelectedItem()) && !this.database.getItems().isEmpty()) {
+                this.database.selectFirst();
+            }
             String scope = this.database.getSelectedItem();
             if (StringUtil.isBlank(this.scope) && StringUtil.isNotBlank(scope)) {
                 this.scope = scope;
