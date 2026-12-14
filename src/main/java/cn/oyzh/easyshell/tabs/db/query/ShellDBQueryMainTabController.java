@@ -30,6 +30,7 @@ import javafx.scene.input.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 统一数据库查询主标签页控制器。
@@ -51,6 +52,11 @@ public class ShellDBQueryMainTabController extends RichTabController {
      * 未保存标志位
      */
     private boolean unsaved;
+
+    /**
+     * 正在执行查询/解释，避免重复触发导致回调落到 FX 线程执行 SQL
+     */
+    private final AtomicBoolean running = new AtomicBoolean(false);
 
     /**
      * 查询页目标
@@ -223,13 +229,22 @@ public class ShellDBQueryMainTabController extends RichTabController {
      */
     @FXML
     private void run() {
+        if (!this.running.compareAndSet(false, true)) {
+            return;
+        }
         String sql;
         if (this.queryArea.isSelectedText()) {
             sql = this.queryArea.getSelectedText();
         } else {
             sql = this.queryArea.getTextTrim();
         }
-        StageManager.showMask(this.getWindow(), () -> this.doRun(sql));
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                this.doRun(sql);
+            } finally {
+                this.running.set(false);
+            }
+        });
     }
 
     /**
@@ -254,40 +269,53 @@ public class ShellDBQueryMainTabController extends RichTabController {
      */
     private void doRun(String sql) {
         try {
-            this.resultTabPane.disable();
+            FXUtil.runWait(this.resultTabPane::disable);
             DBQueryResults<? extends DBQueryResult> results = this.target.executeSql(sql);
             // SQL 方式建表等 DDL 不经过设计页事件，执行后主动刷新补全索引
             if (ShellDdlHelper.isDdl(sql)) {
                 this.queryArea.activateIndex();
                 this.target.refreshIndex();
             }
-            this.clearTabs();
-            int showType = 1;
-            this.infoTab.init(results, this.target.getDialect());
-            if (!results.isEmpty()) {
-                int index = 1;
-                for (DBQueryResult result : results.getResults()) {
-                    // 只有真正返回结果集列（SELECT 等）的语句才开查询结果 tab。
-                    // 非查询语句（DML/DDL）执行成功但没有结果集列，不应弹出空的结果 tab；
-                    // 这类语句的执行信息（影响行数）已在信息 tab 展示。
-                    if (hasQueryResult(result)) {
-                        FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
-                        this.resultTabPane.addTab(fxTab);
-                        showType = 2;
-                    }
+            DBQueryResults<? extends DBQueryResult> finalResults = results;
+            FXUtil.runWait(() -> this.renderResults(finalResults, false));
+        } catch (Exception ex) {
+            FXUtil.runWait(() -> MessageBox.exception(ex, this.getWindow()));
+        } finally {
+            FXUtil.runWait(this.resultTabPane::enable);
+        }
+    }
+
+    /**
+     * 在 FX 线程渲染查询结果。
+     *
+     * @param results 查询结果
+     * @param explain 是否为解释结果
+     */
+    private void renderResults(DBQueryResults<? extends DBQueryResult> results, boolean explain) {
+        this.clearTabs();
+        int showType = 1;
+        this.infoTab.init(results, this.target.getDialect());
+        if (results != null && !results.isEmpty()) {
+            int index = 1;
+            for (DBQueryResult result : results.getResults()) {
+                // 只有真正返回结果集列（SELECT 等）的语句才开结果 tab。
+                // 非查询语句（DML/DDL）执行成功但没有结果集列，不应弹出空的结果 tab；
+                // 这类语句的执行信息（影响行数）已在信息 tab 展示。
+                if (hasQueryResult(result)) {
+                    FXTab fxTab = explain
+                            ? this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++))
+                            : this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
+                    this.resultTabPane.addTab(fxTab);
+                    showType = 2;
                 }
             }
-            if (showType == 2) {
-                FXUtil.runLater(() -> this.resultTabPane.select(1));
-            } else {
-                FXUtil.runLater(() -> this.resultTabPane.selectFirst());
-            }
-            this.showNode(showType);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        } finally {
-            this.resultTabPane.enable();
         }
+        if (showType == 2) {
+            this.resultTabPane.select(1);
+        } else {
+            this.resultTabPane.selectFirst();
+        }
+        this.showNode(showType);
     }
 
     /**
@@ -295,34 +323,23 @@ public class ShellDBQueryMainTabController extends RichTabController {
      */
     @FXML
     private void explain() {
-        try {
-            String sql = this.queryArea.getTextTrim();
-            this.resultTabPane.disable();
-            DBQueryResults<? extends DBQueryResult> results = this.target.explainSql(sql);
-            this.clearTabs();
-            int showType = 1;
-            this.infoTab.init(results, this.target.getDialect());
-            if (!results.isEmpty()) {
-                int index = 1;
-                for (DBQueryResult result : results.getResults()) {
-                    if (hasQueryResult(result)) {
-                        FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
-                        this.resultTabPane.addTab(fxTab);
-                        showType = 2;
-                    }
-                }
-            }
-            if (showType == 2) {
-                FXUtil.runLater(() -> this.resultTabPane.select(1));
-            } else {
-                FXUtil.runLater(() -> this.resultTabPane.selectFirst());
-            }
-            this.showNode(showType);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        } finally {
-            this.resultTabPane.enable();
+        if (!this.running.compareAndSet(false, true)) {
+            return;
         }
+        String sql = this.queryArea.getTextTrim();
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                FXUtil.runWait(this.resultTabPane::disable);
+                DBQueryResults<? extends DBQueryResult> results = this.target.explainSql(sql);
+                DBQueryResults<? extends DBQueryResult> finalResults = results;
+                FXUtil.runWait(() -> this.renderResults(finalResults, true));
+            } catch (Exception ex) {
+                FXUtil.runWait(() -> MessageBox.exception(ex, this.getWindow()));
+            } finally {
+                FXUtil.runWait(this.resultTabPane::enable);
+                this.running.set(false);
+            }
+        });
     }
 
     /**

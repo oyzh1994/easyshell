@@ -20,12 +20,17 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * 查询结果 tab 行为测试：驱动真实查询主标签页控制器的 doRun，
@@ -61,21 +66,7 @@ public class QueryResultTabUiTest {
                     + driver.quote("NAME") + " VARCHAR(32))");
             driver.execute("INSERT INTO " + driver.quote(table) + " VALUES (1, 'a')");
 
-            ShellQueryTarget target = runOnFx(() -> {
-                ShellH2TreeView view = new ShellH2TreeView();
-                view.setClient(driver.client());
-                ShellDBTreeItem root = new ShellH2RootTreeItem(view);
-                view.root().addChild(root);
-                return ShellQueryTargets.of(root);
-            });
-            ShellDBQueryMainTabController controller = runOnFx(() -> {
-                ShellQuery query = new ShellQuery();
-                query.setContent("SELECT 1");
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/query/shellDBQueryMainTab.fxml");
-                ShellDBQueryMainTabController loaded = (ShellDBQueryMainTabController) result.getController();
-                loaded.init(query, target);
-                return loaded;
-            });
+            ShellDBQueryMainTabController controller = createController(driver);
 
             assertTabs(matrix, driver, controller, "select-opens-tab",
                     "SELECT " + driver.quote("ID") + " FROM " + driver.quote(table), 2,
@@ -97,6 +88,65 @@ public class QueryResultTabUiTest {
         } finally {
             driver.close();
         }
+    }
+
+    /**
+     * doRun 从后台线程调用时，SQL 保持后台执行，UI 渲染切回 FX 线程。
+     */
+    @Test
+    public void doRunFromBackgroundThreadUpdatesTabs() throws Throwable {
+        H2Driver driver = new H2Driver();
+        driver.open();
+        try {
+            String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
+            String table = TABLE + "_BG_" + suffix;
+            driver.execute("CREATE TABLE " + driver.quote(table) + " (" + driver.quote("ID") + " INTEGER)");
+            driver.execute("INSERT INTO " + driver.quote(table) + " VALUES (1)");
+            ShellDBQueryMainTabController controller = createController(driver);
+
+            AtomicReference<Throwable> error = new AtomicReference<>();
+            CountDownLatch done = new CountDownLatch(1);
+            Thread thread = new Thread(() -> {
+                try {
+                    invoke(controller, "doRun", "SELECT " + driver.quote("ID") + " FROM " + driver.quote(table));
+                } catch (Throwable ex) {
+                    error.set(ex);
+                } finally {
+                    done.countDown();
+                }
+            }, "qa-doRun-background");
+            thread.start();
+            assertTrue(done.await(20, TimeUnit.SECONDS));
+            if (error.get() != null) {
+                throw error.get();
+            }
+            FXTabPane pane = (FXTabPane) getField(controller, "resultTabPane");
+            int actual = runOnFx(() -> pane.getTabs() == null ? 0 : pane.getTabs().size());
+            assertEquals(2, actual);
+        } finally {
+            driver.close();
+        }
+    }
+
+    /**
+     * 创建绑定到 H2 目标的查询页控制器。
+     */
+    private static ShellDBQueryMainTabController createController(H2Driver driver) throws Throwable {
+        ShellQueryTarget target = runOnFx(() -> {
+            ShellH2TreeView view = new ShellH2TreeView();
+            view.setClient(driver.client());
+            ShellDBTreeItem root = new ShellH2RootTreeItem(view);
+            view.root().addChild(root);
+            return ShellQueryTargets.of(root);
+        });
+        return runOnFx(() -> {
+            ShellQuery query = new ShellQuery();
+            query.setContent("SELECT 1");
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/query/shellDBQueryMainTab.fxml");
+            ShellDBQueryMainTabController loaded = (ShellDBQueryMainTabController) result.getController();
+            loaded.init(query, target);
+            return loaded;
+        });
     }
 
     /**
