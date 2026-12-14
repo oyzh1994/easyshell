@@ -159,12 +159,14 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
                 MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
                 return;
             }
-            String oldName = this.triggerName();
             this.target.renameTrigger(this.value, newName);
             // 先记录旧名称再更新节点值，避免异步事件读取到新名称
             ShellDBTriggerEventUtil.renameTrigger(this.target, this.value, newName);
             this.value.setName(newName);
             this.refresh();
+            // 回读目录刷新节点：部分方言会把未加引号的新名规范成大写，
+            // 继续使用用户输入的名称会让后续定义查询按错误的大小写匹配。
+            this.target.reloadTriggers();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }

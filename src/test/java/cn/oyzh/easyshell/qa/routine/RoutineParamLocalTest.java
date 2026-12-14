@@ -12,8 +12,12 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -25,7 +29,6 @@ import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.scalar;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 /**
  * 函数/过程参数深入矩阵 · 本地方言。
@@ -96,42 +99,68 @@ public class RoutineParamLocalTest {
     }
 
     @Test
-    public void h2ProcedureCapabilityAndSqliteExclusion() throws Throwable {
+    public void h2ProcedureAliasLifecycle() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
         this.driver = new H2Driver();
         this.driver.open();
+        String name = "QA_H2_PROC";
+        String renamed = name + "_RENAMED";
         try {
-            ScenarioAssert.check(this.driver, matrix, "h2-procedure-unsupported", "H2 明确拒绝存储过程入口", () -> {
-                ShellH2Client client = (ShellH2Client) this.driver.client();
-                try {
-                    DBProcedureCreateParam<H2Routine> param = new DBProcedureCreateParam<>(null, "PUBLIC");
-                    param.setProcedure(new H2Routine());
-                    client.createProcedure(param);
-                    fail("H2 应明确拒绝存储过程");
-                } catch (Exception ex) {
-                    assertTrue("异常信息应说明 H2 不支持存储过程", ex.getMessage().contains("does not support stored procedures"));
-                }
+            ShellH2Client client = (ShellH2Client) this.driver.client();
+            ScenarioAssert.check(this.driver, matrix, "h2-procedure-create", "H2 过程以 ALIAS 落库并回读为 PROCEDURE", () -> {
+                DBProcedureCreateParam<H2Routine> param = new DBProcedureCreateParam<>(null, "PUBLIC");
+                param.setProcedure(procedure(name, "void run() { }"));
+                client.createProcedure(param);
+                DBProcedure actual = client.selectProcedure(new DBProcedureSelectParam(null, "PUBLIC", name));
+                assertNotNull("H2 过程未回读", actual);
+                assertTrue("H2 过程类型不正确", ((H2Routine) actual).isProcedure());
+            });
+            ScenarioAssert.check(this.driver, matrix, "h2-procedure-alter", "H2 过程修改后定义回读变化", () -> {
+                DBProcedureAlertParam<H2Routine> param = new DBProcedureAlertParam<>(null, "PUBLIC");
+                param.setProcedure(procedure(name, "void run(int a) { }"));
+                client.alertProcedure(param);
+                DBProcedure actual = client.selectProcedure(new DBProcedureSelectParam(null, "PUBLIC", name));
+                assertNotNull("修改后的 H2 过程未回读", actual);
+                assertTrue("修改后的定义未生效", ((H2Routine) actual).getDefinition().contains("int a"));
+            });
+            ScenarioAssert.check(this.driver, matrix, "h2-procedure-rename", "H2 过程重命名后旧名消失新名可用", () -> {
+                client.renameProcedure(new DBRenameParam(null, "PUBLIC", name, renamed));
+                assertNull("旧过程名仍存在", client.selectProcedure(new DBProcedureSelectParam(null, "PUBLIC", name)));
+                assertNotNull("新过程名未回读", client.selectProcedure(new DBProcedureSelectParam(null, "PUBLIC", renamed)));
+            });
+        } finally {
+            this.cleanup(name);
+            this.cleanup(renamed);
+            this.driver.close();
+            this.driver = null;
+        }
+        System.out.println(matrix.render());
+        assertTrue("H2 过程矩阵存在失败:\n" + matrix.failureSummary(), !matrix.hasFailure());
+    }
+
+    @Test
+    public void sqliteRoutineExclusion() throws Throwable {
+        CoverageMatrix matrix = new CoverageMatrix();
+        this.driver = new SqliteDriver();
+        this.driver.open();
+        try {
+            for (String scenario : List.of("function-create-in-param", "function-add-param",
+                    "function-change-param-type", "function-change-param-mode", "function-delete-param",
+                    "function-return-change", "procedure-param-lifecycle")) {
+                ScenarioAssert.skip(this.driver, matrix, scenario, "capability",
+                        "SQLite 的函数是设计期 SQL 表达式，不提供持久化函数/过程对象与参数签名");
+            }
+            ScenarioAssert.check(this.driver, matrix, "sqlite-no-stored-routine", "SQLite 不回读持久化函数对象", () -> {
+                ShellSqliteClient client = (ShellSqliteClient) this.driver.client();
+                assertNull("SQLite 不应回读持久化函数",
+                        client.selectFunction(new DBFunctionSelectParam(null, null, "QA_SQLITE_NO_ROUTINE")));
             });
         } finally {
             this.driver.close();
             this.driver = null;
         }
-
-        this.driver = new SqliteDriver();
-        this.driver.open();
-        for (String scenario : List.of("function-create-in-param", "function-add-param",
-                "function-change-param-type", "function-change-param-mode", "function-delete-param",
-                "function-return-change", "procedure-param-lifecycle")) {
-            ScenarioAssert.skip(this.driver, matrix, scenario, "capability",
-                    "SQLite 的函数是设计期 SQL 表达式，不提供持久化函数/过程对象与参数签名");
-        }
-        ScenarioAssert.check(this.driver, matrix, "sqlite-no-stored-routine", "SQLite 不回读持久化函数对象", () -> {
-            ShellSqliteClient client = (ShellSqliteClient) this.driver.client();
-            assertNull("SQLite 不应回读持久化函数",
-                    client.selectFunction(new DBFunctionSelectParam(null, null, "QA_SQLITE_NO_ROUTINE")));
-        });
         System.out.println(matrix.render());
-        assertTrue("SQLite/H2 能力矩阵存在失败:\n" + matrix.failureSummary(), !matrix.hasFailure());
+        assertTrue("SQLite 能力矩阵存在失败:\n" + matrix.failureSummary(), !matrix.hasFailure());
     }
 
     private void create(String name, String definition) {
@@ -154,6 +183,12 @@ public class RoutineParamLocalTest {
         routine.setSchema("PUBLIC");
         routine.setDefinition(definition);
         return routine;
+    }
+
+    private static H2Routine procedure(String name, String definition) {
+        H2Routine procedure = routine(name, definition);
+        procedure.setType("PROCEDURE");
+        return procedure;
     }
 
     private Object call(String sql) {
