@@ -21,8 +21,10 @@
 
     <properties>
         <!-- <s3.version>2.47.5</s3.version> -->
-        <minio.version>9.0.3</minio.version>
-        <okhttp.version>5.3.2</okhttp.version>
+        <minio.version>9.0.4</minio.version>
+        <!-- 与 minio 9.0.4 官方 POM 对齐：okhttp 5.5.1 / okio-jvm 3.18.1。
+             项目用 okhttp-jvm 兼容层替代 minio 的 okhttp，版本线保持一致。 -->
+        <okhttp.version>5.5.1</okhttp.version>
         <!--
           MongoDB 客户端版本线的「老服务端线」：4.7.2 是最后一条还支持 MongoDB 2.6~3.4 的驱动
           （4.8.0 起下限抬到 MongoDB 3.6，wire 6），所以它必须是编译目标与清单默认版本。
@@ -30,14 +32,17 @@
           4.11+ 用官方 ProxySettings（反射），4.7.2 用自定义 StreamFactory。
           三条线的边界见 drivers.json 的 mongodb.versions 与 ShellMongoDriverCompat。
         -->
-        <mongodb.version>4.7.2</mongodb.version>
+        <!-- <mongodb.version>4.7.2</mongodb.version> -->
+        <mongodb.version>4.11.5</mongodb.version>
         <!-- <jna.version>5.18.1</jna.version> -->
-        <smbj.version>0.14.0</smbj.version>
+        <smbj.version>0.15.0</smbj.version>
         <jedis.version>8.1.0</jedis.version>
         <valkey.version>5.5.0</valkey.version>
         <!-- 锁定 -->
-        <mysql.jdbc.version>8.0.33</mysql.jdbc.version>
-        <mariadb.jdbc.version>3.5.10</mariadb.jdbc.version>
+        <!-- <mysql.jdbc.version>8.0.33</mysql.jdbc.version> -->
+        <mysql.jdbc.version>26.10.0</mysql.jdbc.version>
+        <!-- <mariadb.jdbc.version>3.5.10</mariadb.jdbc.version> -->
+        <mariadb.jdbc.version>4.0.0</mariadb.jdbc.version>
         <!-- <sqlite.jdbc.version>3.47.2.0</sqlite.jdbc.version> -->
         <dameng.jdbc.version>8.1.5.45</dameng.jdbc.version>
         <oracle.jdbc.version>23.26.4.0.0</oracle.jdbc.version>
@@ -51,8 +56,8 @@
         <!-- 已由谁取代：curator 依赖移除（原生 ZooKeeper 改造），待清理 -->
         <!-- <curator-version>4.3.0</curator-version> -->
         <!-- <jediterm.version>3.73</jediterm.version> -->
-        <langchain4j.version>1.23.0</langchain4j.version>
-        <langchain4j-beta.version>1.23.0-beta33</langchain4j-beta.version>
+        <langchain4j.version>1.25.0</langchain4j.version>
+        <langchain4j-beta.version>1.25.0-beta35</langchain4j-beta.version>
         <jSerialComm.version>2.11.4</jSerialComm.version>
         <!-- <commons-net.version>3.13.0</commons-net.version> -->
         <nashorn.version>15.7</nashorn.version>
@@ -714,6 +719,7 @@
         <!-- oracle结束 -->
 
         <!-- db2开始 -->
+        <!-- https://mvnrepository.com/artifact/com.ibm.db2/jcc -->
         <!-- IBM Data Server Driver for JDBC and SQLJ；仅编译期使用，运行期由 JDBC Provider 动态下载 -->
         <dependency>
             <groupId>com.ibm.db2</groupId>

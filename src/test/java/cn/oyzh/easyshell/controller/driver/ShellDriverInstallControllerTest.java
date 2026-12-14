@@ -82,8 +82,8 @@ public class ShellDriverInstallControllerTest {
                 ShellDriverInstallController.versionText(mongodb, "4.7.2"));
         assertEquals("4.11.5  ·  MongoDB 3.6+",
                 ShellDriverInstallController.versionText(mongodb, "4.11.5"));
-        assertEquals("5.16.0  ·  MongoDB 4.2+",
-                ShellDriverInstallController.versionText(mongodb, "5.16.0"));
+        assertEquals("5.17.0  ·  MongoDB 4.2+",
+                ShellDriverInstallController.versionText(mongodb, "5.17.0"));
         // 未声明范围的协议保持原样，不硬拼产品名
         DriverPackage redis = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("redis");
         assertNotNull(redis);
@@ -168,10 +168,11 @@ public class ShellDriverInstallControllerTest {
         assertNotNull(mongodb);
         ShellDriverInstallGroup group = ShellDriverInstallGroup.ofProtocol(mongodb);
         assertEquals("MongoDB", group.label());
-        assertEquals(List.of("2.6+", "3.6+", "4.2+"), group.variants().stream()
+        // declaredVersions 把清单默认版本放在最前，因此默认线 3.6+ 排第一
+        assertEquals(List.of("3.6+", "2.6+", "4.2+"), group.variants().stream()
                 .map(ShellDriverInstallGroup.Variant::serverVersion).toList());
-        assertTrue(group.variants().get(0).versions().contains("4.7.2"));
-        assertTrue(group.variants().get(2).versions().contains("5.16.0"));
+        assertTrue(group.variants().get(1).versions().contains("4.7.2"));
+        assertTrue(group.variants().get(2).versions().contains("5.17.0"));
 
         DriverPackage redis = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("redis");
         assertNotNull(redis);

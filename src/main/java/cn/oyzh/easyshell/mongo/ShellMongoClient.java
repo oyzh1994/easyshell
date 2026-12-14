@@ -311,8 +311,8 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     ///**
     // * 初始化代理
     // *
-    // * <p>4.11 之前的驱动（含默认的 4.7.2）没有 {@code ProxySettings}，这里的方法签名依赖该类型，
-    // * 编译目标降到 4.7.2 后不可用；代理改为 {@link ShellMongoProxySupport} 分派，
+    // * <p>4.11 之前的驱动（如可选老线 4.7.2）没有 {@code ProxySettings}，这里的方法签名依赖该类型，
+    // * 编译目标切到 4.7.2 时不可用；代理改为 {@link ShellMongoProxySupport} 分派，
     // * 具体注入方式由 base-mongodb 的 {@code MongoProxySupport} 按运行期驱动能力决定
     // * （官方 {@code ProxySettings} 或自定义 {@code streamFactoryFactory}）。以下为原实现，待清理。</p>
     // *

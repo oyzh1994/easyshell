@@ -87,8 +87,8 @@ public class ShellDriverItemTest {
         DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
         Assert.assertNotNull(mongodb);
         ShellDriverItem mongodbItem = ShellDriverItem.of(mongodb, null, List.of(), "remote");
-        Assert.assertEquals("2.6+", mongodbItem.getServerRangeText());
-        Assert.assertEquals("4.7.2", mongodbItem.getRequiredText());
+        Assert.assertEquals("3.6+", mongodbItem.getServerRangeText());
+        Assert.assertEquals("4.11.5", mongodbItem.getRequiredText());
 
         DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("zookeeper");
         Assert.assertNotNull(zookeeper);
@@ -172,7 +172,7 @@ public class ShellDriverItemTest {
         Assert.assertNotNull(mongodb);
         Assert.assertEquals("2.6+", mongodb.target("4.7.2").serverRange());
         Assert.assertEquals("3.6+", mongodb.target("4.11.5").serverRange());
-        Assert.assertEquals("4.2+", mongodb.target("5.16.0").serverRange());
+        Assert.assertEquals("4.2+", mongodb.target("5.17.0").serverRange());
         Assert.assertNull("未声明的版本不该编出范围", mongodb.target("9.9.9"));
     }
 }

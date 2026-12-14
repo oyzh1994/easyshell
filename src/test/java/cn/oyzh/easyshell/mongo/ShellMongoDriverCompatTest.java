@@ -25,7 +25,8 @@ import java.util.regex.Pattern;
  *
  * <p>三处必须对上，否则会出现「装的驱动和代码不是一个东西」：</p>
  * <ol>
- *     <li>{@code pom.xml} 的 {@code mongodb.version}（开发态与编译期实际用的版本，必须是最低的 4.7.2）</li>
+ *     <li>{@code pom.xml} 的 {@code mongodb.version}（开发态与编译期实际用的版本，当前为 4.11.5；
+ *         老服务端线由运行期兼容层支持，不再要求编译目标取最低版本）</li>
  *     <li>{@code drivers.json} 的 {@code mongodb.version}（驱动页默认安装、清单校验基准）</li>
  *     <li>{@link ShellMongoDriverCompat#LEGACY_VERSION}（出错时提示用户去装的老服务端版本）</li>
  * </ol>
@@ -99,8 +100,9 @@ public class ShellMongoDriverCompatTest {
             String message = ShellMongoDriverCompat.incompatibleMessage(origin);
             Assert.assertNotNull(message);
             Assert.assertTrue(message, message.contains(ShellMongoDriverCompat.LEGACY_VERSION));
+            // 当前驱动本身可能就是 4.11.5，关键是解药不能指向它，必须指向老服务端线
             Assert.assertFalse("不能把 4.11.5 当解药: " + message,
-                    message.contains(ShellMongoDriverCompat.COMPAT_VERSION));
+                    message.contains("换成 " + ShellMongoDriverCompat.COMPAT_VERSION));
         }
     }
 
@@ -122,7 +124,7 @@ public class ShellMongoDriverCompatTest {
     public void manifestDeclaresAllDriverLines() throws Exception {
         JSONObject mongodb = this.mongodbEntry();
         Assert.assertEquals("清单默认版本应与编译目标一致", pomVersion(), mongodb.getString("version"));
-        Assert.assertEquals(ShellMongoDriverCompat.LEGACY_VERSION, mongodb.getString("version"));
+        Assert.assertEquals(ShellMongoDriverCompat.COMPAT_VERSION, mongodb.getString("version"));
 
         List<String> versions = new ArrayList<>();
         JSONArray array = mongodb.getJSONArray("versions");
@@ -225,7 +227,9 @@ public class ShellMongoDriverCompatTest {
      */
     private String pomVersion() throws Exception {
         String pom = Files.readString(POM, StandardCharsets.UTF_8);
-        Matcher matcher = Pattern.compile("<mongodb\\.version>([^<]+)</mongodb\\.version>").matcher(pom);
+        // 旧版本以注释形式保留在 pom 里，必须只认真正生效的那一行
+        Matcher matcher = Pattern.compile("^\\s*<mongodb\\.version>([^<]+)</mongodb\\.version>",
+                Pattern.MULTILINE).matcher(pom);
         Assert.assertTrue("pom 缺少 mongodb.version 属性", matcher.find());
         return matcher.group(1).trim();
     }

@@ -37,15 +37,15 @@ public class LLMDriverDeclarationTest {
 
     /**
      * 清单显式列全 LLM 类库：install 时按这里下载，不解析传递树，
-     * beta33 的 artifact 才能与主线的 1.23.0 混用。
+     * beta35 的 artifact 才能与主线的 1.25.0 混用。
      */
     @Test
     public void llmLibrariesAreExplicit() {
         DriverPackage driver = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("llm");
         List<String> libs = driver.getLibraries();
-        Assert.assertTrue(libs.contains("dev.langchain4j:langchain4j-core:1.23.0"));
-        Assert.assertTrue(libs.contains("dev.langchain4j:langchain4j-open-ai:1.23.0"));
-        Assert.assertTrue(libs.contains("dev.langchain4j:langchain4j-mcp:1.23.0-beta33"));
+        Assert.assertTrue(libs.contains("dev.langchain4j:langchain4j-core:1.25.0"));
+        Assert.assertTrue(libs.contains("dev.langchain4j:langchain4j-open-ai:1.25.0"));
+        Assert.assertTrue(libs.contains("dev.langchain4j:langchain4j-mcp:1.25.0-beta35"));
         Assert.assertTrue(libs.contains("com.knuddels:jtokkit:1.1.0"));
         Assert.assertTrue(libs.contains("org.apache.opennlp:opennlp-tools:2.5.12"));
     }

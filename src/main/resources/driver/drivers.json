@@ -251,10 +251,10 @@
 				"sqlite"
 			],
 			"default": true,
-			"maven": "org.xerial:sqlite-jdbc:3.54.1.0",
-			"latestVersion": "3.54.1.0",
+			"maven": "org.xerial:sqlite-jdbc:3.55.0.0",
+			"latestVersion": "3.55.0.0",
 			"versionPrefix": "3.",
-			"jarFile": "sqlite-jdbc-3.54.1.0.jar",
+			"jarFile": "sqlite-jdbc-3.55.0.0.jar",
 			"driverClass": "org.sqlite.JDBC",
 			"urlPatterns": [
 				"jdbc:sqlite:{path}"
@@ -372,11 +372,11 @@
 			"protocols": [
 				"mongodb"
 			],
-			"version": "4.7.2",
+			"version": "4.11.5",
 			"versions": [
 				"4.7.2",
 				"4.11.5",
-				"5.16.0"
+				"5.17.0"
 			],
 			"maven": "org.mongodb:mongodb-driver-sync:{version}",
 			"targets": {
@@ -386,7 +386,7 @@
 				"4.11.5": {
 					"serverMin": "3.6"
 				},
-				"5.16.0": {
+				"5.17.0": {
 					"serverMin": "4.2"
 				}
 			},
@@ -446,10 +446,10 @@
 			"protocols": [
 				"smb"
 			],
-			"version": "0.14.0",
+			"version": "0.15.0",
 			"versions": [
-				"0.14.0",
-				"0.13.0"
+				"0.15.0",
+				"0.14.0"
 			],
 			"maven": "com.hierynomus:smbj:{version}",
 			"driverClass": "com.hierynomus.smbj.SMBClient",
@@ -461,15 +461,15 @@
 			"protocols": [
 				"s3"
 			],
-			"version": "9.0.3",
+			"version": "9.0.4",
 			"maven": "io.minio:minio:{version}",
 			"driverClass": "io.minio.MinioClient",
 			"libraries": [
-				"io.minio:minio:9.0.3",
-				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
-				"com.squareup.okio:okio-jvm:3.16.4",
+				"io.minio:minio:9.0.4",
+				"com.squareup.okhttp3:okhttp-jvm:5.5.1",
+				"com.squareup.okio:okio-jvm:3.18.1",
 				"com.carrotsearch.thirdparty:simple-xml-safe:2.7.1",
-				"org.xerial.snappy:snappy-java:1.1.10.8",
+				"org.xerial.snappy:snappy-java:1.1.10.12",
 				"com.google.guava:guava:33.7.2-jre"
 			],
 			"vendors": [
@@ -486,12 +486,12 @@
 			"protocols": [
 				"http"
 			],
-			"version": "5.3.2",
+			"version": "5.5.1",
 			"maven": "com.squareup.okhttp3:okhttp-jvm:{version}",
 			"driverClass": "okhttp3.OkHttpClient",
 			"libraries": [
-				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
-				"com.squareup.okio:okio-jvm:3.16.4",
+				"com.squareup.okhttp3:okhttp-jvm:5.5.1",
+				"com.squareup.okio:okio-jvm:3.18.1",
 				"org.brotli:dec:0.1.2"
 			]
 		},
@@ -584,11 +584,11 @@
 			"protocols": [
 				"mosh"
 			],
-			"version": "4.35.1",
-			"maven": "com.google.protobuf:protobuf-java:4.35.1",
+			"version": "4.37.0",
+			"maven": "com.google.protobuf:protobuf-java:4.37.0",
 			"driverClass": "com.google.protobuf.ByteString",
 			"libraries": [
-				"com.google.protobuf:protobuf-java:4.35.1"
+				"com.google.protobuf:protobuf-java:4.37.0"
 			]
 		},
 		{
@@ -631,22 +631,22 @@
 			"protocols": [
 				"llm"
 			],
-			"version": "1.23.0",
-			"maven": "dev.langchain4j:langchain4j:1.23.0",
+			"version": "1.25.0",
+			"maven": "dev.langchain4j:langchain4j:1.25.0",
 			"driverClass": "dev.langchain4j.model.chat.ChatModel",
 			"libraries": [
-				"dev.langchain4j:langchain4j:1.23.0",
-				"dev.langchain4j:langchain4j-core:1.23.0",
-				"dev.langchain4j:langchain4j-open-ai:1.23.0",
-				"dev.langchain4j:langchain4j-anthropic:1.23.0",
-				"dev.langchain4j:langchain4j-ollama:1.23.0",
-				"dev.langchain4j:langchain4j-google-ai-gemini:1.23.0",
-				"dev.langchain4j:langchain4j-mcp:1.23.0-beta33",
-				"dev.langchain4j:langchain4j-skills:1.23.0-beta33",
-				"dev.langchain4j:langchain4j-experimental-skills-shell:1.23.0-beta33",
-				"dev.langchain4j:langchain4j-http-client:1.23.0",
-				"dev.langchain4j:langchain4j-http-client-jdk:1.23.0",
-				"dev.langchain4j:langchain4j-reactive-streaming:1.23.0-beta33",
+				"dev.langchain4j:langchain4j:1.25.0",
+				"dev.langchain4j:langchain4j-core:1.25.0",
+				"dev.langchain4j:langchain4j-open-ai:1.25.0",
+				"dev.langchain4j:langchain4j-anthropic:1.25.0",
+				"dev.langchain4j:langchain4j-ollama:1.25.0",
+				"dev.langchain4j:langchain4j-google-ai-gemini:1.25.0",
+				"dev.langchain4j:langchain4j-mcp:1.25.0-beta35",
+				"dev.langchain4j:langchain4j-skills:1.25.0-beta35",
+				"dev.langchain4j:langchain4j-experimental-skills-shell:1.25.0-beta35",
+				"dev.langchain4j:langchain4j-http-client:1.25.0",
+				"dev.langchain4j:langchain4j-http-client-jdk:1.25.0",
+				"dev.langchain4j:langchain4j-reactive-streaming:1.25.0-beta35",
 				"com.knuddels:jtokkit:1.1.0",
 				"org.apache.opennlp:opennlp-tools:2.5.12",
 				"org.commonmark:commonmark:0.28.0",

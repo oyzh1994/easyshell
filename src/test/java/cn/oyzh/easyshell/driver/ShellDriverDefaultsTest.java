@@ -37,8 +37,8 @@ public class ShellDriverDefaultsTest {
         Assert.assertEquals("8.0.33", ShellDriverDefaults.versionOf(drivers, "mysql"));
 
         // 改同一个驱动只换值，不新增记录
-        ShellDriverDefaults.setVersion(drivers, "mongodb", "5.16.0");
-        Assert.assertEquals("5.16.0", ShellDriverDefaults.versionOf(drivers, "mongodb"));
+        ShellDriverDefaults.setVersion(drivers, "mongodb", "5.17.0");
+        Assert.assertEquals("5.17.0", ShellDriverDefaults.versionOf(drivers, "mongodb"));
         String content = Files.readString(ShellDriverDefaults.fileOf(drivers),
                 StandardCharsets.UTF_8);
         Assert.assertEquals(3, content.split("\":").length - 1);

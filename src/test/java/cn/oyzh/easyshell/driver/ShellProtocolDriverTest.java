@@ -71,9 +71,9 @@ public class ShellProtocolDriverTest {
         Assert.assertNotNull(mosh);
         Assert.assertEquals("mosh", mosh.getId());
         Assert.assertEquals(List.of("mosh"), mosh.getProtocols());
-        Assert.assertEquals("4.35.1", mosh.getVersion());
+        Assert.assertEquals("4.37.0", mosh.getVersion());
         Assert.assertEquals("com.google.protobuf.ByteString", mosh.getDriverClass());
-        Assert.assertEquals(List.of("com.google.protobuf:protobuf-java:4.35.1"), mosh.getLibraries());
+        Assert.assertEquals(List.of("com.google.protobuf:protobuf-java:4.37.0"), mosh.getLibraries());
         // 开发态 protobuf 仍在构建类路径上，不能把本地能跑的连接拦下来
         Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("mosh"));
     }
@@ -114,13 +114,14 @@ public class ShellProtocolDriverTest {
         // s3 只服务 s3 一个协议，MinIO/COS/OSS/OBS 只是后端标签
         Assert.assertEquals(List.of("s3"), s3.getProtocols());
         Assert.assertTrue(s3.getVendors().containsAll(List.of("minio", "cos", "oss", "obs")));
-        Assert.assertTrue(s3.getLibraries().contains("io.minio:minio:9.0.3"));
+        Assert.assertTrue(s3.getLibraries().contains("io.minio:minio:9.0.4"));
         // http 用的是同一份 okhttp，共享池按坐标去重后不会重复下载；另外带 Brotli 解压
-        String okhttp = "com.squareup.okhttp3:okhttp-jvm:5.3.2";
+        // minio 9.0.4 官方 POM 要 okhttp 5.5.1 / okio 3.18.1，s3 与 http 清单必须同步跟上
+        String okhttp = "com.squareup.okhttp3:okhttp-jvm:5.5.1";
         Assert.assertTrue(s3.getLibraries().contains(okhttp));
         Assert.assertTrue(http.getLibraries().contains(okhttp));
         Assert.assertTrue(http.getLibraries().contains("org.brotli:dec:0.1.2"));
-        Assert.assertEquals(List.of(okhttp, "com.squareup.okio:okio-jvm:3.16.4",
+        Assert.assertEquals(List.of(okhttp, "com.squareup.okio:okio-jvm:3.18.1",
                 "org.brotli:dec:0.1.2"), http.getLibraries());
         // 连接类型都要归一到 s3 协议
         for (String connectType : List.of("S3", "Minio", "COS", "OSS", "OBS")) {
@@ -211,7 +212,7 @@ public class ShellProtocolDriverTest {
             Assert.assertNotNull(check.status());
             Assert.assertFalse(check.protocols().isEmpty());
             // 三种合法形态：与清单一致、需要用户处理（装/升级）、声明 policy=none 明确不比对。
-            // mongodb 属于最后一种：它的三条版本线（4.7.2 / 4.11.5 / 5.16.0）都合法，按服务端版本选，
+            // mongodb 属于最后一种：它的三条版本线（4.7.2 / 4.11.5 / 5.17.0）都合法，按服务端版本选，
             // 用 exact 比对会把「按需装 5.x」误报成版本偏高。
             if (check.status() != DriverVersionStatus.MATCH
                     && check.status() != DriverVersionStatus.UNCHECKED) {

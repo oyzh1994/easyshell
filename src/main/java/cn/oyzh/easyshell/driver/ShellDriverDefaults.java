@@ -26,7 +26,7 @@ import java.util.Map;
  * </ul>
  *
  * <p>记录存成驱动根目录下的 {@code driver-defaults.json}，形如
- * {@code {"mongodb":"4.7.2","mysql":"8.0.33"}}：键是驱动标识（协议包 id 或 JDBC 驱动 id），
+ * {@code {"mongodb":"4.11.5","mysql":"8.0.33"}}：键是驱动标识（协议包 id 或 JDBC 驱动 id），
  * 值是版本号。只动一个文件，删版本目录也不会留下孤儿记录（记录指向的版本没装时由调用方
  * 回落到已装版本）。</p>
  *

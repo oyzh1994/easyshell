@@ -51,8 +51,8 @@ public class ShellDriverVersionItemTest {
     public void installedVersionIsNotDefaultUnlessChosen() {
         DriverPackage mongodb = this.mongodb();
         ShellProtocolDriverRegistry.ExternalVersion external =
-                new ShellProtocolDriverRegistry.ExternalVersion("5.16.0", null, 0L);
-        ShellDriverVersionItem item = new ShellDriverVersionItem(mongodb, "5.16.0", external, false);
+                new ShellProtocolDriverRegistry.ExternalVersion("5.17.0", null, 0L);
+        ShellDriverVersionItem item = new ShellDriverVersionItem(mongodb, "5.17.0", external, false);
 
         Assert.assertTrue(item.isInstalled());
         Assert.assertFalse(item.isDefault());

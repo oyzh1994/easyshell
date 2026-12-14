@@ -19,7 +19,7 @@ import static org.junit.Assert.fail;
  *
  * <p>代理接入有两条互斥的实现，取决于运行期驱动的能力：</p>
  * <ul>
- *     <li>4.11+ 有官方 {@code ProxySettings}（编译目标 4.7.2 上只能反射调用）；</li>
+ *     <li>4.11+ 有官方 {@code ProxySettings}（为兼容老线统一走反射调用）；</li>
  *     <li>4.7.2 没有，只能挂自定义 {@code StreamFactory} + 自建 socket。</li>
  * </ul>
  *

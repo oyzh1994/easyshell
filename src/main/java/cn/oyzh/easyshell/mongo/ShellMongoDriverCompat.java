@@ -16,16 +16,17 @@ import java.util.regex.Pattern;
  * <p>MongoDB 的 Java 驱动没有「通吃」的版本，服务端下限被驱动抬过两次，而代理能力又在另一个
  * 门槛上才出现，三者交织出三条版本线：</p>
  * <ul>
- *     <li><b>4.7.2（老服务端线，清单默认）</b>：下限 MongoDB <b>2.6</b>（wire 2），
+ *     <li><b>4.7.2（老服务端线，可选安装）</b>：下限 MongoDB <b>2.6</b>（wire 2），
  *     4.7.2 是最后一条能把 3.0/3.2/3.4 这类老服务端连起来的驱动；没有官方代理。</li>
- *     <li><b>4.11.5（中间线）</b>：4.8.0 起下限抬到 MongoDB 3.6（wire 6），4.11.0 起才有官方
- *     SOCKS5 代理（{@code ProxySettings}）。</li>
- *     <li><b>5.16.0（新线）</b>：下限 MongoDB 4.2（wire 8），对 8.x/9.0 特性完整；同时删掉了
+ *     <li><b>4.11.5（中间线，清单默认与编译目标）</b>：4.8.0 起下限抬到 MongoDB 3.6（wire 6），
+ *     4.11.0 起才有官方 SOCKS5 代理（{@code ProxySettings}）。</li>
+ *     <li><b>5.17.0（新线）</b>：下限 MongoDB 4.2（wire 8），对 8.x/9.0 特性完整；同时删掉了
  *     {@code streamFactoryFactory}，自定义 StreamFactory 的路子在 5.x 上不复存在。</li>
  * </ul>
  *
- * <p>三条线的业务调用面（{@code MongoClient}）一样，所以代码不区分版本（编译目标取最低的 4.7.2），
- * 只在「驱动连不上服务端」时把驱动的技术性异常翻译成可操作的提示，并按服务端 wire 版本推荐该换哪条线。</p>
+ * <p>三条线的业务调用面（{@code MongoClient}）一样，所以代码不区分版本（编译目标取默认的 4.11.5；
+ * 老线缺失的类一律走运行期反射分派，不在编译期直接引用），只在「驱动连不上服务端」时把驱动的
+ * 技术性异常翻译成可操作的提示，并按服务端 wire 版本推荐该换哪条线。</p>
  *
  * @author oyzh
  * @since 2026-12-08
@@ -33,7 +34,7 @@ import java.util.regex.Pattern;
 public final class ShellMongoDriverCompat {
 
     /**
-     * 老服务端线：下限 MongoDB 2.6，清单默认版本。
+     * 老服务端线：下限 MongoDB 2.6，可选安装（非默认）。
      */
     public static final String LEGACY_VERSION = "4.7.2";
 
@@ -45,7 +46,7 @@ public final class ShellMongoDriverCompat {
     /**
      * 新线：面向 MongoDB 4.2 及以上服务端，8.x/9.0 特性完整。
      */
-    public static final String MODERN_VERSION = "5.16.0";
+    public static final String MODERN_VERSION = "5.17.0";
 
     /**
      * 驱动内嵌的版本常量类，三条版本线都有，用它读运行期真实版本。

@@ -164,16 +164,16 @@ public class ShellProtocolDriverRegistryTest {
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
 
         // 共享目录不能算任何一个协议的已安装版本，否则 http 会显示成 9.0.3（minio 的版本）
-        Assert.assertNull(registry.installedVersion(this.http("5.3.2")));
+        Assert.assertNull(registry.installedVersion(this.http("5.5.1")));
         Assert.assertEquals(DriverVersionStatus.MISSING,
-                registry.check(this.http("5.3.2")).status());
+                registry.check(this.http("5.5.1")).status());
         Assert.assertNull(registry.installedVersion(this.telnet("3.13.0")));
     }
 
     @Test
     public void exactIdentifierWinsOverSingleProtocolDirectory() throws Exception {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");
-        DriverPackage http = this.http("5.3.2");
+        DriverPackage http = this.http("5.5.1");
         // 正规安装：目录标识就是协议
         DriverPackageInstaller.install(drivers, null, List.of(), http, null, new LocalFetcher());
         // 手工放置的单协议目录：标识不同，版本也不同
@@ -186,9 +186,9 @@ public class ShellProtocolDriverRegistryTest {
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
         DriverVersionCheck check = registry.check(http);
 
-        // 按标识命中优先，识别到的仍是正规安装的 5.3.2
+        // 按标识命中优先，识别到的仍是正规安装的 5.5.1
         Assert.assertEquals(DriverVersionStatus.MATCH, check.status());
-        Assert.assertEquals("5.3.2", check.installed());
+        Assert.assertEquals("5.5.1", check.installed());
     }
 
     @Test
@@ -296,14 +296,14 @@ public class ShellProtocolDriverRegistryTest {
         // 三条线的服务端下限各不相同（2.6 / 3.6 / 4.2），缺一条就有服务端连不上
         Assert.assertTrue(mongodb.declaredVersions().contains("4.7.2"));
         Assert.assertTrue(mongodb.declaredVersions().contains("4.11.5"));
-        Assert.assertTrue(mongodb.declaredVersions().contains("5.16.0"));
+        Assert.assertTrue(mongodb.declaredVersions().contains("5.17.0"));
 
         DriverPackageInstaller.Installed legacy = DriverPackageInstaller.install(
                 drivers, null, List.of(), mongodb, "4.7.2", null, new LocalFetcher());
         DriverPackageInstaller.Installed compat = DriverPackageInstaller.install(
                 drivers, null, List.of(), mongodb, "4.11.5", null, new LocalFetcher());
         DriverPackageInstaller.Installed modern = DriverPackageInstaller.install(
-                drivers, null, List.of(), mongodb, "5.16.0", null, new LocalFetcher());
+                drivers, null, List.of(), mongodb, "5.17.0", null, new LocalFetcher());
 
         // 每条线各自一个目录，后装的不会把先装的清掉
         Assert.assertTrue(Files.isDirectory(legacy.dir()));
@@ -317,11 +317,11 @@ public class ShellProtocolDriverRegistryTest {
         String modernMeta = Files.readString(modern.dir().resolve("meta.json"), StandardCharsets.UTF_8);
         Assert.assertTrue(legacyMeta, legacyMeta.contains("mongodb-driver-sync-4.7.2.jar"));
         Assert.assertTrue(compatMeta, compatMeta.contains("mongodb-driver-sync-4.11.5.jar"));
-        Assert.assertTrue(modernMeta, modernMeta.contains("mongodb-driver-sync-5.16.0.jar"));
+        Assert.assertTrue(modernMeta, modernMeta.contains("mongodb-driver-sync-5.17.0.jar"));
         // 元数据的 files 里不能混进别的线的 jar，否则类加载器会把多个版本都挂上
         Assert.assertFalse(legacyMeta, legacyMeta.contains("mongodb-driver-sync-4.11.5.jar"));
-        Assert.assertFalse(legacyMeta, legacyMeta.contains("mongodb-driver-sync-5.16.0.jar"));
-        Assert.assertFalse(compatMeta, compatMeta.contains("mongodb-driver-sync-5.16.0.jar"));
+        Assert.assertFalse(legacyMeta, legacyMeta.contains("mongodb-driver-sync-5.17.0.jar"));
+        Assert.assertFalse(compatMeta, compatMeta.contains("mongodb-driver-sync-5.17.0.jar"));
         Assert.assertFalse(modernMeta, modernMeta.contains("mongodb-driver-sync-4.7.2.jar"));
 
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
@@ -361,15 +361,15 @@ public class ShellProtocolDriverRegistryTest {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");
         DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
         Assert.assertNotNull(mongodb);
-        for (String version : List.of("4.7.2", "4.11.5", "5.16.0")) {
+        for (String version : List.of("4.7.2", "4.11.5", "5.17.0")) {
             DriverPackageInstaller.install(drivers, null, List.of(), mongodb, version,
                     null, new LocalFetcher());
         }
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
 
-        // 没指定默认时优先清单声明的版本（mongodb 4.7.2）：policy=none 只说明
+        // 没指定默认时优先清单声明的版本（mongodb 4.11.5）：policy=none 只说明
         // 「装哪个都不算错」，不等于「随便挑一个」——连接总要有个确定的 jar
-        Assert.assertEquals("4.7.2", registry.representativeVersion(mongodb));
+        Assert.assertEquals("4.11.5", registry.representativeVersion(mongodb));
 
         // 切到老服务端那条线：目录换成 4.7.2，另外两条仍留在驱动目录里备用
         ShellDriverDefaults.setVersion(drivers, "mongodb", "4.7.2");

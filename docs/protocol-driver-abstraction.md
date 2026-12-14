@@ -119,31 +119,31 @@ easyshell  cn.oyzh.easyshell.driver
 | `strict` | 版本不一致时是否阻断该协议的使用，默认只提示 |
 | `jdkTarget` | 可选，声明最低 JDK 版本 |
 
-当前清单推荐版本：mongodb-driver-sync 4.7.2、jedis 8.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
-smbj 0.14.0、minio 9.0.3（含 okhttp-jvm 5.3.2）、sardine 5.13、commons-net 3.13.0、
-protobuf-java 4.35.1（mosh，绑定 base-mosh 的编译版本）。
-允许并存的第二版本（`versions`）：mongodb 4.11.5 / 5.16.0、jedis 5.2.0、jSerialComm 2.11.0、
-smbj 0.13.0、sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3、http 与 mosh 只声明一个版本。
+当前清单推荐版本：mongodb-driver-sync 4.11.5、jedis 8.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
+smbj 0.15.0、minio 9.0.4（含 okhttp-jvm 5.5.1 / okio-jvm 3.18.1）、sardine 5.13、commons-net 3.13.0、
+protobuf-java 4.37.0（mosh，绑定 base-mosh 的编译版本）。
+允许并存的第二版本（`versions`）：mongodb 4.7.2 / 5.17.0、jedis 5.2.0、jSerialComm 2.11.0、
+smbj 0.14.0、sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3、http 与 mosh 只声明一个版本。
 
 MongoDB 是唯一需要**三条版本线**的协议。服务端下限被驱动抬过两次，而代理能力又在第三个门槛才出现，
 三者不在同一个版本上：
 
 | 驱动线 | 最低服务端 | 官方 SOCKS5 代理 | 说明 |
 |---|---|---|---|
-| **4.7.2**（清单默认 / 编译目标） | MongoDB **2.6**（wire 2） | 否 | 4.8.0 起下限抬到 3.6，所以 3.0/3.2/3.4 只有这条线能连 |
-| 4.11.5 | MongoDB 3.6（wire 6） | 是（4.11.0 引入 `ProxySettings`） | 3.6~8.x 都能连，且是「TLS + 代理」的最低门槛 |
-| 5.16.0 | MongoDB 4.2（wire 8） | 是 | 8.x/9.0 特性完整；5.x 删掉了 `streamFactoryFactory` |
+| **4.7.2**（老服务端线，可选安装） | MongoDB **2.6**（wire 2） | 否 | 4.8.0 起下限抬到 3.6，所以 3.0/3.2/3.4 只有这条线能连 |
+| **4.11.5**（清单默认 / 编译目标） | MongoDB 3.6（wire 6） | 是（4.11.0 引入 `ProxySettings`） | 3.6~8.x 都能连，且是「TLS + 代理」的最低门槛 |
+| 5.17.0 | MongoDB 4.2（wire 8） | 是 | 8.x/9.0 特性完整；5.x 删掉了 `streamFactoryFactory` |
 
 清单声明 `policy: none`（三条线都是合法安装，不做强制比对），由用户按服务端版本选。
 **「按服务端选线」这件事必须能被看见**，否则等于把三条互不兼容的驱动塞给用户自己猜，所以清单里
-用 `targets` 逐条声明服务端范围（`4.7.2 → 2.6+`、`4.11.5 → 3.6+`、`5.16.0 → 4.2+`），
-驱动管理把它显示在安装页的版本下拉（`4.7.2  ·  MongoDB 2.6+`）与副标题、
+用 `targets` 逐条声明服务端范围（`4.7.2 → 2.6+`、`4.11.5 → 3.6+`、`5.17.0 → 4.2+`），
+驱动管理把它显示在安装页的版本下拉（`4.11.5  ·  MongoDB 3.6+`）与副标题、
 版本列表页的「支持服务端」列——驱动主列表不显示，那里一行只讲一个驱动。
 
 需要注意**多版本并存 ≠ 多版本同时生效**：协议驱动的 jar 是在应用启动时接进应用类路径的
 （见 `ShellDriverClassLoaders`），一个进程只接得下一套。所以驱动页把三个版本概念拆成三列：
 「已安装版本」列出装过的全部版本号（zookeeper 装了 3.4 与 3.10 就显示 `3.10.0, 3.4.14`），
-「要求版本」是驱动文件声明的那一个（zookeeper `3.10.0`、mongodb `4.7.2`），
+「要求版本」是驱动文件声明的那一个（zookeeper `3.10.0`、mongodb `4.11.5`），
 「默认版本」才是现在实际在用的那一个（协议取生效版本、JDBC 取用户设的默认版本）。
 服务端范围只在版本列表页逐行给出，主列表不占这一列。
 
@@ -161,7 +161,7 @@ http / webdav / telnet / rsh / rlogin / ftp / mosh / zookeeper）都有。JDBC �
 
 - **两种驱动都有「设为默认」**，语义按种类分：协议驱动是「真正接进应用类路径的那一套」，
   JDBC 驱动是「没指定版本的连接默认用哪一个」。记录都写在驱动根目录的 `driver-defaults.json`
-  （`{"mongodb":"4.7.2","mysql":"8.0.33"}`，键是协议包 id 或 JDBC 驱动 id），只动一个文件；
+  （`{"mongodb":"4.11.5","mysql":"8.0.33"}`，键是协议包 id 或 JDBC 驱动 id），只动一个文件；
   删掉该版本目录时记录会一起清掉，记录指向一个没装的版本时回落到清单策略/已装版本，
   不让整条协议因为一条记录变得不可用。历史文件名 `protocol-defaults.json` 仍可读，改名不丢记录。
 - 版本列表**两类驱动都只列已安装的版本**：还没装的版本由主列表的安装按钮引导，列在这里只会
@@ -205,7 +205,8 @@ JDBC 的多版本不在这套「只能生效一套」的约束里：它按「驱
 按异常里的服务端 wire 版本推荐该换哪条线（wire < 6 推 4.7.2，否则推 4.11.5），
 并在提示里带上目标线的服务端范围（`4.7.2 (MongoDB 2.6+)`），让用户能判断换过去连不连得上。
 
-**代理怎么跨三条线**：编译目标是 4.7.2（最低 API 面），而 `applyToProxySettings` 只有 4.11+ 有、
+**代理怎么跨三条线**：编译目标是默认的 4.11.5（4.7.2 老线靠运行期反射兼容，不在编译期引用），
+而 `applyToProxySettings` 只有 4.11+ 有、
 `streamFactoryFactory` 只有 4.x 有，所以两条路都不能写死。这套分派属于「驱动适配」而非桌面端逻辑，
 实现在 **`base-mongodb` 的 `cn.oyzh.mongodb.proxy`**（`MongoProxySupport` 对外的门面）：
 运行期用「`com.mongodb.connection.ProxySettings` 类是否存在」判定，存在则反射调官方入口
@@ -271,7 +272,7 @@ zookeeper 外置整个官方类库，mosh 只外置独占的 protobuf 运行库�
    驱动类不占列（只参与搜索）：一行讲的是一个驱动，不是某个 jar 里的类；名称用 `displayName()`
    直接给出（MySQL 5.x 与 6+ 本就叫不一样），靠它 + 协议标签区分即可。
    「已安装版本」是扫描到的全部版本号（逗号分隔，从高到低），「要求版本」是驱动文件声明的**那一个**
-   （zookeeper `3.10.0`、mongodb `4.7.2`；备选版本在版本列表页挑），「默认版本」是现在实际会被
+   （zookeeper `3.10.0`、mongodb `4.11.5`；备选版本在版本列表页挑），「默认版本」是现在实际会被
    使用的那一个（协议 = 生效版本，JDBC = 用户设的版本，没有则 `--`）。要求版本与已安装版本一比得到
    已安装 / 未安装 / 需升级（`ShellDriverUnifiedStatusTableColumn` 分色）。备选版本也参与搜索
    （`ShellDriverItem#getDeclaredVersions`），列表只显示一个版本不等于搜不到另一个。
@@ -308,8 +309,8 @@ zookeeper 外置整个官方类库，mosh 只外置独占的 protobuf 运行库�
 
 ```
 drivers/
-  lib/com.squareup.okhttp3/okhttp-jvm/5.3.2/okhttp-jvm-5.3.2.jar
-  lib/io.minio/minio/9.0.3/minio-9.0.3.jar
+  lib/com.squareup.okhttp3/okhttp-jvm/5.5.1/okhttp-jvm-5.5.1.jar
+  lib/io.minio/minio/9.0.4/minio-9.0.4.jar
   commons-net-remote-3.13.0/meta.json     # 包目录只放元数据
 ```
 
@@ -346,7 +347,7 @@ drivers/
    驱动页可据此提示「复用 N 个、下载 M 个」。
 
 版本必须是清单 `declaredVersions()` 里的一个，否则直接拒绝（协议类库与接入代码强绑定，
-随手装一个版本只会一连就炸）。安装目录按版本分开，`s3-remote-9.0.3` 与 `s3-remote-8.5.17`
+随手装一个版本只会一连就炸）。安装目录按版本分开，`s3-remote-9.0.4` 与 `s3-remote-8.5.17`
 可以并存。代表版本（真正接进类路径的那一套）的解析顺序是
 **用户设的默认版本 → 清单声明的版本（装了才算）→ 已装最高**；`policy=none` 只表示
 「装哪条线都不算错」（mongodb 三条线各自连不同代服务端），不表示「随便挑一条」。
@@ -404,7 +405,7 @@ jackson（langchain4j/curator）、error_prone_annotations、httpclient/httpcore
 （Gist 同步）仍随包。另外把 PostgreSQL 驱动的传递注解库 checker-qual 一并剪掉（provided，运行期用不到）。
 
 mosh 这条是「代码留包、依赖外置」：`base-mosh` 的实现类与 `ShellMosh*` 随包发布，只有
-`protobuf-java:4.35.1`（约 1.76 MiB）由驱动目录提供。清单的 `driverClass` 必须写
+`protobuf-java:4.37.0`（约 1.76 MiB）由驱动目录提供。清单的 `driverClass` 必须写
 `com.google.protobuf.ByteString` 而不是 `org.mosh4j.*`——否则守卫看到实现代码本来就在包里，
 会把类库误判为可用，永远不引导安装。BC 虽然也被 mosh 的 `SspCipher` 使用，但
 `EasyShellApp`、`base-ssh`、jsch、fx-rdp、POI 都依赖它，不能随 mosh 一起外置。

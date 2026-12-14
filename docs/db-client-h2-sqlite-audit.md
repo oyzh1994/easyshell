@@ -3,14 +3,14 @@
 > 范围：`ShellH2Client`、`ShellSqliteClient` 与其余 7 个方言的**方法入口对齐**，
 > 覆盖表、库（模式）、视图、函数、过程、序列六类对象。
 > 原则：入口设计保持一致，方言本身不具备的能力保留差异并显式拒绝，不做假实现。
-> 验证方式：本地文件库真实执行（H2 2.5.252、SQLite 3.54.1.0），不使用 mock。
+> 验证方式：本地文件库真实执行（H2 2.5.252、SQLite 3.55.0.0），不使用 mock。
 > 姊妹文档：[db-client-scope-align-h2-sqlite.md](db-client-scope-align-h2-sqlite.md)（作用域 `dbName`/`schema` 对齐与触发器遗留项）。
 
 ## 1. 测试环境
 
 | 项 | 值 |
 |---|---|
-| 驱动目录 | `~/.easyshell_dev/drivers`（H2：`h2-2.5-or-later-remote-2.5.252`；SQLite：`sqlite-3-remote-3.54.1.0`） |
+| 驱动目录 | `~/.easyshell_dev/drivers`（H2：`h2-2.5-or-later-remote-2.5.252`；SQLite：`sqlite-3-remote-3.55.0.0`） |
 | 数据库文件 | `Files.createTempDirectory(...)` 生成，`@AfterClass` 删除 |
 | 连接方式 | `ShellConnect.type = ShellPrototype.H2 / Sqlite`，H2 用 `urlMode=file` |
 | 初始化 | 测试类必须显式触发 `ShellJdbcDriverContext` 静态块，否则报 `JDBC provider manager is not configured` |
