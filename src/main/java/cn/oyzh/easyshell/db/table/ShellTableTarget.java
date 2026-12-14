@@ -365,8 +365,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否展示
      */
     default boolean showIndexWhere() {
-        DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.POSTGRESQL || dialect == DBDialect.SQLITE;
+        return this.newIndex().supportIndexWhere();
     }
 
     /**

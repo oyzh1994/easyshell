@@ -149,12 +149,12 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBTable
 
     @Override
     public void dump() {
-        ShellMariadbViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        ShellMariadbViewFactory.dumpData(this.client(), this.dataScope(), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellMariadbViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        ShellMariadbViewFactory.exportData(this.client(), this.dataScope(), this.tableName());
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

@@ -372,11 +372,7 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
                 : sql.substring(open + 1, close).trim();
     }
 
-    /**
-     * 获取Where
-     *
-     * @return 获取到的Where
-     */
+    @Override
     public String getWhere() {
         String sql = StringUtil.blankToDefault(this.getDefinition(), "");
         int open = this.indexColumnStart(sql);

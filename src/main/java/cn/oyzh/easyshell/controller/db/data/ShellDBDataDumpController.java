@@ -304,6 +304,15 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
         if (this.dumpType == 0) {
             this.dumpType = StringUtil.isBlank(tableName) ? 1 : 2;
         }
+        if (StringUtil.isBlank(scope)) {
+            scope = this.adapter.defaultScope(this.dbClient);
+        }
+        if (StringUtil.isBlank(scope)) {
+            List<String> scopes = this.adapter.scopes(this.dbClient);
+            if (scopes != null && !scopes.isEmpty()) {
+                scope = scopes.get(0);
+            }
+        }
         this.database.setText(scope);
         if (this.dbInfo != null) {
             this.connect.setText(this.dbInfo.getName());

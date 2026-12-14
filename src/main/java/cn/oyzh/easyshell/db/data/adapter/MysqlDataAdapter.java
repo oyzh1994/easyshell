@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataDumpHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataExportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
@@ -98,7 +99,9 @@ public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return null;
+        String database = ((ShellMysqlClient) client).getShellConnect() == null
+                ? null : ((ShellMysqlClient) client).getShellConnect().getDatabase();
+        return StringUtil.isBlank(database) ? null : database;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.easyshell.fx.db.ShellDBSelectTextField;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
@@ -144,8 +145,8 @@ public class ShellDBForeignKeyControlTest {
                     });
             PostgresqlForeignKey key = new PostgresqlForeignKey();
             key.setReferencedDatabase("demo");
-            DBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
-            assertNotNull(combo);
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
+            assertNotNull(field);
             assertEquals(1, calls.size());
             assertNull(calls.get(0)[0]);
             assertEquals("demo", calls.get(0)[1]);
@@ -175,9 +176,9 @@ public class ShellDBForeignKeyControlTest {
     public void mysqlReferencedDatabaseUsesDatabaseList() throws Exception {
         runOnFx(() -> {
             MysqlForeignKey key = foreignKey(null);
-            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
                     key, scopeClient(DBDialect.MYSQL, List.of("demo2"), List.of()));
-            assertTrue(combo.getItems().contains("demo2"));
+            assertTrue(field.getAllItems().contains("demo2"));
             assertEquals("demo2", key.getReferencedDatabase());
         });
     }
@@ -191,9 +192,9 @@ public class ShellDBForeignKeyControlTest {
     public void schemaDialectUsesSchemaList() throws Exception {
         runOnFx(() -> {
             PostgresqlForeignKey key = new PostgresqlForeignKey();
-            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
                     key, scopeClient(DBDialect.POSTGRESQL, List.of(), List.of("public")));
-            assertTrue(combo.getItems().contains("public"));
+            assertTrue(field.getAllItems().contains("public"));
             assertEquals("public", key.getReferencedDatabase());
         });
     }

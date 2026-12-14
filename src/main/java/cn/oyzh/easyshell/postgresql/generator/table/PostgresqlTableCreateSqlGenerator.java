@@ -270,7 +270,12 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
-                builder.append(");");
+                builder.append(")");
+                String where = ShellIndexHelper.stripTerminator(index.getWhere());
+                if (StringUtil.isNotBlank(where)) {
+                    builder.append(" WHERE ").append(where);
+                }
+                builder.append(";");
                 this.sqlList.add(builder.toString());
             }
         }

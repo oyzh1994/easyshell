@@ -43,6 +43,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
@@ -60,6 +61,8 @@ import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -78,7 +81,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * 函数/过程参数与返回值深入矩阵 · 真库。
  *
- * <p>覆盖参数新增、类型/长度/名称变更、删除、返回值类型/长度/名称变更、定义变更、
+ * <p>覆盖参数新增、类型/长度/名称变更、删除、设计页删除共享参数快照、返回值类型/长度/名称变更、定义变更、
  * 过程参数生命周期、MySQL/MariaDB 字符串参数「带字符集/排序规则但不填长度」的默认长度回退，
  * 以及 DB2 同名重载的 SPECIFIC NAME 精确定位。各方言按能力分流，
  * 不支持的场景显式 SKIP 并给出原因。</p>
@@ -256,6 +259,7 @@ public class RoutineParamLiveMatrixTest {
         String retFn = "QA_PAR_RET_" + suffix;
         String retLenFn = "QA_PAR_RETLEN_" + suffix;
         String outFn = "QA_PAR_OUT_" + suffix;
+        String uiFn = "QA_PAR_UI_" + suffix;
         String proc = "QA_PAR_PROC_" + suffix;
         String audit = "QA_PAR_AUDIT_" + suffix;
         String a = name(l, "A");
@@ -335,6 +339,46 @@ public class RoutineParamLiveMatrixTest {
             st.fnRet = nextRet;
             ScenarioAssert.equals(18L, callFunction(l, fn, "9"), "函数定义变更未生效");
         });
+
+        if (l.dialect == DBDialect.POSTGRESQL) {
+            check(l, matrix, "function-delete-param-design-snapshot",
+                    "设计页删除参数对象后保存不会回显", () -> {
+                        createFunction(l, uiFn,
+                                List.of(param(l, a, bigType(l), null), param(l, b, intType(l), null)),
+                                ret(l, bigType(l), null), functionBody(l, a + " + " + b), null);
+                        DBFunctionSelectParam select = new DBFunctionSelectParam(l.database, l.schema, uiFn);
+                        select.setFull(true);
+                        DBFunction original = l.client.selectFunctions(select).get(0);
+                        List<DBRoutineParam> params = mutableParams(l, original);
+                        DBFunction temp = newFunction(l, uiFn, params, ret(l, bigType(l), null),
+                                functionBody(l, a + " + 1"), null);
+                        // 模拟设计页：编辑参数与原函数共享对象，删除标记直接写在共享对象上
+                        ShellRoutineTarget.writeProperty(original, "setParams", params);
+                        params.get(1).setDeleted(true);
+                        ShellFunctionTarget snapshotTarget = (ShellFunctionTarget) Proxy.newProxyInstance(
+                                ShellFunctionTarget.class.getClassLoader(),
+                                new Class<?>[]{ShellFunctionTarget.class},
+                                (proxy, method, args) -> switch (method.getName()) {
+                                    case "newRoutineParam" -> new PostgresqlRoutineParam();
+                                    case "newReturnParam" -> new PostgresqlRoutineParam();
+                                    case "applyOriginalFunctionParams" ->
+                                            InvocationHandler.invokeDefault(proxy, method, args);
+                                    default -> null;
+                                });
+                        snapshotTarget.applyOriginalFunctionParams(temp, original);
+
+                        DBFunctionAlertParam alert = new DBFunctionAlertParam<>(l.database, l.schema);
+                        alert.setFunction(temp);
+                        l.client.alertFunction(alert);
+
+                        List<DBRoutineParam> reloaded = mutableParams(l, l.client.selectFunctions(select).get(0));
+                        ScenarioAssert.equals(1, reloaded.size(), "删除的参数保存后又回显");
+                        ScenarioAssert.equals(10L, callFunction(l, uiFn, "9"), "删除后函数结果不正确");
+                    });
+        } else {
+            ScenarioAssert.skip(l.driver, matrix, "function-delete-param-design-snapshot", "capability",
+                    "该方言不存在 PostgreSQL 重建函数签名场景");
+        }
 
         if (l.dialect == DBDialect.ORACLE) {
             ScenarioAssert.skip(l.driver, matrix, "function-change-param-length", "capability",
@@ -498,7 +542,7 @@ public class RoutineParamLiveMatrixTest {
                     "该方言没有 DB2 SPECIFIC NAME 重载定位契约");
         }
 
-        for (String fnName : List.of(fn, strFn, charFn, retFn, retLenFn, outFn, "QA_PAR_OVL_" + suffix)) {
+        for (String fnName : List.of(fn, strFn, charFn, retFn, retLenFn, outFn, uiFn, "QA_PAR_OVL_" + suffix)) {
             for (DBFunction f : l.client.selectFunctions(new DBFunctionSelectParam(l.database, l.schema, fnName))) {
                 try {
                     l.client.dropFunction(f);

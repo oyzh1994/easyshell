@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.qa.scenario;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.fx.db.ShellDBSelectTextField;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2ForeignKey;
 import cn.oyzh.easyshell.h2.object.H2Table;
@@ -134,10 +135,10 @@ public class ForeignKeySchemaScopeScenario implements Scenario {
                     });
             H2ForeignKey foreignKey = new H2ForeignKey();
             foreignKey.setDbName(SCHEMA);
-            DBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(
+            ShellDBSelectTextField field = ShellDBForeignKeyControlHelper.referencedTableControl(
                     foreignKey, trackingClient);
-            ScenarioAssert.isTrue(combo.getItems().contains(parent),
-                    "引用表下拉未列出当前模式下的父表: " + combo.getItems());
+            ScenarioAssert.isTrue(field.getAllItems().contains(parent),
+                    "引用表下拉未列出当前模式下的父表: " + field.getAllItems());
             ScenarioAssert.equals(1, calls.size(), "引用表下拉查询次数不正确");
             ScenarioAssert.isTrue(calls.get(0)[0] == null, "H2 不应传数据库名查询表");
             ScenarioAssert.equals(SCHEMA, calls.get(0)[1], "引用表下拉未按当前模式查询");

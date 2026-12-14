@@ -142,7 +142,7 @@ public abstract class ShellDBIndexBase extends DBIndexBase {
      * @return 获取到的Where控件
      */
     public ClearableTextField getWhereControl() {
-        return null;
+        return ShellDBIndexControlHelper.whereControl(this, true);
     }
 
     /**

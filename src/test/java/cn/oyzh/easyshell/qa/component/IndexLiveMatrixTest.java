@@ -269,6 +269,27 @@ public class IndexLiveMatrixTest {
                 }
             });
 
+            if (lane.dialect == DBDialect.POSTGRESQL || lane.dialect == DBDialect.SQLITE) {
+                ScenarioAssert.check(driver, matrix, "index-where-roundtrip", "部分索引条件落库后可回显", () -> {
+                    try {
+                        String whereIndex = source + "_WHERE";
+                        driver.execute("CREATE INDEX " + lane.q.apply(whereIndex)
+                                + " ON " + tableRef(lane, table)
+                                + " (" + lane.q.apply("QTY") + ") WHERE " + lane.q.apply("QTY") + " > 10");
+                        DBIndex index = findIndex(target, whereIndex);
+                        assertNotNull("部分索引未回读", index);
+                        String where = index.getWhere();
+                        assertTrue("索引条件未回显: " + where,
+                                where != null && where.toUpperCase(Locale.ROOT).contains("> 10"));
+                    } catch (Throwable ex) {
+                        throw rethrow(ex);
+                    }
+                });
+            } else {
+                ScenarioAssert.skip(driver, matrix, "index-where-roundtrip", "capability",
+                        "该方言不支持部分索引条件");
+            }
+
             ScenarioAssert.check(driver, matrix, "index-ui-menu-wiring", "真实索引树节点包含设计/重命名/删除/克隆入口", () -> {
                 try {
                     DBIndex index = findIndex(target, source);

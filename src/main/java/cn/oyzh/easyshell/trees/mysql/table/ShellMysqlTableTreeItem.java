@@ -149,12 +149,12 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTr
 
     @Override
     public void dump() {
-        ShellMysqlViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        ShellMysqlViewFactory.dumpData(this.client(), this.dataScope(), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellMysqlViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        ShellMysqlViewFactory.exportData(this.client(), this.dataScope(), this.tableName());
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
