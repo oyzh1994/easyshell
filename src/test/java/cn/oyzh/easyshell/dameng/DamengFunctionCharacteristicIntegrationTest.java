@@ -14,7 +14,9 @@ import org.junit.Test;
 
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -35,6 +37,7 @@ public class DamengFunctionCharacteristicIntegrationTest {
     private static final String PASSWORD = property("dameng.password", "DAMENG_PASSWORD", "SYSDBA001");
     private static final String SCHEMA = "EASYSHELL_FN_FEATURE_IT";
     private static final String FUNCTION = "FN_ALL_FEATURES";
+    private static final String FUNCTION_SCALAR = "FN_SCALAR_PARAMS";
 
     private static ShellDamengClient client;
 
@@ -76,7 +79,12 @@ public class DamengFunctionCharacteristicIntegrationTest {
         function.setReturnParam(ret);
         function.setCharacteristic(characteristics);
         function.setSecurityType("DEFINER");
-        function.setDefinition("BEGIN RETURN 1; END;");
+        DamengRoutineParam input = new DamengRoutineParam();
+        input.setName("P_IN");
+        input.setMode("IN");
+        input.setType("INT");
+        function.setParams(List.of(input));
+        function.setDefinition("BEGIN RETURN P_IN; END;");
 
         DBFunctionCreateParam<DamengFunction> create = new DBFunctionCreateParam<>(null, SCHEMA);
         create.setSchema(SCHEMA);
@@ -85,7 +93,9 @@ public class DamengFunctionCharacteristicIntegrationTest {
 
         DamengFunction saved = client.selectFunction(client.functionParam(null, SCHEMA, FUNCTION));
         assertNotNull("函数未建成", saved);
-        assertTrue("函数体未保存", saved.getDefinition().contains("RETURN 1"));
+        assertTrue("函数体未保存", saved.getDefinition().contains("RETURN P_IN"));
+        assertEquals("创建后参数丢失", 1, saved.getParams().size());
+        assertEquals("P_IN", saved.getParams().get(0).getName());
 
         // 修改：回读对象改特征后再次保存（走 CREATE OR REPLACE 生成器）
         // 设计页用独立返回类型字段保存，不把 DBMS_METADATA 的 V_RET OUT 参数带入 RETURN 子句
@@ -94,7 +104,7 @@ public class DamengFunctionCharacteristicIntegrationTest {
         saved.setReturnParam(ret2);
         saved.setCharacteristic(characteristics);
         saved.setSecurityType("DEFINER");
-        saved.setDefinition("BEGIN RETURN 2; END;");
+        saved.setDefinition("BEGIN RETURN P_IN * 2; END;");
         DBFunctionAlertParam<DamengFunction> alert = new DBFunctionAlertParam<>(null, SCHEMA);
         alert.setSchema(SCHEMA);
         alert.setFunction(saved);
@@ -102,7 +112,39 @@ public class DamengFunctionCharacteristicIntegrationTest {
 
         DamengFunction reloaded = client.selectFunction(client.functionParam(null, SCHEMA, FUNCTION));
         assertNotNull(reloaded);
-        assertTrue("修改后的函数体未生效", reloaded.getDefinition().contains("RETURN 2"));
+        assertTrue("修改后的函数体未生效", reloaded.getDefinition().contains("RETURN P_IN * 2"));
+        assertEquals("修改后参数丢失", 1, reloaded.getParams().size());
+        assertEquals("P_IN", reloaded.getParams().get(0).getName());
+    }
+
+    /**
+     * 普通函数仍走 ALL_ARGUMENTS 回读参数，新增的对象过滤不得造成回归。
+     */
+    @Test
+    public void scalarFunctionParamsStillReadFromAllArguments() throws Throwable {
+        DamengFunction function = new DamengFunction();
+        function.setSchema(SCHEMA);
+        function.setName(FUNCTION_SCALAR);
+        DamengRoutineParam ret = new DamengRoutineParam();
+        ret.setType("INT");
+        function.setReturnParam(ret);
+        function.setSecurityType("DEFINER");
+        DamengRoutineParam input = new DamengRoutineParam();
+        input.setName("P_IN");
+        input.setMode("IN");
+        input.setType("INT");
+        function.setParams(List.of(input));
+        function.setDefinition("BEGIN RETURN P_IN; END;");
+        DBFunctionCreateParam<DamengFunction> create = new DBFunctionCreateParam<>(null, SCHEMA);
+        create.setSchema(SCHEMA);
+        create.setFunction(function);
+        client.createFunction(create);
+
+        DamengFunction saved = client.selectFunction(client.functionParam(null, SCHEMA, FUNCTION_SCALAR));
+        assertNotNull("函数未建成", saved);
+        assertEquals("普通函数参数丢失", 1, saved.getParams().size());
+        assertEquals("P_IN", saved.getParams().get(0).getName());
+        assertNotNull("普通函数返回值丢失", saved.getReturnParam());
     }
 
     private static ShellDamengClient openClient() throws Throwable {
