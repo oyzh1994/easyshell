@@ -71,6 +71,11 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
                         RETURN;
                     END;
                     """;
+            case H2 -> """
+                    void execute(String value) {
+                        System.out.println(value);
+                    }
+                    """;
             default -> "";
         };
     }

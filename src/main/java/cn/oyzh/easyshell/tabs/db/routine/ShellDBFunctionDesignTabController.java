@@ -247,6 +247,12 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
      * 按方言调整参数表列显隐
      */
     private void initParamTableStyle() {
+        if (!this.target.supportRoutineParams()) {
+            if (this.paramsTab != null && this.tabPane != null) {
+                this.tabPane.removeTab(this.paramsTab);
+            }
+            return;
+        }
         boolean showCharset = this.target.showCharsetColumns();
         if (showCharset) {
             this.charsetColumn.display();
@@ -475,17 +481,15 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                 temp.setSchema(this.function.getSchema());
             }
         }
-        if (temp instanceof DBRoutine rs) {
-            this.target.setRoutineParams(rs, this.tableParams());
-            if (StringUtil.isNotBlank(this.specificName())) {
-                rs.setSpecificName(this.specificName());
-            }
-            String definition = this.definition == null ? null : this.definition.getTextTrim();
-            rs.setDefinition(this.target.normalizeFunctionDefinition(temp, definition));
-            rs.setComment(this.comment.getTextTrim());
-            if (this.advanced != null) {
-                this.advanced.apply(rs);
-            }
+        temp.setParams(this.tableParams());
+        if (StringUtil.isNotBlank(this.specificName())) {
+            temp.setSpecificName(this.specificName());
+        }
+        String definition = this.definition == null ? null : this.definition.getTextTrim();
+        temp.setDefinition(this.target.normalizeFunctionDefinition(temp, definition));
+        temp.setComment(this.comment.getTextTrim());
+        if (this.advanced != null) {
+            this.advanced.apply(temp);
         }
         if (!this.newData) {
             this.target.applyOriginalFunctionParams(temp, this.function);
@@ -505,21 +509,25 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
     }
 
     private DBRoutineParam buildReturnParam() {
-        DBRoutineParam rp = this.target.newReturnParam();
-        rp.setType(this.returnType.getValue());
-        if (this.returnSize.isEnable()) {
-            rp.setSize(this.returnSize.getIntValue());
+        try {
+            DBRoutineParam rp = this.target.newReturnParam();
+            rp.setType(this.returnType.getValue());
+            if (this.returnSize.isEnable()) {
+                rp.setSize(this.returnSize.getIntValue());
+            }
+            if (this.returnDigits.isEnable()) {
+                rp.setDigits(this.returnDigits.getIntValue());
+            }
+            if (this.returnCharset.isEnable()) {
+                rp.setCharset(this.returnCharset.getSelectedItem());
+            }
+            if (this.returnValues.isEnable() && StringUtil.isNotBlank(this.returnValues.getTextTrim())) {
+                rp.setValue(this.returnValues.getTextTrim());
+            }
+            return rp;
+        } catch (UnsupportedOperationException ignore) {
         }
-        if (this.returnDigits.isEnable()) {
-            rp.setDigits(this.returnDigits.getIntValue());
-        }
-        if (this.returnCharset.isEnable()) {
-            rp.setCharset(this.returnCharset.getSelectedItem());
-        }
-        if (this.returnValues.isEnable() && StringUtil.isNotBlank(this.returnValues.getTextTrim())) {
-            rp.setValue(this.returnValues.getTextTrim());
-        }
-        return rp;
+        return null;
     }
 
     private void initPreview() {
@@ -545,6 +553,9 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
 
     @FXML
     private void addParam() {
+        if (!this.target.supportRoutineParams()) {
+            return;
+        }
         try {
             DBRoutineParam param = this.target.newRoutineParam(true);
             this.target.initRoutineParam(param, true);
