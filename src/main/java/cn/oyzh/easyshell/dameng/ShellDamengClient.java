@@ -919,6 +919,23 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     // ===== 视图 =====
 
+    /**
+     * 解析视图的“只读模式”开关。
+     * <p>
+     * DM 的 {@code READ_ONLY} 同时包含显式 WITH READ ONLY 与视图定义本身不可更新两种情况；
+     * 设计页的只读选项只控制建视图 SQL 是否带 WITH READ ONLY，因此优先按 DDL 中是否存在该子句判断。
+     *
+     * @param readOnly         数据字典 READ_ONLY
+     * @param createDefinition 视图 DDL
+     * @return 是否为非只读模式
+     */
+    static boolean resolveViewUpdatable(String readOnly, String createDefinition) {
+        if (StringUtil.isNotBlank(createDefinition)) {
+            return !StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY");
+        }
+        return !StringUtil.equalsIgnoreCase("Y", readOnly);
+    }
+
     @Override
     public DamengView selectView(DBViewSelectParam entry) {
             String schema = entry.getSchema();
@@ -965,16 +982,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (readOnly == null) {
                     readOnly = ShellDamengHelper.getViewReadOnly(connection, schema, viewName);
                 }
-                if (readOnly == null) {
-                    readOnly = StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY;") ? "Y" : "N";
-                }
                 view = new DamengView();
                 view.setName(name);
                 view.setSchema(schema);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setCreateDefinition(createDefinition);
-                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
+                view.setUpdatable(ShellDamengClient.resolveViewUpdatable(readOnly, createDefinition));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -1035,15 +1049,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (readOnly == null) {
                     readOnly = ShellDamengHelper.getViewReadOnly(connection, schema, name);
                 }
-                if (readOnly == null) {
-                    readOnly = StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY;") ? "Y" : "N";
-                }
                 view.setSchema(schema);
                 view.setName(name);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setCreateDefinition(createDefinition);
-                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
+                view.setUpdatable(ShellDamengClient.resolveViewUpdatable(readOnly, createDefinition));
                 list.add(view);
             }
             // 关闭连接和释放资源
@@ -3987,7 +3998,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     @Override
     public void rebuildIndex(DBIndex index, String newName, String definition) {
-        // 达梦禁止同一列组合重复建索引（此列列表已索引），改名必须先删后建。
+        // 带定义重建时达梦禁止同一列组合重复建索引（此列列表已索引），仍需先删后建。
+        // 表设计页的纯改名走 ALTER INDEX ... RENAME TO，不经过这里。
         ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
     }
 

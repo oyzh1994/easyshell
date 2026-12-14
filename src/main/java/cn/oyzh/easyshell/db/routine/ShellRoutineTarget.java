@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.db.routine;
 
 import cn.oyzh.easyshell.query.ShellQueryEditor;
-import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
+import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
@@ -10,11 +11,7 @@ import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
-import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-
-import java.lang.reflect.Method;
-import java.util.List;
 
 /**
  * 存储例程（函数/过程）设计目标的公共契约。
@@ -68,6 +65,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
             case SQLSERVER -> new ShellSqlServerQueryEditor();
             case DB2 -> new ShellDb2QueryEditor();
             case DAMENG -> new ShellDamengQueryEditor();
+            case H2 -> new ShellH2QueryEditor();
             default -> null;
         };
     }
@@ -122,69 +120,81 @@ public interface ShellRoutineTarget extends DBDialectObject {
     }
 
     /**
-     * 读取方言例程的参数列表。
+     * 方言是否支持设计页的参数表。
      * <p>
-     * 参数列表的具体泛型由方言对象决定（如 {@code List<PostgresqlRoutineParam>}），
-     * 公共契约只按 {@link DBRoutineParam} 读取，避免把方言类型泄漏到统一设计页。
+     * H2 通过 Java 方法签名接收参数，SQLite 不支持例程参数表，统一设计页不应展示该页签。
      *
-     * @param routine 方言例程对象
-     * @return 参数列表，读取失败返回 {@code null}
+     * @return 是否支持参数表
      */
-    @SuppressWarnings("unchecked")
-    default List<DBRoutineParam> routineParams(DBRoutine routine) {
-        Object value = ShellRoutineTarget.readProperty(routine, "getParams");
-        return value instanceof List<?> list ? (List<DBRoutineParam>) list : null;
+    default boolean supportRoutineParams() {
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE;
     }
 
-    /**
-     * 将公共参数列表写回方言例程对象。
-     *
-     * @param routine 方言例程对象
-     * @param params  参数列表
-     */
-    default void setRoutineParams(DBRoutine routine, List<? extends DBRoutineParam> params) {
-        ShellRoutineTarget.writeProperty(routine, "setParams", params);
-    }
-
-    /**
-     * 读取 JavaBean 属性，供方言差异的统一适配使用。
-     *
-     * @param bean   对象
-     * @param getter getter 名称
-     * @return 属性值，读取失败返回 {@code null}
-     */
-    static Object readProperty(Object bean, String getter) {
-        if (bean == null) {
-            return null;
-        }
-        try {
-            Method method = bean.getClass().getMethod(getter);
-            return method.invoke(bean);
-        } catch (Exception ignored) {
-            return null;
-        }
-    }
-
-    /**
-     * 写入 JavaBean 属性，供方言差异的统一适配使用。
-     *
-     * @param bean   对象
-     * @param setter setter 名称
-     * @param value  属性值
-     */
-    static void writeProperty(Object bean, String setter, Object value) {
-        if (bean == null) {
-            return;
-        }
-        try {
-            for (Method method : bean.getClass().getMethods()) {
-                if (method.getName().equals(setter) && method.getParameterCount() == 1) {
-                    method.invoke(bean, value);
-                    return;
-                }
-            }
-        } catch (Exception ignored) {
-            // 方言对象没有该属性时跳过
-        }
-    }
+    ///**
+    // * 读取方言例程的参数列表。
+    // * <p>
+    // * 参数列表的具体泛型由方言对象决定（如 {@code List<PostgresqlRoutineParam>}），
+    // * 公共契约只按 {@link DBRoutineParam} 读取，避免把方言类型泄漏到统一设计页。
+    // *
+    // * @param routine 方言例程对象
+    // * @return 参数列表，读取失败返回 {@code null}
+    // */
+    //@SuppressWarnings("unchecked")
+    //default List<DBRoutineParam> routineParams(DBRoutine routine) {
+    //    Object value = ShellRoutineTarget.readProperty(routine, "getParams");
+    //    return value instanceof List<?> list ? (List<DBRoutineParam>) list : null;
+    //}
+    //
+    ///**
+    // * 将公共参数列表写回方言例程对象。
+    // *
+    // * @param routine 方言例程对象
+    // * @param params  参数列表
+    // */
+    //default void setRoutineParams(DBRoutine routine, List<? extends DBRoutineParam> params) {
+    //    ShellRoutineTarget.writeProperty(routine, "setParams", params);
+    //}
+    //
+    ///**
+    // * 读取 JavaBean 属性，供方言差异的统一适配使用。
+    // *
+    // * @param bean   对象
+    // * @param getter getter 名称
+    // * @return 属性值，读取失败返回 {@code null}
+    // */
+    //static Object readProperty(Object bean, String getter) {
+    //    if (bean == null) {
+    //        return null;
+    //    }
+    //    try {
+    //        Method method = bean.getClass().getMethod(getter);
+    //        return method.invoke(bean);
+    //    } catch (Exception ignored) {
+    //        return null;
+    //    }
+    //}
+    //
+    ///**
+    // * 写入 JavaBean 属性，供方言差异的统一适配使用。
+    // *
+    // * @param bean   对象
+    // * @param setter setter 名称
+    // * @param value  属性值
+    // */
+    //static void writeProperty(Object bean, String setter, Object value) {
+    //    if (bean == null) {
+    //        return;
+    //    }
+    //    try {
+    //        for (Method method : bean.getClass().getMethods()) {
+    //            if (method.getName().equals(setter) && method.getParameterCount() == 1) {
+    //                method.invoke(bean, value);
+    //                return;
+    //            }
+    //        }
+    //    } catch (Exception ignored) {
+    //        // 方言对象没有该属性时跳过
+    //    }
+    //}
 }

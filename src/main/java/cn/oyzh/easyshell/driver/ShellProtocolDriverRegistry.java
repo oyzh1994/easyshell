@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverArtifactResolver;
+import cn.oyzh.common.driver.DriverFiles;
 import cn.oyzh.common.driver.DriverJars;
 import cn.oyzh.common.driver.DriverLayout;
 import cn.oyzh.common.driver.DriverLibrary;
@@ -558,11 +559,17 @@ public final class ShellProtocolDriverRegistry {
         if (target == null || target.dir() == null) {
             return false;
         }
-        Path dir = target.dir().toAbsolutePath().normalize();
-        Path root = this.driversDir.toAbsolutePath().normalize();
-        // 只允许删除驱动根目录内的版本目录，避免误删别处
-        if (!dir.startsWith(root) || dir.equals(root)) {
-            throw new IOException("refuse to remove directory outside drivers root: " + dir);
+        Path root = this.driversDir;
+        Path dir;
+        // 只允许删除驱动根目录内的版本目录，软链接逃逸同样拒绝
+        try {
+            dir = DriverFiles.ensureUnder(root, target.dir());
+            if (dir.equals(root.toAbsolutePath().normalize())) {
+                throw new IOException("refuse to remove drivers root");
+            }
+        } catch (IOException ex) {
+            throw new IOException("refuse to remove directory outside drivers root: "
+                    + target.dir(), ex);
         }
         DriverPackageInstaller.deleteDirectory(dir);
         // 删的正是默认版本时把记录一起清掉，否则记录会一直指着一个不存在的版本

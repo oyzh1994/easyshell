@@ -145,7 +145,8 @@ public class ShellDBFxmlBindingTest {
                 "/tabs/mysql/view/shellMysqlViewAdvanced.fxml",
                 "/tabs/mariadb/view/shellMariadbViewAdvanced.fxml",
                 "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml",
-                "/tabs/oracle/view/shellOracleViewAdvanced.fxml"
+                "/tabs/oracle/view/shellOracleViewAdvanced.fxml",
+                "/tabs/dameng/view/shellDamengViewAdvanced.fxml"
         );
     }
 

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.postgresql;
 
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
+
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
@@ -205,7 +207,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName, String specificName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBFunctionDesignTab tab1 && tab1.target() == target
+            if (tab instanceof ShellDBFunctionDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
                     && StringUtil.equals(functionName, tab1.functionName())
                     && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
@@ -223,7 +225,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName, String specificName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBProcedureDesignTab tab1 && tab1.target() == target
+            if (tab instanceof ShellDBProcedureDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
                     && StringUtil.equals(procedureName, tab1.procedureName())
                     && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
@@ -241,7 +243,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBSequenceDesignTab getSequenceDesignTab(ShellSequenceTarget<?> target, String sequenceName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBSequenceDesignTab tab1 && tab1.target() == target && StringUtil.equals(sequenceName, tab1.sequenceName())) {
+            if (tab instanceof ShellDBSequenceDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target) && StringUtil.equals(sequenceName, tab1.sequenceName())) {
                 return tab1;
             }
         }
@@ -258,8 +260,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
-                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && ShellDBTabIdentity.sameRecordSource(tab1.target(), dbItem, tableName)) {
                 return tab1;
             }
         }
@@ -275,7 +276,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBTableDesignTab getTableDesignTab(ShellTableTarget<?> target, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTableDesignTab tab1 && tab1.target() == target && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBTableDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target) && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
                 return tab1;
             }
         }
@@ -291,7 +292,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBViewDesignTab getViewDesignTab(ShellViewTarget<?> target, String viewName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBViewDesignTab tab1 && tab1.target() == target
+            if (tab instanceof ShellDBViewDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
                     && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
@@ -308,7 +309,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     private List<ShellPostgresqlBaseTab> getBaseTabs(ShellPostgresqlSchemaTreeItem dbItem) {
         List<ShellPostgresqlBaseTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellPostgresqlBaseTab tab1 && tab1.dbItem() == dbItem) {
+            if (tab instanceof ShellPostgresqlBaseTab tab1 && ShellDBTabIdentity.sameScope(tab1.dbItem(), dbItem)) {
                 list.add(tab1);
             }
         }
@@ -742,7 +743,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     private List<ShellDBIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
         List<ShellDBIndexDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -758,7 +759,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     private List<ShellDBTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
         List<ShellDBTriggerDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -774,7 +775,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     private List<ShellDBTypeDesignTab> getTypeTabs(ShellTypeTarget target) {
         List<ShellDBTypeDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTypeDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTypeDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -814,7 +815,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBTypeDesignTab getTypeDesignTab(ShellTypeTarget target, String typeName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTypeDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTypeDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建类型的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(typeName) ? tab1.isNew() : StringUtil.equals(typeName, tab1.typeName())) {
                     return tab1;
@@ -904,7 +905,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建触发器的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(triggerName) ? tab1.isNew() : StringUtil.equals(triggerName, tab1.triggerName())) {
                     return tab1;
@@ -994,7 +995,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建索引的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(indexName) ? tab1.isNew() : StringUtil.equals(indexName, tab1.indexName())) {
                     return tab1;
@@ -1265,7 +1266,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     private ShellDBTerminalTab getTerminalTab(ShellPostgresqlSchemaTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem){
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && ShellDBTabIdentity.sameScope(tab1.target().source(), dbItem)){
                 return tab1;
             }
         }

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlite;
 
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
+
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAddedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAlertedEvent;
@@ -832,7 +834,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
     private List<ShellDBIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
         List<ShellDBIndexDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -848,7 +850,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
     private List<ShellDBTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
         List<ShellDBTriggerDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -888,7 +890,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建触发器的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(triggerName) ? tab1.isNew() : StringUtil.equals(triggerName, tab1.triggerName())) {
                     return tab1;
@@ -978,7 +980,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建索引的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(indexName) ? tab1.isNew() : StringUtil.equals(indexName, tab1.indexName())) {
                     return tab1;

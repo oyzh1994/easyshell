@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.h2.procedure.ShellH2ProceduresTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
@@ -23,6 +24,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
@@ -76,6 +78,9 @@ public class RoutineLifecycleMatrixTest {
             d.open();
             this.ui = new ComponentTestSupport.UiContext(d);
             try {
+                if ("h2".equals(d.id())) {
+                    this.ensureProcedureGroupLoaded();
+                }
                 this.runScenarios(d, matrix);
             } finally {
                 this.ui = null;
@@ -86,6 +91,25 @@ public class RoutineLifecycleMatrixTest {
         }
         System.out.println(matrix.render());
         assertFalse("函数过程生命周期矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+    }
+
+    @Test
+    public void h2ProcedureLifecycleMatrix() throws Throwable {
+        CoverageMatrix matrix = new CoverageMatrix();
+        this.driver = new H2Driver();
+        this.driver.open();
+        this.ui = new ComponentTestSupport.UiContext(this.driver);
+        try {
+            this.ensureProcedureGroupLoaded();
+            this.runProcedureScenarios(this.driver, matrix);
+        } finally {
+            this.ui = null;
+            this.cleanup();
+            this.driver.close();
+            this.driver = null;
+        }
+        System.out.println(matrix.render());
+        assertFalse("H2 过程生命周期矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
     }
 
     private void runScenarios(DbDriver d, CoverageMatrix matrix) {
@@ -140,11 +164,55 @@ public class RoutineLifecycleMatrixTest {
             assertTrue("删除后函数仍存在", this.function(FUNC_RENAME) == null);
         });
 
-        // H2 明确不支持存储过程（产品抛出 ShellException），显式记 SKIP，真库 lane 覆盖支持方言
-        for (String scenario : List.of("procedure-create", "procedure-alter", "procedure-clone",
-                "procedure-rename", "procedure-drop")) {
-            ScenarioAssert.skip(d, matrix, scenario, "capability", "H2 不支持存储过程，仅支持 ALIAS 函数");
-        }
+        this.runProcedureScenarios(d, matrix);
+    }
+
+    private void runProcedureScenarios(DbDriver d, CoverageMatrix matrix) {
+        DBClient client = (DBClient) this.ui.scopeItem.client();
+        ScenarioAssert.check(d, matrix, "procedure-create", "设计页新建过程落库并回读为 PROCEDURE", () -> {
+            this.createProcedure(PROC);
+            DBProcedure created = this.procedure(PROC);
+            assertTrue("新建过程未回读", created != null);
+            assertTrue("新建过程类型不正确", ((H2Routine) created).isProcedure());
+            runOnFx(() -> {
+                Object child = ((ShellProcedureTarget) this.ui.scopeItem).getProcedureTypeChild();
+                assertTrue("H2 过程分组节点不存在", child instanceof ShellH2ProceduresTreeItem);
+                ShellH2ProceduresTreeItem group = (ShellH2ProceduresTreeItem) child;
+                assertTrue("新建过程未即时挂到过程分组", group.richChildren().stream()
+                        .anyMatch(item -> item.getValue() instanceof RichTreeItemValue value
+                                && PROC.equalsIgnoreCase(value.name())));
+                return null;
+            });
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-alter", "设计页修改过程定义后回读变化", () -> {
+            H2Routine temp = newProcedure(PROC);
+            temp.setDefinition("void run(int a) { }");
+            ((ShellProcedureTarget) this.ui.scopeItem).designAlertProcedure(temp);
+            DBProcedure altered = this.procedure(PROC);
+            assertTrue("修改后的过程未回读", altered != null);
+            assertTrue("修改后的定义未生效", ((H2Routine) altered).getDefinition().contains("int a"));
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-clone", "客户端克隆能力生成新过程", () -> {
+            client.cloneProcedure(new DBRenameParam(null, "PUBLIC", PROC, PROC_CLONE));
+            assertTrue("克隆过程未回读", this.procedure(PROC_CLONE) != null);
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-rename", "客户端重命名能力换名", () -> {
+            client.renameProcedure(new DBRenameParam(null, "PUBLIC", PROC, PROC_RENAME));
+            assertTrue("重命名后旧过程仍存在", this.procedure(PROC) == null);
+            assertTrue("重命名后新过程不存在", this.procedure(PROC_RENAME) != null);
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-drop", "客户端删除能力移除过程", () -> {
+            try {
+                client.dropProcedure(this.procedure(PROC_RENAME));
+            } catch (Exception ex) {
+                throw rethrow(ex);
+            }
+            assertTrue("删除后过程仍存在", this.procedure(PROC_RENAME) == null);
+        });
     }
 
     private static H2Routine newRoutine(String name, int value) {
@@ -155,12 +223,36 @@ public class RoutineLifecycleMatrixTest {
         return routine;
     }
 
+    private static H2Routine newProcedure(String name) {
+        H2Routine procedure = newRoutine(name, 0);
+        procedure.setType("PROCEDURE");
+        procedure.setDefinition("void run() { }");
+        return procedure;
+    }
+
+    private void ensureProcedureGroupLoaded() throws InterruptedException {
+        runOnFx(() -> {
+            this.ui.scopeItem.loadChild();
+            return null;
+        });
+        for (int index = 0; index < 100; index++) {
+            Object group = runOnFx(() -> ((ShellProcedureTarget) this.ui.scopeItem).getProcedureTypeChild());
+            if (group != null) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("H2 过程分组节点未加载");
+    }
+
     private void createFunction(String name, int value) {
         ((ShellFunctionTarget) this.ui.scopeItem).designCreateFunction((DBFunction) newRoutine(name, value));
     }
 
-    private void createProcedure(String name, int value) {
-        ((ShellProcedureTarget) this.ui.scopeItem).designCreateProcedure((DBProcedure) newRoutine(name, value));
+    private void createProcedure(String name) {
+        ShellProcedureTarget target = (ShellProcedureTarget) this.ui.scopeItem;
+        target.designCreateProcedure((DBProcedure) newProcedure(name));
+        target.addProcedureNode(target.designSelectProcedure(name));
     }
 
     private DBFunction function(String name) {

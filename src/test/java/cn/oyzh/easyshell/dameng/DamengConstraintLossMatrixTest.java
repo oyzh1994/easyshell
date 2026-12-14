@@ -132,11 +132,28 @@ public class DamengConstraintLossMatrixTest {
     }
 
     @Test
-    public void ddlIndexRenameDropsOldAfterReplace() {
-        check(DRIVER, MATRIX, "ddl.index-rename", "索引改名先 REPLACE 新名再 DROP 旧名", () -> {
+    public void ddlIndexRenameUsesAlterIndexRename() {
+        check(DRIVER, MATRIX, "ddl.index-rename", "纯改名用 ALTER INDEX RENAME 原地修改", () -> {
             String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(
                     indexAlertParam("T", "IDX_NEW", "IDX_OLD", "NAME", true, true)));
-            assertTrue("应 REPLACE 新名: " + sql, sql.contains("\"IDX_NEW\""));
+            assertTrue("应生成 ALTER INDEX RENAME: " + sql,
+                    sql.contains("ALTER INDEX") && sql.contains("RENAME TO \"IDX_NEW\""));
+            assertTrue("旧名应带模式限定: " + sql,
+                    sql.contains("\"" + SCHEMA + "\".\"IDX_OLD\""));
+            assertFalse("纯改名不应重建索引: " + sql, sql.contains("CREATE OR REPLACE"));
+            assertFalse("纯改名不应 DROP 旧索引: " + sql, sql.contains("DROP INDEX"));
+        });
+    }
+
+    @Test
+    public void ddlIndexRenameWithColumnChangeKeepsReplaceThenDrop() {
+        check(DRIVER, MATRIX, "ddl.index-rename-with-definition", "改名且改列时仍用 REPLACE 新名再 DROP 旧名", () -> {
+            DBTableAlertParam<DamengTable> param = indexAlertParam("T", "IDX_NEW", "IDX_OLD", "NAME", true, true);
+            DamengIndex index = (DamengIndex) param.getIndexes().get(0);
+            index.setColumns(List.of(new DBIndexColumn("OTHER")));
+            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(param));
+            assertTrue("应 REPLACE 新名: " + sql,
+                    sql.contains("CREATE OR REPLACE") && sql.contains("INDEX \"IDX_NEW\""));
             assertTrue("改名应在 REPLACE 后 DROP 旧名: " + sql, sql.contains("DROP INDEX \"IDX_OLD\""));
             int replaceAt = sql.indexOf("CREATE OR REPLACE");
             int dropAt = sql.indexOf("DROP INDEX");

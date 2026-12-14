@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.routine;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
@@ -18,16 +19,14 @@ import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSq
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.routine.DBRoutine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,16 +66,21 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL, MARIADB -> """
                     BEGIN
                         #Routine body goes here...
-
+                    
                         RETURN 0;
                     END
                     """;
             case POSTGRESQL, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
-
+                    
                         RETURN 0;
                     END;
+                    """;
+            case H2 -> """
+                    int evaluate(int value) {
+                        return value;
+                    }
                     """;
             default -> "";
         };
@@ -149,36 +153,32 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @param original 原始函数
      */
     default void applyOriginalFunctionParams(DBFunction function, DBFunction original) {
-        if (function == null || original == null) {
+        if (function == null || original == null || !this.supportRoutineParams()) {
             return;
         }
         // 不能把原始参数对象直接挂到快照上：设计页删除参数时会在同一对象上写 isDeleted，
         // 快照随之被改写，PG/SQLServer 会误判签名没变，最终用旧签名 CREATE OR REPLACE，
         // 删除的参数保存后再次回显。这里复制参数对象和 originalData，隔离编辑态。
         List<DBRoutineParam> snapshots = new ArrayList<>();
-        Object rawParams = ShellRoutineTarget.readProperty(original, "getParams");
-        if (rawParams instanceof List<?> params) {
-            for (Object item : params) {
-                DBRoutineParam param = (DBRoutineParam) item;
-                DBRoutineParam snapshot = this.newRoutineParam(true);
-                snapshot.copyParam(param);
-                snapshot.setName(param.getName());
-                snapshot.setOriginalName(param.originalName());
-                snapshot.originalData().putAll(param.originalData());
-                snapshots.add(snapshot);
-            }
+        List<DBRoutineParam> params = original.getParams();
+        for (DBRoutineParam param : params) {
+            DBRoutineParam snapshot = this.newRoutineParam(true);
+            snapshot.copyParam(param);
+            snapshot.setName(param.getName());
+            snapshot.setOriginalName(param.originalName());
+            snapshot.originalData().putAll(param.originalData());
+            snapshots.add(snapshot);
         }
-        ShellRoutineTarget.writeProperty(function, "setOriginalParams", snapshots);
-
-        DBRoutineParam originalReturn = (DBRoutineParam) ShellRoutineTarget.readProperty(original, "getReturnParam");
+        function.setOriginalParams(snapshots);
+        DBRoutineParam originalReturn = original.getReturnParam();
         if (originalReturn == null) {
-            ShellRoutineTarget.writeProperty(function, "setOriginalReturnParam", null);
+            function.setOriginalReturnParam(null);
         } else {
             DBRoutineParam returnSnapshot = this.newReturnParam();
             returnSnapshot.copyParam(originalReturn);
             returnSnapshot.setName(originalReturn.getName());
             returnSnapshot.originalData().putAll(originalReturn.originalData());
-            ShellRoutineTarget.writeProperty(function, "setOriginalReturnParam", returnSnapshot);
+            function.setOriginalReturnParam(returnSnapshot);
         }
     }
 
@@ -193,7 +193,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         if (this.getDialect() != DBDialect.POSTGRESQL) {
             return definition;
         }
-        List<DBRoutineParam> params = function instanceof DBRoutine rs ? this.routineParams(rs) : null;
+        List<DBRoutineParam> params = function.getParams();
         boolean hasOutputParam = params != null && params.stream()
                 .anyMatch(param -> !param.isDeleted() && StringUtil.containsIgnoreCase(param.getMode(), "OUT"));
         return ShellPostgresqlHelper.normalizeFunctionBody(definition, hasOutputParam);
@@ -243,7 +243,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case DB2 -> Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
             case H2 -> H2FunctionCreateSqlGenerator.generateSqlSingle(param);
-            default -> throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
+            default ->
+                    throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
         };
     }
 
@@ -263,7 +264,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case DB2 -> Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
             case H2 -> H2FunctionAlertSqlGenerator.generateSqlSingle(param);
-            default -> throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
+            default ->
+                    throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
         };
     }
 }

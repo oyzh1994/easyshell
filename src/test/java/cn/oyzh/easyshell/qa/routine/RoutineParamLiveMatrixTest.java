@@ -1,15 +1,14 @@
 package cn.oyzh.easyshell.qa.routine;
 
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.object.Db2Function;
-import cn.oyzh.easyshell.db2.object.Db2Procedure;
-import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
 import cn.oyzh.easyshell.dameng.object.DamengProcedure;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
-import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.db2.object.Db2Function;
+import cn.oyzh.easyshell.db2.object.Db2Procedure;
+import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -18,22 +17,18 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleProcedure;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
@@ -42,9 +37,13 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
+import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
+import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
-import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
-import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
@@ -55,8 +54,8 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.routine.DBRoutine;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -353,7 +352,7 @@ public class RoutineParamLiveMatrixTest {
                         DBFunction temp = newFunction(l, uiFn, params, ret(l, bigType(l), null),
                                 functionBody(l, a + " + 1"), null);
                         // 模拟设计页：编辑参数与原函数共享对象，删除标记直接写在共享对象上
-                        ShellRoutineTarget.writeProperty(original, "setParams", params);
+                        original.setParams(params);
                         params.get(1).setDeleted(true);
                         ShellFunctionTarget snapshotTarget = (ShellFunctionTarget) Proxy.newProxyInstance(
                                 ShellFunctionTarget.class.getClassLoader(),
@@ -699,8 +698,8 @@ public class RoutineParamLiveMatrixTest {
         function.setName(name);
         function.setDbName(l.database);
         function.setSchema(l.schema);
-        ShellRoutineTarget.writeProperty(function, "setParams", params);
-        ShellRoutineTarget.writeProperty(function, "setReturnParam", ret);
+        function.setParams(params);
+        function.setReturnParam(ret);
         DBRoutine schema = (DBRoutine) function;
         schema.setDefinition(body);
         if (specific != null) {
@@ -727,7 +726,7 @@ public class RoutineParamLiveMatrixTest {
         procedure.setName(name);
         procedure.setDbName(l.database);
         procedure.setSchema(l.schema);
-        ShellRoutineTarget.writeProperty(procedure, "setParams", params);
+        procedure.setParams(params);
         ((DBRoutine) procedure).setDefinition(body);
         return procedure;
     }
@@ -808,7 +807,7 @@ public class RoutineParamLiveMatrixTest {
                                        String body, List<DBRoutineParam> originalParams, String audit) {
         DBProcedureAlertParam<DBProcedure> param = new DBProcedureAlertParam<>(l.database, l.schema);
         DBProcedure procedure = newProcedure(l, name, params, procedureBody(l, body, audit));
-        ShellRoutineTarget.writeProperty(procedure, "setOriginalParams", snapshotParams(l, originalParams));
+        procedure.setOriginalParams(snapshotParams(l, originalParams));
         param.setProcedure(procedure);
         l.client.alertProcedure(param);
     }
@@ -847,23 +846,21 @@ public class RoutineParamLiveMatrixTest {
 
     private static void applyOriginal(Lane l, DBFunction target,
                                       List<DBRoutineParam> originalParams, DBRoutineParam originalRet) {
-        ShellRoutineTarget.writeProperty(target, "setOriginalParams", snapshotParams(l, originalParams));
+        target.setOriginalParams(snapshotParams(l, originalParams));
         if (originalRet != null) {
             DBRoutineParam copy = newParam(l, true);
             copy.copyParam(originalRet);
             copy.initStatus();
-            ShellRoutineTarget.writeProperty(target, "setOriginalReturnParam", copy);
+            target.setOriginalReturnParam(copy);
         }
     }
 
-    private static List<DBRoutineParam> mutableParams(Lane l, Object routine) {
-        Object value = ShellRoutineTarget.readProperty(routine, "getParams");
+    private static List<DBRoutineParam> mutableParams(Lane l, DBRoutine routine) {
+        List<DBRoutineParam> value = routine.getParams();
         List<DBRoutineParam> result = new ArrayList<>();
-        if (value instanceof List<?> list) {
-            for (Object item : list) {
-                if (item instanceof DBRoutineParam param) {
-                    result.add(param);
-                }
+        for (Object item : value) {
+            if (item instanceof DBRoutineParam param) {
+                result.add(param);
             }
         }
         return result;

@@ -121,21 +121,44 @@ public interface ShellTriggerTarget extends DBDialectObject {
     void reloadTriggers();
 
     /**
+     * 回读触发器定义，并优先从目录查询；查询不到时退回对象自带的建触发器语句。
+     * <p>
+     * 克隆出来的触发器名称带有后缀，部分方言在按名称回读时可能匹配不到（大小写、
+     * 引号、标识符截断等），此时对象本身仍持有 {@code selectTriggers} 回读的
+     * 完整 DDL。直接抛「定义不存在」会让重命名/克隆无法继续，也容易让用户误以为
+     * 触发器已丢失；因此这里用缓存定义兜底。
+     *
+     * @param trigger 触发器
+     * @return 触发器定义
+     */
+    private String resolveTriggerDefinition(DBTrigger trigger) {
+        // 客户端按对象自带的库/模式拼 SQL，回读前先补全作用域，避免落到默认库/模式
+        this.applyTriggerScope(trigger);
+        String definition = this.triggerDefinition(trigger);
+        if (StringUtil.isNotBlank(definition)) {
+            return definition;
+        }
+        definition = ShellIndexHelper.stripTerminator(trigger.getCreateDefinition());
+        if (StringUtil.isNotBlank(definition)) {
+            return definition;
+        }
+        return ShellIndexHelper.stripTerminator(trigger.getDefinition());
+    }
+
+    /**
      * 重命名触发器
      *
      * @param trigger 触发器
      * @param newName 新触发器名称
      */
     default void renameTrigger(DBTrigger trigger, String newName) {
-        String definition = this.triggerDefinition(trigger);
+        String definition = this.resolveTriggerDefinition(trigger);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
         // Oracle/达梦的 PL/SQL 块在目录回读时会丢掉 END 后的分号，执行前补回
         newDefinition = ShellTriggerHelper.ensureTerminator(newDefinition, this.getDialect());
-        // 客户端按对象自带的库/模式拼 SQL，重命名前补全作用域
-        this.applyTriggerScope(trigger);
         // DDL 编排统一委托给客户端：先建后删 + 失败补偿
         this.client().rebuildTrigger(trigger, newName, newDefinition);
     }
@@ -147,12 +170,16 @@ public interface ShellTriggerTarget extends DBDialectObject {
      * @param newName 新触发器名称
      */
     default void cloneTrigger(DBTrigger trigger, String newName) {
-        String definition = this.triggerDefinition(trigger);
+        String definition = this.resolveTriggerDefinition(trigger);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
         newDefinition = ShellTriggerHelper.ensureTerminator(newDefinition, this.getDialect());
-        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
+        List<String> sqlList = ShellIndexHelper.parseSqlList(newDefinition, this.getDialect());
+        if (sqlList.isEmpty()) {
+            throw new ShellException("Trigger definition not found: " + trigger.getName());
+        }
+        this.executeTriggerSql(sqlList);
     }
 }

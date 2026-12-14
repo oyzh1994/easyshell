@@ -1,24 +1,19 @@
 package cn.oyzh.easyshell.db.routine;
 
-import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
-import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
-import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTabController;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTabController;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
-import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.ext.FXMLResult;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -144,6 +139,30 @@ public class ShellDBRoutineDesignUiTest {
     }
 
     /**
+     * H2 新建例程应恢复 Java 别名源码模板
+     */
+    @Test
+    public void h2DefaultDefinitionsUseJavaAliasBody() {
+        String function = target(DBDialect.H2).newFunctionDefinition();
+        String procedure = target(DBDialect.H2).newProcedureDefinition();
+        assertTrue(function, function.contains("int evaluate(int value)"));
+        assertTrue(function, function.contains("return value;"));
+        assertTrue(procedure, procedure.contains("void execute(String value)"));
+        assertTrue(procedure, procedure.contains("System.out.println(value);"));
+        assertNotNull("H2 必须提供定义编辑器，否则默认模板无法显示", target(DBDialect.H2).newDefinitionEditor());
+    }
+
+    /**
+     * 参数表仅向支持参数对象的方言开放
+     */
+    @Test
+    public void routineParamTableCapabilityFollowsDialect() {
+        assertFalse("H2 参数写在 Java 签名中，不应显示参数表", target(DBDialect.H2).supportRoutineParams());
+        assertFalse("SQLite 不支持例程参数表", target(DBDialect.SQLITE).supportRoutineParams());
+        assertTrue("MySQL 应支持参数表", target(DBDialect.MYSQL).supportRoutineParams());
+    }
+
+    /**
      * PG 输出参数时默认模板的 RETURN 表达式要规范化；公共参数列表写回方言对象
      */
     @Test
@@ -153,7 +172,7 @@ public class ShellDBRoutineDesignUiTest {
         PostgresqlRoutineParam param = new PostgresqlRoutineParam();
         param.setName("p");
         param.setMode("OUT");
-        target.setRoutineParams(function, List.of(param));
+        function.setParams(List.of(param));
         assertEquals(1, function.getParams().size());
 
         String definition = """
@@ -357,6 +376,9 @@ public class ShellDBRoutineDesignUiTest {
 
         @Override
         public DBRoutineParam newRoutineParam(boolean functionParam) {
+            if (this.dialect == DBDialect.POSTGRESQL) {
+                return new PostgresqlRoutineParam();
+            }
             return null;
         }
 

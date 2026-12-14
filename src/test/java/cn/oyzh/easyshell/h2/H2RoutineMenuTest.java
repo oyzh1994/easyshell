@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutineTreeItem;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.application.Platform;
 import javafx.scene.control.MenuItem;
@@ -170,6 +172,13 @@ public class H2RoutineMenuTest {
             ShellH2RoutineTreeItem item = new ShellH2RoutineTreeItem(routine, view);
             group.addChild(item);
             assertTrue("过程分组判断应与构造类型一致", item.isProcedure() == (kind == H2RoutineKind.PROCEDURE));
+            Object graphic = item.getValue().graphic();
+            Object groupGraphic = group.getValue().graphic();
+            boolean function = kind == H2RoutineKind.FUNCTION;
+            assertTrue("过程节点应使用过程图标",
+                    function ? graphic instanceof FunctionSVGGlyph : graphic instanceof ProcedureSVGGlyph);
+            assertTrue("过程分组应使用过程图标",
+                    function ? groupGraphic instanceof FunctionSVGGlyph : groupGraphic instanceof ProcedureSVGGlyph);
             return item.getMenuItems().stream().map(MenuItem::getText).toList();
         });
     }

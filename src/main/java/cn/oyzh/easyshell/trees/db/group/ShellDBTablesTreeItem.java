@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.db.group;
 
-import cn.oyzh.easyshell.trees.db.value.ShellDBTablesTreeItemValue;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
@@ -12,13 +11,12 @@ import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTablesTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.collections.ObservableList;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -315,7 +313,7 @@ public class ShellDBTablesTreeItem<C extends ShellBaseClient & DBClient>
      * @return 刷新菜单
      */
     protected MenuItem createReloadMenuItem() {
-        return MenuItemHelper.reloadData(this::reloadChild);
+        return MenuItemHelper.refreshData(this::reloadChild);
     }
 
     /**

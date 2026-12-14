@@ -38,10 +38,16 @@ public class ShellH2RoutinesTreeItemValue extends ShellDBFunctionsTreeItemValue 
 
     @Override
     public SVGGlyph graphic() {
-        if (super.graphic() == null) {
-            super.graphic(this.item().kind() == H2RoutineKind.FUNCTION
-                    ? new FunctionSVGGlyph() : new ProcedureSVGGlyph());
-            super.graphic().disableTheme();
+        SVGGlyph graphic = super.graphic();
+        boolean function = this.item().kind() == H2RoutineKind.FUNCTION;
+        // 父类 graphic() 缺省补函数图标；过程分组必须纠正回过程图标。
+        boolean matched = function
+                ? graphic instanceof FunctionSVGGlyph
+                : graphic instanceof ProcedureSVGGlyph;
+        if (!matched) {
+            SVGGlyph expected = function ? new FunctionSVGGlyph() : new ProcedureSVGGlyph();
+            expected.disableTheme();
+            super.graphic(expected);
         }
         return super.graphic();
     }

@@ -238,6 +238,27 @@ public class ShellTriggerSharedTest {
     }
 
     /**
+     * 目录回读不到定义时用对象自带的 DDL 兜底，避免重命名直接报「定义不存在」
+     */
+    @Test
+    public void renameFallsBackToCachedDefinition() {
+        TestTarget target = new TestTarget() {
+            @Override
+            public String triggerDefinition(DBTrigger trigger) {
+                return null;
+            }
+        };
+        StringBuilder executed = new StringBuilder();
+        ((ShellTargetTestClient) target.client()).sqlExecutor = (database, schema, sqlList) ->
+                sqlList.forEach(executed::append);
+        TestTrigger trigger = new TestTrigger("TRG_OLD_clone_", "T_USER");
+        trigger.setCreateDefinition("CREATE TRIGGER TRG_OLD_clone_ AFTER INSERT ON T_USER FOR EACH ROW BEGIN END");
+        target.renameTrigger(trigger, "TRG_NEW");
+        assertTrue("未使用对象自带定义完成重命名: " + executed,
+                executed.toString().contains("CREATE TRIGGER") && executed.toString().contains("TRG_NEW"));
+    }
+
+    /**
      * 测试用触发器目标（模式层级方言）
      */
     private static class SchemaTarget extends TestTarget {
