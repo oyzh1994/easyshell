@@ -2829,3 +2829,125 @@ Control 内置 `contextMenuHandler` 接管并 show 一个 `null`/空菜单，
   Control 内置 handler 会用当前（可能为空的）`contextMenu` 弹空菜单，问题被掩盖。
 - 弹窗菜单会遮挡其下方行：写真实鼠标探针时，每次右键前必须先用左键关闭上一个菜单，
   否则点击落在菜单上，会得出「右键无效」的错误结论（本轮踩过）。
+
+## §51 SQLite 失效触发器阻断重命名/表设计保存 + 字段改名后立即删除矩阵（2026-12-14）
+
+### 用户报错
+1. 表右键重命名：`[SQLITE_ERROR] error in trigger trg_object_test_up1date: no such column: NEW.id [SQL: ALTER TABLE "object_test_clone_ea" RENAME TO "object_test_clone_e"]`
+2. 表设计页保存：`[SQLITE_ERROR] error in trigger trg_object_test_up1date: no such column: NEW.id [SQL: ALTER TABLE "__easyshell_new_..." RENAME TO "object_test_clone_e"]`
+3. 字段改名后立即删除：`[SQLITE_ERROR] table __easyshell_new_... has no column named 11112 [SQL: INSERT INTO "__easyshell_new_..." ("id", ..., "11112") SELECT "id", ..., "1111" FROM "object_test"]`
+
+### 根因
+
+**A. 失效触发器阻断 DDL**
+SQLite ≥3.25 的 `ALTER TABLE ... RENAME TO` 会重新解析库中**全部**视图与触发器。SQLite 允许创建引用不存在 `NEW.<col>` 的触发器（建触发器时不校验 NEW 列），因此表中删除该列后触发器残留在 `sqlite_master` 中且处于失效状态；任何表重命名/重建都会触发全库 schema 重新解析而失败。原实现只对 `"error in view "` 做兜底，未覆盖 `"error in trigger "`。
+
+**B. 字段改名后立即删除**
+设计页删除字段打 `isDeleted=true` 但保留改名后的 `name`（`originalName()` 仍是库中实际旧名），并把 deleteItems 一起传入保存。`SQLiteTableCreateSqlGenerator.createTable` 会过滤 deleted 列，但 `updateTable` 生成 `INSERT ... SELECT` 数据拷贝列表时只过滤生成列和源表不存在的列，未过滤 deleted 列 → 往临时表中不存在的「新列名」写数据。
+
+### 修复
+- `ShellSqliteClient.renameTable`：错误识别扩展为 `"error in view "` | `"error in trigger "`；兜底改为卸载全库视图/触发器 → 重命名 → 用 `replaceTableReference` 改写表名引用后恢复（原实现只处理失效视图）。
+- `ShellSqliteClient.updateTable`：收集与被修改表无关的视图/触发器，事务脚本开头 DROP、末尾按原定义恢复并同步改写表名引用。
+- `ShellSqliteClient.updateTable` 拷贝列循环：与建表定义同步过滤 `isDeleted()`。
+- 7 个方言建表生成器（MySQL/MariaDB/PostgreSQL/Oracle/SQL Server/达梦/DB2）补齐 deleted 列过滤，对齐 H2/SQLite 已有行为；Oracle 列定义与自增处理两处循环都补。
+
+### 跨方言矩阵（字段改名后立即删除）
+
+以 H2 为基准（`H2TableAlertSqlGenerator:93-99` 用 `blankToDefault(originalName(), getName())` 生成 `DROP COLUMN`）：
+
+| 路径 | 结论 | 证据 |
+| --- | --- | --- |
+| ALTER（9 方言） | 全部 OK：DROP COLUMN 用 `originalName()` 回退 `getName()`，RENAME/MODIFY/ADD 循环跳过 deleted 列 | 各方言 `*TableAlertSqlGenerator` |
+| CREATE（H2/SQLite） | 原有已过滤 deleted 列 | `H2TableCreateSqlGenerator:162-163`、`SQLiteTableCreateSqlGenerator:119` |
+| CREATE（其余 7 方言） | 原缺失过滤，本次补齐 | 7 个 `*TableCreateSqlGenerator.columnHandle` |
+
+### 回归测试
+
+`SQLiteDesignAndDataTest` 新增 5 个用例：
+
+1. `testRenameTableWithBrokenTrigger` — 失效触发器在无关表上，表重命名成功且触发器保留；
+2. `testRenameTableWithBrokenTriggerOnRenamedTable` — 失效触发器挂载在被重命名表上，恢复时改写表引用为新表名；
+3. `testRenameTableWithBrokenView` — 原有用例，确认失效视图路径无回归；
+4. `testUpdateTableWithBrokenTrigger` — 表设计保存时无关表上的失效触发器不阻断临时表重建；
+5. `testUpdateTableWithRenamedThenDeletedColumn` — 字段 `old_name` → 改名 `new_name` → 立即删除：保存成功、字段被删除、数据保留。
+
+验证：IDEA 内置 Maven 3.9.16 + JDK 25，6 个相关测试类共 60 用例全绿（`Failures: 0, Errors: 0`）。
+
+### 关键教训
+- SQLite 的 `ALTER TABLE RENAME` 校验全库 schema，不只是目标表的依赖对象；兜底必须同时处理视图与触发器。
+- 凡「建表定义过滤 deleted 列」处，所有基于同一列列表生成的数据拷贝/约束/索引也必须同步过滤。
+- 设计页 `getName()` 是未保存的新名，`originalName()` 才是库中实际名；删除必须按 `originalName()` 定位。
+
+## §52 外键「被引用字段」下拉空列表：SQLite 单连接方言空库名被拦（2026-12-14）
+
+### 用户报告
+表设计页新增外键，选中「引用表」后「被引用字段」下拉**是空的**。SQL Server 曾有同类修复（§6.1 / `changes/v1.2.7.md`），本次 SQLite 复现。
+
+### 根因
+公共控件 `ShellDBForeignKeyControlHelper.referencedColumnControl()` 的查询守卫：
+```java
+if (!supportDatabase || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(scopeSchema)) {
+    columns = client.selectColumns(new DBColumnSelectParam(dbName, scopeSchema, tableName));
+}
+```
+防止 MySQL 拿 `null` 库名拼出 `Unknown database 'null'`。但 SQLite：`supportDatabase=true`、`supportSchema=false`、`connectSingle()=true`，而 `SQLiteForeignKey.getReferencedDatabase()` 恒为 null、`initDesignForeignKey` 的 SQLITE 分支也没回填 dbName → 两个参数都空 → 守卫 false → **`selectColumns` 根本没调用** → 下拉恒空。而 SQLite 客户端 `databaseName(null,null)` 本就兜底成 `main`，旧版停用控件也是传 `null,null` 查询的，空库名对它完全合法。
+
+### 修复
+守卫增加 `client.getDialect().connectSingle()` 条件：单连接方言（SQLite）允许空作用域查询；按库连接方言（MySQL/MariaDB）继续拦截。
+
+### 回归测试
+`ShellDBForeignKeyControlTest.sqliteReferencedColumnsQueriedWithBlankScope`：代理客户端断言 SQLite 外键选中引用表后触发一次 `selectColumns(dbName=null, schema=null, table=parent)`。SQL Server/H2 原有用例无回归。
+
+### 关键教训
+- 「空库名危险」是按库连接方言（MySQL）的特性，不能一刀切套到单连接方言（SQLite）。方言能力判断要用 `connectSingle()` / `connectByDatabase()` 而非只看 `supportDatabase()`。
+
+## §53 SQLite 查询补全完全失效：索引就绪等待只检查一次即断链（2026-12-14）
+
+### 用户报告
+SQLite 查询页 SQL 补全**完全不出现**（其他数据库正常）。
+
+### 根因
+`ShellDBQueryPromptPopup.handleToken()` 的索引就绪等待：
+```java
+TaskManager.startDelay(() -> {
+    if (this.token == current && shellEditor.isIndexReady()) {
+        this.handleToken(editor, attempt + 1);
+    }
+}, 100);
+```
+`TaskManager.startDelay` 是**一次性**任务。延迟回调里再判一次「已就绪」才递归：若 100ms 时索引**未**就绪，链条直接终止，既不重排也不调 `super.handlToken()` → 连关键字候选都不生成。SQLite 索引是**首次补全才懒加载**（`activateIndex` → `updateIndex` 逐表 `PRAGMA table_xinfo` + 视图 `showCreate`），加载窗口常超过 100ms；用户敲完 SQL 停下时最后一次 token 的提示永久丢失，表现为「完全失效」。其他方言索引通常在查询页打开时就已预热，不易触发。
+
+注释写的是「每 100ms 重试最多 20 次」，实际只有「已就绪」时才推进，`attempt<20` 形同虚设。
+
+### 修复
+延迟回调去掉 `&& shellEditor.isIndexReady()`，只要 token 未变就递归重排，由递归入口重新判断就绪，直到就绪或达到 20 次上限。
+
+### 回归测试
+`ShellDBQueryPromptPopupRetryTest`（真实 JavaFX 线程 + 后台延迟任务）：伪造编辑器前两次 `isIndexReady()` 返回 false、第三次 true，断言最终进入父类 `handlToken` 生成提示。反向验证：还原缺陷后精确失败 `索引就绪后必须生成补全提示（实际调用次数=0）`。
+
+### 关键教训
+- 一次性延迟任务实现「轮询重试」必须在回调里**无条件重排**，就绪判断交给递归入口；把就绪判断放进回调条件会让重试链在第一次未就绪时永久断裂。
+- 懒加载索引的方言（SQLite）比预热索引方言更容易暴露此类时序 bug；补全等待逻辑必须对所有方言一视同仁地验证。
+
+## §54 SQLite 转储默认文件名出现 null（2026-12-14）
+
+### 用户报告
+SQLite 转储数据时，数据库输入框为空，保存对话框默认文件名变成 `null_full.sql`。
+
+### 根因
+SQLite 树是扁平结构、无库节点：`ShellSqliteViewFactory.dumpData()` 把库名硬编码为 `null` 传给统一转储页；`ShellDBDataDumpController` 直接把这个 `null` 写进「数据库」输入框，并在拼默认文件名时用 `name += "_full"`——Java 字符串语义下 `null + "_full"` 得到 `"null_full"`。SQLite 客户端本身会把空库名归一化为 `main`，但该归一化只作用于 SQL，不作用于文件名。旧的 SQLite 专用转储页（已停用）明确写了 `setText("main")`，统一改造时这步丢失。
+
+对照：MySQL/PostgreSQL/H2 的树节点都能给出真实库名/作用域；导入/导出/传输页都对空作用域做了 `adapter.defaultScope(client)` 兜底，唯独转储页没有。
+
+### 修复
+- `ShellSqliteViewFactory.dumpData()`：传 `client.defaultDatabaseName()`（SQLite 返回 `main`）。
+- `ShellDBDataDumpController` 双层兜底：
+  - 初始化时用 `StringUtil.blankToDefault(scope, adapter.defaultScope(dbClient))` 填库名输入框；
+  - 抽出 `defaultDumpFileName(...)`，库名/表名为空统一回退 `dump`，避免任何方言残留空作用域时拼出 `null_full.sql` / `_full.sql`。
+
+### 回归测试
+`ShellDBDataDumpControllerTest` 新增 2 例：库名为 null/空串时默认文件名为 `dump_full.sql` / `dump_structure.sql`；表级转储正常取表名、表名为空同样兜底。既有的 `appendDumpExtension` 4 例无回归。
+
+### 关键教训
+- 文件名拼接属于 UI 层，不走客户端的库名归一化；凡从树节点拿作用域的地方，无库节点的方言（SQLite）必须显式给默认库名。
+- 字符串 `+` 拼接遇到 null 会静默产生 `"null..."` 文件名；默认文件名构造必须统一做 blank 兜底。

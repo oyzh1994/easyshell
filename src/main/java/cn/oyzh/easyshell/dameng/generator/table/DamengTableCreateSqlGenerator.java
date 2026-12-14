@@ -146,6 +146,10 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
+            // UI「新增后删除」的字段仍会随 deleteItems 传入，建表定义必须忽略它们
+            if (column == null || column.isDeleted()) {
+                continue;
+            }
             builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(" ").append(column.getType());
 

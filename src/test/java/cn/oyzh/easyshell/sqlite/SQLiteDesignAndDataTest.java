@@ -271,6 +271,135 @@ public class SQLiteDesignAndDataTest {
     }
 
     /**
+     * 测试重命名表时库中存在失效触发器（NEW 引用了不存在的字段）。
+     */
+    @Test
+    public void testRenameTableWithBrokenTrigger() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-rename-broken-trigger-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            client.executeSqlSimple(null, null, "CREATE TABLE source_table (name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE TABLE trigger_log (value INTEGER)");
+            client.executeSqlSimple(null, null, "CREATE TRIGGER trg_broken AFTER UPDATE ON source_table "
+                    + "BEGIN INSERT INTO trigger_log(value) VALUES(NEW.id); END");
+            client.executeSqlSimple(null, null, "CREATE TABLE table_to_rename (id INTEGER PRIMARY KEY)");
+
+            client.renameTable(new DBRenameParam(null, null, "table_to_rename", "table_renamed"));
+
+            assertNotNull(client.selectTable(client.tableParam(null, null, "table_renamed")));
+            assertNull(client.selectTable(client.tableParam(null, null, "table_to_rename")));
+            List<SQLiteTrigger> triggers = client.selectTriggers(DBTriggerSelectParam.of("main", null, null));
+            assertTrue(triggers.stream().anyMatch(item -> "trg_broken".equals(item.getName())
+                    && item.getCreateDefinition().contains("NEW.id")));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 测试重命名表时失效触发器挂载在被重命名表上，恢复时需改写表引用。
+     */
+    @Test
+    public void testRenameTableWithBrokenTriggerOnRenamedTable() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-rename-broken-trigger-on-table-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            client.executeSqlSimple(null, null, "CREATE TABLE table_to_rename (name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE TABLE trigger_log (value INTEGER)");
+            client.executeSqlSimple(null, null, "CREATE TRIGGER trg_broken AFTER UPDATE ON table_to_rename "
+                    + "BEGIN INSERT INTO trigger_log(value) VALUES(NEW.id); END");
+
+            client.renameTable(new DBRenameParam(null, null, "table_to_rename", "table_renamed"));
+
+            assertNotNull(client.selectTable(client.tableParam(null, null, "table_renamed")));
+            assertNull(client.selectTable(client.tableParam(null, null, "table_to_rename")));
+            List<SQLiteTrigger> triggers = client.selectTriggers(DBTriggerSelectParam.of("main", null, null));
+            assertEquals(1, triggers.size());
+            SQLiteTrigger trigger = triggers.get(0);
+            assertEquals("table_renamed", trigger.getTableName());
+            assertTrue(trigger.getCreateDefinition().contains("table_renamed"));
+            assertTrue(trigger.getCreateDefinition().contains("NEW.id"));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 测试修改表时库中存在失效触发器（NEW 引用了不存在的字段）。
+     */
+    @Test
+    public void testUpdateTableWithBrokenTrigger() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-update-broken-trigger-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            client.executeSqlSimple(null, null, "CREATE TABLE source_table (name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE TABLE trigger_log (value INTEGER)");
+            client.executeSqlSimple(null, null, "CREATE TRIGGER trg_broken AFTER UPDATE ON source_table "
+                    + "BEGIN INSERT INTO trigger_log(value) VALUES(NEW.id); END");
+            client.executeSqlSimple(null, null, "CREATE TABLE table_to_edit (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "INSERT INTO table_to_edit (id, name) VALUES (1, 'a')");
+
+            SQLiteTable table = client.selectTable(client.tableParam(null, null, "table_to_edit"));
+            List<SQLiteColumn> columns = new ArrayList<>(client.selectColumns(
+                    new DBColumnSelectParam(null, null, "table_to_edit")));
+            columns.add(this.column("note", "TEXT", false, false, false));
+            table.setColumns(columns);
+            client.updateTable(null, null, "table_to_edit", table,
+                    List.of(), List.of(), List.of(), List.of());
+
+            assertTrue(client.selectColumns(new DBColumnSelectParam(null, null, "table_to_edit")).stream()
+                    .anyMatch(column -> "note".equals(column.getName())));
+            List<SQLiteTrigger> triggers = client.selectTriggers(DBTriggerSelectParam.of("main", null, null));
+            assertTrue(triggers.stream().anyMatch(item -> "trg_broken".equals(item.getName())
+                    && item.getCreateDefinition().contains("NEW.id")));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 测试字段改名后立即删除：拷贝列表需与建表定义同步过滤删除列。
+     */
+    @Test
+    public void testUpdateTableWithRenamedThenDeletedColumn() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-update-renamed-deleted-column-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            client.executeSqlSimple(null, null, "CREATE TABLE t (id INTEGER PRIMARY KEY, old_name TEXT, keep TEXT)");
+            client.executeSqlSimple(null, null, "INSERT INTO t (id, old_name, keep) VALUES (1, 'a', 'b')");
+
+            SQLiteTable table = client.selectTable(client.tableParam(null, null, "t"));
+            List<SQLiteColumn> columns = new ArrayList<>(client.selectColumns(
+                    new DBColumnSelectParam(null, null, "t")));
+            SQLiteColumn renamedThenDeleted = columns.stream()
+                    .filter(column -> "old_name".equals(column.getName()))
+                    .findFirst().orElseThrow();
+            renamedThenDeleted.setName("new_name");
+            renamedThenDeleted.setDeleted(true);
+            table.setColumns(columns);
+
+            client.updateTable(null, null, "t", table,
+                    List.of(), List.of(), List.of(), List.of());
+
+            List<SQLiteColumn> saved = client.selectColumns(new DBColumnSelectParam(null, null, "t"));
+            assertTrue(saved.stream().noneMatch(column -> "old_name".equals(column.getName())
+                    || "new_name".equals(column.getName())));
+            assertTrue(saved.stream().anyMatch(column -> "keep".equals(column.getName())));
+            assertEquals("b", client.queryString(null, null, "SELECT keep FROM t WHERE id = 1"));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
      * 测试DesignBroken视图
      *
      * @throws Throwable 异常

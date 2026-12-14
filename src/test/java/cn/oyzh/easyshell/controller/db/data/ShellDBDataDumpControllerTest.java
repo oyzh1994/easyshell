@@ -47,4 +47,26 @@ public class ShellDBDataDumpControllerTest {
         assertEquals("dump.sql", ShellDBDataDumpController.appendDumpExtension(null, null));
         assertEquals("dump.sql", ShellDBDataDumpController.appendDumpExtension("  ", "  "));
     }
+
+    /**
+     * SQLite 无库节点，库名为空时默认文件名不能出现 null 字样
+     */
+    @Test
+    public void nullDatabaseDoesNotLeakIntoFileName() {
+        assertEquals("dump_full.sql",
+                ShellDBDataDumpController.defaultDumpFileName(null, null, 1, true, "sql"));
+        assertEquals("dump_structure.sql",
+                ShellDBDataDumpController.defaultDumpFileName("", null, 1, false, "sql"));
+    }
+
+    /**
+     * 表级转储正常取表名，表名空时同样兜底
+     */
+    @Test
+    public void tableDumpUsesTableNameWithFallback() {
+        assertEquals("t_order_full.sql",
+                ShellDBDataDumpController.defaultDumpFileName("demo", "t_order", 2, true, "sql"));
+        assertEquals("dump_full.sql",
+                ShellDBDataDumpController.defaultDumpFileName("demo", null, 2, true, "sql"));
+    }
 }

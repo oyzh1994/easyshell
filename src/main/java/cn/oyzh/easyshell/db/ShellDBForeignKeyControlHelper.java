@@ -230,7 +230,10 @@ public class ShellDBForeignKeyControlHelper {
                     dbName = StringUtil.blankToDefault(scope, foreignKey.getDbName());
                     scopeSchema = null;
                 }
-                if (!supportDatabase || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(scopeSchema)) {
+                // 单连接方言（SQLite）客户端会把空库名兜底成默认库（main），允许空作用域查询；
+                // 按库连接方言（MySQL/MariaDB）空库名会拼出 Unknown database 'null'，必须拦截。
+                if (!supportDatabase || client.getDialect().connectSingle()
+                        || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(scopeSchema)) {
                     columns = client.selectColumns(new DBColumnSelectParam(dbName, scopeSchema, tableName));
                 }
             }

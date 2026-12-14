@@ -30,7 +30,6 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
@@ -280,18 +279,14 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem importData = MenuItemHelper.importData(() -> ShellSqliteViewFactory.importData(this.client()));
-        FXMenuItem exportData = MenuItemHelper.exportData(() -> ShellSqliteViewFactory.exportData(this.client(), null));
-        FXMenuItem dumpData = MenuItemHelper.dumpData(() -> ShellSqliteViewFactory.dumpData(this.client(), null));
-        FXMenuItem runSqlFile = MenuItemHelper.runSqlFile(() -> ShellSqliteViewFactory.runSqlFile(this.client()));
-        FXMenuItem transportData = MenuItemHelper.transportData(() -> ShellSqliteViewFactory.transportData(this.connect()));
-        items.add(importData);
-        items.add(exportData);
-        items.add(dumpData);
-        items.add(runSqlFile);
-        items.add(transportData);
-        items.add(MenuItemHelper.separator());
+        // SQLite 根节点同时承担库节点角色，按 MySQL 库节点菜单顺序：刷新前置，数据操作成组置后
         items.add(MenuItemHelper.reloadDatabase(this::reloadChild));
+        items.add(MenuItemHelper.separator());
+        items.add(MenuItemHelper.importData(() -> ShellSqliteViewFactory.importData(this.client())));
+        items.add(MenuItemHelper.exportData(() -> ShellSqliteViewFactory.exportData(this.client(), null)));
+        items.add(MenuItemHelper.dumpData(() -> ShellSqliteViewFactory.dumpData(this.client(), null)));
+        items.add(MenuItemHelper.runSqlFile(() -> ShellSqliteViewFactory.runSqlFile(this.client())));
+        items.add(MenuItemHelper.transportData(() -> ShellSqliteViewFactory.transportData(this.connect())));
         return items;
     }
 
