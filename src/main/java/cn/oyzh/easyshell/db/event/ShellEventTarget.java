@@ -12,8 +12,10 @@ import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 
 /**
  * 事件设计目标公共契约。
@@ -160,8 +162,8 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
      */
     default String createEventSql(DBEventCreateParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlEventSqlGenerator.generateCreateSql(param);
-            case MARIADB -> MariadbEventSqlGenerator.generateCreateSql(param);
+            case MYSQL -> MysqlEventCreateSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbEventCreateSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("Event create preview is not supported by " + this.getDialect());
         };
     }
@@ -174,8 +176,8 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
      */
     default String alertEventSql(DBEventAlertParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlEventSqlGenerator.generateAlertSql(param);
-            case MARIADB -> MariadbEventSqlGenerator.generateAlertSql(param);
+            case MYSQL -> MysqlEventAlertSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbEventAlertSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("Event alert preview is not supported by " + this.getDialect());
         };
     }

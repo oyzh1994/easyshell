@@ -33,7 +33,8 @@
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.i18n.I18nHelper;
 // import javafx.beans.value.ObservableValue;
-// import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
+// import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
+// import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 // import javafx.fxml.FXML;
 //
 //
@@ -715,11 +716,11 @@
 //             }
 //             DBEventCreateParam<MysqlEvent> param = new DBEventCreateParam<>(this.dbItem.dbName(), null);
 //             param.setEvent(tempEvent);
-//             sql = MysqlEventSqlGenerator.generateCreateSql(param);
+//             sql = MysqlEventCreateSqlGenerator.generateSqlSingle(param);
 //         } else {
 //             DBEventAlertParam<MysqlEvent> param = new DBEventAlertParam<>(this.dbItem.dbName(), null);
 //             param.setEvent(tempEvent);
-//             sql = MysqlEventSqlGenerator.generateAlertSql(param);
+//             sql = MysqlEventAlertSqlGenerator.generateSqlSingle(param);
 //         }
 //         this.preview.text(sql);
 //     }

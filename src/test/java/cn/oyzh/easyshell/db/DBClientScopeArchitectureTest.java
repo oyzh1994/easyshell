@@ -508,14 +508,25 @@ public class DBClientScopeArchitectureTest {
     @Test
     public void testEventSqlGenerationLivesInGenerators() throws Exception {
         for (String className : List.of(
-                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator",
-                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator")) {
+                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator",
+                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator")) {
             Class<?> generator = Class.forName(className);
             assertTrue(className + " 应继承 DBSqlGenerator",
                     DBSqlGenerator.class.isAssignableFrom(generator));
             List<String> declared = Stream.of(generator.getDeclaredMethods()).map(Method::getName).toList();
-            for (String name : List.of("generateCreateSql", "generateAlertSql",
-                    "generateRenameSql", "generateCloneSql", "generateDropSql")) {
+            for (String name : List.of("generateSingle", "generateSqlSingle", "generateCloneSql")) {
+                assertTrue(className + " 缺少 " + name, declared.contains(name));
+            }
+        }
+        for (String className : List.of(
+                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator",
+                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator")) {
+            Class<?> generator = Class.forName(className);
+            assertTrue(className + " 应继承 DBSqlGenerator",
+                    DBSqlGenerator.class.isAssignableFrom(generator));
+            List<String> declared = Stream.of(generator.getDeclaredMethods()).map(Method::getName).toList();
+            for (String name : List.of("generateSingle", "generateSqlSingle",
+                    "generateRenameSql", "generateDropSql")) {
                 assertTrue(className + " 缺少 " + name, declared.contains(name));
             }
         }

@@ -16,7 +16,8 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
@@ -4150,7 +4151,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
     //        DBDialect dialect = this.getDialect();
@@ -4192,7 +4193,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //        return sql.toString();
     //    }
 
-    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventIntervalClause(Integer value, String field) {
     //        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
@@ -4201,7 +4202,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //        return " + INTERVAL '" + value + "' " + field;
     //    }
 
-    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventStatusClause(DBEvent event) {
     //        String status = event.getEventStatus();
@@ -4220,13 +4221,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //        return status.toUpperCase();
     //    }
 
-    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventCreateSql(DBEventCreateParam<?> param) {
     //        return this.eventDefinitionSql("CREATE", param);
     //    }
 
-    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventAlertSql(DBEventAlertParam<?> param) {
     //        return this.eventDefinitionSql("ALTER", param);
@@ -4234,12 +4235,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventSqlGenerator.generateCreateSql(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventCreateSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void alertEvent(DBEventAlertParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventSqlGenerator.generateAlertSql(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventAlertSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
@@ -4249,7 +4250,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String oldEventName = param.getName();
         String newEventName = param.getNewName();
         String dbName = this.scopeOf(database, schema);
-        String sql = MariadbEventSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
+        String sql = MariadbEventAlertSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -4265,13 +4266,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         sourceEvent.setName(eventName);
         String createSql = this.showCreateEvent(sourceEvent);
         String dbName = this.scopeOf(database, schema);
-        String sql = MariadbEventSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
+        String sql = MariadbEventCreateSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
         this.executeSqlSimple(database, schema, sql);
     }
 
     @Override
     public void dropEvent(DBEvent event) {
-        String sql = MariadbEventSqlGenerator.generateDropSql(event);
+        String sql = MariadbEventAlertSqlGenerator.generateDropSql(event);
         this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
     }
 

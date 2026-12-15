@@ -4,9 +4,9 @@ import cn.oyzh.easyshell.fx.db.event.ShellDBEventIntervalTypeCombobox;
 import cn.oyzh.easyshell.fx.db.event.ShellDBEventOnCompletionCombobox;
 import cn.oyzh.easyshell.fx.db.event.ShellDBEventStatusCombobox;
 import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.object.MysqlEvent;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.easyshell.tabs.db.event.ShellDBEventDesignTabController;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.event.DBEvent;
@@ -87,7 +87,7 @@ public class ShellDBEventDesignUiTest {
         mysqlEvent.setDefinition("DO 1");
         DBEventCreateParam<DBEvent> mysqlParam = new DBEventCreateParam<>("demo", null);
         mysqlParam.setEvent(mysqlEvent);
-        String mysqlSql = MysqlEventSqlGenerator.generateCreateSql(mysqlParam);
+        String mysqlSql = MysqlEventCreateSqlGenerator.generateSqlSingle(mysqlParam);
         assertTrue("MySQL 预览未含目标事件: " + mysqlSql, mysqlSql.contains("evt_mysql"));
 
         DBEvent mariadbEvent = new MariadbEvent();
@@ -96,7 +96,7 @@ public class ShellDBEventDesignUiTest {
         mariadbEvent.setDefinition("DO 1");
         DBEventCreateParam<DBEvent> mariadbParam = new DBEventCreateParam<>("demo", null);
         mariadbParam.setEvent(mariadbEvent);
-        String mariadbSql = MariadbEventSqlGenerator.generateCreateSql(mariadbParam);
+        String mariadbSql = MariadbEventCreateSqlGenerator.generateSqlSingle(mariadbParam);
         assertTrue("MariaDB 预览未含目标事件: " + mariadbSql, mariadbSql.contains("evt_mariadb"));
     }
 

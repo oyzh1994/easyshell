@@ -16,7 +16,8 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mysql.object.MysqlEvent;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
@@ -4187,7 +4188,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
     //        DBDialect dialect = this.getDialect();
@@ -4229,7 +4230,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return sql.toString();
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventIntervalClause(Integer value, String field) {
     //        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
@@ -4238,7 +4239,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return " + INTERVAL '" + value + "' " + field;
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventStatusClause(DBEvent event) {
     //        String status = event.getEventStatus();
@@ -4257,13 +4258,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return status.toUpperCase();
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventCreateSql(DBEventCreateParam<?> param) {
     //        return this.eventDefinitionSql("CREATE", param);
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventAlertSql(DBEventAlertParam<?> param) {
     //        return this.eventDefinitionSql("ALTER", param);
@@ -4271,12 +4272,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventSqlGenerator.generateCreateSql(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventCreateSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void alertEvent(DBEventAlertParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventSqlGenerator.generateAlertSql(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventAlertSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
@@ -4286,7 +4287,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         String oldEventName = param.getName();
         String newEventName = param.getNewName();
         String dbName = this.scopeOf(database, schema);
-        String sql = MysqlEventSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
+        String sql = MysqlEventAlertSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -4302,13 +4303,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         sourceEvent.setName(eventName);
         String createSql = this.showCreateEvent(sourceEvent);
         String dbName = this.scopeOf(database, schema);
-        String sql = MysqlEventSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
+        String sql = MysqlEventCreateSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
         this.executeSqlSimple(database, schema, sql);
     }
 
     @Override
     public void dropEvent(DBEvent event) {
-        String sql = MysqlEventSqlGenerator.generateDropSql(event);
+        String sql = MysqlEventAlertSqlGenerator.generateDropSql(event);
         this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
     }
 
