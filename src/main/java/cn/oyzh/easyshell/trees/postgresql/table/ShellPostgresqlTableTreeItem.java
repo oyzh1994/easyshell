@@ -182,12 +182,16 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBTa
 
     @Override
     public void dump() {
-        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.ownerDbName(), this.dbName()), this.tableName(), 2);
+        // 旧实现：PostgresqlDataAdapter.scopeName(this.ownerDbName(), this.dbName())
+        // 旧实现第二个参数取到的是库名而非模式名，拼装成「库.库」（如 postgres.postgres），导出/转储查不到所属模式的对象
+        ShellPostgresqlViewFactory.dumpData(this.client(), this.dataScope(), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.ownerDbName(), this.dbName()), this.tableName());
+        // 旧实现：PostgresqlDataAdapter.scopeName(this.ownerDbName(), this.dbName())
+        // 旧实现第二个参数取到的是库名而非模式名，拼装成「库.库」（如 postgres.postgres），导出页表列表为空
+        ShellPostgresqlViewFactory.exportData(this.client(), this.dataScope(), this.tableName());
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

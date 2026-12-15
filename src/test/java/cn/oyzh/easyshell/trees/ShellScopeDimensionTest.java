@@ -216,6 +216,8 @@ public class ShellScopeDimensionTest {
         assertEquals("scope_db", tableItem.dbName());
         assertEquals("scope_sch", tableItem.schema());
         assertEquals("scope_sch", tableItem.scopeName());
+        // 数据工作流作用域必须是「库.模式」，不能把库名当模式名拼成「库.库」
+        assertEquals("scope_db.scope_sch", tableItem.dataScope());
     }
 
     /**

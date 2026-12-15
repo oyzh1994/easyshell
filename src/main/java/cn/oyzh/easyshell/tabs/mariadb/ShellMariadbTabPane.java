@@ -11,7 +11,6 @@ import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
-import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
@@ -55,7 +54,9 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
-import cn.oyzh.easyshell.tabs.mariadb.event.ShellMariadbEventDesignTab;
+import cn.oyzh.easyshell.tabs.db.event.ShellDBEventDesignTab;
+import cn.oyzh.easyshell.db.event.ShellEventTarget;
+import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
@@ -199,9 +200,10 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
      * @param eventName 事件名称
      * @return 结果
      */
-    private ShellMariadbEventDesignTab getEventDesignTab(ShellMariadbDatabaseTreeItem dbItem, String eventName) {
+    private ShellDBEventDesignTab getEventDesignTab(ShellEventTarget<?> target, String eventName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMariadbEventDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.dbItem(), dbItem) && StringUtil.equals(eventName, tab1.eventName())) {
+            if (tab instanceof ShellDBEventDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
+                    && StringUtil.equals(eventName, tab1.eventName())) {
                 return tab1;
             }
         }
@@ -590,11 +592,12 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
     @EventSubscribe
     private void onEventRenamed(ShellDBEventRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMariadbDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellEventTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMariadbEventDesignTab tab = this.getEventDesignTab(dbItem, event.eventName());
+            ShellDBEventDesignTab tab = this.getEventDesignTab(target, event.eventName());
             if (tab != null) {
                 // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
                 tab.reloadRenamed(event.getNewEventName());
@@ -750,14 +753,15 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
     @EventSubscribe
     private void onEventDesign(ShellDBEventDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMariadbDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellEventTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMariadbEventDesignTab tab = this.getEventDesignTab(dbItem, event.eventName());
+            ShellDBEventDesignTab tab = this.getEventDesignTab(target, event.eventName());
             if (tab == null) {
-                tab = new ShellMariadbEventDesignTab();
-                tab.init((MariadbEvent) event.data(), dbItem);
+                tab = new ShellDBEventDesignTab();
+                tab.init((DBEvent) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1125,11 +1129,12 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
     @EventSubscribe
     private void onEventDropped(ShellDBEventDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMariadbDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellEventTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMariadbEventDesignTab tab1 = this.getEventDesignTab(dbItem, event.eventName());
+            ShellDBEventDesignTab tab1 = this.getEventDesignTab(target, event.eventName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

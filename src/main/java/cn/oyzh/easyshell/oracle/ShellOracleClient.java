@@ -1386,7 +1386,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 String createDefinition = ShellOracleHelper.getViewDefinition(connection, schema, viewName);
                 String readOnly = ShellOracleHelper.getViewReadOnly(connection, schema, viewName);
                 if (readOnly == null) {
-                    readOnly = StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY") ? "Y" : "N";
+                    readOnly = ShellOracleHelper.isViewReadOnly(createDefinition) ? "Y" : "N";
                 }
                 view.setCreateDefinition(createDefinition);
                 view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
@@ -1487,7 +1487,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     String createDefinition = ShellOracleHelper.getViewDefinition(connection, schema, name);
                     String readOnly = ShellOracleHelper.getViewReadOnly(connection, schema, name);
                     if (readOnly == null) {
-                        readOnly = StringUtil.containsIgnoreCase(createDefinition, "WITH READ ONLY") ? "Y" : "N";
+                        readOnly = ShellOracleHelper.isViewReadOnly(createDefinition) ? "Y" : "N";
                     }
                     view.setCreateDefinition(createDefinition);
                     view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));

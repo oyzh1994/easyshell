@@ -154,7 +154,7 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C>, ShellTableTarget<C> {
+public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C>, ShellTableTarget<C>, cn.oyzh.easyshell.db.event.ShellEventTarget<C> {
 
     /**
      * 构造数据库树节点

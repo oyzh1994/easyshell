@@ -99,9 +99,36 @@ public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        String database = ((ShellMysqlClient) client).getShellConnect() == null
-                ? null : ((ShellMysqlClient) client).getShellConnect().getDatabase();
-        return StringUtil.isBlank(database) ? null : database;
+        ShellMysqlClient dbClient = (ShellMysqlClient) client;
+        String database = dbClient.getShellConnect() == null ? null : dbClient.getShellConnect().getDatabase();
+        if (StringUtil.isNotBlank(database)) {
+            return database;
+        }
+        // 未配置默认库时跳过系统库，避免回退选中 information_schema 等系统库后表列表为空
+        try {
+            for (MysqlDatabase item : dbClient.selectDatabases()) {
+                String name = item.getName();
+                if (StringUtil.isNotBlank(name) && !isSystemDatabase(name)) {
+                    return name;
+                }
+            }
+        } catch (Exception ex) {
+            // 无法列库时返回 null 由页面兜底
+        }
+        return null;
+    }
+
+    /**
+     * 是否为MySQL系统库
+     *
+     * @param name 库名称
+     * @return 是否系统库
+     */
+    private static boolean isSystemDatabase(String name) {
+        return "information_schema".equalsIgnoreCase(name)
+                || "mysql".equalsIgnoreCase(name)
+                || "performance_schema".equalsIgnoreCase(name)
+                || "sys".equalsIgnoreCase(name);
     }
 
     @Override

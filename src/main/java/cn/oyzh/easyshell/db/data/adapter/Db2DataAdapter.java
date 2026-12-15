@@ -1,11 +1,13 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataDumpHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataImportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataTransportHandler;
+import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -100,7 +102,10 @@ public class Db2DataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return null;
+        // DB2 模式通常与登录用户同名；此前返回 null 会回退选中 SYSCAT 等系统模式导致导出页表列表为空
+        ShellConnect connect = ((ShellDb2Client) client).getShellConnect();
+        String user = connect == null ? null : connect.getUser();
+        return StringUtil.isBlank(user) ? null : user;
     }
 
     @Override
