@@ -283,21 +283,20 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.attachments.getChildren().clear();
             this.attachments.setVisible(false);
             this.attachments.setManaged(false);
-        this.hideAskCard();
+            this.hideAskCard();
+            this.systemLabel.setManaged(false);
+            this.systemLabel.setVisible(false);
+            this.setGraphic(null);
+            return;
+        }
+        this.setGraphic(this.row);
+        // 虚拟列表复用单元格时，恢复气泡布局并收起系统提示
+        this.bubbleStack.setManaged(true);
+        this.bubbleStack.setVisible(true);
         this.systemLabel.setManaged(false);
         this.systemLabel.setVisible(false);
-        this.setGraphic(null);
-        return;
-    }
-
-    this.setGraphic(this.row);
-    // 虚拟列表复用单元格时，恢复气泡布局并收起系统提示
-    this.bubbleStack.setManaged(true);
-    this.bubbleStack.setVisible(true);
-    this.systemLabel.setManaged(false);
-    this.systemLabel.setVisible(false);
-    // 虚拟列表复用单元格时，确保编辑器使用当前主题。
-    this.applyTheme();
+        // 虚拟列表复用单元格时，确保编辑器使用当前主题
+        this.applyTheme();
         boolean user = item.isUser();
         boolean error = item.isError();
         this.row.setAlignment(user ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);

@@ -32,6 +32,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextBoundsType;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -302,15 +303,19 @@ public final class LLMMessageView extends LLMEditor {
     private void applyMessage(boolean notifyFoldChanges) {
         String text = this.pendingText == null ? "" : this.pendingText;
         EditorFormatType formatType = this.pendingFormat == null ? EditorFormatType.RAW : this.pendingFormat;
-        if (StringUtil.equals(text, this.getText())) {
-            if (this.getFormatType() != formatType) {
-                this.setFormatType(formatType);
-            }
-        } else {
+        // 用 plainText() 比较，避免 CodeArea.getText() 导出富文本结构带来的额外开销
+        boolean textChanged = !StringUtil.equals(text, this.plainText());
+        boolean formatChanged = this.getFormatType() != formatType;
+        if (textChanged) {
             this.showData(text, formatType);
+        } else if (formatChanged) {
+            this.setFormatType(formatType);
         }
-        this.applyThinkingFolds(text, this.pendingThinkingCollapsed, notifyFoldChanges);
-        this.invalidateSize();
+        boolean foldsChanged = this.applyThinkingFolds(text,
+                this.pendingThinkingCollapsed, notifyFoldChanges);
+        if (textChanged || formatChanged || foldsChanged) {
+            this.invalidateSize();
+        }
     }
 
     /**
@@ -328,7 +333,15 @@ public final class LLMMessageView extends LLMEditor {
      * @param states 折叠状态
      */
     public void setFoldStates(Map<String, Boolean> states) {
-        this.foldStates = states == null ? Map.of() : Map.copyOf(states);
+        if (states == null || states.isEmpty()) {
+            this.foldStates = Map.of();
+            return;
+        }
+        // 单元格重复传入同一份不可变状态快照时直接复用，避免每次流式刷新都复制 map
+        if (states == this.foldStates) {
+            return;
+        }
+        this.foldStates = Map.copyOf(states);
     }
 
     /**
@@ -338,7 +351,7 @@ public final class LLMMessageView extends LLMEditor {
      * @param collapsed 是否折叠
      * @param notifyFoldChanges notifyFoldChanges
      */
-    private void applyThinkingFolds(String text, boolean collapsed, boolean notifyFoldChanges) {
+    private boolean applyThinkingFolds(String text, boolean collapsed, boolean notifyFoldChanges) {
         String commandHeader = "### " + I18nResourceBundle.i18nString(
                 "shell.llm.agent.trace.command");
         String commandGroupHeader = "### " + I18nResourceBundle.i18nString(
@@ -347,8 +360,7 @@ public final class LLMMessageView extends LLMEditor {
         if (StringUtil.isBlank(text)
                 || (!collapsed && !text.contains(commandHeader)
                 && !text.contains(commandGroupHeader))) {
-            this.updateBlocks(List.of(), List.of(), notifyFoldChanges);
-            return;
+            return this.updateBlocks(List.of(), List.of(), notifyFoldChanges);
         }
         String thinkingHeader = "**" + ShellI18nHelper.thinkingLabel() + "**";
         String resultHeader = "**" + I18nResourceBundle.i18nString(
@@ -419,7 +431,7 @@ public final class LLMMessageView extends LLMEditor {
             }
         }
         folds.sort(java.util.Comparator.comparingInt(EditorFold::startParagraph));
-        this.updateBlocks(headings, folds, notifyFoldChanges);
+        return this.updateBlocks(headings, folds, notifyFoldChanges);
     }
 
     /**
@@ -477,9 +489,10 @@ public final class LLMMessageView extends LLMEditor {
     @Override
     public void changeTheme(ThemeStyle style) {
         super.changeTheme(style);
-        if (this.pendingText != null) {
-            this.applyThinkingFolds(this.pendingText,
-                    this.pendingThinkingCollapsed, false);
+        if (this.pendingText != null
+                && this.applyThinkingFolds(this.pendingText,
+                this.pendingThinkingCollapsed, false)) {
+            this.invalidateSize();
         }
     }
 
@@ -490,15 +503,24 @@ public final class LLMMessageView extends LLMEditor {
      * @param folds 折叠配置
      * @param notifyFoldChanges notifyFoldChanges
      */
-    private void updateBlocks(List<EditorHeading> headings,
-                              List<EditorFold> folds,
-                              boolean notifyFoldChanges) {
+    private boolean updateBlocks(List<EditorHeading> headings,
+                                 List<EditorFold> folds,
+                                 boolean notifyFoldChanges) {
+        List<EditorHeading> nextHeadings = headings == null ? List.of() : headings;
+        List<EditorFold> nextFolds = folds == null ? List.of() : folds;
+        // setBlocks 会触发全文重新着色与 VFlow 重新布局；流式刷新时标题/折叠未变化则跳过，
+        // 否则每帧都做一次无意义的整篇解析与重排，造成卡顿和高度抖动。
+        if (nextHeadings.equals(this.getHeadings())
+                && nextFolds.equals(this.getFolds())) {
+            return false;
+        }
         List<EditorFold> previous = this.getFolds();
-        this.setBlocks(headings, folds);
+        this.setBlocks(nextHeadings, nextFolds);
         if (notifyFoldChanges && !previous.equals(this.getFolds())
                 && this.foldChangeHandler != null) {
             this.foldChangeHandler.accept(this.getFolds());
         }
+        return true;
     }
 
     /**
@@ -513,6 +535,12 @@ public final class LLMMessageView extends LLMEditor {
     @Override
     public void toggleFold(String id) {
         super.toggleFold(id);
+        // 同步外部折叠状态快照，保证下一次重建折叠配置时不会用旧状态覆盖用户刚切换的结果
+        Map<String, Boolean> states = new HashMap<>();
+        for (EditorFold fold : this.getFolds()) {
+            states.put(fold.id(), fold.collapsed());
+        }
+        this.foldStates = Map.copyOf(states);
         this.invalidateSize();
         if (this.foldChangeHandler != null) {
             this.foldChangeHandler.accept(this.getFolds());
@@ -536,8 +564,9 @@ public final class LLMMessageView extends LLMEditor {
         Text measurer = this.prepareMeasurer();
         double max = 0;
         int count = this.getParagraphCount();
+        boolean[] hidden = this.computeHiddenParagraphs(count);
         for (int i = 0; i < count; i++) {
-            if (this.isHiddenFoldBody(i)) {
+            if (hidden != null && hidden[i]) {
                 continue;
             }
             String line = this.getModel().getPlainText(i);
@@ -587,8 +616,9 @@ public final class LLMMessageView extends LLMEditor {
         double contentWidth = Math.max(1, width - padding.getLeft() - padding.getRight());
         double total = 0;
         int count = this.getParagraphCount();
+        boolean[] hidden = this.computeHiddenParagraphs(count);
         for (int i = 0; i < count; i++) {
-            if (this.isHiddenFoldBody(i)) {
+            if (hidden != null && hidden[i]) {
                 continue;
             }
             String line = this.getModel().getPlainText(i);
@@ -600,15 +630,31 @@ public final class LLMMessageView extends LLMEditor {
     }
 
     /**
-     * 判断段落是否属于已折叠正文。
+     * 预计算被折叠隐藏的段落索引，避免逐段判断时重复遍历折叠区间。
      *
-     * @param paragraphIndex 段落索引
-     * @return 是否隐藏
+     * @param paragraphCount 段落总数
+     * @return 隐藏标记数组；没有折叠段落时返回 null
      */
-    private boolean isHiddenFoldBody(int paragraphIndex) {
-        return this.getFolds().stream().anyMatch(fold -> fold.collapsed()
-                && paragraphIndex > fold.startParagraph()
-                && paragraphIndex <= fold.endParagraph());
+    private boolean[] computeHiddenParagraphs(int paragraphCount) {
+        List<EditorFold> folds = this.getFolds();
+        if (folds.isEmpty() || paragraphCount <= 0) {
+            return null;
+        }
+        boolean[] hidden = null;
+        for (EditorFold fold : folds) {
+            if (!fold.collapsed()) {
+                continue;
+            }
+            if (hidden == null) {
+                hidden = new boolean[paragraphCount];
+            }
+            int from = Math.max(fold.startParagraph() + 1, 0);
+            int to = Math.min(fold.endParagraph(), paragraphCount - 1);
+            for (int i = from; i <= to; i++) {
+                hidden[i] = true;
+            }
+        }
+        return hidden;
     }
 
     /**
@@ -693,7 +739,7 @@ public final class LLMMessageView extends LLMEditor {
     private void copyMessage() {
         String text = this.getSelectedText();
         if (StringUtil.isBlank(text)) {
-            text = this.getText();
+            text = this.plainText();
         }
         if (StringUtil.isNotBlank(text)) {
             ClipboardUtil.setString(text);
