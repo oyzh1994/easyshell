@@ -49,7 +49,6 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
@@ -61,7 +60,9 @@ import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTab;
+import cn.oyzh.easyshell.tabs.db.event.ShellDBEventDesignTab;
+import cn.oyzh.easyshell.db.event.ShellEventTarget;
+import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
@@ -197,9 +198,10 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      * @param eventName 事件名称
      * @return 结果
      */
-    private ShellMysqlEventDesignTab getEventDesignTab(ShellMysqlDatabaseTreeItem dbItem, String eventName) {
+    private ShellDBEventDesignTab getEventDesignTab(ShellEventTarget<?> target, String eventName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlEventDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.dbItem(), dbItem) && StringUtil.equals(eventName, tab1.eventName())) {
+            if (tab instanceof ShellDBEventDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
+                    && StringUtil.equals(eventName, tab1.eventName())) {
                 return tab1;
             }
         }
@@ -588,11 +590,12 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onEventRenamed(ShellDBEventRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellEventTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlEventDesignTab tab = this.getEventDesignTab(dbItem, event.eventName());
+            ShellDBEventDesignTab tab = this.getEventDesignTab(target, event.eventName());
             if (tab != null) {
                 // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
                 tab.reloadRenamed(event.getNewEventName());
@@ -748,14 +751,15 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onEventDesign(ShellDBEventDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellEventTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlEventDesignTab tab = this.getEventDesignTab(dbItem, event.eventName());
+            ShellDBEventDesignTab tab = this.getEventDesignTab(target, event.eventName());
             if (tab == null) {
-                tab = new ShellMysqlEventDesignTab();
-                tab.init((MysqlEvent) event.data(), dbItem);
+                tab = new ShellDBEventDesignTab();
+                tab.init((DBEvent) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1123,11 +1127,12 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onEventDropped(ShellDBEventDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellEventTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlEventDesignTab tab1 = this.getEventDesignTab(dbItem, event.eventName());
+            ShellDBEventDesignTab tab1 = this.getEventDesignTab(target, event.eventName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

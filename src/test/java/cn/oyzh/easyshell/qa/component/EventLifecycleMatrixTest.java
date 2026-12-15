@@ -14,8 +14,7 @@ import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
-import cn.oyzh.easyshell.tabs.mariadb.event.ShellMariadbEventDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTab;
+import cn.oyzh.easyshell.tabs.db.event.ShellDBEventDesignTab;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
@@ -231,11 +230,11 @@ public class EventLifecycleMatrixTest {
         seed.setDefinition("");
         AtomicReference<DBEvent> tempRef = new AtomicReference<>();
         runOnFx(() -> {
-            Object tab = mysql ? new ShellMysqlEventDesignTab() : new ShellMariadbEventDesignTab();
+            Object tab = new ShellDBEventDesignTab();
             invoke(tab, "loadContent");
             Object controller = invoke(tab, "controller");
             RichTreeHolder holder = newDatabaseItem(client, database, mysql);
-            setField(controller, "dbItem", holder.databaseItem);
+            setField(controller, "target", holder.databaseItem);
             setField(controller, "event", seed);
             setField(controller, "newData", true);
             invoke(controller, "doInit");
@@ -279,11 +278,11 @@ public class EventLifecycleMatrixTest {
         assertTrue("设计页测试前事件不存在", before != null);
         AtomicReference<DBEvent> tempRef = new AtomicReference<>();
         runOnFx(() -> {
-            Object tab = mysql ? new ShellMysqlEventDesignTab() : new ShellMariadbEventDesignTab();
+            Object tab = new ShellDBEventDesignTab();
             invoke(tab, "loadContent");
             Object controller = invoke(tab, "controller");
             RichTreeHolder holder = newDatabaseItem(client, database, mysql);
-            setField(controller, "dbItem", holder.databaseItem);
+            setField(controller, "target", holder.databaseItem);
             setField(controller, "event", before);
             setField(controller, "newData", false);
             invoke(controller, "doInit");
