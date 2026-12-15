@@ -5,7 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengProcedure;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -17,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
+public class DamengProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerator {
     public DamengProcedureCreateSqlGenerator( ) {
         super(DBDialect.DAMENG);
     }
@@ -27,7 +27,8 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(DBProcedureCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBProcedureCreateParam<?> param) {
         DamengProcedure procedure = (DamengProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE PROCEDURE ");
         this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), this.getDialect()));
@@ -61,26 +62,5 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
         // 存储过程体
         this.sqlBuilder.append(" \nAS\n")
                 .append(procedure.getDefinition());
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建存储过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建存储过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureCreateParam<?> param) {
-        return new DamengProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.postgresql.generator.sequence;
 
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
+public class PostgresqlSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
     public PostgresqlSequenceCreateSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
@@ -22,7 +22,8 @@ public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建序列参数
      */
-    private void _generate(DBSequenceCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceCreateParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
@@ -54,26 +55,5 @@ public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
         } else {
             this.sqlBuilder.append(" NO CYCLE");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
-        return new PostgresqlSequenceCreateSqlGenerator().generateSingle(param);
     }
 }

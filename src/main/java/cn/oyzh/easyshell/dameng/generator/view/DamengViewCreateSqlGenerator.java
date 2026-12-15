@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.dameng.generator.view;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -15,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
+public class DamengViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
     public DamengViewCreateSqlGenerator( ) {
         super(DBDialect.DAMENG);
     }
@@ -25,7 +25,8 @@ public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(DBViewCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBViewCreateParam<?> param) {
         DamengView view = param.view();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -58,47 +59,5 @@ public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
                     .append(";");
             this.sqlList.add(builder.toString());
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewCreateParam<?> param) {
-        return new DamengViewCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewCreateParam<?> param) {
-        return new DamengViewCreateSqlGenerator().generateSingle(param);
     }
 }

@@ -18,7 +18,7 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
+public class OracleTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     public OracleTableAlertSqlGenerator( ) {
         super(DBDialect.ORACLE);
     }
@@ -48,7 +48,9 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(DBTableAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBTableAlertParam<?> param) {
+        this.identitySupported = param.isIdentitySupported();
         OracleTable table = (OracleTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // 修改字段
@@ -963,71 +965,6 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     }
 
     /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 按数据库能力生成表修改SQL列表。
-     *
-     * @param param             表修改参数
-     * @param identitySupported 是否支持IDENTITY
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param, boolean identitySupported) {
-        this.identitySupported = identitySupported;
-        return this.generate(param);
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param) {
-        return new OracleTableAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 按数据库能力生成表修改SQL列表。
-     *
-     * @param param             表修改参数
-     * @param identitySupported 是否支持IDENTITY
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param, boolean identitySupported) {
-        return new OracleTableAlertSqlGenerator().generate(param, identitySupported);
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableAlertParam<?> param) {
-        return new OracleTableAlertSqlGenerator().generateSingle(param);
-    }
-
-    /**
      * 判断是否为Identity
      *
      * @param column 列
@@ -1036,5 +973,4 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     private boolean isIdentity(DBColumn column) {
         return this.identitySupported && column.isAutoIncrement() && column.isIdentityAutoIncrementType();
     }
-
 }

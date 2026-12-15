@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -27,7 +27,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
+public class MariadbTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     public MariadbTableAlertSqlGenerator( ) {
         super(DBDialect.MARIADB);
     }
@@ -42,7 +42,8 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(DBTableAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBTableAlertParam<?> param) {
         this.sqlList.clear();
         this.sqlBuilder.setLength(0);
         String dbName = param.dbName();
@@ -139,28 +140,6 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             this.sqlList.add(foreignKeyDropCount, this.sqlBuilder.toString().trim());
             this.sqlBuilder.setLength(0);
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改表参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
     }
 
     /**
@@ -601,25 +580,5 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         // StringUtil.deleteLast(builder, ",");
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param) {
-        return new MariadbTableAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改表参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBTableAlertParam<?> param) {
-        return new MariadbTableAlertSqlGenerator().generateSingle(param);
     }
 }

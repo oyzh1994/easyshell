@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2View;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-29
  */
-public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
+public class H2ViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
     public H2ViewAlertSqlGenerator( ) {
         super(DBDialect.H2);
     }
@@ -27,7 +27,8 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(DBViewAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBViewAlertParam<?> param) {
         // 修改视图按原名称卸载，再按新名称重建
         String originalName = StringUtil.blankToDefault(
                 param.getView().originalName(), param.getView().getName());
@@ -36,48 +37,6 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
                         StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName()), originalName))
                 .append(";");
         this.sqlList.add(H2ViewCreateSqlGenerator.createView((H2View) param.getView()));
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewAlertParam<?> param) {
-        return new H2ViewAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewAlertParam<?> param) {
-        return new H2ViewAlertSqlGenerator().generateSingle(param);
     }
 
     /**

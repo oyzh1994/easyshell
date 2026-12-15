@@ -38,6 +38,7 @@ import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 达梦 DDL 隐式提交下「约束丢失」防回归矩阵。
@@ -122,8 +123,8 @@ public class DamengConstraintLossMatrixTest {
     @Test
     public void ddlIndexChangedUsesReplaceNoDrop() {
         check(DRIVER, MATRIX, "ddl.index-replace", "索引变更用 CREATE OR REPLACE 且无前置 DROP", () -> {
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(
-                    indexAlertParam("T", "IDX_X", "IDX_X", "NAME", true, false)));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(
+                    indexAlertParam("T", "IDX_X", "IDX_X", "NAME", true, false), DamengTableAlertSqlGenerator.class));
             assertTrue("索引变更应输出 CREATE OR REPLACE INDEX: " + sql,
                     sql.contains("CREATE OR REPLACE") && sql.contains("INDEX"));
             assertFalse("索引变更不应有前置 DROP INDEX（否则失败会丢旧索引）: " + sql,
@@ -134,8 +135,8 @@ public class DamengConstraintLossMatrixTest {
     @Test
     public void ddlIndexRenameUsesAlterIndexRename() {
         check(DRIVER, MATRIX, "ddl.index-rename", "纯改名用 ALTER INDEX RENAME 原地修改", () -> {
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(
-                    indexAlertParam("T", "IDX_NEW", "IDX_OLD", "NAME", true, true)));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(
+                    indexAlertParam("T", "IDX_NEW", "IDX_OLD", "NAME", true, true), DamengTableAlertSqlGenerator.class));
             assertTrue("应生成 ALTER INDEX RENAME: " + sql,
                     sql.contains("ALTER INDEX") && sql.contains("RENAME TO \"IDX_NEW\""));
             assertTrue("旧名应带模式限定: " + sql,
@@ -151,7 +152,7 @@ public class DamengConstraintLossMatrixTest {
             DBTableAlertParam<DamengTable> param = indexAlertParam("T", "IDX_NEW", "IDX_OLD", "NAME", true, true);
             DamengIndex index = (DamengIndex) param.getIndexes().get(0);
             index.setColumns(List.of(new DBIndexColumn("OTHER")));
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(param));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class));
             assertTrue("应 REPLACE 新名: " + sql,
                     sql.contains("CREATE OR REPLACE") && sql.contains("INDEX \"IDX_NEW\""));
             assertTrue("改名应在 REPLACE 后 DROP 旧名: " + sql, sql.contains("DROP INDEX \"IDX_OLD\""));
@@ -171,7 +172,7 @@ public class DamengConstraintLossMatrixTest {
             index.setDeleted(true);
             DBTableAlertParam<DamengTable> param = baseAlertParam("T");
             param.setIndexes(DBIndexs.of(List.of(index)));
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(param));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class));
             assertTrue("删除索引应输出 DROP INDEX: " + sql, sql.contains("DROP INDEX \"IDX_DROP\""));
         });
     }
@@ -179,8 +180,8 @@ public class DamengConstraintLossMatrixTest {
     @Test
     public void ddlFkChangedUsesTempNameVerify() {
         check(DRIVER, MATRIX, "ddl.fk-verify", "外键变更用临时名 ADD 校验后再 DROP/RENAME", () -> {
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(
-                    fkAlertParam("PID", "PID", "PARENT", "ID", false)));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(
+                    fkAlertParam("PID", "PID", "PARENT", "ID", false), DamengTableAlertSqlGenerator.class));
             assertTrue("应先用临时名 ADD 校验: " + sql,
                     sql.contains("FK_X__EASYSHELL_VERIFY") && sql.contains("ADD CONSTRAINT"));
             assertTrue("应 RENAME 临时名到目标名: " + sql,
@@ -194,8 +195,8 @@ public class DamengConstraintLossMatrixTest {
     @Test
     public void ddlFkChangedDifferentColumnDropsOld() {
         check(DRIVER, MATRIX, "ddl.fk-diffcol", "外键改引用列时显式 DROP 旧名", () -> {
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(
-                    fkAlertParam("B", "A", "PARENT", "ID", false)));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(
+                    fkAlertParam("B", "A", "PARENT", "ID", false), DamengTableAlertSqlGenerator.class));
             assertTrue("不同列变更应 DROP 旧外键: " + sql, sql.contains("DROP CONSTRAINT \"FK_X\""));
         });
     }
@@ -203,8 +204,8 @@ public class DamengConstraintLossMatrixTest {
     @Test
     public void ddlFkChangedSameColumnSkipsDrop() {
         check(DRIVER, MATRIX, "ddl.fk-samecol", "外键仅改策略（同列）时跳过 DROP 旧名", () -> {
-            String sql = String.join("\n", DamengTableAlertSqlGenerator.generateSql(
-                    fkAlertParam("PID", "PID", "PARENT", "ID", true)));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(
+                    fkAlertParam("PID", "PID", "PARENT", "ID", true), DamengTableAlertSqlGenerator.class));
             assertFalse("同列 ADD 会自动移除旧外键，不应再 DROP: " + sql,
                     sql.contains("DROP CONSTRAINT \"FK_X\""));
         });

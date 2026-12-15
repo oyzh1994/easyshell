@@ -12,6 +12,8 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 
 /**
  * Oracle 函数高级特征 SQL 生成测试。
@@ -138,14 +140,14 @@ public class OracleFunctionCharacteristicTest {
         DBFunctionCreateParam<OracleFunction> param = new DBFunctionCreateParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setFunction(function(characteristic, returnType, params));
-        return OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
+        return DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
     }
 
     private static String alertSql(String characteristic, String returnType, List<OracleRoutineParam> params) {
         DBFunctionAlertParam<OracleFunction> param = new DBFunctionAlertParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setFunction(function(characteristic, returnType, params));
-        return OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
+        return DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);
     }
 
     private static OracleFunction function(String characteristic, String returnType, List<OracleRoutineParam> params) {

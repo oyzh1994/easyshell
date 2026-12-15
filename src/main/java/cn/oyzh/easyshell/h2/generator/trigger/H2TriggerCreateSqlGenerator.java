@@ -4,7 +4,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 
 import java.util.List;
@@ -17,9 +16,12 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2026-11-29
  */
-public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
-    public H2TriggerCreateSqlGenerator( ) {
-        super(DBDialect.H2);
+public final class H2TriggerCreateSqlGenerator {
+
+    /**
+     * 构造H2TriggerCreateSqlGenerator实例
+     */
+    private H2TriggerCreateSqlGenerator() {
     }
 
     private static final Pattern CLASS_NAME = Pattern.compile(
@@ -31,21 +33,21 @@ public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
      * @param trigger   触发器对象
      * @param tableName 表名
      */
-    private void _generate(H2Trigger trigger, String tableName) {
+    private static void appendSql(StringBuilder builder, H2Trigger trigger, String tableName) {
         String policy = StringUtil.blankToDefault(trigger.getPolicy(), "AFTER INSERT")
                 .trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
         String body = trigger.triggerBody();
-        this.sqlBuilder.append("CREATE TRIGGER ")
+        builder.append("CREATE TRIGGER ")
                 .append(H2GeneratorUtil.quote(trigger.getName()))
                 .append(' ').append(policy)
                 .append(" ON ").append(H2GeneratorUtil.quote(tableName));
         if (CLASS_NAME.matcher(body).matches()) {
-            this.sqlBuilder.append(" CALL ").append(H2GeneratorUtil.quote(body)).append(';');
+            builder.append(" CALL ").append(H2GeneratorUtil.quote(body)).append(';');
         } else if (H2Trigger.isJavaSource(body)) {
             // 原始 Java 源码触发器按原样回写，避免二次包装 statement.execute。
-            this.sqlBuilder.append(" AS ").append(H2GeneratorUtil.literal(body)).append(';');
+            builder.append(" AS ").append(H2GeneratorUtil.literal(body)).append(';');
         } else {
-            this.sqlBuilder.append(" AS ")
+            builder.append(" AS ")
                     .append(H2GeneratorUtil.literal(sqlTriggerSource(body)))
                     .append(';');
         }
@@ -118,19 +120,9 @@ public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
      * @param tableName 表名
      * @return SQL语句
      */
-    public String generateSingle(H2Trigger trigger, String tableName) {
-        this._generate(trigger, tableName);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL。
-     *
-     * @param trigger   触发器对象
-     * @param tableName 表名
-     * @return SQL语句
-     */
     public static String generateSqlSingle(H2Trigger trigger, String tableName) {
-        return new H2TriggerCreateSqlGenerator().generateSingle(trigger, tableName);
+        StringBuilder builder = new StringBuilder();
+        appendSql(builder, trigger, tableName);
+        return builder.toString().trim();
     }
 }

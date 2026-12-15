@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.h2.generator.procedure;
 
 import cn.oyzh.easyshell.h2.generator.routine.H2RoutineSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Routine;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 
 /**
@@ -10,13 +12,13 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
  * @author oyzh
  * @since 2026-12-14
  */
-public class H2ProcedureCreateSqlGenerator extends H2RoutineSqlGenerator {
+public class H2ProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerator {
 
     /**
      * 构造H2ProcedureCreateSqlGenerator实例
      */
     public H2ProcedureCreateSqlGenerator() {
-        super();
+        super(DBDialect.H2);
     }
 
     /**
@@ -24,28 +26,9 @@ public class H2ProcedureCreateSqlGenerator extends H2RoutineSqlGenerator {
      *
      * @param param 创建过程参数
      */
-    private void _generate(DBProcedureCreateParam<?> param) {
-        this.appendCreate(param == null ? null : (H2Routine) param.getProcedure());
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureCreateParam<?> param) {
-        return new H2ProcedureCreateSqlGenerator().generateSingle(param);
+    @Override
+    protected void generateInner(DBProcedureCreateParam<?> param) {
+        H2Routine routine = param == null ? null : (H2Routine) param.getProcedure();
+        this.sqlBuilder.append(H2RoutineSqlGenerator.createStatement(routine));
     }
 }

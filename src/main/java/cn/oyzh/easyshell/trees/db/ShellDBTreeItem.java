@@ -139,6 +139,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 // 旧实现（按具体基类逐层判定）依赖以下 import，随实现一并注释保留待清理：
 // import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
@@ -1533,7 +1534,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     private String h2PreviewSql(DBTableCreateParam<?> param) {
-        StringBuilder sql = new StringBuilder(H2TableCreateSqlGenerator.generateSqlSingle(param));
+        StringBuilder sql = new StringBuilder(DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class));
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
                 param.getTable().getSchema(), param.tableName(), param.getTable().getComment(), param.getColumns())) {
             sql.append('\n').append(commentSql).append(';');

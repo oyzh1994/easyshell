@@ -13,7 +13,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
+public class MysqlTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
 
     public MysqlTableCreateSqlGenerator( ) {
         super(DBDialect.MYSQL);
@@ -40,7 +40,8 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
         String dbName = param.dbName();
         MysqlTable table = (MysqlTable) param.getTable();
         String tableName = param.tableName();
@@ -111,28 +112,6 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
         if (param.hasTrigger()) {
             this.triggerHandle(param);
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return super.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return super.buildSqlSingle();
     }
 
     /**
@@ -365,25 +344,5 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append(",\n");
             this.changeFlag = true;
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new MysqlTableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new MysqlTableCreateSqlGenerator().generateSingle(param);
     }
 }

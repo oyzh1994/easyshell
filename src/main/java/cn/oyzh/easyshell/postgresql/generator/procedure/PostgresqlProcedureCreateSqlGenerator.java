@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -19,7 +19,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlProcedureCreateSqlGenerator extends DBSqlGenerator {
+public class PostgresqlProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerator {
     public PostgresqlProcedureCreateSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
@@ -29,7 +29,8 @@ public class PostgresqlProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(DBProcedureCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBProcedureCreateParam<?> param) {
         PostgresqlProcedure procedure = (PostgresqlProcedure) param.getProcedure();
         String definition = procedure.getDefinition();
         // 存储过程体已是完整的CREATE语句，原样返回
@@ -120,26 +121,5 @@ public class PostgresqlProcedureCreateSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建存储过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建存储过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureCreateParam<?> param) {
-        return new PostgresqlProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

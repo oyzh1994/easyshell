@@ -26,6 +26,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * PostgreSQL 内部类型 "char" 的元数据回读集成测试。
@@ -114,7 +115,7 @@ public class PostgresqlInternalCharTypeIntegrationTest {
         DBTableCreateParam<PostgresqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(columns));
-        String sql = PostgresqlTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("\"c_internal\" \"char\""));
         assertFalse(sql, sql.contains("\"CHAR\""));
     }

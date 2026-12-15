@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -31,7 +31,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
+public class OracleTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     public OracleTableCreateSqlGenerator( ) {
         super(DBDialect.ORACLE);
     }
@@ -51,7 +51,9 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
+        this.identitySupported = param.isIdentitySupported();
         String schema = param.schema();
         OracleTable table = (OracleTable) param.getTable();
         String tableName = param.tableName();
@@ -378,71 +380,6 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
             prefix.append("BITMAP ");
         }
         return prefix.toString();
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 按数据库能力生成建表SQL列表。
-     *
-     * @param param             建表参数
-     * @param identitySupported 是否支持IDENTITY
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param, boolean identitySupported) {
-        this.identitySupported = identitySupported;
-        return this.generate(param);
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new OracleTableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 按数据库能力生成建表SQL列表。
-     *
-     * @param param             建表参数
-     * @param identitySupported 是否支持IDENTITY
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param, boolean identitySupported) {
-        return new OracleTableCreateSqlGenerator().generate(param, identitySupported);
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new OracleTableCreateSqlGenerator().generateSingle(param);
     }
 
     /**

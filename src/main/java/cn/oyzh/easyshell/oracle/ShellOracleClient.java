@@ -137,6 +137,16 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * Oracle数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -642,7 +652,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String schema = param.schema();
             connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
-            List<String> sqlList = OracleTableCreateSqlGenerator.generateSql(param, this.supportsIdentity());
+            param.setIdentitySupported(this.supportsIdentity());
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, OracleTableCreateSqlGenerator.class);
             connection.setAutoCommit(false);
             for (String sqlStr : sqlList) {
                 String executableSql = this.stripStatementTerminator(sqlStr);
@@ -673,7 +684,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         Map<String, String[]> fkBackup = ShellDdlHelper.captureDroppedForeignKeys(
                 param.getForeignKeys(), getDialect(), param.getDbName(), param.getSchema(), param.tableName());
         try {
-            List<String> sqlList = OracleTableAlertSqlGenerator.generateSql(param, this.supportsIdentity());
+            param.setIdentitySupported(this.supportsIdentity());
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, OracleTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1756,7 +1768,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
         try {
-            List<String> sqlList = OracleViewCreateSqlGenerator.generateSql(param, this.supportsBequeath());
+            param.setIncludeSecurityType(this.supportsBequeath());
+            List<String> sqlList = DBViewCreateSqlGenerator.generateSql(param, OracleViewCreateSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1786,7 +1799,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
         try {
-            List<String> sqlList = OracleViewAlertSqlGenerator.generateSql(param, this.supportsBequeath());
+            param.setIncludeSecurityType(this.supportsBequeath());
+            List<String> sqlList = DBViewAlertSqlGenerator.generateSql(param, OracleViewAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3367,7 +3381,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
-            String sql = OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceCreateSqlGenerator.generateSqlSingle(param, OracleSequenceCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -3385,7 +3399,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             param.originalSequence(this.selectSequence(new DBSequenceSelectParam(null, schema, param.getSequenceName())));
             param.setRestartSupported(this.supportsSequenceRestart());
-            List<String> sqlList = OracleSequenceAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBSequenceAlertSqlGenerator.generateSql(param, OracleSequenceAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -4135,7 +4149,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // Oracle 会拒绝标量返回 + PIPELINED、PIPELINED + RESULT_CACHE、OUT 参数 + RESULT_CACHE。
             // 设计页复选框彼此独立，保存时按真库元数据归一化，避免生成必然编译失败的 DDL。
             OracleFunctionCharacteristicHelper.normalizeForSave(function, connection, param.getSchema());
-            String sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = connection.createStatement();
             statement.executeUpdate(sql);
@@ -4150,7 +4164,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, OracleProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4178,7 +4192,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 与新建路径一致：修改保存同样归一化互不兼容的函数特征。
             OracleFunctionCharacteristicHelper.normalizeForSave(function, connection, param.getSchema());
             Statement statement = connection.createStatement();
-            String sql = OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -4192,7 +4206,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
-            String sql = OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, OracleProcedureAlertSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);

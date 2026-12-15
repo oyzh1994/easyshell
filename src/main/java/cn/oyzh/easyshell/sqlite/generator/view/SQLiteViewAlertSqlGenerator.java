@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite.generator.view;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteView;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 
 import java.util.List;
@@ -16,7 +16,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
+public class SQLiteViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
     public SQLiteViewAlertSqlGenerator( ) {
         super(DBDialect.SQLITE);
     }
@@ -26,52 +26,11 @@ public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(DBViewAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBViewAlertParam<?> param) {
         this.sqlBuilder.append("DROP VIEW IF EXISTS ")
                 .append(SQLiteGeneratorUtil.quote(param.getView().getName()))
                 .append(";");
         this.sqlList.add(SQLiteViewCreateSqlGenerator.createView((SQLiteView) param.getView()));
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewAlertParam<?> param) {
-        return new SQLiteViewAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewAlertParam<?> param) {
-        return new SQLiteViewAlertSqlGenerator().generateSingle(param);
     }
 }

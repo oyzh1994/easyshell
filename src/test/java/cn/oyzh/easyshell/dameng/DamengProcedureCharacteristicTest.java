@@ -9,6 +9,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 
 /**
  * 达梦存储过程高级特征 SQL 生成测试。
@@ -59,13 +61,13 @@ public class DamengProcedureCharacteristicTest {
         DBProcedureCreateParam<DamengProcedure> param = new DBProcedureCreateParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setProcedure(procedure(characteristic, securityType));
-        return DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
+        return DBProcedureCreateSqlGenerator.generateSqlSingle(param, DamengProcedureCreateSqlGenerator.class);
     }
 
     private static String alertSql(String characteristic, String securityType) {
         DBProcedureAlertParam<DamengProcedure> param = new DBProcedureAlertParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setProcedure(procedure(characteristic, securityType));
-        return DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
+        return DBProcedureAlertSqlGenerator.generateSqlSingle(param, DamengProcedureAlertSqlGenerator.class);
     }
 }

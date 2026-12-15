@@ -20,6 +20,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 隐式提交方言（达梦/Oracle）对象修改的「先建后删」安全顺序回归测试。
@@ -192,7 +193,7 @@ public class ConstraintAlterSafeOrderTest {
         if (checks != null) p.setChecks(DBChecks.of(checks));
         if (fks != null) p.setForeignKeys(DBForeignKeys.of(fks));
         if (triggers != null) p.setTriggers(DBTriggers.of(triggers));
-        return DamengTableAlertSqlGenerator.generateSql(p);
+        return DBTableAlertSqlGenerator.generateSql(p, DamengTableAlertSqlGenerator.class);
     }
 
     private static List<String> generateOracle(List<OracleCheck> checks, List<OracleForeignKey> fks, List<OracleTrigger> triggers) {
@@ -203,7 +204,7 @@ public class ConstraintAlterSafeOrderTest {
         if (checks != null) p.setChecks(DBChecks.of(checks));
         if (fks != null) p.setForeignKeys(DBForeignKeys.of(fks));
         if (triggers != null) p.setTriggers(DBTriggers.of(triggers));
-        return OracleTableAlertSqlGenerator.generateSql(p);
+        return DBTableAlertSqlGenerator.generateSql(p, OracleTableAlertSqlGenerator.class);
     }
 
     private static int indexOf(List<String> sqlList, String token) {

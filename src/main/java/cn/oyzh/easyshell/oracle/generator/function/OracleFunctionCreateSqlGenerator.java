@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.oracle.OracleFunctionCharacteristicHelper;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -18,7 +18,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
+public class OracleFunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator {
     public OracleFunctionCreateSqlGenerator( ) {
         super(DBDialect.ORACLE);
     }
@@ -28,7 +28,8 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(DBFunctionCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionCreateParam<?> param) {
         OracleFunction function = (OracleFunction) param.getFunction();
         // 旧实现固定裸 CREATE FUNCTION：设计页「新建函数」保存时若同名对象已存在，
         // Oracle 直接报 ORA-00955（名称已由现有对象使用），用户无法沿用同名覆盖保存。
@@ -86,26 +87,5 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
         // 函数体
         this.sqlBuilder.append(" \nAS\n")
                 .append(function.getDefinition());
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
-        return new OracleFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

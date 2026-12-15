@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -20,7 +20,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-22
  */
-public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
+public class SqlServerFunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator {
     public SqlServerFunctionCreateSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
@@ -30,7 +30,8 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(DBFunctionCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionCreateParam<?> param) {
         SqlServerFunction function = (SqlServerFunction) param.getFunction();
         String definition = ShellSqlServerHelper.normalizeFunctionDefinition(function.getDefinition());
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
@@ -122,26 +123,5 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
-        return new SqlServerFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

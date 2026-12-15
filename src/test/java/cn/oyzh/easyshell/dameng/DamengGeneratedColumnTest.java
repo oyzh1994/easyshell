@@ -20,6 +20,8 @@ import java.util.List;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 达梦虚列设计、DDL、记录和 UI 测试。
@@ -47,7 +49,7 @@ public class DamengGeneratedColumnTest {
         DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(value, generated)));
-        String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, DamengTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("\"VALUE_PLUS\" INT GENERATED ALWAYS AS "
                 + "(\"VALUE\" + 1) VIRTUAL"));
         assertFalse(sql, sql.contains("\"VALUE_PLUS\" INT DEFAULT"));
@@ -66,7 +68,7 @@ public class DamengGeneratedColumnTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
-        String sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, DamengTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains("ALTER TABLE \"SYSDBA\".\"ITEM\" DROP COLUMN \"COMPUTED\""));
         assertTrue(sql, sql.contains("ADD COLUMN (\n\t\"COMPUTED\" INT GENERATED ALWAYS AS "
                 + "(\"VALUE\" + 1) VIRTUAL"));
@@ -78,7 +80,7 @@ public class DamengGeneratedColumnTest {
         normal.normalizeGeneratedAttributes();
         normal.setChanged(true);
         param.setColumns(DBColumns.of(List.of(normal)));
-        sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
+        sql = DBTableAlertSqlGenerator.generateSqlSingle(param, DamengTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains("DROP COLUMN \"COMPUTED\""));
         assertTrue(sql, sql.contains("\"COMPUTED\" INT NULL"));
     }

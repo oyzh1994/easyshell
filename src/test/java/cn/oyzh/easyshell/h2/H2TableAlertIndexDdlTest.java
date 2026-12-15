@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * H2 改表时索引 DDL 归一化回归测试。
@@ -108,7 +109,7 @@ public class H2TableAlertIndexDdlTest {
         client.createTable(table("PUBLIC", table, "AA"));
         DBTableAlertParam<H2Table> param = alertParam("PUBLIC", table, "AA",
                 "index_aeb4f", "CREATE INDEX \"index_aeb4f\" ON \"t1\" (\"AA\");");
-        String generated = H2TableAlertSqlGenerator.generateSqlSingle(param);
+        String generated = DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
         assertTrue(generated, generated.toUpperCase(Locale.ROOT).contains("ON \"PUBLIC\".\"T1\""));
         assertFalse(generated, generated.endsWith(";;"));
 
@@ -125,7 +126,7 @@ public class H2TableAlertIndexDdlTest {
         client.createTable(table("APP", table, "AA"));
         DBTableAlertParam<H2Table> param = alertParam("APP", table, "AA",
                 "idx_app", "CREATE INDEX \"idx_app\" ON \"APP_INDEX_TABLE\" (\"AA\");");
-        String generated = H2TableAlertSqlGenerator.generateSqlSingle(param);
+        String generated = DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
         assertTrue(generated, generated.toUpperCase(Locale.ROOT).contains("ON \"APP\".\"APP_INDEX_TABLE\""));
 
         client.alertTable(param);
@@ -152,7 +153,7 @@ public class H2TableAlertIndexDdlTest {
         DBTableAlertParam<H2Table> param = alertParam("PUBLIC", "OLD_NAME", "AA",
                 "index_renamed", "CREATE INDEX \"index_renamed\" ON \"t1\" (\"AA\");");
         param.setTableName("t1");
-        String generated = H2TableAlertSqlGenerator.generateSqlSingle(param);
+        String generated = DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
         assertTrue(generated, generated.indexOf("RENAME TO \"t1\"") < generated.indexOf("CREATE INDEX"));
         assertTrue(generated, generated.toUpperCase(Locale.ROOT).contains("ON \"PUBLIC\".\"T1\""));
 

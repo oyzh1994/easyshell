@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
 
 /**
  * 统一事件设计页的 FXML、公共控件与方言 SQL 分派测试。
@@ -87,7 +88,7 @@ public class ShellDBEventDesignUiTest {
         mysqlEvent.setDefinition("DO 1");
         DBEventCreateParam<DBEvent> mysqlParam = new DBEventCreateParam<>("demo", null);
         mysqlParam.setEvent(mysqlEvent);
-        String mysqlSql = MysqlEventCreateSqlGenerator.generateSqlSingle(mysqlParam);
+        String mysqlSql = DBEventCreateSqlGenerator.generateSqlSingle(mysqlParam, MysqlEventCreateSqlGenerator.class);
         assertTrue("MySQL 预览未含目标事件: " + mysqlSql, mysqlSql.contains("evt_mysql"));
 
         DBEvent mariadbEvent = new MariadbEvent();
@@ -96,7 +97,7 @@ public class ShellDBEventDesignUiTest {
         mariadbEvent.setDefinition("DO 1");
         DBEventCreateParam<DBEvent> mariadbParam = new DBEventCreateParam<>("demo", null);
         mariadbParam.setEvent(mariadbEvent);
-        String mariadbSql = MariadbEventCreateSqlGenerator.generateSqlSingle(mariadbParam);
+        String mariadbSql = DBEventCreateSqlGenerator.generateSqlSingle(mariadbParam, MariadbEventCreateSqlGenerator.class);
         assertTrue("MariaDB 预览未含目标事件: " + mariadbSql, mariadbSql.contains("evt_mariadb"));
     }
 

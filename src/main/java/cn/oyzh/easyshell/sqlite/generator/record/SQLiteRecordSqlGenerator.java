@@ -2,8 +2,6 @@ package cn.oyzh.easyshell.sqlite.generator.record;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,13 +14,12 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteRecordSqlGenerator extends DBSqlGenerator {
+public final class SQLiteRecordSqlGenerator {
 
     /**
      * 构造SQLiteRecordSqlGenerator实例
      */
-    public SQLiteRecordSqlGenerator() {
-        super(DBDialect.SQLITE);
+    private SQLiteRecordSqlGenerator() {
     }
 
     /**

@@ -28,6 +28,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 各数据库索引唯一属性测试。
@@ -88,7 +89,7 @@ public class DBIndexUniquePropertyTest {
         param.setChecks(new DBChecks<>());
         param.setTriggers(new DBTriggers<>());
 
-        String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, MysqlTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("UNIQUE FULLTEXT INDEX"));
     }
 
@@ -159,7 +160,7 @@ public class DBIndexUniquePropertyTest {
         param.setChecks(new DBChecks<>());
         param.setTriggers(new DBTriggers<>());
 
-        String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, DamengTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("CREATE BITMAP INDEX"));
     }
 

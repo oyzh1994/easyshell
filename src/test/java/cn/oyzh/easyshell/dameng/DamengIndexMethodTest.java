@@ -27,6 +27,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 达梦索引方法按方言生成 + 索引修改失败保留旧索引回归测试。
@@ -165,7 +167,7 @@ public class DamengIndexMethodTest {
         param.setTableName("t1");
         param.setColumns(DBColumns.of(List.of(id)));
         param.setIndexes(DBIndexs.of(List.of(hash)));
-        String sql = String.join("\n", DamengTableCreateSqlGenerator.generateSql(param));
+        String sql = String.join("\n", DBTableCreateSqlGenerator.generateSql(param, DamengTableCreateSqlGenerator.class));
         assertFalse("建表 SQL 不得含 CREATE HASH INDEX:\n" + sql,
                 sql.toUpperCase().contains("CREATE HASH INDEX"));
     }
@@ -224,7 +226,7 @@ public class DamengIndexMethodTest {
         param.setIndexes(DBIndexs.of(List.of(spatial)));
 
         try {
-            DamengTableCreateSqlGenerator.generateSql(param);
+            DBTableCreateSqlGenerator.generateSql(param, DamengTableCreateSqlGenerator.class);
             fail("建表时普通列上的 SPATIAL 索引应被拒绝");
         } catch (ShellException ex) {
             assertTrue(ex.getMessage() != null && ex.getMessage().contains("空间类型列"));
@@ -350,7 +352,7 @@ public class DamengIndexMethodTest {
         param.setTableName("t1");
         param.setColumns(DBColumns.of(columns));
         param.setIndexes(DBIndexs.of(indexes));
-        return DamengTableAlertSqlGenerator.generateSql(param);
+        return DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
     }
 
     private static DBColumn column(String name, String type) {

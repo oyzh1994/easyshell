@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -20,7 +20,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
+public class PostgresqlFunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator {
     public PostgresqlFunctionCreateSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
@@ -30,7 +30,8 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(DBFunctionCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionCreateParam<?> param) {
         PostgresqlFunction function = (PostgresqlFunction) param.getFunction();
         String definition = function.getDefinition();
         // 函数体已是完整的CREATE语句，原样返回
@@ -190,26 +191,5 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
-        return new PostgresqlFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

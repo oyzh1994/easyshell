@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -20,7 +20,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
+public class PostgresqlProcedureAlertSqlGenerator extends DBProcedureAlertSqlGenerator {
     public PostgresqlProcedureAlertSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
@@ -30,7 +30,8 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(DBProcedureAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBProcedureAlertParam<?> param) {
         PostgresqlProcedure procedure = (PostgresqlProcedure) param.getProcedure();
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
         String fullName = DBUtil.wrap(schema, procedure.getName(), this.getDialect());
@@ -169,47 +170,5 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改存储过程参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBProcedureAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改存储过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改存储过程参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBProcedureAlertParam<?> param) {
-        return new PostgresqlProcedureAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改存储过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureAlertParam<?> param) {
-        return new PostgresqlProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -17,6 +17,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 
 /**
  * 达梦函数高级特征 SQL 生成测试。
@@ -97,7 +99,7 @@ public class DamengFunctionCharacteristicTest {
         DBFunctionAlertParam<DamengFunction> alert = new DBFunctionAlertParam<>(null, "DEMO");
         alert.setSchema("DEMO");
         alert.setFunction(function);
-        String sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(alert);
+        String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(alert, DamengFunctionAlertSqlGenerator.class);
         assertTrue("PIPELINED 函数不得丢失参数:\n" + sql,
                 sql.replaceAll("\\s+", " ").contains("\"P_IN\" IN INT"));
     }
@@ -189,13 +191,13 @@ public class DamengFunctionCharacteristicTest {
         DBFunctionAlertParam<DamengFunction> param = new DBFunctionAlertParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setFunction(function(characteristic, securityType));
-        return DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
+        return DBFunctionAlertSqlGenerator.generateSqlSingle(param, DamengFunctionAlertSqlGenerator.class);
     }
 
     private static String createSql(String characteristic, String securityType) {
         DBFunctionCreateParam<DamengFunction> param = new DBFunctionCreateParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setFunction(function(characteristic, securityType));
-        return DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
+        return DBFunctionCreateSqlGenerator.generateSqlSingle(param, DamengFunctionCreateSqlGenerator.class);
     }
 }

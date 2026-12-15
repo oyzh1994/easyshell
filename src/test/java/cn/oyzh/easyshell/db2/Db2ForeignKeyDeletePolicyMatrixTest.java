@@ -44,6 +44,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * DB2 外键删除/更新策略能力矩阵。
@@ -125,8 +127,8 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
     @Test
     public void ddlCreateRestrict() {
         check("DB2", MATRIX, "ddl.create-restrict", "建表生成 ON DELETE/UPDATE RESTRICT", () -> {
-            String sql = String.join("\n", Db2TableCreateSqlGenerator.generateSql(createParam(
-                    fk("FK_CREATE_R", "PID", "QA_FK_PARENT", "ID", "RESTRICT", "RESTRICT"))));
+            String sql = String.join("\n", DBTableCreateSqlGenerator.generateSql(createParam(
+                    fk("FK_CREATE_R", "PID", "QA_FK_PARENT", "ID", "RESTRICT", "RESTRICT")), Db2TableCreateSqlGenerator.class));
             assertTrue("建表应输出 ON DELETE RESTRICT: " + sql,
                     sql.contains(" ON DELETE RESTRICT"));
             assertTrue("建表应输出 ON UPDATE RESTRICT: " + sql,
@@ -141,7 +143,7 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
             Db2ForeignKey fk = fk("FK_ALERT_R", "PID", "QA_FK_PARENT", "ID", "RESTRICT", "RESTRICT");
             fk.setCreated(true);
             param.setForeignKeys(DBForeignKeys.of(List.of(fk)));
-            String sql = String.join("\n", Db2TableAlertSqlGenerator.generateSql(param));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, Db2TableAlertSqlGenerator.class));
             assertTrue("改表应输出 ON DELETE RESTRICT: " + sql,
                     sql.contains(" ON DELETE RESTRICT"));
             assertTrue("改表应输出 ON UPDATE RESTRICT: " + sql,
@@ -152,8 +154,8 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
     @Test
     public void ddlNoActionOmitted() {
         check("DB2", MATRIX, "ddl.noaction-omitted", "NO ACTION 为默认，省略子句", () -> {
-            String sql = String.join("\n", Db2TableCreateSqlGenerator.generateSql(createParam(
-                    fk("FK_NOACT", "PID", "QA_FK_PARENT", "ID", "NO ACTION", "NO ACTION"))));
+            String sql = String.join("\n", DBTableCreateSqlGenerator.generateSql(createParam(
+                    fk("FK_NOACT", "PID", "QA_FK_PARENT", "ID", "NO ACTION", "NO ACTION")), Db2TableCreateSqlGenerator.class));
             assertFalse("NO ACTION 不应生成 ON DELETE 子句: " + sql,
                     sql.contains(" ON DELETE"));
             assertFalse("NO ACTION 不应生成 ON UPDATE 子句: " + sql,
@@ -164,11 +166,11 @@ public class Db2ForeignKeyDeletePolicyMatrixTest {
     @Test
     public void ddlCascadeSetNullKept() {
         check("DB2", MATRIX, "ddl.cascade-setnull", "CASCADE/SET NULL 仍正确输出", () -> {
-            String sql = String.join("\n", Db2TableCreateSqlGenerator.generateSql(createParam(
-                    fk("FK_CASCADE", "PID", "QA_FK_PARENT", "ID", "CASCADE", "NO ACTION"))));
+            String sql = String.join("\n", DBTableCreateSqlGenerator.generateSql(createParam(
+                    fk("FK_CASCADE", "PID", "QA_FK_PARENT", "ID", "CASCADE", "NO ACTION")), Db2TableCreateSqlGenerator.class));
             assertTrue("应输出 ON DELETE CASCADE: " + sql, sql.contains(" ON DELETE CASCADE"));
-            String sqlNull = String.join("\n", Db2TableCreateSqlGenerator.generateSql(createParam(
-                    fk("FK_SETNULL", "PID", "QA_FK_PARENT", "ID", "SET NULL", "NO ACTION"))));
+            String sqlNull = String.join("\n", DBTableCreateSqlGenerator.generateSql(createParam(
+                    fk("FK_SETNULL", "PID", "QA_FK_PARENT", "ID", "SET NULL", "NO ACTION")), Db2TableCreateSqlGenerator.class));
             assertTrue("应输出 ON DELETE SET NULL: " + sqlNull, sqlNull.contains(" ON DELETE SET NULL"));
         });
     }

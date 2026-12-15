@@ -4,7 +4,7 @@ import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-12-07
  */
-public class MysqlEventAlertSqlGenerator extends DBSqlGenerator {
+public class MysqlEventAlertSqlGenerator extends DBEventAlertSqlGenerator {
     public MysqlEventAlertSqlGenerator( ) {
         super(DBDialect.MYSQL);
     }
@@ -25,7 +25,8 @@ public class MysqlEventAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改事件参数
      */
-    private void _generate(DBEventAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBEventAlertParam<?> param) {
         DBDialect dialect = this.getDialect();
         DBEvent event = param.event();
         String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
@@ -100,27 +101,6 @@ public class MysqlEventAlertSqlGenerator extends DBSqlGenerator {
             return "DISABLE ON SLAVE";
         }
         return status.toUpperCase(Locale.ROOT);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改事件参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBEventAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改事件参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBEventAlertParam<?> param) {
-        return new MysqlEventAlertSqlGenerator().generateSingle(param);
     }
 
     /**

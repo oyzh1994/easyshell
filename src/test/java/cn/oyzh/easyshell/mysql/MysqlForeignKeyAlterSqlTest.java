@@ -13,6 +13,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * MySQL 修改表时外键语句顺序测试。
@@ -56,7 +57,7 @@ public class MysqlForeignKeyAlterSqlTest {
         foreignKey.initStatus();
         foreignKey.setDeletePolicy("NO ACTION");
 
-        String single = MysqlTableAlertSqlGenerator.generateSqlSingle(this.param(foreignKey));
+        String single = DBTableAlertSqlGenerator.generateSqlSingle(this.param(foreignKey), MysqlTableAlertSqlGenerator.class);
 
         assertTrue(single, single.contains("DROP FOREIGN KEY `fk_7b2cc`"));
         assertTrue(single, single.contains("ADD CONSTRAINT `fk_7b2cc`"));
@@ -128,7 +129,7 @@ public class MysqlForeignKeyAlterSqlTest {
      * @return SQL 列表
      */
     private List<String> sql(MysqlForeignKey foreignKey) {
-        return MysqlTableAlertSqlGenerator.generateSql(this.param(foreignKey));
+        return DBTableAlertSqlGenerator.generateSql(this.param(foreignKey), MysqlTableAlertSqlGenerator.class);
     }
 
     /**

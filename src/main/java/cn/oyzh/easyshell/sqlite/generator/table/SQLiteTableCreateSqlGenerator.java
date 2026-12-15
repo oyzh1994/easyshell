@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
+public class SQLiteTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     public SQLiteTableCreateSqlGenerator( ) {
         super(DBDialect.SQLITE);
     }
@@ -38,7 +38,8 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
         this.sqlBuilder.append(createTable(param.tableName(), new ArrayList<>(param.getColumns()),
                 ((SQLiteTable) param.getTable()).getConstraints(), ((SQLiteTable) param.getTable()).isWithoutRowid(),
                 ((SQLiteTable) param.getTable()).isStrict()));
@@ -56,48 +57,6 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
                 }
             }
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new SQLiteTableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new SQLiteTableCreateSqlGenerator().generateSingle(param);
     }
 
     /**

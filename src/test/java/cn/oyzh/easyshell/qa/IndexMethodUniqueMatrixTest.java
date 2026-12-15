@@ -36,6 +36,7 @@ import java.util.function.Function;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 数据库测试矩阵 · 索引方法 × 唯一性组合。
@@ -209,7 +210,7 @@ public class IndexMethodUniqueMatrixTest {
         param.setTableName("T_IDX");
         param.setColumns(DBColumns.of(List.of(col)));
         param.setIndexes(DBIndexs.of(List.of(index)));
-        return OracleTableCreateSqlGenerator.generateSql(param);
+        return DBTableCreateSqlGenerator.generateSql(param, OracleTableCreateSqlGenerator.class);
     }
 
     private static List<String> dameng(String method, boolean unique) {
@@ -232,7 +233,7 @@ public class IndexMethodUniqueMatrixTest {
         param.setTableName("T_IDX");
         param.setColumns(DBColumns.of(List.of(col)));
         param.setIndexes(DBIndexs.of(List.of(index)));
-        return DamengTableCreateSqlGenerator.generateSql(param);
+        return DBTableCreateSqlGenerator.generateSql(param, DamengTableCreateSqlGenerator.class);
     }
 
     private static List<String> pg(String method, boolean unique) {
@@ -255,7 +256,7 @@ public class IndexMethodUniqueMatrixTest {
         param.setTableName("t_idx");
         param.setColumns(DBColumns.of(List.of(col)));
         param.setIndexes(DBIndexs.of(List.of(index)));
-        return PostgresqlTableCreateSqlGenerator.generateSql(param);
+        return DBTableCreateSqlGenerator.generateSql(param, PostgresqlTableCreateSqlGenerator.class);
     }
 
     private static List<String> sqlserver(String method, boolean unique) {
@@ -278,6 +279,6 @@ public class IndexMethodUniqueMatrixTest {
         param.setTableName("T_IDX");
         param.setColumns(DBColumns.of(List.of(col)));
         param.setIndexes(DBIndexs.of(List.of(index)));
-        return SqlServerTableCreateSqlGenerator.generateSql(param);
+        return DBTableCreateSqlGenerator.generateSql(param, SqlServerTableCreateSqlGenerator.class);
     }
 }

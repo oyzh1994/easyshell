@@ -100,6 +100,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * SQLite 数据库客户端。
@@ -466,7 +472,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createTable(DBTableCreateParam<?> param) {
-        List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, SQLiteTableCreateSqlGenerator.class);
         for (String sql : sqlList) {
             this.executeSqlSimple(null, null, sql);
         }
@@ -474,7 +480,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
-        String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
         if (StringUtil.isBlank(sql)) {
             return;
         }
@@ -867,7 +873,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createView(DBViewCreateParam<?> param) {
-        this.executeSqlSimple(null, null, SQLiteViewCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, DBViewCreateSqlGenerator.generateSqlSingle(param, SQLiteViewCreateSqlGenerator.class));
     }
 
     @Override
@@ -877,7 +883,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         SQLiteView existing = this.selectView(this.viewParam(dbName, null, name));
         String restoreDefinition = existing == null
                 ? param.getView().originalDefinition() : existing.getDefinition();
-        String script = "BEGIN;\n" + SQLiteViewAlertSqlGenerator.generateSqlSingle(param) + "\nCOMMIT;";
+        String script = "BEGIN;\n" + DBViewAlertSqlGenerator.generateSqlSingle(param, SQLiteViewAlertSqlGenerator.class) + "\nCOMMIT;";
         try {
             this.executeScript(dbName, script);
         } catch (Exception ex) {
@@ -1557,13 +1563,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
-        this.executeSqlSimple(null, null, SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, DBFunctionCreateSqlGenerator.generateSqlSingle(param, SQLiteFunctionCreateSqlGenerator.class));
     }
 
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
-        this.executeSqlSimple(null, null, SQLiteFunctionAlertSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, DBFunctionAlertSqlGenerator.generateSqlSingle(param, SQLiteFunctionAlertSqlGenerator.class));
     }
 
     /**

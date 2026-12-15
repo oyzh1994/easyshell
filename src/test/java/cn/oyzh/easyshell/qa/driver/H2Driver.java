@@ -40,6 +40,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * H2 文件型方言适配器。
@@ -323,12 +325,12 @@ public class H2Driver implements DbDriver {
 
     @Override
     public String previewCreate(DBTableCreateParam<?> param) {
-        return H2TableCreateSqlGenerator.generateSqlSingle(param);
+        return DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
     }
 
     @Override
     public String previewAlter(DBTableAlertParam<?> param) {
-        return H2TableAlertSqlGenerator.generateSqlSingle(param);
+        return DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
     }
 
     @Override

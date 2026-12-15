@@ -148,6 +148,16 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import cn.oyzh.easyshell.db.ShellDdlHelper;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * Db2数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -895,7 +905,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
             param.setIdentitySupported(this.supportsIdentity());
-            List<String> sqlList = Db2TableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, Db2TableCreateSqlGenerator.class);
             connection.setAutoCommit(false);
             for (String sqlStr : sqlList) {
                 String executableSql = this.stripStatementTerminator(sqlStr);
@@ -916,7 +926,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             param.setIdentitySupported(this.supportsIdentity());
-            List<String> sqlList = Db2TableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, Db2TableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2515,7 +2525,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
         try {
-            List<String> sqlList = Db2ViewCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewCreateSqlGenerator.generateSql(param, Db2ViewCreateSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2545,7 +2555,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
         try {
-            List<String> sqlList = Db2ViewAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewAlertSqlGenerator.generateSql(param, Db2ViewAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3875,7 +3885,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
             ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
-            String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceCreateSqlGenerator.generateSqlSingle(param, Db2SequenceCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -3917,7 +3927,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             String schema = param.getSchema();
-            List<String> sqlList = Db2SequenceAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBSequenceAlertSqlGenerator.generateSql(param, Db2SequenceAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -4730,7 +4740,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             if (function == null || StringUtil.isBlank(function.getReturnType())) {
                 throw new ShellException("Db2 function return type is required");
             }
-            String sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, Db2FunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
@@ -4746,7 +4756,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, Db2ProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4773,7 +4783,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 throw new ShellException("Db2 function return type is required");
             }
             Connection connection = this.connection(null, param.getSchema());
-            String sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, Db2FunctionAlertSqlGenerator.class);
             String dropSql = this.signatureChangeDropSql("FUNCTION", function.getSchema(),
                     function.getName(), function.getSpecificName(), function.getParams(), function.getReturnParam());
             if (dropSql == null) {
@@ -4796,7 +4806,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
             Db2Procedure procedure = (Db2Procedure) param.getProcedure();
-            String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, Db2ProcedureAlertSqlGenerator.class);
             String dropSql = this.signatureChangeDropSql("PROCEDURE", procedure.getSchema(),
                     procedure.getName(), procedure.getSpecificName(), procedure.getParams(), null);
             if (dropSql == null) {

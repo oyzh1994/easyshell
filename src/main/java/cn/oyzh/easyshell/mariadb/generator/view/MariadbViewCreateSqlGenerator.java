@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mariadb.generator.view;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-08-28
  */
-public class MariadbViewCreateSqlGenerator extends DBSqlGenerator {
+public class MariadbViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
 
     public MariadbViewCreateSqlGenerator( ) {
         super(DBDialect.MARIADB);
@@ -24,7 +24,8 @@ public class MariadbViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(DBViewCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBViewCreateParam<?> param) {
         MariadbView view = (MariadbView) param.getView();
         String dbName = param.getDbName();
         this.sqlBuilder.append("CREATE ");
@@ -48,26 +49,5 @@ public class MariadbViewCreateSqlGenerator extends DBSqlGenerator {
         if (view.hasCheckOption()) {
             this.sqlBuilder.append(" WITH ").append(view.getCheckOption()).append(" CHECK OPTION");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewCreateParam<?> param) {
-        return new MariadbViewCreateSqlGenerator().generateSingle(param);
     }
 }

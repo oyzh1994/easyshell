@@ -39,6 +39,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 
 /**
  * 序列定义与参数本地矩阵。
@@ -226,11 +228,11 @@ public class SequenceParamLocalTest {
         DbDriver d = new H2Driver();
         ScenarioAssert.check(d, matrix, "seq-param-preview-tokens", "设计页预览所用生成器覆盖全部可编辑参数", () -> {
             for (String sql : List.of(
-                    PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(createParam(new PostgresqlSequence("S"))),
-                    SqlServerSequenceCreateSqlGenerator.generateSqlSingle(createParam(new SqlServerSequence("S"))),
-                    Db2SequenceCreateSqlGenerator.generateSqlSingle(createParam(new Db2Sequence("S"))),
-                    OracleSequenceCreateSqlGenerator.generateSqlSingle(createParam(new OracleSequence("S"))),
-                    DamengSequenceCreateSqlGenerator.generateSqlSingle(createParam(new DamengSequence("S"))))) {
+                    DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(new PostgresqlSequence("S")), PostgresqlSequenceCreateSqlGenerator.class),
+                    DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(new SqlServerSequence("S")), SqlServerSequenceCreateSqlGenerator.class),
+                    DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(new Db2Sequence("S")), Db2SequenceCreateSqlGenerator.class),
+                    DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(new OracleSequence("S")), OracleSequenceCreateSqlGenerator.class),
+                    DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(new DamengSequence("S")), DamengSequenceCreateSqlGenerator.class))) {
                 assertToken(sql, "INCREMENT BY 3", "步长");
                 assertToken(sql, "MINVALUE 1", "最小值");
                 assertToken(sql, "MAXVALUE 100", "最大值");
@@ -242,11 +244,11 @@ public class SequenceParamLocalTest {
             assertToken(h2Create, "CACHE 2", "H2 缓存");
 
             for (String sql : List.of(
-                    PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new PostgresqlSequence("S"))),
-                    SqlServerSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new SqlServerSequence("S"))),
-                    Db2SequenceAlertSqlGenerator.generateSqlSingle(alertParam(new Db2Sequence("S"))),
-                    OracleSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new OracleSequence("S"))),
-                    DamengSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new DamengSequence("S"))))) {
+                    DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new PostgresqlSequence("S")), PostgresqlSequenceAlertSqlGenerator.class),
+                    DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new SqlServerSequence("S")), SqlServerSequenceAlertSqlGenerator.class),
+                    DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new Db2Sequence("S")), Db2SequenceAlertSqlGenerator.class),
+                    DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new OracleSequence("S")), OracleSequenceAlertSqlGenerator.class),
+                    DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(new DamengSequence("S")), DamengSequenceAlertSqlGenerator.class))) {
                 assertToken(sql, "INCREMENT BY 7", "改步长");
                 assertToken(sql, "MINVALUE 2", "改最小值");
                 assertToken(sql, "MAXVALUE 200", "改最大值");
@@ -269,7 +271,7 @@ public class SequenceParamLocalTest {
                     param.setOriginalSequence(damengOriginal);
                     param.setSequence(changed);
                     param.setRestartSupported(true);
-                    List<String> sqlList = DamengSequenceAlertSqlGenerator.generateSql(param);
+                    List<String> sqlList = DBSequenceAlertSqlGenerator.generateSql(param, DamengSequenceAlertSqlGenerator.class);
                     assertTrue("达梦范围+当前值变更应拆成三步: " + sqlList, sqlList.size() == 3);
                     assertToken(sqlList.get(0), "NOMINVALUE NOMAXVALUE", "达梦临时取消边界");
                     assertToken(sqlList.get(1), "CURRENT VALUE 11", "达梦独立落当前值");
@@ -286,7 +288,7 @@ public class SequenceParamLocalTest {
                     param.setSequence(changed);
                     param.setRestartSupported(true);
                     try {
-                        DamengSequenceAlertSqlGenerator.generateSql(param);
+                        DBSequenceAlertSqlGenerator.generateSql(param, DamengSequenceAlertSqlGenerator.class);
                         fail("超出目标范围的当前值不应生成 SQL");
                     } catch (IllegalArgumentException expected) {
                         assertTrue("校验信息应说明当前值范围: " + expected.getMessage(),

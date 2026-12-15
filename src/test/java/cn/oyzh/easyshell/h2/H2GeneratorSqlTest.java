@@ -28,6 +28,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * H2 SQL 生成器测试：标识符、字面量、建表、视图、记录语句。
@@ -432,7 +433,7 @@ public class H2GeneratorSqlTest {
         param.setColumns(DBColumns.of(List.of()));
         param.setIndexes(DBIndexs.of(List.of(index)));
 
-        String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
         // H2 单连接下索引名与所属表必须限定模式，否则会落到会话默认模式。
         assertTrue("应生成限定模式的 DROP INDEX：\n" + sql, sql.contains("DROP INDEX \"PUBLIC\".\"idx_name\""));
         assertTrue("应生成限定模式的 CREATE INDEX：\n" + sql,

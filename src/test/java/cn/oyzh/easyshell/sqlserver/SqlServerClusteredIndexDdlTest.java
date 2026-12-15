@@ -20,6 +20,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * SQL Server 聚集索引与主键冲突的 DDL 生成回归测试。
@@ -106,8 +108,8 @@ public class SqlServerClusteredIndexDdlTest {
      */
     @Test
     public void alertRebuildsPrimaryKeyAsNonClusteredForClusteredIndex() {
-        List<String> sqlList = SqlServerTableAlertSqlGenerator.generateSql(
-                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "CLUSTERED"), selfForeignKey()));
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(
+                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "CLUSTERED"), selfForeignKey()), SqlServerTableAlertSqlGenerator.class);
         String joined = String.join("\n", sqlList);
         assertTrue("应先 DROP 主键", joined.contains("DROP CONSTRAINT [PK_OBJECT_TEST]"));
         assertTrue("主键重建必须是 NONCLUSTERED", joined.contains("PRIMARY KEY NONCLUSTERED"));
@@ -125,8 +127,8 @@ public class SqlServerClusteredIndexDdlTest {
      */
     @Test
     public void alertDropsAndRestoresForeignKeysAroundPrimaryKeyRebuild() {
-        List<String> sqlList = SqlServerTableAlertSqlGenerator.generateSql(
-                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "CLUSTERED"), selfForeignKey()));
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(
+                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "CLUSTERED"), selfForeignKey()), SqlServerTableAlertSqlGenerator.class);
         String joined = String.join("\n", sqlList);
         int dropFk = joined.indexOf("DROP CONSTRAINT [FK_SELF]");
         int dropPk = joined.indexOf("DROP CONSTRAINT [PK_OBJECT_TEST]");
@@ -144,8 +146,8 @@ public class SqlServerClusteredIndexDdlTest {
      */
     @Test
     public void alertDoesNotTouchPrimaryKeyForNonClusteredIndex() {
-        List<String> sqlList = SqlServerTableAlertSqlGenerator.generateSql(
-                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "NONCLUSTERED"), selfForeignKey()));
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(
+                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "NONCLUSTERED"), selfForeignKey()), SqlServerTableAlertSqlGenerator.class);
         String joined = String.join("\n", sqlList);
         assertFalse("普通索引不应删除主键", joined.contains("DROP CONSTRAINT [PK_OBJECT_TEST]"));
         assertFalse("普通索引不应写 NONCLUSTERED 主键", joined.contains("PRIMARY KEY NONCLUSTERED"));
@@ -158,8 +160,8 @@ public class SqlServerClusteredIndexDdlTest {
      */
     @Test
     public void clusteredColumnStoreAlsoForcesNonClusteredPrimaryKey() {
-        List<String> sqlList = SqlServerTableAlertSqlGenerator.generateSql(
-                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "CLUSTERED COLUMNSTORE"), selfForeignKey()));
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(
+                alertParam(clusteredIndex("IX_OBJECT_TEST_NAME", "CLUSTERED COLUMNSTORE"), selfForeignKey()), SqlServerTableAlertSqlGenerator.class);
         String joined = String.join("\n", sqlList);
         assertTrue("CLUSTERED COLUMNSTORE 必须触发主键 NONCLUSTERED",
                 joined.contains("PRIMARY KEY NONCLUSTERED"));
@@ -184,7 +186,7 @@ public class SqlServerClusteredIndexDdlTest {
         param.setChecks(new DBChecks<>());
         param.setTriggers(new DBTriggers<>());
 
-        List<String> sqlList = SqlServerTableCreateSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, SqlServerTableCreateSqlGenerator.class);
         String joined = String.join("\n", sqlList);
         assertTrue("建表主键必须 NONCLUSTERED", joined.contains("PRIMARY KEY NONCLUSTERED"));
         assertTrue("建表仍生成聚集索引", joined.contains("CREATE CLUSTERED INDEX"));
@@ -203,7 +205,7 @@ public class SqlServerClusteredIndexDdlTest {
         param.setChecks(new DBChecks<>());
         param.setTriggers(new DBTriggers<>());
 
-        String joined = String.join("\n", SqlServerTableCreateSqlGenerator.generateSql(param));
+        String joined = String.join("\n", DBTableCreateSqlGenerator.generateSql(param, SqlServerTableCreateSqlGenerator.class));
         assertTrue("无聚集索引时主键为默认 CLUSTERED", joined.contains("PRIMARY KEY"));
         assertFalse("无聚集索引时不应写 NONCLUSTERED", joined.contains("NONCLUSTERED"));
     }

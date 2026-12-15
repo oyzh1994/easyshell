@@ -5,7 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -17,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
+public class DamengFunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator {
     public DamengFunctionCreateSqlGenerator( ) {
         super(DBDialect.DAMENG);
     }
@@ -27,7 +27,8 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(DBFunctionCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionCreateParam<?> param) {
         DamengFunction function = (DamengFunction) param.getFunction();
         // 旧实现固定裸 CREATE FUNCTION：设计页「新建函数」保存时若同名对象已存在，
         // 达梦同样报「对象已存在」，用户无法沿用同名覆盖保存（与 alert 路径的
@@ -84,26 +85,5 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
         // 函数体
         this.sqlBuilder.append(" \nAS\n")
                 .append(function.getDefinition());
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
-        return new DamengFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

@@ -37,6 +37,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * PostgreSQL 真库 SQL 风险 lint lane。
@@ -163,7 +164,7 @@ public class PostgresqlSqlRiskLintLiveTest {
         param.setTriggers(DBTriggers.of(new ArrayList<>(client.selectTriggers(
                 DBTriggerSelectParam.of(DATABASE, SCHEMA, TABLE)))));
 
-        String preview = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
+        String preview = DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
         assertTrue("表设计预览缺少 CREATE INDEX: " + preview,
                 preview != null && preview.toUpperCase().contains("CREATE INDEX"));
         assertTrue("表设计预览未命中 PG101: " + preview,

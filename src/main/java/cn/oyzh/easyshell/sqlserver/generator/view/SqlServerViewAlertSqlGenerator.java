@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -16,7 +16,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-22
  */
-public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
+public class SqlServerViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
     public SqlServerViewAlertSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
@@ -26,7 +26,8 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(DBViewAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBViewAlertParam<?> param) {
         SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -76,47 +77,5 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      */
     private String normalizeDefinition(String definition) {
         return ShellSqlServerHelper.normalizeViewDefinition(definition);
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewAlertParam<?> param) {
-        return new SqlServerViewAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewAlertParam<?> param) {
-        return new SqlServerViewAlertSqlGenerator().generateSingle(param);
     }
 }

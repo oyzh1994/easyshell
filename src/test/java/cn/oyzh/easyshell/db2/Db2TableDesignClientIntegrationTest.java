@@ -57,6 +57,8 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * DB2 表设计完整生命周期集成测试。
@@ -169,7 +171,7 @@ public class Db2TableDesignClientIntegrationTest {
             param.setForeignKeys(DBForeignKeys.of(List.of(foreignKey)));
             param.setTriggers(DBTriggers.of(List.of(trigger)));
 
-            String preview = String.join("\n", Db2TableCreateSqlGenerator.generateSql(param));
+            String preview = String.join("\n", DBTableCreateSqlGenerator.generateSql(param, Db2TableCreateSqlGenerator.class));
             assertTrue(preview, preview.contains("PRIMARY KEY (\"id\")"));
             assertTrue(preview, preview.contains("CHECK (\"age\" > 0)"));
             assertTrue(preview, preview.contains("CREATE INDEX"));
@@ -269,7 +271,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             DBTableAlertParam<Db2Table> param = alterParam(alteredTable, allColumns);
             param.setIdentitySupported(client.supportsIdentity());
-            String preview = String.join("\n", Db2TableAlertSqlGenerator.generateSql(param));
+            String preview = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, Db2TableAlertSqlGenerator.class));
             assertTrue(preview, preview.contains("\"name\" SET DATA TYPE VARCHAR(40)"));
             assertTrue(preview, preview.contains("\"legacy_name\""));
             assertTrue(preview, preview.contains("\"status\""));
@@ -415,7 +417,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             DBTableAlertParam<Db2Table> param = alterParam(loadedTable, allColumns);
             param.setIndexes(DBIndexs.of(List.of(created)));
-            String preview = String.join("\n", Db2TableAlertSqlGenerator.generateSql(param));
+            String preview = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, Db2TableAlertSqlGenerator.class));
             assertTrue(preview, preview.contains("REORG TABLE"));
             client.alertTable(param);
 

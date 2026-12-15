@@ -37,6 +37,8 @@ import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * 视图设计目标（数据库节点或模式节点）
@@ -227,17 +229,17 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
      */
     default String createViewSql(DBViewCreateParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlViewCreateSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbViewCreateSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlViewCreateSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleViewCreateSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerViewCreateSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2ViewCreateSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengViewCreateSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, MysqlViewCreateSqlGenerator.class);
+            case MARIADB -> DBViewCreateSqlGenerator.generateSqlSingle(param, MariadbViewCreateSqlGenerator.class);
+            case POSTGRESQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, PostgresqlViewCreateSqlGenerator.class);
+            case ORACLE -> DBViewCreateSqlGenerator.generateSqlSingle(param, OracleViewCreateSqlGenerator.class);
+            case SQLSERVER -> DBViewCreateSqlGenerator.generateSqlSingle(param, SqlServerViewCreateSqlGenerator.class);
+            case DB2 -> DBViewCreateSqlGenerator.generateSqlSingle(param, Db2ViewCreateSqlGenerator.class);
+            case DAMENG -> DBViewCreateSqlGenerator.generateSqlSingle(param, DamengViewCreateSqlGenerator.class);
             // 旧实现走严格生成入口，空定义预览会抛 IllegalArgumentException，原文注释保留待清理
             // case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewCreateSqlGenerator.createViewPreview(param);
-            case SQLITE -> SQLiteViewCreateSqlGenerator.generateSqlSingle(param);
+            case SQLITE -> DBViewCreateSqlGenerator.generateSqlSingle(param, SQLiteViewCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
     }
@@ -250,17 +252,17 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
      */
     default String alertViewSql(DBViewAlertParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlViewAlertSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbViewAlertSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlViewAlertSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleViewAlertSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerViewAlertSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2ViewAlertSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengViewAlertSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, MysqlViewAlertSqlGenerator.class);
+            case MARIADB -> DBViewAlertSqlGenerator.generateSqlSingle(param, MariadbViewAlertSqlGenerator.class);
+            case POSTGRESQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, PostgresqlViewAlertSqlGenerator.class);
+            case ORACLE -> DBViewAlertSqlGenerator.generateSqlSingle(param, OracleViewAlertSqlGenerator.class);
+            case SQLSERVER -> DBViewAlertSqlGenerator.generateSqlSingle(param, SqlServerViewAlertSqlGenerator.class);
+            case DB2 -> DBViewAlertSqlGenerator.generateSqlSingle(param, Db2ViewAlertSqlGenerator.class);
+            case DAMENG -> DBViewAlertSqlGenerator.generateSqlSingle(param, DamengViewAlertSqlGenerator.class);
             // 旧实现走严格生成入口，空定义预览会抛 IllegalArgumentException，原文注释保留待清理
             // case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewAlertSqlGenerator.alertViewPreview(param);
-            case SQLITE -> SQLiteViewAlertSqlGenerator.generateSqlSingle(param);
+            case SQLITE -> DBViewAlertSqlGenerator.generateSqlSingle(param, SQLiteViewAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };
     }

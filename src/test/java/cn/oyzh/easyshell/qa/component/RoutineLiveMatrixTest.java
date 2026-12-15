@@ -49,6 +49,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
 
 /**
  * 组件生命周期矩阵 · 函数与过程真库 lane（MySQL / MariaDB）。
@@ -342,7 +343,7 @@ public class RoutineLiveMatrixTest {
                 // 用回读对象直接生成修改 SQL，证明保存路径不再因缺返回值报错。
                 DBFunctionAlertParam<DBFunction> alert = new DBFunctionAlertParam<>(database, schema);
                 alert.setFunction(loaded);
-                String sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(alert);
+                String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(alert, Db2FunctionAlertSqlGenerator.class);
                 assertTrue("回读函数生成的修改SQL缺少 RETURNS INTEGER: " + sql,
                         sql.toUpperCase(java.util.Locale.ROOT).contains("RETURNS INTEGER"));
             } catch (Throwable ex) {

@@ -18,6 +18,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * MySQL 生成列设计与 DDL 测试。
@@ -50,7 +52,7 @@ public class MysqlGeneratedColumnTest {
         DBTableCreateParam<MysqlTable> param = new DBTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(name, virtual, stored)));
-        String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, MysqlTableCreateSqlGenerator.class);
 
         assertTrue(sql, sql.contains("`name_virtual` VARCHAR(100) GENERATED ALWAYS AS "
                 + "(CONCAT(`name`, '-v')) VIRTUAL"));
@@ -73,7 +75,7 @@ public class MysqlGeneratedColumnTest {
         DBTableAlertParam<MysqlTable> param = new DBTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
-        String sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, MysqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains(" ADD COLUMN `name_upper` VARCHAR(100) "
                 + "GENERATED ALWAYS AS (UPPER(`name`)) VIRTUAL"));
 
@@ -85,7 +87,7 @@ public class MysqlGeneratedColumnTest {
         rebuilt.setGeneratedExpression("UPPER(`name`)");
         rebuilt.setChanged(true);
         param.setColumns(DBColumns.of(List.of(rebuilt)));
-        sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);
+        sql = DBTableAlertSqlGenerator.generateSqlSingle(param, MysqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains(" DROP COLUMN `name_upper`,\n"
                 + " ADD COLUMN `name_upper` VARCHAR(100) "
                 + "GENERATED ALWAYS AS (UPPER(`name`)) VIRTUAL"));

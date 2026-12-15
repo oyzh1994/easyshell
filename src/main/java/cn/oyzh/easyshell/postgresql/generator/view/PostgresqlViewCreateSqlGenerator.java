@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql.generator.view;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -15,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlViewCreateSqlGenerator extends DBSqlGenerator {
+public class PostgresqlViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
     public PostgresqlViewCreateSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
@@ -25,7 +25,8 @@ public class PostgresqlViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(DBViewCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBViewCreateParam<?> param) {
         PostgresqlView view = (PostgresqlView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -69,47 +70,5 @@ public class PostgresqlViewCreateSqlGenerator extends DBSqlGenerator {
             sql = sql.substring(0, sql.length() - 1).trim();
         }
         return sql;
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewCreateParam<?> param) {
-        return new PostgresqlViewCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewCreateParam<?> param) {
-        return new PostgresqlViewCreateSqlGenerator().generateSingle(param);
     }
 }

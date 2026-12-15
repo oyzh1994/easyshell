@@ -110,6 +110,10 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * H2 数据库客户端。
@@ -648,7 +652,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(table.getSchema())) {
             table.setSchema(schema);
         }
-        List<String> sqlList = H2TableCreateSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, H2TableCreateSqlGenerator.class);
         for (String sql : sqlList) {
             this.executeSqlSimple(null, this.schema(), sql);
         }
@@ -704,7 +708,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     + H2GeneratorUtil.qualified(schema, view.getName()) + " CASCADE");
         }
         try {
-            String sql = H2TableAlertSqlGenerator.generateSqlSingle(alertParam);
+            String sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam, H2TableAlertSqlGenerator.class);
             if (StringUtil.isNotBlank(sql)) {
                 this.executeSqlSimple(null, this.schema(), sql);
             }
@@ -1676,7 +1680,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         // 否则 DEMO.COMPLEX_TYPES 这类业务表会报 Table ... not found（42102）。旧调用原文注释保留待清理
         // this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.generateSqlSingle(param));
         String scope = this.schemaName(param.getView().getDbName(), param.getView().getSchema());
-        this.executeSqlSimple(null, scope, H2ViewCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, scope, DBViewCreateSqlGenerator.generateSqlSingle(param, H2ViewCreateSqlGenerator.class));
     }
 
     @Override
@@ -1692,7 +1696,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 ? param.getView().originalDefinition() : existing.getDefinition();
         try {
             // this.executeSqlSimple(null, this.schema(), H2ViewAlertSqlGenerator.generateSqlSingle(param));
-            this.executeSqlSimple(null, scope, H2ViewAlertSqlGenerator.generateSqlSingle(param));
+            this.executeSqlSimple(null, scope, DBViewAlertSqlGenerator.generateSqlSingle(param, H2ViewAlertSqlGenerator.class));
         } catch (Exception ex) {
             // H2 的 DROP VIEW 会隐式提交，新定义失败时旧视图不会自动回来，必须显式恢复。
             if (StringUtil.isNotBlank(restoreDefinition)) {

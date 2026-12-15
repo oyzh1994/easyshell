@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -31,7 +31,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
+public class PostgresqlTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
 
     public PostgresqlTableCreateSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
@@ -47,7 +47,8 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
         String schema = param.schema();
         PostgresqlTable table = (PostgresqlTable) param.getTable();
         String tableName = param.tableName();
@@ -380,47 +381,5 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
             events = "INSERT";
         }
         return new String[]{timing, events};
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new PostgresqlTableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new PostgresqlTableCreateSqlGenerator().generateSingle(param);
     }
 }

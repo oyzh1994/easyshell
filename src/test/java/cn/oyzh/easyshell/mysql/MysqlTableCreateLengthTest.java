@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * MySQL 建表字段长度测试。
@@ -38,7 +39,7 @@ public class MysqlTableCreateLengthTest {
         name.setType("VARCHAR");
         name.setSize(11);
 
-        String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(this.param(name));
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(this.param(name), MysqlTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("`name` VARCHAR(11)"));
     }
 
@@ -57,7 +58,7 @@ public class MysqlTableCreateLengthTest {
         data.setType("VARBINARY");
 
         DBTableCreateParam<MysqlTable> param = this.param(id, name, data);
-        String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, MysqlTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("`name` VARCHAR(255)"));
         assertTrue(sql, sql.contains("`data` VARBINARY(65535)"));
         assertFalse(sql, sql.contains("`id` INT(255)"));

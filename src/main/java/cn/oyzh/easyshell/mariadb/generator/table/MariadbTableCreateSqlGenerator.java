@@ -13,7 +13,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
+public class MariadbTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     public MariadbTableCreateSqlGenerator( ) {
         super(DBDialect.MARIADB);
     }
@@ -39,7 +39,8 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
         String dbName = param.dbName();
         MariadbTable table = (MariadbTable) param.getTable();
         String tableName = param.tableName();
@@ -110,28 +111,6 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         if (param.hasTrigger()) {
             this.triggerHandle(param);
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return super.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return super.buildSqlSingle();
     }
 
     /**
@@ -364,25 +343,5 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append(",\n");
             this.changeFlag = true;
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new MariadbTableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new MariadbTableCreateSqlGenerator().generateSingle(param);
     }
 }

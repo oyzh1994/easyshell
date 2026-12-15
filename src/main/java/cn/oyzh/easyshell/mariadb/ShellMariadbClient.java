@@ -124,6 +124,16 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * MariaDB数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -733,7 +743,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             String dbName = param.dbName();
             connection = this.connection(dbName, null);
             Statement statement = connection.createStatement();
-            List<String> sqlList = MariadbTableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, MariadbTableCreateSqlGenerator.class);
             connection.setAutoCommit(false);
             for (String sql : sqlList) {
                 this.printSql(sql);
@@ -763,7 +773,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 param.getForeignKeys(), this.getDialect(),
                 param.dbName(), param.getSchema(), param.tableName());
         try {
-            List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, MariadbTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1540,7 +1550,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public void createView(DBViewCreateParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
-            String sql = MariadbViewCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBViewCreateSqlGenerator.generateSqlSingle(param, MariadbViewCreateSqlGenerator.class);
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
@@ -1553,7 +1563,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public void alertView(DBViewAlertParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
-            String sql = MariadbViewAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBViewAlertSqlGenerator.generateSqlSingle(param, MariadbViewAlertSqlGenerator.class);
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
@@ -2844,7 +2854,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
-            String sql = MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -2858,7 +2868,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, MariadbProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -2875,7 +2885,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(param.getDbName(), null);
             connection.setAutoCommit(false);
-            List<String> list = MariadbFunctionAlertSqlGenerator.generateSql(param);
+            List<String> list = DBFunctionAlertSqlGenerator.generateSql(param, MariadbFunctionAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
             for (String sql : list) {
                 this.printSql(sql);
@@ -2896,7 +2906,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(param.getDbName(), null);
             connection.setAutoCommit(false);
-            List<String> list = MariadbProcedureAlertSqlGenerator.generateSql(param);
+            List<String> list = DBProcedureAlertSqlGenerator.generateSql(param, MariadbProcedureAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
             for (String sql : list) {
                 this.printSql(sql);
@@ -4242,12 +4252,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), DBEventCreateSqlGenerator.generateSqlSingle(param, MariadbEventCreateSqlGenerator.class));
     }
 
     @Override
     public void alertEvent(DBEventAlertParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventAlertSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), DBEventAlertSqlGenerator.generateSqlSingle(param, MariadbEventAlertSqlGenerator.class));
     }
 
     @Override

@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -30,7 +30,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
+public class DamengTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     public DamengTableCreateSqlGenerator( ) {
         super(DBDialect.DAMENG);
     }
@@ -45,7 +45,8 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
         String schema = param.schema();
         DamengTable table = (DamengTable) param.getTable();
         String tableName = param.tableName();
@@ -330,47 +331,5 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append(",\n");
             this.changeFlag = true;
         }
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new DamengTableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new DamengTableCreateSqlGenerator().generateSingle(param);
     }
 }

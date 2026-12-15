@@ -16,6 +16,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 达梦数值↔日期时间类型转换 SQL 回归测试。
@@ -167,6 +168,6 @@ public class DamengTemporalTypeBridgeSqlTest {
         table.setName("t1");
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(column)));
-        return DamengTableAlertSqlGenerator.generateSql(param);
+        return DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
     }
 }

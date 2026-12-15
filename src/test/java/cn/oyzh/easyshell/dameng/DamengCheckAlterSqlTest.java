@@ -12,6 +12,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 达梦检查约束修改 SQL 回归测试。
@@ -135,7 +136,7 @@ public class DamengCheckAlterSqlTest {
         table.setName("t1");
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setChecks(DBChecks.of(checks));
-        return DamengTableAlertSqlGenerator.generateSql(param);
+        return DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
     }
 
     private static DamengCheck checkWithClause(String name, String originalClause, String newClause) {

@@ -3,29 +3,27 @@ package cn.oyzh.easyshell.h2.generator.routine;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2Routine;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * H2 例程 SQL 生成器基类。
+ * H2 例程 SQL 支撑工具。
  * <p>
  * H2 的函数与过程同为 {@code ALIAS}，因此共用一套 CREATE/DROP 语义；
- * 本类继承 {@link DBSqlGenerator}，与其余方言的函数/过程生成器保持同一结构：
- * 具体入口由 function/procedure 包下的 Create/Alert 生成器提供，落库与预览复用此处的语句生成。
+ * 函数/过程的创建与修改生成器分别继承 fx-db 的对应基类，本类只保留
+ * 语句构建与源码归一化等公共语义，不再作为生成器模板基类。
  *
  * @author oyzh
  * @since 2026-12-14
  */
-public class H2RoutineSqlGenerator extends DBSqlGenerator {
+public final class H2RoutineSqlGenerator {
 
     /**
      * 构造H2RoutineSqlGenerator实例
      */
-    public H2RoutineSqlGenerator() {
-        super(DBDialect.H2);
+    private H2RoutineSqlGenerator() {
     }
 
     /**
@@ -55,6 +53,16 @@ public class H2RoutineSqlGenerator extends DBSqlGenerator {
     }
 
     /**
+     * 生成创建预览语句（CREATE ALIAS ...;）。
+     *
+     * @param routine 例程
+     * @return SQL
+     */
+    public static String createStatement(H2Routine routine) {
+        return create(routine) + ";";
+    }
+
+    /**
      * 生成 DROP ALIAS IF EXISTS 语句（不含结束分号）。
      *
      * @param schema 模式
@@ -67,30 +75,22 @@ public class H2RoutineSqlGenerator extends DBSqlGenerator {
     }
 
     /**
-     * 追加新建预览语句（CREATE ALIAS ...;）。
-     *
-     * @param routine 例程
-     */
-    protected void appendCreate(H2Routine routine) {
-        this.sqlBuilder.append(create(routine)).append(';');
-    }
-
-    /**
-     * 追加修改预览语句（DROP ALIAS ...; 换行 CREATE ALIAS ...;）。
+     * 生成修改预览语句（DROP ALIAS ...; 换行 CREATE ALIAS ...;）。
      * <p>
      * H2 不支持 ALTER ALIAS，实际保存走先删后建（见 {@code ShellH2Client#alterFunction}），
      * 预览必须体现 DROP + CREATE 两步，否则复制执行会因别名已存在而失败。
      *
      * @param routine 例程
+     * @return SQL列表
      */
-    protected void appendAlert(H2Routine routine) {
+    public static List<String> alert(H2Routine routine) {
         if (routine == null) {
             throw new IllegalArgumentException("H2 routine is required");
         }
         String name = routine.getName();
         H2GeneratorUtil.requireName(name);
-        this.sqlList.add(drop(routine.getSchema(), name) + ";");
-        this.sqlList.add(create(routine) + ";");
+        return List.of(drop(routine.getSchema(), name) + ";",
+                create(routine) + ";");
     }
 
     /**

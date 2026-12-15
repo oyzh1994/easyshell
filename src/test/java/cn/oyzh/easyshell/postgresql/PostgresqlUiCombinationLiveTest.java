@@ -33,6 +33,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * PostgreSQL 真实库表设计组合用例：一次保存同时完成「删除序列（IDENTITY）+ 新增外键 +
@@ -144,7 +145,7 @@ public class PostgresqlUiCombinationLiveTest {
             param.setChecks(checks);
             param.setForeignKeys(foreignKeys);
             param.setExistAutoIncrement(true);
-            String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
             String upper = sql.toUpperCase(Locale.ROOT);
             assertTrue(sql, upper.contains("DROP IDENTITY"));
             assertTrue(sql, upper.contains("FK_UI_COMBO_PARENT"));

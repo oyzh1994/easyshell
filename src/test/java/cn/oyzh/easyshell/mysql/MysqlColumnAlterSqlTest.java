@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * MySQL 修改字段时的类型定义测试。
@@ -106,6 +107,6 @@ public class MysqlColumnAlterSqlTest {
 
         DBTableAlertParam<MysqlTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(column)));
-        return String.join("\n", MysqlTableAlertSqlGenerator.generateSql(param));
+        return String.join("\n", DBTableAlertSqlGenerator.generateSql(param, MysqlTableAlertSqlGenerator.class));
     }
 }

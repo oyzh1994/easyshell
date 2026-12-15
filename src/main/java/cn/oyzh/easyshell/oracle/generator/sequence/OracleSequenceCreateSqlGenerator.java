@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.oracle.generator.sequence;
 
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.generator.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-10-21
  */
-public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
+public class OracleSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
     public OracleSequenceCreateSqlGenerator( ) {
         super(DBDialect.ORACLE);
     }
@@ -22,7 +22,8 @@ public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建序列参数
      */
-    private void _generate(DBSequenceCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceCreateParam<?> param) {
         OracleSequence sequence = (OracleSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
@@ -52,26 +53,5 @@ public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
         } else {
             this.sqlBuilder.append(" NOCYCLE ");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
-        return new OracleSequenceCreateSqlGenerator().generateSingle(param);
     }
 }

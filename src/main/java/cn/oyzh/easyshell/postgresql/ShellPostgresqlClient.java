@@ -130,6 +130,16 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * PostgreSQL数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -990,7 +1000,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
-            List<String> sqlList = PostgresqlTableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, PostgresqlTableCreateSqlGenerator.class);
             for (String sqlStr : sqlList) {
                 this.printSql(sqlStr);
                 statement.executeUpdate(sqlStr);
@@ -1019,7 +1029,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            List<String> sqlList = PostgresqlTableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, PostgresqlTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2071,7 +2081,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            List<String> sqlList = PostgresqlViewCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewCreateSqlGenerator.generateSql(param, PostgresqlViewCreateSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2111,7 +2121,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            List<String> sqlList = PostgresqlViewAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewAlertSqlGenerator.generateSql(param, PostgresqlViewAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -4050,7 +4060,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void createSequence(DBSequenceCreateParam<?> param) {
         String database = param.getDbName();
         try {
-            String sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceCreateSqlGenerator.generateSqlSingle(param, PostgresqlSequenceCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -4068,7 +4078,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            String sql = PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceAlertSqlGenerator.generateSqlSingle(param, PostgresqlSequenceAlertSqlGenerator.class);
             // 无变化
             if (StringUtil.isBlank(sql)) {
                 return;
@@ -4923,7 +4933,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void createFunction(DBFunctionCreateParam<?> param) {
         String database = param.getDbName();
         try {
-            String sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -4947,7 +4957,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void createProcedure(DBProcedureCreateParam<?> param) {
         String database = param.getDbName();
         try {
-            String sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, PostgresqlProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -4975,7 +4985,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             this.prepareOriginalSignature(database, (DBRoutine) param.getFunction(), "f");
-            String sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
             this.printSql(sql);
             connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
@@ -5005,7 +5015,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         try {
             this.prepareOriginalSignature(database, (DBRoutine) param.getProcedure(), "p");
-            String sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, PostgresqlProcedureAlertSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);

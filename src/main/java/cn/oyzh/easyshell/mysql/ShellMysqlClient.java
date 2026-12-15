@@ -124,6 +124,16 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * MySQL数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -777,7 +787,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             String dbName = param.dbName();
             connection = this.connection(dbName, null);
             Statement statement = connection.createStatement();
-            List<String> sqlList = MysqlTableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, MysqlTableCreateSqlGenerator.class);
             connection.setAutoCommit(false);
             for (String sql : sqlList) {
                 this.printSql(sql);
@@ -807,7 +817,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 param.getForeignKeys(), this.getDialect(),
                 param.dbName(), param.getSchema(), param.tableName());
         try {
-            List<String> sqlList = MysqlTableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, MysqlTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1584,7 +1594,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public void createView(DBViewCreateParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
-            String sql = MysqlViewCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBViewCreateSqlGenerator.generateSqlSingle(param, MysqlViewCreateSqlGenerator.class);
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
@@ -1597,7 +1607,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public void alertView(DBViewAlertParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
-            String sql = MysqlViewAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBViewAlertSqlGenerator.generateSqlSingle(param, MysqlViewAlertSqlGenerator.class);
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
@@ -2868,7 +2878,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
-            String sql = MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -2882,7 +2892,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, MysqlProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -2899,7 +2909,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(param.getDbName(), null);
             connection.setAutoCommit(false);
-            List<String> list = MysqlFunctionAlertSqlGenerator.generateSql(param);
+            List<String> list = DBFunctionAlertSqlGenerator.generateSql(param, MysqlFunctionAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
             for (String sql : list) {
                 this.printSql(sql);
@@ -2920,7 +2930,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(param.getDbName(), null);
             connection.setAutoCommit(false);
-            List<String> list = MysqlProcedureAlertSqlGenerator.generateSql(param);
+            List<String> list = DBProcedureAlertSqlGenerator.generateSql(param, MysqlProcedureAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
             for (String sql : list) {
                 this.printSql(sql);
@@ -4279,12 +4289,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), DBEventCreateSqlGenerator.generateSqlSingle(param, MysqlEventCreateSqlGenerator.class));
     }
 
     @Override
     public void alertEvent(DBEventAlertParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventAlertSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), DBEventAlertSqlGenerator.generateSqlSingle(param, MysqlEventAlertSqlGenerator.class));
     }
 
     @Override

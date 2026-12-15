@@ -18,6 +18,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 达梦时间戳默认值回归测试。
@@ -73,7 +74,7 @@ public class DamengTimestampDefaultTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(column)));
 
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
         String sql = String.join("\n", sqlList);
         assertTrue(sql, sql.contains("DEFAULT CURRENT_TIMESTAMP"));
         assertFalse("默认值不应被引号包成字符串字面量，实际 SQL:\n" + sql,
