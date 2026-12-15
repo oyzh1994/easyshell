@@ -1,16 +1,13 @@
 package cn.oyzh.easyshell.controller.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
-import cn.oyzh.common.driver.DriverPackageInstaller;
 import cn.oyzh.common.driver.DriverTarget;
-import cn.oyzh.common.driver.DriverVersions;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
-import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverInstallFlow;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
@@ -67,6 +64,12 @@ public class ShellDriverInstallController extends StageController {
      */
     public static final String PROP_DRIVER_ID = "driverId";
 
+    /**
+     * 是否为版本不一致触发的升级页：默认按安装页显示，必要时（真实使用拦截 / 驱动页
+     * 行内「升级」）把标题与主按钮文案切到「升级」。
+     */
+    public static final String PROP_DRIVER_UPGRADE = "driverUpgrade";
+
     private static final Pattern DRIVER_NAME = Pattern.compile(
             "^(.+?)\\s+(\\d+(?:\\.\\d+)*(?:\\.x)?)$");
 
@@ -116,6 +119,7 @@ public class ShellDriverInstallController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.onInstalled = this.getProp("onInstalled");
+        this.applyUpgradeMode(Boolean.TRUE.equals(this.getProp(PROP_DRIVER_UPGRADE)));
         this.progressBar.progress(0);
         this.progressLabel.clear();
         this.initDriverCombo(this.getProp(PROP_DRIVER_TYPE), this.getProp(PROP_DRIVER_ID));
@@ -250,7 +254,7 @@ public class ShellDriverInstallController extends StageController {
             }
         }
         if (initial == null) {
-            initial = group.variants().isEmpty() ? null : group.variants().getFirst();
+            initial = group.defaultVariant();
         }
         this.serverCombo.value(initial);
         // 下拉已有初值时属性监听不会触发，这里显式同步一次
@@ -284,6 +288,21 @@ public class ShellDriverInstallController extends StageController {
             return;
         }
         this.switchJdbc(variant.choice().driver());
+    }
+
+    /**
+     * 切换安装 / 升级模式：默认标题与主按钮叫「安装」，版本不一致触发时改叫「升级」。
+     *
+     * @param upgrade 升级模式返回 true
+     */
+    public void applyUpgradeMode(boolean upgrade) {
+        this.setProp(PROP_DRIVER_UPGRADE, upgrade);
+        if (this.installButton != null) {
+            this.installButton.setText(upgrade
+                    ? ShellI18nHelper.driverUpgrade() : ShellI18nHelper.driverInstall());
+        }
+        this.setTitle(upgrade ? ShellI18nHelper.driverUpgradeTitle()
+                : ShellI18nHelper.driverInstallTitle());
     }
 
     /**
@@ -474,7 +493,10 @@ public class ShellDriverInstallController extends StageController {
             }
         });
         this.versionCombo.getItems().setAll(versions);
-        this.versionCombo.value(versions.isEmpty() ? null : versions.getFirst());
+        String defaultVersion = protocol.getVersion();
+        String initialVersion = StringUtil.isNotBlank(defaultVersion) && versions.contains(defaultVersion)
+                ? defaultVersion : (versions.isEmpty() ? null : versions.getFirst());
+        this.versionCombo.value(initialVersion);
         this.versionCombo.setDisable(versions.isEmpty());
         // 进度区只在真正开始下载时写文案，选中阶段保持空白
         this.progressLabel.clear();
@@ -725,10 +747,6 @@ public class ShellDriverInstallController extends StageController {
             version = protocol.getVersion();
         }
         String selectedVersion = version;
-        // 装之前先记下现在真正在用的版本：装完如果换了一套，必须重启才会真正换过去
-        // （同协议的多条驱动线共用一个协议，按协议取，不能只看本条线自己装了什么）
-        String previousActive = ShellProtocolDriverRegistry.INSTANCE.activeVersion(
-                protocol.getProtocols().getFirst());
         this.driverCombo.setDisable(true);
         this.versionCombo.setDisable(true);
         this.installButton.setDisable(true);
@@ -736,42 +754,26 @@ public class ShellDriverInstallController extends StageController {
         this.progressLabel.text(ShellI18nHelper.driverProtocolInstalling(protocol.displayName()));
         ThreadUtil.start(() -> {
             try {
-                DriverPackageInstaller.Installed installed =
-                        ShellProtocolDriverRegistry.INSTANCE.install(protocol, selectedVersion,
+                // 下载、清守卫缓存、接类路径、写默认版本与判断是否换套都收在公共流程里，
+                // 与驱动列表的一键升级共用，避免两条入口的收尾步骤走偏
+                ShellProtocolDriverInstallFlow.Result result =
+                        ShellProtocolDriverInstallFlow.install(protocol, selectedVersion,
                                 text -> FXUtil.runLater(() -> {
                                     this.progressBar.progress(this.parseProgress(text));
                                     this.progressLabel.text(ShellI18nHelper.driverProtocolInstalling(
                                             protocol.displayName()) + "  " + text);
                                 }));
-                // 装完驱动要让连接前的校验重新判定，否则本次会话仍用旧结论
-                for (String item : protocol.getProtocols()) {
-                    ShellProtocolDriverGuard.forget(item);
-                }
-                // 协议业务代码在编译期就引用了这些类库，jar 必须接进应用类路径才用得上
-                ShellDriverClassLoaders.append(protocol);
-                // 自检刚装好的这套 jar：能脱离构建类路径加载出入口类，才算装对了
-                ShellDriverClassLoaders.DriverJarCheck check =
-                        ShellDriverClassLoaders.selfCheck(protocol);
-                if (!check.loadable()) {
-                    JulLog.warn("protocol driver self-check after install: " + check.describe());
-                }
-                // 协议类库一个 JVM 只装得下一套：装了哪个版本，它就是默认要用的那个
-                // （同协议的多条驱动线只留这一条记录，否则重启后又变回另一条线）
-                ShellProtocolDriverRegistry.INSTANCE.setDefaultVersion(protocol,
-                        installed.version());
-                boolean switched = previousActive != null
-                        && DriverVersions.compare(previousActive, installed.version()) != 0;
                 FXUtil.runLater(() -> {
                     this.progressBar.progress(1);
                     if (this.onInstalled != null) {
-                        this.onInstalled.accept(installed.version());
+                        this.onInstalled.accept(result.version());
                     }
                     // 安装成功提示与 JDBC 一致，不再带版本号
                     MessageBox.okToast(ShellI18nHelper.driverInstallSuccess(), this.getWindow());
                     this.closeWindow();
                     // 从另一条版本线换过来的，jar 已经换了一套，重启才用得上
-                    if (switched) {
-                        this.offerRestart(protocol, installed.version());
+                    if (result.switched()) {
+                        this.offerRestart(protocol, result.version());
                     }
                 });
             } catch (Exception ex) {
@@ -813,7 +815,8 @@ public class ShellDriverInstallController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return ShellI18nHelper.driverInstallTitle();
+        return Boolean.TRUE.equals(this.getProp(PROP_DRIVER_UPGRADE))
+                ? ShellI18nHelper.driverUpgradeTitle() : ShellI18nHelper.driverInstallTitle();
     }
 
     /**

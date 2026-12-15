@@ -2,18 +2,27 @@ package cn.oyzh.easyshell.controller.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverInstallFlow;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
+import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilter;
+import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilterComboBox;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilter;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.ShellProcessUtil;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.controls.FXProgressBar;
+import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -21,6 +30,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
@@ -38,8 +48,10 @@ import java.util.function.Consumer;
  * 驱动管理页：JDBC 驱动与各协议驱动在同一张列表里管理。
  *
  * <p>列表列出清单里的全部驱动（不是只列已安装的），每行给出已安装的全部版本、
- * 清单要求的版本与当前默认版本，状态直接落在已安装 / 未安装 / 需升级三档上。行内两个动作：
- * 安装或升级（装清单声明的那个版本）、列表（看已安装版本，在那里打开 / 验证 / 移除）。</p>
+ * 清单要求的版本与当前默认版本，状态直接落在已安装 / 未安装 / 需升级三档上。行内动作：
+ * 安装或升级（装清单声明的那个版本）、列表（看已安装版本，在那里打开 / 验证 / 移除）。
+ * 顶部工具栏提供「一键升级」，批量升级当前已安装且需要升级的外置协议驱动；JDBC 驱动
+ * 允许按服务端版本自行选择，不纳入批量升级。</p>
  *
  * @author oyzh
  * @since 2026-11-29
@@ -64,7 +76,31 @@ public class ShellDriverController extends StageController {
     private ClearableTextField searchField;
 
     @FXML
+    private ShellDriverTypeFilterComboBox typeFilter;
+
+    @FXML
+    private ShellDriverStatusFilterComboBox statusFilter;
+
+    @FXML
+    private FXButton importButton;
+
+    @FXML
     private FXButton installButton;
+
+    @FXML
+    private FXButton quickUpgradeButton;
+
+    @FXML
+    private FXButton refreshButton;
+
+    @FXML
+    private FXVBox upgradeProgressCard;
+
+    @FXML
+    private FXLabel upgradeProgressLabel;
+
+    @FXML
+    private FXProgressBar upgradeProgressBar;
 
     @FXML
     private FXLabel installedCountLabel;
@@ -72,6 +108,11 @@ public class ShellDriverController extends StageController {
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
     private List<ShellDriverItem> allItems = new ArrayList<>();
+
+    /**
+     * 是否正在执行批量一键升级。
+     */
+    private boolean batchUpgrading;
 
     /**
      * 打开驱动导入页面。
@@ -111,6 +152,10 @@ public class ShellDriverController extends StageController {
                 adapter.setProp(ShellDriverInstallController.PROP_DRIVER_ID, item.getId());
                 adapter.setProp(ShellDriverInstallController.PROP_DRIVER_TYPE, item.getType());
             }
+            // 行内「升级」/ 使用拦截进入时页面标题与主按钮切为「升级」；
+            // 工具栏「安装」和未安装驱动保持默认的「安装」
+            adapter.setProp(ShellDriverInstallController.PROP_DRIVER_UPGRADE,
+                    item != null && (item.isUpgrade() || item.isInvalid()));
             adapter.setProp("onInstalled", (Consumer<Object>) value -> this.refresh());
             adapter.display();
         } catch (Exception ex) {
@@ -145,9 +190,13 @@ public class ShellDriverController extends StageController {
             }
             String source = versions.isEmpty() ? null
                     : ShellProtocolDriverRegistry.sourceOf(registry.installedVersion(driverPackage));
+            if (StringUtil.isBlank(source) && !versions.isEmpty()) {
+                // 失效记录没有完好版本可作代表，来源取第一条已有记录，列表不至于空白
+                source = ShellProtocolDriverRegistry.sourceOf(versions.getFirst());
+            }
             items.add(ShellDriverItem.of(driverPackage, registry.check(driverPackage),
                     values, source, ShellDriverClassLoaders.activeVersion(driverPackage),
-                    registry.representativeVersion(driverPackage)));
+                    registry.representativeVersion(driverPackage), registry.invalid(driverPackage)));
         }
         // 数据库驱动在前、协议驱动在后，同组内按类型与名称排序
         items.sort(Comparator.comparing(ShellDriverItem::getSortKey,
@@ -160,6 +209,12 @@ public class ShellDriverController extends StageController {
     protected void bindListeners() {
         super.bindListeners();
         this.searchField.textProperty().addListener((observable, oldValue, newValue) -> this.applyFilter());
+        if (this.typeFilter != null) {
+            this.typeFilter.selectedItemChanged((observable, oldValue, newValue) -> this.applyFilter());
+        }
+        if (this.statusFilter != null) {
+            this.statusFilter.selectedItemChanged((observable, oldValue, newValue) -> this.applyFilter());
+        }
     }
 
     @Override
@@ -168,6 +223,11 @@ public class ShellDriverController extends StageController {
         ShellDriverActionTableColumn.setInstallAction(this::installItem);
         ShellDriverActionTableColumn.setListAction(this::openVersionList);
         this.installButton.setDisable(false);
+        this.quickUpgradeButton.setDisable(true);
+        if (this.upgradeProgressCard != null) {
+            this.upgradeProgressCard.setVisible(false);
+            this.upgradeProgressCard.setManaged(false);
+        }
         this.driverTable.setOnMouseClicked(mouseEvent -> {
             if (mouseEvent.getClickCount() == 2) {
                 ShellDriverItem item = this.driverTable.getSelectedItem();
@@ -188,13 +248,25 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 更新Overview：只统计已安装且版本一致的驱动。
+     * 更新Overview：只统计已安装且版本一致的驱动，并刷新一键升级按钮状态。
      */
     private void updateOverview() {
         if (this.installedCountLabel != null) {
             long installed = this.allItems.stream().filter(ShellDriverItem::isInstalled).count();
             this.installedCountLabel.text(String.valueOf(installed));
         }
+        this.updateQuickUpgradeButton();
+    }
+
+    /**
+     * 刷新顶部一键升级按钮：没有「已安装且需要升级的外置协议驱动」或正在升级时禁用。
+     */
+    private void updateQuickUpgradeButton() {
+        if (this.quickUpgradeButton == null) {
+            return;
+        }
+        boolean available = this.allItems.stream().anyMatch(ShellDriverItem::isProtocolUpgrade);
+        this.quickUpgradeButton.setDisable(this.batchUpgrading || !available);
     }
 
     /**
@@ -214,30 +286,46 @@ public class ShellDriverController extends StageController {
     private void applyFilter() {
         String keyword = this.searchField == null ? "" : this.searchField.getText();
         String lower = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
-        ShellDriverItem selected = this.driverTable == null ? null : this.driverTable.getSelectedItem();
-        List<ShellDriverItem> filtered;
-        if (lower.isEmpty()) {
-            filtered = new ArrayList<>(this.allItems);
-        } else {
-            filtered = this.allItems.stream().filter(item ->
-                    contains(item.getType(), lower)
-                            || contains(item.getName(), lower)
-                            || contains(item.getInstalledText(), lower)
-                            || contains(item.getRequiredText(), lower)
-                            || item.getDeclaredVersions().stream()
-                            .anyMatch(version -> contains(version, lower))
-                            || contains(item.getDriverClass(), lower)
-                            || contains(item.getMaven(), lower)
-                            || item.getTags().stream().anyMatch(tag -> contains(tag, lower))
-                            || item.getVendors().stream().anyMatch(vendor -> contains(vendor, lower))
-                            || item.getAliases().stream()
-                            .anyMatch(alias -> contains(alias, lower))).toList();
+        ShellDriverTypeFilter type = this.typeFilter == null ? ShellDriverTypeFilter.ALL : this.typeFilter.value();
+        if (type == null) {
+            type = ShellDriverTypeFilter.ALL;
         }
+        ShellDriverStatusFilter status = this.statusFilter == null ? ShellDriverStatusFilter.ALL : this.statusFilter.value();
+        if (status == null) {
+            status = ShellDriverStatusFilter.ALL;
+        }
+        ShellDriverItem selected = this.driverTable == null ? null : this.driverTable.getSelectedItem();
+        ShellDriverTypeFilter finalType = type;
+        ShellDriverStatusFilter finalStatus = status;
+        List<ShellDriverItem> filtered = this.allItems.stream()
+                .filter(item -> finalType.matches(item) && finalStatus.matches(item))
+                .filter(item -> lower.isEmpty() || this.matchesKeyword(item, lower))
+                .toList();
         this.driverTable.setItem(filtered);
         if (selected != null && filtered.contains(selected)) {
             this.driverTable.getSelectionModel().select(selected);
         }
         this.updateOverview();
+    }
+
+    /**
+     * 判断驱动行是否命中搜索关键字。
+     *
+     * @param item  驱动行
+     * @param lower 已转小写的关键字
+     * @return 命中返回 true
+     */
+    private boolean matchesKeyword(ShellDriverItem item, String lower) {
+        return contains(item.getType(), lower)
+                || contains(item.getName(), lower)
+                || contains(item.getInstalledText(), lower)
+                || contains(item.getRequiredText(), lower)
+                || item.getDeclaredVersions().stream().anyMatch(version -> contains(version, lower))
+                || contains(item.getDriverClass(), lower)
+                || contains(item.getMaven(), lower)
+                || item.getTags().stream().anyMatch(tag -> contains(tag, lower))
+                || item.getVendors().stream().anyMatch(vendor -> contains(vendor, lower))
+                || item.getAliases().stream().anyMatch(alias -> contains(alias, lower));
     }
 
     /**
@@ -264,6 +352,184 @@ public class ShellDriverController extends StageController {
             return;
         }
         this.openInstall(item);
+    }
+
+    /**
+     * 顶部「一键升级」：批量升级当前已安装且需要升级的外置协议驱动。
+     *
+     * <p>只处理后端为外置协议的驱动（{@link ShellDriverItem#isProtocolUpgrade()}），
+     * JDBC 驱动允许按服务端版本自行选择，不在这里强制升级。逐个顺序下载并切换到清单
+     * 要求的版本，避免多个协议同时写入共享类库池；协议升级走与安装页相同的收尾流程
+     * （清守卫缓存、接类路径、自检、写默认版本）。升级期间禁用列表与工具栏按钮，
+     * 完成后刷新列表；有成功的驱动换了 jar 时统一提示一次重启。</p>
+     */
+    @FXML
+    private void quickUpgradeAll() {
+        if (this.batchUpgrading) {
+            return;
+        }
+        List<ShellDriverItem> targets = this.allItems.stream()
+                .filter(ShellDriverItem::isProtocolUpgrade)
+                .filter(item -> item.getDriverPackage() != null
+                        && StringUtil.isNotBlank(item.getRequired()))
+                .toList();
+        if (targets.isEmpty()) {
+            this.updateQuickUpgradeButton();
+            return;
+        }
+        int total = targets.size();
+        this.setBatchUpgrading(true);
+        if (this.upgradeProgressBar != null) {
+            this.upgradeProgressBar.progress(0);
+        }
+        if (this.upgradeProgressLabel != null) {
+            this.upgradeProgressLabel.text(ShellI18nHelper.driverUpgradeProgress(
+                    targets.getFirst().getName(), 1, total));
+        }
+        ThreadUtil.start(() -> {
+            List<String> failures = new ArrayList<>();
+            boolean switched = false;
+            for (int i = 0; i < total; i++) {
+                ShellDriverItem item = targets.get(i);
+                DriverPackage protocol = item.getDriverPackage();
+                String version = item.getRequired();
+                String protocolName = item.getName();
+                int position = i + 1;
+                int index = i;
+                FXUtil.runLater(() -> {
+                    if (this.upgradeProgressBar != null) {
+                        this.upgradeProgressBar.progress((double) index / total);
+                    }
+                    if (this.upgradeProgressLabel != null) {
+                        this.upgradeProgressLabel.text(ShellI18nHelper.driverUpgradeProgress(
+                                protocolName, position, total));
+                    }
+                });
+                try {
+                    ShellProtocolDriverInstallFlow.Result result =
+                            ShellProtocolDriverInstallFlow.install(protocol, version, text -> {
+                                double fraction = parseProgress(text);
+                                double overall = Math.min(1.0, (index + fraction) / total);
+                                FXUtil.runLater(() -> {
+                                    if (this.upgradeProgressBar != null) {
+                                        this.upgradeProgressBar.progress(overall);
+                                    }
+                                    if (this.upgradeProgressLabel != null) {
+                                        String suffix = StringUtil.isBlank(text) ? "" : "  " + text;
+                                        this.upgradeProgressLabel.text(
+                                                ShellI18nHelper.driverUpgradeProgress(
+                                                        protocolName, position, total) + suffix);
+                                    }
+                                });
+                            });
+                    switched = switched || result.switched();
+                } catch (Exception ex) {
+                    JulLog.warn("quick upgrade protocol driver failed: " + item.getId(), ex);
+                    failures.add(protocolName + ": " + message(ex));
+                }
+            }
+            boolean needRestart = switched;
+            FXUtil.runLater(() -> {
+                if (this.upgradeProgressBar != null) {
+                    this.upgradeProgressBar.progress(1);
+                }
+                this.setBatchUpgrading(false);
+                this.refresh();
+                if (failures.isEmpty()) {
+                    MessageBox.okToast(ShellI18nHelper.driverInstallSuccess(), this.getWindow());
+                } else {
+                    MessageBox.error(ShellI18nHelper.driverInstallFail(
+                            String.join("\n", failures)), this.getWindow());
+                }
+                if (needRestart) {
+                    this.offerUpgradeRestart();
+                }
+            });
+        });
+    }
+
+    /**
+     * 切换批量一键升级期间的界面状态。
+     *
+     * <p>升级期间禁用表格、过滤控件（搜索框与两个下拉）、导入、刷新、安装、一键升级按钮，
+     * 并显示进度卡片，避免下载过程中用户改筛选条件、重复触发或误操作；结束后恢复。</p>
+     *
+     * @param upgrading 是否正在批量升级
+     */
+    private void setBatchUpgrading(boolean upgrading) {
+        this.batchUpgrading = upgrading;
+        if (this.searchField != null) {
+            this.searchField.setDisable(upgrading);
+        }
+        if (this.typeFilter != null) {
+            this.typeFilter.setDisable(upgrading);
+        }
+        if (this.statusFilter != null) {
+            this.statusFilter.setDisable(upgrading);
+        }
+        if (this.importButton != null) {
+            this.importButton.setDisable(upgrading);
+        }
+        if (this.installButton != null) {
+            this.installButton.setDisable(upgrading);
+        }
+        if (this.refreshButton != null) {
+            this.refreshButton.setDisable(upgrading);
+        }
+        if (this.driverTable != null) {
+            this.driverTable.setDisable(upgrading);
+        }
+        if (this.quickUpgradeButton != null) {
+            if (upgrading) {
+                this.quickUpgradeButton.setDisable(true);
+            } else {
+                this.updateQuickUpgradeButton();
+            }
+        }
+        if (this.upgradeProgressCard != null) {
+            this.upgradeProgressCard.setVisible(upgrading);
+            this.upgradeProgressCard.setManaged(upgrading);
+        }
+        if (!upgrading) {
+            if (this.upgradeProgressBar != null) {
+                this.upgradeProgressBar.progress(0);
+            }
+            if (this.upgradeProgressLabel != null) {
+                this.upgradeProgressLabel.clear();
+            }
+        }
+    }
+
+    /**
+     * 解析安装器回传的百分比文本。
+     *
+     * @param text 进度文本
+     * @return 0~1 之间的小数
+     */
+    private static double parseProgress(String text) {
+        if (StringUtil.isBlank(text)) {
+            return 0;
+        }
+        String value = text.trim();
+        if (value.endsWith("%")) {
+            value = value.substring(0, value.length() - 1);
+        }
+        try {
+            return Math.max(0, Math.min(100, Double.parseDouble(value))) / 100.0;
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    /**
+     * 批量升级后提示重启：协议驱动换了另一套 jar，重启后才会真正使用新版本。
+     */
+    private void offerUpgradeRestart() {
+        boolean restart = MessageBox.confirm(
+                ShellI18nHelper.driverUpgradeRestartTip(), this.getWindow());
+        if (restart) {
+            ShellProcessUtil.restartApplication();
+        }
     }
 
     // 已由「打开安装页」取代：行内安装不再就地下载，统一走安装页确认版本，待清理

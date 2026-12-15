@@ -117,10 +117,12 @@ public class ShellDriverInstallControllerTest {
         assertEquals(2, groups.size());
         assertEquals("MySQL", groups.get(0).label());
         assertEquals("H2", groups.get(1).label());
-        assertEquals(List.of("5.x", "6+"), groups.get(0).variants().stream()
+        assertEquals(List.of("6+", "5.x"), groups.get(0).variants().stream()
                 .map(ShellDriverInstallGroup.Variant::serverVersion).toList());
-        assertEquals(legacy, groups.get(0).variants().get(0).choice().driver());
-        assertEquals(modern, groups.get(0).variants().get(1).choice().driver());
+        assertEquals(modern, groups.get(0).variants().get(0).choice().driver());
+        assertEquals(legacy, groups.get(0).variants().get(1).choice().driver());
+        // 默认选中标记为 default 的驱动线，而不是排序后的第一项
+        assertEquals(modern, groups.get(0).defaultVariant().choice().driver());
         assertTrue(groups.get(0).contains(ShellDriverInstallChoice.ofJdbc(legacy, "legacy")));
     }
 
@@ -168,11 +170,15 @@ public class ShellDriverInstallControllerTest {
         assertNotNull(mongodb);
         ShellDriverInstallGroup group = ShellDriverInstallGroup.ofProtocol(mongodb);
         assertEquals("MongoDB", group.label());
-        // declaredVersions 把清单默认版本放在最前，因此默认线 3.6+ 排第一
-        assertEquals(List.of("3.6+", "2.6+", "4.2+"), group.variants().stream()
+        // 服务端版本按新到旧排列，默认选中第一项即最新版本线 4.2+
+        assertEquals(List.of("4.2+", "3.6+", "2.6+"), group.variants().stream()
                 .map(ShellDriverInstallGroup.Variant::serverVersion).toList());
-        assertTrue(group.variants().get(1).versions().contains("4.7.2"));
-        assertTrue(group.variants().get(2).versions().contains("5.17.0"));
+        assertTrue(group.variants().get(0).versions().contains("5.17.0"));
+        assertTrue(group.variants().get(1).versions().contains("4.11.5"));
+        assertTrue(group.variants().get(2).versions().contains("4.7.2"));
+        // 排序后第一项是最新版本，但默认仍选中清单声明的版本 4.11.5 所在项
+        assertEquals("3.6+", group.defaultVariant().serverVersion());
+        assertTrue(group.defaultVariant().versions().contains("4.11.5"));
 
         DriverPackage redis = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("redis");
         assertNotNull(redis);

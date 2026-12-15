@@ -27,14 +27,14 @@
                 <FXLabel fx:id="driverMetaLabel" styleClass="driver-dialog-subtitle"/>
             </FXVBox>
         </FXHBox>
-        <ShellDriverInstalledTableView fx:id="versionTable" VBox.vgrow="ALWAYS" minHeight="220">
+        <ShellDriverInstalledTableView fx:id="versionTable" VBox.vgrow="ALWAYS" minHeight="220" flexWidth="100% - 40">
             <columns>
-                <FXTableColumn prefWidth="110" valueName="versionText" text="%shell.driver.version"/>
-                <FXTableColumn prefWidth="120" valueName="serverRangeText" text="%shell.driver.serverRange"/>
-                <ShellDriverVersionSourceTableColumn prefWidth="66" text="%shell.driver.source"/>
-                <FXTableColumn prefWidth="140" valueName="driverClass" text="%shell.driver.driverClass"/>
-                <FXTableColumn prefWidth="84" valueName="statusText" text="%shell.driver.protocol.status"/>
-                <ShellDriverInstalledActionTableColumn prefWidth="300" minWidth="290" text="%shell.driver.operation"/>
+                <FXTableColumn prefWidth="100" valueName="versionText" text="%shell.driver.version"/>
+                <FXTableColumn prefWidth="100" valueName="serverRangeText" text="%shell.driver.serverRange"/>
+                <ShellDriverVersionSourceTableColumn prefWidth="80" text="%shell.driver.source"/>
+                <FXTableColumn flexWidth="100% - 710" valueName="driverClass" text="%shell.driver.driverClass"/>
+                <FXTableColumn prefWidth="100" valueName="statusText" text="%shell.driver.protocol.status"/>
+                <ShellDriverInstalledActionTableColumn prefWidth="315" text="%shell.driver.operation"/>
             </columns>
         </ShellDriverInstalledTableView>
         <FXHBox styleClass="driver-dialog-actions" alignment="CENTER_RIGHT" spacing="9">

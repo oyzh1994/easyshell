@@ -56,6 +56,11 @@ public final class ShellDriverInstallGroup {
             "^(\\d+(?:\\.\\d+)*)\\s*~\\s*<(\\d+(?:\\.\\d+)*)$");
 
     /**
+     * 服务端版本文本开头的数字版本号。
+     */
+    private static final Pattern VERSION_PREFIX = Pattern.compile("^(\\d+(?:\\.\\d+)*)");
+
+    /**
      * 已知数据库类型的展示名，避免从带版本号的声明名里猜。
      */
     private static final Map<String, String> TYPE_LABELS = Map.ofEntries(
@@ -115,6 +120,7 @@ public final class ShellDriverInstallGroup {
                 variants.add(new Variant(jdbcServerVersion(line),
                         ShellDriverInstallChoice.ofJdbc(line, line.getName()), List.of()));
             }
+            sortVariants(variants);
             result.add(new ShellDriverInstallGroup(typeLabel(lines.getFirst()), variants, false));
         }
         return result;
@@ -142,7 +148,74 @@ public final class ShellDriverInstallGroup {
                     ShellDriverInstallChoice.ofProtocol(protocol, protocol.displayName()),
                     List.copyOf(entry.getValue())));
         }
+        sortVariants(variants);
         return new ShellDriverInstallGroup(protocol.displayName(), variants, true);
+    }
+
+    /**
+     * 服务端版本按新到旧排列，默认选中第一项即最新版本；无法识别版本号的「通用」排在最后。
+     *
+     * @param variants 服务端版本选项
+     */
+    private static void sortVariants(List<Variant> variants) {
+        variants.sort((left, right) -> compareServerVersionDesc(
+                left.serverVersion(), right.serverVersion()));
+    }
+
+    /**
+     * 比较两个服务端版本文本，新版本在前。
+     *
+     * <p>文本可能是「4.2+」「6+」「5.x」「2-2.5」或本地化的「通用」，这里只取开头的
+     * 数字版本号比较；无法解析的（如「通用」）排在最后，相同版本保持原声明顺序。</p>
+     *
+     * @param left  版本文本
+     * @param right 版本文本
+     * @return 比较结果
+     */
+    private static int compareServerVersionDesc(String left, String right) {
+        int[] a = leadingVersion(left);
+        int[] b = leadingVersion(right);
+        if (a == null || b == null) {
+            if (a == null && b == null) {
+                return 0;
+            }
+            return a == null ? 1 : -1;
+        }
+        int length = Math.max(a.length, b.length);
+        for (int i = 0; i < length; i++) {
+            int x = i < a.length ? a[i] : 0;
+            int y = i < b.length ? b[i] : 0;
+            if (x != y) {
+                return Integer.compare(y, x);
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * 取文本开头的数字版本号，按段返回。
+     *
+     * @param text 版本文本
+     * @return 版本段数组；无法解析时返回 null
+     */
+    private static int[] leadingVersion(String text) {
+        if (StringUtil.isBlank(text)) {
+            return null;
+        }
+        Matcher matcher = VERSION_PREFIX.matcher(text.trim());
+        if (!matcher.find()) {
+            return null;
+        }
+        String[] parts = matcher.group(1).split("\\.");
+        int[] result = new int[parts.length];
+        try {
+            for (int i = 0; i < parts.length; i++) {
+                result[i] = Integer.parseInt(parts[i]);
+            }
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+        return result;
     }
 
     /**
@@ -161,6 +234,33 @@ public final class ShellDriverInstallGroup {
      */
     public List<Variant> variants() {
         return this.variants;
+    }
+
+    /**
+     * 默认服务端版本选项：清单声明的默认版本（协议取 {@code version} 所在项，
+     * JDBC 取标记为 default 的驱动线），不跟随展示排序取第一项。
+     *
+     * @return 默认选项，无选项时返回 null
+     */
+    public Variant defaultVariant() {
+        if (this.variants.isEmpty()) {
+            return null;
+        }
+        for (Variant item : this.variants) {
+            ShellDriverInstallChoice choice = item.choice();
+            if (choice == null) {
+                continue;
+            }
+            if (choice.isProtocol()) {
+                String defaultVersion = choice.protocol().getVersion();
+                if (StringUtil.isNotBlank(defaultVersion) && item.versions().contains(defaultVersion)) {
+                    return item;
+                }
+            } else if (choice.driver().isDefault()) {
+                return item;
+            }
+        }
+        return this.variants.getFirst();
     }
 
     /**

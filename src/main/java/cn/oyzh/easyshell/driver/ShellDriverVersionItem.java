@@ -188,6 +188,15 @@ public class ShellDriverVersionItem {
     }
 
     /**
+     * 是否失效版本：有安装记录，但驱动文件缺失/损坏或元数据异常。
+     *
+     * @return 失效返回 true
+     */
+    public boolean isInvalid() {
+        return this.isProtocol() && this.external != null && !this.external.valid();
+    }
+
+    /**
      * 是否默认版本（协议驱动是生效的那一套，JDBC 是连接默认用哪一个）。
      *
      * @return 默认版本返回 true
@@ -274,6 +283,9 @@ public class ShellDriverVersionItem {
      * @return 状态文本
      */
     public String getStatusText() {
+        if (this.isInvalid()) {
+            return ShellI18nHelper.driverStatus("invalid");
+        }
         if (this.defaultVersion) {
             return ShellI18nHelper.driverStatus("default");
         }

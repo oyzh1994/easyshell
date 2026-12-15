@@ -165,14 +165,16 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
                 return;
             }
             boolean installed = item.isInstalled();
+            // 失效版本不能设为默认或验证，但目录还在，仍可打开查看与移除重建
+            boolean usable = installed && !item.isInvalid();
             // 四个动作都只对已安装的版本有意义；未安装的行不显示按钮，避免「点了先下载」
             // 这种把安装藏在一个不属于安装页的动作里的做法
-            this.setShown(this.defaultButton, installed);
+            this.setShown(this.defaultButton, usable);
             this.defaultButton.setText(ShellI18nHelper.driverSetDefault());
             // 已经是默认版本就没得再设，置灰比换文案好——同一件事只有一句说法
-            this.defaultButton.setDisable(!installed || item.isDefault());
+            this.defaultButton.setDisable(!usable || item.isDefault());
             this.setShown(this.openButton, installed);
-            this.setShown(this.verifyButton, installed);
+            this.setShown(this.verifyButton, usable);
             this.setShown(this.removeButton, installed);
             super.setGraphic(this.content);
             this.initLineHeight();

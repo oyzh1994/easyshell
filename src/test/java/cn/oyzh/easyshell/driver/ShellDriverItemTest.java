@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilter;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import org.junit.Assert;
@@ -74,6 +76,74 @@ public class ShellDriverItemTest {
 
         // 没有声明就不编造范围
         Assert.assertEquals("", ShellDriverItem.of(new JdbcDriver()).getServerRangeText());
+    }
+
+    /**
+     * 批量一键升级只纳入「已安装但版本不一致且能从仓库下载的外置协议驱动」。
+     *
+     * <p>未安装走安装页（按钮是「安装」），版本一致没有可升级内容，本地/自定义等
+     * 不能再下载的驱动没有仓库坐标；JDBC 允许按服务端版本自行选择，不纳入批量升级。</p>
+     */
+    @Test
+    public void protocolUpgradeOnlyForInstalledMismatchThatCanDownload() {
+        DriverPackage redis = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("redis");
+        Assert.assertNotNull(redis);
+        Assert.assertTrue(redis.isAutoDownload());
+        // 外置协议驱动：已装旧版 → 需升级且纳入一键升级
+        ShellDriverItem outdated = ShellDriverItem.of(redis, null, List.of("7.0.0"), "remote");
+        Assert.assertTrue(outdated.isUpgrade());
+        Assert.assertTrue(outdated.isProtocolUpgrade());
+        // 未安装：可安装但不在批量一键升级范围
+        ShellDriverItem missing = ShellDriverItem.of(redis, null, List.of(), "remote");
+        Assert.assertTrue(missing.isInstallable());
+        Assert.assertFalse(missing.isProtocolUpgrade());
+        // 已装且版本一致：无需升级
+        ShellDriverItem current = ShellDriverItem.of(redis, null,
+                List.of(redis.getVersion()), "remote");
+        Assert.assertFalse(current.isUpgrade());
+        Assert.assertFalse(current.isProtocolUpgrade());
+
+        // JDBC 驱动即使版本不一致且可下载，也不纳入外置协议批量一键升级
+        JdbcDriver jdbc = new JdbcDriver();
+        jdbc.setId("h2");
+        jdbc.setType("H2");
+        jdbc.setLatestVersion("2.4.240");
+        jdbc.setMaven("com.h2database:h2:2.4.240");
+        jdbc.setAutoDownload(true);
+        JdbcDriverVersion old = new JdbcDriverVersion();
+        old.setVersion("2.0.0");
+        old.setInstalled(true);
+        jdbc.setVersions(new ArrayList<>(List.of(old)));
+        ShellDriverItem jdbcUpgrade = ShellDriverItem.of(jdbc);
+        Assert.assertTrue(jdbcUpgrade.isUpgrade());
+        Assert.assertFalse(jdbcUpgrade.isProtocolUpgrade());
+        // 不能再从仓库下载（本地/自定义外置驱动）→ 仍是需升级，但不在一键升级范围
+        jdbc.setAutoDownload(false);
+        ShellDriverItem local = ShellDriverItem.of(jdbc);
+        Assert.assertTrue(local.isUpgrade());
+        Assert.assertFalse(local.isProtocolUpgrade());
+    }
+
+    /**
+     * 失效状态：有安装记录但文件缺失/损坏时，不再算已安装，操作切到升级重新安装。
+     */
+    @Test
+    public void invalidProtocolDriverIsNeitherInstalledNorMissing() {
+        DriverPackage redis = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("redis");
+        Assert.assertNotNull(redis);
+        ShellDriverItem invalid = ShellDriverItem.of(redis, null,
+                List.of("7.0.0"), "remote", null, null, true);
+
+        Assert.assertEquals(ShellDriverItem.Status.INVALID, invalid.getStatus());
+        Assert.assertTrue(invalid.isInvalid());
+        Assert.assertFalse(invalid.isInstalled());
+        Assert.assertFalse(invalid.isUpgrade());
+        Assert.assertEquals(ShellI18nHelper.driverStatus("invalid"), invalid.getStatusText());
+        Assert.assertEquals(ShellI18nHelper.driverUpgrade(), invalid.getActionText());
+        // 失效且可下载的外置协议驱动也纳入顶部一键升级，直接重装清单要求的版本
+        Assert.assertTrue(invalid.isProtocolUpgrade());
+        Assert.assertTrue(ShellDriverStatusFilter.INVALID.matches(invalid));
+        Assert.assertFalse(ShellDriverStatusFilter.INSTALLED.matches(invalid));
     }
 
     /**

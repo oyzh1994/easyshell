@@ -155,8 +155,81 @@ public final class ShellProtocolDriverRegistry {
         if (driverPackage == null) {
             return null;
         }
-        // 只认驱动目录：协议类库不随应用发布，没装就是未安装
-        return DriverPackages.check(driverPackage, this.representativeVersion(driverPackage));
+        // 只认驱动目录：协议类库不随应用发布，没装就是未安装。
+        // 有安装记录但没有任何完好版本时按未安装结论返回，失效状态由 invalid() 单独给出。
+        List<ExternalVersion> valid = this.validVersions(driverPackage);
+        String representative = this.representativeVersion(driverPackage, valid);
+        return DriverPackages.check(driverPackage, representative);
+    }
+
+    /**
+     * 协议驱动是否存在安装记录但没有任何完好版本。
+     *
+     * <p>文件部分缺失、全部缺失、元数据损坏或校验异常都归为失效。失效不是未安装：
+     * 目录和记录还在，需要展示为「失效」并引导重新安装/升级，而不是当成从没装过。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @return 没有任何可用版本返回 true
+     */
+    public boolean invalid(DriverPackage driverPackage) {
+        if (driverPackage == null || !Files.isDirectory(this.driversDir)) {
+            return false;
+        }
+        List<ExternalVersion> versions = this.installedVersions(driverPackage);
+        if (versions.isEmpty()) {
+            return false;
+        }
+        for (ExternalVersion version : versions) {
+            if (version.valid()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 某个协议是否处于失效状态。
+     *
+     * @param protocol 协议标识或连接类型
+     * @return 失效返回 true
+     */
+    public boolean invalid(String protocol) {
+        DriverPackage active = this.activeDriver(protocolOf(protocol));
+        return active != null && this.invalid(active);
+    }
+
+    /**
+     * 失效原因说明，用于日志与提示。
+     *
+     * @param driverPackage 协议驱动
+     * @return 原因，未失效返回空串
+     */
+    public String invalidReason(DriverPackage driverPackage) {
+        if (driverPackage == null) {
+            return "";
+        }
+        for (ExternalVersion version : this.installedVersions(driverPackage)) {
+            if (!version.valid() && StringUtil.isNotBlank(version.problem())) {
+                return version.version() + ": " + version.problem();
+            }
+        }
+        return "";
+    }
+
+    /**
+     * 版本记录里完好的那些。
+     *
+     * @param driverPackage 协议驱动
+     * @return 完好版本列表，按版本从高到低
+     */
+    private List<ExternalVersion> validVersions(DriverPackage driverPackage) {
+        List<ExternalVersion> versions = new ArrayList<>();
+        for (ExternalVersion version : this.installedVersions(driverPackage)) {
+            if (version.valid()) {
+                versions.add(version);
+            }
+        }
+        return versions;
     }
 
     /**
@@ -170,7 +243,7 @@ public final class ShellProtocolDriverRegistry {
      * @return 代表版本号，未安装返回 null
      */
     public String representativeVersion(DriverPackage driverPackage) {
-        return this.representativeVersion(driverPackage, this.installedVersions(driverPackage));
+        return this.representativeVersion(driverPackage, this.validVersions(driverPackage));
     }
 
     /**
@@ -226,7 +299,13 @@ public final class ShellProtocolDriverRegistry {
         List<Match> loose = new ArrayList<>();
         try (Stream<Path> stream = Files.list(this.driversDir)) {
             for (Path dir : stream.filter(Files::isDirectory).toList()) {
-                Match match = this.readExternalVersion(driverPackage, dir);
+                Match match;
+                try {
+                    match = this.readExternalVersion(driverPackage, dir);
+                } catch (Exception ex) {
+                    JulLog.debug("read protocol driver directory failed: " + dir, ex);
+                    continue;
+                }
                 if (match == null) {
                     continue;
                 }
@@ -243,8 +322,11 @@ public final class ShellProtocolDriverRegistry {
             versions.add(match.version());
         }
         for (Match match : loose) {
-            if (findVersion(versions, match.version().version()) == null) {
+            ExternalVersion existing = findVersion(versions, match.version().version());
+            if (existing == null) {
                 versions.add(match.version());
+            } else if (!existing.valid() && match.version().valid()) {
+                versions.set(versions.indexOf(existing), match.version());
             }
         }
         versions.sort((left, right) -> {
@@ -266,7 +348,7 @@ public final class ShellProtocolDriverRegistry {
             return null;
         }
         for (ExternalVersion version : this.installedVersions(driverPackage)) {
-            if (DriverVersions.compare(version.version(), chosen) == 0) {
+            if (version.valid() && DriverVersions.compare(version.version(), chosen) == 0) {
                 return version;
             }
         }
@@ -366,7 +448,7 @@ public final class ShellProtocolDriverRegistry {
         // 这条记录是唯一能表达「我要 3.4 而不是 3.5」的地方
         for (DriverPackage driverPackage : candidates) {
             if (StringUtil.isNotBlank(ShellDriverDefaults.versionOf(this.driversDir,
-                    driverPackage.getId())) && !this.installedVersions(driverPackage).isEmpty()) {
+                    driverPackage.getId())) && !this.validVersions(driverPackage).isEmpty()) {
                 return driverPackage;
             }
         }
@@ -379,7 +461,7 @@ public final class ShellProtocolDriverRegistry {
         }
         // 其次已装但版本不一致的那条（让 mismatch 提示指向用户实际装的驱动线）
         for (DriverPackage driverPackage : candidates) {
-            if (!this.installedVersions(driverPackage).isEmpty()) {
+            if (!this.validVersions(driverPackage).isEmpty()) {
                 return driverPackage;
             }
         }
@@ -779,14 +861,13 @@ public final class ShellProtocolDriverRegistry {
     private Match readExternalVersion(DriverPackage driverPackage, Path dir) {
         JSONObject root = DriverPackageInstaller.readMetadata(dir);
         if (root == null) {
-            return null;
+            // 元数据缺失或损坏：目录名能识别出本驱动时不能当「没装」，否则 lib 被删、
+            // meta.json 被破坏后列表会凭空消失一条驱动；记为失效让用户看到并重装。
+            return this.readBrokenVersion(driverPackage, dir, "metadata missing or unreadable");
         }
         String version = root.getString("version");
-        if (StringUtil.isBlank(version)) {
-            return null;
-        }
         String id = root.getString("id");
-        boolean exact = driverPackage.getId().equalsIgnoreCase(id);
+        boolean exact = StringUtil.isNotBlank(id) && driverPackage.getId().equalsIgnoreCase(id);
         // 标识不一致时只认「单协议 + 该协议只有一条驱动声明」的共享目录。
         // 同一协议真的拆成多条驱动线时，loose 匹配会把别人的目录算到自己头上、被误判成需升级，
         // 所以那种情况只认 id 精确命中；只有一条声明时按协议认领是安全的，还能接住
@@ -795,9 +876,168 @@ public final class ShellProtocolDriverRegistry {
                 || !hasSingleDeclaration(driverPackage.getProtocols()))) {
             return null;
         }
+        if (StringUtil.isBlank(version)) {
+            version = versionFromDirName(dir);
+        }
+        if (StringUtil.isBlank(version)) {
+            return null;
+        }
+        String problem = this.integrityProblem(root, dir);
         ExternalVersion external = new ExternalVersion(version.trim(), dir,
-                root.getLongValue("installedAt"));
+                root.getLongValue("installedAt"),
+                StringUtil.isBlank(problem), problem == null ? "" : problem);
         return new Match(external, exact);
+    }
+
+    /**
+     * 读取无法解析元数据的目录：目录名能认出归属时记为失效版本。
+     *
+     * @param driverPackage 协议驱动
+     * @param dir           版本目录
+     * @param problem       失效原因
+     * @return 匹配结果，目录名无归属时返回 null
+     */
+    private Match readBrokenVersion(DriverPackage driverPackage, Path dir, String problem) {
+        DriverLayout.DirName name = DriverLayout.parse(dir.getFileName().toString());
+        if (name == null || StringUtil.isBlank(name.identifier())) {
+            return null;
+        }
+        boolean exact = driverPackage.getId().equalsIgnoreCase(name.identifier());
+        if (!exact && (!driverPackage.binds(name.identifier())
+                || !hasSingleDeclaration(driverPackage.getProtocols()))) {
+            return null;
+        }
+        String version = normalizeExternalVersion(name.version());
+        if (StringUtil.isBlank(version)) {
+            return null;
+        }
+        ExternalVersion external = new ExternalVersion(version, dir, 0L, false, problem);
+        return new Match(external, exact);
+    }
+
+    /**
+     * 从版本目录名里取版本号。
+     *
+     * @param dir 版本目录
+     * @return 版本号，无法识别返回空串
+     */
+    private static String versionFromDirName(Path dir) {
+        if (dir == null || dir.getFileName() == null) {
+            return "";
+        }
+        DriverLayout.DirName name = DriverLayout.parse(dir.getFileName().toString());
+        return name == null ? "" : normalizeExternalVersion(name.version());
+    }
+
+    /**
+     * 规整从目录名解析出的版本号，去掉目录布局附加的 JDK 后缀。
+     *
+     * @param version 原始版本片段
+     * @return 版本号
+     */
+    private static String normalizeExternalVersion(String version) {
+        if (StringUtil.isBlank(version)) {
+            return "";
+        }
+        String value = version.trim();
+        int jdk = value.indexOf("-jdk");
+        if (jdk > 0) {
+            value = value.substring(0, jdk);
+        }
+        String normalized = DriverLayout.normalizeVersion(value);
+        return StringUtil.isBlank(normalized) ? value : normalized;
+    }
+
+    /**
+     * 校验版本目录引用的类库文件是否完好。
+     *
+     * <p>新布局按元数据 {@code files} 逐项核对共享类库池：文件必须存在、非空，
+     * 且记录了大小时要与记录一致（下载中断/截断也能识别）。历史布局没有
+     * {@code files}，回落为要求版本目录内至少有一个非空 jar。元数据缺失、
+     * 路径越界、读取异常等一律按失效处理，不能因为读不出来就当成可用。</p>
+     *
+     * @param root       版本元数据
+     * @param versionDir 版本目录
+     * @return 问题说明，完好返回空串
+     */
+    private String integrityProblem(JSONObject root, Path versionDir) {
+        try {
+            JSONArray files = root.getJSONArray("files");
+            if (files != null && !files.isEmpty()) {
+                int missing = 0;
+                int damaged = 0;
+                List<String> details = new ArrayList<>();
+                for (int i = 0; i < files.size(); i++) {
+                    JSONObject entry = files.getJSONObject(i);
+                    String relative = entry == null ? null : entry.getString("path");
+                    Path file = DriverLibrary.resolve(this.driversDir, relative);
+                    if (file == null || !Files.isRegularFile(file)) {
+                        missing++;
+                        if (details.size() < 3) {
+                            details.add(String.valueOf(relative));
+                        }
+                        continue;
+                    }
+                    long expected = entry == null ? 0L : entry.getLongValue("size");
+                    try {
+                        long actual = Files.size(file);
+                        if (actual <= 0L || (expected > 0L && actual != expected)) {
+                            damaged++;
+                            if (details.size() < 3) {
+                                details.add(relative + " (size " + actual
+                                        + (expected > 0L ? "/" + expected : "") + ")");
+                            }
+                        }
+                    } catch (IOException ex) {
+                        damaged++;
+                        if (details.size() < 3) {
+                            details.add(relative);
+                        }
+                    }
+                }
+                if (missing > 0 || damaged > 0) {
+                    return "driver files incomplete: missing=" + missing
+                            + ", damaged=" + damaged + ", " + details;
+                }
+                return "";
+            }
+            // 老格式：版本目录里直接放 jar
+            List<Path> jars = this.jarsIn(versionDir);
+            if (jars.isEmpty()) {
+                return "driver files missing: no jars found";
+            }
+            for (Path jar : jars) {
+                try {
+                    if (!Files.isRegularFile(jar) || Files.size(jar) <= 0L) {
+                        return "driver jar damaged: " + jar.getFileName();
+                    }
+                } catch (IOException ex) {
+                    return "driver jar unreadable: " + jar.getFileName();
+                }
+            }
+            return "";
+        } catch (Exception ex) {
+            return "driver integrity check failed: " + ex.getMessage();
+        }
+    }
+
+    /**
+     * 列出版本目录内直接存放的 jar（历史布局）。
+     *
+     * @param dir 版本目录
+     * @return jar 路径列表
+     * @throws IOException 读取目录失败
+     */
+    private List<Path> jarsIn(Path dir) throws IOException {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return List.of();
+        }
+        try (Stream<Path> stream = Files.list(dir)) {
+            return stream.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString()
+                            .toLowerCase(Locale.ROOT).endsWith(".jar"))
+                    .toList();
+        }
     }
 
     /**
@@ -860,8 +1100,22 @@ public final class ShellProtocolDriverRegistry {
      * @param version     版本号
      * @param dir         版本目录
      * @param installedAt 安装时间
+     * @param valid       驱动文件是否完好
+     * @param problem     失效原因，完好为空串
      */
-    public record ExternalVersion(String version, Path dir, long installedAt) {
+    public record ExternalVersion(String version, Path dir, long installedAt,
+                                  boolean valid, String problem) {
+
+        /**
+         * 兼容只关心版本目录的调用：默认视为完好。
+         *
+         * @param version     版本号
+         * @param dir         版本目录
+         * @param installedAt 安装时间
+         */
+        public ExternalVersion(String version, Path dir, long installedAt) {
+            this(version, dir, installedAt, true, "");
+        }
     }
 
     /**

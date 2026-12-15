@@ -3871,6 +3871,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取「一键升级」文案
+     *
+     * @return 结果字符串
+     */
+    public static String driverOneClickUpgrade() {
+        return text("shell.driver.oneClickUpgrade");
+    }
+
+    /**
      * 获取driverImport
      *
      * @return 结果字符串
@@ -4028,9 +4037,35 @@ public class ShellI18nHelper {
             case "installed" -> text("shell.driver.status.installed");
             case "missing" -> text("shell.driver.status.missing");
             case "upgrade" -> text("shell.driver.status.upgrade");
+            case "invalid" -> text("shell.driver.status.invalid");
             case "default" -> text("shell.driver.status.default");
             default -> status;
         };
+    }
+
+    /**
+     * 获取驱动类型过滤文案
+     *
+     * @param type 过滤类型（all / jdbc / protocol）
+     * @return 结果字符串
+     */
+    public static String driverTypeFilter(String type) {
+        return switch (type) {
+            case "all" -> text("shell.driver.filter.type.all");
+            case "jdbc" -> text("shell.driver.filter.type.jdbc");
+            case "protocol" -> text("shell.driver.filter.type.protocol");
+            default -> type;
+        };
+    }
+
+    /**
+     * 获取驱动状态过滤文案
+     *
+     * @param status 过滤状态（all / installed / missing / upgrade）
+     * @return 结果字符串
+     */
+    public static String driverStatusFilter(String status) {
+        return "all".equals(status) ? text("shell.driver.filter.status.all") : driverStatus(status);
     }
 
     /**
@@ -4062,6 +4097,27 @@ public class ShellI18nHelper {
      */
     public static String driverDefaultRestartTip(Object name, Object version) {
         return text("shell.driver.defaultRestartTip", name, version);
+    }
+
+    /**
+     * 提示批量升级后重启生效
+     *
+     * @return 结果字符串
+     */
+    public static String driverUpgradeRestartTip() {
+        return text("shell.driver.upgradeRestartTip");
+    }
+
+    /**
+     * 获取批量一键升级进度文案
+     *
+     * @param name  当前升级的驱动名称
+     * @param index 当前序号（从 1 开始）
+     * @param total 总数
+     * @return 结果字符串
+     */
+    public static String driverUpgradeProgress(Object name, Object index, Object total) {
+        return text("shell.driver.upgradeProgress", name, index, total);
     }
 
     /**
@@ -4134,6 +4190,15 @@ public class ShellI18nHelper {
      */
     public static String driverInstallTitle() {
         return text("shell.driver.installTitle");
+    }
+
+    /**
+     * 获取升级页标题
+     *
+     * @return 结果字符串
+     */
+    public static String driverUpgradeTitle() {
+        return text("shell.driver.upgradeTitle");
     }
 
     /**
