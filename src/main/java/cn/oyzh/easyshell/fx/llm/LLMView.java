@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.llm.LLMFileContentUtil;
 import cn.oyzh.easyshell.llm.LLMFileContentType;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.LLMTokenUsageStats;
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
 import cn.oyzh.easyshell.llm.prompt.LLMPrompt;
@@ -787,6 +788,8 @@ public class LLMView extends FXSplitPane {
                 this.buildPromptMenu(),
                 skillScriptModeMenu,
                 this.buildContextWindowMenu(),
+                // 输出Token与输入Token相邻展示，绑定当前模型能力参数
+                this.buildMaxOutputTokensMenu(),
                 this.buildModelCapabilityMenu(),
                 thinkingMenu,
                 this.buildThinkingProcessMenu(),
@@ -799,8 +802,9 @@ public class LLMView extends FXSplitPane {
                 toolAccessModeMenu,
                 this.buildStreamingMenu(),
                 this.buildTimeoutMenu(),
-                this.buildMessageLimitMenu(),
-                this.buildMaxOutputTokensMenu()
+                this.buildMessageLimitMenu()
+                // 旧实现：最大输出Token菜单位于消息上限后，已前移至输入Token下方
+                // , this.buildMaxOutputTokensMenu()
         );
         menu.show(this.settingsButton, Side.TOP, 0, -4);
     }
@@ -1452,8 +1456,11 @@ public class LLMView extends FXSplitPane {
     /**
      * LLM单次响应最大输出Token可选项
      */
+    // 旧实现：选项在本类内重复维护，现统一由 LLMModelOutputTokenUtil 提供
+    // public static final List<Integer> LLM_MAX_OUTPUT_TOKEN_OPTIONS =
+    //         List.of(2048, 4096, 8192, 16384, 32768, 65536, 131072);
     public static final List<Integer> LLM_MAX_OUTPUT_TOKEN_OPTIONS =
-            List.of(2048, 4096, 8192, 16384, 32768, 65536, 131072);
+            LLMModelOutputTokenUtil.OPTIONS;
 
     /**
      * 构建最大值输出TokensMenu
@@ -1461,14 +1468,39 @@ public class LLMView extends FXSplitPane {
      * @return 处理结果
      */
     private Menu buildMaxOutputTokensMenu() {
-        int selected = this.setting.getLlmMaxOutputTokens();
-        Menu menu = new Menu(ShellI18nHelper.shellLlmMaxOutputTokens());
-        ToggleGroup group = new ToggleGroup();
-        for (Integer limit : LLM_MAX_OUTPUT_TOKEN_OPTIONS) {
-            RadioMenuItem item = new RadioMenuItem(String.valueOf(limit));
-            item.setToggleGroup(group);
-            item.setSelected(limit == selected);
-            item.setOnAction(event -> this.setLlmMaxOutputTokens(limit));
+        // 旧实现：全局设置中的输出Token与模型能力无关，选项直接显示原始数字且自定义模型下仍可修改
+        // int selected = this.setting.getLlmMaxOutputTokens();
+        // Menu menu = new Menu(ShellI18nHelper.shellLlmMaxOutputTokens());
+        // ToggleGroup group = new ToggleGroup();
+        // for (Integer limit : LLM_MAX_OUTPUT_TOKEN_OPTIONS) {
+        //     RadioMenuItem item = new RadioMenuItem(String.valueOf(limit));
+        //     item.setToggleGroup(group);
+        //     item.setSelected(limit == selected);
+        //     item.setOnAction(event -> this.setLlmMaxOutputTokens(limit));
+        //     menu.getItems().add(item);
+        // }
+        // return menu;
+        LLMModelChoice choice = this.modelComboBox.getValue();
+        Menu menu = new Menu(I18nResourceBundle.i18nString(
+                "shell.llm.maxOutputTokens"));
+        if (choice == null || (!choice.isCustom() && this.getSelectedProvider() == null)) {
+            MenuItem unavailable = new MenuItem(
+                    ShellI18nHelper.shellLlmModelCapabilityUnavailable());
+            unavailable.setDisable(true);
+            menu.getItems().add(unavailable);
+            return menu;
+        }
+        boolean readOnly = choice.isCustom();
+        int selected = this.modelCapability.getMaxOutputTokens();
+        ToggleGroup outputGroup = new ToggleGroup();
+        for (Integer tokens : LLMModelOutputTokenUtil.OPTIONS) {
+            RadioMenuItem item = new RadioMenuItem(
+                    LLMModelOutputTokenUtil.label(tokens));
+            item.setToggleGroup(outputGroup);
+            item.setSelected(tokens == selected);
+            item.setDisable(readOnly);
+            item.setOnAction(event -> this.updateModelCapability(
+                    capability -> capability.setMaxOutputTokens(tokens)));
             menu.getItems().add(item);
         }
         return menu;
@@ -2569,17 +2601,21 @@ public class LLMView extends FXSplitPane {
      * @return 最大输出Token数
      */
     public int getLlmMaxOutputTokens() {
-        return this.setting.getLlmMaxOutputTokens();
+        // 旧实现：全局设置值，与当前模型脱节
+        // return this.setting.getLlmMaxOutputTokens();
+        return this.modelCapability.getMaxOutputTokens();
     }
 
     /**
-     * 设置单次响应最大输出Token数，并持久化到设置
+     * 设置单次响应最大输出Token数，并持久化到模型能力配置
      *
      * @param limit 最大输出Token数
      */
     public void setLlmMaxOutputTokens(int limit) {
-        this.setting.setLlmMaxOutputTokens(limit);
-        this.settingStore.replace(this.setting);
+        // 旧实现：全局设置持久化；现输出Token随模型能力参数保存，自定义模型只读绑定模型配置
+        // this.setting.setLlmMaxOutputTokens(limit);
+        // this.settingStore.replace(this.setting);
+        this.updateModelCapability(capability -> capability.setMaxOutputTokens(limit));
     }
 
     /**

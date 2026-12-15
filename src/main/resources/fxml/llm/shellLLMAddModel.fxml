@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.llm.LLMModelContextWindowComboBox?>
+<?import cn.oyzh.easyshell.fx.llm.LLMModelOutputTokenComboBox?>
 <?import cn.oyzh.fx.gui.button.CancelButton?>
 <?import cn.oyzh.fx.gui.button.SubmitButton?>
 <?import cn.oyzh.fx.gui.label.InfoLabel?>
@@ -11,7 +12,7 @@
 <?import javafx.geometry.Insets?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMAddModelController"
-        realWidth="780" realHeight="400">
+        realWidth="780" realHeight="470">
     <FXHeaderBar/>
     <InfoLabel text="%base.name">
         <FXVBox.margin>
@@ -46,6 +47,17 @@
             <Insets left="30" top="5"/>
         </FXVBox.margin>
     </LLMModelContextWindowComboBox>
+    <InfoLabel text="%shell.llm.maxOutputTokens">
+        <FXVBox.margin>
+            <Insets left="30" top="10"/>
+        </FXVBox.margin>
+    </InfoLabel>
+    <LLMModelOutputTokenComboBox fx:id="outputTokens" prefHeight="30"
+                                 flexWidth="100% - 140">
+        <FXVBox.margin>
+            <Insets left="30" top="5"/>
+        </FXVBox.margin>
+    </LLMModelOutputTokenComboBox>
     <InfoLabel text="%shell.llm.modelCapability">
         <FXVBox.margin>
             <Insets left="30" top="10"/>

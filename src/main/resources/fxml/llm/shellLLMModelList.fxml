@@ -45,11 +45,13 @@
         <LLMCustomModelTableView fx:id="modelTableView" flexWidth="100% - 50"
                                  flexHeight="100% - 60">
             <columns>
-                <FXTableColumn prefWidth="180" valueName="name" text="%base.name"/>
-                <FXTableColumn flexWidth="100% - 650" valueName="modelId"
+                <FXTableColumn prefWidth="130" valueName="name" text="%base.name"/>
+                <FXTableColumn flexWidth="100% - 720" valueName="modelId"
                                text="%shell.llm.modelId"/>
-                <FXTableColumn prefWidth="130" valueName="contextWindowText"
+                <FXTableColumn prefWidth="120" valueName="contextWindowText"
                                text="%shell.llm.modelCapability.context"/>
+                <FXTableColumn prefWidth="120" valueName="maxOutputTokensText"
+                               text="%shell.llm.maxOutputTokens"/>
                 <FXTableColumn prefWidth="220" valueName="capabilitiesText"
                                text="%shell.llm.modelCapability"/>
                 <LLMCustomModelEnabledTableColumn prefWidth="100" text="%base.status"/>

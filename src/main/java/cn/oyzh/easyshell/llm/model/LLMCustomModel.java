@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.llm.model;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
 import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.store.jdbc.Column;
@@ -40,6 +41,12 @@ public class LLMCustomModel implements Serializable {
      */
     @Column
     private int contextWindowTokens = LLMModelContextWindowUtil.DEFAULT_TOKENS;
+
+    /**
+     * 单次响应最大输出Token数
+     */
+    @Column
+    private int maxOutputTokens = LLMModelOutputTokenUtil.DEFAULT_TOKENS;
 
     @Column
     private boolean tools = true;
@@ -144,6 +151,33 @@ public class LLMCustomModel implements Serializable {
      */
     public String getContextWindowText() {
         return LLMModelContextWindowUtil.label(this.getContextWindowTokens());
+    }
+
+    /**
+     * 获取单次响应最大输出Token数
+     *
+     * @return 获取到的最大输出Token数
+     */
+    public int getMaxOutputTokens() {
+        return LLMModelOutputTokenUtil.normalize(this.maxOutputTokens);
+    }
+
+    /**
+     * 设置单次响应最大输出Token数
+     *
+     * @param maxOutputTokens 最大输出Token数
+     */
+    public void setMaxOutputTokens(int maxOutputTokens) {
+        this.maxOutputTokens = LLMModelOutputTokenUtil.normalize(maxOutputTokens);
+    }
+
+    /**
+     * 获取最大输出Token文本
+     *
+     * @return 获取到的最大输出Token文本
+     */
+    public String getMaxOutputTokensText() {
+        return LLMModelOutputTokenUtil.label(this.getMaxOutputTokens());
     }
 
     /**
@@ -326,6 +360,7 @@ public class LLMCustomModel implements Serializable {
         LLMModelCapability capability = new LLMModelCapability();
         capability.setModel(this.modelId);
         capability.setContextWindowTokens(this.getContextWindowTokens());
+        capability.setMaxOutputTokens(this.getMaxOutputTokens());
         capability.setTools(this.tools);
         capability.setImage(this.image);
         capability.setPdf(this.pdf);
@@ -346,6 +381,7 @@ public class LLMCustomModel implements Serializable {
         result.setName(this.name);
         result.setModelId(this.modelId);
         result.setContextWindowTokens(this.contextWindowTokens);
+        result.setMaxOutputTokens(this.maxOutputTokens);
         result.setTools(this.tools);
         result.setImage(this.image);
         result.setPdf(this.pdf);

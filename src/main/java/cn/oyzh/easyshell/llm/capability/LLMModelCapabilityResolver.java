@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMApiType;
 import cn.oyzh.easyshell.llm.LLMFileContentType;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
 
 import java.util.Locale;
@@ -64,6 +65,7 @@ public final class LLMModelCapabilityResolver {
         capability.setProviderUid(provider.getUid());
         capability.setModel(model.trim());
         capability.setContextWindowTokens(capability.getContextWindowTokens());
+        capability.setMaxOutputTokens(capability.getMaxOutputTokens());
         return LLMModelCapabilityStore.INSTANCE.save(capability);
     }
 
@@ -79,6 +81,7 @@ public final class LLMModelCapabilityResolver {
         result.setProviderUid(provider == null ? null : provider.getUid());
         result.setModel(model);
         result.setContextWindowTokens(LLMModelContextWindowUtil.DEFAULT_TOKENS);
+        result.setMaxOutputTokens(LLMModelOutputTokenUtil.DEFAULT_TOKENS);
         if (provider == null || StringUtil.isBlank(model)) {
             result.setTools(false);
             return result;

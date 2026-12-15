@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.llm.capability;
 
 import cn.oyzh.easyshell.llm.LLMFileContentType;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.PrimaryKey;
 import cn.oyzh.store.jdbc.Table;
@@ -29,6 +30,12 @@ public class LLMModelCapability implements Serializable {
 
     @Column
     private int contextWindowTokens = LLMModelContextWindowUtil.DEFAULT_TOKENS;
+
+    /**
+     * 单次响应最大输出Token数
+     */
+    @Column
+    private int maxOutputTokens = LLMModelOutputTokenUtil.DEFAULT_TOKENS;
 
     @Column
     private boolean tools = true;
@@ -118,6 +125,24 @@ public class LLMModelCapability implements Serializable {
      */
     public void setContextWindowTokens(int contextWindowTokens) {
         this.contextWindowTokens = LLMModelContextWindowUtil.normalize(contextWindowTokens);
+    }
+
+    /**
+     * 获取单次响应最大输出Token数
+     *
+     * @return 获取到的最大输出Token数
+     */
+    public int getMaxOutputTokens() {
+        return LLMModelOutputTokenUtil.normalize(this.maxOutputTokens);
+    }
+
+    /**
+     * 设置单次响应最大输出Token数
+     *
+     * @param maxOutputTokens 最大输出Token数
+     */
+    public void setMaxOutputTokens(int maxOutputTokens) {
+        this.maxOutputTokens = LLMModelOutputTokenUtil.normalize(maxOutputTokens);
     }
 
     /**
@@ -255,6 +280,7 @@ public class LLMModelCapability implements Serializable {
         result.setProviderUid(this.providerUid);
         result.setModel(this.model);
         result.setContextWindowTokens(this.contextWindowTokens);
+        result.setMaxOutputTokens(this.maxOutputTokens);
         result.setTools(this.tools);
         result.setImage(this.image);
         result.setPdf(this.pdf);

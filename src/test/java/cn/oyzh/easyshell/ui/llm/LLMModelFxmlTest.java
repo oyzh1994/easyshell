@@ -5,7 +5,9 @@ import cn.oyzh.easyshell.controller.llm.ShellLLMModelListController;
 import cn.oyzh.easyshell.controller.llm.ShellLLMUpdateModelController;
 import cn.oyzh.easyshell.fx.llm.LLMCustomModelTableView;
 import cn.oyzh.easyshell.fx.llm.LLMModelContextWindowComboBox;
+import cn.oyzh.easyshell.fx.llm.LLMModelOutputTokenComboBox;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
@@ -64,10 +66,12 @@ public class LLMModelFxmlTest {
                 FXMLResult addResult = FXMLLoaderExt.loadFromUrl("/fxml/llm/shellLLMAddModel.fxml");
                 assertTrue(addResult.getController() instanceof ShellLLMAddModelController);
                 assertContextWindow(ShellLLMAddModelController.class, addResult.getController());
+                assertOutputTokens(ShellLLMAddModelController.class, addResult.getController());
 
                 FXMLResult updateResult = FXMLLoaderExt.loadFromUrl("/fxml/llm/shellLLMUpdateModel.fxml");
                 assertTrue(updateResult.getController() instanceof ShellLLMUpdateModelController);
                 assertContextWindow(ShellLLMUpdateModelController.class, updateResult.getController());
+                assertOutputTokens(ShellLLMUpdateModelController.class, updateResult.getController());
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {
@@ -96,5 +100,23 @@ public class LLMModelFxmlTest {
         assertFalse(contextWindow.getItems().isEmpty());
         assertEquals(LLMModelContextWindowUtil.DEFAULT_TOKENS,
                 contextWindow.getSelectedTokens());
+    }
+
+    /**
+     * 断言输出Token选择框
+     *
+     * @param controllerType controller类型
+     * @param controller 参数
+     * @throws Exception 异常
+     */
+    private static void assertOutputTokens(Class<?> controllerType, Object controller) throws Exception {
+        Field outputField = controllerType.getDeclaredField("outputTokens");
+        outputField.setAccessible(true);
+        LLMModelOutputTokenComboBox outputTokens =
+                (LLMModelOutputTokenComboBox) outputField.get(controller);
+        assertNotNull(outputTokens);
+        assertFalse(outputTokens.getItems().isEmpty());
+        assertEquals(LLMModelOutputTokenUtil.DEFAULT_TOKENS,
+                outputTokens.getSelectedTokens());
     }
 }

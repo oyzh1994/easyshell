@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.llm.model;
 
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
 import org.junit.Test;
 
@@ -23,6 +24,7 @@ public class LLMModelChoiceTest {
         model.setName("My Model");
         model.setModelId("my-model-id");
         model.setContextWindowTokens(128 * 1024);
+        model.setMaxOutputTokens(16 * 1024);
         model.setTools(true);
         model.setImage(true);
         model.setPdf(false);
@@ -38,6 +40,7 @@ public class LLMModelChoiceTest {
         assertEquals("custom:uid-1", choice.getKey());
         assertTrue(choice.isCustom());
         assertEquals(128 * 1024, capability.getContextWindowTokens());
+        assertEquals(16 * 1024, capability.getMaxOutputTokens());
         assertTrue(capability.isTools());
         assertTrue(capability.isImage());
         assertFalse(capability.isThinking());
@@ -67,5 +70,25 @@ public class LLMModelChoiceTest {
         assertEquals(LLMModelContextWindowUtil.DEFAULT_TOKENS,
                 model.getContextWindowTokens());
         assertEquals("256K", model.getContextWindowText());
+    }
+
+    /**
+     * 输出Token默认8K并规范化到受支持选项
+     */
+    @Test
+    public void outputTokenDefaultsTo8KAndUsesSupportedPreset() {
+        LLMCustomModel model = new LLMCustomModel();
+        assertEquals(LLMModelOutputTokenUtil.DEFAULT_TOKENS,
+                model.getMaxOutputTokens());
+        assertEquals(8 * 1024, model.getMaxOutputTokens());
+        assertEquals("8K", model.getMaxOutputTokensText());
+
+        model.setMaxOutputTokens(0);
+        assertEquals(8 * 1024, model.getMaxOutputTokens());
+        model.setMaxOutputTokens(999);
+        assertEquals(8 * 1024, model.getMaxOutputTokens());
+        model.setMaxOutputTokens(64 * 1024);
+        assertEquals(64 * 1024, model.getMaxOutputTokens());
+        assertEquals("64K", model.getMaxOutputTokensText());
     }
 }
