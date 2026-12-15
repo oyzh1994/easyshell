@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite.generator.view;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteView;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 
 import java.util.List;

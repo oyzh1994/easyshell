@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.h2.generator.index;
 //
 //import cn.oyzh.easyshell.h2.object.H2Index;
-//import cn.oyzh.fx.db.DBSqlGenerator;
+//import cn.oyzh.fx.db.generator.DBSqlGenerator;
 //
 ///**
 // * H2创建索引SQL生成器

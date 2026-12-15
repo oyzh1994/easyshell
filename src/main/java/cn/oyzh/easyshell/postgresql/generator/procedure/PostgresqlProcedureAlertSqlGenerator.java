@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 

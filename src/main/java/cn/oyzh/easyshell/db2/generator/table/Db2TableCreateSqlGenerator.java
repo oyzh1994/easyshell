@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 

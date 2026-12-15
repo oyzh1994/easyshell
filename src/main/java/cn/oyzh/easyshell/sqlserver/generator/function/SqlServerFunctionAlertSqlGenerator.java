@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;

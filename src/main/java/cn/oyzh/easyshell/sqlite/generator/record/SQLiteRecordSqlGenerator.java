@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite.generator.record;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.Collection;

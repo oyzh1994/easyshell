@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.h2.generator.routine.H2RoutineSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.tabs.h2.routine.H2RoutineAdvancedSupport;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;

@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;

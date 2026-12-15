@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.index.DBIndexs;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;

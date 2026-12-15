@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.Collection;

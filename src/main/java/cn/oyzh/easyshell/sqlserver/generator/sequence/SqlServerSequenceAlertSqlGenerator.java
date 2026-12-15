@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlserver.generator.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 

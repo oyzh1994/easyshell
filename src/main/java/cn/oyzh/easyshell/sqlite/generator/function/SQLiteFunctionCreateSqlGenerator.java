@@ -3,8 +3,7 @@ package cn.oyzh.easyshell.sqlite.generator.function;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 
 import java.util.Objects;

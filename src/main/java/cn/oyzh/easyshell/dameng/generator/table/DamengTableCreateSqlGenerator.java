@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.dameng.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
-import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -20,7 +19,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;

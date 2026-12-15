@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
 import java.util.List;
 import java.util.Objects;

@@ -4,7 +4,6 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2ForeignKey;
-import cn.oyzh.easyshell.h2.object.H2Index;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.fx.db.check.DBCheck;
@@ -14,7 +13,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

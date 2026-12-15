@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.sqlite.generator.index;
 //
 //import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
-//import cn.oyzh.fx.db.DBSqlGenerator;
+//import cn.oyzh.fx.db.generator.DBSqlGenerator;
 //
 ///**
 // * SQLite创建索引SQL生成器
