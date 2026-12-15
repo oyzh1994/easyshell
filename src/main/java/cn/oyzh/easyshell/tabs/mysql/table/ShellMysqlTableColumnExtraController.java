@@ -1,15 +1,12 @@
 package cn.oyzh.easyshell.tabs.mysql.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
-import cn.oyzh.fx.gui.tabs.SubTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -28,19 +25,7 @@ import java.util.ResourceBundle;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlTableColumnExtraController extends SubTabController {
-
-    /**
-     * 默认值组件
-     */
-    @FXML
-    private FXHBox defaultValueBox;
-
-    /**
-     * 默认值
-     */
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
+public class ShellMysqlTableColumnExtraController extends ShellDBTableColumnExtraController<MysqlColumn, ShellMysqlClient> {
 
     /**
      * 字段值组件
@@ -77,18 +62,6 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
      */
     @FXML
     private FXCheckBox zeroFill;
-
-    /**
-     * 自动递增组件
-     */
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    /**
-     * 自动递增
-     */
-    @FXML
-    private FXCheckBox autoIncrement;
 
     /**
      * 无符号组件
@@ -139,30 +112,6 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
     private ShellMysqlCollationComboBox collation;
 
     /**
-     * 字段种类组件
-     */
-    @FXML
-    private FXHBox columnKindBox;
-
-    /**
-     * 字段种类
-     */
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    /**
-     * 生成表达式组件
-     */
-    @FXML
-    private FXHBox generatedExpressionBox;
-
-    /**
-     * 生成表达式
-     */
-    @FXML
-    private ClearableTextField generatedExpression;
-
-    /**
      * 生成列存储方式组件
      */
     @FXML
@@ -173,16 +122,6 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
      */
     @FXML
     private FXComboBox<String> generatedStorage;
-
-    /**
-     * 数据库字段
-     */
-    private MysqlColumn column;
-
-    /**
-     * 数据库客户端
-     */
-    private ShellMysqlClient dbClient;
 
     /**
      * 字段类型变更监听
@@ -246,11 +185,6 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
         }
     }
 
-    /**
-     * 忽略变更标志
-     */
-    private boolean ignoreChanged = false;
-
     @Override
     protected void bindListeners() {
         super.bindListeners();
@@ -286,12 +220,7 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
         this.generatedStorage.valueProperty().addListener((observable, oldValue, newValue) -> this.apply());
     }
 
-    /**
-     * 执行初始化
-     *
-     * @param column   字段
-     * @param dbClient 客户端
-     */
+    @Override
     public void init(MysqlColumn column, ShellMysqlClient dbClient) {
         // 移除旧的监听器
         if (this.column != null) {

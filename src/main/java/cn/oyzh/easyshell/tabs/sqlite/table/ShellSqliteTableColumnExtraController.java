@@ -2,14 +2,11 @@ package cn.oyzh.easyshell.tabs.sqlite.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteCollationComboBox;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
-import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.beans.value.ChangeListener;
@@ -22,25 +19,7 @@ import java.util.List;
  *
  * @since 2026-11-03
  */
-public class ShellSqliteTableColumnExtraController extends SubTabController {
-
-    @FXML
-    private FXHBox columnKindBox;
-
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    @FXML
-    private FXHBox defaultValueBox;
-
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
-
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    @FXML
-    private FXCheckBox autoIncrement;
+public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExtraController<SQLiteColumn, ShellSqliteClient> {
 
     @FXML
     private FXHBox collateBox;
@@ -55,22 +34,10 @@ public class ShellSqliteTableColumnExtraController extends SubTabController {
     private ClearableTextField check;
 
     @FXML
-    private FXHBox generatedExpressionBox;
-
-    @FXML
     private FXHBox generatedStorageBox;
 
     @FXML
-    private ClearableTextField generatedExpression;
-
-    @FXML
     private FXComboBox<String> generatedStorage;
-
-    private SQLiteColumn column;
-
-    private ShellSqliteClient client;
-
-    private boolean ignoreChanged;
 
     private final ChangeListener<String> typeListener =
             (observable, oldValue, newValue) -> this.doInit();
@@ -78,13 +45,8 @@ public class ShellSqliteTableColumnExtraController extends SubTabController {
     private final ChangeListener<Boolean> primaryKeyListener =
             (observable, oldValue, newValue) -> this.doInit();
 
-    /**
-     * 初始化
-     *
-     * @param column 字段
-     * @param client 客户端
-     */
-    public void init(SQLiteColumn column, ShellSqliteClient client) {
+    @Override
+    public void init(SQLiteColumn column, ShellSqliteClient dbClient) {
         this.ignoreChanged = true;
         try {
             if (this.column != null) {
@@ -92,12 +54,12 @@ public class ShellSqliteTableColumnExtraController extends SubTabController {
                 this.column.primaryKeyProperty().removeListener(this.primaryKeyListener);
             }
             this.column = column;
-            this.client = client;
+            this.dbClient = dbClient;
             if (this.column != null) {
                 this.column.typeProperty().addListener(this.typeListener);
                 this.column.primaryKeyProperty().addListener(this.primaryKeyListener);
             }
-            this.collate.init(this.client, this.column == null ? null : this.column.getCollate());
+            this.collate.init(this.dbClient, this.column == null ? null : this.column.getCollate());
         } finally {
             this.ignoreChanged = false;
         }

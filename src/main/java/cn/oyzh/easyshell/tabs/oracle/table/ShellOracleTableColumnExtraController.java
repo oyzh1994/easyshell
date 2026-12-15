@@ -3,14 +3,11 @@ package cn.oyzh.easyshell.tabs.oracle.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -27,43 +24,7 @@ import java.util.ResourceBundle;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellOracleTableColumnExtraController extends SubTabController {
-
-    /**
-     * 默认值组件
-     */
-    @FXML
-    private FXHBox defaultValueBox;
-
-    /**
-     * 生成列组件
-     */
-    @FXML
-    private FXHBox columnKindBox;
-
-    /**
-     * 字段种类
-     */
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    /**
-     * 生成列表达式组件
-     */
-    @FXML
-    private FXHBox generatedExpressionBox;
-
-    /**
-     * 生成列表达式
-     */
-    @FXML
-    private ClearableTextField generatedExpression;
-
-    /**
-     * 默认值
-     */
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
+public class ShellOracleTableColumnExtraController extends ShellDBTableColumnExtraController<OracleColumn, ShellOracleClient> {
 
     /**
      * 字段值组件
@@ -88,18 +49,6 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
      */
     @FXML
     private NumberTextField primaryKeySize;
-
-    /**
-     * 自动递增组件
-     */
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    /**
-     * 自动递增
-     */
-    @FXML
-    private FXCheckBox autoIncrement;
 
     /**
      * 自动递增类型
@@ -130,16 +79,6 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
      */
     @FXML
     private FXCheckBox currentTimestamp;
-
-    /**
-     * db字段
-     */
-    private OracleColumn column;
-
-    /**
-     * db客户端
-     */
-    private ShellOracleClient dbClient;
 
     /**
      * 应用
@@ -186,11 +125,6 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
     }
 
     /**
-     * 忽略变更标志
-     */
-    private boolean ignoreChanged = false;
-
-    /**
      * 字段类型监听器
      * <p>
      * 必须持有同一个监听器实例：方法引用每次求值都是新对象，取不到旧监听器也就移除不掉，
@@ -222,12 +156,7 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
         this.primaryKeySize.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
     }
 
-    /**
-     * 执行初始化
-     *
-     * @param column   字段
-     * @param dbClient 客户端
-     */
+    @Override
     public void init(OracleColumn column, ShellOracleClient dbClient) {
         // 移除旧的监听器
         if (this.column != null) {

@@ -1,15 +1,12 @@
 package cn.oyzh.easyshell.tabs.mariadb.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
-import cn.oyzh.fx.gui.tabs.SubTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -25,13 +22,7 @@ import java.util.ResourceBundle;
 /**
  * MariaDB 字段配置弹窗。
  */
-public class ShellMariadbTableColumnExtraController extends SubTabController {
-
-    @FXML
-    private FXHBox defaultValueBox;
-
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
+public class ShellMariadbTableColumnExtraController extends ShellDBTableColumnExtraController<MariadbColumn, ShellMariadbClient> {
 
     @FXML
     private FXHBox valueBox;
@@ -50,12 +41,6 @@ public class ShellMariadbTableColumnExtraController extends SubTabController {
 
     @FXML
     private FXCheckBox zeroFill;
-
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    @FXML
-    private FXCheckBox autoIncrement;
 
     @FXML
     private FXHBox unsignedBox;
@@ -82,31 +67,13 @@ public class ShellMariadbTableColumnExtraController extends SubTabController {
     private ShellMariadbCollationComboBox collation;
 
     @FXML
-    private FXHBox columnKindBox;
-
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    @FXML
-    private FXHBox generatedExpressionBox;
-
-    @FXML
-    private ClearableTextField generatedExpression;
-
-    @FXML
     private FXHBox generatedStorageBox;
 
     @FXML
     private FXComboBox<String> generatedStorage;
 
-    private MariadbColumn column;
-
-    private ShellMariadbClient dbClient;
-
     private final ChangeListener<String> typeListener =
             (observable, oldValue, newValue) -> this.doInit();
-
-    private boolean ignoreChanged;
 
     /**
      * 应用
@@ -179,12 +146,7 @@ public class ShellMariadbTableColumnExtraController extends SubTabController {
         this.generatedStorage.valueProperty().addListener((observable, oldValue, newValue) -> this.apply());
     }
 
-    /**
-     * 初始化字段配置。
-     *
-     * @param column   字段
-     * @param dbClient 客户端
-     */
+    @Override
     public void init(MariadbColumn column, ShellMariadbClient dbClient) {
         if (this.column != null) {
             this.column.typeProperty().removeListener(this.typeListener);

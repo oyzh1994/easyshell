@@ -3,13 +3,10 @@ package cn.oyzh.easyshell.tabs.dameng.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.fx.gui.tabs.SubTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -23,13 +20,7 @@ import java.util.ResourceBundle;
 /**
  * 达梦字段配置弹窗。
  */
-public class ShellDamengTableColumnExtraController extends SubTabController {
-
-    @FXML
-    private FXHBox defaultValueBox;
-
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
+public class ShellDamengTableColumnExtraController extends ShellDBTableColumnExtraController<DamengColumn, ShellDamengClient> {
 
     @FXML
     private FXHBox valueBox;
@@ -42,12 +33,6 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
 
     @FXML
     private NumberTextField primaryKeySize;
-
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    @FXML
-    private FXCheckBox autoIncrement;
 
     @FXML
     private DBTableAutoIncrementTypeComboBox autoIncrementType;
@@ -64,26 +49,8 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     @FXML
     private FXCheckBox currentTimestamp;
 
-    @FXML
-    private FXHBox columnKindBox;
-
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    @FXML
-    private FXHBox generatedExpressionBox;
-
-    @FXML
-    private ClearableTextField generatedExpression;
-
-    private DamengColumn column;
-
-    private ShellDamengClient dbClient;
-
     private final ChangeListener<String> typeListener =
             (observable, oldValue, newValue) -> this.doInit();
-
-    private boolean ignoreChanged;
 
     /**
      * 应用
@@ -139,12 +106,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
         this.generatedExpression.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
     }
 
-    /**
-     * 初始化字段配置。
-     *
-     * @param column   字段
-     * @param dbClient 客户端
-     */
+    @Override
     public void init(DamengColumn column, ShellDamengClient dbClient) {
         if (this.column != null) {
             this.column.typeProperty().removeListener(this.typeListener);

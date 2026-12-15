@@ -141,7 +141,17 @@ public class PostgresqlGeneratedColumnUiTest {
      * @throws Exception 异常
      */
     private static Object getField(Object target, String name) throws Exception {
-        Field field = target.getClass().getDeclaredField(name);
+        Field field = null;
+        for (Class<?> type = target.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            try {
+                field = type.getDeclaredField(name);
+                break;
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        if (field == null) {
+            throw new NoSuchFieldException(name);
+        }
         field.setAccessible(true);
         return field.get(target);
     }

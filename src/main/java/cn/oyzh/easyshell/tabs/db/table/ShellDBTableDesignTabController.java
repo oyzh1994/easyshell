@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.tabs.db.table;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
@@ -19,6 +18,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -26,6 +26,7 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
@@ -47,13 +48,9 @@ import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
-import cn.oyzh.fx.db.object.DBNameObject;
-import cn.oyzh.fx.db.util.DBUtil;
 
 /**
  * 统一表设计页内容组件。
@@ -112,28 +109,28 @@ public class ShellDBTableDesignTabController extends ParentTabController {
     private DBStatusTableView<DBObject> checkTable;
 
     @FXML
-    private FXTableColumn digitsColumn;
+    private FXTableColumn<?, ?> digitsColumn;
 
     @FXML
-    private FXTableColumn columnUniqueColumn;
+    private FXTableColumn<?, ?> columnUniqueColumn;
 
     @FXML
-    private FXTableColumn columnCommentColumn;
+    private FXTableColumn<?, ?> columnCommentColumn;
 
     @FXML
-    private FXTableColumn indexTypeColumn;
+    private FXTableColumn<?, ?> indexTypeColumn;
 
     @FXML
-    private FXTableColumn indexMethodColumn;
+    private FXTableColumn<?, ?> indexMethodColumn;
 
     @FXML
-    private FXTableColumn indexWhereColumn;
+    private FXTableColumn<?, ?> indexWhereColumn;
 
     @FXML
-    private FXTableColumn indexCommentColumn;
+    private FXTableColumn<?, ?> indexCommentColumn;
 
     @FXML
-    private FXTableColumn fkDatabaseColumn;
+    private FXTableColumn<?, ?> fkDatabaseColumn;
 
     @FXML
     private FXVBox optionsBox;
@@ -153,7 +150,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
 
     private ShellDBTableOptions options;
 
-    private Object columnExtraController;
+    private ShellDBTableColumnExtraController<?, ?> columnExtraController;
 
     private DBStatusListener listener;
 
@@ -248,10 +245,10 @@ public class ShellDBTableDesignTabController extends ParentTabController {
             }
         }
         FXMLResult extraResult = FXMLLoaderExt.loadFromUrl(this.target.tableColumnExtraFxml());
-        this.columnExtraController = extraResult.getController();
-        if (this.columnExtraController instanceof SubTabController sub) {
-            sub.parent(this);
-            this.attachTab(sub);
+        if (extraResult.getController() instanceof ShellDBTableColumnExtraController<?, ?> extraController) {
+            this.columnExtraController = extraController;
+            extraController.parent(this);
+            this.attachTab(extraController);
         }
         if (extraResult.getNode() instanceof Node node) {
             this.columnExtraBox.addChild(node);
@@ -260,10 +257,11 @@ public class ShellDBTableDesignTabController extends ParentTabController {
 
     private void attachTab(SubTabController controller) {
         try {
-            //Method method = RichTabController.class.getDeclaredMethod("setTab", FXTab.class);
-            //method.setAccessible(true);
-            //method.invoke(controller, this.getTab());
-            ReflectUtil.invoke(controller,"setTab", this.getTab());
+            // Method method = RichTabController.class.getDeclaredMethod("setTab", FXTab.class);
+            // method.setAccessible(true);
+            // method.invoke(controller, this.getTab());
+            // ReflectUtil.invoke(controller, "setTab", this.getTab());
+            controller.setTab(this.getTab());
         } catch (Exception ignored) {
             // 子控件无法获取到外层 Tab 时仍可工作，仅影响弹窗提示的父窗口
         }
@@ -354,25 +352,10 @@ public class ShellDBTableDesignTabController extends ParentTabController {
             return;
         }
         try {
-            Method method = findMethod(this.columnExtraController.getClass(), "init");
-            if (method != null) {
-                method.invoke(this.columnExtraController, column, this.target.client());
-            }
+            this.columnExtraController.initColumn(column, this.target.client());
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
-    }
-
-    private Method findMethod(Class<?> type, String name) {
-        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
-            for (Method method : current.getDeclaredMethods()) {
-                if (method.getName().equals(name) && method.getParameterCount() == 2) {
-                    method.setAccessible(true);
-                    return method;
-                }
-            }
-        }
-        return null;
     }
 
     private void initDBListener() {
