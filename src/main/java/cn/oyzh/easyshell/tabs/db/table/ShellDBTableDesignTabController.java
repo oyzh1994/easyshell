@@ -196,6 +196,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
 
     private void doInit() {
         this.initColumnVisibility();
+        this.initCommentTab();
         this.initPanels();
         this.initTables();
         this.initDBListener();
@@ -216,6 +217,15 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.setVisible(this.fkDatabaseColumn, this.target.showForeignKeyDatabase());
         if (!this.target.supportCheck()) {
             this.tabPane.removeTab("checkTab");
+        }
+    }
+
+    /**
+     * 按方言能力控制注释页签：SQLite 没有表注释，隐藏页签避免编辑后无法保存。
+     */
+    private void initCommentTab() {
+        if (!this.target.supportTableComment()) {
+            this.tabPane.removeTab(this.commentTab);
         }
     }
 

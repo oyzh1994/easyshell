@@ -12,12 +12,16 @@ import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.controls.tab.FXTabPane;
+import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
@@ -136,6 +140,118 @@ public class ShellDBRoutineDesignUiTest {
                 assertTrue(dialect.name() + " 过程默认体应带 RETURN;", procedure.contains("RETURN;"));
             }
         }
+    }
+
+    /**
+     * 例程注释能力：只有 MySQL/MariaDB 的例程 DDL 写入并回读注释
+     */
+    @Test
+    public void routineCommentCapabilityFollowsDialect() {
+        assertTrue("MySQL 应支持例程注释", target(DBDialect.MYSQL).supportRoutineComment());
+        assertTrue("MariaDB 应支持例程注释", target(DBDialect.MARIADB).supportRoutineComment());
+        for (DBDialect dialect : List.of(DBDialect.POSTGRESQL, DBDialect.ORACLE,
+                DBDialect.SQLSERVER, DBDialect.DB2, DBDialect.DAMENG,
+                DBDialect.H2, DBDialect.SQLITE)) {
+            assertFalse(dialect.name() + " 不应声明支持例程注释",
+                    target(dialect).supportRoutineComment());
+        }
+    }
+
+    /**
+     * 函数/过程设计页按方言移除或保留注释页签
+     */
+    @Test
+    public void routineCommentTabVisibilityFollowsTarget() throws Throwable {
+        ShellDBFunctionDesignTabController pgFunction = loadDesignOnFx(
+                "/tabs/db/routine/shellDBFunctionDesignTab.fxml", DBDialect.POSTGRESQL);
+        assertFalse("PG 不应展示函数注释页签", commentTabVisible(pgFunction));
+        ShellDBFunctionDesignTabController mysqlFunction = loadDesignOnFx(
+                "/tabs/db/routine/shellDBFunctionDesignTab.fxml", DBDialect.MYSQL);
+        assertTrue("MySQL 应保留函数注释页签", commentTabVisible(mysqlFunction));
+
+        ShellDBProcedureDesignTabController oracleProcedure = loadDesignOnFx(
+                "/tabs/db/routine/shellDBProcedureDesignTab.fxml", DBDialect.ORACLE);
+        assertFalse("Oracle 不应展示过程注释页签", commentTabVisible(oracleProcedure));
+        ShellDBProcedureDesignTabController mariadbProcedure = loadDesignOnFx(
+                "/tabs/db/routine/shellDBProcedureDesignTab.fxml", DBDialect.MARIADB);
+        assertTrue("MariaDB 应保留过程注释页签", commentTabVisible(mariadbProcedure));
+    }
+
+    /**
+     * 在 FX 线程加载设计页、写入目标方言并调用按方言调整页签的方法
+     */
+    private static <T> T loadDesignOnFx(String fxml, DBDialect dialect) throws Throwable {
+        AtomicReference<Object> ref = new AtomicReference<>();
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl(fxml);
+            Object controller = result.getController();
+            setField(controller, "target", target(dialect));
+            invokeNoArg(controller, "initCommentTab");
+            ref.set(controller);
+            return null;
+        });
+        // RichTabPane#removeTab 异步执行，切到下一个 FX 回调再断言
+        runOnFx(() -> null);
+        @SuppressWarnings("unchecked")
+        T controller = (T) ref.get();
+        return controller;
+    }
+
+    private static boolean commentTabVisible(Object controller) throws Throwable {
+        AtomicReference<Boolean> visible = new AtomicReference<>();
+        runOnFx(() -> {
+            Field paneField = field(controller.getClass(), "tabPane");
+            paneField.setAccessible(true);
+            Field tabField = field(controller.getClass(), "commentTab");
+            tabField.setAccessible(true);
+            FXTabPane pane = (FXTabPane) paneField.get(controller);
+            FixedTab tab = (FixedTab) tabField.get(controller);
+            visible.set(pane.getTabs().contains(tab));
+            return null;
+        });
+        return Boolean.TRUE.equals(visible.get());
+    }
+
+    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> current = type; current != null && current != Object.class;
+             current = current.getSuperclass()) {
+            try {
+                return current.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                // 继续向上查找父类字段
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        Field field = field(target.getClass(), name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    private static void invokeNoArg(Object target, String name) throws Exception {
+        for (Class<?> current = target.getClass(); current != null && current != Object.class;
+             current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                if (method.getName().equals(name) && method.getParameterCount() == 0) {
+                    method.setAccessible(true);
+                    try {
+                        method.invoke(target);
+                    } catch (java.lang.reflect.InvocationTargetException ex) {
+                        if (ex.getCause() instanceof Exception exception) {
+                            throw exception;
+                        }
+                        if (ex.getCause() instanceof Error error) {
+                            throw error;
+                        }
+                        throw ex;
+                    }
+                    return;
+                }
+            }
+        }
+        throw new NoSuchMethodException(name);
     }
 
     /**

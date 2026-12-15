@@ -70,7 +70,7 @@
                 </columns>
             </DBStatusTableView>
         </FixedTab>
-        <FixedTab text="%base.comment">
+        <FixedTab text="%base.comment" fx:id="commentTab">
             <FXVBox flexWidth="100%" flexHeight="100%">
                 <FXTextArea fx:id="comment" flexHeight="100%" flexWidth="100%" tipText="%base.contentTip1"/>
             </FXVBox>

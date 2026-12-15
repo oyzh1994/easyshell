@@ -305,12 +305,26 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     }
 
     /**
-     * 是否展示字段注释（SQLite 底层不生成，但保留 UI）
+     * 是否展示字段注释（SQLite 不支持字段注释：SQL 生成与元数据回读均无注释）
      *
      * @return 是否展示
      */
     default boolean showColumnComment() {
-        return true;
+        // 原实现所有方言都展示字段注释列（SQLite 底层不生成也不回读注释，编辑后保存不生效）
+        // return true;
+        return this.getDialect() != DBDialect.SQLITE;
+    }
+
+    /**
+     * 是否支持表注释。
+     * <p>
+     * SQLite 没有表注释能力（CREATE/ALTER 生成器不写注释、元数据也不回读注释），
+     * 表设计页应移除注释页签；其余方言均通过 COMMENT ON TABLE 或扩展属性落库并可回读。
+     *
+     * @return 是否支持
+     */
+    default boolean supportTableComment() {
+        return this.getDialect() != DBDialect.SQLITE;
     }
 
     /**
