@@ -46,6 +46,7 @@ import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
+import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDefaultValueUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDatabase;
@@ -5753,6 +5754,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     private boolean skipInsertColumn(DBRecordData recordData, String columnName) {
         DBColumn column = recordData.column(columnName);
         if (column != null && column.isGenerated()) {
+            return true;
+        }
+        if (column != null && recordData.value(columnName) == null
+                && ShellPostgresqlDefaultValueUtil.isUnresolvedDefault(column.getDefaultValue())) {
+            // 新建行未填值且默认值是函数/表达式/复合类型（如 now()、gen_random_uuid()）时，
+            // 省略该列让数据库按 DEFAULT 计算，而不是写入显式 NULL 或把表达式原文当数据写入。
             return true;
         }
         if (column != null && (column.isAutoIncrement() || column.isDefaultValueSequence())) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
@@ -8,6 +9,7 @@ import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataTransportHandler;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -101,7 +103,10 @@ public class DamengDataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return null;
+        // 达梦模式即登录用户同名 schema；此前返回 null 会回退选中首个系统模式导致导出页表列表为空
+        ShellConnect connect = ((ShellDamengClient) client).getShellConnect();
+        String user = connect == null ? null : connect.getUser();
+        return StringUtil.isBlank(user) ? null : user;
     }
 
     @Override

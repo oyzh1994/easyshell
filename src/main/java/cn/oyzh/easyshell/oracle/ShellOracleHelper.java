@@ -238,10 +238,17 @@ public class ShellOracleHelper {
      */
     public static boolean isViewUpdatable(Connection connection, String schema, String viewName) throws Exception {
         try {
+            // ALL_UPDATABLE_COLUMNS 对 WITH READ ONLY 视图仍可能把 XMLTYPE 等列标成
+            // UPDATABLE='YES'，不能只看列可更新标志，必须同时排除视图级的显式只读。
             String sql = """
                     SELECT CASE WHEN COUNT(*) > 0 THEN 'Y' ELSE 'N' END AS IS_UPDATABLE
-                    FROM ALL_UPDATABLE_COLUMNS
-                    WHERE OWNER = ? AND TABLE_NAME = ?
+                    FROM ALL_UPDATABLE_COLUMNS C
+                    JOIN ALL_VIEWS V
+                      ON V.OWNER = C.OWNER
+                     AND V.VIEW_NAME = C.TABLE_NAME
+                    WHERE C.OWNER = ? AND C.TABLE_NAME = ?
+                    AND C.UPDATABLE = 'YES'
+                    AND V.READ_ONLY = 'N'
                     """;
             DBUtil.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -275,11 +282,12 @@ public class ShellOracleHelper {
      */
     public static String getViewReadOnly(Connection connection, String schema, String viewName) throws Exception {
         try {
+            // 只读选项对应视图定义中的显式 WITH READ ONLY，必须取 ALL_VIEWS.READ_ONLY；
+            // ALL_UPDATABLE_COLUMNS 会把 WITH READ ONLY 视图中的 XMLTYPE 等列误报为 UPDATABLE='YES'。
             String sql = """
-                    SELECT CASE WHEN COUNT(*) > 0 THEN 'Y' ELSE 'N' END AS READ_ONLY
-                    FROM ALL_UPDATABLE_COLUMNS
-                    WHERE OWNER = ? AND TABLE_NAME = ?
-                    AND UPDATABLE = 'YES'
+                    SELECT READ_ONLY
+                    FROM ALL_VIEWS
+                    WHERE OWNER = ? AND VIEW_NAME = ?
                     """;
             DBUtil.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -291,7 +299,7 @@ public class ShellOracleHelper {
             DBUtil.printMetaData(resultSet);
             String readOnly = null;
             if (resultSet.next()) {
-                readOnly = "Y".equalsIgnoreCase(resultSet.getString("READ_ONLY")) ? "N" : "Y";
+                readOnly = StringUtil.equalsIgnoreCase("Y", resultSet.getString("READ_ONLY")) ? "Y" : "N";
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
@@ -300,6 +308,19 @@ public class ShellOracleHelper {
             ex.printStackTrace();
         }
         return null;
+    }
+
+    /**
+     * 视图定义中是否包含显式 WITH READ ONLY 子句
+     *
+     * @param definition 视图定义
+     * @return 是否只读
+     */
+    public static boolean isViewReadOnly(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return false;
+        }
+        return VIEW_READ_ONLY_PATTERN.matcher(definition.strip()).find();
     }
 
     //    public static Map<String, String> getViewInfo(Connection connection, String dbName, String viewName) throws Exception {

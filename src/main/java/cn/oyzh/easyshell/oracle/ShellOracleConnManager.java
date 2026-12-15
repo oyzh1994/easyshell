@@ -34,6 +34,10 @@ public class ShellOracleConnManager extends DBConnManager {
         properties.setProperty("oracle.jdbc.jsonDefaultGetObjectType", "java.lang.String");
         // Oracle 23c VECTOR列同样没有JDBC默认转换
         properties.setProperty("oracle.jdbc.vectorDefaultGetObjectType", "String");
+        // LONG 列（如 ALL_TRIGGERS.TRIGGER_BODY、ALL_VIEWS.TEXT）默认按连接流式读取；
+        // 应用多个后台加载任务可能共用同一模式连接，另一条语句执行会关闭前一条 LONG 流，
+        // 偶发 ORA-17027: 流已被关闭。开启后按 fetch size 预取 LONG 列，避免连接级流竞争。
+        properties.setProperty("oracle.jdbc.useFetchSizeWithLongColumn", "true");
         if (config.isUseSSL()) {
             properties.setProperty("oracle.net.ssl_server_dn_match", "true");
         }

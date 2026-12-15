@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportColumn;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataImportFile;
@@ -110,7 +111,21 @@ public class MongoDataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return null;
+        // 此前返回 null 会回退选中 listDatabases 排序首个系统库（admin/config/local），集合列表为空
+        try {
+            List<MongoDatabase> databases = ((ShellMongoClient) client).listDatabases();
+            for (MongoDatabase database : databases) {
+                String name = database.getName();
+                if (StringUtil.isNotBlank(name) && !"admin".equals(name) && !"config".equals(name) && !"local".equals(name)) {
+                    return name;
+                }
+            }
+            // 仅存在系统库时退回首个库，保持与下拉框候选项一致
+            return databases.isEmpty() ? null : databases.get(0).getName();
+        } catch (Exception ex) {
+            // 无法列库时返回 null 由页面兜底
+            return null;
+        }
     }
 
     @Override

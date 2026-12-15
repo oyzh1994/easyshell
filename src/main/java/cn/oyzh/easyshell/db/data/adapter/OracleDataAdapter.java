@@ -1,11 +1,13 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataDumpHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -105,7 +107,11 @@ public class OracleDataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return null;
+        // Oracle 模式即登录用户同名 schema；此前返回 null 会让页面回退选中 ALL_USERS 排序首个系统用户（如 ANONYMOUS），
+        // 导致导出页表列表为空
+        ShellConnect connect = ((ShellOracleClient) client).getShellConnect();
+        String user = connect == null ? null : connect.getUser();
+        return StringUtil.isBlank(user) ? null : user;
     }
 
     @Override

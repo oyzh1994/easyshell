@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.record;
 
+import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDefaultValueUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -78,6 +79,9 @@ public final class ShellRecordUtil {
     public static Object normalizeNewRecordDefault(Object defaultValue, DBDialect dialect) {
         if (dialect == DBDialect.SQLSERVER) {
             return ShellSqlServerDataUtil.defaultValueData(defaultValue);
+        }
+        if (dialect == DBDialect.POSTGRESQL) {
+            return ShellPostgresqlDefaultValueUtil.defaultValueData(defaultValue);
         }
         return DBUtil.unwrapData(defaultValue, dialect);
     }

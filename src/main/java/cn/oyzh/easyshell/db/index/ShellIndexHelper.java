@@ -371,6 +371,41 @@ public class ShellIndexHelper {
     }
 
     /**
+     * Oracle 表设计页允许选择的索引方式。
+     * <p>
+     * 当前生成器只有普通 B-tree 与位图两种可落地 DDL；通用下拉清单里的 FUNCTION
+     * 虽然 Oracle 本身支持函数索引，但 Oracle 没有 {@code CREATE FUNCTION INDEX}
+     * 语法，函数索引必须把列写成表达式（如 {@code UPPER(col)}）。表设计页只能从
+     * 字段列表选择普通列，生成器会忽略 FUNCTION 并按普通列创建，刷新后数据字典
+     * 回显 BTREE，属于“选了但没生效”的假支持。这里只保留当前可落地的选项；
+     * 数据字典中真实存在的函数索引仍通过 {@code currentMethod} 补入用于回显。
+     * </p>
+     */
+    private static final List<String> ORACLE_SELECTABLE_INDEX_METHODS =
+            List.of("", "BTREE", "BITMAP");
+
+    /**
+     * 获取 Oracle 索引方式下拉项。
+     *
+     * @param currentMethod 当前索引已有方式，可为 null
+     * @return 下拉项；已有但不可新建的方式会补入列表，保证旧索引回显真实值
+     */
+    public static List<String> oracleIndexMethodOptions(String currentMethod) {
+        if (StringUtil.isBlank(currentMethod)) {
+            return ORACLE_SELECTABLE_INDEX_METHODS;
+        }
+        String normalized = currentMethod.trim().toUpperCase(Locale.ROOT);
+        boolean exists = ORACLE_SELECTABLE_INDEX_METHODS.stream()
+                .anyMatch(method -> StringUtil.equalsIgnoreCase(method, normalized));
+        if (exists) {
+            return ORACLE_SELECTABLE_INDEX_METHODS;
+        }
+        List<String> options = new ArrayList<>(ORACLE_SELECTABLE_INDEX_METHODS);
+        options.add(normalized);
+        return options;
+    }
+
+    /**
      * 达梦空间类型判定。
      * <p>
      * 达梦的 {@code CREATE SPATIAL INDEX} 只能建立在空间列上（如 {@code ST_GEOMETRY}、

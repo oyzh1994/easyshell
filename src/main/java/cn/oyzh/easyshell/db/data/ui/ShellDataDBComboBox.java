@@ -48,7 +48,22 @@ public class ShellDataDBComboBox extends FXComboBox<String> {
             this.setItem(scopes);
         }
         if (StringUtil.isNotBlank(defaultScope)) {
-            this.select(defaultScope);
+            // 登录用户与库中实际模式名可能大小写不一致（如 Oracle 用户 demo 对应模式 DEMO），
+            // 按候选项忽略大小写匹配后再选中，避免未选中而回退到首个系统用户
+            String target = defaultScope;
+            if (CollectionUtil.isNotEmpty(scopes)) {
+                for (String scope : scopes) {
+                    if (StringUtil.equalsIgnoreCase(scope, defaultScope)) {
+                        target = scope;
+                        break;
+                    }
+                }
+            }
+            // 方言默认作用域未出现在候选中时补充为可选，保证仍按默认作用域加载对象
+            if (!this.containsItem(target)) {
+                this.addItem(target);
+            }
+            this.select(target);
         }
     }
 

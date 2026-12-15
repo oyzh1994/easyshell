@@ -5,7 +5,10 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.fx.db.DBDialect;
+
+import java.util.List;
 
 /**
  * Oracle索引
@@ -41,6 +44,21 @@ public class OracleIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         } else {
             this.setMethod("BTREE");
         }
+    }
+
+    /**
+     * Oracle 索引方式可选清单。
+     * <p>
+     * 通用下拉框把 Oracle 与 DB2 归为一组给出 BTREE/BITMAP/FUNCTION，但当前表设计
+     * 生成器没有函数索引的表达式列支持，选择 FUNCTION 实际只会创建成普通 B-tree 索引，
+     * 保存刷新后回显 BTREE。这里按真实 DDL 能力裁剪选项；若当前索引从数据字典回读
+     * 到已有 FUNCTION（真实函数索引），则补入该项保证回显真实值。
+     *
+     * @return Oracle 可创建的索引方式选项
+     */
+    @Override
+    protected List<String> methodItems() {
+        return ShellIndexHelper.oracleIndexMethodOptions(this.getMethod());
     }
 
     @Override

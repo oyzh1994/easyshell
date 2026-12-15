@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.oracle.object.OracleProcedure;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleTrigger;
 import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
 import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
@@ -45,12 +46,14 @@ import org.junit.runners.Parameterized;
 import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -218,6 +221,39 @@ public class OracleClientContractIntegrationTest {
     }
 
     /**
+     * WITH READ ONLY 视图只读回显：含 XMLTYPE 列时 ALL_UPDATABLE_COLUMNS 会误报可更新，
+     * 只读选项必须以视图级只读标志为准。
+     */
+    @Test
+    public void readOnlyViewWithXmlColumn() {
+        String tableName = "CONTRACT_VIEW_XML_BASE";
+        String readOnlyView = "CONTRACT_VIEW_XML_RO";
+        String updatableView = "CONTRACT_VIEW_XML_UPD";
+        this.client.executeSqlSimple(null, this.schema,
+                "CREATE TABLE \"" + this.schema + "\".\"" + tableName
+                        + "\" (\"ID\" NUMBER(10), \"XML_COL\" XMLTYPE)");
+        this.client.executeSqlSimple(null, this.schema,
+                "CREATE VIEW \"" + this.schema + "\".\"" + readOnlyView + "\" AS SELECT \"ID\", \"XML_COL\" FROM \""
+                        + this.schema + "\".\"" + tableName + "\" WITH READ ONLY");
+        this.client.executeSqlSimple(null, this.schema,
+                "CREATE VIEW \"" + this.schema + "\".\"" + updatableView + "\" AS SELECT \"ID\", \"XML_COL\" FROM \""
+                        + this.schema + "\".\"" + tableName + "\"");
+        try {
+            OracleView readOnly = this.client.selectView(this.client.viewParam(null, this.schema, readOnlyView));
+            assertNotNull(readOnly);
+            assertFalse("WITH READ ONLY 视图回显应保持只读", readOnly.isUpdatable());
+            assertFalse(readOnly.getDefinition().toUpperCase(Locale.ROOT).contains("WITH READ ONLY"));
+            OracleView updatable = this.client.selectView(this.client.viewParam(null, this.schema, updatableView));
+            assertNotNull(updatable);
+            assertTrue("普通视图应可更新", updatable.isUpdatable());
+        } finally {
+            this.client.dropView(this.client.selectView(this.client.viewParam(null, this.schema, readOnlyView)));
+            this.client.dropView(this.client.selectView(this.client.viewParam(null, this.schema, updatableView)));
+            this.client.dropTable(this.client.table(null, this.schema, tableName));
+        }
+    }
+
+    /**
      * 索引与触发器。
      *
      * <p>Oracle 的索引不带模式前缀的 ON 表语法（{@code indexDropOnTable() == false}），
@@ -254,6 +290,53 @@ public class OracleClientContractIntegrationTest {
         assertFalse(this.client.existIndex(this.client.index(null, this.schema, indexName)));
 
         this.client.dropTable(this.client.table(null, this.schema, tableName));
+    }
+
+    /**
+     * 并发语句下触发器列表的 LONG 列读取不应出现 ORA-17027。
+     *
+     * <p>同模式连接被多个后台任务共用时，主查询的 TRIGGER_BODY（LONG）流会被另一条语句关闭；
+     * 连接开启 oracle.jdbc.useFetchSizeWithLongColumn 后应稳定返回完整定义。</p>
+     */
+    @Test
+    public void triggerListSurvivesConcurrentLongReads() throws Exception {
+        String tableName = "CONTRACT_TRIGGER_LONG";
+        String triggerName = "TRG_CONTRACT_LONG";
+        this.client.createTable(this.table(tableName, "ID", "NAME"));
+        this.client.executeSqlSimple(null, this.schema,
+                "CREATE OR REPLACE TRIGGER \"" + this.schema + "\".\"" + triggerName + "\""
+                        + " BEFORE INSERT ON \"" + this.schema + "\".\"" + tableName + "\""
+                        + " FOR EACH ROW BEGIN NULL; END;");
+        Connection connection = this.client.connection(null, this.schema);
+        connection.setAutoCommit(true);
+        AtomicBoolean running = new AtomicBoolean(true);
+        Thread noise = new Thread(() -> {
+            while (running.get()) {
+                try (Statement statement = connection.createStatement();
+                     ResultSet resultSet = statement.executeQuery("SELECT 1 FROM DUAL")) {
+                    resultSet.next();
+                } catch (Exception ignored) {
+                }
+            }
+        }, "oracle-long-read-concurrency");
+        noise.start();
+        try {
+            for (int i = 0; i < 80; i++) {
+                List<OracleTrigger> triggers = this.client.selectTriggers(
+                        DBTriggerSelectParam.of(null, this.schema, tableName));
+                OracleTrigger trigger = triggers.stream()
+                        .filter(item -> triggerName.equalsIgnoreCase(item.getName()))
+                        .findFirst().orElse(null);
+                assertNotNull(triggers.toString(), trigger);
+                assertNotNull(trigger.getDefinition());
+                assertFalse(trigger.getDefinition().isBlank());
+            }
+        } finally {
+            running.set(false);
+            noise.interrupt();
+            noise.join(3000);
+            this.client.dropTable(this.client.table(null, this.schema, tableName));
+        }
     }
 
     /**
