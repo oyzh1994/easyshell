@@ -251,6 +251,8 @@ public class MongoDataAdapter implements ShellDataAdapter {
         table.setExtension(exportTable.getExtension());
         table.setRecords(exportTable.getRecords());
         table.columns(exportTable.getColumns());
+        // 源对象已预选时公共对象需同步选中状态，否则导出页第二步默认不勾选
+        table.setSelected(exportTable.isSelected());
         return table;
     }
 
