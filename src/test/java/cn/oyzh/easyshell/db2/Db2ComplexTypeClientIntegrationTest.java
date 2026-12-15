@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.db2;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
@@ -80,6 +81,8 @@ import cn.oyzh.fx.db.record.DBRecordFilter;
  */
 public class Db2ComplexTypeClientIntegrationTest {
 
+    private static JdbcDriver testDriver;
+
     private static final String HOST = property("db2.host", "DB2_HOST", "127.0.0.1");
     private static final int PORT = Integer.parseInt(property("db2.port", "DB2_PORT", "15000"));
     private static final String DATABASE = property("db2.database", "DB2_DATABASE", "TESTDB");
@@ -114,6 +117,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         JdbcDriver driver = testDriverManager.importCustom(
                 "DB2 integration driver", driverJar, "com.ibm.db2.jcc.DB2Driver", "DB2");
         assertNotNull(driver);
+        testDriver = driver;
         DBConnManager.configureProvider(testDriverManager, ignored -> {
         });
 
@@ -874,6 +878,14 @@ public class Db2ComplexTypeClientIntegrationTest {
      */
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
+        if (testDriver != null) {
+            var driverVersions = testDriver.getVersions();
+            var driverVersion = driverVersions == null || driverVersions.isEmpty()
+                    ? null : driverVersions.get(0);
+            ShellDBProviderConfig.select(connect, testDriver.getId(),
+                    driverVersion == null ? null : driverVersion.getVersion(),
+                    driverVersion == null ? null : driverVersion.getSource());
+        }
         connect.setType(ShellPrototype.DB2);
         connect.setHost(HOST + ":" + PORT);
         connect.setDatabase(DATABASE);

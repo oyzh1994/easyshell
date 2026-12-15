@@ -137,7 +137,7 @@ public class Db2IntegrationTest {
     public void testPagination() throws Exception {
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT EMP_NO FROM DEMO.EMP ORDER BY EMP_ID OFFSET ? ROWS FETCH NEXT ? ROWS ONLY")) {
+                     "SELECT CODE FROM DEMO.OBJECT_TEST ORDER BY ID OFFSET ? ROWS FETCH NEXT ? ROWS ONLY")) {
             statement.setLong(1, 1);
             statement.setLong(2, 2);
             List<String> codes = new ArrayList<>();
@@ -147,7 +147,7 @@ public class Db2IntegrationTest {
                 }
             }
             assertEquals(2, codes.size());
-            assertEquals(List.of("E0002", "E0003"), codes);
+            assertEquals(List.of("ROOT-2", "CHILD-1"), codes);
         }
     }
 
@@ -166,18 +166,19 @@ public class Db2IntegrationTest {
                     names.add(resultSet.getString(1));
                 }
             }
-            assertTrue(names.toString(), names.contains("DEPT"));
-            assertTrue(names.toString(), names.contains("EMP"));
+            assertTrue(names.toString(), names.contains("OBJECT_TEST"));
+            assertTrue(names.toString(), names.contains("TRIGGER_TARGET"));
+            assertTrue(names.toString(), names.contains("COMPLEX_TYPES"));
         }
         // 中文注释
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
                      "SELECT REMARKS FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TABNAME = ?")) {
             statement.setString(1, "DEMO");
-            statement.setString(2, "EMP");
+            statement.setString(2, "OBJECT_TEST");
             try (ResultSet resultSet = statement.executeQuery()) {
                 assertTrue(resultSet.next());
-                assertEquals("员工表", resultSet.getString(1));
+                assertEquals("数据库对象测试表", resultSet.getString(1));
             }
         }
         // IDENTITY 列
@@ -186,8 +187,8 @@ public class Db2IntegrationTest {
                      "SELECT COLNAME, TYPENAME, IDENTITY FROM SYSCAT.COLUMNS "
                              + "WHERE TABSCHEMA = ? AND TABNAME = ? AND COLNAME = ?")) {
             statement.setString(1, "DEMO");
-            statement.setString(2, "EMP");
-            statement.setString(3, "EMP_ID");
+            statement.setString(2, "OBJECT_TEST");
+            statement.setString(3, "ID");
             try (ResultSet resultSet = statement.executeQuery()) {
                 assertTrue(resultSet.next());
                 assertEquals("INTEGER", resultSet.getString(2));
@@ -207,10 +208,10 @@ public class Db2IntegrationTest {
                              + "ON C.CONSTNAME = K.CONSTNAME AND C.TABSCHEMA = K.TABSCHEMA AND C.TABNAME = K.TABNAME "
                              + "WHERE C.TABSCHEMA = ? AND C.TABNAME = ? AND C.TYPE = 'P' ORDER BY K.COLSEQ")) {
             statement.setString(1, "DEMO");
-            statement.setString(2, "EMP");
+            statement.setString(2, "OBJECT_TEST");
             try (ResultSet resultSet = statement.executeQuery()) {
                 assertTrue(resultSet.next());
-                assertEquals("EMP_ID", resultSet.getString(1));
+                assertEquals("ID", resultSet.getString(1));
             }
         }
         try (Connection connection = connect();
@@ -219,26 +220,29 @@ public class Db2IntegrationTest {
                              + "JOIN SYSCAT.INDEXCOLUSE C ON I.INDSCHEMA = C.INDSCHEMA AND I.INDNAME = C.INDNAME "
                              + "WHERE I.TABSCHEMA = ? AND I.TABNAME = ? ORDER BY I.INDNAME, C.COLSEQ")) {
             statement.setString(1, "DEMO");
-            statement.setString(2, "EMP");
+            statement.setString(2, "OBJECT_TEST");
             List<String> indexes = new ArrayList<>();
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     indexes.add(resultSet.getString(1));
                 }
             }
-            assertTrue(indexes.toString(), indexes.contains("IDX_EMP_NAME"));
+            assertTrue(indexes.toString(), indexes.contains("IDX_OBJECT_TEST_NAME"));
         }
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT CONSTNAME, DELETERULE FROM SYSCAT.REFERENCES WHERE TABSCHEMA = ? AND TABNAME = ?")) {
+                     "SELECT CONSTNAME, DELETERULE FROM SYSCAT.REFERENCES WHERE TABSCHEMA = ? AND TABNAME = ? ORDER BY CONSTNAME")) {
             statement.setString(1, "DEMO");
-            statement.setString(2, "EMP");
+            statement.setString(2, "OBJECT_TEST");
+            List<String> fks = new ArrayList<>();
             try (ResultSet resultSet = statement.executeQuery()) {
-                assertTrue(resultSet.next());
-                assertEquals("FK_EMP_DEPT", resultSet.getString(1));
-                // ON DELETE SET NULL 对应 N
-                assertEquals("N", resultSet.getString(2));
+                while (resultSet.next()) {
+                    if ("FK_OBJECT_TEST_PARENT".equals(resultSet.getString(1))) {
+                        fks.add(resultSet.getString(1) + ":" + resultSet.getString(2));
+                    }
+                }
             }
+            assertTrue(fks.toString(), fks.contains("FK_OBJECT_TEST_PARENT:N"));
         }
     }
 
@@ -251,7 +255,7 @@ public class Db2IntegrationTest {
              PreparedStatement statement = connection.prepareStatement(
                      "SELECT TEXT FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ? AND VIEWNAME = ?")) {
             statement.setString(1, "DEMO");
-            statement.setString(2, "V_EMP_DEPT");
+            statement.setString(2, "V_OBJECT_TEST");
             try (ResultSet resultSet = statement.executeQuery()) {
                 assertTrue(resultSet.next());
                 assertNotNull(resultSet.getString(1));
@@ -259,13 +263,16 @@ public class Db2IntegrationTest {
         }
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT TRIGNAME, TRIGEVENT FROM SYSCAT.TRIGGERS WHERE TRIGSCHEMA = ?")) {
+                     "SELECT TRIGNAME, TRIGEVENT FROM SYSCAT.TRIGGERS WHERE TRIGSCHEMA = ? ORDER BY TRIGNAME")) {
             statement.setString(1, "DEMO");
+            List<String> triggers = new ArrayList<>();
             try (ResultSet resultSet = statement.executeQuery()) {
-                assertTrue(resultSet.next());
-                assertEquals("TRG_EMP_INS", resultSet.getString(1));
-                assertEquals("I", resultSet.getString(2));
+                while (resultSet.next()) {
+                    triggers.add(resultSet.getString(1) + ":" + resultSet.getString(2));
+                }
             }
+            assertTrue(triggers.toString(), triggers.contains("TRG_OBJECT_TEST_INSERT:I"));
+            assertTrue(triggers.toString(), triggers.contains("TRG_OBJECT_TEST_UPDATE:U"));
         }
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
@@ -277,8 +284,8 @@ public class Db2IntegrationTest {
                     routines.add(resultSet.getString(1) + ":" + resultSet.getString(2));
                 }
             }
-            assertTrue(routines.toString(), routines.contains("F_EMP_LEVEL:F"));
-            assertTrue(routines.toString(), routines.contains("P_RAISE_SALARY:P"));
+            assertTrue(routines.toString(), routines.contains("F_ADD:F"));
+            assertTrue(routines.toString(), routines.contains("P_RESET_STATUS:P"));
         }
     }
 
@@ -289,12 +296,12 @@ public class Db2IntegrationTest {
     public void testSequenceValues() throws Exception {
         try (Connection connection = connect();
              Statement statement = connection.createStatement()) {
-            long next = queryLong(statement, "VALUES NEXT VALUE FOR DEMO.SEQ_ORDER");
+            long next = queryLong(statement, "VALUES NEXT VALUE FOR DEMO.SEQ_OBJECT");
             // 序列的起点为 1000，多次运行后当前值会递增，这里只校验语义正确性
             assertTrue("序列当前值应不小于起始值，实际：" + next, next >= 1000L);
-            long previous = queryLong(statement, "VALUES PREVIOUS VALUE FOR DEMO.SEQ_ORDER");
+            long previous = queryLong(statement, "VALUES PREVIOUS VALUE FOR DEMO.SEQ_OBJECT");
             assertEquals("PREVIOUS VALUE FOR 应等于刚取到的 NEXT VALUE", next, previous);
-            long nextAgain = queryLong(statement, "VALUES NEXT VALUE FOR DEMO.SEQ_ORDER");
+            long nextAgain = queryLong(statement, "VALUES NEXT VALUE FOR DEMO.SEQ_OBJECT");
             assertTrue("NEXT VALUE FOR 应递增", nextAgain > next);
         }
     }
@@ -331,24 +338,22 @@ public class Db2IntegrationTest {
      */
     @Test
     public void testLobRoundTrip() throws Exception {
-        String empNo = "T" + System.nanoTime();
+        String marker = "LOB-" + System.nanoTime();
         byte[] binary = new byte[]{1, 2, 3, 4};
         try (Connection connection = connect()) {
             connection.setAutoCommit(false);
             try (PreparedStatement insert = connection.prepareStatement(
-                    "INSERT INTO DEMO.EMP (EMP_NO, EMP_NAME, JOB, RESUME, AVATAR, PROFILE) "
-                            + "VALUES (?, ?, ?, ?, ?, ?)")) {
-                insert.setString(1, empNo);
-                insert.setString(2, "临时员工");
-                insert.setString(3, "测试");
-                insert.setString(4, "简历内容");
-                insert.setBytes(5, binary);
-                insert.setString(6, "<profile><a>1</a></profile>");
+                    "INSERT INTO DEMO.COMPLEX_TYPES (VARCHAR_VALUE, CLOB_VALUE, BLOB_VALUE, XML_VALUE) "
+                            + "VALUES (?, ?, ?, ?)")) {
+                insert.setString(1, marker);
+                insert.setString(2, "简历内容");
+                insert.setBytes(3, binary);
+                insert.setString(4, "<profile><a>1</a></profile>");
                 assertEquals(1, insert.executeUpdate());
             }
             try (PreparedStatement select = connection.prepareStatement(
-                    "SELECT RESUME, AVATAR, PROFILE FROM DEMO.EMP WHERE EMP_NO = ?")) {
-                select.setString(1, empNo);
+                    "SELECT CLOB_VALUE, BLOB_VALUE, XML_VALUE FROM DEMO.COMPLEX_TYPES WHERE VARCHAR_VALUE = ?")) {
+                select.setString(1, marker);
                 try (ResultSet resultSet = select.executeQuery()) {
                     assertTrue(resultSet.next());
                     assertEquals("简历内容", resultSet.getString(1));
@@ -367,7 +372,7 @@ public class Db2IntegrationTest {
     public void testNullParameterWithType() throws Exception {
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT COUNT(*) FROM DEMO.EMP WHERE DEPT_ID = ?")) {
+                     "SELECT COUNT(*) FROM DEMO.OBJECT_TEST WHERE ID = ?")) {
             statement.setNull(1, Types.INTEGER);
             try (ResultSet resultSet = statement.executeQuery()) {
                 assertTrue(resultSet.next());
@@ -434,23 +439,36 @@ public class Db2IntegrationTest {
                 assertTrue(column.getName() + " 缺少 JDBC 类型",
                         column.getJdbcType() != null && column.getJdbcType() != Types.NULL);
             }
-            insertNullRow(connection, insertColumns, marker);
-
-            // UI 新建记录通常使用 SYSCAT 字段元数据，此时没有 JDBC 类型，应回退为 setObject(null)
-            List<Db2Column> catalogColumns = insertColumns.stream().map(column -> {
-                Db2Column copy = new Db2Column();
-                copy.copy(column);
-                copy.setJdbcType(null);
-                return copy;
-            }).toList();
             String fallbackMarker = marker + "-catalog";
-            insertNullRow(connection, catalogColumns, fallbackMarker);
+            try {
+                insertNullRow(connection, insertColumns, marker);
+
+                // UI 新建记录通常使用 SYSCAT 字段元数据，此时没有 JDBC 类型，应回退为 setObject(null)
+                List<Db2Column> catalogColumns = insertColumns.stream().map(column -> {
+                    Db2Column copy = new Db2Column();
+                    copy.copy(column);
+                    copy.setJdbcType(null);
+                    return copy;
+                }).toList();
+                insertNullRow(connection, catalogColumns, fallbackMarker);
+            } finally {
+                // 断言失败时也清理测试行，避免残留数据把 identity 序列拖入冲突导致后续运行假失败
+                try (PreparedStatement cleanup = connection.prepareStatement(
+                        "DELETE FROM DEMO.COMPLEX_TYPES WHERE VARCHAR_VALUE IN (?, ?)")) {
+                    cleanup.setString(1, marker);
+                    cleanup.setString(2, fallbackMarker);
+                    cleanup.executeUpdate();
+                }
+            }
 
             try (PreparedStatement statement = connection.prepareStatement(
-                    "DELETE FROM DEMO.COMPLEX_TYPES WHERE VARCHAR_VALUE IN (?, ?)")) {
+                    "SELECT COUNT(*) FROM DEMO.COMPLEX_TYPES WHERE VARCHAR_VALUE IN (?, ?)")) {
                 statement.setString(1, marker);
                 statement.setString(2, fallbackMarker);
-                assertEquals(2, statement.executeUpdate());
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    assertTrue(resultSet.next());
+                    assertEquals(0, resultSet.getInt(1));
+                }
             }
         }
     }
@@ -491,7 +509,7 @@ public class Db2IntegrationTest {
     public void testExplainPlan() throws Exception {
         try (Connection connection = connect();
              Statement statement = connection.createStatement()) {
-            String explainSql = "EXPLAIN PLAN FOR SELECT EMP_ID, EMP_NAME FROM DEMO.EMP WHERE DEPT_ID = 10";
+            String explainSql = "EXPLAIN PLAN FOR SELECT ID, CODE FROM DEMO.OBJECT_TEST WHERE ID = 1";
             try {
                 statement.execute(explainSql);
             } catch (java.sql.SQLException ex) {
@@ -577,12 +595,12 @@ public class Db2IntegrationTest {
     @Test
     public void testTableDefinitionKeepsIdentity() throws Exception {
         try (Connection connection = connect()) {
-            String ddl = ShellDb2Helper.getTableDefinition(connection, "DEMO", "EMP");
+            String ddl = ShellDb2Helper.getTableDefinition(connection, "DEMO", "OBJECT_TEST");
             assertNotNull(ddl);
-            assertTrue(ddl, ddl.startsWith("CREATE TABLE \"DEMO\".\"EMP\""));
+            assertTrue(ddl, ddl.startsWith("CREATE TABLE \"DEMO\".\"OBJECT_TEST\""));
             assertTrue(ddl, ddl.contains("GENERATED BY DEFAULT AS IDENTITY"));
             assertTrue(ddl, ddl.contains("PRIMARY KEY"));
-            assertTrue(ddl, ddl.contains("\"EMP_NAME\""));
+            assertTrue(ddl, ddl.contains("\"CODE\""));
             // 目录值带定长补白，生成的标识符不能残留空格
             java.util.regex.Matcher quoted = java.util.regex.Pattern.compile("\"([^\"]*)\"").matcher(ddl);
             while (quoted.find()) {
@@ -597,7 +615,7 @@ public class Db2IntegrationTest {
     @Test
     public void testSequenceDefinitionKeepsDataType() throws Exception {
         try (Connection connection = connect()) {
-            String ddl = ShellDb2Helper.getSequenceDefinition(connection, "DEMO", "SEQ_ORDER");
+            String ddl = ShellDb2Helper.getSequenceDefinition(connection, "DEMO", "SEQ_OBJECT");
             assertNotNull(ddl);
             assertTrue(ddl, ddl.startsWith("CREATE SEQUENCE"));
             assertTrue(ddl, ddl.contains("AS BIGINT"));
@@ -620,7 +638,7 @@ public class Db2IntegrationTest {
                       AND R.ROUTINENAME = P.ROUTINENAME
                       AND R.SPECIFICNAME = P.SPECIFICNAME
                      WHERE P.ROUTINESCHEMA = 'DEMO'
-                       AND P.ROUTINENAME = 'P_RAISE_SALARY'
+                       AND P.ROUTINENAME = 'P_RESET_STATUS'
                        AND R.ROUTINETYPE = 'P'
                        AND P.ORDINAL > 0
                      ORDER BY P.ORDINAL
@@ -629,9 +647,8 @@ public class Db2IntegrationTest {
             while (resultSet.next()) {
                 names.add(resultSet.getString("PARMNAME").strip());
             }
-            assertEquals("过程参数数量不符：" + names, 2, names.size());
-            assertTrue(names.toString(), names.contains("P_DEPT_ID"));
-            assertTrue(names.toString(), names.contains("P_RATE"));
+            assertEquals("过程参数数量不符：" + names, 1, names.size());
+            assertTrue(names.toString(), names.contains("P_CODE"));
         }
     }
 

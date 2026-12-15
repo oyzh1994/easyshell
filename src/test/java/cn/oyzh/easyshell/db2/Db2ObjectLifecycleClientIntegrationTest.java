@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.db2;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
@@ -83,6 +84,8 @@ import cn.oyzh.easyshell.exception.ShellException;
  */
 public class Db2ObjectLifecycleClientIntegrationTest {
 
+    private static JdbcDriver testDriver;
+
     private static final String HOST = property("db2.host", "DB2_HOST", "127.0.0.1");
     private static final int PORT = Integer.parseInt(property("db2.port", "DB2_PORT", "15000"));
     private static final String DATABASE = property("db2.database", "DB2_DATABASE", "TESTDB");
@@ -110,6 +113,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         JdbcDriver driver = manager.importCustom(
                 "DB2 object driver", driverJar, "com.ibm.db2.jcc.DB2Driver", "DB2");
         assertNotNull(driver);
+        testDriver = driver;
         DBConnManager.configureProvider(manager, ignored -> {
         });
         client = openClient();
@@ -693,6 +697,66 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             dropFunction(function);
             dropFunction(clone);
             dropFunction(renamed);
+        }
+    }
+
+    /**
+     * DB2 编译型 SQL 标量函数支持 OUT/INOUT 参数：DDL 使用 BEGIN...END、目录回读模式。
+     */
+    @Test
+    public void functionWithOutputParamsSupportsModes() throws Exception {
+        String functionName = "OBJ_FUNC_OUTPUT";
+        dropFunction(functionName);
+        try {
+            Db2Function function = new Db2Function();
+            function.setSchema(SCHEMA);
+            function.setName(functionName);
+            Db2RoutineParam pIn = routineParam("P_IN", "INTEGER", "IN", 1);
+            Db2RoutineParam pOut = routineParam("P_OUT", "INTEGER", "OUT", 2);
+            Db2RoutineParam pInOut = routineParam("P_INOUT", "INTEGER", "IN/OUT", 3);
+            pIn.setFunctionParam(true);
+            pOut.setFunctionParam(true);
+            pInOut.setFunctionParam(true);
+            function.setParams(List.of(pIn, pOut, pInOut));
+            function.setReturnParam(routineParam(null, "INTEGER", "OUT", 0));
+            function.setDefinition("BEGIN SET P_OUT = P_IN + P_INOUT; SET P_INOUT = P_INOUT + 1; RETURN P_OUT; END");
+            DBFunctionCreateParam<Db2Function> param = new DBFunctionCreateParam<>(null, SCHEMA);
+            param.setSchema(SCHEMA);
+            param.setFunction(function);
+            client.createFunction(param);
+
+            Db2Function loaded = client.selectFunction(client.functionParam(null, SCHEMA, functionName));
+            assertNotNull(loaded);
+            String definition = loaded.getCreateDefinition();
+            assertTrue(definition, definition.contains("\"P_OUT\" INTEGER"));
+            assertTrue(definition, definition.contains("OUT \"P_OUT\" INTEGER"));
+            assertTrue(definition, definition.contains("INOUT \"P_INOUT\" INTEGER"));
+            // 含输出参数的函数体必须是 BEGIN...END，不能是 BEGIN ATOMIC
+            assertTrue(definition, definition.contains("BEGIN SET P_OUT"));
+            assertFalse(definition, definition.contains("BEGIN ATOMIC"));
+
+            List<Db2RoutineParam> params = client.listRoutineParam(
+                    new DBRoutineParamSelectParam(null, SCHEMA, functionName, "FUNCTION"));
+            boolean sawIn = false;
+            boolean sawOut = false;
+            boolean sawInOut = false;
+            for (Db2RoutineParam item : params) {
+                if (item.getName() == null) {
+                    continue;
+                }
+                if ("P_IN".equalsIgnoreCase(item.getName())) {
+                    sawIn = "IN".equalsIgnoreCase(item.getMode());
+                } else if ("P_OUT".equalsIgnoreCase(item.getName())) {
+                    sawOut = "OUT".equalsIgnoreCase(item.getMode());
+                } else if ("P_INOUT".equalsIgnoreCase(item.getName())) {
+                    sawInOut = "IN/OUT".equalsIgnoreCase(item.getMode());
+                }
+            }
+            assertTrue("P_IN mode", sawIn);
+            assertTrue("P_OUT mode", sawOut);
+            assertTrue("P_INOUT mode", sawInOut);
+        } finally {
+            dropFunction(functionName);
         }
     }
 
@@ -1306,6 +1370,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
      */
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
+        if (testDriver != null) {
+            var driverVersions = testDriver.getVersions();
+            var driverVersion = driverVersions == null || driverVersions.isEmpty()
+                    ? null : driverVersions.get(0);
+            ShellDBProviderConfig.select(connect, testDriver.getId(),
+                    driverVersion == null ? null : driverVersion.getVersion(),
+                    driverVersion == null ? null : driverVersion.getSource());
+        }
         connect.setType(ShellPrototype.DB2);
         connect.setHost(HOST + ":" + PORT);
         connect.setDatabase(DATABASE);

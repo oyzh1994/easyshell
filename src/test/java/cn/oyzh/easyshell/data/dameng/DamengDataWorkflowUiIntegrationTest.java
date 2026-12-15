@@ -186,8 +186,9 @@ public class DamengDataWorkflowUiIntegrationTest {
         List<String> scopes = adapter.scopes(client);
         assertTrue(scopes.toString(), scopes.contains(SCHEMA));
         assertFalse(adapter.version(client) == null || adapter.version(client).isBlank());
-        // 达梦适配器不给默认作用域，页面打开时需用户自行选择（见本轮文档「已知限制」）
-        assertNull(adapter.defaultScope(client));
+        // 达梦适配器默认作用域取登录用户同名模式（2608bcc94/2608bcc94 前轮修复：避免导出页回退首个系统用户）
+        // assertNull(adapter.defaultScope(client));
+        assertEquals(USER, adapter.defaultScope(client));
 
         assertTrue(names(adapter.objects(client, SCHEMA, ShellDataObjectType.TABLE)).contains(TABLE));
         assertTrue(names(adapter.objects(client, SCHEMA, ShellDataObjectType.VIEW)).contains(VIEW));

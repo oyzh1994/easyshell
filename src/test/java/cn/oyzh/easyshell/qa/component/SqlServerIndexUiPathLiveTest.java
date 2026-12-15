@@ -52,7 +52,7 @@ public class SqlServerIndexUiPathLiveTest {
         String host = System.getProperty("sqlserver.host", "127.0.0.1");
         int port = Integer.parseInt(System.getProperty("sqlserver.port", "14333"));
         String user = System.getProperty("sqlserver.user", "sa");
-        String password = System.getProperty("sqlserver.password", "");
+        String password = System.getProperty("sqlserver.password", cn.oyzh.easyshell.qa.QaDefaults.password("SQLSERVER"));
         String database = System.getProperty("sqlserver.database", "master");
         Assume.assumeTrue("SQLServer endpoint is not reachable", isReachable(host, port));
 

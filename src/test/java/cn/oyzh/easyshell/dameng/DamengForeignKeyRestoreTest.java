@@ -228,7 +228,8 @@ public class DamengForeignKeyRestoreTest {
     // ===== 三、佐证：生成器确为 DROP-before-ADD =====
 
     /**
-     * 变更外键的改表 SQL 先 DROP 旧名、后 ADD 新定义——证明隐式提交下必须有补偿。
+     * 同名同列变更外键：先以临时名 ADD（数据校验发生在此步，失败旧外键完好），
+     * 达梦同列会由 ADD 自动替换旧外键，不能再 DROP；最后 RENAME 临时名到目标名。
      */
     @Test
     public void generatorDropsBeforeAdd() {
@@ -248,21 +249,71 @@ public class DamengForeignKeyRestoreTest {
         param.setForeignKeys(DBForeignKeys.of(List.of(changed)));
         List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
 
-        String drop = "DROP CONSTRAINT \"fk_2ba96\"";
-        String add = "ADD CONSTRAINT \"fk_2ba96\"";
-        int dropAt = -1;
+        String tempName = "fk_2ba96__EASYSHELL_VERIFY";
+        String addTemp = "ADD CONSTRAINT \"" + tempName + "\"";
+        String rename = "RENAME CONSTRAINT \"" + tempName + "\" TO \"fk_2ba96\"";
         int addAt = -1;
+        int renameAt = -1;
         for (int i = 0; i < sqlList.size(); i++) {
-            if (dropAt < 0 && sqlList.get(i).contains(drop)) {
-                dropAt = i;
-            }
-            if (addAt < 0 && sqlList.get(i).contains(add)) {
+            String sql = sqlList.get(i);
+            if (addAt < 0 && sql.contains(addTemp)) {
                 addAt = i;
             }
+            if (renameAt < 0 && sql.contains(rename)) {
+                renameAt = i;
+            }
+            assertFalse("同列变更不应先 DROP 旧名（达梦同列 ADD 会自动替换旧外键）: " + sql,
+                    sql.contains("DROP CONSTRAINT \"fk_2ba96\""));
         }
-        assertTrue("应生成 DROP CONSTRAINT", dropAt >= 0);
-        assertTrue("应生成 ADD CONSTRAINT", addAt >= 0);
-        assertTrue("DROP 必须在 ADD 之前（隐式提交导致失败时旧外键丢失）", dropAt < addAt);
+        assertTrue("应生成临时名 ADD CONSTRAINT", addAt >= 0);
+        assertTrue("应生成 RENAME 临时名到目标名", renameAt >= 0);
+        assertTrue("ADD 临时名必须在 RENAME 之前（数据校验失败时旧外键仍完好）", addAt < renameAt);
+    }
+
+    /**
+     * 不同列/引用表变更外键：临时名 ADD 校验 → DROP 旧名 → RENAME 目标名。
+     * 达梦 DDL 隐式提交，若先 DROP 旧再 ADD 新，新约束校验失败会永久丢失旧外键。
+     */
+    @Test
+    public void generatorTempAddBeforeDropOldWhenColumnsChanged() {
+        DamengForeignKey changed = fk("fk_2ba96", "object_test", "t1", true);
+        changed.setColumns(List.of("t1_id"));
+        changed.setReferencedColumns(List.of("id"));
+        changed.setDeletePolicy("CASCADE");
+        changed.setUpdatePolicy("CASCADE");
+        changed.initStatus();
+        changed.setColumns(List.of("t2_id")); // 列变更：新旧外键可在库中共存，需显式删旧名
+        changed.setUpdatePolicy("SET DEFAULT");
+
+        DamengTable table = new DamengTable();
+        table.setSchema("DEMO");
+        table.setName("object_test");
+        DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
+        param.setTableName("object_test");
+        param.setForeignKeys(DBForeignKeys.of(List.of(changed)));
+        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+
+        String tempName = "fk_2ba96__EASYSHELL_VERIFY";
+        int addAt = -1;
+        int dropAt = -1;
+        int renameAt = -1;
+        for (int i = 0; i < sqlList.size(); i++) {
+            String sql = sqlList.get(i);
+            if (addAt < 0 && sql.contains("ADD CONSTRAINT \"" + tempName + "\"")) {
+                addAt = i;
+            }
+            if (dropAt < 0 && sql.contains("DROP CONSTRAINT \"fk_2ba96\"")) {
+                dropAt = i;
+            }
+            if (renameAt < 0 && sql.contains("RENAME CONSTRAINT \"" + tempName + "\" TO \"fk_2ba96\"")) {
+                renameAt = i;
+            }
+        }
+        assertTrue("应生成临时名 ADD CONSTRAINT: " + sqlList, addAt >= 0);
+        assertTrue("不同列应生成 DROP 旧名: " + sqlList, dropAt >= 0);
+        assertTrue("应生成 RENAME 临时名: " + sqlList, renameAt >= 0);
+        assertTrue("临时名 ADD 必须在 DROP 旧名之前: " + sqlList, addAt < dropAt);
+        assertTrue("RENAME 必须在 DROP 旧名之后: " + sqlList, dropAt < renameAt);
     }
 
     /**

@@ -5,6 +5,14 @@ import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.easyshell.dameng.object.DamengTrigger;
+import cn.oyzh.easyshell.db2.object.Db2Index;
+import cn.oyzh.easyshell.h2.object.H2Index;
+import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
+import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
 import cn.oyzh.easyshell.db.table.ShellDBTableDesignData;
 import cn.oyzh.easyshell.db.table.ShellTableTarget;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -435,7 +443,21 @@ public class ShellDBTableDesignUiTest {
 
         @Override
         public DBIndex newIndex() {
-            return null;
+            // 公共表设计页按 newIndex().supportIndexWhere() 判定索引条件列（PG/SQLite 支持）；
+            // 测试目标必须返回真实方言索引，不能返回 null 触发 NPE
+            // return null;
+            return switch (this.dialect) {
+                case MYSQL -> new MysqlIndex();
+                case MARIADB -> new MariadbIndex();
+                case POSTGRESQL -> new PostgresqlIndex();
+                case ORACLE -> new OracleIndex();
+                case SQLSERVER -> new SqlServerIndex();
+                case DB2 -> new Db2Index();
+                case DAMENG -> new DamengIndex();
+                case H2 -> new H2Index();
+                case SQLITE -> new SQLiteIndex();
+                default -> throw new UnsupportedOperationException("Unsupported dialect: " + this.dialect);
+            };
         }
 
         @Override

@@ -278,6 +278,64 @@ public class MariadbClientContractIntegrationTest {
     }
 
     /**
+     * MariaDB 10.8+ 函数参数支持 OUT/INOUT：创建语句保留模式、目录回读模式不丢失。
+     */
+    @Test
+    public void functionParameterModesSupportOutAndInout() throws Exception {
+        String name = "contract_function_modes";
+        MariadbFunction function = new MariadbFunction();
+        function.setDbName(DATABASE);
+        function.setName(name);
+        function.setCharacteristic("DETERMINISTIC");
+        function.setDefinition("BEGIN SET p_out = p_in + p_io; SET p_io = p_io + 1; RETURN p_out; END");
+        List<MariadbRoutineParam> params = new ArrayList<>();
+        for (String[] item : new String[][]{{"p_in", "IN"}, {"p_out", "OUT"}, {"p_io", "INOUT"}}) {
+            MariadbRoutineParam param = new MariadbRoutineParam();
+            param.setName(item[0]);
+            param.setType("INT");
+            param.setMode(item[1]);
+            param.setFunctionParam(true);
+            params.add(param);
+        }
+        function.setParams(params);
+        MariadbRoutineParam returnParam = new MariadbRoutineParam();
+        returnParam.setType("INT");
+        function.setReturnParam(returnParam);
+        DBFunctionCreateParam<MariadbFunction> createParam = new DBFunctionCreateParam<>(DATABASE, null);
+        createParam.setFunction(function);
+        client.createFunction(createParam);
+        try {
+            String ddl = client.showCreateFunction(client.function(DATABASE, null, name));
+            String upper = ddl.toUpperCase(Locale.ROOT);
+            assertTrue(ddl, upper.contains("`P_OUT` INT"));
+            assertTrue(ddl, upper.contains("OUT `P_OUT` INT"));
+            assertTrue(ddl, upper.contains("INOUT `P_IO` INT"));
+            List<? extends cn.oyzh.fx.db.routine.DBRoutineParam> loaded = client.listFunctionParam(
+                    new DBRoutineParamSelectParam(DATABASE, null, name, "FUNCTION"));
+            boolean sawIn = false;
+            boolean sawOut = false;
+            boolean sawInout = false;
+            for (cn.oyzh.fx.db.routine.DBRoutineParam param : loaded) {
+                if (param.getName() == null) {
+                    continue;
+                }
+                if ("p_in".equalsIgnoreCase(param.getName())) {
+                    sawIn = "IN".equalsIgnoreCase(param.getMode());
+                } else if ("p_out".equalsIgnoreCase(param.getName())) {
+                    sawOut = "OUT".equalsIgnoreCase(param.getMode());
+                } else if ("p_io".equalsIgnoreCase(param.getName())) {
+                    sawInout = "INOUT".equalsIgnoreCase(param.getMode());
+                }
+            }
+            assertTrue("p_in mode", sawIn);
+            assertTrue("p_out mode", sawOut);
+            assertTrue("p_io mode", sawInout);
+        } finally {
+            client.dropFunctionIfExists(client.function(DATABASE, null, name));
+        }
+    }
+
+    /**
      * 批量插入四参入口。
      */
     @Test

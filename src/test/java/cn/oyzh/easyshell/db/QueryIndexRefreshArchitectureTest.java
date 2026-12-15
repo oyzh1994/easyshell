@@ -52,8 +52,11 @@ public class QueryIndexRefreshArchitectureTest {
     public void allDialectsBindRefreshIndex() throws Exception {
         String content = source("db/query/ShellQueryTargets.java");
         for (String util : QUERY_UTILS) {
+            // H2 目标以 root 为作用域变量（root.client()），其余库/模式级目标以 item 为作用域变量；
+            // 两者都必须在 refreshIndex 回调里绑定对应方言工具类，不能漏掉任何一个方言。
+            String receiver = "ShellH2QueryUtil".equals(util) ? "root" : "item";
             assertTrue(util + " 未绑定 refreshIndex",
-                    content.contains(".refreshIndex(() -> " + util + ".refreshIndex(item.client()))"));
+                    content.contains(".refreshIndex(() -> " + util + ".refreshIndex(" + receiver + ".client()))"));
         }
     }
 

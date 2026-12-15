@@ -27,7 +27,9 @@ import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -308,15 +310,40 @@ public class H2ClientContractIntegrationTest {
 
     /**
      * 外键开关与会话级校验：H2 用 SET REFERENTIAL_INTEGRITY 表达；
-     * 存储过程不支持时必须显式拒绝，不能静默成功。
+     * 创建过程缺少例程对象时必须显式拒绝，不能静默成功。
      */
     @Test
-    public void foreignKeySwitchAndUnsupportedProcedures() {
+    public void foreignKeySwitchAndProcedureRequiresRoutine() throws Exception {
         client.setForeignKeyChecks(null, false);
         client.setForeignKeyChecks(null, true);
 
-        assertThrows(ShellException.class,
+        IllegalArgumentException missing = assertThrows(IllegalArgumentException.class,
                 () -> client.createProcedure(new DBProcedureCreateParam<>(null, SCHEMA)));
+        assertTrue(missing.getMessage(), missing.getMessage().contains("routine"));
+
+        // H2 过程与函数统一走 CREATE ALIAS：合法 H2Routine 过程应能创建、回查、修改、改名并删除
+        H2Routine procedure = new H2Routine();
+        procedure.setSchema(SCHEMA);
+        procedure.setName("P_CONTRACT");
+        procedure.setType("PROCEDURE");
+        procedure.setDefinition("void contract(String value) { System.out.println(value); }");
+        DBProcedureCreateParam<H2Routine> createParam = new DBProcedureCreateParam<>(null, SCHEMA);
+        createParam.setProcedure(procedure);
+        client.createProcedure(createParam);
+        assertNotNull(client.selectProcedure(client.procedureParam(null, SCHEMA, "P_CONTRACT")));
+
+        procedure.setDefinition("void contract(String value) { System.out.print(value); }");
+        DBProcedureAlertParam<H2Routine> alertParam = new DBProcedureAlertParam<>(null, SCHEMA);
+        alertParam.setProcedure(procedure);
+        client.alertProcedure(alertParam);
+        assertTrue(client.selectProcedure(client.procedureParam(null, SCHEMA, "P_CONTRACT"))
+                .getDefinition().contains("System.out.print"));
+
+        client.renameProcedure(new DBRenameParam(null, SCHEMA, "P_CONTRACT", "P_CONTRACT_RENAMED"));
+        assertTrue(client.selectProcedure(client.procedureParam(null, SCHEMA, "P_CONTRACT")) == null);
+        assertNotNull(client.selectProcedure(client.procedureParam(null, SCHEMA, "P_CONTRACT_RENAMED")));
+        client.dropProcedure(client.selectProcedure(client.procedureParam(null, SCHEMA, "P_CONTRACT_RENAMED")));
+        assertTrue(client.selectProcedure(client.procedureParam(null, SCHEMA, "P_CONTRACT_RENAMED")) == null);
     }
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportColumn;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
@@ -112,7 +113,29 @@ public class H2DataAdapter implements ShellDataAdapter {
 
     @Override
     public String defaultScope(Object client) {
-        return ((ShellH2Client) client).schema();
+        // 旧实现固定返回 schema()（PUBLIC）。H2 单库多模式下业务表常建在自定义模式（如 DEMO），
+        // 从连接标签页工具栏进入导出/传输页时不指定作用域会选中空 PUBLIC，对象列表为空。
+        // 现优先 PUBLIC（有对象时保持原行为），为空则回退首个含用户对象的非系统模式，再兜底 PUBLIC。
+        // return ((ShellH2Client) client).schema();
+        ShellH2Client dbClient = (ShellH2Client) client;
+        String preferred = dbClient.schema();
+        try {
+            if (!this.exportObjects(dbClient, preferred).isEmpty()) {
+                return preferred;
+            }
+            for (String scope : this.scopes(client)) {
+                if (StringUtil.equalsIgnoreCase(scope, preferred)
+                        || "INFORMATION_SCHEMA".equalsIgnoreCase(scope)) {
+                    continue;
+                }
+                if (!this.exportObjects(dbClient, scope).isEmpty()) {
+                    return scope;
+                }
+            }
+        } catch (Exception ex) {
+            // 元数据读取失败时保持原有默认作用域，由页面后续流程报错
+        }
+        return preferred;
     }
 
     @Override

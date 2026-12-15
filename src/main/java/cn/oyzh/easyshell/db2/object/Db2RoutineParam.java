@@ -23,10 +23,12 @@ public class Db2RoutineParam extends ShellDBRoutineParamBase {
         super(DBDialect.DB2);
     }
 
-    @Override
-    protected boolean modeInputOnly() {
-        return this.isFunctionParam();
-    }
+    // DB2 编译型 SQL 标量函数支持 OUT/INOUT（实测 11.5 可创建），不再覆盖为仅输入；
+    // 旧限制基于「SQL 函数只支持 IN」的过时假设，已由基类按方言判断（仅 MySQL/SQL Server 仅 IN）。
+    // @Override
+    // protected boolean modeInputOnly() {
+    //     return this.isFunctionParam();
+    // }
 
     @Override
     public boolean isReturnParam() {
@@ -35,8 +37,11 @@ public class Db2RoutineParam extends ShellDBRoutineParamBase {
     @Override
     public String getDefinition(boolean mode) {
         String definition = "";
-        // DB2 的双向参数关键字是 INOUT（一个词），不是 IN OUT
-        if (!this.isFunctionParam() && StringUtil.isNotBlank(this.getMode())) {
+        // DB2 的双向参数关键字是 INOUT（一个词），不是 IN OUT。
+        // 编译型 SQL 标量函数支持 OUT/INOUT（需复合 BEGIN...END 体，见 ShellDb2Helper）；
+        // 函数默认模式为 IN，省略 IN 关键字以保持原有 DDL，OUT/INOUT 必须输出关键字。
+        boolean functionInputMode = this.isFunctionParam() && StringUtil.equalsIgnoreCase(this.getMode(), "IN");
+        if (StringUtil.isNotBlank(this.getMode()) && !functionInputMode) {
             if (StringUtil.containsIgnoreCase(this.getMode(), "IN") && StringUtil.containsIgnoreCase(this.getMode(), "OUT")) {
                 definition += "INOUT ";
             } else if (StringUtil.containsIgnoreCase(this.getMode(), "IN")) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.db2;
 
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -74,13 +75,15 @@ import cn.oyzh.fx.db.param.DBRenameParam;
  * DB2 数据工作流 UI 层真实调用测试。
  *
  * <p>DB2 的作用域只有模式一个维度，页面的「数据库」下拉项就是模式名；
- * {@link Db2DataAdapter#defaultScope(Object)} 返回 {@code null}，打开页面需手动选模式。
+ * {@link Db2DataAdapter#defaultScope(Object)} 默认取登录用户同名模式（2608bcc94 修复导出页空表列表）。
  * 全部用例经 {@link ShellDataAdapters#of(Object)} 解析适配器、回填页面参数后执行处理器，
  * 断言落在真实服务端的 SYSCAT 与真实产出的文件上。</p>
  *
  * @since 2026-12-05
  */
 public class Db2DataWorkflowUiIntegrationTest {
+
+    private static JdbcDriver testDriver;
 
     private static final String HOST = property("db2.host", "DB2_HOST", "127.0.0.1");
 
@@ -155,6 +158,7 @@ public class Db2DataWorkflowUiIntegrationTest {
         JdbcDriver driver = manager.importCustom(
                 "DB2 UI driver", driverJar, "com.ibm.db2.jcc.DB2Driver", "DB2");
         assertNotNull(driver);
+        testDriver = driver;
         DBConnManager.configureProvider(manager, ignored -> {
         });
         try {
@@ -214,8 +218,8 @@ public class Db2DataWorkflowUiIntegrationTest {
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.CUSTOM_TYPE));
 
         assertTrue(adapter.scopes(client).toString(), adapter.scopes(client).contains(SCHEMA));
-        // DB2 只有模式层级，页面打开时没有默认作用域
-        assertNull(adapter.defaultScope(client));
+        // DB2 模式层级：默认作用域取登录用户同名模式，避免打开页面回退到 SYSCAT 等系统模式
+        assertEquals(USER, adapter.defaultScope(client));
         assertFalse(adapter.version(client) == null || adapter.version(client).isBlank());
 
         assertTrue(names(adapter.objects(client, SCHEMA, ShellDataObjectType.TABLE)).contains(TABLE));
@@ -1071,6 +1075,14 @@ public class Db2DataWorkflowUiIntegrationTest {
      */
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
+        if (testDriver != null) {
+            var driverVersions = testDriver.getVersions();
+            var driverVersion = driverVersions == null || driverVersions.isEmpty()
+                    ? null : driverVersions.get(0);
+            ShellDBProviderConfig.select(connect, testDriver.getId(),
+                    driverVersion == null ? null : driverVersion.getVersion(),
+                    driverVersion == null ? null : driverVersion.getSource());
+        }
         connect.setType(ShellPrototype.DB2);
         connect.setHost(HOST + ":" + PORT);
         connect.setDatabase(DATABASE);

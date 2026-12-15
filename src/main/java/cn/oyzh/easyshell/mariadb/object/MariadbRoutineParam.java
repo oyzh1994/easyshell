@@ -24,10 +24,12 @@ public class MariadbRoutineParam extends ShellDBRoutineParamBase {
         super(DBDialect.MARIADB);
     }
 
-    @Override
-    protected boolean modeInputOnly() {
-        return this.isFunctionParam();
-    }
+    // MariaDB 10.8+（MDEV-10654）起函数参数支持 IN/OUT/INOUT/IN OUT，不再覆盖为仅输入；
+    // 旧代码沿用 MySQL 的「函数参数只能 IN」限制，属于过时假设，已由基类按方言判断。
+    // @Override
+    // protected boolean modeInputOnly() {
+    //     return this.isFunctionParam();
+    // }
 
     private ShellMariadbCollationComboBox collationControl;
 

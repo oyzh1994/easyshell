@@ -38,5 +38,8 @@ public final class JavaFxToolkitSupport {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("JavaFX toolkit startup interrupted", ex);
         }
+        // 同 JVM 多 UI 测试类共用 toolkit：禁用隐式退出，避免前一用例关闭最后一个窗口后
+        // JavaFX 进入退出流程，后续用例的 Platform.runLater 永远不执行（表现为 FX task timeout）。
+        Platform.setImplicitExit(false);
     }
 }

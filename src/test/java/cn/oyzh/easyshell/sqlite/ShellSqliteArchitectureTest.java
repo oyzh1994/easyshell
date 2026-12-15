@@ -517,8 +517,8 @@ public class ShellSqliteArchitectureTest {
             CountDownLatch loaded = new CountDownLatch(1);
             Platform.runLater(() -> {
                 try {
-                    assertEquals(" (1)", tableGroups.get().getValue().extra());
-                    assertEquals(" (1)", viewGroups.get().getValue().extra());
+                    assertEquals("(1)", tableGroups.get().getValue().extra());
+                    assertEquals("(1)", viewGroups.get().getValue().extra());
                 } catch (Throwable ex) {
                     error.set(ex);
                 } finally {
@@ -619,13 +619,13 @@ public class ShellSqliteArchitectureTest {
                             .filter(ShellSqliteTableTreeItem.class::isInstance)
                             .map(ShellSqliteTableTreeItem.class::cast)
                             .anyMatch(item -> "new_table".equals(item.tableName())));
-                    assertEquals(" (2)", tableGroup.getValue().extra());
+                    assertEquals("(2)", tableGroup.getValue().extra());
                     assertEquals(2, viewGroup.unfilteredChildrenSize());
                     assertTrue(viewGroup.unfilteredChildren().stream()
                             .filter(ShellSqliteViewTreeItem.class::isInstance)
                             .map(ShellSqliteViewTreeItem.class::cast)
                             .anyMatch(item -> "new_view".equals(item.viewName())));
-                    assertEquals(" (2)", viewGroup.getValue().extra());
+                    assertEquals("(2)", viewGroup.getValue().extra());
 
                     root.addView("new_view");
                     root.addTable("new_table");

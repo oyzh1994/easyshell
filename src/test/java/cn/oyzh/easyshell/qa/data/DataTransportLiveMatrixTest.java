@@ -240,7 +240,8 @@ public class DataTransportLiveMatrixTest {
                 String defaultScope = adapter.defaultScope(source);
                 String scope = StringUtil.isNotBlank(defaultScope) ? defaultScope : sourceScope;
                 ScenarioAssert.isTrue(StringUtil.isNotBlank(scope), "默认作用域不能为空: " + id);
-                ScenarioAssert.isTrue(adapter.scopes(source).contains(scope),
+                // 下拉框按候选项忽略大小写匹配选中（如 db2inst1 → DB2INST1），断言与 UI 选中口径一致
+                ScenarioAssert.isTrue(adapter.scopes(source).stream().anyMatch(s -> s.equalsIgnoreCase(scope)),
                         "默认作用域不在可选列表中: " + scope + ", 可选=" + adapter.scopes(source));
             });
             DataTransportSupport.Lane lane = new DataTransportSupport.Lane(id, driver, source, target,

@@ -4511,10 +4511,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         P.ORDINAL
                     """;
             List<Db2RoutineParam> params = new ArrayList<>();
-            // DB2 函数的参数只有输入方向；过程参数方向从驱动元数据读取
-            Map<Integer, String> modes = function
-                    ? Map.of()
-                    : this.routineParamModes(connection, schema, routineName);
+            // DB2 JCC 不返回函数的参数方向元数据，函数参数方向改为解析 SYSCAT.ROUTINES.TEXT
+            // 的 CREATE 语句参数列表（编译型 SQL 标量函数支持 OUT/INOUT）；
+            // 过程仍优先读驱动元数据，元数据不可用时同样回退到 DDL 解析。
+            Map<Integer, String> modes = this.routineParamModes(connection, schema, routineName);
+            if (function) {
+                String routineText = this.routineText(connection, schema, routineName, routineKind, specificName);
+                Map<Integer, String> ddlModes = ShellDb2Helper.parseRoutineParamModes(routineText);
+                if (!ddlModes.isEmpty()) {
+                    modes = ddlModes;
+                }
+            }
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, routineName);
@@ -4551,6 +4558,36 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ex.printStackTrace();
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * 读取例程在 SYSCAT.ROUTINES.TEXT 中的完整 CREATE 语句。
+     *
+     * @param connection   连接
+     * @param schema       模式名称
+     * @param routineName  例程名称
+     * @param routineKind  例程类型（F/P）
+     * @param specificName 唯一名称
+     * @return CREATE 语句，不存在或失败时返回空串
+     */
+    private String routineText(Connection connection, String schema, String routineName,
+                               String routineKind, String specificName) {
+        String sql = "SELECT TEXT FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? "
+                + "AND ROUTINENAME = ? AND ROUTINETYPE = ? AND SPECIFICNAME = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, routineName);
+            statement.setString(3, routineKind);
+            statement.setString(4, specificName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return StringUtil.blankToDefault(resultSet.getString(1), "");
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("read db2 routine text failed: {}", ex.getMessage());
+        }
+        return "";
     }
 
     /**

@@ -198,11 +198,26 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
      */
     private String defaultSchema(ShellSqlServerClient client, String database) {
         try {
-            // SQL Server的用户默认模式通常是dbo
+            // 旧实现优先 dbo 而不检查是否为空；业务表只建在自定义模式（如 demo）时，
+            // 未指定作用域的工具栏入口会选中「库.dbo」导致导出/传输页对象列表为空。
+            // 现 dbo 含表时保持原行为，否则优先首个含用户表的非系统模式，再兜底原顺序。
+            // if (client.existSchema(database, "dbo")) {
+            //     return "dbo";
+            // }
+            List<SqlServerSchema> schemas = client.selectSchemas(database);
+            if (client.existSchema(database, "dbo") && this.schemaHasTables(client, database, "dbo")) {
+                return "dbo";
+            }
+            for (SqlServerSchema schema : schemas) {
+                String name = schema.getName();
+                if (name != null && !SYSTEM_SCHEMAS.contains(name)
+                        && this.schemaHasTables(client, database, name)) {
+                    return name;
+                }
+            }
             if (client.existSchema(database, "dbo")) {
                 return "dbo";
             }
-            List<SqlServerSchema> schemas = client.selectSchemas(database);
             for (SqlServerSchema schema : schemas) {
                 String name = schema.getName();
                 if (name != null && !SYSTEM_SCHEMAS.contains(name)) {
@@ -213,6 +228,22 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
             // 忽略异常，返回空由界面兜底
         }
         return "dbo";
+    }
+
+    /**
+     * 模式是否包含普通表
+     *
+     * @param client   客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 含表返回 true
+     */
+    private boolean schemaHasTables(ShellSqlServerClient client, String database, String schema) {
+        try {
+            return !client.selectTables(database, schema).isEmpty();
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     @Override

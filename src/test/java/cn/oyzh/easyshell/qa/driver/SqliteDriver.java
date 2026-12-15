@@ -109,6 +109,48 @@ public class SqliteDriver implements DbDriver {
         };
     }
 
+    /**
+     * 临时安装隔离 SQLite provider 并把给定连接钉到导入后的真实 id/版本。
+     *
+     * @param connect 连接
+     * @return 关闭后还原默认 provider 的资源
+     * @throws Exception 导入失败
+     */
+    public static AutoCloseable useTestProvider(ShellConnect connect) throws Exception {
+        DbDriverSupport.initializeDriverContext();
+        Path driverJar = Path.of(Class.forName("org.sqlite.JDBC")
+                .getProtectionDomain().getCodeSource().getLocation().toURI());
+        Path driverRoot = Files.createTempDirectory("easyshell-qa-sqlite-provider-");
+        try {
+            JdbcDriverRegistry registry = new JdbcDriverRegistry(
+                    driverRoot.resolve("drivers"), ShellJdbcDriverContext.SEED_RESOURCE);
+            JdbcDriverManager manager = new JdbcDriverManager(registry);
+            JdbcDriver driver = manager.importCustom(
+                    "QA SQLite driver", driverJar, "org.sqlite.JDBC", "SQLITE");
+            if (driver == null) {
+                throw new IllegalStateException("无法导入 sqlite JDBC provider");
+            }
+            var version = driver.getVersions() == null || driver.getVersions().isEmpty()
+                    ? null : driver.getVersions().get(0);
+            ShellDBProviderConfig.select(connect, driver.getId(),
+                    version == null ? null : version.getVersion(),
+                    version == null ? null : version.getSource());
+            DBConnManager.configureProvider(manager, ignored -> {
+            });
+        } catch (Exception ex) {
+            deleteQuietly(driverRoot);
+            throw ex;
+        }
+        return () -> {
+            try {
+                DBConnManager.configureProvider(ShellJdbcDriverContext.MANAGER, ignored -> {
+                });
+            } finally {
+                deleteQuietly(driverRoot);
+            }
+        };
+    }
+
     private static void deleteQuietly(Path root) {
         if (root == null || !Files.exists(root)) {
             return;

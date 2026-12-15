@@ -56,7 +56,8 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
                     continue;
                 }
                 builder.append("\n")
-                        .append(routineParam.getDefinition(false))
+                        // MariaDB 10.8+ 函数参数支持 OUT/INOUT（默认 IN 省略关键字以兼容旧版本）
+                        .append(routineParam.getDefinition(!StringUtil.equalsIgnoreCase(routineParam.getMode(), "IN")))
                         .append(",");
             }
         }

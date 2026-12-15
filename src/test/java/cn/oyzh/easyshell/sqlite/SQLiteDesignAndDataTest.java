@@ -740,6 +740,14 @@ public class SQLiteDesignAndDataTest {
         assertTrue(base.contains("UNIQUE (parent_id, amount)"));
         assertFalse(base.contains("FOREIGN KEY"));
         assertFalse(base.contains("CHECK (amount >= 0)"));
+
+        // 未显式声明 ON DELETE/ON UPDATE 时按 SQLite 默认策略 NO ACTION 回填，避免设计页回显首项 CASCADE
+        List<SQLiteForeignKey> defaultKeys = SQLiteColumnDefinitionParser.foreignKeys(
+                "CREATE TABLE child2 (id INTEGER PRIMARY KEY, parent_id INTEGER, "
+                        + "FOREIGN KEY (parent_id) REFERENCES parent(id))");
+        assertEquals(1, defaultKeys.size());
+        assertEquals("NO ACTION", defaultKeys.getFirst().getDeletePolicy());
+        assertEquals("NO ACTION", defaultKeys.getFirst().getUpdatePolicy());
     }
 
     /**

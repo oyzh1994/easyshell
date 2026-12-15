@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
@@ -72,15 +73,15 @@ public class RoutineLiveMatrixTest {
     private static final String MYSQL_HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
     private static final int MYSQL_PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
     private static final String MYSQL_USER = property("mysql.user", "MYSQL_USER", "root");
-    private static final String MYSQL_PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "");
+    private static final String MYSQL_PASSWORD = property("mysql.password", "MYSQL_PASSWORD", QaDefaults.password("MYSQL"));
     private static final String MARIA_HOST = property("mariadb.host", "MARIADB_HOST", "127.0.0.1");
     private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
     private static final String MARIA_USER = property("mariadb.user", "MARIADB_USER", "root");
-    private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", "");
+    private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", QaDefaults.password("MARIADB"));
     private static final String DB2_HOST = property("db2.host", "DB2_HOST", "127.0.0.1");
-    private static final int DB2_PORT = Integer.parseInt(property("db2.port", "DB2_PORT", "50000"));
+    private static final int DB2_PORT = Integer.parseInt(property("db2.port", "DB2_PORT", QaDefaults.port("DB2")));
     private static final String DB2_USER = property("db2.user", "DB2_USER", "db2inst1");
-    private static final String DB2_PASSWORD = property("db2.password", "DB2_PASSWORD", "");
+    private static final String DB2_PASSWORD = property("db2.password", "DB2_PASSWORD", QaDefaults.password("DB2"));
     private static final String DB2_DATABASE = property("db2.database", "DB2_DATABASE", "TESTDB");
     private static final String DB2_SCHEMA = property("db2.schema", "DB2_SCHEMA", DB2_USER).toUpperCase(java.util.Locale.ROOT);
 
