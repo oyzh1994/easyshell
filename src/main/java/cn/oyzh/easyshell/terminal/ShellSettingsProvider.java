@@ -29,7 +29,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Arrays;
 import java.util.List;
 
-
 /**
  * shell终端设置提供者
  *

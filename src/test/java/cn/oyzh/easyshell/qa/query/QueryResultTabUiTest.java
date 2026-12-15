@@ -91,6 +91,78 @@ public class QueryResultTabUiTest {
     }
 
     /**
+     * 连续多次执行 SELECT，每次都应选中第一个结果 tab，而不是回落到信息 tab。
+     * <p>
+     * 回归：旧结果 tab 曾被延迟移除，新结果 tab 先以索引 1 加入，{@code select(1)} 选中了
+     * 即将删除的旧 tab，删除后选中项回落到信息 tab，表现为第二次及以后执行停留在信息页。
+     */
+    @Test
+    public void repeatedSelectKeepsResultTabSelected() throws Throwable {
+        H2Driver driver = new H2Driver();
+        driver.open();
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
+            String table = TABLE + "_SEL_" + suffix;
+            driver.execute("CREATE TABLE " + driver.quote(table) + " (" + driver.quote("ID") + " INTEGER)");
+            driver.execute("INSERT INTO " + driver.quote(table) + " VALUES (1)");
+            ShellDBQueryMainTabController controller = createController(driver);
+            String sql = "SELECT " + driver.quote("ID") + " FROM " + driver.quote(table);
+
+            for (int round = 1; round <= 3; round++) {
+                int finalRound = round;
+                ScenarioAssert.check(driver, matrix, "select-round-" + round, driver.id(), () -> {
+                    try {
+                        runOnFx(() -> {
+                            invoke(controller, "doRun", sql);
+                            return null;
+                        });
+                        // 等待可能的延迟队列任务（如历史遗留的 runLater 移除）全部执行完再读取选中项
+                        String selectedId = runOnFx(() -> {
+                            FXTabPane pane = (FXTabPane) getField(controller, "resultTabPane");
+                            Tab selected = pane.getSelectionModel().getSelectedItem();
+                            return selected == null ? null : selected.getId();
+                        });
+                        int tabCount = runOnFx(() -> {
+                            FXTabPane pane = (FXTabPane) getField(controller, "resultTabPane");
+                            return pane.getTabs().size();
+                        });
+                        ScenarioAssert.equals(2, tabCount,
+                                "第 " + finalRound + " 次 SELECT 后只应保留信息 tab 与一个结果 tab");
+                        ScenarioAssert.equals("resultTab", selectedId,
+                                "第 " + finalRound + " 次 SELECT 应选中结果 tab");
+                    } catch (Throwable ex) {
+                        throw new RuntimeException(ex);
+                    }
+                });
+            }
+
+            ScenarioAssert.check(driver, matrix, "dml-selects-info", driver.id(), () -> {
+                try {
+                    runOnFx(() -> {
+                        invoke(controller, "doRun", "INSERT INTO " + driver.quote(table) + " VALUES (2)");
+                        return null;
+                    });
+                    String selectedId = runOnFx(() -> {
+                        FXTabPane pane = (FXTabPane) getField(controller, "resultTabPane");
+                        Tab selected = pane.getSelectionModel().getSelectedItem();
+                        return selected == null ? null : selected.getId();
+                    });
+                    ScenarioAssert.equals("infoTab", selectedId,
+                            "无结果集的 DML 应选中信息 tab");
+                } catch (Throwable ex) {
+                    throw new RuntimeException(ex);
+                }
+            });
+
+            System.out.println(matrix.render());
+            assertFalse(matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            driver.close();
+        }
+    }
+
+    /**
      * doRun 从后台线程调用时，SQL 保持后台执行，UI 渲染切回 FX 线程。
      */
     @Test

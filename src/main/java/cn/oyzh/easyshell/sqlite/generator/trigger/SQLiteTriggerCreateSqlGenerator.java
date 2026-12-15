@@ -19,7 +19,6 @@ public class SQLiteTriggerCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.SQLITE);
     }
 
-
     /**
      * 生成SQL片段。
      *

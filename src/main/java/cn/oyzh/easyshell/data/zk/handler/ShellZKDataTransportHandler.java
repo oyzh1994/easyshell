@@ -271,4 +271,3 @@ public class ShellZKDataTransportHandler extends DataTransportHandler {
         this.targetCharset = targetCharset;
     }
 }
-

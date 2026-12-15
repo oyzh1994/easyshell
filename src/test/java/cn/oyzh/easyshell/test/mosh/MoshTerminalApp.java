@@ -30,7 +30,6 @@ public class MoshTerminalApp extends Application {
     private TextField inputField, hostField, userField;
     private TextField passField;
 
-
     /**
      * 连接
      */
@@ -73,12 +72,10 @@ public class MoshTerminalApp extends Application {
 //                }
 //            });
 
-
         } catch (Throwable e) {
             e.printStackTrace();
         }
     }
-
 
 //    private byte[] mapKeyToAnsiSequence(KeyEvent event) {
 //        return switch (event.getCode()) {
@@ -194,7 +191,6 @@ public class MoshTerminalApp extends Application {
         HBox box1 = new HBox(button3, button4);
         root.getChildren().add(box1);
 
-
         root.getChildren().add(widget);
         widget.setPrefHeight(600);
         widget.setPrefWidth(800);
@@ -222,6 +218,4 @@ public class MoshTerminalApp extends Application {
 
     }
 
-
 }
-

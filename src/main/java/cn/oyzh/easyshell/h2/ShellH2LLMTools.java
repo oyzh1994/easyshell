@@ -112,7 +112,6 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
         return toolExplainSqlDefault(sql);
     }
 
-
     @Override
     protected String toolText() {
         return "h2_tool.txt";

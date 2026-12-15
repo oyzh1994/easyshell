@@ -20,7 +20,6 @@ public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-
     /**
      * 生成SQL片段
      *

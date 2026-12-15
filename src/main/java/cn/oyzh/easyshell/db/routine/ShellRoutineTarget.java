@@ -110,6 +110,20 @@ public interface ShellRoutineTarget extends DBDialectObject {
     void initRoutineParam(DBRoutineParam param, boolean functionParam);
 
     /**
+     * 是否支持例程注释。
+     * <p>
+     * 只有 MySQL/MariaDB 的 CREATE/ALTER FUNCTION/PROCEDURE 生成器写入 {@code COMMENT}，
+     * 且 {@code INFORMATION_SCHEMA.ROUTINES.ROUTINE_COMMENT} 可回读注释；其余方言的例程
+     * 生成与回读均未实现注释，设计页应移除注释页签，避免编辑后保存无效。
+     *
+     * @return 是否支持
+     */
+    default boolean supportRoutineComment() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+    }
+
+    /**
      * 方言参数表是否展示 charset/collation 列（MySQL/MariaDB 为 true）
      *
      * @return 是否展示字符集列

@@ -36,7 +36,6 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.H2);
     }
 
-
     /**
      * 生成SQL片段
      *

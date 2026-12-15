@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.mongo.condition;
 
-
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBCondition;
 import org.bson.conversions.Bson;

@@ -151,4 +151,3 @@ public class ShellDb2DataRunSqlFileHandler extends DBDataRunFileHandler<String> 
         return false;
     }
 }
-

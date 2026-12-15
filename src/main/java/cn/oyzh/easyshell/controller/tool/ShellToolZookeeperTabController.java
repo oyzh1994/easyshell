@@ -10,7 +10,6 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 
-
 /**
  * shell工具箱 zookeeper业务
  *

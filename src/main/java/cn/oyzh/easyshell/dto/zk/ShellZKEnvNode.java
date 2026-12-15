@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dto.zk;
 
-
 /**
  * zk环境节点
  *

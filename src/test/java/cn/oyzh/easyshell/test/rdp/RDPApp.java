@@ -92,7 +92,6 @@ public class RDPApp extends Application {
         root.getChildren().add(box);
         root.getChildren().add(inputField = new TextField());
 
-
         root.getChildren().add(widget);
         widget.setHeight(600);
         widget.setWidth(800);
@@ -120,6 +119,5 @@ public class RDPApp extends Application {
         }
 
     }
-
 
 }

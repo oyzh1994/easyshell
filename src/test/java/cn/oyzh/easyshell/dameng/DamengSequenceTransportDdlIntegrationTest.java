@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -52,7 +53,7 @@ public class DamengSequenceTransportDdlIntegrationTest {
         connect.setPassword(PASSWORD);
         connect.setConnectTimeOut(15);
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("DAMENG");
+        QaDefaults.loadDriver("DAMENG");
         connection = DriverManager.getConnection("jdbc:dm://" + HOST + ":" + PORT, USER, PASSWORD);
         try (Statement statement = connection.createStatement()) {
             statement.execute("DROP SCHEMA IF EXISTS \"" + SCHEMA + "\" CASCADE");

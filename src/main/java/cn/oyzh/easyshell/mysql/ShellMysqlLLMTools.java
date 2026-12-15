@@ -134,7 +134,6 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
         return toolExplainSql(database, sql);
     }
 
-
     @Override
     protected String toolText() {
         return "mysql_tool.txt";

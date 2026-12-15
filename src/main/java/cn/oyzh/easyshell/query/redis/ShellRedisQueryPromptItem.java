@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.redis;
 
-
 import cn.oyzh.fx.db.query.DBQueryPromptItem;
 
 /**

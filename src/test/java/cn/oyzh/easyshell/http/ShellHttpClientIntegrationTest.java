@@ -219,7 +219,6 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(response.getBody().contains("mock error"));
     }
 
-
     /**
      * 执行decodesGzipHtml响应处理
      *
@@ -237,8 +236,6 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(response.getBody().contains("压缩响应"));
         assertTrue(response.getBody().contains("gzip compressed html"));
     }
-
-
 
     /**
      * 执行sendsURLEncodedBinaryBodies处理
@@ -270,7 +267,6 @@ public class ShellHttpClientIntegrationTest {
             Files.deleteIfExists(file);
         }
     }
-
 
     /**
      * 执行sendsMultipartForm数据文本文件处理
@@ -304,7 +300,6 @@ public class ShellHttpClientIntegrationTest {
             Files.deleteIfExists(file);
         }
     }
-
 
     /**
      * 将savesBinary下载转换为临时文件
@@ -369,7 +364,6 @@ public class ShellHttpClientIntegrationTest {
         }
     }
 
-
     /**
      * 执行head响应HasNo内容ButExposes方法头信息处理
      *
@@ -390,7 +384,6 @@ public class ShellHttpClientIntegrationTest {
                 .findFirst().map(entry -> entry.getValue().getFirst()).orElse(null);
         assertEquals("HEAD", method);
     }
-
 
     /**
      * 执行uploadsMixedForm数据文本文件处理
@@ -474,7 +467,6 @@ public class ShellHttpClientIntegrationTest {
         assertEquals("中文 GBK 响应", this.client.execute(gbk, this.workspace).getBody());
     }
 
-
     /**
      * 执行doesNotDuplicate查询ParametersAlreadyInURL处理
      *
@@ -514,8 +506,6 @@ public class ShellHttpClientIntegrationTest {
                 "https://example.com/api?x=1&q=hello%20world", "x=1&q=hello+world"));
     }
 
-
-
     /**
      * 将sendsNo缓存头信息According转换为Setting
      *
@@ -545,7 +535,6 @@ public class ShellHttpClientIntegrationTest {
             this.workspace.getSettings().setSendNoCacheHeader(old);
         }
     }
-
 
     /**
      * 执行请求SettingsOverrideGlobalNo缓存Redirects处理
@@ -592,7 +581,6 @@ public class ShellHttpClientIntegrationTest {
         }
     }
 
-
     /**
      * 执行请求超时时间OverridesGlobalSetting处理
      *
@@ -621,7 +609,6 @@ public class ShellHttpClientIntegrationTest {
             this.workspace.getSettings().setTimeoutSeconds(oldTimeout);
         }
     }
-
 
     /**
      * 执行handlesCssJavaScriptMarkdownResponses处理
@@ -652,7 +639,6 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(ShellHttpUtil.isTextContent(mdResponse.getContentType()));
     }
 
-
     /**
      * 执行formatsCookieExpirationVariants处理
      */
@@ -674,7 +660,6 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(maxAgeCookies.getFirst().getExpiresText()
                 .matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"));
     }
-
 
     /**
      * 执行rejects响应内容AboveConfigured限制处理
@@ -698,7 +683,6 @@ public class ShellHttpClientIntegrationTest {
         }
     }
 
-
     /**
      * 执行decompressesBrotli响应处理
      *
@@ -711,7 +695,6 @@ public class ShellHttpClientIntegrationTest {
         ShellHttpResponse response = this.client.execute(request, this.workspace);
         assertEquals("Brotli compressed response", response.getBody());
     }
-
 
     /**
      * 执行authenticatesDigestChallenge处理
@@ -729,7 +712,6 @@ public class ShellHttpClientIntegrationTest {
         assertEquals(200, response.getStatusCode());
         assertTrue(response.getBody().contains("\"authenticated\":true"));
     }
-
 
     /**
      * 执行authenticatesOAuth2客户端Credentials处理
@@ -749,7 +731,6 @@ public class ShellHttpClientIntegrationTest {
         assertEquals(200, response.getStatusCode());
         assertTrue(response.getBody().contains("\"authenticated\":true"));
     }
-
 
     /**
      * 执行limitsHttp客户端缓存大小处理

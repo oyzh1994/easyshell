@@ -46,4 +46,3 @@ public class RDPPacket {
      */
     public void setPduData(byte[] pduData) { this.pduData = pduData; }
 }
-

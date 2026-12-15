@@ -75,7 +75,6 @@ public class JedisTlsExample {
     static  String clientCertPath = "/Users/oyzh/IdeaProjects/oyzh/easyshell/docker/redis/ssl/redis.crt";
     static   String clientKeyPath = "/Users/oyzh/IdeaProjects/oyzh/easyshell/docker/redis/ssl/redis.key";
 
-
     /**
      * 创建SslSocket工厂
      *

@@ -136,7 +136,6 @@ public class ShellDamengLLMTools extends AbstractJdbcLLMTools<ShellDamengClient>
         return toolExplainSql(schema, sql);
     }
 
-
     @Override
     protected String toolText() {
         return "dameng_tool.txt";

@@ -17,7 +17,6 @@ public class SqlServerFunctionSqlGenerator extends DBSqlGenerator {
         super(DBDialect.SQLSERVER);
     }
 
-
     /**
      * 生成SQL片段
      *

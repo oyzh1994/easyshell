@@ -1,6 +1,5 @@
 //package cn.oyzh.easyshell.data.oracle.dto;
 
-
 //import cn.oyzh.easyshell.oracle.object.OracleColumn;
 
 ///**

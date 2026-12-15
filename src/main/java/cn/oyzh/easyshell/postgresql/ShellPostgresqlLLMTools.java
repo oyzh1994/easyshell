@@ -136,7 +136,6 @@ public class ShellPostgresqlLLMTools extends AbstractJdbcLLMTools<ShellPostgresq
         return toolExplainSql(schema, sql);
     }
 
-
     @Override
     protected String toolText() {
         return "postgresql_tool.txt";

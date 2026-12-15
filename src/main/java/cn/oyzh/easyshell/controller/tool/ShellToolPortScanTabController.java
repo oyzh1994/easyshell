@@ -17,7 +17,6 @@ import javafx.fxml.FXML;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-
 /**
  * shell工具箱 端口扫描业务
  *
@@ -54,7 +53,6 @@ public class ShellToolPortScanTabController extends SubStageController {
      */
     @FXML
     private FXButton portScanStartBtn;
-
 
     /**
      * 端口扫描地址

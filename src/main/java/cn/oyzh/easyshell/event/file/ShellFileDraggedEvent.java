@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.event.file;
 
-
 import cn.oyzh.event.Event;
 
 import java.io.File;

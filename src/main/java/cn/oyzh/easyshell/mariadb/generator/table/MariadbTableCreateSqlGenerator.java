@@ -29,7 +29,6 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-
     /**
      * 变更标志位
      */

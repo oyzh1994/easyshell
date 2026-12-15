@@ -28,7 +28,6 @@ public class IpmiTest {
     private static final String BMC_PASS = "admin";
     private static final long TIMEOUT_MS = 10000;     // 10s 超时
 
-
     /**
      * 测试
      *
@@ -37,7 +36,6 @@ public class IpmiTest {
     @Test
     public void test() throws Exception {
         System.out.println("test");
-
 
         String bmcIp = "120.24.176.61";
         int port = 2623;

@@ -38,7 +38,6 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DB2);
     }
 
-
     /**
      * 当前数据库是否支持IDENTITY；11g自动降级为序列触发器。
      */

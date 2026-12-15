@@ -22,7 +22,6 @@ public class DamengProcedureAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-
     /**
      * 生成SQL片段
      *

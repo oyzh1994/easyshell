@@ -18,7 +18,6 @@ import javafx.stage.WindowEvent;
 
 import java.awt.image.BufferedImage;
 
-
 /**
  * redis键值二维码业务
  *

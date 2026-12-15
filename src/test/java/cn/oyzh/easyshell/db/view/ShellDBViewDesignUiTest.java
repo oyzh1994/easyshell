@@ -165,6 +165,88 @@ public class ShellDBViewDesignUiTest {
     }
 
     /**
+     * 视图注释能力按方言映射：MySQL/MariaDB/H2/SQLite 不支持视图注释；
+     * 其余支持 COMMENT ON VIEW/TABLE 或扩展属性的方言保留注释。
+     */
+    @Test
+    public void viewCommentSupportFollowsDialect() {
+        for (DBDialect dialect : List.of(DBDialect.MYSQL, DBDialect.MARIADB,
+                DBDialect.H2, DBDialect.SQLITE)) {
+            assertFalse(dialect.name() + " 不应声明支持视图注释",
+                    target(dialect).supportViewComment());
+        }
+        for (DBDialect dialect : List.of(DBDialect.POSTGRESQL, DBDialect.ORACLE,
+                DBDialect.SQLSERVER, DBDialect.DB2, DBDialect.DAMENG)) {
+            assertTrue(dialect.name() + " 应支持视图注释",
+                    target(dialect).supportViewComment());
+        }
+    }
+
+    /**
+     * 不支持视图注释的方言加载设计页后应移除注释页签，支持的方言保留
+     */
+    @Test
+    public void commentTabVisibilityFollowsTarget() throws Throwable {
+        AtomicReference<ShellDBViewDesignTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/view/shellDBViewDesignTab.fxml");
+            ShellDBViewDesignTabController controller = (ShellDBViewDesignTabController) result.getController();
+            controllerRef.set(controller);
+            Field targetField = field("target");
+            Field commentTabField = field("commentTab");
+            Field tabPaneField = field("tabPane");
+
+            targetField.set(controller, target(DBDialect.MYSQL));
+            invokeNoArg(controller, "initCommentTab");
+            return null;
+        });
+        // RichTabPane#removeTab 异步执行，切到下一个 FX 回调再断言移除结果
+        runOnFx(() -> null);
+        runOnFx(() -> {
+            ShellDBViewDesignTabController controller = controllerRef.get();
+            Field commentTabField = field("commentTab");
+            assertFalse("MySQL 不应展示注释页签",
+                    containsTab(controller, field("tabPane"), commentTabField));
+            return null;
+        });
+
+        AtomicReference<ShellDBViewDesignTabController> pgRef = new AtomicReference<>();
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/view/shellDBViewDesignTab.fxml");
+            ShellDBViewDesignTabController controller = (ShellDBViewDesignTabController) result.getController();
+            pgRef.set(controller);
+            Field targetField = field("target");
+            targetField.set(controller, target(DBDialect.POSTGRESQL));
+            invokeNoArg(controller, "initCommentTab");
+            return null;
+        });
+        runOnFx(() -> {
+            assertTrue("PostgreSQL 应保留注释页签",
+                    containsTab(pgRef.get(), field("tabPane"), field("commentTab")));
+            return null;
+        });
+    }
+
+    /**
+     * 反射调用无参私有方法
+     */
+    private static void invokeNoArg(Object target, String name) throws Exception {
+        Method method = ShellDBViewDesignTabController.class.getDeclaredMethod(name);
+        method.setAccessible(true);
+        try {
+            method.invoke(target);
+        } catch (java.lang.reflect.InvocationTargetException ex) {
+            if (ex.getCause() instanceof Error error) {
+                throw error;
+            }
+            if (ex.getCause() instanceof Exception exception) {
+                throw exception;
+            }
+            throw ex;
+        }
+    }
+
+    /**
      * 高级特性页签按目标方言显示或移除
      */
     @Test
@@ -209,9 +291,18 @@ public class ShellDBViewDesignUiTest {
     private static boolean containsAdvancedTab(ShellDBViewDesignTabController controller,
                                                Field tabPaneField,
                                                Field advancedTabField) throws Exception {
+        return containsTab(controller, tabPaneField, advancedTabField);
+    }
+
+    /**
+     * 判断指定页签是否仍在页签面板中
+     */
+    private static boolean containsTab(ShellDBViewDesignTabController controller,
+                                       Field tabPaneField,
+                                       Field tabField) throws Exception {
         RichTabPane tabPane = (RichTabPane) tabPaneField.get(controller);
-        FixedTab advancedTab = (FixedTab) advancedTabField.get(controller);
-        return tabPane.getTabs().contains(advancedTab);
+        FixedTab tab = (FixedTab) tabField.get(controller);
+        return tabPane.getTabs().contains(tab);
     }
 
     /**

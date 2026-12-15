@@ -1252,7 +1252,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("DEFINITION");
                 String checkOption = resultSet.getString("CHECK_OPTION");
                 String securityType = resultSet.getString("SECURITY_TYPE");
-                String tableComment = resultSet.getString("TABLE_COMMENT");
+                // MySQL/MariaDB 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
                 if (entry.isFull()) {
                     //Map<String, String> info = ShellMysqlHelper.getViewInfo(connection, dbName, tableName);
                     //view.setDefiner(info.get("DEFINER"));
@@ -1275,7 +1275,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     view.setCreateDefinition(createView);
                 }
                 view.setName(name);
-                view.setComment(tableComment);
+                // MySQL/MariaDB 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
@@ -1359,7 +1359,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String updatable = resultSet.getString("UPDATABLE");
                 String definition = resultSet.getString("DEFINITION");
                 String checkOption = resultSet.getString("CHECK_OPTION");
-                String tableComment = resultSet.getString("TABLE_COMMENT");
+                // MySQL/MariaDB 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 if (entry.isFull()) {
                     //Map<String, String> info = ShellMysqlHelper.getViewInfo(connection, dbName, tableName);
@@ -1384,7 +1384,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
                 view.setName(name);
                 view.setDbName(dbName);
-                view.setComment(tableComment);
+                // MySQL/MariaDB 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
@@ -2492,7 +2492,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2532,6 +2533,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
+                function.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
@@ -2559,7 +2561,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2601,6 +2604,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
+                function.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(function);
             }
@@ -2624,7 +2628,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2664,6 +2669,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
+                procedure.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
@@ -2692,7 +2698,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2734,6 +2741,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 procedure.setDbName(dbName);
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
+                procedure.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(procedure);
             }
@@ -4041,7 +4049,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
         return false;
     }
-
 
     // ===== 事件（MySQL/MariaDB 专属实现） =====
     @Override

@@ -58,7 +58,6 @@ public class ShellDBEventEventUtil {
         EventUtil.post(event);
     }
 
-
     /**
      * 新增事件对象事件
      *

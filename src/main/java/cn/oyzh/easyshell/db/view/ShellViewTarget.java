@@ -183,6 +183,27 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
     }
 
     /**
+     * 是否支持视图注释。
+     * <p>
+     * MySQL/MariaDB 的 {@code CREATE [OR REPLACE] VIEW} 语法没有 {@code COMMENT} 子句，
+     * 视图本身也没有可持久化的注释，{@code information_schema.TABLES.TABLE_COMMENT} 恒为
+     * {@code "VIEW"}；H2/SQLite 的视图 SQL 生成器同样不写注释。这些方言的视图设计页应隐藏
+     * 注释页签，避免出现“能编辑却保存不上”的假象。
+     *
+     * @return 支持视图注释返回 true
+     */
+    default boolean supportViewComment() {
+        DBDialect dialect = this.getDialect();
+        if (dialect == null) {
+            return false;
+        }
+        return switch (dialect) {
+            case MYSQL, MARIADB, H2, SQLITE -> false;
+            default -> true;
+        };
+    }
+
+    /**
      * 方言高级特性面板 FXML 路径，{@code null} 表示无高级特性、不展示高级特性 Tab
      *
      * @return FXML 路径

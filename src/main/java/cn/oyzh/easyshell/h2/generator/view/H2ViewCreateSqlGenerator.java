@@ -20,7 +20,6 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.H2);
     }
 
-
     /**
      * 生成SQL片段
      *

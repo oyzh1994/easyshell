@@ -24,7 +24,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-
 /**
  * ssh工具类，提供工作目录解析、认证失败处理与连接转换等功能
  *
@@ -771,7 +770,6 @@ public class ShellSSHUtil {
     public static String quotePowerShellArgument(String value) {
         return "'" + value.replace("'", "''") + "'";
     }
-
 
     /**
      * 判断系统信息输出是否可用于展示，避免把命令缺失或权限错误当作有效结果。

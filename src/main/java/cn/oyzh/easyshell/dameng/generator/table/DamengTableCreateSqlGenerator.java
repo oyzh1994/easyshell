@@ -35,7 +35,6 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-
     /**
      * 变更标志位
      */

@@ -22,7 +22,6 @@ public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-
     /**
      * 生成SQL片段
      *

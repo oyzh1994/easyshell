@@ -110,7 +110,6 @@ public class ShellDBTableEventUtil {
         EventUtil.post(event);
     }
 
-
     /**
      * 新增表事件
      *

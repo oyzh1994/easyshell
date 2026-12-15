@@ -172,6 +172,11 @@ public class ShellDBQueryMainTabController extends RichTabController {
 
     /**
      * 清理tab组件
+     * <p>
+     * 必须同步移除旧结果tab：{@link FXTabPane#removeTab(List)} 通过
+     * {@code Platform.runLater} 延迟移除，而随后的新结果tab会被立即添加，导致本次执行时
+     * 旧结果tab仍占据索引 1。此时 {@code select(1)} 会选中即将被删除的旧tab，删除后选中项
+     * 回落到信息tab，表现为第二次及以后执行都停留在信息页。
      */
     private void clearTabs() {
         List<Tab> removes = new ArrayList<>();
@@ -180,7 +185,9 @@ public class ShellDBQueryMainTabController extends RichTabController {
                 removes.add(tab);
             }
         }
-        this.resultTabPane.removeTab(removes);
+        if (!removes.isEmpty()) {
+            FXUtil.runWait(() -> this.resultTabPane.getTabs().removeAll(removes));
+        }
     }
 
     /**

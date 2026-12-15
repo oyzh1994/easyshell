@@ -94,6 +94,9 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
     private FXTextArea comment;
 
     @FXML
+    private FixedTab commentTab;
+
+    @FXML
     private ShellDBEditor preview;
 
     /**
@@ -161,6 +164,7 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
 
     private void doInit() {
         this.initDefinitionEditor();
+        this.initCommentTab();
         this.initAdvancedPane();
         this.initParamTableStyle();
         this.initDBListener();
@@ -182,6 +186,16 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
         this.definitionTab.content(this.definition);
         this.definition.setLineNumbersEnabled(false);
         this.target.bindRoutineCompletion(this.definition);
+    }
+
+    /**
+     * 按方言能力控制注释页签：当前只有 MySQL/MariaDB 的例程 DDL 会写入并回读注释，
+     * 其余方言移除页签，避免编辑后保存无效。
+     */
+    private void initCommentTab() {
+        if (!this.target.supportRoutineComment()) {
+            this.tabPane.removeTab(this.commentTab);
+        }
     }
 
     private void initAdvancedPane() {

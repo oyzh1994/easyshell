@@ -5,12 +5,9 @@ import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.fx.gui.tabs.SubTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -30,19 +27,7 @@ import java.util.ResourceBundle;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellPostgresqlTableColumnExtraController extends SubTabController {
-
-    /**
-     * 默认值组件
-     */
-    @FXML
-    private FXHBox defaultValueBox;
-
-    /**
-     * 默认值
-     */
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
+public class ShellPostgresqlTableColumnExtraController extends ShellDBTableColumnExtraController<PostgresqlColumn, ShellPostgresqlClient> {
 
     /**
      * 字段值组件
@@ -67,18 +52,6 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      */
     @FXML
     private NumberTextField primaryKeySize;
-
-    /**
-     * 自动递增组件
-     */
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    /**
-     * 自动递增
-     */
-    @FXML
-    private FXCheckBox autoIncrement;
 
     /**
      * 自动递增类型
@@ -111,30 +84,6 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
     private FXCheckBox currentTimestamp;
 
     /**
-     * 字段类型组件
-     */
-    @FXML
-    private FXHBox columnKindBox;
-
-    /**
-     * 字段类型（普通列/生成列）
-     */
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    /**
-     * 生成列表达式组件
-     */
-    @FXML
-    private FXHBox generatedExpressionBox;
-
-    /**
-     * 生成列表达式
-     */
-    @FXML
-    private ClearableTextField generatedExpression;
-
-    /**
      * 生成列存储方式组件
      */
     @FXML
@@ -145,16 +94,6 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      */
     @FXML
     private FXComboBox<String> generatedStorage;
-
-    /**
-     * db字段
-     */
-    private PostgresqlColumn column;
-
-    /**
-     * db客户端
-     */
-    private ShellPostgresqlClient dbClient;
 
     /**
      * 应用
@@ -205,11 +144,6 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
     }
 
     /**
-     * 忽略变更标志
-     */
-    private boolean ignoreChanged = false;
-
-    /**
      * 字段类型监听器
      * <p>
      * 必须持有同一个监听器实例：方法引用每次求值都是新对象，取不到旧监听器也就移除不掉，
@@ -242,12 +176,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
         this.primaryKeySize.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
     }
 
-    /**
-     * 执行初始化
-     *
-     * @param column   字段
-     * @param dbClient 客户端
-     */
+    @Override
     public void init(PostgresqlColumn column, ShellPostgresqlClient dbClient) {
         // 移除旧的监听器
         if (this.column != null) {

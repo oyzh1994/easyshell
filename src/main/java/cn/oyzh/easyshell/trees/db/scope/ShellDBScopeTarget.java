@@ -376,7 +376,6 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
 
     // 模型工厂已上移到 ShellDBTreeItem（库节点与模式节点共用），此处不再声明
 
-
     /**
      * 查询函数
      *

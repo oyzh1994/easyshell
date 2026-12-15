@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.exception.zk;
 
-
 /**
  * zk节点无数据读取权限异常
  *

@@ -17,7 +17,6 @@ public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DB2);
     }
 
-
     /**
      * 生成SQL片段
      *

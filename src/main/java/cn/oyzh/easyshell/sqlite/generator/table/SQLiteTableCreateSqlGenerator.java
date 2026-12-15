@@ -33,7 +33,6 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.SQLITE);
     }
 
-
     /**
      * 生成SQL片段
      *

@@ -1,6 +1,5 @@
 //package cn.oyzh.easyshell.data.sqlserver.dto;
 
-
 //import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 
 ///**

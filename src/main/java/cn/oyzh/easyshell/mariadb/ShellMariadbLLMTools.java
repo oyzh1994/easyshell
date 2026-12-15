@@ -134,7 +134,6 @@ public class ShellMariadbLLMTools extends AbstractJdbcLLMTools<ShellMariadbClien
         return toolExplainSql(database, sql);
     }
 
-
     @Override
     protected String toolText() {
         return "mariadb_tool.txt";

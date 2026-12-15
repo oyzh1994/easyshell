@@ -51,6 +51,8 @@ public class MongoScriptUtil {
      * @return 结果字符串
      */
     public static Set<String> functions(Class<?> clazz) {
+        // TODO(reflect): 脚本补全需要把 MongoScriptDatabase/MongoScriptCollection 的公开 API 整体暴露，
+        //     维护列表会与实现漂移，因此按运行时 Class 枚举公开方法；仅读取方法名用于补全。
         Set<String> functions = new HashSet<>();
         Method[] methods = clazz.getMethods();
         for (Method method : methods) {

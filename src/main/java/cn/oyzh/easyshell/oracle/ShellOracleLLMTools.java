@@ -137,7 +137,6 @@ public class ShellOracleLLMTools extends AbstractJdbcLLMTools<ShellOracleClient>
         return toolExplainSql(schema, sql);
     }
 
-
     @Override
     protected String toolText() {
         return "oracle_tool.txt";

@@ -473,4 +473,3 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
         this.config.compress(compress);
     }
 }
-

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.event.db.database;
 
-
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.db.DBDatabase;

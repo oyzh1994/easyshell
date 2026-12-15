@@ -38,7 +38,6 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.H2);
     }
 
-
     /**
      * 生成SQL片段
      *

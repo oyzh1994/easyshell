@@ -37,7 +37,6 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.POSTGRESQL);
     }
 
-
     /**
      * 变更标志位
      */

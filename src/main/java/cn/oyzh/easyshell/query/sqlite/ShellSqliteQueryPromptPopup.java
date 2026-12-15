@@ -34,4 +34,3 @@ public class ShellSqliteQueryPromptPopup extends ShellDBQueryPromptPopup<ShellSq
         }
     }
 }
-

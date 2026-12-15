@@ -21,7 +21,6 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-
     /**
      * 生成SQL片段
      *

@@ -21,7 +21,6 @@ import java.net.URISyntaxException;
  */
 public class SvgTest extends Application {
 
-
     /**
      * 程序入口
      *
@@ -31,7 +30,6 @@ public class SvgTest extends Application {
     public static void main(String[] args) throws URISyntaxException {
         launch(SvgTest.class, args);
     }
-
 
     @Override
     public void start(Stage primaryStage) throws Exception {

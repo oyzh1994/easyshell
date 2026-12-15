@@ -136,7 +136,6 @@ public class ShellDb2LLMTools extends AbstractJdbcLLMTools<ShellDb2Client> {
         return toolExplainSql(schema, sql);
     }
 
-
     @Override
     protected String toolText() {
         return "db2_tool.txt";

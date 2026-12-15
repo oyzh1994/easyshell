@@ -4,7 +4,6 @@ import java.util.Locale;
 import cn.oyzh.i18n.I18nManager;
 import org.apache.zookeeper.server.quorum.QuorumPeer;
 
-
 /**
  * zk集群节点
  *

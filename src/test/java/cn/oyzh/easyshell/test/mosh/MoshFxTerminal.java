@@ -68,7 +68,6 @@ public class MoshFxTerminal extends Application {
         String username = "root";
         int sshPort = 22;
 
-
         try {
             frontend = MoshAutoConnector.connect(host, sshPort, username, password);
             System.out.println("✅ Mosh 连接成功！");

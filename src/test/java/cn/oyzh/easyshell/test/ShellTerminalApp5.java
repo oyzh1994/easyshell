@@ -33,7 +33,6 @@ public class ShellTerminalApp5 extends Application {
     private TextField inputField, hostField, userField;
     private TextField passField;
 
-
     /**
      * 连接
      */
@@ -124,7 +123,6 @@ public class ShellTerminalApp5 extends Application {
                     frontend.sendUserInput(seq);
                 }
             });
-
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -251,7 +249,6 @@ public class ShellTerminalApp5 extends Application {
         HBox box1 = new HBox(button3, button4);
         root.getChildren().add(box1);
 
-
         root.getChildren().add(widget);
         widget.setPrefHeight(600);
         widget.setPrefWidth(800);
@@ -279,6 +276,4 @@ public class ShellTerminalApp5 extends Application {
 
     }
 
-
 }
-

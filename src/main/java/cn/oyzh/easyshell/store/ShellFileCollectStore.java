@@ -64,7 +64,6 @@ public class ShellFileCollectStore extends JdbcStandardStore<ShellFileCollect> {
         return this.delete(param);
     }
 
-
     /**
      * 替换
      *

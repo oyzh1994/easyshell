@@ -250,7 +250,6 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         return null;
     }
 
-
     /**
      * 获取表记录tab
      *

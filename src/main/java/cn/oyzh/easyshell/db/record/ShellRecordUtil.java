@@ -10,6 +10,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * 统一记录页公共工具。
@@ -18,6 +19,12 @@ import java.util.Locale;
  * @since 2026-12-01
  */
 public final class ShellRecordUtil {
+
+    /**
+     * SQL 数值字面量（整数、小数、科学计数法）
+     */
+    private static final Pattern NUMERIC_LITERAL = Pattern.compile(
+            "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?");
 
     /**
      * 构造ShellRecordUtil实例
@@ -84,6 +91,95 @@ public final class ShellRecordUtil {
             return ShellPostgresqlDefaultValueUtil.defaultValueData(defaultValue);
         }
         return DBUtil.unwrapData(defaultValue, dialect);
+    }
+
+    /**
+     * 判断字段当前值是否为尚未求值的默认值表达式。
+     *
+     * <p>SQLite 的 {@code dflt_value}、其它方言的数据字典会把 {@code DEFAULT CURRENT_TIMESTAMP}、
+     * {@code DEFAULT (datetime('now'))} 等表达式回读为不带引号的 SQL 文本。新建行把这个文本填入
+     * 单元格后，如果 INSERT 仍以绑定参数写入，数据库只会把它当成普通字符串，SQLite 会静默存成
+     * 字面量 {@code CURRENT_TIMESTAMP}，MySQL 等严格方言则直接报错。因此当字段值就是该列声明的
+     * 非字面量默认值表达式时，应把该列从 INSERT 中省略，交给数据库按 DEFAULT 求值。</p>
+     *
+     * @param column 字段
+     * @param value  当前值
+     * @return 是未求值的默认值表达式返回 true
+     */
+    public static boolean isUnresolvedDefaultExpression(DBColumn column, Object value) {
+        if (column == null || !(value instanceof CharSequence valueText)) {
+            return false;
+        }
+        Object defaultValue = column.getDefaultValue();
+        if (!(defaultValue instanceof CharSequence defaultText)) {
+            return false;
+        }
+        String valueExpr = stripOuterParentheses(valueText.toString());
+        String defaultExpr = stripOuterParentheses(defaultText.toString());
+        if (valueExpr.isEmpty() || defaultExpr.isEmpty()) {
+            return false;
+        }
+        if (!valueExpr.equalsIgnoreCase(defaultExpr)) {
+            return false;
+        }
+        return isExpressionText(defaultExpr);
+    }
+
+    /**
+     * 去除包裹整个表达式的最外层括号。
+     *
+     * @param text 文本
+     * @return 去括号后的文本
+     */
+    private static String stripOuterParentheses(String text) {
+        String result = text == null ? "" : text.trim();
+        while (result.length() >= 2 && result.charAt(0) == '('
+                && result.charAt(result.length() - 1) == ')') {
+            int depth = 0;
+            boolean wrapsWhole = true;
+            for (int index = 0; index < result.length(); index++) {
+                char current = result.charAt(index);
+                if (current == '(') {
+                    depth++;
+                } else if (current == ')') {
+                    depth--;
+                    if (depth == 0 && index < result.length() - 1) {
+                        wrapsWhole = false;
+                        break;
+                    }
+                }
+            }
+            if (!wrapsWhole || depth != 0) {
+                break;
+            }
+            result = result.substring(1, result.length() - 1).trim();
+        }
+        return result;
+    }
+
+    /**
+     * 判断默认值文本是否为 SQL 表达式（而非字符串、数值、NULL、布尔或二进制字面量）。
+     *
+     * @param text 去括号后的默认值文本
+     * @return 是表达式返回 true
+     */
+    private static boolean isExpressionText(String text) {
+        if (text.length() >= 2) {
+            char first = text.charAt(0);
+            char last = text.charAt(text.length() - 1);
+            if ((first == '\'' && last == '\'') || (first == '"' && last == '"')) {
+                return false;
+            }
+            if (text.length() >= 3 && (first == 'x' || first == 'X') && text.charAt(1) == '\''
+                    && last == '\'') {
+                return false;
+            }
+        }
+        if (text.equalsIgnoreCase("NULL") || text.equalsIgnoreCase("TRUE")
+                || text.equalsIgnoreCase("FALSE")) {
+            return false;
+        }
+        return !NUMERIC_LITERAL.matcher(text).matches();
     }
 
     /**

@@ -35,7 +35,6 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.SQLSERVER);
     }
 
-
     /**
      * 变更标志位
      */

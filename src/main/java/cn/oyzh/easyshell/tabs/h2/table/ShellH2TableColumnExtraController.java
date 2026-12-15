@@ -1,14 +1,11 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.column.DBColumnKindComboBox;
-import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Column;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
-import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
@@ -18,25 +15,7 @@ import javafx.fxml.FXML;
  *
  * @since 2026-11-03
  */
-public class ShellH2TableColumnExtraController extends SubTabController {
-
-    @FXML
-    private FXHBox columnKindBox;
-
-    @FXML
-    private DBColumnKindComboBox columnKind;
-
-    @FXML
-    private FXHBox defaultValueBox;
-
-    @FXML
-    private DBDefaultValueTextFiled defaultValue;
-
-    @FXML
-    private FXHBox autoIncrementBox;
-
-    @FXML
-    private FXCheckBox autoIncrement;
+public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraController<H2Column, ShellH2Client> {
 
     @FXML
     private FXHBox checkBox;
@@ -44,31 +23,14 @@ public class ShellH2TableColumnExtraController extends SubTabController {
     @FXML
     private ClearableTextField check;
 
-    @FXML
-    private FXHBox generatedExpressionBox;
-
-    @FXML
-    private ClearableTextField generatedExpression;
-
-    private H2Column column;
-
-    private ShellH2Client client;
-
-    private boolean ignoreChanged;
-
     private final ChangeListener<String> typeListener =
             (observable, oldValue, newValue) -> this.doInit();
 
     private final ChangeListener<Boolean> primaryKeyListener =
             (observable, oldValue, newValue) -> this.doInit();
 
-    /**
-     * 初始化
-     *
-     * @param column 字段
-     * @param client 客户端
-     */
-    public void init(H2Column column, ShellH2Client client) {
+    @Override
+    public void init(H2Column column, ShellH2Client dbClient) {
         this.ignoreChanged = true;
         try {
             if (this.column != null) {
@@ -76,7 +38,7 @@ public class ShellH2TableColumnExtraController extends SubTabController {
                 this.column.primaryKeyProperty().removeListener(this.primaryKeyListener);
             }
             this.column = column;
-            this.client = client;
+            this.dbClient = dbClient;
             if (this.column != null) {
                 this.column.typeProperty().addListener(this.typeListener);
                 this.column.primaryKeyProperty().addListener(this.primaryKeyListener);

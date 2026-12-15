@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.ssh.process;
 
-
 /**
  * 进程属性
  *

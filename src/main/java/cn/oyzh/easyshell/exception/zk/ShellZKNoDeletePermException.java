@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.exception.zk;
 
-
 /**
  * zk节点无删除权限异常
  *

@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.llm.mcp;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import java.util.Locale;
 
-
 /**
  * MCP Server 连接检查状态。
  *

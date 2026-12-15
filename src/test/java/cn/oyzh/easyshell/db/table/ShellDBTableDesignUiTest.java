@@ -25,10 +25,12 @@ import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.ui.DBStatusTableView;
+import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
@@ -124,7 +126,7 @@ public class ShellDBTableDesignUiTest {
         assertTrue("SQLite 应显示索引条件列", sqlite.showIndexWhere());
         assertFalse("SQLite 不应显示索引注释列", sqlite.showIndexComment());
         assertFalse("SQLite 不应显示字段小数位列", sqlite.showColumnDigits());
-        assertTrue("SQLite 应显示字段注释列（最大公约数）", sqlite.showColumnComment());
+        assertFalse("SQLite 不支持字段注释，不应显示字段注释列", sqlite.showColumnComment());
         assertFalse("SQLite 不应显示外键引用库列", sqlite.showForeignKeyDatabase());
 
         ShellTableTarget h2 = target(DBDialect.H2);
@@ -136,6 +138,71 @@ public class ShellDBTableDesignUiTest {
         assertTrue("MySQL 应显示索引类型列", mysql.showIndexType());
         assertTrue("MySQL 应显示索引方式列", mysql.showIndexMethod());
         assertFalse("MySQL 不应显示索引条件列", mysql.showIndexWhere());
+    }
+
+    /**
+     * 表/字段注释能力按方言真实支持：SQLite 无表注释与字段注释，其余方言均支持
+     */
+    @Test
+    public void tableCommentCapabilityFollowsDialect() {
+        assertFalse("SQLite 不应声明支持表注释", target(DBDialect.SQLITE).supportTableComment());
+        assertFalse("SQLite 不应支持字段注释", target(DBDialect.SQLITE).showColumnComment());
+        for (DBDialect dialect : List.of(DBDialect.MYSQL, DBDialect.MARIADB,
+                DBDialect.POSTGRESQL, DBDialect.ORACLE, DBDialect.SQLSERVER,
+                DBDialect.DB2, DBDialect.DAMENG, DBDialect.H2)) {
+            assertTrue(dialect.name() + " 应支持表注释", target(dialect).supportTableComment());
+            assertTrue(dialect.name() + " 应显示字段注释列", target(dialect).showColumnComment());
+        }
+    }
+
+    /**
+     * SQLite 加载表设计页后应移除注释页签，支持表注释的方言保留注释页签
+     */
+    @Test
+    public void tableCommentTabVisibilityFollowsTarget() throws Throwable {
+        AtomicReference<ShellDBTableDesignTabController> sqliteRef = new AtomicReference<>();
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/table/shellDBTableDesignTab.fxml");
+            ShellDBTableDesignTabController controller =
+                    (ShellDBTableDesignTabController) result.getController();
+            sqliteRef.set(controller);
+            setField(controller, "target", target(DBDialect.SQLITE));
+            invokePrivate(controller, "initCommentTab");
+            return null;
+        });
+        runOnFx(() -> null);
+        runOnFx(() -> {
+            assertFalse("SQLite 不应展示表注释页签", containsCommentTab(sqliteRef.get()));
+            return null;
+        });
+
+        AtomicReference<ShellDBTableDesignTabController> mysqlRef = new AtomicReference<>();
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/table/shellDBTableDesignTab.fxml");
+            ShellDBTableDesignTabController controller =
+                    (ShellDBTableDesignTabController) result.getController();
+            mysqlRef.set(controller);
+            setField(controller, "target", target(DBDialect.MYSQL));
+            invokePrivate(controller, "initCommentTab");
+            return null;
+        });
+        runOnFx(() -> null);
+        runOnFx(() -> {
+            assertTrue("MySQL 应保留表注释页签", containsCommentTab(mysqlRef.get()));
+            return null;
+        });
+    }
+
+    /**
+     * 判断表设计页是否仍保留注释页签
+     */
+    private static boolean containsCommentTab(ShellDBTableDesignTabController controller) throws Exception {
+        Field paneField = field(controller.getClass(), "tabPane");
+        paneField.setAccessible(true);
+        Field tabField = field(controller.getClass(), "commentTab");
+        tabField.setAccessible(true);
+        RichTabPane pane = (RichTabPane) paneField.get(controller);
+        return pane.getTabs().contains(tabField.get(controller));
     }
 
     /**
@@ -445,7 +512,7 @@ public class ShellDBTableDesignUiTest {
         public DBIndex newIndex() {
             // 公共表设计页按 newIndex().supportIndexWhere() 判定索引条件列（PG/SQLite 支持）；
             // 测试目标必须返回真实方言索引，不能返回 null 触发 NPE
-            // return null;
+            // return new DBIndexBase(this.dialect);
             return switch (this.dialect) {
                 case MYSQL -> new MysqlIndex();
                 case MARIADB -> new MariadbIndex();

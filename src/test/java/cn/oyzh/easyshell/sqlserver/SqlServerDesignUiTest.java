@@ -941,7 +941,7 @@ public class SqlServerDesignUiTest {
      * @throws Exception 异常
      */
     private static Object getField(Object target, String name) throws Exception {
-        Field field = target.getClass().getDeclaredField(name);
+        Field field = findField(target.getClass(), name);
         field.setAccessible(true);
         return field.get(target);
     }
@@ -955,9 +955,27 @@ public class SqlServerDesignUiTest {
      * @throws Exception 异常
      */
     private static void setField(Object target, String name, Object value) throws Exception {
-        Field field = target.getClass().getDeclaredField(name);
+        Field field = findField(target.getClass(), name);
         field.setAccessible(true);
         field.set(target, value);
+    }
+
+    /**
+     * 沿继承链查找字段
+     *
+     * @param type 目标类型
+     * @param name 字段名称
+     * @return 字段
+     * @throws Exception 异常
+     */
+    private static Field findField(Class<?> type, String name) throws Exception {
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            try {
+                return current.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        throw new NoSuchFieldException(name);
     }
 
     private static class TestableTableDesignTab extends ShellDBTableDesignTab {

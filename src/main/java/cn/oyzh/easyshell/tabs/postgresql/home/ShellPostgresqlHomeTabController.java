@@ -9,7 +9,6 @@ import cn.oyzh.fx.plus.controls.tab.FXTab;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
-
 /**
  * postgresql主页内容组件
  *

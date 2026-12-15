@@ -228,7 +228,6 @@ private ShellDb2Util() {
     //     return builder.toString();
     // }
 
-
 //    public static String wrap(String name, DBDialect dialect) {
 //        StringBuilder builder = new StringBuilder();
 //        if (dialect == DBDialect.DB2) {

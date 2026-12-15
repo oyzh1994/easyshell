@@ -167,7 +167,6 @@ public class Db2TerminalPane extends DBTerminalPane {
         });
     }
 
-
     /**
      * 是否临时连接
      *

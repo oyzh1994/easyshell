@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.domain;
 
-
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.BooleanUtil;

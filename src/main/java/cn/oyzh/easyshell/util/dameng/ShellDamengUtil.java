@@ -232,7 +232,6 @@ private ShellDamengUtil() {
     //     return builder.toString();
     // }
 
-
 //    public static String wrap(String name, DBDialect dialect) {
 //        StringBuilder builder = new StringBuilder();
 //        if (dialect == DBDialect.DAMENG) {

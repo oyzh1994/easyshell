@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.mongo;
 
-
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;

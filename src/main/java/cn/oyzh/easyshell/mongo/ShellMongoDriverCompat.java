@@ -108,6 +108,8 @@ public final class ShellMongoDriverCompat {
     public static String driverVersion() {
         try {
             Class<?> holder = Class.forName(VERSION_HOLDER);
+            // TODO(reflect): 驱动版本常量没有稳定公开 API，按版本兼容只需读取 VERSION 公共静态字段；
+            //     读取失败时降级为 null，不影响功能。
             Object version = holder.getField("VERSION").get(null);
             return version == null ? null : version.toString();
         } catch (Throwable ex) {

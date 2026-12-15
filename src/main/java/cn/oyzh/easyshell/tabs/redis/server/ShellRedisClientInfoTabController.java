@@ -38,7 +38,6 @@ public class ShellRedisClientInfoTabController extends SubTabController {
     @FXML
     private FXTableView<ShellRedisClientItem> listTable;
 
-
     /**
      * 执行初始化
      *

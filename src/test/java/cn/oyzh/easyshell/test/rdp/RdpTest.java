@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.rdp;
 
-
 import cn.oyzh.common.file.FileUtil;
 import com.sun.jna.platform.win32.Crypt32;
 import com.sun.jna.platform.win32.Crypt32Util;
@@ -195,8 +194,5 @@ public class RdpTest {
         }
         return bytes;
     }
-
-
-
 
 }

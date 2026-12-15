@@ -25,7 +25,6 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.SQLSERVER);
     }
 
-
     /**
      * 生成SQL片段
      *
