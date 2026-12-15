@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
@@ -33,7 +34,7 @@ public class ShellQueryResultMetadataTest {
     @Test
     public void enrichesH2QueryResultAfterReadingRows() throws Exception {
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("H2");
+        QaDefaults.loadDriver("H2");
         try (Connection connection = DriverManager.getConnection(
                 "jdbc:h2:mem:query_result_metadata;DB_CLOSE_DELAY=-1")) {
             try (var statement = connection.createStatement()) {
@@ -69,7 +70,7 @@ public class ShellQueryResultMetadataTest {
     @Test
     public void enrichesSQLiteQueryResultAfterReadingRows() throws Exception {
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("SQLITE");
+        QaDefaults.loadDriver("SQLITE");
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
             try (var statement = connection.createStatement()) {
                 statement.execute("""
@@ -106,7 +107,7 @@ public class ShellQueryResultMetadataTest {
     @Test
     public void explainResultUsesRowsWithoutPreparingTableMetadata() throws Exception {
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("H2");
+        QaDefaults.loadDriver("H2");
         try (Connection connection = DriverManager.getConnection(
                 "jdbc:h2:mem:query_result_explain;DB_CLOSE_DELAY=-1")) {
             try (var statement = connection.createStatement()) {
@@ -139,7 +140,7 @@ public class ShellQueryResultMetadataTest {
     @Test
     public void resolvesMissingResultSourceFromSingleTableSql() throws Exception {
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("H2");
+        QaDefaults.loadDriver("H2");
         try (Connection connection = DriverManager.getConnection(
                 "jdbc:h2:mem:query_result_source;DB_CLOSE_DELAY=-1")) {
             try (var statement = connection.createStatement()) {

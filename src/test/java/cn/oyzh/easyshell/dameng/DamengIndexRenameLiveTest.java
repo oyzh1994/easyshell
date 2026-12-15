@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -7,6 +8,7 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.view.DBView;
@@ -188,16 +190,16 @@ public class DamengIndexRenameLiveTest {
         param.setTableName(TABLE);
         param.setFull(true);
         List<?> indexes = client.selectIndexes(param);
-        return indexes.stream().anyMatch(i -> name.equalsIgnoreCase(((cn.oyzh.fx.db.index.DBIndex) i).getName()));
+        return indexes.stream().anyMatch(i -> name.equalsIgnoreCase(((DBIndex) i).getName()));
     }
 
     private static int indexColumnCount(String name) {
         DBIndexSelectParam param = new DBIndexSelectParam(null, SCHEMA, name);
         param.setTableName(TABLE);
         param.setFull(true);
-        cn.oyzh.fx.db.index.DBIndex found = client.selectIndexes(param).stream()
+        DBIndex found = client.selectIndexes(param).stream()
                 .filter(i -> name.equalsIgnoreCase(i.getName()))
-                .map(i -> (cn.oyzh.fx.db.index.DBIndex) i)
+                .map(i -> (DBIndex) i)
                 .findFirst().orElse(null);
         assertNotNull("索引未回读: " + name, found);
         return found.getColumns() == null ? 0 : found.getColumns().size();
@@ -229,8 +231,8 @@ public class DamengIndexRenameLiveTest {
         if (client.existSchema(SCHEMA)) {
             client.dropSchema(null, SCHEMA);
         }
-        cn.oyzh.easyshell.dameng.object.DamengSchema schema =
-                new cn.oyzh.easyshell.dameng.object.DamengSchema();
+        DamengSchema schema =
+                new DamengSchema();
         schema.setName(SCHEMA);
         client.createSchema(schema);
     }
