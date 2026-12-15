@@ -244,14 +244,21 @@ public final class SQLiteColumnDefinitionParser {
             String actions = StringUtil.blankToDefault(matcher.group(5), "");
             Matcher deleteMatcher = Pattern.compile("(?i)ON\\s+DELETE\\s+(NO\\s+ACTION|RESTRICT|CASCADE|SET\\s+NULL|SET\\s+DEFAULT)")
                     .matcher(actions);
-            if (deleteMatcher.find()) {
-                foreignKey.setDeletePolicy(deleteMatcher.group(1).toUpperCase(Locale.ROOT));
-            }
+            // 原实现仅在显式声明 ON DELETE/ON UPDATE 时赋值，未声明子句回读为 null；
+            // 但 SQLite 外键默认策略为 NO ACTION（与 H2 SCRIPT 省略默认子句口径一致），
+            // 留空会让设计页下拉按首项 CASCADE 回显并在再次保存时把库中外键真的改成 CASCADE。
+            // if (deleteMatcher.find()) {
+            //     foreignKey.setDeletePolicy(deleteMatcher.group(1).toUpperCase(Locale.ROOT));
+            // }
+            String deletePolicy = deleteMatcher.find() ? deleteMatcher.group(1).toUpperCase(Locale.ROOT) : null;
+            foreignKey.setDeletePolicy(StringUtil.blankToDefault(deletePolicy, "NO ACTION"));
             Matcher updateMatcher = Pattern.compile("(?i)ON\\s+UPDATE\\s+(NO\\s+ACTION|RESTRICT|CASCADE|SET\\s+NULL|SET\\s+DEFAULT)")
                     .matcher(actions);
-            if (updateMatcher.find()) {
-                foreignKey.setUpdatePolicy(updateMatcher.group(1).toUpperCase(Locale.ROOT));
-            }
+            // if (updateMatcher.find()) {
+            //     foreignKey.setUpdatePolicy(updateMatcher.group(1).toUpperCase(Locale.ROOT));
+            // }
+            String updatePolicy = updateMatcher.find() ? updateMatcher.group(1).toUpperCase(Locale.ROOT) : null;
+            foreignKey.setUpdatePolicy(StringUtil.blankToDefault(updatePolicy, "NO ACTION"));
             foreignKeys.add(foreignKey);
         }
         return foreignKeys;

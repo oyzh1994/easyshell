@@ -18,6 +18,7 @@ public class LLMModelContextWindowUtilTest {
         assertEquals(64 * 1024, LLMModelContextWindowUtil.normalize(64 * 1024));
         assertTrue(LLMModelContextWindowUtil.OPTIONS.containsAll(
                 java.util.List.of(
+                        32 * 1024,
                         64 * 1024,
                         128 * 1024,
                         256 * 1024,

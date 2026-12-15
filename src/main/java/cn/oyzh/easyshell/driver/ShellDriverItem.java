@@ -57,7 +57,11 @@ public class ShellDriverItem {
         /**
          * 已安装，但与清单要求的版本不一致，需要升级。
          */
-        UPGRADE
+        UPGRADE,
+        /**
+         * 有安装记录，但驱动文件缺失、损坏或元数据异常，当前不可用。
+         */
+        INVALID
     }
 
     private final Kind kind;
@@ -298,8 +302,28 @@ public class ShellDriverItem {
     public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
                                      List<String> installed, String source, String activeVersion,
                                      String defaultVersion) {
+        return of(driverPackage, check, installed, source, activeVersion, defaultVersion, false);
+    }
+
+    /**
+     * 构造协议驱动行，可显式指定失效状态。
+     *
+     * @param driverPackage  协议驱动
+     * @param check          版本一致性结论
+     * @param installed      已安装版本（含失效记录）
+     * @param source         代表版本的安装来源
+     * @param activeVersion  当前生效版本，由调用方按驱动目录与默认记录算好
+     * @param defaultVersion 当前默认版本，未指定为 null
+     * @param invalid        是否存在安装记录但没有任何完好版本
+     * @return 驱动行
+     */
+    public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
+                                     List<String> installed, String source, String activeVersion,
+                                     String defaultVersion, boolean invalid) {
         Status status;
-        if (installed == null || installed.isEmpty()) {
+        if (invalid) {
+            status = Status.INVALID;
+        } else if (installed == null || installed.isEmpty()) {
             status = Status.MISSING;
         } else if (check == null) {
             status = status(installed, driverPackage.getVersion());
@@ -315,7 +339,8 @@ public class ShellDriverItem {
         }
         return new ShellDriverItem(Kind.PROTOCOL, null, driverPackage, installed,
                 driverPackage.getVersion(), defaultVersion, driverPackage.getDriverClass(),
-                source, status, check == null ? "" : check.describe(), activeVersion);
+                source, status, invalid ? ShellI18nHelper.driverStatus("invalid")
+                        : (check == null ? "" : check.describe()), activeVersion);
     }
 
     /**
@@ -625,6 +650,7 @@ public class ShellDriverItem {
             case INSTALLED -> ShellI18nHelper.driverStatus("installed");
             case MISSING -> ShellI18nHelper.driverStatus("missing");
             case UPGRADE -> ShellI18nHelper.driverStatus("upgrade");
+            case INVALID -> ShellI18nHelper.driverStatus("invalid");
         };
     }
 
@@ -689,6 +715,15 @@ public class ShellDriverItem {
     }
 
     /**
+     * 是否处于失效状态：有安装记录但驱动文件缺失/损坏，当前不可用。
+     *
+     * @return 失效返回 true
+     */
+    public boolean isInvalid() {
+        return this.status == Status.INVALID;
+    }
+
+    /**
      * 是否可以从仓库安装或升级。
      *
      * @return 支持返回 true
@@ -699,12 +734,27 @@ public class ShellDriverItem {
     }
 
     /**
+     * 是否属于顶部「一键升级」处理范围。
+     *
+     * <p>批量一键升级只针对外置协议驱动：已安装但版本与清单绑定要求不一致，且能从仓库
+     * 下载。JDBC 驱动允许按服务端版本自行选择，不纳入批量强制升级；未安装的走安装流程，
+     * 已一致的没有可升级内容，本地导入的没有仓库坐标。</p>
+     *
+     * @return 属于一键升级范围返回 true
+     */
+    public boolean isProtocolUpgrade() {
+        return this.isProtocol() && (this.isUpgrade() || this.isInvalid())
+                && this.isInstallable();
+    }
+
+    /**
      * 操作列安装按钮的文案：未安装是「安装」，版本不一致是「升级」。
      *
      * @return 动作文案
      */
     public String getActionText() {
-        return this.isUpgrade() ? ShellI18nHelper.driverUpgrade() : ShellI18nHelper.driverInstall();
+        return this.isUpgrade() || this.isInvalid()
+                ? ShellI18nHelper.driverUpgrade() : ShellI18nHelper.driverInstall();
     }
 
     /**

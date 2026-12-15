@@ -479,6 +479,130 @@ public class ShellProtocolDriverRegistryTest {
     }
 
     /**
+     * 共享类库池整个被删掉后，安装记录还在但驱动必须识别为失效。
+     */
+    @Test
+    public void missingLibraryPoolMarksDriverInvalid() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage telnet = this.telnet("3.13.0");
+        DriverPackageInstaller.install(drivers, null, List.of(), telnet, null, new LocalFetcher());
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+        Assert.assertTrue(registry.installed("telnet"));
+        Assert.assertFalse(registry.invalid(telnet));
+        Assert.assertTrue(registry.installedVersion(telnet).valid());
+
+        // 删掉整个 lib 池：meta.json 还在，但 files 引用的 jar 全没了
+        DriverPackageInstaller.deleteDirectory(DriverLibrary.root(drivers));
+        Assert.assertTrue(registry.invalid(telnet));
+        Assert.assertTrue(registry.invalid("telnet"));
+        Assert.assertTrue(ShellProtocolDriverGuard.invalidProtocol(registry, "telnet"));
+
+        List<ShellProtocolDriverRegistry.ExternalVersion> versions =
+                registry.installedVersions(telnet);
+        Assert.assertEquals(1, versions.size());
+        Assert.assertFalse(versions.getFirst().valid());
+        Assert.assertTrue(versions.getFirst().problem().contains("incomplete"));
+        Assert.assertNull(registry.installedVersion(telnet));
+        Assert.assertNull(registry.representativeVersion(telnet));
+        Assert.assertNull(registry.activeVersion("telnet"));
+        Assert.assertEquals(DriverVersionStatus.MISSING, registry.check(telnet).status());
+        Assert.assertFalse(registry.invalidReason(telnet).isBlank());
+    }
+
+    /**
+     * 类库文件只缺一部分（多制品里少一个）也算失效。
+     */
+    @Test
+    public void partialLibraryMissingMarksDriverInvalid() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage telnet = this.telnet("3.13.0");
+        telnet.setLibraries(List.of("commons-net:commons-net:3.13.0",
+                "org.example:extra:1.0"));
+        DriverPackageInstaller.install(drivers, null, List.of(), telnet, null, new LocalFetcher());
+        Path extra = DriverLibrary.path(drivers, "org.example:extra:1.0");
+        Assert.assertNotNull(extra);
+        Assert.assertTrue(Files.isRegularFile(extra));
+
+        Files.delete(extra);
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        ShellProtocolDriverRegistry.ExternalVersion version =
+                registry.installedVersions(telnet).getFirst();
+        Assert.assertFalse(version.valid());
+        Assert.assertTrue(version.problem(), version.problem().contains("missing=1"));
+        Assert.assertTrue(registry.invalid(telnet));
+    }
+
+    /**
+     * 文件还在但大小与元数据记录不一致（下载截断/被改写）同样按失效处理。
+     */
+    @Test
+    public void damagedLibraryFileMarksDriverInvalid() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage telnet = this.telnet("3.13.0");
+        DriverPackageInstaller.install(drivers, null, List.of(), telnet, null, new LocalFetcher());
+        Path jar = DriverLibrary.path(drivers, "commons-net:commons-net:3.13.0");
+        Assert.assertNotNull(jar);
+        Files.writeString(jar, "truncated", StandardCharsets.UTF_8);
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        ShellProtocolDriverRegistry.ExternalVersion version =
+                registry.installedVersions(telnet).getFirst();
+        Assert.assertFalse(version.valid());
+        Assert.assertTrue(version.problem(), version.problem().contains("damaged=1"));
+        Assert.assertTrue(registry.invalid(telnet));
+    }
+
+    /**
+     * 元数据损坏时仍能按目录名认出驱动并标记失效，不会凭空消失。
+     */
+    @Test
+    public void corruptMetadataMarksDriverInvalid() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        Path dir = drivers.resolve("telnet-remote-3.13.0");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("meta.json"), "{broken", StandardCharsets.UTF_8);
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        Assert.assertTrue(registry.invalid(telnet("3.13.0")));
+        ShellProtocolDriverRegistry.ExternalVersion version =
+                registry.installedVersions(telnet("3.13.0")).getFirst();
+        Assert.assertEquals("3.13.0", version.version());
+        Assert.assertFalse(version.valid());
+        Assert.assertTrue(version.problem().contains("metadata"));
+    }
+
+    /**
+     * 同一驱动还有一个完好版本时，另一个版本的记录损坏不把整行判成失效。
+     */
+    @Test
+    public void validVersionKeepsDriverUsableWhenAnotherRecordIsBroken() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage telnet = this.telnet("3.13.0");
+        telnet.setVersions(List.of("3.11.1"));
+        // 两个版本各用自己版本的 jar，才能只破坏旧版本文件
+        telnet.setLibraries(List.of("commons-net:commons-net:{version}"));
+        DriverPackageInstaller.install(drivers, null, List.of(), telnet, "3.13.0",
+                null, new LocalFetcher());
+        DriverPackageInstaller.install(drivers, null, List.of(), telnet, "3.11.1",
+                null, new LocalFetcher());
+        // 只破坏旧版本引用的 jar
+        Path oldJar = DriverLibrary.path(drivers, "commons-net:commons-net:3.11.1");
+        Assert.assertNotNull(oldJar);
+        Files.delete(oldJar);
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        List<ShellProtocolDriverRegistry.ExternalVersion> versions =
+                registry.installedVersions(telnet);
+        Assert.assertEquals(2, versions.size());
+        Assert.assertEquals(1, versions.stream().filter(ShellProtocolDriverRegistry.ExternalVersion::valid).count());
+        Assert.assertEquals(1, versions.stream().filter(version -> !version.valid()).count());
+        Assert.assertFalse(registry.invalid(telnet));
+        Assert.assertEquals("3.13.0", registry.representativeVersion(telnet));
+        Assert.assertEquals(DriverVersionStatus.MATCH, registry.check(telnet).status());
+    }
+
+    /**
      * 已安装版本号列表。
      *
      * @param driverPackage 协议驱动

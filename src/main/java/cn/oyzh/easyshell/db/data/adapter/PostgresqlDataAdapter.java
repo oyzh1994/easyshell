@@ -191,10 +191,26 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
      */
     private String defaultSchema(ShellPostgresqlClient client, String database) {
         try {
+            // 旧实现优先 public 而不检查是否为空；PG 库业务表常建在自定义模式（如 demo）且 public 无表时，
+            // 未指定作用域的工具栏入口会选中「库.public」导致导出/传输页对象列表为空。
+            // 现 public 含表时保持原行为，否则优先首个含用户表的非系统模式，再兜底原顺序。
+            // if (client.existSchema(database, "public")) {
+            //     return "public";
+            // }
+            List<PostgresqlSchema> schemas = client.selectSchemas(database);
+            if (client.existSchema(database, "public") && this.schemaHasTables(client, database, "public")) {
+                return "public";
+            }
+            for (PostgresqlSchema schema : schemas) {
+                String name = schema.getName();
+                if (name != null && !name.startsWith("pg_") && !"information_schema".equals(name)
+                        && this.schemaHasTables(client, database, name)) {
+                    return name;
+                }
+            }
             if (client.existSchema(database, "public")) {
                 return "public";
             }
-            List<PostgresqlSchema> schemas = client.selectSchemas(database);
             for (PostgresqlSchema schema : schemas) {
                 String name = schema.getName();
                 if (name != null && !name.startsWith("pg_") && !"information_schema".equals(name)) {
@@ -205,6 +221,22 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
             // 忽略异常，返回空由界面兜底
         }
         return "public";
+    }
+
+    /**
+     * 模式是否包含普通表
+     *
+     * @param client   客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 含表返回 true
+     */
+    private boolean schemaHasTables(ShellPostgresqlClient client, String database, String schema) {
+        try {
+            return !client.selectTables(database, schema).isEmpty();
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     @Override

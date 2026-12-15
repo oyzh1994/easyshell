@@ -56,6 +56,23 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
 
     public void setFunctionParam(boolean functionParam) {
         this.functionParam = functionParam;
+        // 不可一概而论「函数参数只能 IN」：MySQL、SQL Server 的函数参数仅支持 IN；
+        // MariaDB 10.8+、DB2 SQL 标量函数、Oracle、PostgreSQL、达梦函数均支持 OUT/INOUT。
+        // 仅对输入受限方言强制回 IN；旧代码仅在 MySQL/MariaDB/DB2/SQLServer 各自重写里强制 IN，
+        // 其中 MariaDB 10.8+ 与 DB2 实际支持输出模式，属于旧实现误限。
+        if (functionParam && this.functionParamsInputOnly()) {
+            this.setMode("IN");
+        }
+    }
+
+    /**
+     * 函数参数是否仅支持 IN 模式
+     *
+     * @return 仅支持 IN 时返回 true
+     */
+    protected boolean functionParamsInputOnly() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.SQLSERVER;
     }
 
     /**
@@ -64,7 +81,8 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
      * @return 仅输入时返回 true
      */
     protected boolean modeInputOnly() {
-        return false;
+        // 仅 MySQL/SQL Server 函数参数限制为 IN；MariaDB/DB2/Oracle/PostgreSQL/达梦函数可选 OUT/INOUT
+        return this.isFunctionParam() && this.functionParamsInputOnly();
     }
 
     /**
@@ -206,9 +224,16 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
      * @return 模式组件
      */
     public ShellDBParamModeComboBox getModeControl() {
+        // 仅 MySQL/SQL Server 的函数参数强制回 IN 并禁用下拉；
+        // MariaDB 10.8+、DB2、Oracle、PostgreSQL、达梦函数支持 OUT/INOUT，保持可编辑。
+        boolean inputOnly = this.isFunctionParam() && this.functionParamsInputOnly();
+        if (inputOnly) {
+            this.setMode("IN");
+        }
         ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(this.getDialect(), this.modeInputOnly());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
+        comboBox.setDisable(inputOnly);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }

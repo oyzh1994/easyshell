@@ -43,7 +43,18 @@ public class DataAdapterDefaultScopeTest {
     public void schemaDialectsDefaultToLoginUser() {
         ShellConnect oracleConnect = new ShellConnect();
         oracleConnect.setUser("demo");
-        assertEquals("demo", new OracleDataAdapter().defaultScope(new ShellOracleClient(oracleConnect)));
+        // Oracle 未加引号的登录名会折叠为大写，默认作用域应返回实际模式名而不是原样小写
+        // assertEquals("demo", new OracleDataAdapter().defaultScope(new ShellOracleClient(oracleConnect)));
+        assertEquals("DEMO", new OracleDataAdapter().defaultScope(new ShellOracleClient(oracleConnect)));
+
+        // 大小写敏感引号用户名应还原为实际模式名（去引号/反转义），与 ALL_USERS.USERNAME 一致
+        ShellConnect quotedOracleConnect = new ShellConnect();
+        quotedOracleConnect.setUser("\"demo2\"");
+        assertEquals("demo2", new OracleDataAdapter().defaultScope(new ShellOracleClient(quotedOracleConnect)));
+
+        ShellConnect quotedSpaceConnect = new ShellConnect();
+        quotedSpaceConnect.setUser(" \"qa \"\"user\"\"\" ");
+        assertEquals("qa \"user\"", new OracleDataAdapter().defaultScope(new ShellOracleClient(quotedSpaceConnect)));
 
         ShellConnect damengConnect = new ShellConnect();
         damengConnect.setUser("SYSDBA");

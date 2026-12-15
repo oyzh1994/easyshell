@@ -53,11 +53,13 @@ public class Db2ViewUpdatableMatrixTest {
     private static final String DB2_DATABASE = System.getProperty("db2.database", "TESTDB");
     private static final String DB2_SCHEMA = System.getProperty("db2.schema", "DEMO").toUpperCase(Locale.ROOT);
 
-    /** 真库既有：只读关联视图（EMP JOIN DEPT，READONLY='Y'） */
-    private static final String READONLY_JOIN_VIEW = "V_EMP_DEPT";
-    /** 真库既有：单表可更新视图（基于 COMPLEX_TYPES，READONLY='N'，基表有主键 ID） */
-    private static final String SIMPLE_UPDATABLE_VIEW = "v1";
-
+    /** 独立夹具：只读关联视图（两表 JOIN，READONLY='Y'） */
+    private static final String READONLY_JOIN_VIEW = "QA_DB2_VU_JOIN";
+    /** 独立夹具：单表可更新视图（基表有主键，READONLY='N'） */
+    private static final String SIMPLE_UPDATABLE_VIEW = "QA_DB2_VU_SIMPLE";
+    private static final String FIX_JOIN_PARENT = "QA_DB2_VU_P";
+    private static final String FIX_JOIN_CHILD = "QA_DB2_VU_C";
+    private static final String FIX_PK_TABLE = "QA_DB2_VU_PK";
     /** 独立夹具：可更新但基表无主键的单表视图 */
     private static final String FIX_TABLE = "QA_DB2_VU_T";
     private static final String FIX_VIEW = "QA_DB2_VU_NOPK";
@@ -71,9 +73,17 @@ public class Db2ViewUpdatableMatrixTest {
         ShellJdbcDriverContext.initialize();
         Assume.assumeTrue("DB2 endpoint is not reachable", reachable(DB2_HOST, DB2_PORT));
         CLIENT = open();
-        // 独立夹具：无主键单表 + 单表投影视图（DB2 单表投影视图 READONLY='N'，可更新）
-        execSoft("DROP VIEW \"" + DB2_SCHEMA + "\".\"" + FIX_VIEW + "\"");
-        execSoft("DROP TABLE \"" + DB2_SCHEMA + "\".\"" + FIX_TABLE + "\"");
+        // 独立夹具：不再依赖容器历史遗留 EMP/DEPT/V_EMP_DEPT/v1，本轮全部自建并清理
+        dropFixtureObjects();
+        exec("CREATE TABLE \"" + DB2_SCHEMA + "\".\"" + FIX_JOIN_PARENT + "\" (\"ID\" INT NOT NULL PRIMARY KEY, \"NAME\" VARCHAR(20))");
+        exec("CREATE TABLE \"" + DB2_SCHEMA + "\".\"" + FIX_JOIN_CHILD + "\" (\"ID\" INT NOT NULL PRIMARY KEY, \"PARENT_ID\" INT, \"NOTE\" VARCHAR(20))");
+        exec("CREATE VIEW \"" + DB2_SCHEMA + "\".\"" + READONLY_JOIN_VIEW + "\" AS SELECT \"C\".\"ID\", \"C\".\"NOTE\", \"P\".\"NAME\" FROM \""
+                + DB2_SCHEMA + "\".\"" + FIX_JOIN_CHILD + "\" \"C\" JOIN \""
+                + DB2_SCHEMA + "\".\"" + FIX_JOIN_PARENT + "\" \"P\" ON \"C\".\"PARENT_ID\" = \"P\".\"ID\"");
+        exec("CREATE TABLE \"" + DB2_SCHEMA + "\".\"" + FIX_PK_TABLE + "\" (\"ID\" INT NOT NULL PRIMARY KEY, \"NAME\" VARCHAR(20))");
+        exec("CREATE VIEW \"" + DB2_SCHEMA + "\".\"" + SIMPLE_UPDATABLE_VIEW + "\" AS SELECT \"ID\", \"NAME\" FROM \""
+                + DB2_SCHEMA + "\".\"" + FIX_PK_TABLE + "\"");
+        // 无主键单表 + 单表投影视图（DB2 单表投影视图 READONLY='N'，可更新）
         exec("CREATE TABLE \"" + DB2_SCHEMA + "\".\"" + FIX_TABLE + "\" (\"a\" INT, \"b\" VARCHAR(20))");
         exec("CREATE VIEW \"" + DB2_SCHEMA + "\".\"" + FIX_VIEW + "\" AS SELECT \"a\", \"b\" FROM \"" + DB2_SCHEMA + "\".\"" + FIX_TABLE + "\"");
     }
@@ -84,8 +94,7 @@ public class Db2ViewUpdatableMatrixTest {
         if (CLIENT == null) {
             return;
         }
-        execSoft("DROP VIEW \"" + DB2_SCHEMA + "\".\"" + FIX_VIEW + "\"");
-        execSoft("DROP TABLE \"" + DB2_SCHEMA + "\".\"" + FIX_TABLE + "\"");
+        dropFixtureObjects();
         CLIENT.close();
         assertFalse("存在失败: " + MATRIX.failureSummary(), MATRIX.hasFailure());
     }
@@ -164,8 +173,8 @@ public class Db2ViewUpdatableMatrixTest {
     @Test
     public void catalogReadonlyGroundTruth() throws Throwable {
         checkThrows("DB2", MATRIX, "catalog-readonly", "catalog READONLY 真值是修复依据", () -> {
-            assertEquals("V_EMP_DEPT 应为只读", "Y", catalogReadonly(READONLY_JOIN_VIEW).trim());
-            assertEquals("v1 应为可更新", "N", catalogReadonly(SIMPLE_UPDATABLE_VIEW).trim());
+            assertEquals("关联视图 " + READONLY_JOIN_VIEW + " 应为只读", "Y", catalogReadonly(READONLY_JOIN_VIEW).trim());
+            assertEquals("单表视图 " + SIMPLE_UPDATABLE_VIEW + " 应为可更新", "N", catalogReadonly(SIMPLE_UPDATABLE_VIEW).trim());
         });
     }
 
@@ -177,6 +186,15 @@ public class Db2ViewUpdatableMatrixTest {
         return views.stream()
                 .filter(v -> viewName.equalsIgnoreCase(v.getName()))
                 .findFirst().orElse(null);
+    }
+
+    private static void dropFixtureObjects() {
+        for (String view : List.of(READONLY_JOIN_VIEW, SIMPLE_UPDATABLE_VIEW, FIX_VIEW)) {
+            execSoft("DROP VIEW \"" + DB2_SCHEMA + "\".\"" + view + "\"");
+        }
+        for (String table : List.of(FIX_JOIN_CHILD, FIX_JOIN_PARENT, FIX_PK_TABLE, FIX_TABLE)) {
+            execSoft("DROP TABLE \"" + DB2_SCHEMA + "\".\"" + table + "\"");
+        }
     }
 
     private static String catalogReadonly(String viewName) throws Throwable {

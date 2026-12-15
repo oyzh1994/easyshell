@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
@@ -69,11 +70,11 @@ public class EventLifecycleMatrixTest {
     private static final String MYSQL_HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
     private static final int MYSQL_PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
     private static final String MYSQL_USER = property("mysql.user", "MYSQL_USER", "root");
-    private static final String MYSQL_PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "");
+    private static final String MYSQL_PASSWORD = property("mysql.password", "MYSQL_PASSWORD", QaDefaults.password("MYSQL"));
     private static final String MARIA_HOST = property("mariadb.host", "MARIADB_HOST", "127.0.0.1");
     private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
     private static final String MARIA_USER = property("mariadb.user", "MARIADB_USER", "root");
-    private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", "");
+    private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", QaDefaults.password("MARIADB"));
 
     @BeforeClass
     public static void setUp() throws Throwable {

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.llm;
 
 import cn.oyzh.easyshell.fx.llm.LLMModelContextWindowComboBox;
+import cn.oyzh.easyshell.fx.llm.LLMModelOutputTokenComboBox;
 import cn.oyzh.easyshell.llm.model.LLMCustomModel;
 import cn.oyzh.easyshell.store.llm.LLMCustomModelStore;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -39,6 +40,9 @@ public class ShellLLMUpdateModelController extends StageController {
     private LLMModelContextWindowComboBox contextWindow;
 
     @FXML
+    private LLMModelOutputTokenComboBox outputTokens;
+
+    @FXML
     private FXCheckBox tools;
 
     @FXML
@@ -72,6 +76,7 @@ public class ShellLLMUpdateModelController extends StageController {
             this.model.setName(this.name.getTextTrim());
             this.model.setModelId(this.modelId.getTextTrim());
             this.model.setContextWindowTokens(this.contextWindow.getSelectedTokens());
+            this.model.setMaxOutputTokens(this.outputTokens.getSelectedTokens());
             this.model.setTools(this.tools.isSelected());
             this.model.setImage(this.image.isSelected());
             this.model.setPdf(this.pdf.isSelected());
@@ -97,6 +102,7 @@ public class ShellLLMUpdateModelController extends StageController {
         this.name.setText(this.model.getName());
         this.modelId.setText(this.model.getModelId());
         this.contextWindow.setTokens(this.model.getContextWindowTokens());
+        this.outputTokens.setTokens(this.model.getMaxOutputTokens());
         this.tools.setSelected(this.model.isTools());
         this.image.setSelected(this.model.isImage());
         this.pdf.setSelected(this.model.isPdf());

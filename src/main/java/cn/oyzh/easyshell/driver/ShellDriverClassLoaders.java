@@ -248,18 +248,18 @@ public final class ShellDriverClassLoaders {
         if (registry == null || driverPackage == null) {
             return null;
         }
-        List<ShellProtocolDriverRegistry.ExternalVersion> versions =
-                registry.installedVersions(driverPackage);
-        if (versions.isEmpty()) {
+        String chosen = activeVersion(registry, driverPackage);
+        if (chosen == null) {
             return null;
         }
-        String chosen = activeVersion(registry, driverPackage);
+        List<ShellProtocolDriverRegistry.ExternalVersion> versions =
+                registry.installedVersions(driverPackage);
         for (ShellProtocolDriverRegistry.ExternalVersion version : versions) {
-            if (version.version().equals(chosen)) {
+            if (version.valid() && version.version().equals(chosen)) {
                 return version.dir();
             }
         }
-        return versions.getFirst().dir();
+        return null;
     }
 
     /**

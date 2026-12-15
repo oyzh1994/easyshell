@@ -85,9 +85,11 @@ public class ShellDb2Helper {
 
     /**
      * SYSCAT.ROUTINES.TEXT 中 SQL PL 例程体的起始位置。
+     * <p>含 OUT/INOUT 参数的编译型 SQL 标量函数必须使用 BEGIN...END（不能 BEGIN ATOMIC），
+     * 因此同时匹配两种复合语句起始关键字。</p>
      */
     private static final Pattern ROUTINE_BODY_BEGIN_PATTERN = Pattern.compile(
-            "(?is)\\bBEGIN\\s+ATOMIC\\b");
+            "(?is)\\bBEGIN(?:\\s+ATOMIC)?\\b");
 
     /**
      * 例程 DDL 中已有的 SPECIFIC 子句，用于替换前先剥离。
@@ -707,8 +709,9 @@ public class ShellDb2Helper {
                 "(?is)^(.*)(?<!\\w)(END)\\s*;?\\s*$").matcher(result);
         if (endMatcher.matches()) {
             String beforeEnd = endMatcher.group(1).stripTrailing();
-            if (beforeEnd.matches("(?is).*\\bBEGIN\\s+ATOMIC$")) {
-                return "BEGIN ATOMIC END";
+            // 空体：BEGIN ATOMIC END 或编译型输出参数函数的 BEGIN END，不能再补分号
+            if (beforeEnd.matches("(?is).*\\bBEGIN(?:\\s+ATOMIC)?$")) {
+                return beforeEnd + " END";
             }
             if (!beforeEnd.endsWith(";")) {
                 beforeEnd += ";";
@@ -1768,26 +1771,177 @@ public class ShellDb2Helper {
      * @return DB2 可执行的例程主体
      */
     public static String normalizeDb2RoutineBody(String definition) {
+        return normalizeDb2RoutineBody(definition, true);
+    }
+
+    /**
+     * 将例程（函数/存储过程）主体规范为 DB2 LUW 可执行的 SQL PL 复合语句。
+     * <p>普通例程使用 BEGIN ATOMIC ... END；含 OUT/INOUT 参数的编译型 SQL 标量函数
+     * 必须使用 BEGIN ... END（BEGIN ATOMIC 会被拒绝，报 SQLSTATE 42613/42703）。</p>
+     *
+     * @param definition 例程定义
+     * @param atomic     是否使用 BEGIN ATOMIC
+     * @return DB2 可执行的例程主体
+     */
+    public static String normalizeDb2RoutineBody(String definition, boolean atomic) {
+        String beginKeyword = atomic ? "BEGIN ATOMIC" : "BEGIN";
         if (StringUtil.isBlank(definition)) {
-            return "BEGIN ATOMIC END";
+            return beginKeyword + " END";
         }
         String body = definition.strip();
         while (body.endsWith("/") || body.endsWith(";")) {
             body = body.substring(0, body.length() - 1).stripTrailing();
         }
         if (body.matches("(?is)^BEGIN\\s+ATOMIC\\b.*")) {
-            // 已包含复合语句关键字，稍后统一补内部语句终止符。
+            // 已包含复合语句关键字；编译型输出参数函数需要去掉 ATOMIC 统一为 BEGIN...END。
+            if (!atomic) {
+                body = "BEGIN" + body.substring("BEGIN ATOMIC".length());
+            }
         } else if (body.matches("(?is)^BEGIN\\b.*")) {
-            body = "BEGIN ATOMIC" + body.substring("BEGIN".length());
+            if (atomic) {
+                body = "BEGIN ATOMIC" + body.substring("BEGIN".length());
+            }
         } else if (body.matches("(?is)^DECLARE\\b.*")) {
-            body = "BEGIN ATOMIC " + body;
+            body = beginKeyword + " " + body;
             if (!body.matches("(?is).*\\bEND\\s*$")) {
                 body += " END";
             }
         } else {
-            body = "BEGIN ATOMIC " + body + " END";
+            body = beginKeyword + " " + body + " END";
         }
         return terminateDb2AtomicBody(body);
+    }
+
+    /**
+     * 判断参数定义片段是否包含 OUT/INOUT 模式
+     *
+     * @param params 已拼接的参数定义
+     * @return 存在输出参数时返回 true
+     */
+    private static boolean hasRoutineOutputParam(String params) {
+        if (StringUtil.isBlank(params)) {
+            return false;
+        }
+        return Pattern.compile("(?is)(?:^|,)\\s*(?:OUT|INOUT|IN\\s+OUT)\\b").matcher(params).find();
+    }
+
+    /**
+     * 从 DB2 例程完整 CREATE 语句中解析参数模式（位置从 1 开始）。
+     * <p>SYSCAT.ROUTINEPARMS 不记录参数方向，DB2 JCC 也不提供函数参数的方向元数据，
+     * 因此函数参数的 OUT/INOUT 方向需从 SYSCAT.ROUTINES.TEXT 的 CREATE 语句参数列表解析。</p>
+     *
+     * @param createDefinition 例程完整 CREATE 语句
+     * @return 参数位置到模式（IN/OUT/IN/OUT）的映射
+     */
+    public static Map<Integer, String> parseRoutineParamModes(String createDefinition) {
+        Map<Integer, String> modes = new java.util.LinkedHashMap<>();
+        if (StringUtil.isBlank(createDefinition)) {
+            return modes;
+        }
+        int start = createDefinition.indexOf('(');
+        if (start < 0) {
+            return modes;
+        }
+        int depth = 0;
+        boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
+        int end = -1;
+        for (int i = start; i < createDefinition.length(); i++) {
+            char ch = createDefinition.charAt(i);
+            if (inSingleQuote) {
+                if (ch == '\'') {
+                    if (i + 1 < createDefinition.length() && createDefinition.charAt(i + 1) == '\'') {
+                        i++;
+                    } else {
+                        inSingleQuote = false;
+                    }
+                }
+            } else if (inDoubleQuote) {
+                if (ch == '"') {
+                    if (i + 1 < createDefinition.length() && createDefinition.charAt(i + 1) == '"') {
+                        i++;
+                    } else {
+                        inDoubleQuote = false;
+                    }
+                }
+            } else if (ch == '\'') {
+                inSingleQuote = true;
+            } else if (ch == '"') {
+                inDoubleQuote = true;
+            } else if (ch == '(') {
+                depth++;
+            } else if (ch == ')') {
+                depth--;
+                if (depth == 0) {
+                    end = i;
+                    break;
+                }
+            }
+        }
+        if (end < 0) {
+            return modes;
+        }
+        String content = createDefinition.substring(start + 1, end);
+        StringBuilder segment = new StringBuilder();
+        depth = 0;
+        inSingleQuote = false;
+        inDoubleQuote = false;
+        int position = 1;
+        for (int i = 0; i <= content.length(); i++) {
+            char ch = i < content.length() ? content.charAt(i) : ',';
+            boolean separator = ch == ',' && depth == 0 && !inSingleQuote && !inDoubleQuote;
+            if (separator) {
+                String paramText = segment.toString().strip();
+                if (!paramText.isEmpty()) {
+                    String upper = paramText.toUpperCase(Locale.ROOT);
+                    if (upper.matches("^IN\\s+OUT\\b.*") || upper.matches("^INOUT\\b.*")) {
+                        modes.put(position++, "IN/OUT");
+                    } else if (upper.matches("^OUT\\b.*")) {
+                        modes.put(position++, "OUT");
+                    } else {
+                        modes.put(position++, "IN");
+                    }
+                }
+                segment.setLength(0);
+                continue;
+            }
+            if (inSingleQuote) {
+                if (ch == '\'' && i + 1 < content.length() && content.charAt(i + 1) == '\'') {
+                    segment.append(ch).append(ch);
+                    i++;
+                } else if (ch == '\'') {
+                    inSingleQuote = false;
+                    segment.append(ch);
+                } else {
+                    segment.append(ch);
+                }
+            } else if (inDoubleQuote) {
+                if (ch == '"' && i + 1 < content.length() && content.charAt(i + 1) == '"') {
+                    segment.append(ch).append(ch);
+                    i++;
+                } else if (ch == '"') {
+                    inDoubleQuote = false;
+                    segment.append(ch);
+                } else {
+                    segment.append(ch);
+                }
+            } else if (ch == '\'') {
+                inSingleQuote = true;
+                segment.append(ch);
+            } else if (ch == '"') {
+                inDoubleQuote = true;
+                segment.append(ch);
+            } else if (ch == '(') {
+                depth++;
+                segment.append(ch);
+            } else if (ch == ')') {
+                depth--;
+                segment.append(ch);
+            } else {
+                segment.append(ch);
+            }
+        }
+        return modes;
     }
 
     /**
@@ -1876,7 +2030,10 @@ public class ShellDb2Helper {
         if (StringUtil.containsIgnoreCase(characteristic, "DETERMINISTIC")) {
             builder.append("\nDETERMINISTIC");
         }
-        builder.append("\n").append(normalizeDb2RoutineBody(definition));
+        // 含 OUT/INOUT 的 DB2 SQL 标量函数必须使用编译型 BEGIN...END 体；
+        // BEGIN ATOMIC 仅用于普通例程（实测 11.5 对输出模式函数报 SQLSTATE 42613/42703）。
+        boolean outputFunction = "FUNCTION".equalsIgnoreCase(routineType) && hasRoutineOutputParam(params);
+        builder.append("\n").append(normalizeDb2RoutineBody(definition, !outputFunction));
         return builder.toString();
     }
 

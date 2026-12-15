@@ -135,6 +135,8 @@ public class ShellChatController extends SubStageController {
 
     private final AtomicLong sessionSaveVersion = new AtomicLong();
 
+    private final AtomicBoolean sessionSaveScheduled = new AtomicBoolean();
+
     private boolean syncingSessionState;
 
     /**
@@ -1841,41 +1843,57 @@ public class ShellChatController extends SubStageController {
      * 保存当前会话
      */
     private void saveCurrentSession() {
+        // 请求进行中仅更新界面，避免持久化未完成的 LLM 消息；流式回调会高频触发这里，
+        // 提前短路可避免每次 flush 都向 FX 队列投递一个很快被丢弃的保存任务。
+        if (this.activeRequest != null) {
+            return;
+        }
+        // 同一界面脉冲内的多次保存请求合并成一次完整快照
+        if (!this.sessionSaveScheduled.compareAndSet(false, true)) {
+            return;
+        }
         FXUtil.runLater(() -> {
-            // 请求进行中仅更新界面，避免持久化未完成的 LLM 消息
+            this.sessionSaveScheduled.set(false);
             if (this.activeRequest != null) {
                 return;
             }
-            LLMSession session = this.currentSession;
-            if (session == null) {
-                return;
-            }
-            LLMSessionTab selectedTab = this.view.getSelectedSession();
-            if (selectedTab != null && selectedTab.getId() != null && !Objects.equals(session.getSessionTabId(), selectedTab.getId())) {
-                session.setSessionTabId(selectedTab.getId());
-            }
-            List<LLMMessage> messages = this.view.getMessages();
-            session.setMessages(LLMSessionUtil.toJson(messages));
-            session.setCompactionState(LLMCompactionService.get()
-                    .state(session.getUid()).toJson());
-            session.touch();
-            boolean empty = messages.isEmpty();
-            LLMSession snapshot = LLMSessionUtil.snapshot(session);
-            long saveVersion = this.sessionSaveVersion.incrementAndGet();
-            TaskManager.cancel(this.sessionSaveTask);
-            this.sessionSaveTask = TaskManager.startAsync(() -> {
-                synchronized (this.sessionSaveLock) {
-                    if (saveVersion != this.sessionSaveVersion.get()) {
-                        return;
-                    }
-                    if (empty && !this.sessionStore.exist(snapshot.getUid())) {
-                        return;
-                    }
-                    if (!this.sessionStore.save(snapshot)) {
-                        JulLog.error("save llm session fail: " + snapshot.getUid());
-                    }
+            this.saveCurrentSessionNow();
+        });
+    }
+
+    /**
+     * 在 FX 线程执行当前会话快照保存。
+     */
+    private void saveCurrentSessionNow() {
+        LLMSession session = this.currentSession;
+        if (session == null) {
+            return;
+        }
+        LLMSessionTab selectedTab = this.view.getSelectedSession();
+        if (selectedTab != null && selectedTab.getId() != null && !Objects.equals(session.getSessionTabId(), selectedTab.getId())) {
+            session.setSessionTabId(selectedTab.getId());
+        }
+        List<LLMMessage> messages = this.view.getMessages();
+        session.setMessages(LLMSessionUtil.toJson(messages));
+        session.setCompactionState(LLMCompactionService.get()
+                .state(session.getUid()).toJson());
+        session.touch();
+        boolean empty = messages.isEmpty();
+        LLMSession snapshot = LLMSessionUtil.snapshot(session);
+        long saveVersion = this.sessionSaveVersion.incrementAndGet();
+        TaskManager.cancel(this.sessionSaveTask);
+        this.sessionSaveTask = TaskManager.startAsync(() -> {
+            synchronized (this.sessionSaveLock) {
+                if (saveVersion != this.sessionSaveVersion.get()) {
+                    return;
                 }
-            });
+                if (empty && !this.sessionStore.exist(snapshot.getUid())) {
+                    return;
+                }
+                if (!this.sessionStore.save(snapshot)) {
+                    JulLog.error("save llm session fail: " + snapshot.getUid());
+                }
+            }
         });
     }
 

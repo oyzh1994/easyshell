@@ -143,6 +143,7 @@ public class SqlServerDesignUiTest {
 
     /**
      * 执行loads表DesignTab处理
+     * <p>旧方言表设计页已停用并原路径全文注释保留，SQL Server 表设计走统一公共页。</p>
      *
      * @throws Exception 异常
      */
@@ -152,10 +153,14 @@ public class SqlServerDesignUiTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
+                // 旧 FXML 已整文件注释保留，不能再加载；统一表设计页才能正常装载
+                // FXMLResult result = FXMLLoaderExt.loadFromUrl(
+                //         "/tabs/sqlserver/table/shellSqlServerTableDesignTab.fxml");
                 FXMLResult result = FXMLLoaderExt.loadFromUrl(
-                        "/tabs/sqlserver/table/shellSqlServerTableDesignTab.fxml");
+                        "/tabs/db/table/shellDBTableDesignTab.fxml");
                 assertNotNull(result.getNode());
                 assertNotNull(result.getController());
+                assertTrue(result.getController() instanceof cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController);
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

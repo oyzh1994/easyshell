@@ -5,6 +5,7 @@ import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.driver.DriverPackages;
 import cn.oyzh.common.driver.DriverProtocol;
 import cn.oyzh.common.driver.DriverVersionCheck;
+import cn.oyzh.common.driver.DriverVersionPolicy;
 import cn.oyzh.common.driver.DriverVersionStatus;
 import cn.oyzh.common.util.StringUtil;
 import org.junit.Assert;
@@ -232,6 +233,57 @@ public class ShellProtocolDriverTest {
         Assert.assertNotNull(parsed);
         Assert.assertEquals("telnet", parsed.identifier());
         Assert.assertEquals("3.13.0", parsed.version());
+    }
+
+    /**
+     * JDBC 驱动不做强制升级拦截。
+     *
+     * <p>同一应用连接的数据库服务器版本可能各不相同，JDBC 驱动选哪个版本由用户按服务端决定，
+     * 不与应用编译期绑定。强制升级只作用于 protocols 段声明的外置协议驱动；
+     * JDBC 连接类型查不到协议声明，连接前校验必须直接放行。</p>
+     */
+    @Test
+    public void jdbcConnectionsAreNeverBlockedByProtocolGuard() {
+        for (String type : List.of("Mysql", "MariaDB", "PostgreSQL", "Oracle",
+                "SQLServer", "Dameng", "DB2", "H2", "SQLite")) {
+            Assert.assertNull(type, ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(type));
+            Assert.assertTrue(type, ShellProtocolDriverGuard.verifyBeforeConnect(type, null));
+        }
+    }
+
+    /**
+     * 真实使用拦截的页面选择：未安装走安装页，版本不一致（偏低/偏高/无法识别）走升级页，
+     * 版本一致与 policy=none 不做升级引导。
+     */
+    @Test
+    public void mismatchStatusesOpenUpgradePage() {
+        Assert.assertFalse(ShellProtocolDriverGuard.requiresUpgradePage(null));
+        for (String installed : List.of("7.0.0", "9.0.0", "unknown")) {
+            DriverVersionCheck check = DriverVersionCheck.of("redis", "Redis",
+                    List.of("redis"), "8.1.0", installed, DriverVersionPolicy.EXACT, false);
+            Assert.assertTrue(installed, check.status().needsAttention());
+            Assert.assertTrue(installed, ShellProtocolDriverGuard.requiresUpgradePage(check));
+            Assert.assertTrue(installed, ShellProtocolDriverGuard.needsAttention(check));
+        }
+        DriverVersionCheck match = DriverVersionCheck.of("redis", "Redis",
+                List.of("redis"), "8.1.0", "8.1.0", DriverVersionPolicy.EXACT, false);
+        Assert.assertEquals(DriverVersionStatus.MATCH, match.status());
+        Assert.assertFalse(match.status().needsAttention());
+        Assert.assertFalse(ShellProtocolDriverGuard.requiresUpgradePage(match));
+        Assert.assertFalse(ShellProtocolDriverGuard.needsAttention(match));
+
+        DriverVersionCheck missing = DriverVersionCheck.of("redis", "Redis",
+                List.of("redis"), "8.1.0", null, DriverVersionPolicy.EXACT, false);
+        Assert.assertEquals(DriverVersionStatus.MISSING, missing.status());
+        // 未安装走安装页（保持「安装」），不算升级页
+        Assert.assertFalse(ShellProtocolDriverGuard.requiresUpgradePage(missing));
+        Assert.assertTrue(ShellProtocolDriverGuard.needsAttention(missing));
+
+        DriverVersionCheck unchecked = DriverVersionCheck.of("mongodb", "MongoDB",
+                List.of("mongodb"), "4.11.5", "5.17.0", DriverVersionPolicy.NONE, false);
+        Assert.assertEquals(DriverVersionStatus.UNCHECKED, unchecked.status());
+        Assert.assertFalse(ShellProtocolDriverGuard.requiresUpgradePage(unchecked));
+        Assert.assertFalse(ShellProtocolDriverGuard.needsAttention(unchecked));
     }
 
     /**

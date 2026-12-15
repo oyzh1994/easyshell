@@ -5,7 +5,11 @@ import cn.oyzh.easyshell.controller.driver.ShellDriverController;
 import cn.oyzh.easyshell.controller.driver.ShellDriverImportController;
 import cn.oyzh.easyshell.controller.driver.ShellDriverInstallController;
 import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel;
+import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilter;
+import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusTableColumn;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilter;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
 import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTagTableColumn;
@@ -20,6 +24,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,10 +35,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import cn.oyzh.easyshell.controller.driver.ShellDriverVersionController;
+import cn.oyzh.easyshell.driver.ShellDriverItem;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -41,9 +45,15 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverPathField;
 import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn;
 import cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
+import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import cn.oyzh.fx.plus.flex.FlexAdapter;
+import cn.oyzh.fx.plus.flex.FlexUtil;
 import cn.oyzh.i18n.I18nResourceBundle;
 
 import static org.junit.Assert.assertFalse;
@@ -122,9 +132,17 @@ public class ShellDriverFxmlTest {
                 Region page = (Region) result.getNode();
                 double pageWidth = page.getPrefWidth();
                 assertTrue("页面预设宽没有生效：" + pageWidth, pageWidth > 0);
+                // 表格宽由 flexWidth 去掉左右内边距得到；列里用 flexWidth 的列按表格宽折算，
+                // 其余列取 prefWidth，两者相加才是真正渲染出来的列宽合计
+                double tableWidth = pageWidth - 44;
                 double totalWidth = 0;
                 for (javafx.scene.control.TableColumn<?, ?> column : tableView.getColumns()) {
-                    totalWidth += column.getPrefWidth();
+                    double width = column.getPrefWidth();
+                    if (column instanceof FlexAdapter flex
+                            && StringUtil.isNotBlank(flex.getFlexWidth())) {
+                        width = FlexUtil.compute(flex.getFlexWidth(), tableWidth);
+                    }
+                    totalWidth += width;
                 }
                 assertTrue("列宽合计 " + totalWidth + " 超出内容区 " + (pageWidth - 44)
                         + "，会出现横向滚动条", totalWidth <= pageWidth - 44 - 18);
@@ -141,9 +159,68 @@ public class ShellDriverFxmlTest {
                 assertEquals("zookeeper", field.getText());
                 ((ShellDriverController) result.getController()).applyKeyword(null);
                 assertEquals("", field.getText());
+                // 类型、状态过滤下拉默认选中「全部」
+                Field typeFilterField = ShellDriverController.class.getDeclaredField("typeFilter");
+                typeFilterField.setAccessible(true);
+                ShellDriverTypeFilterComboBox typeFilter =
+                        (ShellDriverTypeFilterComboBox) typeFilterField.get(result.getController());
+                assertNotNull(typeFilter);
+                assertEquals(3, typeFilter.getItems().size());
+                assertEquals(ShellDriverTypeFilter.ALL, typeFilter.value());
+                Field statusFilterField = ShellDriverController.class.getDeclaredField("statusFilter");
+                statusFilterField.setAccessible(true);
+                ShellDriverStatusFilterComboBox statusFilter =
+                        (ShellDriverStatusFilterComboBox) statusFilterField.get(result.getController());
+                assertNotNull(statusFilter);
+                assertEquals(5, statusFilter.getItems().size());
+                assertEquals(ShellDriverStatusFilter.ALL, statusFilter.value());
                 Field installButton = ShellDriverController.class.getDeclaredField("installButton");
                 installButton.setAccessible(true);
                 assertNotNull(installButton.get(result.getController()));
+                // 一键升级在顶部工具栏，不放在单个驱动行的操作列里
+                Field quickUpgradeButton = ShellDriverController.class.getDeclaredField("quickUpgradeButton");
+                quickUpgradeButton.setAccessible(true);
+                assertNotNull(quickUpgradeButton.get(result.getController()));
+                Field importButtonField = ShellDriverController.class.getDeclaredField("importButton");
+                importButtonField.setAccessible(true);
+                assertNotNull(importButtonField.get(result.getController()));
+                Field refreshButtonField = ShellDriverController.class.getDeclaredField("refreshButton");
+                refreshButtonField.setAccessible(true);
+                assertNotNull(refreshButtonField.get(result.getController()));
+                Field progressCardField = ShellDriverController.class.getDeclaredField("upgradeProgressCard");
+                progressCardField.setAccessible(true);
+                Region progressCard = (Region) progressCardField.get(result.getController());
+                assertNotNull(progressCard);
+                assertFalse(progressCard.isVisible());
+                assertFalse(progressCard.isManaged());
+                Field progressLabelField = ShellDriverController.class.getDeclaredField("upgradeProgressLabel");
+                progressLabelField.setAccessible(true);
+                assertNotNull(progressLabelField.get(result.getController()));
+                Field progressBarField = ShellDriverController.class.getDeclaredField("upgradeProgressBar");
+                progressBarField.setAccessible(true);
+                assertNotNull(progressBarField.get(result.getController()));
+                // 批量升级期间禁用过滤、导入、刷新、表格，并显示进度卡片
+                Method setBatchUpgrading = ShellDriverController.class
+                        .getDeclaredMethod("setBatchUpgrading", boolean.class);
+                setBatchUpgrading.setAccessible(true);
+                setBatchUpgrading.invoke(result.getController(), true);
+                assertTrue(field.isDisabled());
+                assertTrue(typeFilter.isDisabled());
+                assertTrue(statusFilter.isDisabled());
+                assertTrue(((javafx.scene.Node) importButtonField.get(result.getController())).isDisabled());
+                assertTrue(((javafx.scene.Node) refreshButtonField.get(result.getController())).isDisabled());
+                assertTrue(tableView.isDisabled());
+                assertTrue(progressCard.isVisible());
+                assertTrue(progressCard.isManaged());
+                setBatchUpgrading.invoke(result.getController(), false);
+                assertFalse(field.isDisabled());
+                assertFalse(typeFilter.isDisabled());
+                assertFalse(statusFilter.isDisabled());
+                assertFalse(((javafx.scene.Node) importButtonField.get(result.getController())).isDisabled());
+                assertFalse(((javafx.scene.Node) refreshButtonField.get(result.getController())).isDisabled());
+                assertFalse(tableView.isDisabled());
+                assertFalse(progressCard.isVisible());
+                assertFalse(progressCard.isManaged());
                 Field installedCountLabel = ShellDriverController.class.getDeclaredField("installedCountLabel");
                 installedCountLabel.setAccessible(true);
                 assertNotNull(installedCountLabel.get(result.getController()));
@@ -423,6 +500,139 @@ public class ShellDriverFxmlTest {
         if (error.get() != null) {
             throw new AssertionError(error.get());
         }
+    }
+
+    /**
+     * 类型与状态过滤可以单独或组合生效，并与搜索关键字叠加。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void typeAndStatusFiltersNarrowDriverList() throws Exception {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriver.fxml");
+                ShellDriverController controller = (ShellDriverController) result.getController();
+                // 构造五种组合：JDBC/协议 × 已安装/未安装/需升级
+                ShellDriverItem jdbcInstalled = ShellDriverItem.of(
+                        jdbcLine("h2-installed", "H2", "H2", "2.4.240", "2.4.240"));
+                ShellDriverItem jdbcUpgrade = ShellDriverItem.of(
+                        jdbcLine("mysql-upgrade", "MySQL", "MYSQL", "8.4.0", "8.0.33"));
+                ShellDriverItem jdbcMissing = ShellDriverItem.of(
+                        jdbcLine("sqlite-missing", "SQLite", "SQLITE", "3.49.1", null));
+                DriverPackage ftp = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("ftp");
+                assertNotNull(ftp);
+                ShellDriverItem protocolInstalled = ShellDriverItem.of(ftp, null,
+                        List.of(ftp.getVersion()), "remote");
+                ShellDriverItem protocolMissing = ShellDriverItem.of(ftp, null,
+                        List.of(), "remote");
+                ShellDriverItem protocolInvalid = ShellDriverItem.of(ftp, null,
+                        List.of(ftp.getVersion()), "remote", null, null, true);
+                assertEquals(ShellDriverItem.Status.INSTALLED, jdbcInstalled.getStatus());
+                assertEquals(ShellDriverItem.Status.UPGRADE, jdbcUpgrade.getStatus());
+                assertEquals(ShellDriverItem.Status.MISSING, jdbcMissing.getStatus());
+                assertEquals(ShellDriverItem.Status.INSTALLED, protocolInstalled.getStatus());
+                assertEquals(ShellDriverItem.Status.MISSING, protocolMissing.getStatus());
+                assertEquals(ShellDriverItem.Status.INVALID, protocolInvalid.getStatus());
+
+                Field allItemsField = ShellDriverController.class.getDeclaredField("allItems");
+                allItemsField.setAccessible(true);
+                allItemsField.set(controller, new java.util.ArrayList<>(List.of(
+                        jdbcInstalled, jdbcUpgrade, jdbcMissing,
+                        protocolInstalled, protocolMissing, protocolInvalid)));
+                Method bindListeners = ShellDriverController.class.getDeclaredMethod("bindListeners");
+                bindListeners.setAccessible(true);
+                bindListeners.invoke(controller);
+                Method applyFilter = ShellDriverController.class.getDeclaredMethod("applyFilter");
+                applyFilter.setAccessible(true);
+                applyFilter.invoke(controller);
+
+                Field tableField = ShellDriverController.class.getDeclaredField("driverTable");
+                tableField.setAccessible(true);
+                ShellDriverUnifiedTableView table = (ShellDriverUnifiedTableView) tableField.get(controller);
+                assertEquals(6, table.getItems().size());
+
+                Field typeField = ShellDriverController.class.getDeclaredField("typeFilter");
+                typeField.setAccessible(true);
+                ShellDriverTypeFilterComboBox typeFilter =
+                        (ShellDriverTypeFilterComboBox) typeField.get(controller);
+                Field statusField = ShellDriverController.class.getDeclaredField("statusFilter");
+                statusField.setAccessible(true);
+                ShellDriverStatusFilterComboBox statusFilter =
+                        (ShellDriverStatusFilterComboBox) statusField.get(controller);
+                Field searchField = ShellDriverController.class.getDeclaredField("searchField");
+                searchField.setAccessible(true);
+                ClearableTextField search = (ClearableTextField) searchField.get(controller);
+
+                // 仅类型：JDBC 3 条，协议 3 条
+                typeFilter.getSelectionModel().select(ShellDriverTypeFilter.JDBC);
+                assertEquals(3, table.getItems().size());
+                assertTrue(table.getItems().stream().noneMatch(ShellDriverItem::isProtocol));
+                typeFilter.getSelectionModel().select(ShellDriverTypeFilter.PROTOCOL);
+                assertEquals(3, table.getItems().size());
+                assertTrue(table.getItems().stream().allMatch(ShellDriverItem::isProtocol));
+
+                // 类型 + 状态组合
+                statusFilter.getSelectionModel().select(ShellDriverStatusFilter.INSTALLED);
+                assertEquals(1, table.getItems().size());
+                assertEquals(protocolInstalled, table.getItems().getFirst());
+                typeFilter.getSelectionModel().select(ShellDriverTypeFilter.JDBC);
+                assertEquals(1, table.getItems().size());
+                assertEquals(jdbcInstalled, table.getItems().getFirst());
+                statusFilter.getSelectionModel().select(ShellDriverStatusFilter.UPGRADE);
+                assertEquals(1, table.getItems().size());
+                assertEquals(jdbcUpgrade, table.getItems().getFirst());
+                statusFilter.getSelectionModel().select(ShellDriverStatusFilter.MISSING);
+                assertEquals(1, table.getItems().size());
+                assertEquals(jdbcMissing, table.getItems().getFirst());
+                // 失效状态单独可筛：外置协议驱动文件缺失/损坏时归到这里
+                typeFilter.getSelectionModel().select(ShellDriverTypeFilter.ALL);
+                statusFilter.getSelectionModel().select(ShellDriverStatusFilter.INVALID);
+                assertEquals(1, table.getItems().size());
+                assertEquals(protocolInvalid, table.getItems().getFirst());
+
+                // 叠加搜索关键字：类型+状态命中后再按名称/类型收窄
+                statusFilter.getSelectionModel().select(ShellDriverStatusFilter.ALL);
+                typeFilter.getSelectionModel().select(ShellDriverTypeFilter.ALL);
+                assertEquals(6, table.getItems().size());
+                search.setText("mysql");
+                assertEquals(1, table.getItems().size());
+                assertEquals(jdbcUpgrade, table.getItems().getFirst());
+                search.setText("");
+                assertEquals(6, table.getItems().size());
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(30, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw new AssertionError(error.get());
+        }
+    }
+
+    /**
+     * 构造一条 JDBC 驱动，带可选的已安装版本。
+     */
+    private static JdbcDriver jdbcLine(String id, String name, String type,
+                                       String required, String installedVersion) {
+        JdbcDriver driver = new JdbcDriver();
+        driver.setId(id);
+        driver.setName(name);
+        driver.setType(type);
+        driver.setLatestVersion(required);
+        List<JdbcDriverVersion> versions = new java.util.ArrayList<>();
+        if (installedVersion != null) {
+            JdbcDriverVersion version = new JdbcDriverVersion();
+            version.setVersion(installedVersion);
+            version.setInstalled(true);
+            versions.add(version);
+        }
+        driver.setVersions(versions);
+        return driver;
     }
 
     /**

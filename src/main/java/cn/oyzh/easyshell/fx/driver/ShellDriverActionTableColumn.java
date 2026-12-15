@@ -17,12 +17,11 @@ import java.util.function.Consumer;
 /**
  * 驱动列表的操作列。
  *
- * <p>两个按钮：安装/升级（未安装是安装，已装但版本与清单不一致是升级，点击后打开安装页
+ * <p>按钮：安装/升级（未安装是安装，已装但版本与清单不一致是升级，点击后打开安装页
  * 并预选该驱动，默认版本为清单声明的版本）、列表（打开该驱动已安装版本的明细，
- * 在那里做打开 / 验证 / 移除）。两个按钮都不按安装状态置灰。</p>
+ * 在那里做打开 / 验证 / 移除）。安装按钮不按安装状态置灰。</p>
  *
- * <p>两个按钮都按自身首选宽度占位（{@code minWidth = USE_PREF_SIZE}），
- * 列宽不够时宁可整列变窄滚动，也不会把按钮文字压成省略号。</p>
+ * <p>批量「一键升级」放在页面顶部工具栏，不占用行内操作列。</p>
  *
  * @author oyzh
  * @since 2026-12-08
@@ -88,7 +87,8 @@ public class ShellDriverActionTableColumn extends FXTableColumn<ShellDriverItem,
                     listAction.accept(item);
                 }
             });
-            this.content.getChildren().addAll(this.installButton, this.listButton);
+            this.content.getChildren().addAll(
+                    this.installButton, this.listButton);
             this.setLineHeight(44);
         }
 

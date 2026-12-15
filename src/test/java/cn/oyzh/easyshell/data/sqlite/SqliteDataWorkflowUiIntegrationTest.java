@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
@@ -76,6 +77,12 @@ public class SqliteDataWorkflowUiIntegrationTest {
 
     private static AutoCloseable sqliteProvider;
 
+    private static String providerDriverId;
+
+    private static String providerDriverVersion;
+
+    private static String providerDriverSource;
+
     /**
      * 初始化测试环境
      *
@@ -87,10 +94,15 @@ public class SqliteDataWorkflowUiIntegrationTest {
             Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
         } catch (ClassNotFoundException ignored) {
         }
-        sqliteProvider = SqliteDriver.useTestProvider();
         workDirectory = Files.createTempDirectory("easyshell-sqlite-ui-");
         try {
-            client = openClient(workDirectory.resolve("source.db"));
+            ShellConnect initial = newConnect(workDirectory.resolve("source.db"));
+            // 隔离 registry 的 importCustom id 与默认 sqlite-3 不同，必须把连接钉到真实 id/版本
+            sqliteProvider = SqliteDriver.useTestProvider(initial);
+            providerDriverId = ShellDBProviderConfig.driverId(initial);
+            providerDriverVersion = ShellDBProviderConfig.driverVersion(initial);
+            providerDriverSource = ShellDBProviderConfig.driverSource(initial);
+            client = openClient(initial);
         } catch (Throwable ex) {
             Assume.assumeNoException("SQLite client is not available", ex);
         }
@@ -614,7 +626,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
      * @return 客户端
      * @throws Throwable 异常
      */
-    private static ShellSqliteClient openClient(Path file) throws Throwable {
+    private static ShellConnect newConnect(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
         connect.setType(ShellPrototype.SQLITE);
@@ -623,6 +635,17 @@ public class SqliteDataWorkflowUiIntegrationTest {
         connect.setConnectTimeOut(5);
         connect.setReadonly(false);
         connect.setEnvironment("journal_mode=DELETE\nforeign_keys=1\nsynchronous=NORMAL\ncreateIfMissing=true\n");
+        return connect;
+    }
+
+    private static ShellSqliteClient openClient(Path file) throws Throwable {
+        return openClient(newConnect(file));
+    }
+
+    private static ShellSqliteClient openClient(ShellConnect connect) throws Throwable {
+        if (providerDriverId != null) {
+            ShellDBProviderConfig.select(connect, providerDriverId, providerDriverVersion, providerDriverSource);
+        }
         ShellSqliteClient shellClient = new ShellSqliteClient(connect);
         shellClient.start();
         return shellClient;

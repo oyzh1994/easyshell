@@ -30,34 +30,52 @@ public final class LLMMarkdownStructureUtil {
         if (text == null || text.isEmpty()) {
             return true;
         }
+        int length = text.length();
         int fences = 0;
-        String[] lines = text.split("\\R", -1);
-        for (String line : lines) {
-            String stripped = line.stripLeading();
-            if (stripped.startsWith("```") || stripped.startsWith("~~~")) {
-                fences++;
+        int lineStart = 0;
+        while (lineStart <= length) {
+            int lineEnd = lineStart;
+            while (lineEnd < length) {
+                char ch = text.charAt(lineEnd);
+                if (ch == '\n' || ch == '\r' || ch == '\u0085' || ch == '\u2028'
+                        || ch == '\u2029' || ch == '\u000B' || ch == '\f') {
+                    break;
+                }
+                lineEnd++;
             }
+            // 统计该行去除前导空白后的内容是否以代码围栏标记开头
+            int p = lineStart;
+            while (p < lineEnd && Character.isWhitespace(text.charAt(p))) {
+                p++;
+            }
+            if (lineEnd - p >= 3) {
+                char fence = text.charAt(p);
+                if ((fence == '`' || fence == '~')
+                        && text.charAt(p + 1) == fence
+                        && text.charAt(p + 2) == fence) {
+                    fences++;
+                }
+            }
+            if (lineEnd >= length) {
+                break;
+            }
+            char lineBreak = text.charAt(lineEnd);
+            lineEnd++;
+            if (lineBreak == '\r' && lineEnd < length && text.charAt(lineEnd) == '\n') {
+                lineEnd++;
+            }
+            lineStart = lineEnd;
         }
         if ((fences & 1) != 0) {
             return false;
         }
-        return (count(text, "**") & 1) == 0;
-    }
-
-    /**
-     * 统计子串出现次数。
-     *
-     * @param source 源字符串
-     * @param token  目标子串
-     * @return 出现次数
-     */
-    private static int count(String source, String token) {
-        int total = 0;
-        int index = source.indexOf(token);
-        while (index >= 0) {
-            total++;
-            index = source.indexOf(token, index + token.length());
+        // 仅统计 "**" 出现次数的奇偶性，无需构造额外数组
+        int boldParity = 0;
+        int index = 0;
+        while ((index = text.indexOf("**", index)) >= 0) {
+            boldParity ^= 1;
+            index += 2;
         }
-        return total;
+        return boldParity == 0;
     }
 }

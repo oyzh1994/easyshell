@@ -1178,3 +1178,12 @@ Report:
 - targeted commands run and whether anything was skipped.
 
 Do not use a full regression suite for routine iterations unless the user asks for it.
+
+## 2026-12-15 近三日数据库修复审查与暴力回归补充
+
+- **例程参数基类**：`ShellDBRoutineParamBase` 的函数参数模式限制按方言区分：仅 MySQL、SQL Server 函数参数强制 `IN` 且下拉禁用；MariaDB 10.8+、DB2 编译型 SQL 标量函数、Oracle、PostgreSQL、达梦函数支持 `OUT/INOUT`（不得锁成仅 `IN`）。DB2 含 OUT/INOUT 参数的函数体必须用 `BEGIN ... END`（不能用 `BEGIN ATOMIC`），函数参数方向需从 `SYSCAT.ROUTINES.TEXT` 解析；MariaDB 函数生成器仅对非 `IN` 参数输出模式关键字。回归 `FunctionParamModeTest`、`Db2FunctionParamDefinitionTest`、`Db2ObjectLifecycleClientIntegrationTest.functionWithOutputParamsSupportsModes`、`MariadbClientContractIntegrationTest.functionParameterModesSupportOutAndInout`、`SqlServerDesignUiTest`。详见矩阵 §56。
+- **数据导出第 2 步**：`ShellDBDataExportController.initTables()` 后台线程内所有控件读写必须 `FXUtil.runWait`，且 `fileType.selectedToggle()` 必判空后读 `userData`；回归 `DataExportInitTablesUiTest`（后台线程调用、监听表格项变化断言无 off-FX 变更、切换格式后每项 `getExtension()!=null`）。反向去掉判空精确失败 NPE。
+- **多 UI 测试类同 JVM**：`qa.JavaFxToolkitSupport.ensureStarted()` 统一 `Platform.setImplicitExit(false)`，否则前一类关闭最后窗口后 JavaFX 退出，后续 `Platform.runLater`/`FXUtil.runWait` 永久超时（`FX task timeout`）。
+- **SQLite 隔离 provider**：`SqliteDriver.useTestProvider()` 无参只导入隔离注册表（id `custom-sqlite-<ver>`），连接默认仍解析 `sqlite-3` 报 `DBDriverNotFoundException`；必须 `SqliteDriver.useTestProvider(ShellConnect)` 或 `ShellDBProviderConfig.select(connect, id, version, source)` 把 provider 钉到连接。凡自建连接测试（含 `ShellSqliteViewColumnsRefreshTest`、`ShellSqliteBrokenViewNavigationTest`、`SqliteDataWorkflowUiIntegrationTest`）均需 pin。
+- **默认作用域**：Oracle/Dameng/DB2 适配器 `defaultScope` 返回登录用户（模式=用户），MySQL/MariaDB/Mongo 跳过系统库；相关集成测试断言应据此对齐（`OracleDataWorkflowUiIntegrationTest`、`DamengDataWorkflowUiIntegrationTest`）。
+- **JSON 连接冒烟**：`docker/mongo/mongo-ssl-compose.yml` 需有效证书（重签 CA/服务端+客户端双用途 `mongo.crt`/`mongo.key`、`mongo.pem`=crt+key）且 `allowConnectionsWithoutCertificates:false` 必须配客户端证书；Oracle11g 例程/子用户需先 `CREATE USER "demo2"` 并授权。冒烟脚本覆盖 28 PASS / 9 SKIP（本地缺失文件/占位密码跳过）。

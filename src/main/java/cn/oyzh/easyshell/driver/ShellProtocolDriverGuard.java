@@ -22,12 +22,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * 协议驱动版本一致性守护。
  *
  * <p>协议类库与应用编译期版本强绑定，升级应用后用户手里的驱动可能过期。
- * 校验分两处触发：启动时汇总一次写日志；发起连接时按协议校验，未安装则直接打开安装页
- * （与 JDBC 缺失驱动的处理一致），不重复弹窗。是否阻断由清单里的 {@code strict} 决定，
- * 默认只提示。</p>
+ * 校验分两处触发：启动时只汇总一次写日志（不强制、不打断启动）；发起连接 / 聊天时
+ * 按协议校验，未安装直接打开安装页，已安装但版本与应用绑定的要求不一致则直接打开
+ * 驱动升级页并拦下这次使用——错版本类库可能缺类或缺方法，不能先放行再等业务报错。</p>
  *
- * <p>「未安装」不在启动时汇总：用户可能根本不使用该协议，逐个提示只会造成噪音；
- * 真要用到它时会在发起连接那一步引导安装。</p>
+ * <p>「未安装」与「版本不一致」不在启动时逐项处理：用户可能根本不使用该协议，
+ * 逐个提示只会造成噪音；真要用到它时再引导安装或升级，用户关掉页面后再次使用仍会回来。</p>
  *
  * @author oyzh
  * @since 2026-12-07
@@ -48,12 +48,7 @@ public final class ShellProtocolDriverGuard {
     private static final String LLM_PROTOCOL = "llm";
 
     /**
-     * 本次会话已提示过的协议，避免反复弹窗。
-     */
-    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
-
-    /**
-     * 本次会话已校验通过（或已提示过）的协议，避免每次打开连接都扫驱动目录。
+     * 本次会话已校验通过（版本一致或明确不校验）的协议，避免每次打开连接都扫驱动目录。
      */
     private static final Set<String> VERIFIED = ConcurrentHashMap.newKeySet();
 
@@ -74,7 +69,14 @@ public final class ShellProtocolDriverGuard {
     public static void verifyAtStartup() {
         List<DriverVersionCheck> problems = new ArrayList<>();
         try {
-            for (DriverVersionCheck check : ShellProtocolDriverRegistry.INSTANCE.checks()) {
+            ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
+            for (DriverPackage driverPackage : registry.drivers()) {
+                if (registry.invalid(driverPackage)) {
+                    JulLog.warn("protocol driver invalid: " + driverPackage.getId()
+                            + ", " + registry.invalidReason(driverPackage));
+                }
+            }
+            for (DriverVersionCheck check : registry.checks()) {
                 // 只汇总「装了但版本对不上」的情况：版本偏低、无法识别，
                 // 以及高于期望（说明当前应用该升级了）
                 if (check == null || !mismatch(check.status())) {
@@ -123,13 +125,29 @@ public final class ShellProtocolDriverGuard {
     }
 
     /**
-     * 发起连接前校验协议驱动，不一致时提示一次。
+     * 发起连接前校验协议驱动。
+     *
+     * <p>外部协议驱动通常与接入代码编译期强绑定，只有清单声明且版本一致的类库才能
+     * 保证类和功能齐全。因此真实使用时遇到未安装或版本不一致都拦下本次连接，并直接
+     * 打开安装页 / 升级页（不弹确认框，用户关掉页面后再次操作还会回到对应页面）。
+     * 启动时的汇总只写日志，不在这里强制。</p>
      *
      * @param protocol 协议标识
-     * @param owner    提示窗口的 owner，可为空
+     * @param owner    提示窗口的 owner，可为空（保留兼容）
      * @return 允许继续返回 true；被阻断返回 false
      */
     public static boolean verifyBeforeConnect(String protocol, Window owner) {
+        return verifyBeforeConnect(ShellProtocolDriverRegistry.INSTANCE, protocol);
+    }
+
+    /**
+     * 使用指定注册表校验连接（供测试替换临时驱动目录）。
+     *
+     * @param registry 协议驱动注册表
+     * @param protocol 协议标识或连接类型
+     * @return 允许继续返回 true；被阻断返回 false
+     */
+    static boolean verifyBeforeConnect(ShellProtocolDriverRegistry registry, String protocol) {
         if (protocol == null) {
             return true;
         }
@@ -140,14 +158,24 @@ public final class ShellProtocolDriverGuard {
         if (VERIFIED.contains(key)) {
             return true;
         }
-        DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(key);
-        if (check == null || !check.needsUpgrade()) {
-            // 已装但当前进程还没接上 jar（装驱动前就启动了，或本次是恢复的会话）：
-            // 这里补一次，发行包里（可追加的应用类加载器）立即生效；接不上的情况
-            // 只写日志，不拦连接——业务侧自然会报缺类，日志能说清原因
+        // 有安装记录但驱动文件缺失/损坏：先于版本判断拦下并打开升级页重新安装，
+        // 不能让坏文件被当成「已安装且版本一致」而放行。
+        if (invalidProtocol(registry, key)) {
+            DriverPackage active = registry.activeDriver(key);
+            DriverVersionCheck broken = registry.checkByProtocol(key);
+            FXUtil.runLater(() -> reportInvalid(registry, active, broken));
+            return false;
+        }
+        DriverVersionCheck check = registry.checkByProtocol(key);
+        if (check == null || check.status() == null || !check.status().needsAttention()) {
+            // check == null：JDBC 连接类型（Mysql / PostgreSQL / Oracle 等）不在清单的 protocols 段，
+            // 这里直接放行。JDBC 驱动不强制升级：同一应用可能连接不同版本的数据库服务器，
+            // 驱动版本由用户按服务端选择；强制拦截只适用于与应用编译期绑定的外置协议驱动。
+            // 已装且版本满足（或清单明确不做校验）：若当前进程还没接上 jar（装驱动前就启动了，
+            // 或本次是恢复的会话），这里补一次，发行包里（可追加的应用类加载器）立即生效；
+            // 接不上的情况只写日志，不拦连接——业务侧自然会报缺类，日志能说清原因
             if (check != null && !classpathAvailable(key)) {
-                ShellDriverClassLoaders.append(
-                        ShellProtocolDriverRegistry.INSTANCE.activeDriver(key));
+                ShellDriverClassLoaders.append(registry.activeDriver(key));
                 if (!classpathAvailable(key)) {
                     JulLog.warn("protocol driver installed but not loadable in this process: "
                             + key + "; the driver jars must be on the application classpath "
@@ -170,19 +198,39 @@ public final class ShellProtocolDriverGuard {
             FXUtil.runLater(() -> reportMissing(key, missing));
             return false;
         }
-        if (check.isBlocking()) {
-            MessageBox.warn(mismatchMessage(check), owner);
+        // 已安装但版本与应用绑定的要求不一致（偏低 / 偏高 / 无法识别）：
+        // 错版本类库可能缺类或缺方法，真实使用时直接跳转升级页并拦下本次操作。
+        // 启动时已经只写日志汇总，不在这里再弹提示打断。
+        if (requiresUpgradePage(check)) {
+            DriverVersionCheck mismatch = check;
+            FXUtil.runLater(() -> reportMismatch(key, mismatch));
             return false;
         }
-        // 「建议升级」这种软提示先不在主界面弹窗，具体提示方式待定；
-        // 结论写日志，驱动页的状态列已经是可视化入口
-        // if (WARNED.add(key)) {
-        //     MessageBox.warn(mismatchMessage(check), owner);
-        // }
-        WARNED.add(key);
-        JulLog.warn("protocol driver suggestion: " + check.describe());
+        // 理论上不会走到：needsAttention 覆盖的状态都已处理；保守兜底只写日志放行，
+        // 避免将来新增状态时把用户意外锁死。
+        JulLog.warn("protocol driver needs attention: " + check.describe());
         VERIFIED.add(key);
         return true;
+    }
+
+    /**
+     * 版本不一致是否需要打开升级页。
+     *
+     * <p>未安装走安装页（标题保持「安装」），已安装但偏低、偏高或无法识别才走升级页
+     * （标题改为「升级」，引导用户装回清单要求的版本）。清单 policy=none 的 UNCHECKED
+     * 与一致的 MATCH 都不需要升级。</p>
+     *
+     * @param check 结论
+     * @return 需要打开升级页返回 true
+     */
+    static boolean requiresUpgradePage(DriverVersionCheck check) {
+        if (check == null || check.status() == null) {
+            return false;
+        }
+        return switch (check.status()) {
+            case OUTDATED, NEWER, UNKNOWN_VERSION -> true;
+            default -> false;
+        };
     }
 
     /**
@@ -196,7 +244,53 @@ public final class ShellProtocolDriverGuard {
      */
     private static void reportMissing(String protocol, DriverVersionCheck check) {
         JulLog.warn("protocol driver missing: " + check.describe());
-        openInstall(check.driverId());
+        openInstall(check.driverId(), false);
+    }
+
+    /**
+     * 版本不一致时直接打开升级页。
+     *
+     * <p>与引导安装一致：不弹提示，直接打开安装页并把标题、主按钮切到「升级」，
+     * 默认选中该驱动与清单要求的版本；本次使用先拦下，装好后再次操作即可继续。</p>
+     *
+     * @param protocol 协议标识
+     * @param check    结论
+     */
+    private static void reportMismatch(String protocol, DriverVersionCheck check) {
+        JulLog.warn("protocol driver mismatch, open upgrade page: " + check.describe());
+        openInstall(check.driverId(), true);
+    }
+
+    /**
+     * 驱动文件缺失/损坏时直接打开升级页重新安装。
+     *
+     * @param registry      协议驱动注册表
+     * @param driverPackage 驱动声明
+     * @param check         结论（可能为 null）
+     */
+    private static void reportInvalid(ShellProtocolDriverRegistry registry,
+                                      DriverPackage driverPackage,
+                                      DriverVersionCheck check) {
+        String reason = registry.invalidReason(driverPackage);
+        JulLog.warn("protocol driver invalid, open upgrade page: " + driverPackage.getId()
+                + ", " + reason + (check == null ? "" : ", " + check.describe()));
+        openInstall(driverPackage.getId(), true);
+    }
+
+    /**
+     * 判断指定协议的驱动是否处于失效状态。
+     *
+     * @param registry 协议驱动注册表
+     * @param protocol 协议标识或连接类型
+     * @return 失效返回 true
+     */
+    static boolean invalidProtocol(ShellProtocolDriverRegistry registry, String protocol) {
+        if (registry == null || protocol == null) {
+            return false;
+        }
+        DriverPackage active = registry.activeDriver(
+                ShellProtocolDriverRegistry.protocolOf(protocol).toLowerCase(java.util.Locale.ROOT));
+        return active != null && registry.invalid(active);
     }
 
     /**
@@ -248,6 +342,25 @@ public final class ShellProtocolDriverGuard {
      * @param driverId 驱动标识（协议驱动即协议标识）
      */
     public static void openInstall(String driverId) {
+        openInstall(driverId, false);
+    }
+
+    /**
+     * 打开驱动升级页，默认选中指定驱动并落在清单要求的版本上。
+     *
+     * @param driverId 驱动标识（协议驱动即协议标识）
+     */
+    public static void openUpgrade(String driverId) {
+        openInstall(driverId, true);
+    }
+
+    /**
+     * 打开驱动页并指定是安装还是升级。
+     *
+     * @param driverId 驱动标识（协议驱动即协议标识）
+     * @param upgrade  版本不一致触发的升级页返回 true；未安装的安装页返回 false
+     */
+    static void openInstall(String driverId, boolean upgrade) {
         if (StringUtil.isBlank(driverId)) {
             return;
         }
@@ -255,9 +368,11 @@ public final class ShellProtocolDriverGuard {
             StageAdapter stage = StageManager.parseStage(ShellDriverInstallController.class);
             stage.setProp(ShellDriverInstallController.PROP_DRIVER_TYPE, driverId);
             stage.setProp(ShellDriverInstallController.PROP_DRIVER_ID, driverId);
+            stage.setProp(ShellDriverInstallController.PROP_DRIVER_UPGRADE, upgrade);
             if (stage.isShowing()) {
                 stage.front();
                 if (stage.controller() instanceof ShellDriverInstallController controller) {
+                    controller.applyUpgradeMode(upgrade);
                     controller.applyDriver(driverId);
                 }
             } else {
@@ -335,7 +450,6 @@ public final class ShellProtocolDriverGuard {
             String key = ShellProtocolDriverRegistry.protocolOf(protocol)
                     .toLowerCase(java.util.Locale.ROOT);
             VERIFIED.remove(key);
-            WARNED.remove(key);
         }
     }
 
@@ -388,13 +502,13 @@ public final class ShellProtocolDriverGuard {
     }
 
     /**
-     * 判断是否需要关注。
+     * 判断是否需要关注（含版本偏高需要降回要求版本的情况）。
      *
      * @param check 结论
      * @return 需要关注返回 true
      */
     public static boolean needsAttention(DriverVersionCheck check) {
-        return check != null && check.needsUpgrade();
+        return check != null && check.status() != null && check.status().needsAttention();
     }
 
 }

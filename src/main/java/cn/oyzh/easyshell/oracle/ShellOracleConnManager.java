@@ -221,8 +221,18 @@ public class ShellOracleConnManager extends DBConnManager {
      * @throws SQLException 异常
      */
     private void useSchema(Connection connection, String schema) throws SQLException {
+        // 旧校验只允许 [A-Za-z0-9_$#]+，会拒绝 Oracle 合法的大小写敏感/含空格等引号标识符
+        // （如引号用户名 "demo2" 对应的模式 demo2），导致这类连接所有按模式查询都失败。
+        // 模式名来自 ALL_USERS.USERNAME 或已还原的登录用户模式名，统一按 Oracle 引号标识符转义拼接，杜绝注入。
+        // String normalized = schema.trim();
+        // if (normalized.isEmpty() || normalized.length() > 128 || !normalized.matches("[A-Za-z0-9_$#]+")) {
+        //     throw new SQLException("Invalid Oracle schema name: " + schema);
+        // }
+        if (schema == null) {
+            throw new SQLException("Invalid Oracle schema name: " + schema);
+        }
         String normalized = schema.trim();
-        if (normalized.isEmpty() || normalized.length() > 128 || !normalized.matches("[A-Za-z0-9_$#]+")) {
+        if (normalized.isEmpty() || normalized.length() > 128 || normalized.indexOf('\0') >= 0) {
             throw new SQLException("Invalid Oracle schema name: " + schema);
         }
         String sql = "ALTER SESSION SET CURRENT_SCHEMA = \"" + normalized.replace("\"", "\"\"") + "\"";

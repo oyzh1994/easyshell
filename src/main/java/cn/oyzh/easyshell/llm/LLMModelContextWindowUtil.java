@@ -14,6 +14,7 @@ public final class LLMModelContextWindowUtil {
     public static final int DEFAULT_TOKENS = 256 * 1024;
 
     public static final List<Integer> OPTIONS = List.of(
+            32 * 1024,
             64 * 1024,
             128 * 1024,
             DEFAULT_TOKENS,

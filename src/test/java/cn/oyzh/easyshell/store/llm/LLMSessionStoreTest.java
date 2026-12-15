@@ -103,6 +103,7 @@ public class LLMSessionStoreTest {
         capability.setProviderUid("provider-1");
         capability.setModel("custom-model");
         capability.setContextWindowTokens(128 * 1024);
+        capability.setMaxOutputTokens(16 * 1024);
         capability.setTools(false);
         capability.setImage(true);
         capability.setThinking(true);
@@ -111,6 +112,7 @@ public class LLMSessionStoreTest {
         LLMModelCapability stored = store.find("provider-1", "custom-model");
         assertNotNull(stored);
         assertEquals(128 * 1024, stored.getContextWindowTokens());
+        assertEquals(16 * 1024, stored.getMaxOutputTokens());
         assertTrue(stored.isImage());
         assertTrue(stored.isThinking());
         org.junit.Assert.assertFalse(stored.isTools());

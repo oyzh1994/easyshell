@@ -2,17 +2,12 @@ package cn.oyzh.easyshell.qa.data;
 
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import org.junit.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.UUID;
 
 import static org.junit.Assert.assertFalse;
@@ -33,7 +28,6 @@ public class DataTransportLocalMatrixTest {
     public void h2Transport() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
         H2Driver driver = new H2Driver();
-        ShellSqliteClient unused = null;
         try {
             driver.open();
             String suffix = suffix();
@@ -56,34 +50,22 @@ public class DataTransportLocalMatrixTest {
     public void sqliteTransport() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
         SqliteDriver driver = new SqliteDriver();
-        ShellSqliteClient target = null;
+        SqliteDriver target = new SqliteDriver();
         try (AutoCloseable provider = SqliteDriver.useTestProvider()) {
             driver.open();
+            // 目标库同样经 SqliteDriver 打开，确保连接钉住隔离 registry 的 provider id
+            target.open();
             String suffix = suffix();
-            Path targetFile = Files.createTempFile("easyshell-qa-sqlite-target-", ".db");
-            Files.deleteIfExists(targetFile);
-            ShellConnect connect = new ShellConnect();
-            connect.setName("qa-sqlite-target");
-            connect.setType(ShellPrototype.SQLITE);
-            connect.setOsType(ShellPrototype.SQLITE);
-            connect.setHost(targetFile.toString());
-            connect.setConnectTimeOut(5);
-            connect.setReadonly(false);
-            connect.setEnvironment("journal_mode=DELETE\nforeign_keys=1\nsynchronous=NORMAL\ncreateIfMissing=true\n");
-            target = new ShellSqliteClient(connect);
-            target.start();
             ShellDataAdapter adapter = ShellDataAdapters.of(driver.client());
             assertNotNull("data adapter is required", adapter);
             DataTransportSupport.Lane lane = new DataTransportSupport.Lane("sqlite", driver,
-                    driver.client(), target, "main", "main", null, null,
+                    driver.client(), target.client(), "main", "main", null, null,
                     "main", "main", false);
             DataTransportSupport.runMatrix(lane, adapter, matrix, suffix, 240);
         } finally {
             System.out.println(matrix.render());
             assertFalse(matrix.failureSummary(), matrix.hasFailure());
-            if (target != null) {
-                target.close();
-            }
+            target.close();
             driver.close();
         }
     }

@@ -23,6 +23,7 @@ import cn.oyzh.fx.db.ui.DBNameComboBox;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
+import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -41,6 +42,7 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Toggle;
 import javafx.stage.WindowEvent;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -458,34 +460,74 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
      * 初始化表列表
      */
     private void initTables() {
-        this.exportTableView.clearItems();
-        // 正常导出
+        // 本方法既由 onWindowShown 在 FX 线程直接调用，也由 StageManager.showMask 在后台线程回调，
+        // 旧实现直接在回调线程 clearItems/addItem/读取 fileType.selectedToggle()，属于跨线程访问 JavaFX 控件，
+        // 真实窗口下会触发或偶发 IllegalStateException/布局错乱；同时文件类型未选中时 button 为 null 会 NPE。
+        // 改为 SQL 查询留在当前线程，控件读写统一经 FXUtil.runWait 回到 FX 线程。
+        // this.exportTableView.clearItems();
+        // // 正常导出
+        // if (this.exportMode == 0) {
+        //     // 视图入口只列视图，表与其它入口保持原有对象列表；两者都按 tableName 预选当前对象
+        //     List<?> objects = this.viewObjects
+        //             ? this.adapter.exportViewObjects(this.dbClient, this.scope)
+        //             : this.adapter.exportObjects(this.dbClient, this.scope);
+        //     AtomicReference<ShellDataExportTable> ref = new AtomicReference<>();
+        //     for (Object object : objects) {
+        //         String name = object instanceof DBName nameObject ? nameObject.getName() : null;
+        //         ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+        //         exportTable.setName(name);
+        //         exportTable.setSelected(StringUtil.equals(name, this.tableName));
+        //         this.exportTableView.addItem(exportTable);
+        //         if (StringUtil.equals(this.tableName, name)) {
+        //             ref.set(exportTable);
+        //         }
+        //     }
+        //     if (ref.get() != null) {
+        //         FXUtil.runWait(() -> this.exportTableView.scrollTo(ref.get()));
+        //     }
+        // } else {// 查询导出
+        //     this.exportTableView.addItem(this.exportTable);
+        // }
+        // RadioButton button = this.fileType.selectedToggle();
+        // for (ShellDataExportTable exportTable : this.exportTableView.getItems()) {
+        //     exportTable.setExtension(FXChooserHelper.extensionFilter(button.getUserData().toString()));
+        // }
+        List<ShellDataExportTable> rows = new ArrayList<>();
         if (this.exportMode == 0) {
             // 视图入口只列视图，表与其它入口保持原有对象列表；两者都按 tableName 预选当前对象
             List<?> objects = this.viewObjects
                     ? this.adapter.exportViewObjects(this.dbClient, this.scope)
                     : this.adapter.exportObjects(this.dbClient, this.scope);
-            AtomicReference<ShellDataExportTable> ref = new AtomicReference<>();
             for (Object object : objects) {
                 String name = object instanceof DBName nameObject ? nameObject.getName() : null;
                 ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                 exportTable.setName(name);
                 exportTable.setSelected(StringUtil.equals(name, this.tableName));
-                this.exportTableView.addItem(exportTable);
-                if (StringUtil.equals(this.tableName, name)) {
-                    ref.set(exportTable);
-                }
-            }
-            if (ref.get() != null) {
-                FXUtil.runWait(() -> this.exportTableView.scrollTo(ref.get()));
+                rows.add(exportTable);
             }
         } else {// 查询导出
-            this.exportTableView.addItem(this.exportTable);
+            rows.add(this.exportTable);
         }
-        RadioButton button = this.fileType.selectedToggle();
-        for (ShellDataExportTable exportTable : this.exportTableView.getItems()) {
-            exportTable.setExtension(FXChooserHelper.extensionFilter(button.getUserData().toString()));
-        }
+        FXUtil.runWait(() -> {
+            this.exportTableView.clearItems();
+            ShellDataExportTable scrollTarget = null;
+            for (ShellDataExportTable exportTable : rows) {
+                this.exportTableView.addItem(exportTable);
+                if (this.exportMode == 0 && StringUtil.equals(this.tableName, exportTable.getName())) {
+                    scrollTarget = exportTable;
+                }
+            }
+            RadioButton button = this.fileType.selectedToggle();
+            if (button != null && button.getUserData() != null) {
+                FileExtensionFilter extension = FXChooserHelper.extensionFilter(button.getUserData().toString());
+                for (ShellDataExportTable exportTable : this.exportTableView.getItems()) {
+                    exportTable.setExtension(extension);
+                }
+            }
+            if (scrollTarget != null) {
+                this.exportTableView.scrollTo(scrollTarget);
+            }
+        });
     }
 
     /**

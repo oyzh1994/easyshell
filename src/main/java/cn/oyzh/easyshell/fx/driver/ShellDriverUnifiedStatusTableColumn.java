@@ -31,7 +31,8 @@ public class ShellDriverUnifiedStatusTableColumn extends FXTableColumn<ShellDriv
             super.updateItem(item, empty);
             super.setText(null);
             this.getStyleClass().removeAll(
-                    "driver-state-installed", "driver-state-missing", "driver-state-upgrade");
+                    "driver-state-installed", "driver-state-missing",
+                    "driver-state-upgrade", "driver-state-invalid");
             if (empty || item == null) {
                 return;
             }
@@ -40,6 +41,7 @@ public class ShellDriverUnifiedStatusTableColumn extends FXTableColumn<ShellDriv
                 case INSTALLED -> this.getStyleClass().add("driver-state-installed");
                 case MISSING -> this.getStyleClass().add("driver-state-missing");
                 case UPGRADE -> this.getStyleClass().add("driver-state-upgrade");
+                case INVALID -> this.getStyleClass().add("driver-state-invalid");
             }
         }
     }

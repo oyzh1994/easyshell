@@ -220,7 +220,7 @@ public class ShellDriverVersionController extends StageController {
      * @param item 版本行
      */
     private void verifyVersion(ShellDriverVersionItem item) {
-        if (item == null || !item.isInstalled()) {
+        if (item == null || !item.isInstalled() || item.isInvalid()) {
             return;
         }
         if (item.isProtocol()) {
@@ -327,7 +327,7 @@ public class ShellDriverVersionController extends StageController {
      * @param item 版本行
      */
     private void setDefault(ShellDriverVersionItem item) {
-        if (item == null || item.isDefault() || !item.isInstalled()) {
+        if (item == null || item.isDefault() || !item.isInstalled() || item.isInvalid()) {
             return;
         }
         if (item.isProtocol()) {

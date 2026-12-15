@@ -2951,3 +2951,52 @@ SQLite 树是扁平结构、无库节点：`ShellSqliteViewFactory.dumpData()` �
 ### 关键教训
 - 文件名拼接属于 UI 层，不走客户端的库名归一化；凡从树节点拿作用域的地方，无库节点的方言（SQLite）必须显式给默认库名。
 - 字符串 `+` 拼接遇到 null 会静默产生 `"null..."` 文件名；默认文件名构造必须统一做 blank 兜底。
+
+## §55 例程参数公共基类重构退化：函数/过程参数未强制 IN 且模式下拉未禁用（2026-12-15）
+
+### 现象
+`fbafc211a` 把各方言重复的例程参数逻辑提炼到 `ShellDBRoutineParamBase` 后，`SqlServerDesignUiTest.functionParametersAreAlwaysInputOnly` 失败 `expected:<[IN]> but was:<[OUT]>`；`Db2FunctionParamDefinitionTest.functionParamForcesInAndOmitsMode` 在反向验证中同样暴露。
+
+### 根因
+旧 SQLServer/DB2/MariaDB/MySQL 的 `setFunctionParam(boolean)` 都在函数参数时 `setMode("IN")`，`getModeControl()` 也强制 `setMode("IN")` 并 `setDisable(functionParam)`；提炼为公共实现时只保留了赋值 `this.functionParam = functionParam`，`modeInputOnly()` 恒 `false`，`getModeControl()` 不强制、不禁用。
+
+### 修复（`ShellDBRoutineParamBase`）
+- `setFunctionParam(true)` 强制 `setMode("IN")`；
+- `modeInputOnly()` 返回 `isFunctionParam()`；
+- `getModeControl()` 在函数参数时先 `setMode("IN")` 再 `setDisable(true)`（与旧各方言行为一致）。
+
+### 回归与反向验证
+- `Db2FunctionParamDefinitionTest`（5 PASS）、`SqlServerDesignUiTest`（15 PASS，含统一表设计页加载）、`ShellDBTableDesignUiTest`（10 PASS）、`RoutineParamLocalTest/RoutineParamLiveMatrixTest` 同跑全绿。
+- 反向：注释掉 `setFunctionParam` 强制 IN → 精确失败 `expected:<[IN]> but was:<[OUT]>`（两处），恢复后全绿。
+
+### 关键教训
+- 提炼重复 UI/参数逻辑时必须逐方言对照旧实现，确认「强约束 + 禁用」这类行为迁移到公共基类，不能只迁移字段赋值。
+
+## §56 函数参数模式能力更正：仅 MySQL/SQL Server 仅 IN，MariaDB/DB2 等支持 OUT/INOUT（2026-12-15）
+
+### 更正 §55
+§55 把「旧 SQLServer/DB2/MariaDB/MySQL 都强制函数参数 IN」整体恢复为公共基类无差别强制 IN，口径过宽。逐个数据库实测与官方文档确认：
+
+| 方言 | 函数参数模式 | 依据/实测 |
+|---|---|---|
+| MySQL 8 | 仅 IN（显式 `OUT`/`INOUT`/`IN` 均 1064 语法错） | 实机 `silly_hamilton` MySQL 实测 |
+| SQL Server | 仅 IN（`OUTPUT` 在 CREATE FUNCTION 报 Msg 181） | 实机 `easyshell-sqlserver` 实测 |
+| MariaDB ≥10.8 | IN/OUT/INOUT（MDEV-10654）；OUT/INOUT 函数不能出现在 SELECT/DML，需 `SET @r = fn(@a)` 调用 | 实机 MariaDB 12.0.2 创建并 `SET` 调用写回验证 |
+| DB2 LUW 11.5 | IN/OUT/INOUT（仅编译型 SQL 标量函数，体必须 `BEGIN ... END`，`BEGIN ATOMIC` 报 SQLSTATE 42703/42613） | 实机 `easyshell-db2` 实测 |
+| Oracle/PostgreSQL/达梦 | IN/OUT/INOUT（达梦、Oracle 的 SELECT 调用函数不支持 OUT 模式） | 官方文档/既有实现 |
+
+### 修复
+- `ShellDBRoutineParamBase`：新增 `functionParamsInputOnly()` 仅对 `MYSQL`/`SQLSERVER` 返回 true；`setFunctionParam`、`modeInputOnly()`、`getModeControl()` 只在这两个方言且 `functionParam` 时强制 IN 并禁用下拉。删除 MariaDB/DB2 对 `modeInputOnly()` 的仅输入覆盖（原代码以整段注释保留说明）。
+- `Db2RoutineParam.getDefinition`：函数默认 IN 仍省略关键字，OUT/INOUT 输出 `OUT ` / `INOUT `。
+- `ShellDb2Helper`：
+  - `buildRoutineDdl` 检测到函数参数含 OUT/INOUT 时改用 `BEGIN ... END`（`normalizeDb2RoutineBody(definition, false)`），普通例程仍 `BEGIN ATOMIC`；
+  - `extractRoutineBody` 同时匹配 `BEGIN` / `BEGIN ATOMIC`（目录中输出参数函数 TEXT 为 `BEGIN ... END`）；
+  - 新增 `parseRoutineParamModes(createDefinition)` 从 `SYSCAT.ROUTINES.TEXT` 解析函数参数方向（JCC `getProcedureColumns`/`getFunctionColumns` 不返回函数参数方向，`SYSCAT.ROUTINEPARMS` 无模式列）。
+- `ShellDb2Client.listRoutineParam`：函数参数模式改由上述 DDL 解析得到，过程仍用驱动元数据并回退 DDL 解析。
+- MariaDB 函数 CREATE/ALERT 生成器：参数仅非 `IN` 时输出模式关键字（`OUT`/`INOUT`），保持旧版本兼容；`ShellDBParamModeUtil` 注释同步更正。
+
+### 回归与反向验证
+- 新增 `FunctionParamModeTest`（2 用例）：UI 模式下拉项/禁用状态按 7 方言断言；MariaDB 函数创建/修改 SQL 保留 OUT/INOUT。反向把 `functionParamsInputOnly()` 改为恒 true → 精确失败 `Function param mode expected:<[OUT]> but was:<[IN]>`，`Db2FunctionParamDefinitionTest` 同样精确失败。
+- 新增 `MariadbClientContractIntegrationTest.functionParameterModesSupportOutAndInout`：真库创建 OUT/INOUT 函数并回读模式。反向恢复生成器 `getDefinition(false)` → 生成 SQL 丢失 `OUT`/`INOUT` 断言失败。
+- 新增 `Db2ObjectLifecycleClientIntegrationTest.functionWithOutputParamsSupportsModes`：真库创建 IN/OUT/INOUT 函数、校验 DDL 使用 `BEGIN ... END` 且回读三模式。反向强制 `BEGIN ATOMIC` → DB2 报 `SQLCODE=-206 SQLSTATE=42703 SQLERRMC=P_OUT`。
+- `Db2DdlSyntaxTest`、`Db2SpecificNameTest`、`Db2FunctionParamDefinitionTest`、`SqlServerDesignUiTest`、`ShellDBRoutineDesignUiTest`、`RoutineParamLocalTest`、`RoutineParamModeStatusTest`、`RoutineParamCharsetDefinitionTest`、`RoutineParamLiveMatrixTest` 全绿；MariaDB/DB2 真库类全绿。

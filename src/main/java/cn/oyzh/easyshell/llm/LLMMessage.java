@@ -5,6 +5,7 @@ import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserRequest;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.util.FXUtil;
+import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -18,7 +19,6 @@ import java.io.File;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,7 +47,7 @@ public class LLMMessage {
 
     private transient boolean thinkingFinished;
 
-    private transient Map<String, Boolean> thinkingFoldStates = new HashMap<>();
+    private transient Map<String, Boolean> thinkingFoldStates = Map.of();
 
     private final StringProperty agentTrace = new SimpleStringProperty("");
 
@@ -473,9 +473,21 @@ public class LLMMessage {
     /**
      * 将首次结束的思考链标记为折叠，后续用户展开操作不会被覆盖。
      */
-    public synchronized void finishThinking() {
-        if (!this.thinkingFinished) {
-            this.thinkingFinished = true;
+    public void finishThinking() {
+        boolean apply;
+        synchronized (this) {
+            apply = !this.thinkingFinished;
+            if (apply) {
+                this.thinkingFinished = true;
+            }
+        }
+        if (!apply) {
+            return;
+        }
+        // 已在 FX 线程时直接置位，避免额外排队延迟折叠；后台线程仍切回 FX 线程更新属性
+        if (Platform.isFxApplicationThread()) {
+            this.thinkingCollapsed.set(true);
+        } else {
             FXUtil.runLater(() -> this.thinkingCollapsed.set(true));
         }
     }
@@ -486,7 +498,8 @@ public class LLMMessage {
      * @return 折叠状态
      */
     public Map<String, Boolean> getThinkingFoldStates() {
-        return Map.copyOf(this.thinkingFoldStates);
+        // 状态变更时才重建不可变快照，高频渲染读取无需每次复制
+        return this.thinkingFoldStates;
     }
 
     /**
@@ -495,9 +508,11 @@ public class LLMMessage {
      * @param states 折叠状态
      */
     public void setThinkingFoldStates(Map<String, Boolean> states) {
-        this.thinkingFoldStates = states == null
-                ? new HashMap<>()
-                : new HashMap<>(states);
+        Map<String, Boolean> next = states == null || states.isEmpty()
+                ? Map.of() : Map.copyOf(states);
+        if (!next.equals(this.thinkingFoldStates)) {
+            this.thinkingFoldStates = next;
+        }
     }
 
     /**

@@ -26,6 +26,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 public class LLMListView extends FXListView<LLMMessage> {
 
@@ -140,10 +142,12 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @return 处理结果
      */
     public LLMMessage addUserMessage(String message, List<File> files) {
-        this.scrollToBottom();
-        LLMMessage result = LLMMessage.user(message, files);
-        this.addMessage(result);
-        return result;
+        return this.callOnFx(() -> {
+            this.scrollToBottom();
+            LLMMessage result = LLMMessage.user(message, files);
+            this.addMessageOnFx(result);
+            return result;
+        });
     }
 
     /**
@@ -176,6 +180,10 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @param message 消息
      */
     public void addMessage(LLMMessage message) {
+        this.runOnFx(() -> this.addMessageOnFx(message));
+    }
+
+    private void addMessageOnFx(LLMMessage message) {
         boolean shouldScroll = this.autoScroll && !this.userScrolling;
         this.addItem(message);
         this.notifyMessageUpdated();
@@ -194,9 +202,11 @@ public class LLMListView extends FXListView<LLMMessage> {
         if (message == null) {
             return;
         }
-        this.removeItem(message);
-        this.notifyMessageUpdated();
-        this.scheduleMessageLayoutRefresh();
+        this.runOnFx(() -> {
+            this.removeItem(message);
+            this.notifyMessageUpdated();
+            this.scheduleMessageLayoutRefresh();
+        });
     }
 
     /**
@@ -237,13 +247,16 @@ public class LLMListView extends FXListView<LLMMessage> {
         if (message == null) {
             return;
         }
-        this.flushPendingAppends();
-        boolean shouldScroll = this.autoScroll && !this.userScrolling;
-        message.replaceMessage(text);
-        this.notifyMessageUpdated();
-        if (shouldScroll) {
-            this.scheduleScrollToBottom();
-        }
+        this.runOnFx(() -> {
+            // 先按序应用此前排队的流式片段，避免替换后被延迟的旧片段追加回正文
+            this.drainPendingAppends();
+            boolean shouldScroll = this.autoScroll && !this.userScrolling;
+            message.replaceMessage(text);
+            this.notifyMessageUpdated();
+            if (shouldScroll) {
+                this.scheduleScrollToBottom();
+            }
+        });
     }
 
     /**
@@ -256,13 +269,15 @@ public class LLMListView extends FXListView<LLMMessage> {
         if (message == null) {
             return;
         }
-        this.flushPendingAppends();
-        boolean shouldScroll = this.autoScroll && !this.userScrolling;
-        message.replaceThinking(text);
-        this.notifyMessageUpdated();
-        if (shouldScroll) {
-            this.scheduleScrollToBottom();
-        }
+        this.runOnFx(() -> {
+            this.drainPendingAppends();
+            boolean shouldScroll = this.autoScroll && !this.userScrolling;
+            message.replaceThinking(text);
+            this.notifyMessageUpdated();
+            if (shouldScroll) {
+                this.scheduleScrollToBottom();
+            }
+        });
     }
 
     /**
@@ -276,19 +291,19 @@ public class LLMListView extends FXListView<LLMMessage> {
             return;
         }
         this.pendingAgentTraces.offer(new AgentTraceUpdate(message, text));
-        if (this.agentTraceFlushScheduled.compareAndSet(false, true)) {
-            Platform.runLater(this::flushAgentTraceUpdates);
-        }
+        this.scheduleAgentTraceFlush();
     }
 
     /**
      * 清空Messages
      */
     public void clearMessages() {
-        this.discardPendingAppends();
-        this.pendingAgentTraces.clear();
-        this.clearItems();
-        this.resetScrollState();
+        this.runOnFx(() -> {
+            this.discardPendingAppends();
+            this.pendingAgentTraces.clear();
+            this.clearItems();
+            this.resetScrollState();
+        });
     }
 
     /**
@@ -297,14 +312,16 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @param messages 完整消息列表
      */
     public void setMessages(List<LLMMessage> messages) {
-        this.discardPendingAppends();
-        this.pendingAgentTraces.clear();
-        this.setItem(CollectionUtil.isEmpty(messages) ? List.of() : List.copyOf(messages));
-        this.resetScrollState();
-        // 全程贴底：layoutChildren 与 max 监听会把 value 顶到 max，视口底部始终是最新消息。
-        // 富文本渲染会让内容从估算高度膨胀到真实高度，但 value 始终跟随 max，
-        // 用户看到的底部内容稳定，不会「停在顶部再弹到底」。
-        this.scrollToBottom();
+        this.runOnFx(() -> {
+            this.discardPendingAppends();
+            this.pendingAgentTraces.clear();
+            this.setItem(CollectionUtil.isEmpty(messages) ? List.of() : List.copyOf(messages));
+            this.resetScrollState();
+            // 全程贴底：layoutChildren 与 max 监听会把 value 顶到 max，视口底部始终是最新消息。
+            // 富文本渲染会让内容从估算高度膨胀到真实高度，但 value 始终跟随 max，
+            // 用户看到的底部内容稳定，不会「停在顶部再弹到底」。
+            this.scrollToBottom();
+        });
     }
 
     /**
@@ -313,17 +330,28 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @return 获取到的Messages
      */
     public List<LLMMessage> getMessages() {
-        this.flushPendingAppends();
-        this.flushAgentTraceUpdates();
-        return List.copyOf(this.getItems());
+        return this.callOnFx(() -> {
+            this.drainPendingAppends();
+            this.drainPendingAgentTraces();
+            return List.copyOf(this.getItems());
+        });
     }
 
     /**
      * 执行flush消息Updates处理
      */
     public void flushMessageUpdates() {
-        this.flushPendingAppends();
-        this.flushAgentTraceUpdates();
+        this.runOnFx(() -> {
+            boolean shouldScroll = this.autoScroll && !this.userScrolling;
+            boolean updated = this.drainPendingAppends();
+            updated |= this.drainPendingAgentTraces();
+            if (updated) {
+                this.notifyMessageUpdated();
+                if (shouldScroll) {
+                    this.scheduleScrollToBottom();
+                }
+            }
+        });
     }
 
     /**
@@ -374,6 +402,25 @@ public class LLMListView extends FXListView<LLMMessage> {
     private final AtomicBoolean appendFlushScheduled = new AtomicBoolean();
 
     private final AtomicBoolean agentTraceFlushScheduled = new AtomicBoolean();
+
+    /**
+     * 确保任务在 JavaFX 线程执行；调用线程不是 FX 线程时阻塞等待结果。
+     */
+    private void runOnFx(Runnable task) {
+        FXUtil.runWait(task);
+    }
+
+    /**
+     * 在 JavaFX 线程取值；调用线程不是 FX 线程时阻塞等待结果。
+     */
+    private <T> T callOnFx(Supplier<T> task) {
+        if (Platform.isFxApplicationThread()) {
+            return task.get();
+        }
+        AtomicReference<T> result = new AtomicReference<>();
+        FXUtil.runWait(() -> result.set(task.get()));
+        return result.get();
+    }
 
     private boolean scrollToBottomScheduled;
 
@@ -474,11 +521,21 @@ public class LLMListView extends FXListView<LLMMessage> {
     }
 
     /**
-     * 调度AppendFlush
+     * 调度AppendFlush：投递到下一界面脉冲合并执行，避免每个 token 都同步往返 FX 线程。
+     * 队列刷新始终在 FX 线程执行，流式回调线程只负责入队。
      */
     private void scheduleAppendFlush() {
         if (this.appendFlushScheduled.compareAndSet(false, true)) {
-            this.flushPendingAppends();
+            Platform.runLater(this::flushScheduledAppends);
+        }
+    }
+
+    /**
+     * 调度 Agent 轨迹刷新到下一界面脉冲合并执行。
+     */
+    private void scheduleAgentTraceFlush() {
+        if (this.agentTraceFlushScheduled.compareAndSet(false, true)) {
+            Platform.runLater(this::flushScheduledAgentTraces);
         }
     }
 
@@ -530,38 +587,12 @@ public class LLMListView extends FXListView<LLMMessage> {
     }
 
     /**
-     * 执行flushPendingAppends处理
+     * 执行下一次脉冲的流式片段刷新。
      */
-    private void flushPendingAppends() {
-        boolean shouldScroll = this.autoScroll && !this.userScrolling;
-        boolean updated = false;
-        LLMMessage message = null;
-        StringBuilder text = new StringBuilder();
-        boolean thinking = false;
-        MessageAppend append;
-        while ((append = this.pendingAppends.poll()) != null) {
-            if (message != null && (message != append.message() || thinking != append.thinking())) {
-                if (thinking) {
-                    message.appendThinking(text.toString());
-                } else {
-                    message.appendMessage(text.toString());
-                }
-                text.setLength(0);
-                updated = true;
-            }
-            message = append.message();
-            thinking = append.thinking();
-            text.append(append.text());
-        }
-        if (message != null && !text.isEmpty()) {
-            if (thinking) {
-                message.appendThinking(text.toString());
-            } else {
-                message.appendMessage(text.toString());
-            }
-            updated = true;
-        }
+    private void flushScheduledAppends() {
         this.appendFlushScheduled.set(false);
+        boolean shouldScroll = this.autoScroll && !this.userScrolling;
+        boolean updated = this.drainPendingAppends();
         if (!this.pendingAppends.isEmpty()) {
             this.scheduleAppendFlush();
         }
@@ -574,6 +605,49 @@ public class LLMListView extends FXListView<LLMMessage> {
     }
 
     /**
+     * 合并应用当前队列中的所有流式片段，必须在 FX 线程调用。
+     *
+     * @return 是否有内容被应用
+     */
+    private boolean drainPendingAppends() {
+        LLMMessage message = null;
+        boolean thinking = false;
+        StringBuilder text = new StringBuilder();
+        boolean updated = false;
+        MessageAppend append;
+        while ((append = this.pendingAppends.poll()) != null) {
+            if (message != null && (message != append.message() || thinking != append.thinking())) {
+                this.applyAppend(message, thinking, text.toString());
+                text.setLength(0);
+                updated = true;
+            }
+            message = append.message();
+            thinking = append.thinking();
+            text.append(append.text());
+        }
+        if (message != null && !text.isEmpty()) {
+            this.applyAppend(message, thinking, text.toString());
+            updated = true;
+        }
+        return updated;
+    }
+
+    /**
+     * 应用合并后的流式片段。
+     *
+     * @param message  目标消息
+     * @param thinking 是否为思考链
+     * @param text     合并文本
+     */
+    private void applyAppend(LLMMessage message, boolean thinking, String text) {
+        if (thinking) {
+            message.appendThinking(text);
+        } else {
+            message.appendMessage(text);
+        }
+    }
+
+    /**
      * 执行discardPendingAppends处理
      */
     private void discardPendingAppends() {
@@ -581,27 +655,39 @@ public class LLMListView extends FXListView<LLMMessage> {
     }
 
     /**
-     * 执行flushAgent跟踪信息Updates处理
+     * 执行下一次脉冲的 Agent 轨迹刷新。
      */
-    private void flushAgentTraceUpdates() {
-        boolean shouldScroll = this.autoScroll && !this.userScrolling;
-        LinkedHashMap<LLMMessage, String> updates = new LinkedHashMap<>();
-        AgentTraceUpdate update;
-        while ((update = this.pendingAgentTraces.poll()) != null) {
-            updates.put(update.message(), update.text());
-        }
+    private void flushScheduledAgentTraces() {
         this.agentTraceFlushScheduled.set(false);
-        if (!this.pendingAgentTraces.isEmpty()
-                && this.agentTraceFlushScheduled.compareAndSet(false, true)) {
-            Platform.runLater(this::flushAgentTraceUpdates);
+        boolean shouldScroll = this.autoScroll && !this.userScrolling;
+        boolean updated = this.drainPendingAgentTraces();
+        if (!this.pendingAgentTraces.isEmpty()) {
+            this.scheduleAgentTraceFlush();
         }
-        if (!updates.isEmpty()) {
-            updates.forEach((message, text) -> message.replaceAgentTrace(text));
+        if (updated) {
             this.notifyMessageUpdated();
             if (shouldScroll) {
                 this.scheduleScrollToBottom();
             }
         }
+    }
+
+    /**
+     * 合并应用当前队列中的所有 Agent 轨迹更新，必须在 FX 线程调用。
+     *
+     * @return 是否有内容被应用
+     */
+    private boolean drainPendingAgentTraces() {
+        LinkedHashMap<LLMMessage, String> updates = new LinkedHashMap<>();
+        AgentTraceUpdate update;
+        while ((update = this.pendingAgentTraces.poll()) != null) {
+            updates.put(update.message(), update.text());
+        }
+        if (updates.isEmpty()) {
+            return false;
+        }
+        updates.forEach((message, text) -> message.replaceAgentTrace(text));
+        return true;
     }
 
     private record MessageAppend(LLMMessage message, String text, boolean thinking) {

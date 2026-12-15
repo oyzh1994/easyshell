@@ -111,7 +111,31 @@ public class OracleDataAdapter implements ShellDataAdapter {
         // 导致导出页表列表为空
         ShellConnect connect = ((ShellOracleClient) client).getShellConnect();
         String user = connect == null ? null : connect.getUser();
-        return StringUtil.isBlank(user) ? null : user;
+        // 配置用户名可能是大小写敏感的引号标识符（如 "demo2"），也可能是未加引号的登录名（Oracle 折叠为大写）。
+        // 直接回传原值会与 ALL_USERS.USERNAME 不一致：引号形式会被 useSchema 拒绝、查询 OWNER 也匹配不到；
+        // 未大写的登录名在转储等直接使用 defaultScope 的入口同样查不到对象。统一还原为 Oracle 实际模式名。
+        // return StringUtil.isBlank(user) ? null : user;
+        if (StringUtil.isBlank(user)) {
+            return null;
+        }
+        return normalizeUserSchema(user);
+    }
+
+    /**
+     * 将登录用户名还原为 Oracle 实际存储的模式名。
+     * <p>
+     * 带双引号的标识符去引号并反转义（Oracle 原样保存），未加引号的标识符按 Oracle 规则折叠为大写。
+     *
+     * @param user 登录用户名
+     * @return 实际模式名
+     */
+    static String normalizeUserSchema(String user) {
+        String value = user.trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            String inner = value.substring(1, value.length() - 1).replace("\"\"", "\"");
+            return inner.isEmpty() ? null : inner;
+        }
+        return value.toUpperCase(java.util.Locale.ROOT);
     }
 
     @Override

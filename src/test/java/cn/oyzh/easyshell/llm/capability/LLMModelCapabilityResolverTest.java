@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.llm.capability;
 
 import cn.oyzh.easyshell.llm.LLMApiType;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
 import org.junit.Test;
 
@@ -21,6 +22,8 @@ public class LLMModelCapabilityResolverTest {
 
         assertEquals(LLMModelContextWindowUtil.DEFAULT_TOKENS,
                 capability.getContextWindowTokens());
+        assertEquals(LLMModelOutputTokenUtil.DEFAULT_TOKENS,
+                capability.getMaxOutputTokens());
         assertTrue(capability.isTools());
         assertTrue(capability.isImage());
         assertTrue(capability.isThinking());

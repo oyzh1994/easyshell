@@ -74,6 +74,22 @@ public class ShellDriverVersionItemTest {
     }
 
     /**
+     * 失效版本：有安装目录但文件缺失/损坏时显示失效，不再标已安装或默认。
+     */
+    @Test
+    public void invalidExternalVersionShowsInvalidStatus() {
+        DriverPackage mongodb = this.mongodb();
+        ShellProtocolDriverRegistry.ExternalVersion external =
+                new ShellProtocolDriverRegistry.ExternalVersion("5.17.0", null, 0L,
+                        false, "driver files incomplete");
+        ShellDriverVersionItem item = new ShellDriverVersionItem(mongodb, "5.17.0", external, false);
+
+        Assert.assertTrue(item.isInstalled());
+        Assert.assertTrue(item.isInvalid());
+        Assert.assertEquals(ShellI18nHelper.driverStatus("invalid"), item.getStatusText());
+    }
+
+    /**
      * 清单没声明范围的版本不该编出范围（本地导入的历史版本可能不在 targets 里）。
      */
     @Test

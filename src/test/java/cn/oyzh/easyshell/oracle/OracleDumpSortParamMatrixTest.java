@@ -103,52 +103,64 @@ public class OracleDumpSortParamMatrixTest {
         if (!liveReady) {
             org.junit.Assume.assumeTrue("Oracle 不可用", liveReady);
         }
-        checkThrows(DRIVER, MATRIX, "oracle-sort-param", "sortTablesInHandler 将父表排到子表之前", () -> {
-            try {
-                java.util.List<String> fkTables = client.selectForeignKeyTables(null, SCHEMA);
-                isTrue(fkTables != null && !fkTables.isEmpty(), "需要一个真实外键子表");
-                // 自引用外键的 parent 与 child 同名，无法验证「父表排在子表前」；
-                // 必须挑一对父表与子表不同的真实外键，避免测试夹具假失败。
-                String child = null;
-                String parent = null;
-                for (String candidate : fkTables) {
-                    java.util.List<String> parents = client.selectParentTables(client.table(null, SCHEMA, candidate));
-                    if (parents == null) {
-                        continue;
-                    }
-                    for (String candidateParent : parents) {
-                        if (!candidate.equalsIgnoreCase(candidateParent)) {
-                            child = candidate;
-                            parent = candidateParent;
-                            break;
+        // 独立造一对非自引用父子表：DEMO 既有外键均为自引用（OBJECT_TEST），
+        // 无法验证「父表排在子表前」；夹具放独立 schema/表并在 finally 清理，兼容 11g 30 字符限制。
+        String suffix = Long.toString(System.nanoTime() % 1_000_000_000L);
+        String parent = "QA_SP_P_" + suffix;
+        String child = "QA_SP_C_" + suffix;
+        String fkName = "FK_QA_SP_" + suffix;
+        try {
+            checkThrows(DRIVER, MATRIX, "oracle-sort-param", "sortTablesInHandler 将父表排在子表之前", () -> {
+                try {
+                    client.executeSqlSimple(null, SCHEMA,
+                            "CREATE TABLE \"" + SCHEMA + "\".\"" + parent + "\" (\"ID\" NUMBER(10) PRIMARY KEY)");
+                    client.executeSqlSimple(null, SCHEMA,
+                            "CREATE TABLE \"" + SCHEMA + "\".\"" + child + "\" (\"ID\" NUMBER(10) PRIMARY KEY, "
+                                    + "\"P_ID\" NUMBER(10), CONSTRAINT \"" + fkName + "\" FOREIGN KEY (\"P_ID\") "
+                                    + "REFERENCES \"" + SCHEMA + "\".\"" + parent + "\" (\"ID\"))");
+                    java.util.List<String> fkTables = client.selectForeignKeyTables(null, SCHEMA);
+                    isTrue(fkTables != null && fkTables.stream().anyMatch(child::equalsIgnoreCase),
+                            "应查到新建外键子表 " + child + "，实际 fkTables=" + fkTables);
+                    java.util.List<String> parents = client.selectParentTables(client.table(null, SCHEMA, child));
+                    isTrue(parents != null && parents.stream().anyMatch(parent::equalsIgnoreCase),
+                            "子表 " + child + " 应查到父表 " + parent + "，实际=" + parents);
+                    // 故意子表在前、父表在后
+                    java.util.List<OracleTable> tables = new java.util.ArrayList<>();
+                    OracleTable childTable = new OracleTable();
+                    childTable.setName(child);
+                    childTable.setSchema(SCHEMA);
+                    OracleTable parentTable = new OracleTable();
+                    parentTable.setName(parent);
+                    parentTable.setSchema(SCHEMA);
+                    tables.add(childTable);
+                    tables.add(parentTable);
+                    ShellOracleUtil.sortTablesInHandler(tables, client, noopHandler());
+                    java.util.List<String> order = tables.stream().map(OracleTable::getName).toList();
+                    int parentIdx = -1;
+                    int childIdx = -1;
+                    for (int i = 0; i < order.size(); i++) {
+                        if (parent.equalsIgnoreCase(order.get(i))) {
+                            parentIdx = i;
+                        } else if (child.equalsIgnoreCase(order.get(i))) {
+                            childIdx = i;
                         }
                     }
-                    if (child != null) {
-                        break;
-                    }
+                    isTrue(parentIdx >= 0 && childIdx >= 0 && parentIdx < childIdx,
+                            "父表必须排在子表之前，实际顺序=" + order + " (parent=" + parentIdx + ", child=" + childIdx + ")");
+                } catch (InterruptedException ex) {
+                    throw new AssertionError("排序被中断", ex);
                 }
-                isTrue(child != null && parent != null,
-                        "DEMO 模式需要一个非自引用外键，实际 fkTables=" + fkTables);
-                // 故意子表在前、父表在后
-                java.util.List<OracleTable> tables = new java.util.ArrayList<>();
-                OracleTable childTable = new OracleTable();
-                childTable.setName(child);
-                childTable.setSchema(SCHEMA);
-                OracleTable parentTable = new OracleTable();
-                parentTable.setName(parent);
-                parentTable.setSchema(SCHEMA);
-                tables.add(childTable);
-                tables.add(parentTable);
-                ShellOracleUtil.sortTablesInHandler(tables, client, noopHandler());
-                java.util.List<String> order = tables.stream().map(OracleTable::getName).toList();
-                int parentIdx = order.indexOf(parent);
-                int childIdx = order.indexOf(child);
-                isTrue(parentIdx >= 0 && childIdx >= 0 && parentIdx < childIdx,
-                        "父表必须排在子表之前，实际顺序=" + order + " (parent=" + parentIdx + ", child=" + childIdx + ")");
-            } catch (InterruptedException ex) {
-                throw new AssertionError("排序被中断", ex);
+            });
+        } finally {
+            try {
+                client.executeSqlSimple(null, SCHEMA, "DROP TABLE \"" + SCHEMA + "\".\"" + child + "\" CASCADE CONSTRAINTS");
+            } catch (Exception ignored) {
             }
-        });
+            try {
+                client.executeSqlSimple(null, SCHEMA, "DROP TABLE \"" + SCHEMA + "\".\"" + parent + "\" CASCADE CONSTRAINTS");
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     /** 仅提供 checkInterrupt/processed 的空处理器。 */

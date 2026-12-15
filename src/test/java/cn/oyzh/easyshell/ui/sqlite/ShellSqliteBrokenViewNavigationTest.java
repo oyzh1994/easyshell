@@ -43,7 +43,9 @@ public class ShellSqliteBrokenViewNavigationTest {
 
     @Before
     public void installProvider() throws Exception {
-        this.provider = SqliteDriver.useTestProvider();
+        // 隔离 registry 的 importCustom id 与默认 sqlite-3 不同，必须在创建连接时钉到真实 id/版本；
+        // 改由 client(file) 调用 SqliteDriver.useTestProvider(connect)（旧无参调用会漏 pin 导致连接报 sqlite-3 未安装）
+        // this.provider = SqliteDriver.useTestProvider();
     }
 
     @After
@@ -154,7 +156,7 @@ public class ShellSqliteBrokenViewNavigationTest {
      * @param file 文件
      * @return 处理结果
      */
-    private ShellSqliteClient client(Path file) {
+    private ShellSqliteClient client(Path file) throws Exception {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
         connect.setType(ShellPrototype.SQLITE);
@@ -163,6 +165,7 @@ public class ShellSqliteBrokenViewNavigationTest {
         connect.setConnectTimeOut(5);
         connect.setReadonly(false);
         connect.setEnvironment("createIfMissing=true\nforeign_keys=true\n");
+        this.provider = SqliteDriver.useTestProvider(connect);
         return new ShellSqliteClient(connect);
     }
 

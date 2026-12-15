@@ -35,19 +35,19 @@ public class ShellDBParamModeUtil {
             return items;
         }
         switch (dialect) {
-            // MySQL/MariaDB 过程支持 IN/OUT/INOUT，函数只支持 IN（由 inputOnly 控制）
+            // MySQL 函数仅 IN（由 inputOnly 控制）；MariaDB 10.8+ 函数支持 IN/OUT/INOUT
             case MYSQL, MARIADB -> {
                 items.add("OUT");
                 items.add("INOUT");
             }
-            // PostgreSQL 过程支持 IN/OUT/INOUT，函数仅 IN（由 inputOnly 控制）
+            // PostgreSQL 函数与过程均支持 IN/OUT/INOUT
             case POSTGRESQL -> {
                 items.add("OUT");
                 items.add("INOUT");
             }
             // SQL Server 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
             case SQLSERVER -> items.add("OUT");
-            // 达梦/DB2/Oracle：IN/OUT
+            // 达梦/DB2/Oracle：IN/OUT/IN OUT（函数与过程均支持）
             default -> {
                 items.add("OUT");
                 items.add("IN/OUT");

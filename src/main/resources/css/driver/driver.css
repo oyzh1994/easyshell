@@ -105,6 +105,32 @@
     -fx-border-width: 1.5;
 }
 
+.driver-filter {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+}
+
+.driver-filter:focused {
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.driver-filter > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 12px;
+}
+
+.driver-filter .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.driver-filter .arrow {
+    -fx-background-color: -color-fg-muted;
+}
+
 .driver-button {
     -fx-min-height: 30;
     -fx-pref-height: 30;
@@ -398,6 +424,10 @@
     -fx-padding: 1 0 3 0;
 }
 
+.driver-progress-card.driver-upgrade-progress {
+    -fx-padding: 10 14 10 14;
+}
+
 .driver-progress-card .progress-bar {
     -fx-accent: -color-accent-emphasis;
     -fx-padding: 0;
@@ -431,20 +461,24 @@
 }
 
 /*
- * 统一驱动列表的状态色：已安装（绿）、未安装（灰）、需升级（橙）
- * 只改文字色，不加背景，避免整格变成色块。
+ * 统一驱动列表的状态色：已安装（绿）、未安装（灰）、需升级（黄）、失效（红）
+ * 只改文字色，不加背景、不加粗，避免整格变成色块。
+ * 选择器需带 .driver-table .table-cell，否则会被表格默认文字色覆盖。
  */
-.driver-state-installed {
+.driver-table .table-cell.driver-state-installed {
     -fx-text-fill: -color-success-fg;
 }
 
-.driver-state-missing {
+.driver-table .table-cell.driver-state-missing {
     -fx-text-fill: -color-fg-subtle;
 }
 
-.driver-state-upgrade {
-    -fx-text-fill: -color-warning-fg;
-    -fx-font-weight: bold;
+.driver-table .table-cell.driver-state-upgrade {
+    -fx-text-fill: -color-warning-emphasis;
+}
+
+.driver-table .table-cell.driver-state-invalid {
+    -fx-text-fill: -color-danger-fg;
 }
 
 .driver-protocol-tag {

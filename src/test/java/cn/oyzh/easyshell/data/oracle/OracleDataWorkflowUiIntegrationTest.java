@@ -249,8 +249,10 @@ public class OracleDataWorkflowUiIntegrationTest {
         List<String> scopes = this.adapter.scopes(this.client);
         assertTrue(scopes.toString(), scopes.contains(this.schema));
         assertFalse(this.adapter.version(this.client) == null || this.adapter.version(this.client).isBlank());
-        // Oracle 适配器不给默认作用域，页面打开时需用户自行选择（见本轮文档「已知限制」）
-        assertNull(this.adapter.defaultScope(this.client));
+        // Oracle 适配器默认作用域取登录用户同名模式（"user" 去引号、未加引号折叠大写；
+        // 本轮修复引号/小写用户名回显丢失问题，见 DataAdapterDefaultScopeTest / OracleQuotedScopeLiveTest）
+        // assertNull(this.adapter.defaultScope(this.client));
+        assertEquals(this.schema, this.adapter.defaultScope(this.client));
 
         assertTrue(names(this.adapter.objects(this.client, this.schema, ShellDataObjectType.TABLE)).contains(TABLE));
         assertTrue(names(this.adapter.objects(this.client, this.schema, ShellDataObjectType.VIEW)).contains(VIEW));

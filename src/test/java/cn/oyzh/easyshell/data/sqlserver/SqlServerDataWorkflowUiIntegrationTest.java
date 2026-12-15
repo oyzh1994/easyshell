@@ -220,8 +220,10 @@ public class SqlServerDataWorkflowUiIntegrationTest {
 
         assertEquals(List.of("id", "name", "amount", "memo", "flag"),
                 lowerCase(columnNames(adapter.columns(client, scope, TABLE))));
-        // 适配器的字段查询走 SYS.TABLES，视图不在导出页的对象列表里，因此视图字段为空
-        assertEquals(0, adapter.columns(client, scope, VIEW).size());
+        // 适配器的字段查询走 SYS.OBJECTS TYPE IN ('U','V')，视图字段与真实列一致（590e84960 修复）
+        // assertEquals(0, adapter.columns(client, scope, VIEW).size());
+        assertEquals(List.of("id", "name", "amount"),
+                lowerCase(columnNames(adapter.columns(client, scope, VIEW))));
     }
 
     /**
