@@ -108,6 +108,20 @@ public class ShellMongoViewFactory {
     }
 
     /**
+     * 导出视图数据
+     * <p>
+     * 视图与集合共用导出页，但视图入口要按视图类别列出对象并预选当前视图，
+     * 不能复用集合的导出入口，否则导出页列的是集合而不是视图。
+     *
+     * @param client   客户端
+     * @param dbName   数据库名称
+     * @param viewName 视图名称
+     */
+    public static void exportViewData(ShellMongoClient client, String dbName, String viewName) {
+        ShellDataViewFactory.exportData(client, dbName, viewName, 0, null, true);
+    }
+
+    /**
      * 导出数据
      *
      * @param client           客户端

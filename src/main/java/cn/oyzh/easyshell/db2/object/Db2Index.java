@@ -37,7 +37,8 @@ public class Db2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<
         this.setType("NORMAL");
         // DB2 LUW 的索引类型来自 SYSCAT.INDEXES.INDEXTYPE：
         // REG=普通索引，CLUS=聚簇索引，BLOK=块索引；DB2 没有 BITMAP 索引。
-        if (StringUtil.equalsAnyIgnoreCase(type, "CLUS", "CLUSTER")) {
+        // selectIndexes 的 SQL 把 CLUS 映射为 CLUSTERED 返回，DDL 兜底路径则直接传 CLUS，两者都要识别
+        if (StringUtil.equalsAnyIgnoreCase(type, "CLUS", "CLUSTER", "CLUSTERED")) {
             this.setMethod("CLUS");
         } else if (StringUtil.equalsIgnoreCase(type, "BLOK")) {
             this.setMethod("BLOK");

@@ -2471,7 +2471,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 case "SEQUENCE" -> sql = "SELECT COUNT(*) FROM SYSCAT.SEQUENCES WHERE SEQSCHEMA = ? AND SEQNAME = ?";
                 case "TRIGGER" -> sql = "SELECT COUNT(*) FROM SYSCAT.TRIGGERS WHERE TRIGSCHEMA = ? AND TRIGNAME = ?";
                 case "FUNCTION" ->
-                        sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'F'";
+                        // 与函数树筛选口径一致：隐式类型生成的系统函数（ORIGIN=S/T/R）不算用户函数
+                        sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'F' AND ORIGIN IN ('A', 'E', 'Q', 'U')";
                 case "PROCEDURE" ->
                         sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'P'";
                 case "VIEW" -> sql = "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ? AND VIEWNAME = ?";
@@ -4065,6 +4066,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         R.ROUTINENAME = ?
                     AND
                         R.ROUTINETYPE = 'F'
+                    AND
+                        -- 过滤隐式类型自动生成的系统函数（ORIGIN=S/T/R，TEXT 为空），
+                        -- 否则按名打开会拿到空定义；只保留用户定义函数
+                        R.ORIGIN IN ('A', 'E', 'Q', 'U')
                     """;
             // 指定 SPECIFICNAME 时精确到一个重载，避免同名重载混淆
             if (StringUtil.isNotBlank(specificName)) {
@@ -4174,6 +4179,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         R.ROUTINESCHEMA = ?
                     AND
                         R.ROUTINETYPE = 'F'
+                    AND
+                        -- 过滤隐式类型自动生成的系统函数（ORIGIN=S/T/R，TEXT 为空），
+                        -- 否则函数树会列出无法查看/克隆的伪函数，只保留用户定义函数
+                        R.ORIGIN IN ('A', 'E', 'Q', 'U')
                     """;
             // 函数名按参数可选收窄
             if (StringUtil.isNotBlank(functionName)) {
@@ -5071,6 +5080,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     ROUTINESCHEMA = ?
                 AND
                     ROUTINETYPE = 'F'
+                AND
+                    ORIGIN IN ('A', 'E', 'Q', 'U')
                 """;
         return this.count(database, owner, sql, owner);
     }

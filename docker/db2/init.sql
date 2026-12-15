@@ -2,14 +2,13 @@
 -- EasyShell DB2 测试库初始化脚本
 -- 说明：本脚本由 IBM Db2 Community 容器首次启动时执行（容器内 /var/custom 目录），
 --      执行时已连接到环境变量 DBNAME 指定的数据库（TESTDB）。
+--      脚本不含 CONNECT（JDBC/EasyShell 执行时已连接目标库；CLP 执行前先 db2 connect to TESTDB）。
 --      脚本可重复执行：先按依赖顺序删除旧对象，再重建并插入固定样例数据。
 --      复合语句使用 DB2 CLP 的 TERMINATOR 指令，避免分号提前结束语句。
 -- 默认三张表：OBJECT_TEST（外键/检查/索引）、TRIGGER_TARGET（触发器目标表）、COMPLEX_TYPES
 -- DB2 没有 MySQL EVENT 对象，事件类对象仅由 MySQL/MariaDB 初始化脚本提供。
 -- ---------------------------------------------------------------------------
 --#SET TERMINATOR @
-
-CONNECT TO TESTDB@
 
 -- 演示模式（已存在时跳过）
 BEGIN

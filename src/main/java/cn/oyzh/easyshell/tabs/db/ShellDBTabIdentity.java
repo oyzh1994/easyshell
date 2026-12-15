@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 
@@ -65,8 +66,11 @@ public final class ShellDBTabIdentity {
                     || !StringUtil.equals(name, target.objectName())) {
                 return false;
             }
+            // 只有来源本身是表/视图对象节点时才能用对象类型区分；
+            // 来源为模式/库/根节点时没有对象类型语义，不能据此排除视图记录页。
             boolean viewSource = item instanceof ShellDBViewTreeItem<?, ?, ?, ?>;
-            return target.view() == viewSource;
+            boolean objectSource = viewSource || item instanceof ShellDBTableTreeItem<?, ?, ?, ?>;
+            return !objectSource || target.view() == viewSource;
         }
         ScopeKey key = scopeKey(source);
         return key != null

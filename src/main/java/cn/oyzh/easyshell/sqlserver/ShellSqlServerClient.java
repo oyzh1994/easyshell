@@ -1924,6 +1924,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 列表加载与单视图回读共用同一可更新判定，避免树节点 updatable 恒为 false 而隐藏新增/保存按钮
+            Set<String> updatableViewNames = ShellSqlServerHelper.updatableViewNames(connection, schema);
+            for (SqlServerView view : list) {
+                view.setUpdatable(updatableViewNames.contains(view.getName()));
+            }
             // 完整信息才生成建视图语句
             if (entry.isFull()) {
                 for (SqlServerView view : list) {
@@ -2376,7 +2381,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         CC.DEFINITION AS "GENERATED_EXPRESSION",
                         CC.IS_PERSISTED AS "GENERATED_PERSISTED"
                     FROM SYS.COLUMNS C
-                    JOIN SYS.TABLES TB ON TB.OBJECT_ID = C.OBJECT_ID
+                    -- 表与视图的列都在 SYS.COLUMNS 中，按 SYS.OBJECTS 取对象才能覆盖视图；
+                    -- 只 JOIN SYS.TABLES 会让视图字段查询返回空，导出页可选列空白。
+                    JOIN SYS.OBJECTS TB ON TB.OBJECT_ID = C.OBJECT_ID AND TB.TYPE IN ('U', 'V')
                     JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = TB.SCHEMA_ID
                     JOIN SYS.TYPES TY ON TY.USER_TYPE_ID = C.USER_TYPE_ID
                     LEFT JOIN SYS.DEFAULT_CONSTRAINTS DC ON DC.PARENT_OBJECT_ID = C.OBJECT_ID
@@ -5090,6 +5097,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             return true;
         }
         if (recordData.isDefaultValueSequence(column.getName())) {
+            return true;
+        }
+        if (value == null && column != null
+                && ShellSqlServerDataUtil.isUnresolvedDefault(column.getDefaultValue())) {
+            // 新建行未填值且默认值是函数/表达式（如 SYSUTCDATETIME()）时，
+            // 省略该列让数据库按 DEFAULT 计算，而不是写入显式 NULL。
             return true;
         }
         if (column != null && column.isAutoIncrement()) {

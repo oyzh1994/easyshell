@@ -21,6 +21,7 @@ import cn.oyzh.easyshell.h2.object.H2ViewUpdateMapping;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -513,7 +514,9 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
 
     @Override
     public void export() {
-        ShellH2ViewFactory.exportData(this.client(), this.viewName());
+        // 旧实现：固定按表类别且未传作用域，H2 视图会列出表或预选到当前模式而非所属模式
+        // ShellH2ViewFactory.exportData(this.client(), this.viewName());
+        ShellDataViewFactory.exportData(this.client(), this.dataScope(), this.viewName(), 0, null, true);
     }
 
     // 已由父类统一实现，原文注释保留待清理。

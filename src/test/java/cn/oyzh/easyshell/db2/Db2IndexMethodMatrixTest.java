@@ -116,6 +116,11 @@ public class Db2IndexMethodMatrixTest {
             cluster.type("CLUSTER", 0);
             assertEquals("CLUSTER → CLUS", "CLUS", cluster.methodName());
             assertTrue("Non_unique=0 → unique", cluster.isUnique());
+
+            // selectIndexes 查询把 INDEXTYPE=CLUS 转成 CLUSTERED 返回，重载回显必须仍是 CLUS
+            Db2Index clustered = new Db2Index();
+            clustered.type("CLUSTERED", 1);
+            assertEquals("CLUSTERED → CLUS（selectIndexes 回显）", "CLUS", clustered.methodName());
         });
     }
 

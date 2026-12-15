@@ -143,7 +143,9 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
      * 执行export处理
      */
     private void export() {
-        ShellMongoViewFactory.exportData(this.client(), this.dbName(), this.viewName());
+        // 旧实现：走集合导出入口，导出页按集合列出对象而不是视图
+        // ShellMongoViewFactory.exportData(this.client(), this.dbName(), this.viewName());
+        ShellMongoViewFactory.exportViewData(this.client(), this.dbName(), this.viewName());
     }
 
     @Override

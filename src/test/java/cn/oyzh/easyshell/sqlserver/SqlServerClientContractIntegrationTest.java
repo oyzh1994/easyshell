@@ -160,6 +160,10 @@ public class SqlServerClientContractIntegrationTest {
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view")));
         assertTrue(client.existView(client.view(DATABASE, SCHEMA, "contract_view")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, SCHEMA, "contract_view")).isEmpty());
+        // 导出页统一走 selectColumns：视图列必须和表一样能查出来
+        List<SqlServerColumn> exportColumns = client.selectColumns(
+                new DBColumnSelectParam(DATABASE, SCHEMA, "contract_view"));
+        assertEquals(List.of("id", "name"), exportColumns.stream().map(SqlServerColumn::getName).toList());
         assertTrue(client.isViewUpdatable(DATABASE, SCHEMA, "contract_view"));
         assertTrue(client.viewSize(DATABASE, SCHEMA) >= 1);
         String ddl = client.showCreateView(client.view(DATABASE, SCHEMA, "contract_view"));
@@ -173,6 +177,50 @@ public class SqlServerClientContractIntegrationTest {
 
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
+        client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+    }
+
+    /**
+     * 视图列表加载必须带上可更新标记：单表投影视图可更新（记录页应显示新增/保存按钮），
+     * 聚合视图不可更新；列表结果需与 {@code selectView} / {@code isViewUpdatable} 口径一致。
+     */
+    @Test
+    public void listedViewsCarryUpdatableState() {
+        String tableName = "contract_list_base";
+        client.createTable(table(tableName, "id", "name"));
+        client.executeSqlSimple(DATABASE, null, "INSERT INTO [" + SCHEMA + "].[" + tableName
+                + "] ([id], [name]) VALUES (1, N'a')");
+
+        SqlServerView simpleView = new SqlServerView();
+        simpleView.setDbName(DATABASE);
+        simpleView.setSchema(SCHEMA);
+        simpleView.setName("contract_list_view");
+        simpleView.setDefinition("SELECT [id], [name] FROM [" + SCHEMA + "].[" + tableName + "]");
+        client.createView(new DBViewCreateParam<>(simpleView));
+
+        SqlServerView aggregateView = new SqlServerView();
+        aggregateView.setDbName(DATABASE);
+        aggregateView.setSchema(SCHEMA);
+        aggregateView.setName("contract_list_agg");
+        aggregateView.setDefinition("SELECT COUNT(*) AS [cnt] FROM [" + SCHEMA + "].[" + tableName + "]");
+        client.createView(new DBViewCreateParam<>(aggregateView));
+
+        List<SqlServerView> views = client.selectViewsSimple(DATABASE, SCHEMA);
+        SqlServerView listedSimple = views.stream()
+                .filter(item -> "contract_list_view".equalsIgnoreCase(item.getName()))
+                .findFirst().orElseThrow();
+        SqlServerView listedAggregate = views.stream()
+                .filter(item -> "contract_list_agg".equalsIgnoreCase(item.getName()))
+                .findFirst().orElseThrow();
+        assertTrue("单表投影视图列表回读应可更新", listedSimple.isUpdatable());
+        assertFalse("聚合视图列表回读应不可更新", listedAggregate.isUpdatable());
+        assertTrue(listedSimple.isUpdatable() == client.selectView(
+                new DBViewSelectParam(DATABASE, SCHEMA, "contract_list_view")).isUpdatable());
+        assertTrue(listedAggregate.isUpdatable() == client.selectView(
+                new DBViewSelectParam(DATABASE, SCHEMA, "contract_list_agg")).isUpdatable());
+
+        client.dropView(listedSimple);
+        client.dropView(listedAggregate);
         client.dropTable(client.table(DATABASE, SCHEMA, tableName));
     }
 

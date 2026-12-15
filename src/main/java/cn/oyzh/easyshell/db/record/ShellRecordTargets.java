@@ -29,6 +29,7 @@ import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.util.db.ShellDBNodeUtil;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
@@ -667,12 +668,27 @@ public final class ShellRecordTargets {
 
         @Override
         public void importData() {
-            ShellDataViewFactory.importData(this.client, this.scope);
+            // 作用域取树节点的 dataScope()：SQLServer/PostgreSQL 需要「库.模式」，直接使用展示作用域会丢库名
+            ShellDataViewFactory.importData(this.client, this.dataScope());
         }
 
         @Override
         public void exportData() {
-            ShellDataViewFactory.exportData(this.client, this.scope, this.objectName);
+            // 旧实现固定按表类别打开导出页，视图记录页会列出表而不是视图
+            // ShellDataViewFactory.exportData(this.client, this.scope, this.objectName);
+            ShellDataViewFactory.exportData(this.client, this.dataScope(), this.objectName, 0, null, this.view);
+        }
+
+        /**
+         * 获取数据工作流作用域
+         * <p>
+         * 展示用 scope 只含模式名，分层方言导出/导入需要「库.模式」才能定位对象；
+         * 统一从来源树节点取 dataScope()，非树节点来源回退到 scope。
+         *
+         * @return 数据工作流作用域
+         */
+        private String dataScope() {
+            return this.source instanceof ShellDBTreeItem<?, ?> item ? item.dataScope() : this.scope;
         }
     }
 }

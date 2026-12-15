@@ -38,6 +38,7 @@ import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -66,6 +67,7 @@ import java.util.Objects;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
@@ -771,6 +773,33 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             dropType(type);
             dropType(clone);
             dropType(renamed);
+        }
+    }
+
+    /**
+     * 隐式类型（distinct type）会自动生成 SYSTEM GENERATED 函数（ORIGIN='S'，TEXT 为空），
+     * 这些不是用户函数，不应出现在函数列表或按名查询结果中，否则打开/克隆会报定义为空。
+     */
+    @Test
+    public void distinctTypeGeneratedFunctionsAreNotListedAsFunctions() {
+        String type = "OBJ_TYPE_GEN";
+        String function = "OBJ_FUNC_GEN";
+        dropType(type);
+        dropFunction(function);
+        try {
+            client.createType(typeInSchema(SCHEMA, type(type, "INTEGER")));
+            assertTrue("隐式类型生成的系统函数不应出现在函数列表",
+                    client.selectFunctions(new DBFunctionSelectParam(null, SCHEMA, type)).isEmpty());
+            assertNull("隐式类型生成的系统函数不应可按名选中",
+                    client.selectFunction(client.functionParam(null, SCHEMA, type)));
+
+            // 用户函数仍应正常出现在列表，确保过滤不会误伤 ORIGIN='Q'
+            createFunction(function, 1);
+            List<Db2Function> functions = client.selectFunctions(new DBFunctionSelectParam(null, SCHEMA, null));
+            assertTrue(functions.stream().anyMatch(item -> function.equalsIgnoreCase(item.getName())));
+        } finally {
+            dropFunction(function);
+            dropType(type);
         }
     }
 

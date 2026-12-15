@@ -326,18 +326,62 @@ public class ShellDBRecordTabController extends RichTabController {
             return;
         }
         try {
+            List<DBRecord> created = new ArrayList<>();
+            List<DBRecord> changed = new ArrayList<>();
             for (DBRecord record : new ArrayList<>(this.recordTable.getItems())) {
                 if (DBObjectList.isCreated(record)) {
-                    this.insertRecord(record);
-                    record.clearStatus();
+                    created.add(record);
                 } else if (DBObjectList.isChanged(record)) {
-                    this.updateRecord(record);
-                    record.clearStatus();
+                    changed.add(record);
                 }
+            }
+            // 自引用外键表批量新增时，子行可能排在父行前面；
+            // 先按可插入顺序落库，避免合法的同批父子记录被外键约束拒绝。
+            this.insertCreatedRecords(created);
+            for (DBRecord record : changed) {
+                this.updateRecord(record);
+                record.clearStatus();
             }
             this.apply.disable();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 批量插入新增记录，外键冲突的行延后到后续轮次重试。
+     *
+     * @param records 新增记录
+     */
+    private void insertCreatedRecords(List<DBRecord> records) throws Exception {
+        List<DBRecord> pending = new ArrayList<>(records);
+        while (!pending.isEmpty()) {
+            List<DBRecord> deferred = new ArrayList<>();
+            Exception passError = null;
+            int inserted = 0;
+            for (DBRecord record : pending) {
+                try {
+                    this.insertRecord(record);
+                    record.clearStatus();
+                    inserted++;
+                } catch (Exception ex) {
+                    if (pending.size() > 1 && ShellRecordUtil.isForeignKeyViolation(ex)) {
+                        deferred.add(record);
+                        if (passError == null) {
+                            passError = ex;
+                        }
+                    } else {
+                        throw ex;
+                    }
+                }
+            }
+            if (deferred.isEmpty()) {
+                return;
+            }
+            if (inserted == 0) {
+                throw passError;
+            }
+            pending = deferred;
         }
     }
 

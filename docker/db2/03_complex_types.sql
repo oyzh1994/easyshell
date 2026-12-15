@@ -1,12 +1,12 @@
 -- ---------------------------------------------------------------------------
 -- EasyShell DB2 复杂类型测试表
--- 在 DB2 CLP 中执行：
---   db2 -tvf /var/custom/03_complex_types.sql
+-- 在 DB2 CLP 中执行（先连接目标库）：
+--   db2 connect to TESTDB && db2 -tvf /var/custom/03_complex_types.sql
 -- 脚本可重复执行：先删除旧表（不存在时跳过），再重建并插入固定样例数据。
 -- ---------------------------------------------------------------------------
 --#SET TERMINATOR @
 
-CONNECT TO TESTDB@
+-- 脚本不含 CONNECT（JDBC/EasyShell 执行时已连接目标库；CLP 执行前先 db2 connect to TESTDB）
 
 BEGIN
     DECLARE CONTINUE HANDLER FOR SQLSTATE '42704' BEGIN END;

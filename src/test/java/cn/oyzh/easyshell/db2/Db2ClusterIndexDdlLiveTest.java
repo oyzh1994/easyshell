@@ -89,6 +89,13 @@ public class Db2ClusterIndexDdlLiveTest {
             assertTrue("产品 DDL 应为列后 CLUSTER: " + ddl, ddl.endsWith("(\"a\") CLUSTER"));
             exec(ddl);
             assertEquals("catalog INDEXTYPE 应为 CLUS", "CLUS", indexType());
+            // 设计页保存后重载走 selectIndexes：CLUS 不能回显成 BTREE
+            List<Db2Index> loaded = CLIENT.selectIndexes(CLIENT.indexesParam(null, DB2_SCHEMA, T));
+            Db2Index reloaded = loaded.stream()
+                    .filter(item -> IDX.equalsIgnoreCase(item.getName()))
+                    .findFirst().orElse(null);
+            assertTrue("selectIndexes 应能查到新建索引", reloaded != null);
+            assertEquals("重载后索引方式应保持 CLUS", "CLUS", reloaded.methodName());
         });
     }
 

@@ -55,14 +55,14 @@ EasyShell 中新建 DB2 连接后，Schema 通过连接树节点选择，不需�
 | `04_view_diagnostic.sql` | 历史诊断脚本，仍引用旧 `V_EMP_DEPT`/`EMP`/`DEPT`，需按新对象调整后使用 |
 | `05_view_update_probe.sql` | 历史更新探测脚本，仍引用旧 `V_EMP_DEPT`，需按新对象调整后使用 |
 
-前三个脚本挂载到容器内 `/var/custom/`，由镜像的初始化流程在数据库创建完成后执行。
+前三个脚本挂载到容器内 `/var/custom/`，由镜像的初始化流程在数据库创建完成后执行（镜像会直接执行 `/var/custom/` 下的文件，因此需手动用 `db2 -tvf` 或在 EasyShell 查询页整段执行；脚本不含 `CONNECT`，CLP 执行前先 `db2 connect to TESTDB`，JDBC/EasyShell 已连接目标库）。
 `init.sql`、`02_objects.sql`、`03_complex_types.sql` 均为幂等脚本：先按依赖顺序删除旧对象（不存在时跳过），再重建并插入固定样例数据，可重复执行。
 脚本使用 DB2 CLP 的 `--#SET TERMINATOR @` 指令，避免复合语句内部的分号提前结束语句。
 
 若 `02_objects.sql` 未被执行，可手动运行：
 
 ```bash
-docker exec -it easyshell-db2 su - db2inst1 -c "db2 -tvf /var/custom/02_objects.sql"
+docker exec -it easyshell-db2 su - db2inst1 -c "db2 connect to TESTDB && db2 -tvf /var/custom/02_objects.sql"
 ```
 
 ## 常用验证命令

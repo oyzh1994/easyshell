@@ -68,6 +68,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
         ShellMongoClient dbClient = (ShellMongoClient) client;
         return switch (type) {
             case TABLE -> dbClient.listCollections(dbName);
+            case VIEW -> dbClient.listViews(dbName);
             case FUNCTION -> dbClient.listFunctions(dbName);
             default -> List.of();
         };

@@ -16,6 +16,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.util.DBUtil;
 import com.alibaba.fastjson2.JSON;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
 import java.sql.Clob;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * SqlServer数据工具类
@@ -39,9 +41,146 @@ import java.util.UUID;
  */
 public class ShellSqlServerDataUtil {
     /**
+     * 数值字面量
+     */
+    private static final Pattern NUMERIC_LITERAL = Pattern.compile(
+            "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?");
+
+    /**
      * 私有构造，禁止实例化
      */
     private ShellSqlServerDataUtil() {
+    }
+
+    /**
+     * 解析SqlServer数据字典中的默认值定义为新建行可绑定入库的数据值。
+     * <p>sys.default_constraints.definition 保存的是完整 SQL 表达式，
+     * 例如 {@code ((0))}、{@code (N'NEW')}、{@code (SYSUTCDATETIME())}。
+     * 直接填入单元格并作为参数绑定，会把括号/前缀/N 当作数据写入，
+     * 数值或日期列还会报“Error converting data type nvarchar to numeric”。
+     * 这里剥离规范化的外层括号并还原常见字面量；无法在客户端求值的
+     * 函数/表达式默认值返回 {@code null}，插入时省略该列交由数据库计算。</p>
+     *
+     * @param definition 默认值定义
+     * @return 可直接绑定的数据值；表达式默认值返回 {@code null}
+     */
+    public static Object defaultValueData(Object definition) {
+        if (definition == null) {
+            return null;
+        }
+        if (!(definition instanceof CharSequence)) {
+            return definition;
+        }
+        String text = stripOuterParentheses(definition.toString().trim());
+        if (text.isEmpty()) {
+            return null;
+        }
+        if (StringUtil.equalsIgnoreCase(text, "NULL")) {
+            return null;
+        }
+        // Unicode 字符串字面量 N'...'
+        if (text.length() >= 3
+                && (text.charAt(0) == 'N' || text.charAt(0) == 'n')
+                && text.charAt(1) == '\''
+                && text.endsWith("'")) {
+            return text.substring(2, text.length() - 1).replace("''", "'");
+        }
+        // 普通字符串字面量 '...'
+        if (text.length() >= 2 && text.charAt(0) == '\''
+                && text.endsWith("'")) {
+            return text.substring(1, text.length() - 1).replace("''", "'");
+        }
+        // 二进制字面量 0x...
+        if (text.length() >= 2
+                && (text.startsWith("0x") || text.startsWith("0X"))) {
+            String hex = text.substring(2);
+            if (hex.isEmpty()) {
+                return new byte[0];
+            }
+            if ((hex.length() & 1) == 0 && hex.matches("[0-9a-fA-F]+")) {
+                byte[] bytes = new byte[hex.length() / 2];
+                for (int i = 0; i < bytes.length; i++) {
+                    bytes[i] = (byte) Integer.parseInt(
+                            hex.substring(i * 2, i * 2 + 2), 16);
+                }
+                return bytes;
+            }
+        }
+        // 数值字面量
+        if (NUMERIC_LITERAL.matcher(text).matches()) {
+            try {
+                if (text.indexOf('.') >= 0
+                        || text.indexOf('e') >= 0
+                        || text.indexOf('E') >= 0) {
+                    return new BigDecimal(text);
+                }
+                return Long.parseLong(text);
+            } catch (NumberFormatException ex) {
+                return new BigDecimal(text);
+            }
+        }
+        // 函数、序列、算术表达式等无法在客户端求值
+        return null;
+    }
+
+    /**
+     * 判断默认值定义是否为无法在客户端求值的函数/表达式。
+     *
+     * @param definition 默认值定义
+     * @return 需要交由数据库计算返回 {@code true}
+     */
+    public static boolean isUnresolvedDefault(Object definition) {
+        return definition != null && defaultValueData(definition) == null;
+    }
+
+    /**
+     * 剥离SqlServer规范化默认值时包裹的平衡圆括号。
+     *
+     * @param text 文本
+     * @return 剥离后的文本
+     */
+    private static String stripOuterParentheses(String text) {
+        while (text.length() >= 2
+                && text.charAt(0) == '('
+                && text.charAt(text.length() - 1) == ')') {
+            int depth = 0;
+            boolean wraps = true;
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '\'') {
+                    // 跳过字符串字面量内部的括号，避免误判平衡
+                    i++;
+                    while (i < text.length()) {
+                        if (text.charAt(i) == '\'') {
+                            if (i + 1 < text.length()
+                                    && text.charAt(i + 1) == '\'') {
+                                i += 2;
+                                continue;
+                            }
+                            break;
+                        }
+                        i++;
+                    }
+                } else if (c == '(') {
+                    depth++;
+                } else if (c == ')') {
+                    depth--;
+                    if (depth == 0 && i < text.length() - 1) {
+                        wraps = false;
+                        break;
+                    }
+                    if (depth < 0) {
+                        wraps = false;
+                        break;
+                    }
+                }
+            }
+            if (!wraps || depth != 0) {
+                break;
+            }
+            text = text.substring(1, text.length() - 1).trim();
+        }
+        return text;
     }
 
     /**

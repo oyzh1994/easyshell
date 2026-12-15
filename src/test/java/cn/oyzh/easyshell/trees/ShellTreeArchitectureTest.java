@@ -1476,6 +1476,38 @@ public class ShellTreeArchitectureTest {
             String source = stripComments(Files.readString(Path.of(file)));
             assertFalse("视图导出菜单已上移到基类，方言不得重复: " + file,
                     source.contains("MenuItemHelper.exportData(this::export)"));
+            assertTrue("方言视图节点导出应按视图类别并取 dataScope: " + file,
+                    source.contains("ShellDataViewFactory.exportData(this.client(), this.dataScope(), this.viewName(), 0, null, true)"));
+            assertFalse("方言视图节点导出不得再走旧工厂入口: " + file,
+                    source.contains("ViewFactory.exportData(this.client(), this.viewName())"));
+        }
+
+        // 记录页导出：视图目标需传视图标记，作用域取 dataScope（SQLServer/PostgreSQL 需「库.模式」）
+        String targets = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/db/record/ShellRecordTargets.java")));
+        assertTrue("记录页导出应按目标是否视图传递视图标记",
+                targets.contains("this.objectName, 0, null, this.view)"));
+        assertTrue("记录页数据工作流应按树节点 dataScope 定位", targets.contains("item.dataScope()"));
+
+        // Mongo 视图导出与集合导出分开，适配器需提供 VIEW 分支
+        String mongoAdapter = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/db/data/adapter/MongoDataAdapter.java")));
+        assertTrue("Mongo 适配器缺少 VIEW 对象分支", mongoAdapter.contains("case VIEW -> dbClient.listViews(dbName);"));
+        String mongoView = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/mongo/view/MongoView.java")));
+        assertTrue("MongoView 需实现 DBName 供导出对象列表使用", mongoView.contains("implements DBName"));
+        String mongoFactory = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/util/mongo/ShellMongoViewFactory.java")));
+        assertTrue("Mongo 视图导出应按视图类别打开导出页",
+                mongoFactory.contains("ShellDataViewFactory.exportData(client, dbName, viewName, 0, null, true)"));
+        for (String file : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/mongo/view/ShellMongoViewTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/tabs/mongo/view/ShellMongoViewRecordTabController.java")) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertFalse("Mongo 视图导出不得再走集合导出入口: " + file,
+                    source.contains("ShellMongoViewFactory.exportData("));
+            assertTrue("Mongo 视图导出应走视图导出入口: " + file,
+                    source.contains("ShellMongoViewFactory.exportViewData("));
         }
     }
 

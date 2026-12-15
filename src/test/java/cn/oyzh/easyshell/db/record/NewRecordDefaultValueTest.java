@@ -1,11 +1,14 @@
 package cn.oyzh.easyshell.db.record;
 
+import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -82,6 +85,53 @@ public class NewRecordDefaultValueTest {
     public void emptyStringLiteralBecomesEmptyString() {
         assertEquals("",
                 ShellRecordUtil.normalizeNewRecordDefault("''", DBDialect.DAMENG));
+    }
+
+    /**
+     * SQL Server 数值默认值从完整定义还原为可绑定数值
+     */
+    @Test
+    public void sqlServerNumericDefaultIsUnwrapped() {
+        assertEquals(0L, ShellRecordUtil.normalizeNewRecordDefault("((0))", DBDialect.SQLSERVER));
+        assertEquals(-3L, ShellRecordUtil.normalizeNewRecordDefault("((-3))", DBDialect.SQLSERVER));
+        assertEquals(new BigDecimal("12.50"),
+                ShellRecordUtil.normalizeNewRecordDefault("((12.50))", DBDialect.SQLSERVER));
+    }
+
+    /**
+     * SQL Server 字符串默认值去掉 N 前缀与引号
+     */
+    @Test
+    public void sqlServerStringDefaultIsUnwrapped() {
+        assertEquals("NEW",
+                ShellRecordUtil.normalizeNewRecordDefault("(N'NEW')", DBDialect.SQLSERVER));
+        assertEquals("abc'def",
+                ShellRecordUtil.normalizeNewRecordDefault("(N'abc''def')", DBDialect.SQLSERVER));
+        assertEquals("",
+                ShellRecordUtil.normalizeNewRecordDefault("('')", DBDialect.SQLSERVER));
+    }
+
+    /**
+     * SQL Server 函数/表达式默认值无法客户端求值，返回 null 交由数据库计算
+     */
+    @Test
+    public void sqlServerExpressionDefaultIsUnresolved() {
+        assertNull(ShellRecordUtil.normalizeNewRecordDefault("(SYSUTCDATETIME())", DBDialect.SQLSERVER));
+        assertNull(ShellRecordUtil.normalizeNewRecordDefault("(getdate())", DBDialect.SQLSERVER));
+        assertNull(ShellRecordUtil.normalizeNewRecordDefault(
+                "(NEXT VALUE FOR [dbo].[SEQ_OBJECT])", DBDialect.SQLSERVER));
+        assertNull(ShellRecordUtil.normalizeNewRecordDefault("(NULL)", DBDialect.SQLSERVER));
+        assertTrue(ShellSqlServerDataUtil.isUnresolvedDefault("(SYSUTCDATETIME())"));
+        assertFalse(ShellSqlServerDataUtil.isUnresolvedDefault("((0))"));
+    }
+
+    /**
+     * SQL Server 二进制默认值还原为字节数组
+     */
+    @Test
+    public void sqlServerBinaryDefaultIsUnwrapped() {
+        assertArrayEquals(new byte[]{1, 2},
+                (byte[]) ShellRecordUtil.normalizeNewRecordDefault("(0x0102)", DBDialect.SQLSERVER));
     }
 
     /**

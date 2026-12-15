@@ -32,6 +32,13 @@ import java.util.regex.Pattern;
  */
 public class ShellSqlServerHelper {
     /**
+     * 不可更新视图定义特征：聚合、分组、去重、集合运算、TOP/OFFSET、聚合函数
+     */
+    private static final Pattern NON_UPDATABLE_VIEW_DEFINITION = Pattern.compile(
+            "(?is)\\b(DISTINCT|GROUP\\s+BY|HAVING|UNION|EXCEPT|INTERSECT|TOP|OFFSET)\\b"
+                    + "|\\b(COUNT|SUM|AVG|MIN|MAX|STDEV|VAR)\\s*\\(");
+
+    /**
      * 私有构造，禁止实例化
      */
     private ShellSqlServerHelper() {
@@ -204,10 +211,7 @@ public class ShellSqlServerHelper {
      */
     public static Set<String> updatableViewPrimaryKeys(Connection connection, String schema,
                                                        String viewName, String definition) throws Exception {
-        if (StringUtil.isBlank(definition)
-                || Pattern.compile("(?is)\\b(DISTINCT|GROUP\\s+BY|HAVING|UNION|EXCEPT|INTERSECT|TOP|OFFSET)\\b"
-                        + "|\\b(COUNT|SUM|AVG|MIN|MAX|STDEV|VAR)\\s*\\(")
-                .matcher(definition).find()) {
+        if (!isUpdatableViewDefinition(definition)) {
             return Set.of();
         }
         String sql = """
@@ -262,6 +266,114 @@ public class ShellSqlServerHelper {
             }
         }
         return viewColumns.containsAll(primaryKeys) ? primaryKeys : Set.of();
+    }
+
+    /**
+     * 判断视图定义是否可能可更新
+     *
+     * @param definition 视图定义
+     * @return 结果
+     */
+    private static boolean isUpdatableViewDefinition(String definition) {
+        return StringUtil.isNotBlank(definition)
+                && !NON_UPDATABLE_VIEW_DEFINITION.matcher(definition).find();
+    }
+
+    /**
+     * 批量获取模式下可更新的视图名称。
+     * <p>
+     * 视图列表加载与单视图回读必须采用同一可更新判定，否则树节点在列表加载后
+     * 可更新标记恒为 false，记录页不会显示新增/保存按钮。</p>
+     *
+     * @param connection 数据库连接
+     * @param schema     模式名称
+     * @return 可更新视图名称集合
+     * @throws Exception 异常
+     */
+    public static Set<String> updatableViewNames(Connection connection, String schema) throws Exception {
+        Map<String, String> definitions = new LinkedHashMap<>();
+        String definitionSql = """
+                SELECT V.NAME AS "VIEW_NAME", M.DEFINITION AS "DEFINITION"
+                FROM SYS.VIEWS V
+                JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = V.SCHEMA_ID
+                JOIN SYS.SQL_MODULES M ON M.OBJECT_ID = V.OBJECT_ID
+                WHERE S.NAME = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(definitionSql)) {
+            statement.setString(1, schema);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    definitions.put(resultSet.getString("VIEW_NAME"), resultSet.getString("DEFINITION"));
+                }
+            }
+        }
+        if (definitions.isEmpty()) {
+            return Set.of();
+        }
+        // 视图依赖的基表主键列
+        Map<String, Map<String, Set<String>>> tablePrimaryKeys = new HashMap<>();
+        String keySql = """
+                SELECT V.NAME AS "VIEW_NAME", S.NAME + '.' + T.NAME AS "TABLE_NAME", C.NAME AS "COLUMN_NAME"
+                FROM SYS.VIEWS V
+                JOIN SYS.SCHEMAS VS ON VS.SCHEMA_ID = V.SCHEMA_ID
+                JOIN SYS.SQL_EXPRESSION_DEPENDENCIES D ON D.REFERENCING_ID = V.OBJECT_ID
+                JOIN SYS.OBJECTS T ON T.OBJECT_ID = D.REFERENCED_ID AND T.TYPE = 'U'
+                JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
+                JOIN SYS.INDEXES I ON I.OBJECT_ID = T.OBJECT_ID AND I.IS_PRIMARY_KEY = 1
+                JOIN SYS.INDEX_COLUMNS IC ON IC.OBJECT_ID = I.OBJECT_ID AND IC.INDEX_ID = I.INDEX_ID
+                JOIN SYS.COLUMNS C ON C.OBJECT_ID = IC.OBJECT_ID AND C.COLUMN_ID = IC.COLUMN_ID
+                WHERE VS.NAME = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(keySql)) {
+            statement.setString(1, schema);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    tablePrimaryKeys
+                            .computeIfAbsent(resultSet.getString("VIEW_NAME"), key -> new LinkedHashMap<>())
+                            .computeIfAbsent(resultSet.getString("TABLE_NAME"), key -> new HashSet<>())
+                            .add(resultSet.getString("COLUMN_NAME"));
+                }
+            }
+        }
+        // 视图字段集合
+        Map<String, Set<String>> viewColumns = new HashMap<>();
+        String columnSql = """
+                SELECT V.NAME AS "VIEW_NAME", C.NAME AS "COLUMN_NAME"
+                FROM SYS.VIEWS V
+                JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = V.SCHEMA_ID
+                JOIN SYS.COLUMNS C ON C.OBJECT_ID = V.OBJECT_ID
+                WHERE S.NAME = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(columnSql)) {
+            statement.setString(1, schema);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    viewColumns
+                            .computeIfAbsent(resultSet.getString("VIEW_NAME"), key -> new HashSet<>())
+                            .add(resultSet.getString("COLUMN_NAME"));
+                }
+            }
+        }
+        Set<String> names = new HashSet<>();
+        for (Map.Entry<String, String> entry : definitions.entrySet()) {
+            String viewName = entry.getKey();
+            if (!isUpdatableViewDefinition(entry.getValue())) {
+                continue;
+            }
+            Map<String, Set<String>> tables = tablePrimaryKeys.get(viewName);
+            if (tables == null || tables.size() != 1) {
+                continue;
+            }
+            Set<String> primaryKeys = tables.values().iterator().next();
+            if (primaryKeys.isEmpty()) {
+                continue;
+            }
+            Set<String> columns = viewColumns.get(viewName);
+            if (columns != null && columns.containsAll(primaryKeys)) {
+                names.add(viewName);
+            }
+        }
+        return names;
     }
 
     /**

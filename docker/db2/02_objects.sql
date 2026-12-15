@@ -3,12 +3,11 @@
 -- 脚本可重复执行：先删除旧对象，再重建。
 -- 使用 DB2 CLP 的 TERMINATOR 指令，使复合语句内部的分号不会提前结束语句。
 -- 容器初始化时若本文件执行失败，可手动执行：
---   docker exec -it easyshell-db2 su - db2inst1 -c "db2 -tvf /var/custom/02_objects.sql"
+--   docker exec -it easyshell-db2 su - db2inst1 -c "db2 connect to TESTDB && db2 -tvf /var/custom/02_objects.sql"
 -- ---------------------------------------------------------------------------
 --#SET TERMINATOR @
 
--- 连接目标数据库
-CONNECT TO TESTDB@
+-- 脚本不含 CONNECT（JDBC/EasyShell 执行时已连接目标库；CLP 执行前先 db2 connect to TESTDB）
 
 -- 清理旧对象，保证脚本可重复执行（不存在时跳过）
 BEGIN
@@ -69,7 +68,8 @@ END@
 CREATE PROCEDURE DEMO.P_NOOP ()
 LANGUAGE SQL
 BEGIN ATOMIC
-    VALUES (1);
+    DECLARE V_NOOP INTEGER;
+    SET V_NOOP = 1;
 END@
 
 CREATE PROCEDURE DEMO.P_RESET_STATUS (IN P_CODE VARCHAR(32))

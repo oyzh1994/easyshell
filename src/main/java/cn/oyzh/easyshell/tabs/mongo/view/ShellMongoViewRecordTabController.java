@@ -317,7 +317,10 @@ public class ShellMongoViewRecordTabController extends RichTabController {
      */
     @FXML
     private void exportData() {
-        ShellMongoViewFactory.exportData(this.getItem().client(),
+        // 旧实现：走集合导出入口，视图记录页导出会列出集合而不是视图
+        // ShellMongoViewFactory.exportData(this.getItem().client(),
+        //         this.getItem().dbName(), this.getItem().viewName());
+        ShellMongoViewFactory.exportViewData(this.getItem().client(),
                 this.getItem().dbName(), this.getItem().viewName());
     }
 

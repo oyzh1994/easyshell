@@ -55,6 +55,7 @@ public class H2RecordUiSmokeTest {
     private static final String TABLE = "QA_UI_RECORD";
     private static final String VIEW = "QA_UI_VIEW";
     private static final String NO_PK_TABLE = "QA_UI_NO_PK";
+    private static final String SELF_FK_TABLE = "QA_UI_SELF_FK";
 
     private H2RecordDriver driver;
     private StageHolder holder;
@@ -72,6 +73,7 @@ public class H2RecordUiSmokeTest {
         this.driver.dropView(VIEW);
         this.driver.dropTable(TABLE);
         this.driver.dropTable(NO_PK_TABLE);
+        this.driver.dropTable(SELF_FK_TABLE);
         this.driver.createTable(TABLE, this.driver.autoIncrementColumnDdl()
                 + ", \"NAME\" VARCHAR(64) NOT NULL, \"AGE\" INT");
         this.driver.exec("INSERT INTO " + this.driver.qualified(TABLE)
@@ -141,6 +143,43 @@ public class H2RecordUiSmokeTest {
         });
         assertEquals("删除应落到真实库", 0L, this.driver.count("SELECT COUNT(*) AS v FROM "
                 + this.driver.qualified(TABLE) + " WHERE \"NAME\"='ui-new'"));
+    }
+
+    /**
+     * 自引用外键表同批新增时，子行先于父行也能在 apply 时自动延后落盘。
+     */
+    @Test
+    public void addSelfReferencingChildBeforeParentInOneApply() throws Throwable {
+        String qualifiedTable = this.driver.qualified(SELF_FK_TABLE);
+        this.driver.createTable(SELF_FK_TABLE,
+                "\"ID\" INT AUTO_INCREMENT PRIMARY KEY"
+                        + ", \"CODE\" VARCHAR(32) NOT NULL UNIQUE"
+                        + ", \"PARENT_CODE\" VARCHAR(32)"
+                        + ", CONSTRAINT \"FK_SELF_PARENT\" FOREIGN KEY (\"PARENT_CODE\") REFERENCES "
+                        + qualifiedTable + " (\"CODE\")");
+        ShellRecordTarget target = this.driver.tableTarget(SELF_FK_TABLE);
+        this.openTab(target);
+
+        runOnFx(() -> {
+            ShellDBRecordTabController controller = this.holder.controller;
+            invoke(controller, "addRecord");
+            DBRecord child = this.items(controller).getLast();
+            child.putValue("CODE", "CHILD-1");
+            child.putValue("PARENT_CODE", "ROOT-1");
+
+            invoke(controller, "addRecord");
+            DBRecord root = this.items(controller).getLast();
+            root.putValue("CODE", "ROOT-1");
+            root.putValue("PARENT_CODE", null);
+
+            invoke(controller, "apply");
+            return null;
+        });
+
+        assertEquals("父子两条新增记录都应写入", 2L, this.driver.count(
+                "SELECT COUNT(*) AS v FROM " + qualifiedTable));
+        assertEquals("子行外键应指向父行", "ROOT-1", this.driver.scalar(
+                "SELECT \"PARENT_CODE\" AS v FROM " + qualifiedTable + " WHERE \"CODE\"='CHILD-1'"));
     }
 
     /**
