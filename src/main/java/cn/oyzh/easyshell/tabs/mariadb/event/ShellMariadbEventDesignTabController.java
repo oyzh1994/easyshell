@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventIntervalTypeCombobox;
 // import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventOnCompletionCombobox;
 // import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventStatusCombobox;
-// import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
+// import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 // import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 // import cn.oyzh.fx.db.DBDialect;

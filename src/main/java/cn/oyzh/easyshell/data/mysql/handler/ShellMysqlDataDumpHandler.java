@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;

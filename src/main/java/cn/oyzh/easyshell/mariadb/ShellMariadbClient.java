@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
+import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;

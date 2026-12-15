@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
