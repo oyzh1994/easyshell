@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlite.object;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
@@ -286,10 +287,16 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
             if (property == null) {
                 continue;
             }
-            if (column.isAutoIncrement() && property.get() == null) {
+            Object value = property.get();
+            if (column.isAutoIncrement() && value == null) {
                 continue;
             }
-            recordData.put(column, property.get());
+            // DEFAULT CURRENT_TIMESTAMP / DEFAULT (datetime('now')) 等表达式不能作为绑定参数写成字面量，
+            // 省略该列交给 SQLite 按列默认值求值（与其它方言记录类的处理保持一致）。
+            if (ShellRecordUtil.isUnresolvedDefaultExpression(column, value)) {
+                continue;
+            }
+            recordData.put(column, value);
         }
         return recordData;
     }
