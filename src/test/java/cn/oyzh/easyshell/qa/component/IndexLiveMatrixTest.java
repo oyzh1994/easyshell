@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
@@ -232,7 +233,10 @@ public class IndexLiveMatrixTest {
     }
 
     private static <T extends ShellBaseClient & DBClient> void run(Lane lane, T client) {
-        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
+        // Oracle 11g 标识符上限 30，夹具名含 _RENAMED/_CLONE 后缀，必须缩短随机段；
+        // 其它方言沿用 10 位随机段，避免碰撞。
+        int suffixLen = lane.dialect == DBDialect.ORACLE ? 4 : 10;
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, suffixLen).toUpperCase(Locale.ROOT);
         String table = "QA_COMP_IDX_TBL_" + suffix;
         String source = "QA_COMP_IDX_OBJ_" + suffix;
         String clone = source + "_CLONE";
@@ -556,7 +560,7 @@ public class IndexLiveMatrixTest {
                 Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port",
                         env(prefix + "_PORT", String.valueOf(port)))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", user)),
-                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database", env(prefix + "_DATABASE", database)));
     }
 

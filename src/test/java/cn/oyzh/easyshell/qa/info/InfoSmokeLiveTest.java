@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.info;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -552,7 +553,7 @@ public class InfoSmokeLiveTest {
                 Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port",
                         env(prefix + "_PORT", String.valueOf(port)))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", user)),
-                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database", env(prefix + "_DATABASE", database)));
     }
 

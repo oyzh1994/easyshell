@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.qa.driver;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -156,6 +157,14 @@ public class SqliteDriver implements DbDriver {
         connect.setConnectTimeOut(5);
         connect.setReadonly(false);
         connect.setEnvironment("journal_mode=DELETE\nforeign_keys=1\nsynchronous=NORMAL\ncreateIfMissing=true\n");
+        // 隔离 registry 里 importCustom 生成的 id 是 custom-sqlite-<version>，与内置默认
+        // driverId(sqlite-3) 不同；必须把连接钉到隔离 provider 的真实 id/版本，否则
+        // DBConnManager 按 sqlite-3 在隔离 manager 里 findById 找不到 → provider not installed。
+        var version = driver.getVersions() == null || driver.getVersions().isEmpty()
+                ? null : driver.getVersions().get(0);
+        ShellDBProviderConfig.select(connect, driver.getId(),
+                version == null ? null : version.getVersion(),
+                version == null ? null : version.getSource());
         this.client = new ShellSqliteClient(connect);
         this.client.start();
     }

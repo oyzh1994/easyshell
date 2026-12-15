@@ -30,9 +30,9 @@ import static org.junit.Assert.assertTrue;
 public class DamengProcedureCharacteristicIntegrationTest {
 
     private static final String HOST = property("dameng.host", "DAMENG_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("dameng.port", "DAMENG_PORT", "25237"));
+    private static final int PORT = Integer.parseInt(property("dameng.port", "DAMENG_PORT", "15237"));
     private static final String USER = property("dameng.user", "DAMENG_USER", "SYSDBA");
-    private static final String PASSWORD = property("dameng.password", "DAMENG_PASSWORD", "SYSDBA001");
+    private static final String PASSWORD = property("dameng.password", "DAMENG_PASSWORD", "SYSDBA");
     private static final String SCHEMA = "EASYSHELL_PX_FEATURE_IT";
     private static final String PROCEDURE = "PX_ALL_FEATURES";
 

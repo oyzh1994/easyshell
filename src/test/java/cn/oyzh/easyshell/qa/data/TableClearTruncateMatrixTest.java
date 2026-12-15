@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.data;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -123,7 +124,7 @@ public class TableClearTruncateMatrixTest {
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".host", env(prefix + "_HOST", host)),
                 Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port", env(prefix + "_PORT", String.valueOf(port)))),
                 epUser,
-                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 epDatabase);
         Assume.assumeTrue("endpoint unreachable", reachable(ep.host, ep.port));
         String epSchema = schema == null ? null

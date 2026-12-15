@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.query;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
@@ -339,6 +340,8 @@ public class QueryCompletionIndexCrossScopeTest {
     }
 
     private static java.sql.Connection oracleConnection(Endpoint ep) throws Exception {
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        QaDefaults.loadDriver("ORACLE");
         java.util.Properties properties = new java.util.Properties();
         properties.setProperty("user", ep.user);
         properties.setProperty("password", ep.password);
@@ -354,7 +357,7 @@ public class QueryCompletionIndexCrossScopeTest {
                 Integer.parseInt(System.getProperty(key + ".port",
                         env(prefix + "_PORT", String.valueOf(defaultPort)))),
                 System.getProperty(key + ".user", env(prefix + "_USER", defaultUser)),
-                System.getProperty(key + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(key + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(key + ".database", env(prefix + "_DATABASE", defaultDatabase)));
     }
 

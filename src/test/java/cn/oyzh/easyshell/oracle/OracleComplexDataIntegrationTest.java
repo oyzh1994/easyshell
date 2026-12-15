@@ -18,6 +18,7 @@ import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleRecordProperty;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
@@ -1594,6 +1595,8 @@ public class OracleComplexDataIntegrationTest {
      * @throws Exception 异常
      */
     private Connection systemConnection() throws Exception {
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        QaDefaults.loadDriver("ORACLE");
         Properties properties = new Properties();
         properties.setProperty("user", SYSTEM_USER);
         properties.setProperty("password", SYSTEM_PASSWORD);
@@ -1611,6 +1614,8 @@ public class OracleComplexDataIntegrationTest {
      * @throws Exception 异常
      */
     private Connection schemaConnection(String schema) throws Exception {
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        QaDefaults.loadDriver("ORACLE");
         Properties properties = new Properties();
         properties.setProperty("user", schema);
         properties.setProperty("password", SCHEMA_PASSWORD);

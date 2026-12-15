@@ -33,9 +33,9 @@ import static org.junit.Assert.assertTrue;
 public class DamengSequenceTransportDdlIntegrationTest {
 
     private static final String HOST = property("dameng.host", "DAMENG_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("dameng.port", "DAMENG_PORT", "35236"));
+    private static final int PORT = Integer.parseInt(property("dameng.port", "DAMENG_PORT", "15237"));
     private static final String USER = property("dameng.user", "DAMENG_USER", "SYSDBA");
-    private static final String PASSWORD = property("dameng.password", "DAMENG_PASSWORD", "Dm#@2026");
+    private static final String PASSWORD = property("dameng.password", "DAMENG_PASSWORD", "SYSDBA");
     private static final String SCHEMA = "EASYSHELL_SEQ_TRANSPORT_IT";
     private static final String SEQUENCE = "seq_order";
 
@@ -51,6 +51,8 @@ public class DamengSequenceTransportDdlIntegrationTest {
         connect.setUser(USER);
         connect.setPassword(PASSWORD);
         connect.setConnectTimeOut(15);
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("DAMENG");
         connection = DriverManager.getConnection("jdbc:dm://" + HOST + ":" + PORT, USER, PASSWORD);
         try (Statement statement = connection.createStatement()) {
             statement.execute("DROP SCHEMA IF EXISTS \"" + SCHEMA + "\" CASCADE");

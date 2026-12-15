@@ -1,0 +1,156 @@
+package cn.oyzh.easyshell.qa;
+
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * QA 真库端点默认凭据。
+ * <p>各矩阵此前把密码/端口/用户兜底写死为 {@code ""}/{@code 0}，不传环境变量就必然
+ * 连接失败，被误判成产品缺陷或假 SKIP。这里集中承载本机 docker 端点的默认值，
+ * 仍允许通过 {@code <prefix>.host/port/user/password/database} 系统属性或
+ * {@code <prefix>_HOST/PORT/USER/PASSWORD/DATABASE} 环境变量覆盖。</p>
+ * <p>默认值与 /Users/oyzh/Desktop/EasyShell-连接-2026-12-15.json 中的本地连接对齐。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-15
+ */
+public final class QaDefaults {
+
+    /**
+     * 端点默认值
+     *
+     * @param host     主机
+     * @param port     端口
+     * @param user     用户
+     * @param password 密码
+     * @param database 数据库
+     */
+    public record Endpoint(String host, int port, String user, String password, String database) {
+    }
+
+    /**
+     * 前缀到默认端点的映射
+     */
+    private static final Map<String, Endpoint> ENDPOINTS = Map.of(
+            "PG", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres"),
+            "POSTGRESQL", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres"),
+            "MYSQL", new Endpoint("127.0.0.1", 13306, "root", "123456", "easyshell_mysql_contract_it"),
+            "MARIADB", new Endpoint("127.0.0.1", 33306, "root", "123456", "easyshell_mariadb_contract_it"),
+            "SQLSERVER", new Endpoint("127.0.0.1", 14333, "sa", "easyshell@2026", "master"),
+            "DB2", new Endpoint("127.0.0.1", 15000, "db2inst1", "easyshell", "TESTDB"),
+            "ORACLE", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE"),
+            "ORACLE11G", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE"),
+            "ORACLE23", new Endpoint("127.0.0.1", 31521, "SYSTEM", "easyshell@2026", "FREEPDB1"),
+            "DAMENG", new Endpoint("127.0.0.1", 15237, "SYSDBA", "SYSDBA", "SYSDBA")
+    );
+
+    /**
+     * 协议前缀到 JDBC 驱动类的映射
+     */
+    private static final Map<String, String> DRIVER_CLASSES = Map.ofEntries(
+            Map.entry("PG", "org.postgresql.Driver"),
+            Map.entry("POSTGRESQL", "org.postgresql.Driver"),
+            Map.entry("MYSQL", "com.mysql.cj.jdbc.Driver"),
+            Map.entry("MARIADB", "org.mariadb.jdbc.Driver"),
+            Map.entry("SQLSERVER", "com.microsoft.sqlserver.jdbc.SQLServerDriver"),
+            Map.entry("DB2", "com.ibm.db2.jcc.DB2Driver"),
+            Map.entry("ORACLE", "oracle.jdbc.OracleDriver"),
+            Map.entry("ORACLE11G", "oracle.jdbc.OracleDriver"),
+            Map.entry("ORACLE23", "oracle.jdbc.OracleDriver"),
+            Map.entry("DAMENG", "dm.jdbc.driver.DmDriver"),
+            Map.entry("H2", "org.h2.Driver"),
+            Map.entry("SQLITE", "org.sqlite.JDBC")
+    );
+
+    /**
+     * 构造 QA 真库端点默认凭据
+     */
+    private QaDefaults() {
+    }
+
+    /**
+     * 显式从应用类加载器加载 JDBC 驱动。
+     * <p>隔离驱动管理器（JdbcDriverManager）用独立 ClassLoader 加载驱动时，驱动静态块会把
+     * 「隔离副本」注册进全局 {@link java.sql.DriverManager}；此后裸 {@code getConnection}
+     * 会因 {@code isDriverAllowed} 的类加载器身份不匹配拒绝该副本，报 No suitable driver。
+     * 测试里凡是裸 {@link java.sql.DriverManager} 的路径，都要先用本方法把应用类加载器的
+     * 副本注册进去，避免批内（先跑隔离驱动用例、后跑裸 JDBC 用例）假失败。</p>
+     *
+     * @param prefix 协议前缀（如 PG / MYSQL / ORACLE）
+     */
+    public static void loadDriver(String prefix) {
+        String driverClass = DRIVER_CLASSES.get(prefix == null ? "" : prefix.toUpperCase(Locale.ROOT));
+        if (driverClass == null || driverClass.isBlank()) {
+            return;
+        }
+        try {
+            Class.forName(driverClass);
+        } catch (ClassNotFoundException ignored) {
+            // 驱动不在测试类路径时，交由后续连接抛出具体错误
+        }
+    }
+
+    /**
+     * 获取指定协议前缀的默认端点
+     *
+     * @param prefix 协议前缀（如 PG / MYSQL / ORACLE）
+     * @return 默认端点，未知前缀返回空值端点
+     */
+    public static Endpoint endpoint(String prefix) {
+        if (prefix == null || prefix.isBlank()) {
+            return new Endpoint("", 0, "", "", "");
+        }
+        Endpoint ep = ENDPOINTS.get(prefix.toUpperCase(Locale.ROOT));
+        return ep == null ? new Endpoint("", 0, "", "", "") : ep;
+    }
+
+    /**
+     * 获取指定协议前缀的默认主机
+     *
+     * @param prefix 协议前缀
+     * @return 默认主机
+     */
+    public static String host(String prefix) {
+        return endpoint(prefix).host();
+    }
+
+    /**
+     * 获取指定协议前缀的默认端口
+     *
+     * @param prefix 协议前缀
+     * @return 默认端口
+     */
+    public static String port(String prefix) {
+        return String.valueOf(endpoint(prefix).port());
+    }
+
+    /**
+     * 获取指定协议前缀的默认用户
+     *
+     * @param prefix 协议前缀
+     * @return 默认用户
+     */
+    public static String user(String prefix) {
+        return endpoint(prefix).user();
+    }
+
+    /**
+     * 获取指定协议前缀的默认密码
+     *
+     * @param prefix 协议前缀
+     * @return 默认密码
+     */
+    public static String password(String prefix) {
+        return endpoint(prefix).password();
+    }
+
+    /**
+     * 获取指定协议前缀的默认数据库
+     *
+     * @param prefix 协议前缀
+     * @return 默认数据库
+     */
+    public static String database(String prefix) {
+        return endpoint(prefix).database();
+    }
+}

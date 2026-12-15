@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.protocol;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -107,12 +108,14 @@ public class JdbcProtocolDeepTest {
 
     private void live(String prefix, String id, String urlPattern, String schema, String quote,
                       String defaultDatabase) throws Throwable {
-        String host = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".host", env(prefix + "_HOST", "127.0.0.1"));
-        int port = Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port", env(prefix + "_PORT", "0")));
-        String user = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", ""));
-        String password = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", ""));
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        QaDefaults.loadDriver(prefix);
+        String host = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".host", env(prefix + "_HOST", QaDefaults.host(prefix)));
+        int port = Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port", env(prefix + "_PORT", QaDefaults.port(prefix))));
+        String user = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", QaDefaults.user(prefix)));
+        String password = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix)));
         String database = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database",
-                env(prefix + "_DATABASE", defaultDatabase));
+                env(prefix + "_DATABASE", defaultDatabase.isBlank() ? QaDefaults.database(prefix) : defaultDatabase));
         Properties props = new Properties();
         props.setProperty("user", user);
         props.setProperty("password", password);

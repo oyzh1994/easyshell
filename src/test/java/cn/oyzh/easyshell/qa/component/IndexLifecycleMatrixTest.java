@@ -287,7 +287,9 @@ public class IndexLifecycleMatrixTest {
                 assertTrue("重命名处理器未使用原地刷新: " + relative + " " + kind,
                         body.contains("reloadRenamed(") || body.contains("reloadTableDesignTab")
                                 || body.contains("reloadViewDesignTab") || body.contains("reloadFunctionDesignTabs")
-                                || body.contains("reloadSequenceDesignTab"));
+                                || body.contains("reloadSequenceDesignTab")
+                                // H2/SQLite 把函数与过程统一为 routine，改用 reloadRoutineDesignTabs 原地刷新
+                                || body.contains("reloadRoutineDesignTabs"));
             }
         }
     }

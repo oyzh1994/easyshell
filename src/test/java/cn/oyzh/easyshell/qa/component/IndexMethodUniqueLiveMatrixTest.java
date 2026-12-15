@@ -187,7 +187,8 @@ public class IndexMethodUniqueLiveMatrixTest {
             Function<Ep, T> factory,
             Function<String, String> createIndexSql,
             Function<String, String> dropIndexSql) throws Throwable {
-        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
+        int suffixLen = dialect == DBDialect.ORACLE ? 4 : 10;
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, suffixLen).toUpperCase(Locale.ROOT);
         String table = "QA_IU_T";
         String index = "QA_IU_IDX_" + suffix;
         CoverageMatrix matrix = new CoverageMatrix();

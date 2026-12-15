@@ -57,7 +57,7 @@ public class MongoDriverCompatLiveTest {
 
     private static final String USER = property("mongo.user", "MONGO_USER", "admin");
 
-    private static final String PASSWORD = property("mongo.password", "MONGO_PASSWORD", "123456");
+    private static final String PASSWORD = property("mongo.password", "MONGO_PASSWORD", "mongo@2026");
 
     private static final String AUTH_DB = property("mongo.authDatabase", "MONGO_AUTH_DB", "admin");
 

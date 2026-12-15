@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.query;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -44,7 +45,7 @@ public class QueryTypingLoadOnceLiveTest {
         String host = env("PG_HOST", "127.0.0.1");
         String user = env("PG_USER", "postgres");
         // 与现有真库矩阵一致：密码默认留空，由 PG_PASSWORD 或 -Dpg.password 注入
-        String password = env("PG_PASSWORD", "");
+        String password = env("PG_PASSWORD", QaDefaults.password("PG"));
         String database = env("PG_DATABASE", "postgres");
         Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable(host, port));
 

@@ -105,7 +105,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void postgresqlParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("PG", "127.0.0.1", 15432, "postgres", "postgres");
+        Endpoint ep = endpoint("PG", "127.0.0.1", 15432, "postgres", "postgres@2026", "postgres");
         Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String schema = "easyshell_routine_param_live";
         ShellPostgresqlClient client = null;
@@ -126,7 +126,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void mysqlParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "mysql");
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "123456", "mysql");
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_routine_param_live";
         ShellMysqlClient client = null;
@@ -146,7 +146,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void mariadbParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", "mysql");
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", "123456", "mysql");
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_routine_param_live";
         ShellMariadbClient client = null;
@@ -166,7 +166,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void sqlServerParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("SQLSERVER", "127.0.0.1", 14333, "sa", "master");
+        Endpoint ep = endpoint("SQLSERVER", "127.0.0.1", 14333, "sa", "easyshell@2026", "master");
         Assume.assumeTrue("SQLServer endpoint is not reachable", isReachable(ep.host, ep.port));
         String schema = "easyshell_routine_param_live";
         ShellSqlServerClient client = null;
@@ -187,7 +187,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void db2ParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("DB2", "127.0.0.1", 15000, "db2inst1", "TESTDB");
+        Endpoint ep = endpoint("DB2", "127.0.0.1", 15000, "db2inst1", "easyshell", "TESTDB");
         Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(ep.host, ep.port));
         String schema = "QA_ROUTINE_PARAM_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
         ShellDb2Client client = null;
@@ -214,7 +214,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void oracleParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("ORACLE", "127.0.0.1", 31521, "SYSTEM", "FREEPDB1");
+        Endpoint ep = endpoint("ORACLE", "127.0.0.1", 31521, "SYSTEM", "easyshell@2026", "FREEPDB1");
         Assume.assumeTrue("Oracle endpoint is not reachable", isReachable(ep.host, ep.port));
         ShellOracleClient client = null;
         try {
@@ -232,7 +232,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void damengParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("DAMENG", "127.0.0.1", 15237, "SYSDBA", null);
+        Endpoint ep = endpoint("DAMENG", "127.0.0.1", 15237, "SYSDBA", "SYSDBA", null);
         Assume.assumeTrue("达梦 endpoint is not reachable", isReachable(ep.host, ep.port));
         ShellDamengClient client = null;
         try {
@@ -360,9 +360,13 @@ public class RoutineParamLiveMatrixTest {
                                 (proxy, method, args) -> switch (method.getName()) {
                                     case "newRoutineParam" -> new PostgresqlRoutineParam();
                                     case "newReturnParam" -> new PostgresqlRoutineParam();
+                                    case "supportRoutineParams" -> true;
+                                    case "getDialect" -> DBDialect.POSTGRESQL;
                                     case "applyOriginalFunctionParams" ->
                                             InvocationHandler.invokeDefault(proxy, method, args);
-                                    default -> null;
+                                    default -> method.isDefault()
+                                            ? InvocationHandler.invokeDefault(proxy, method, args)
+                                            : null;
                                 });
                         snapshotTarget.applyOriginalFunctionParams(temp, original);
 
@@ -1088,13 +1092,13 @@ public class RoutineParamLiveMatrixTest {
         }
     }
 
-    private static Endpoint endpoint(String prefix, String host, int port, String user, String database) {
+    private static Endpoint endpoint(String prefix, String host, int port, String user, String password, String database) {
         return new Endpoint(
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".host", env(prefix + "_HOST", host)),
                 Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port",
                         env(prefix + "_PORT", String.valueOf(port)))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", user)),
-                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", password)),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database", env(prefix + "_DATABASE", database)));
     }
 

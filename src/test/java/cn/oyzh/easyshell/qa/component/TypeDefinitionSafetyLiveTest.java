@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -161,7 +162,8 @@ public class TypeDefinitionSafetyLiveTest {
     }
 
     private static <T extends ShellBaseClient & DBClient> void run(Lane lane, T client) {
-        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
+        int suffixLen = lane.dialect == DBDialect.ORACLE ? 4 : 10;
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, suffixLen).toUpperCase(Locale.ROOT);
         String name = "QA_COMP_TYPE_" + suffix;
         CoverageMatrix matrix = new CoverageMatrix();
         DbDriver driver = new SimpleLiveDbDriver(lane.id, lane.dialect, client,
@@ -421,7 +423,7 @@ public class TypeDefinitionSafetyLiveTest {
                 Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port",
                         env(prefix + "_PORT", String.valueOf(port)))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", user)),
-                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database", env(prefix + "_DATABASE", database)));
     }
 

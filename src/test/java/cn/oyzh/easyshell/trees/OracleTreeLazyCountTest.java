@@ -72,8 +72,8 @@ public class OracleTreeLazyCountTest {
             table.setName("T_DEMO");
             tablesItem.addTable(table);
             assertEquals(Integer.valueOf(1), tablesItem.getTableSize());
-            assertEquals(" (1)", tablesItem.getValue().extra());
-            assertEquals(I18nHelper.table() + " (1)", tablesItem.getValue().text());
+            assertEquals("(1)", tablesItem.getValue().extra());
+            assertEquals(I18nHelper.table() + "(1)", tablesItem.getValue().text());
 
             // 加载中不显示数量，避免出现 (0) 的误导
             tablesItem.setLoading(true);

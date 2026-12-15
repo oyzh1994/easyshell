@@ -107,8 +107,28 @@ public class OracleDumpSortParamMatrixTest {
             try {
                 java.util.List<String> fkTables = client.selectForeignKeyTables(null, SCHEMA);
                 isTrue(fkTables != null && !fkTables.isEmpty(), "需要一个真实外键子表");
-                String child = fkTables.get(0);
-                String parent = client.selectParentTables(client.table(null, SCHEMA, child)).get(0);
+                // 自引用外键的 parent 与 child 同名，无法验证「父表排在子表前」；
+                // 必须挑一对父表与子表不同的真实外键，避免测试夹具假失败。
+                String child = null;
+                String parent = null;
+                for (String candidate : fkTables) {
+                    java.util.List<String> parents = client.selectParentTables(client.table(null, SCHEMA, candidate));
+                    if (parents == null) {
+                        continue;
+                    }
+                    for (String candidateParent : parents) {
+                        if (!candidate.equalsIgnoreCase(candidateParent)) {
+                            child = candidate;
+                            parent = candidateParent;
+                            break;
+                        }
+                    }
+                    if (child != null) {
+                        break;
+                    }
+                }
+                isTrue(child != null && parent != null,
+                        "DEMO 模式需要一个非自引用外键，实际 fkTables=" + fkTables);
                 // 故意子表在前、父表在后
                 java.util.List<OracleTable> tables = new java.util.ArrayList<>();
                 OracleTable childTable = new OracleTable();

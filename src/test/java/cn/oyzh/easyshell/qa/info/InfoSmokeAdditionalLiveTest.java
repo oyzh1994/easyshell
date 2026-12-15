@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.info;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
@@ -181,7 +182,7 @@ public class InfoSmokeAdditionalLiveTest {
         String epHost = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".host", env(prefix + "_HOST", host));
         int epPort = Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port", env(prefix + "_PORT", String.valueOf(port))));
         String epUser = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", user));
-        String epPassword = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", ""));
+        String epPassword = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix)));
         String epDatabase = System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database", env(prefix + "_DATABASE", database));
         Assume.assumeTrue("endpoint unreachable", reachable(epHost, epPort));
 

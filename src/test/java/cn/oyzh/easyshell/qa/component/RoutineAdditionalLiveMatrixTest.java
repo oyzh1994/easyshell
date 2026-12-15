@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
 import cn.oyzh.easyshell.dameng.object.DamengProcedure;
@@ -178,7 +179,8 @@ public class RoutineAdditionalLiveMatrixTest {
     }
 
     private void run(Lane lane, DbDriver d, DBClient client, CoverageMatrix matrix) {
-        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
+        int suffixLen = lane.dialect == DBDialect.ORACLE ? 4 : 10;
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, suffixLen).toUpperCase(Locale.ROOT);
         String func = "QA_COMP_LIVE_FUNC_" + suffix;
         String funcBig = func + "_BIGINT";
         String funcRenamed = func + "_RENAMED";
@@ -562,7 +564,7 @@ public class RoutineAdditionalLiveMatrixTest {
                 Integer.parseInt(System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".port",
                         env(prefix + "_PORT", String.valueOf(port)))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".user", env(prefix + "_USER", user)),
-                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(prefix.toLowerCase(Locale.ROOT) + ".database", env(prefix + "_DATABASE", database)));
     }
 

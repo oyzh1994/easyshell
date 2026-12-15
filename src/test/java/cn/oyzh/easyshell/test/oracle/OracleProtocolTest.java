@@ -854,7 +854,7 @@ public class OracleProtocolTest {
     public void buildsRepeatableOracleDropBlocks() {
         String ddl = ShellOracleHelper.buildDropIfExistsSql("TABLE", "USERS");
         assertTrue(ddl.contains("EXECUTE IMMEDIATE 'DROP TABLE \"USERS\"'"));
-        assertTrue(ddl.contains("SQLCODE NOT IN (-942, -2289, -4043, -4080, -32794)"));
+        assertTrue(ddl.contains("SQLCODE NOT IN (-942, -1418, -2289, -4043, -4080, -32794)"));
         assertTrue(ddl.strip().endsWith("/"));
 
         String cascadeDdl = ShellOracleHelper.buildDropIfExistsSql("TABLE", "USERS", "CASCADE CONSTRAINTS");

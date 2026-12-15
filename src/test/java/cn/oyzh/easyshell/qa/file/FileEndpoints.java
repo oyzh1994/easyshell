@@ -70,7 +70,7 @@ public final class FileEndpoints {
         }
     }
 
-    private static final String DEFAULT_JSON = "/Users/oyzh/Desktop/EasyShell-连接-2026-12-05.json";
+    private static final String DEFAULT_JSON = "/Users/oyzh/Desktop/EasyShell-连接-2026-12-15.json";
 
     private static Map<String, JSONObject> cache;
 

@@ -22,6 +22,7 @@ import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleView;
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -2327,6 +2328,8 @@ public class OracleDockerIntegrationTest {
      * @throws SQLException 异常
      */
     private static Connection open(String connectionString, String username, String secret) throws SQLException {
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        QaDefaults.loadDriver("ORACLE");
         Properties properties = new Properties();
         properties.setProperty("user", username);
         properties.setProperty("password", secret);

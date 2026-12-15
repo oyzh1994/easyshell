@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.data;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -430,7 +431,7 @@ public class DataExtremeLiveMatrixTest {
                 Integer.parseInt(System.getProperty(key + ".port",
                         env(prefix + "_PORT", String.valueOf(defaultPort)))),
                 System.getProperty(key + ".user", env(prefix + "_USER", defaultUser)),
-                System.getProperty(key + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(key + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(key + ".database", env(prefix + "_DATABASE", defaultDatabase)));
     }
 

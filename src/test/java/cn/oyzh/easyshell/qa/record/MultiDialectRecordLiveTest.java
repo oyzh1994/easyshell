@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.record;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -209,7 +210,7 @@ public class MultiDialectRecordLiveTest {
                 System.getProperty(prefix.toLowerCase() + ".host", env(prefix + "_HOST", host)),
                 Integer.parseInt(System.getProperty(prefix.toLowerCase() + ".port", env(prefix + "_PORT", String.valueOf(port)))),
                 System.getProperty(prefix.toLowerCase() + ".user", env(prefix + "_USER", user)),
-                System.getProperty(prefix.toLowerCase() + ".password", env(prefix + "_PASSWORD", "")),
+                System.getProperty(prefix.toLowerCase() + ".password", env(prefix + "_PASSWORD", QaDefaults.password(prefix))),
                 System.getProperty(prefix.toLowerCase() + ".database", env(prefix + "_DATABASE", database)));
     }
 

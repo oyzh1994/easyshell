@@ -301,6 +301,8 @@ public class ShellConnectSchemaEvolutionTest {
      * @throws Exception 异常
      */
     private Connection openConnection() throws Exception {
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("SQLITE");
         return DriverManager.getConnection("jdbc:sqlite:" + this.database);
     }
 

@@ -78,7 +78,7 @@ public class MongoComplexDataIntegrationTest {
     private static final String HOST = property("mongo.host", "MONGO_HOST", "127.0.0.1");
     private static final int PORT = Integer.parseInt(property("mongo.port", "MONGO_PORT", "27017"));
     private static final String USER = property("mongo.user", "MONGO_USER", "admin");
-    private static final String PASSWORD = property("mongo.password", "MONGO_PASSWORD", "123456");
+    private static final String PASSWORD = property("mongo.password", "MONGO_PASSWORD", "mongo@2026");
     private static final String AUTH_DB = property("mongo.authDatabase", "MONGO_AUTH_DB", "admin");
 
     private static final String DB = "easyshell_mongo_complex_it";

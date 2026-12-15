@@ -32,7 +32,7 @@ public final class NoSqlFullSupport {
     }
 
     /** 默认导出连接文件。 */
-    public static final String DEFAULT_CONNECT_FILE = "/Users/oyzh/Desktop/EasyShell-连接-2026-12-05.json";
+    public static final String DEFAULT_CONNECT_FILE = "/Users/oyzh/Desktop/EasyShell-连接-2026-12-15.json";
 
     /** 协议标识。 */
     public static final String REDIS = "redis";

@@ -103,7 +103,9 @@ public class OracleIndexLossMatrixTest {
             sql("CREATE TABLE \"" + table + "\" (\"ID\" INT NOT NULL PRIMARY KEY, \"NAME\" VARCHAR(60))");
             sql("CREATE INDEX \"" + idx + "\" ON \"" + table + "\"(\"NAME\")");
             // 重复 NAME：使改成唯一索引时 CREATE UNIQUE 必然失败（ORA-00001）
-            sql("INSERT INTO \"" + table + "\" VALUES (1,'dup'),(2,'dup')");
+            // Oracle 11g 不支持多 VALUES 行，拆成单条语句；用 sqlStrict 避免夹具失败被静默吞掉。
+            sqlStrict("INSERT INTO \"" + table + "\" VALUES (1,'dup')");
+            sqlStrict("INSERT INTO \"" + table + "\" VALUES (2,'dup')");
             assertTrue("前置：旧索引应存在", indexNames(table).contains(idx));
 
             DBTableAlertParam<OracleTable> param = indexAlertParam(table, idx, idx, "NAME", true);
@@ -133,7 +135,9 @@ public class OracleIndexLossMatrixTest {
             sql("DROP TABLE \"" + table + "\"");
             sql("CREATE TABLE \"" + table + "\" (\"ID\" INT NOT NULL PRIMARY KEY, \"NAME\" VARCHAR(60))");
             sql("CREATE INDEX \"" + oldIdx + "\" ON \"" + table + "\"(\"NAME\")");
-            sql("INSERT INTO \"" + table + "\" VALUES (1,'dup'),(2,'dup')");
+            // Oracle 11g 不支持多 VALUES 行，拆成单条语句；用 sqlStrict 避免夹具失败被静默吞掉。
+            sqlStrict("INSERT INTO \"" + table + "\" VALUES (1,'dup')");
+            sqlStrict("INSERT INTO \"" + table + "\" VALUES (2,'dup')");
             assertTrue("前置：旧索引应存在", indexNames(table).contains(oldIdx));
 
             DBTableAlertParam<OracleTable> param = indexAlertParam(table, newIdx, oldIdx, "NAME", true);
@@ -162,7 +166,8 @@ public class OracleIndexLossMatrixTest {
             sql("DROP TABLE \"" + table + "\"");
             sql("CREATE TABLE \"" + table + "\" (\"ID\" INT NOT NULL PRIMARY KEY, \"NAME\" VARCHAR(60))");
             sql("CREATE INDEX \"" + idx + "\" ON \"" + table + "\"(\"NAME\")");
-            sql("INSERT INTO \"" + table + "\" VALUES (1,'alpha'),(2,'beta')");
+            sqlStrict("INSERT INTO \"" + table + "\" VALUES (1,'alpha')");
+            sqlStrict("INSERT INTO \"" + table + "\" VALUES (2,'beta')");
 
             DBTableAlertParam<OracleTable> param = indexAlertParam(table, idx, idx, "NAME", true);
             client.alertTable(param);

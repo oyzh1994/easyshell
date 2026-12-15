@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleProcedure;
@@ -459,6 +460,8 @@ public class OracleClientContractIntegrationTest {
      * @throws Exception 异常
      */
     private Connection systemConnection() throws Exception {
+        // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
+        QaDefaults.loadDriver("ORACLE");
         Properties properties = new Properties();
         properties.setProperty("user", SYSTEM_USER);
         properties.setProperty("password", SYSTEM_PASSWORD);

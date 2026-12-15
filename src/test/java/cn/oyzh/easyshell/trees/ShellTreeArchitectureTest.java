@@ -175,22 +175,42 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
-     * 所有数据库对象分组统一使用标准文本渲染，数量样式与间距保持一致
+     * 所有数据库对象分组统一使用富文本渲染并以 DARKGREY 对齐主页数量，数量样式与间距保持一致。
+     * <p>2026-12-09 起分组节点数量对齐主页样式：只有富文本模式才会消费 extraColor()，
+     * 标准模式直接 setText 画不出深灰数量，因此分组值类必须统一 setRichMode(true) + DARKGREY。
+     * 分组节点类本身不持有渲染模式，渲染模式统一下沉到值类。</p>
      */
     @Test
     public void groupNodesShareStandardRendering() throws Exception {
-        List<Path> files = new ArrayList<>();
+        // 分组值类：必须统一富文本 + DARKGREY 数量
+        List<String> groups = new ArrayList<>();
         for (String[] kind : KINDS) {
-            files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
-                    "ShellDB" + kind[2] + "TreeItem.java"));
-            files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/value",
-                    "ShellDB" + kind[2] + "TreeItemValue.java"));
+            groups.add(kind[2]);
         }
-        files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java"));
-        files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/value/ShellDBQueriesTreeItemValue.java"));
-        for (Path file : files) {
-            assertFalse(file + " 不应启用富文本模式",
-                    Files.readString(file).contains("setRichMode(true)"));
+        // KINDS 之外的分组（Indexes/Triggers/Types/Queries）同样必须统一
+        groups.addAll(List.of("Indexes", "Triggers", "Types", "Queries"));
+        for (String group : groups) {
+            Path file = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/value",
+                    "ShellDB" + group + "TreeItemValue.java");
+            String content = Files.readString(file);
+            assertTrue(file + " 分组数量必须启用富文本模式",
+                    content.contains("setRichMode(true)"));
+            assertTrue(file + " 分组数量必须使用主页深灰",
+                    content.contains("Color.DARKGREY"));
+        }
+        // 分组节点类：渲染模式下沉到值类，节点类不得重复声明
+        List<Path> items = new ArrayList<>();
+        for (String group : groups) {
+            if ("Queries".equals(group)) {
+                items.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java"));
+            } else {
+                items.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
+                        "ShellDB" + group + "TreeItem.java"));
+            }
+        }
+        for (Path file : items) {
+            assertFalse(file + " 渲染模式应统一下沉到值类",
+                    Files.readString(file).contains("setRichMode("));
         }
     }
 

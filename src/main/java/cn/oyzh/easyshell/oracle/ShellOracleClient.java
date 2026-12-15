@@ -1883,18 +1883,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         I.INDEX_NAME = C.INDEX_NAME
                     AND
                         I.OWNER = C.INDEX_OWNER
+                    LEFT JOIN
+                        ALL_CONSTRAINTS P
+                    ON
+                        P.OWNER = I.OWNER
+                    AND
+                        P.INDEX_NAME = I.INDEX_NAME
+                    AND
+                        P.CONSTRAINT_TYPE = 'P'
                     WHERE
                         I.TABLE_OWNER = ?
                     AND
                         I.TABLE_NAME = ?
                     AND
-                        NOT EXISTS (
-                            SELECT 1
-                            FROM ALL_CONSTRAINTS P
-                            WHERE P.OWNER = I.OWNER
-                            AND P.INDEX_NAME = I.INDEX_NAME
-                            AND P.CONSTRAINT_TYPE = 'P'
-                        )
+                        P.OWNER IS NULL
                     ORDER BY
                         I.INDEX_NAME, C.COLUMN_POSITION
                     """;
@@ -2653,6 +2655,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         I.OWNER = C.INDEX_OWNER
                     AND
                         I.INDEX_NAME = C.INDEX_NAME
+                    LEFT JOIN
+                        ALL_CONSTRAINTS P
+                    ON
+                        P.OWNER = I.OWNER
+                    AND
+                        P.INDEX_NAME = I.INDEX_NAME
+                    AND
+                        P.CONSTRAINT_TYPE IN ('P', 'U')
                     WHERE
                         I.TABLE_OWNER = ?
                     """);
@@ -2663,16 +2673,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 sql.append(" AND I.INDEX_NAME = ?");
             } else {
+                // 相关子查询写法会让 11g 在全模式索引列表上退化到数十秒；
+                // 等价 LEFT JOIN + IS NULL 由优化器一次扫描完成，行集完全一致。
                 sql.append("""
                          AND I.INDEX_TYPE NOT IN ('LOB', 'DOMAIN')
                          AND I.INDEX_TYPE NOT LIKE 'FUNCTION-BASED%'
-                         AND NOT EXISTS (
-                             SELECT 1
-                             FROM ALL_CONSTRAINTS P
-                             WHERE P.OWNER = I.OWNER
-                             AND P.INDEX_NAME = I.INDEX_NAME
-                             AND P.CONSTRAINT_TYPE IN ('P', 'U')
-                         )
+                         AND P.OWNER IS NULL
                         """);
             }
             sql.append(" ORDER BY I.TABLE_NAME, I.INDEX_NAME, C.COLUMN_POSITION");
