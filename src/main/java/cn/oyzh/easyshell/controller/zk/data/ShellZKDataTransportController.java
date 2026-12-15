@@ -28,7 +28,6 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.stage.WindowEvent;
 
-
 /**
  * zk数据传输业务
  *

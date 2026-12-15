@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.mongo;
 
-
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.mongo.ShellMongoConnectInfo;

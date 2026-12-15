@@ -757,4 +757,3 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
         return false;
     }
 }
-

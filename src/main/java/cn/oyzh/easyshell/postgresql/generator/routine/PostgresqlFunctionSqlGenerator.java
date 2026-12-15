@@ -17,7 +17,6 @@ public class PostgresqlFunctionSqlGenerator extends DBSqlGenerator {
         super(DBDialect.POSTGRESQL);
     }
 
-
     /**
      * 生成SQL片段
      *

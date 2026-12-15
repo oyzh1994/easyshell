@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.mongo;
 
-
 import cn.oyzh.fx.db.query.DBQueryToken;
 
 import java.util.Objects;

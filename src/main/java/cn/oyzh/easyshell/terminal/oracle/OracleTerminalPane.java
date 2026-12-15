@@ -167,7 +167,6 @@ public class OracleTerminalPane extends DBTerminalPane {
         });
     }
 
-
     /**
      * 是否临时连接
      *

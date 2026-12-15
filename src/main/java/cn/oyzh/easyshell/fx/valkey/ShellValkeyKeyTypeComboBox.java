@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.fx.valkey;
 
-
 import cn.oyzh.easyshell.valkey.ShellValkeyKeyType;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.i18n.I18nSelectAdapter;

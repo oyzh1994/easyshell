@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dto.redis;
 
-
 /**
  * redis连接
  *

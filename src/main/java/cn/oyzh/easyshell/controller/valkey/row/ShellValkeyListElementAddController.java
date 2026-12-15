@@ -17,7 +17,6 @@ import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
 
-
 /**
  * redis添加list行
  *

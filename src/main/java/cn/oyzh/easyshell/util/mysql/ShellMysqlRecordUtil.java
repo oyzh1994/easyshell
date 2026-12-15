@@ -222,7 +222,6 @@ public class ShellMysqlRecordUtil {
         return val;
     }
 
-
     //    public static ContextMenu getColumnContextMenu(MysqlRecordProperty property) {
     //        ContextMenu contextMenu = new ContextMenu();
     //        contextMenu.getItems().setAll(getColumnMenuItem(property));

@@ -28,4 +28,3 @@ public interface LLMTabCapability {
     Supplier<? extends LLMTools> getToolsFunc();
 
 }
-

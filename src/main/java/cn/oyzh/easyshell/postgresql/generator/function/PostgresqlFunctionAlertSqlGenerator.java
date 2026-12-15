@@ -25,7 +25,6 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.POSTGRESQL);
     }
 
-
     /**
      * 生成SQL片段
      *

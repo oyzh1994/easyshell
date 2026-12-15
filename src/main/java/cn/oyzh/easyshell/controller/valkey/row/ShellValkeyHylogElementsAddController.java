@@ -20,7 +20,6 @@ import javafx.stage.WindowEvent;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
 /**
  * redis添加hyLog元素
  *

@@ -76,7 +76,6 @@ public class ShellDBFunctionEventUtil {
         EventUtil.post(event);
     }
 
-
     /**
      * 新增函数事件
      *

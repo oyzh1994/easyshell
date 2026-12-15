@@ -17,7 +17,6 @@ public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.ORACLE);
     }
 
-
     /**
      * 生成SQL片段
      *

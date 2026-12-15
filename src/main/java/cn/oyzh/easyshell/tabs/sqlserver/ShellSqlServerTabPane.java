@@ -248,7 +248,6 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
         return null;
     }
 
-
     /**
      * 获取表记录tab
      *

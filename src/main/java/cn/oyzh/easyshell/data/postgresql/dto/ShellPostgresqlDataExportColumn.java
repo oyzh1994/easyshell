@@ -1,6 +1,5 @@
 //package cn.oyzh.easyshell.data.postgresql.dto;
 
-
 //import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 
 ///**

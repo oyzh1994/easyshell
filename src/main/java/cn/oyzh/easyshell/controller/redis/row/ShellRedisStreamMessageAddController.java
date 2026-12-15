@@ -21,7 +21,6 @@ import redis.clients.jedis.params.XAddParams;
 
 import java.util.Map;
 
-
 /**
  * redis添加stream消息
  *

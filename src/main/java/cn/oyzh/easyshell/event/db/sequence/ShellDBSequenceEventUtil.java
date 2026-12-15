@@ -58,7 +58,6 @@ public class ShellDBSequenceEventUtil {
         EventUtil.postSync(event);
     }
 
-
     /**
      * 新增序列事件
      *

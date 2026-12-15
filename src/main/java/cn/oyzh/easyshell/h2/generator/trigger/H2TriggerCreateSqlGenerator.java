@@ -22,7 +22,6 @@ public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.H2);
     }
 
-
     private static final Pattern CLASS_NAME = Pattern.compile(
             "[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+");
 

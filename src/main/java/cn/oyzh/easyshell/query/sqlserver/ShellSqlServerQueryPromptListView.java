@@ -13,7 +13,6 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;
 import javafx.scene.paint.Color;
 
-
 /**
  * SqlServer查询提示列表视图
  *

@@ -480,7 +480,6 @@ public class ShellDockerExec implements AutoCloseable {
         return builder.toString();
     }
 
-
     /**
      * 执行docker tag命令
      *
@@ -559,7 +558,6 @@ public class ShellDockerExec implements AutoCloseable {
         }
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
-
 
     /**
      * 执行docker info命令

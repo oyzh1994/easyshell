@@ -145,7 +145,6 @@ public class DamengTerminalPane extends DBTerminalPane {
         });
     }
 
-
     /**
      * 是否临时连接
      *

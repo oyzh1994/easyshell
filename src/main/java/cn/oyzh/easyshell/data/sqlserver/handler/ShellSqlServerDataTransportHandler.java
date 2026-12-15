@@ -752,4 +752,3 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         return false;
     }
 }
-

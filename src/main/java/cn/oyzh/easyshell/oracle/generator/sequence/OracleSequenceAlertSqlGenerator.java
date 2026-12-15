@@ -21,7 +21,6 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.ORACLE);
     }
 
-
     /**
      * 生成SQL片段
      *

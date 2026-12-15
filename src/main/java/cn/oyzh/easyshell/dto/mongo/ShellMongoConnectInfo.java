@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dto.mongo;
 
-
 /**
  * mongodb连接信息
  *

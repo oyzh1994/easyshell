@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.sqlserver.object;
 
-
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
@@ -166,7 +165,6 @@ public class SqlServerRecord extends DBObject implements DBRecord, ObjectCopier<
             }
         }
     }
-
 
     @Override
     public DBRecordData getRecordData() {

@@ -146,4 +146,3 @@ public class ShellMongoRunScriptFileHandler extends DBDataRunFileHandler<String>
         this.dbClient = dbClient;
     }
 }
-

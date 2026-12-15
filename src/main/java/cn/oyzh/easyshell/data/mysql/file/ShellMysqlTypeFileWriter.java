@@ -24,7 +24,6 @@
 // */
 //public abstract class ShellMysqlTypeFileWriter extends DBDataTypeFileWriter {
 
-
 //    /**
 //     * 参数化
 //     *

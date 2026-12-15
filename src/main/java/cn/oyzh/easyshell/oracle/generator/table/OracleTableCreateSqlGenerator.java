@@ -36,7 +36,6 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.ORACLE);
     }
 
-
     /**
      * 变更标志位
      */

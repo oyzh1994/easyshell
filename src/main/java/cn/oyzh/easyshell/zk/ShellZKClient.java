@@ -1716,7 +1716,6 @@ public class ShellZKClient implements ShellBaseClient {
         return false;
     }
 
-
     /**
      * 是否任意权限已认证
      *

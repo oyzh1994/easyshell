@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dto.zk;
 
-
 /**
  * zk连接信息
  *

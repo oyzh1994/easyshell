@@ -112,7 +112,6 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
         return toolExplainSqlDefault(sql);
     }
 
-
     @Override
     protected String toolText() {
         return "sqlite_tool.txt";

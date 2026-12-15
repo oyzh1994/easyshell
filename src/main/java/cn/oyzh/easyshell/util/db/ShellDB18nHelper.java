@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 
-
 /**
  * @author oyzh
  * @since 2026-09-02

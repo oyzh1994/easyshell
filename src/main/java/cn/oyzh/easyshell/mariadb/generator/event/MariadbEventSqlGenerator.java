@@ -21,7 +21,6 @@ public class MariadbEventSqlGenerator extends DBSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-
     /**
      * 追加事件定义语句
      *

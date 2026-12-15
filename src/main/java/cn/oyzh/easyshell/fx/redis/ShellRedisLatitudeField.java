@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.fx.redis;
 
-
 import cn.oyzh.fx.gui.text.field.DecimalTextField;
 import cn.oyzh.i18n.I18nHelper;
 

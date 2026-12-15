@@ -209,7 +209,6 @@ public class ShellHttpArchitectureTest {
         }
     }
 
-
     /**
      * 执行树LoadsCollectionsRequests处理
      */
@@ -235,7 +234,6 @@ public class ShellHttpArchitectureTest {
         assertEquals(1, treeView.collectionsItem().unfilteredChildren().getFirst()
                 .getChildren().size());
     }
-
 
     /**
      * 执行httpI18nKeysExistInAllLocales处理
@@ -268,7 +266,6 @@ public class ShellHttpArchitectureTest {
         }
     }
 
-
     /**
      * 将defaults转换为Http11ForCompatibility
      */
@@ -280,7 +277,6 @@ public class ShellHttpArchitectureTest {
         assertEquals(ShellHttpSetting.VERSION_HTTP_2,
                 settings.copy().getHttpVersion());
     }
-
 
     /**
      * 执行请求EnvironmentJSONColumnsRoundTrip处理

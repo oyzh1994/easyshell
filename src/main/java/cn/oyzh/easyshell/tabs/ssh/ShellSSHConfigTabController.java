@@ -197,7 +197,6 @@ public class ShellSSHConfigTabController extends ParentTabController {
     //  */
     // private boolean initialized = false;
 
-
     @Override
     protected void bindListeners() {
         super.bindListeners();

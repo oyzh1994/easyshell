@@ -118,7 +118,6 @@ public class ShellSerialClient implements ShellBaseClient {
         }
     }
 
-
     /**
      * 写入数据
      *

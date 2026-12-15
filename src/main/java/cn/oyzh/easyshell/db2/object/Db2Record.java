@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.db2.object;
 
-
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.object.Db2Column;
@@ -185,7 +184,6 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
             }
         }
     }
-
 
     @Override
     public DBRecordData getRecordData() {

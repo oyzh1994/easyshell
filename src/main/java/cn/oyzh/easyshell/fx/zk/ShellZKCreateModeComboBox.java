@@ -14,7 +14,6 @@ import java.util.Locale;
  */
 public class ShellZKCreateModeComboBox extends FXComboBox<String> implements I18nSelectAdapter<String> {
 
-
     @Override
     public List<String> values(Locale locale) {
         this.clearItems();

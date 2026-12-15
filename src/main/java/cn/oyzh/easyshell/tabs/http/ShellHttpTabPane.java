@@ -333,7 +333,6 @@ public class ShellHttpTabPane extends RichTabPane {
         }
     }
 
-
     /**
      * 打开环境标签页
      *

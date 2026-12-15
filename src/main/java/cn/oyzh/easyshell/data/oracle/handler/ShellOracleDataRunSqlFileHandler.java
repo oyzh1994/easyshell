@@ -151,4 +151,3 @@ public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
         return false;
     }
 }
-

@@ -80,8 +80,6 @@ public class SerialPortDemo {
                 System.out.println("未收到回复");
             }
 
-
-
             // 保持程序运行（测试时使用）
             try { Thread.sleep(5000); } catch (InterruptedException e) {}
 

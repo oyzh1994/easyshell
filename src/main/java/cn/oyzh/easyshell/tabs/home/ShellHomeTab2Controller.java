@@ -19,7 +19,6 @@ import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
-
 /**
  * shell连接业务
  *
@@ -170,4 +169,3 @@ public class ShellHomeTab2Controller extends RichTabController {
         ShellEventUtil.changelog();
     }
 }
-

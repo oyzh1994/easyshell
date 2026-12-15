@@ -38,7 +38,6 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.ORACLE);
     }
 
-
     /**
      * 当前数据库是否支持IDENTITY；11g自动降级为序列触发器。
      */

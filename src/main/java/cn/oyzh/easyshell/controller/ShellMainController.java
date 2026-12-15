@@ -25,7 +25,6 @@ import javafx.fxml.FXML;
 
 import java.util.List;
 
-
 /**
  * shell主页
  *

@@ -5677,7 +5677,6 @@ public class ShellI18nHelper {
         return I18nResourceBundle.i18nString("shell.zk.aclTip3");
     }
 
-
     /**
      * 获取协议驱动标题
      *
@@ -5855,7 +5854,6 @@ public class ShellI18nHelper {
     public static String driverProtocolStartupTip(Object count) {
         return text("shell.driver.protocol.startupTip", count);
     }
-
 
     /**
      * 获取协议驱动操作文案：更新

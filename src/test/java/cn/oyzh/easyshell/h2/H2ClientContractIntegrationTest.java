@@ -337,7 +337,6 @@ public class H2ClientContractIntegrationTest {
         client.dropSchema(null, "CONTRACT_SCHEMA_DST");
     }
 
-
     /**
      * 批量插入四参入口。
      */

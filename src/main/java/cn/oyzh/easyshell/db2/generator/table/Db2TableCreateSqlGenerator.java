@@ -34,7 +34,6 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.DB2);
     }
 
-
     /**
      * 变更标志位
      */

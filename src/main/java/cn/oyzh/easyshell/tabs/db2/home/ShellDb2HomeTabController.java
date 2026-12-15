@@ -7,7 +7,6 @@ import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import javafx.fxml.FXML;
 
-
 /**
  * db2主页内容组件
  *

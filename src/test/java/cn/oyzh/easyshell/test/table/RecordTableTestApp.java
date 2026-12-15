@@ -53,7 +53,6 @@ public class RecordTableTestApp extends FXApplication {
         tabPane2.getTabs().add(new FXTab("内容1"));
         tabPane2.getTabs().add(new FXTab("内容", tableView));
 
-
         primaryStage.setScene(new Scene(tabPane1));
         primaryStage.show();
 
@@ -76,6 +75,5 @@ public class RecordTableTestApp extends FXApplication {
         }
 
     }
-
 
 }

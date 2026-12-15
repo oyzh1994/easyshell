@@ -18,7 +18,6 @@ import javafx.fxml.FXML;
 import java.util.List;
 import java.util.concurrent.Future;
 
-
 /**
  * zk服务信息tab内容组件
  *

@@ -32,7 +32,6 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-
     /**
      * 变更标志位
      */

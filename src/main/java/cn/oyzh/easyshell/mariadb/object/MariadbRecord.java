@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.mariadb.object;
 
-
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;

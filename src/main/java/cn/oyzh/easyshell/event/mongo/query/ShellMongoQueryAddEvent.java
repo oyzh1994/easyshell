@@ -11,5 +11,4 @@ import cn.oyzh.event.Event;
  */
 public class ShellMongoQueryAddEvent extends Event<ShellMongoDatabaseTreeItem> {
 
-
 }
