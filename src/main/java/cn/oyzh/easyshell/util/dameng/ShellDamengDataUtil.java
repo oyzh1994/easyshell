@@ -1,20 +1,21 @@
 package cn.oyzh.easyshell.util.dameng;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.HexUtil;
+import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.util.DBDataUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 
-import java.lang.reflect.Field;
+import java.sql.Array;
 import java.sql.Blob;
 import java.sql.Clob;
-import java.sql.Array;
 import java.sql.PreparedStatement;
 import java.sql.Ref;
 import java.sql.RowId;
@@ -24,7 +25,6 @@ import java.sql.Struct;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import cn.oyzh.common.util.HexUtil;
 
 /**
  * @author oyzh
@@ -935,7 +935,7 @@ public class ShellDamengDataUtil {
      * 获取dameng属性类型名称
      *
      * @param struct 参数
-     * @param index 索引
+     * @param index  索引
      * @return 结果字符串
      */
     private static String damengAttributeTypeName(Struct struct, int index) {
@@ -952,26 +952,29 @@ public class ShellDamengDataUtil {
      * 获取字段
      *
      * @param target 目标
-     * @param name 名称
+     * @param name   名称
      * @return 处理结果
      */
+    // TODO(reflect): 达梦 JDBC 的 Struct 描述符字段没有公开 API，兼容不同驱动版本只能按字段名读取；
+    //     读不到时返回 null 并由上层降级，勿把此处改成编译期强依赖驱动类型。
     private static Object field(Object target, String name) {
         if (target == null) {
             return null;
         }
-        try {
-            Field field = target.getClass().getField(name);
-            return field.get(target);
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            return null;
-        }
+        return ReflectUtil.getFieldValue(target, name);
+        // try {
+        //     Field field = target.getClass().getField(name);
+        //     return field.get(target);
+        // } catch (ReflectiveOperationException | RuntimeException ignored) {
+        //     return null;
+        // }
     }
 
     /**
      * 获取字符串字段
      *
      * @param target 目标
-     * @param name 名称
+     * @param name   名称
      * @return 结果字符串
      */
     private static String stringField(Object target, String name) {

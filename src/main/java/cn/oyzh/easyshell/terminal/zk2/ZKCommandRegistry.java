@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.terminal.zk2;
 
-import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ClassUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import org.apache.zookeeper.ZooKeeperMain;
 import org.apache.zookeeper.cli.CliCommand;
 
@@ -44,9 +44,13 @@ public final class ZKCommandRegistry {
             "conf", "cons", "crst", "dirs", "dump", "envi", "kill", "mntr",
             "reqs", "ruok", "srst", "srvr", "stat", "wchc", "wchp", "wchs"
     );
-    /** 全部动态命令元数据。 */
+    /**
+     * 全部动态命令元数据。
+     */
     private static final Map<String, List<ZKCommandDescriptor>> COMMANDS = loadCommands();
-    /** 可实例化的 ZooKeeper CLI 命令类型。 */
+    /**
+     * 可实例化的 ZooKeeper CLI 命令类型。
+     */
     private static final Map<String, CliCommandType> CLI_COMMANDS = loadCliCommands();
 
     /**
@@ -112,6 +116,8 @@ public final class ZKCommandRegistry {
     private static Map<String, CliCommand> cliCommandMap() {
         Map<String, CliCommand> commands = new LinkedHashMap<>();
         try {
+            // TODO(reflect): ZooKeeper 未公开内置 CLI 命令表，commandMapCli 是第三方私有字段；
+            //     只能反射读取以保留官方命令面，读取失败时退回类路径扫描结果。
             Field commandMap = ZooKeeperMain.class.getDeclaredField("commandMapCli");
             commandMap.setAccessible(true);
             commands.putAll((Map<String, CliCommand>) commandMap.get(null));
@@ -139,7 +145,7 @@ public final class ZKCommandRegistry {
     /**
      * 补充扫描 JAR 中的 ZooKeeper CLI 命令。
      *
-     * @param commands  命令实例映射
+     * @param commands    命令实例映射
      * @param packagePath CLI 包路径
      */
     private static void scanJarCommands(Map<String, CliCommand> commands, String packagePath) throws Exception {
@@ -173,6 +179,8 @@ public final class ZKCommandRegistry {
             if (Modifier.isAbstract(type.getModifiers()) || !CliCommand.class.isAssignableFrom(type)) {
                 return;
             }
+            // TODO(reflect): 扫描到的 CLI 命令类在运行期才可知，且构造器可能是非 public；
+            //     在此统一反射创建实例，单个命令失败只告警，不影响其余命令注册。
             Constructor<?> constructor = type.getDeclaredConstructor();
             constructor.setAccessible(true);
             CliCommand command = (CliCommand) constructor.newInstance();
@@ -332,13 +340,14 @@ public final class ZKCommandRegistry {
          * @return ZooKeeper CLI 命令实例
          */
         public CliCommand newCommand() {
-            try {
-                Constructor<? extends CliCommand> constructor = commandClass.getDeclaredConstructor();
-                constructor.setAccessible(true);
-                return constructor.newInstance();
-            } catch (ReflectiveOperationException ex) {
-                throw new IllegalStateException("Unable to create ZooKeeper command: " + commandName, ex);
-            }
+            return ClassUtil.newInstance(commandClass);
+            // try {
+            //     Constructor<? extends CliCommand> constructor = commandClass.getDeclaredConstructor();
+            //     constructor.setAccessible(true);
+            //     return constructor.newInstance();
+            // } catch (ReflectiveOperationException ex) {
+            //     throw new IllegalStateException("Unable to create ZooKeeper command: " + commandName, ex);
+            // }
         }
     }
 }

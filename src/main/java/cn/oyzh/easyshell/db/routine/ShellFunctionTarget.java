@@ -108,7 +108,9 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @param function 函数对象
      * @return 返回值参数，可能为 null
      */
-    DBRoutineParam getReturnParam(DBFunction function);
+    default DBRoutineParam getReturnParam(DBFunction function) {
+        return function.getReturnParam();
+    }
 
     /**
      * 写入函数返回值参数
@@ -116,7 +118,9 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @param function    函数对象
      * @param returnParam 返回值参数
      */
-    void setReturnParam(DBFunction function, DBRoutineParam returnParam);
+    default void setReturnParam(DBFunction function, DBRoutineParam returnParam) {
+        function.setReturnParam(returnParam);
+    }
 
     /**
      * 查询函数

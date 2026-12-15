@@ -273,6 +273,8 @@ public final class ShellDriverClassLoaders {
     private static int appendToAppLoader(List<Path> jars) {
         ClassLoader loader = ShellDriverClassLoaders.class.getClassLoader();
         List<URL> urls = toUrls(jars);
+        // TODO(reflect): 发行包启动器的 appendAll 与标准 URLClassLoader.addURL 都不是公共 API，
+        //     只能在运行期按加载器实际类型反射调用；追加失败时沿用构建类路径已有依赖，不视为致命错误。
         if (loader != null && LAUNCHER_CLASS_LOADER.equals(loader.getClass().getName())) {
             try {
                 Method appendAll = loader.getClass().getMethod("appendAll", Collection.class);

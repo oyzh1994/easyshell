@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.common.util.ClassUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,13 +36,9 @@ public class ShellDBModelUtil {
         if (source == null) {
             return null;
         }
-        try {
-            T copy = (T) source.getClass().getDeclaredConstructor().newInstance();
-            copy.copy(source);
-            return copy;
-        } catch (Exception ex) {
-            throw new IllegalStateException("Failed to copy model object: " + source.getClass().getName(), ex);
-        }
+        T copy = (T) ClassUtil.newInstance(source.getClass());
+        copy.copy(source);
+        return copy;
     }
 
     /**
@@ -77,15 +74,11 @@ public class ShellDBModelUtil {
         if (source == null) {
             return null;
         }
-        try {
-            Object copy = source.getClass().getDeclaredConstructor().newInstance();
-            if (copy instanceof ObjectCopier copier) {
-                copier.copy(source);
-            }
-            return (T) copy;
-        } catch (Exception ex) {
-            throw new IllegalStateException("Failed to copy model object: " + source.getClass().getName(), ex);
+        Object copy = ClassUtil.newInstance(source.getClass());
+        if (copy instanceof ObjectCopier copier) {
+            copier.copy(source);
         }
+        return (T) copy;
     }
 
     /**
