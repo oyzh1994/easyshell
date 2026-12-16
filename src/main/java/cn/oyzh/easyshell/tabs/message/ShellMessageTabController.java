@@ -15,7 +15,6 @@ import javafx.fxml.FXML;
 import java.util.ArrayList;
 import java.util.List;
 
-
 /**
  * shell消息标签页内容组件
  *

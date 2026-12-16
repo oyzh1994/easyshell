@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
-import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
+import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;

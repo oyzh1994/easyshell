@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.dameng;
 
-
 import cn.oyzh.fx.db.column.DBColumnField;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;

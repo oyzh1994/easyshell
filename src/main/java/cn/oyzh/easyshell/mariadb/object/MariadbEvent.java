@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.mysql.event;
+package cn.oyzh.easyshell.mariadb.object;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
@@ -8,25 +8,25 @@ import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * MySQL事件
+ * MariaDB事件
  *
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlEvent extends DBObject implements DBEvent, ObjectCopier<MysqlEvent>, ObjectComparator<MysqlEvent> {
+public class MariadbEvent extends DBObject implements DBEvent, ObjectCopier<MariadbEvent>, ObjectComparator<MariadbEvent> {
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.MYSQL;
+        return DBDialect.MARIADB;
     }
 
     @Override
-    public void copy(MysqlEvent obj) {
+    public void copy(MariadbEvent obj) {
         this.copyEvent(obj);
     }
 
     @Override
-    public boolean compare(MysqlEvent value) {
+    public boolean compare(MariadbEvent value) {
         if (value == null) {
             return false;
         }

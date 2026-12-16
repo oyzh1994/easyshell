@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mysql.generator.view;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-08-28
  */
-public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
+public class MysqlViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
 
     public MysqlViewAlertSqlGenerator( ) {
         super(DBDialect.MYSQL);
@@ -24,7 +24,8 @@ public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(DBViewAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBViewAlertParam<?> param) {
         MysqlView view = (MysqlView) param.getView();
         String dbName = param.getDbName();
         this.sqlBuilder.append("CREATE OR REPLACE ");
@@ -48,26 +49,5 @@ public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
         if (view.hasCheckOption()) {
             this.sqlBuilder.append(" WITH ").append(view.getCheckOption()).append(" CHECK OPTION");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewAlertParam<?> param) {
-        return new MysqlViewAlertSqlGenerator().generateSingle(param);
     }
 }

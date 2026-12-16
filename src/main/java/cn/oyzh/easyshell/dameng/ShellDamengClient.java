@@ -130,6 +130,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBObjectParam;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * 达梦数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -627,7 +637,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             String schema = param.schema();
             connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
-            List<String> sqlList = DamengTableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, DamengTableCreateSqlGenerator.class);
             connection.setAutoCommit(false);
             for (String sqlStr : sqlList) {
                 this.printSql(sqlStr);
@@ -657,7 +667,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         Map<String, String[]> fkBackup = ShellDdlHelper.captureDroppedForeignKeys(
                 param.getForeignKeys(), getDialect(), param.getDbName(), param.getSchema(), param.tableName());
         try {
-            List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1258,7 +1268,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
         try {
-            List<String> sqlList = DamengViewCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewCreateSqlGenerator.generateSql(param, DamengViewCreateSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1287,7 +1297,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
         try {
-            List<String> sqlList = DamengViewAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewAlertSqlGenerator.generateSql(param, DamengViewAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2557,7 +2567,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
             ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
-            String sql = DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceCreateSqlGenerator.generateSqlSingle(param, DamengSequenceCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -2573,7 +2583,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
-            List<String> sqlList = DamengSequenceAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBSequenceAlertSqlGenerator.generateSql(param, DamengSequenceAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3191,7 +3201,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             throw new ShellException("Dameng function return type is required");
         }
         try {
-            String sql = DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, DamengFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -3205,7 +3215,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, DamengProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -3233,7 +3243,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
-            String sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, DamengFunctionAlertSqlGenerator.class);
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -3246,7 +3256,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
-            String sql = DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, DamengProcedureAlertSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);

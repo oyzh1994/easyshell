@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dameng.object;
 
-
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
@@ -185,7 +184,6 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
             }
         }
     }
-
 
     @Override
     public DBRecordData getRecordData() {

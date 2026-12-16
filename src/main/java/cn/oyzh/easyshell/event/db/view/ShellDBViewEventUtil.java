@@ -85,7 +85,6 @@ public class ShellDBViewEventUtil {
         EventUtil.post(event);
     }
 
-
     /**
      * 新增视图事件
      *

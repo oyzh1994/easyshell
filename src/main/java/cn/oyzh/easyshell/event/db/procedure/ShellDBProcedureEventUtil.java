@@ -63,7 +63,6 @@ public class ShellDBProcedureEventUtil {
         EventUtil.post(event);
     }
 
-
     /**
      * 新增存储过程事件
      *

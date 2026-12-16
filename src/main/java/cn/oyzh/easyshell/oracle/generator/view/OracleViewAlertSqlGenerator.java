@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -16,11 +16,10 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
+public class OracleViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
     public OracleViewAlertSqlGenerator( ) {
         super(DBDialect.ORACLE);
     }
-
 
     /**
      * 生成SQL片段
@@ -28,7 +27,9 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @param includeSecurityType includeSecurity类型
      */
-    private void _generate(DBViewAlertParam<?> param, boolean includeSecurityType) {
+    @Override
+    protected void generateInner(DBViewAlertParam<?> param) {
+        boolean includeSecurityType = param.isIncludeSecurityType();
         OracleView view = (OracleView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -59,70 +60,5 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
                     .append(DBUtil.wrapData(view.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewAlertParam<?> param) {
-        this._generate(param, true);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param             修改视图参数
-     * @param includeSecurityType 是否包含BEQUEATH子句
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewAlertParam<?> param, boolean includeSecurityType) {
-        this._generate(param, includeSecurityType);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewAlertParam<?> param) {
-        this._generate(param, true);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewAlertParam<?> param) {
-        return new OracleViewAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param             修改视图参数
-     * @param includeSecurityType 是否包含BEQUEATH子句
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewAlertParam<?> param, boolean includeSecurityType) {
-        return new OracleViewAlertSqlGenerator().generate(param, includeSecurityType);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewAlertParam<?> param) {
-        return new OracleViewAlertSqlGenerator().generateSingle(param);
     }
 }

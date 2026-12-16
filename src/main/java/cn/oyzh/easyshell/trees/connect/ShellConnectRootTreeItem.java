@@ -350,7 +350,6 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         }
     }
 
-
     @Override
     public void loadChild() {
         // // 关闭连接

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.dameng.generator.sequence;
 
 import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -12,18 +12,18 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-10-21
  */
-public class DamengSequenceCreateSqlGenerator extends DBSqlGenerator {
+public class DamengSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
     public DamengSequenceCreateSqlGenerator( ) {
         super(DBDialect.DAMENG);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建序列参数
      */
-    private void _generate(DBSequenceCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceCreateParam<?> param) {
         DamengSequence sequence = (DamengSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
@@ -54,26 +54,5 @@ public class DamengSequenceCreateSqlGenerator extends DBSqlGenerator {
         } else {
             this.sqlBuilder.append(" NOCYCLE ");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
-        return new DamengSequenceCreateSqlGenerator().generateSingle(param);
     }
 }

@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -31,18 +31,18 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-22
  */
-public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
+public class SqlServerTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     public SqlServerTableAlertSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
-
 
     /**
      * 执行SQL生成，依次处理主键、字段、索引、外键、检查、触发器、表空间和表注释的变更
      *
      * @param param 表修改参数
      */
-    private void _generate(DBTableAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBTableAlertParam<?> param) {
         SqlServerTable table = (SqlServerTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // SQL Server 每张表只允许一个聚集索引，且主键默认是 CLUSTERED。
@@ -757,47 +757,4 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
         return new String[]{timing, events};
     }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param) {
-        return new SqlServerTableAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableAlertParam<?> param) {
-        return new SqlServerTableAlertSqlGenerator().generateSingle(param);
-    }
-
 }

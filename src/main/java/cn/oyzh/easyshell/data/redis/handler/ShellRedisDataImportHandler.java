@@ -499,4 +499,3 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
         this.dbIndex = dbIndex;
     }
 }
-

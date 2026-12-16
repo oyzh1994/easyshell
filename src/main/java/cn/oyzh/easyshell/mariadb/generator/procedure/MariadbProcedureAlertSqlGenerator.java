@@ -5,7 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -17,18 +17,18 @@ import java.util.List;
  * @author oyzh
  * @since 2026-08-28
  */
-public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
+public class MariadbProcedureAlertSqlGenerator extends DBProcedureAlertSqlGenerator {
     public MariadbProcedureAlertSqlGenerator( ) {
         super(DBDialect.MARIADB);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(DBProcedureAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBProcedureAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), this.getDialect());
         MariadbProcedure procedure = (MariadbProcedure) param.getProcedure();
         // 删除
@@ -80,47 +80,5 @@ public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
         builder.append(" \n")
                 .append(procedure.getDefinition());
         this.sqlList.add(builder.toString());
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改存储过程参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBProcedureAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改存储过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改存储过程参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBProcedureAlertParam<?> param) {
-        return new MariadbProcedureAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改存储过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureAlertParam<?> param) {
-        return new MariadbProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

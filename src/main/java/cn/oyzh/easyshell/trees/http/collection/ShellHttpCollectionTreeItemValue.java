@@ -56,7 +56,6 @@ public class ShellHttpCollectionTreeItemValue extends RichTreeItemValue {
         return Color.DARKGREY;
     }
 
-
     @Override
     public SVGGlyph graphic() {
         if (super.graphic() == null) {

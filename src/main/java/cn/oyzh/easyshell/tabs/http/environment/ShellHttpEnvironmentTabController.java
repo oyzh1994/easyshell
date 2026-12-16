@@ -20,7 +20,6 @@ import javafx.scene.input.KeyEvent;
 
 import java.util.concurrent.Future;
 
-
 /**
  * HTTP 环境标签页控制器。
  *

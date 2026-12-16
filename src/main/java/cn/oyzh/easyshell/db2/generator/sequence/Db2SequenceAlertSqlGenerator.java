@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db2.generator.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -16,18 +16,18 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-10-21
  */
-public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
+public class Db2SequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerator {
     public Db2SequenceAlertSqlGenerator( ) {
         super(DBDialect.DB2);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改序列参数
      */
-    private void _generate(DBSequenceAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceAlertParam<?> param) {
         Db2Sequence sequence = param.sequence();
         Db2Sequence originalSequence = param.originalSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
@@ -115,47 +115,4 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
     private static boolean changed(Object value, Object originalValue) {
         return value != null && (originalValue == null || !Objects.equals(value, originalValue));
     }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBSequenceAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成建序列SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBSequenceAlertParam<?> param) {
-        return new Db2SequenceAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceAlertParam<?> param) {
-        return new Db2SequenceAlertSqlGenerator().generateSingle(param);
-    }
-
 }

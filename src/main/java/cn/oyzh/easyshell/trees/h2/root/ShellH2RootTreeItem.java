@@ -507,4 +507,3 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         return null;
     }
 }
-

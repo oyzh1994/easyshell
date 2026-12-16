@@ -1,8 +1,12 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceAlertSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
@@ -11,7 +15,6 @@ import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.sequence.DBSequence;
@@ -122,13 +125,15 @@ public class H2SequenceDesignUnificationTest {
         });
     }
 
-    /** H2 序列生成器必须继承 DBSqlGenerator，公共保存路径必须支持携带原序列。 */
+    /** H2 序列生成器必须复用 fx-db 基类，公共保存路径必须支持携带原序列。 */
     @Test
     public void sequenceGeneratorReusesDBSqlGeneratorAndClientParam() throws Exception {
-        assertTrue("H2 序列生成器不得独立维护一套拼接",
-                DBSqlGenerator.class.isAssignableFrom(H2SequenceSqlGenerator.class));
-        assertNotNull(H2SequenceSqlGenerator.class.getConstructor());
-        assertEquals(DBDialect.H2, new H2SequenceSqlGenerator().getDialect());
+        assertTrue("H2 创建序列生成器应继承 DBSequenceCreateSqlGenerator",
+                DBSequenceCreateSqlGenerator.class.isAssignableFrom(H2SequenceCreateSqlGenerator.class));
+        assertTrue("H2 修改序列生成器应继承 DBSequenceAlertSqlGenerator",
+                DBSequenceAlertSqlGenerator.class.isAssignableFrom(H2SequenceAlertSqlGenerator.class));
+        assertEquals(DBDialect.H2, new H2SequenceCreateSqlGenerator().getDialect());
+        assertEquals(DBDialect.H2, new H2SequenceAlertSqlGenerator().getDialect());
         assertNotNull("公共模板方法应允许把原序列交给 DBClient",
                 ShellDBScopeTarget.class.getMethod(
                         "alertSequence", DBSequence.class, DBSequence.class));
@@ -171,7 +176,7 @@ public class H2SequenceDesignUnificationTest {
             param.setOriginalSequence(original);
             assertNotNull("DBClient 参数应携带原序列", param.getOriginalSequence());
             assertTrue("生成器应基于原值产生 RESTART",
-                    H2SequenceSqlGenerator.generateSql(param).stream()
+                    DBSequenceAlertSqlGenerator.generateSql(param, H2SequenceAlertSqlGenerator.class).stream()
                             .anyMatch(sql -> sql.contains("RESTART WITH 10")));
             client.alertSequence(param);
 

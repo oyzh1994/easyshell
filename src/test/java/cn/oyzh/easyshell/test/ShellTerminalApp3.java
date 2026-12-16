@@ -77,9 +77,7 @@ public class ShellTerminalApp3 extends Application {
             // 启用X11转发
             session.reqX11Forwarding("127.0.0.1", "", 0);
 
-
             session.allocateDefaultPTY();
-
 
             channel = session.startShell();
 
@@ -192,7 +190,6 @@ public class ShellTerminalApp3 extends Application {
         HBox box1 = new HBox(button3, button4);
         root.getChildren().add(box1);
 
-
         root.getChildren().add(widget);
         widget.setPrefHeight(600);
         widget.setPrefWidth(800);
@@ -220,6 +217,5 @@ public class ShellTerminalApp3 extends Application {
         }
 
     }
-
 
 }

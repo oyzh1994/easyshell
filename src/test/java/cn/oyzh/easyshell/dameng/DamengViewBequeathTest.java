@@ -9,6 +9,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * 达梦视图不支持 Oracle 的 BEQUEATH 子句，安全性字段必须被忽略。
@@ -22,7 +24,7 @@ public class DamengViewBequeathTest {
         param.setSchema("DEMO");
         param.setView(view);
 
-        String sql = DamengViewCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBViewCreateSqlGenerator.generateSqlSingle(param, DamengViewCreateSqlGenerator.class);
 
         assertTrue(sql, sql.startsWith("CREATE VIEW \"DEMO\".\"v1\" AS"));
         assertFalse("达梦不支持 BEQUEATH", sql.contains("BEQUEATH"));
@@ -36,7 +38,7 @@ public class DamengViewBequeathTest {
         param.setSchema("DEMO");
         param.setView(view);
 
-        String sql = DamengViewAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBViewAlertSqlGenerator.generateSqlSingle(param, DamengViewAlertSqlGenerator.class);
 
         assertTrue(sql, sql.startsWith("CREATE OR REPLACE  VIEW \"DEMO\".\"v1\" AS"));
         assertFalse("达梦不支持 BEQUEATH", sql.contains("BEQUEATH"));
@@ -63,7 +65,7 @@ public class DamengViewBequeathTest {
         param.setSchema("DEMO");
         param.setView(view);
 
-        String sql = DamengViewCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBViewCreateSqlGenerator.generateSqlSingle(param, DamengViewCreateSqlGenerator.class);
 
         assertFalse("非只读视图不应带 WITH READ ONLY", sql.contains("WITH READ ONLY"));
         assertFalse("达梦不支持 BEQUEATH", sql.contains("BEQUEATH"));

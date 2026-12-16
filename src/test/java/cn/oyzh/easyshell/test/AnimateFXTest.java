@@ -118,7 +118,6 @@ public class AnimateFXTest extends Application {
 
         VBox vBox = new VBox();
 
-
         vBox.getChildren().add(text);
         HBox hBox = new HBox();
         Button btn1 = new Button("Bounce");
@@ -288,7 +287,6 @@ public class AnimateFXTest extends Application {
             case "FadeInUpBig":
                 new FadeInUpBig(text).play();
 
-
                 /*Fading exits**/
                 break;
             case "FadeOut":
@@ -347,7 +345,6 @@ public class AnimateFXTest extends Application {
             case "FlipOutY":
                 new FlipOutY(text).setResetOnFinished(true).play();
 
-
                 /*LightSpeed**/
                 break;
             case "LightSpeedIn":
@@ -377,7 +374,6 @@ public class AnimateFXTest extends Application {
                 break;
             case "RotateInUpRight":
                 new RotateInUpRight(text).play();
-
 
                 /*Rotating exits**/
                 break;
@@ -417,7 +413,6 @@ public class AnimateFXTest extends Application {
             case "SlideInRight":
                 new SlideInRight(text).play();
 
-
                 /*Sliding exits**/
                 break;
             case "SlideOutUp":
@@ -434,7 +429,6 @@ public class AnimateFXTest extends Application {
                 break;
             case "SlideOutRight":
                 new SlideOutRight(text).setResetOnFinished(true).play();
-
 
                 /*Zoom entrances**/
                 break;
@@ -457,7 +451,6 @@ public class AnimateFXTest extends Application {
             case "ZoomInUp":
                 new ZoomInUp(text).play();
 
-
                 /*Zoom exits**/
                 break;
             case "ZoomOut":
@@ -478,7 +471,6 @@ public class AnimateFXTest extends Application {
                 break;
             case "ZoomOutUp":
                 new ZoomOutUp(text).setResetOnFinished(true).play();
-
 
                 /*Specials*/
                 break;

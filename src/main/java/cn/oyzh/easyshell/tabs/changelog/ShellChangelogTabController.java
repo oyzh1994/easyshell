@@ -69,7 +69,6 @@ public class ShellChangelogTabController extends RichTabController {
         //        return ChangelogManager.loadMDs(urls);
     }
 
-
     //    @Override
     //    public void destroy() {
     //        this.changelog.destroy();

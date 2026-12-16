@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.fx.redis;
 
-
 import cn.oyzh.easyshell.redis.ShellRedisKeyType;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.i18n.I18nSelectAdapter;

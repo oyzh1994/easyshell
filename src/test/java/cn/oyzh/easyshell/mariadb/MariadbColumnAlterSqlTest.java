@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * MariaDB 修改字段时的类型定义测试。
@@ -50,7 +51,7 @@ public class MariadbColumnAlterSqlTest {
         DBTableAlertParam<MariadbTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(column)));
 
-        String sql = String.join("\n", MariadbTableAlertSqlGenerator.generateSql(param));
+        String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, MariadbTableAlertSqlGenerator.class));
 
         assertTrue(sql, sql.contains("`log` varchar(255)"));
         assertFalse(sql, sql.contains("`log` varchar "));

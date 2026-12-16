@@ -23,6 +23,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * PostgreSQL 生成列设计与 DDL 测试。
@@ -50,8 +52,8 @@ public class PostgresqlGeneratedColumnDesignTest {
         virtual.setGeneratedStorage(PostgresqlColumn.STORAGE_VIRTUAL);
         virtual.normalizeGeneratedAttributes();
 
-        String sql = PostgresqlTableCreateSqlGenerator.generateSqlSingle(createParam(
-                DBColumns.of(List.of(source, stored, virtual))));
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(createParam(
+                DBColumns.of(List.of(source, stored, virtual))), PostgresqlTableCreateSqlGenerator.class);
 
         assertTrue(sql, sql.contains("\"c_upper\" TEXT GENERATED ALWAYS AS (upper(\"c_text\")) STORED"));
         assertTrue(sql, sql.contains("\"c_short\" TEXT GENERATED ALWAYS AS (left(\"c_text\", 3)) VIRTUAL"));
@@ -69,8 +71,8 @@ public class PostgresqlGeneratedColumnDesignTest {
         created.setCreated(true);
         created.setGeneratedExpression("upper(\"c_text\")");
         created.setGeneratedStorage(PostgresqlColumn.STORAGE_STORED);
-        String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(alertParam(
-                DBColumns.of(List.of(created))));
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam(
+                DBColumns.of(List.of(created))), PostgresqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains(" ADD COLUMN \"c_upper\" TEXT"
                 + " GENERATED ALWAYS AS (upper(\"c_text\")) STORED"));
         assertFalse(sql, sql.contains("DEFAULT upper("));
@@ -82,8 +84,8 @@ public class PostgresqlGeneratedColumnDesignTest {
         expression.setGeneratedExpression("lower(\"c_text\")");
         expression.setChanged(true);
         assertFalse(expression.requiresGeneratedColumnRebuild());
-        sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(alertParam(
-                DBColumns.of(List.of(expression))));
+        sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam(
+                DBColumns.of(List.of(expression))), PostgresqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains(" ALTER COLUMN \"c_upper\" SET EXPRESSION AS (lower(\"c_text\"))"));
 
         // 存储方式变更：PostgreSQL 无法原地修改，只能删除重建
@@ -93,8 +95,8 @@ public class PostgresqlGeneratedColumnDesignTest {
         storage.setGeneratedStorage(PostgresqlColumn.STORAGE_VIRTUAL);
         storage.setChanged(true);
         assertTrue(storage.requiresGeneratedColumnRebuild());
-        sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(alertParam(
-                DBColumns.of(List.of(storage))));
+        sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam(
+                DBColumns.of(List.of(storage))), PostgresqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains(" DROP COLUMN \"c_upper\", ADD COLUMN \"c_upper\" TEXT"
                 + " GENERATED ALWAYS AS (upper(\"c_text\")) VIRTUAL"));
 
@@ -106,8 +108,8 @@ public class PostgresqlGeneratedColumnDesignTest {
         kind.normalizeGeneratedAttributes();
         kind.setChanged(true);
         assertTrue(kind.requiresGeneratedColumnRebuild());
-        sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(alertParam(
-                DBColumns.of(List.of(kind))));
+        sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam(
+                DBColumns.of(List.of(kind))), PostgresqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains(" DROP COLUMN \"c_upper\", ADD COLUMN \"c_upper\" TEXT"
                 + " GENERATED ALWAYS AS (upper(\"c_text\")) STORED"));
     }

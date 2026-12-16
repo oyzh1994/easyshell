@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.domain;
 
-
 import cn.oyzh.fx.plus.domain.AppGroup;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.Table;

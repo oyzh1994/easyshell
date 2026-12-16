@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.index.DBIndexs;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -33,11 +33,10 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-09-02
  */
-public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
+public class Db2TableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     public Db2TableAlertSqlGenerator( ) {
         super(DBDialect.DB2);
     }
-
 
     /**
      * 当前数据库是否支持IDENTITY；11g自动降级为序列触发器。
@@ -49,7 +48,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(DBTableAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBTableAlertParam<?> param) {
         this.identitySupported = param.isIdentitySupported();
         Db2Table table = (Db2Table) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
@@ -1043,48 +1043,6 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     }
 
     /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param) {
-        return new Db2TableAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableAlertParam<?> param) {
-        return new Db2TableAlertSqlGenerator().generateSingle(param);
-    }
-
-    /**
      * 判断是否为Identity
      *
      * @param column 列
@@ -1095,5 +1053,4 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         // IDENTITY，因此自增属性统一生成可执行的 IDENTITY 变更语句。
         return this.identitySupported && column.isAutoIncrement();
     }
-
 }

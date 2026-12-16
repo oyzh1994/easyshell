@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.oracle.OracleFunctionCharacteristicHelper;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -18,18 +18,18 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
+public class OracleFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator {
     public OracleFunctionAlertSqlGenerator( ) {
         super(DBDialect.ORACLE);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改函数参数
      */
-    private void _generate(DBFunctionAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionAlertParam<?> param) {
         OracleFunction function = (OracleFunction) param.getFunction();
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
@@ -82,26 +82,5 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
         // 函数体
         this.sqlBuilder.append(" \nAS\n")
                 .append(function.getDefinition());
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionAlertParam<?> param) {
-        return new OracleFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

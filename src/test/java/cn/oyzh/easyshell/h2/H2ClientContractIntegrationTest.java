@@ -59,6 +59,7 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * H2 客户端契约集成测试。
@@ -364,7 +365,6 @@ public class H2ClientContractIntegrationTest {
         client.dropSchema(null, "CONTRACT_SCHEMA_DST");
     }
 
-
     /**
      * 批量插入四参入口。
      */
@@ -518,7 +518,7 @@ public class H2ClientContractIntegrationTest {
             param.setColumns(DBColumns.of(columns));
 
             // 生成器不应再输出重复的 ADD CONSTRAINT
-            String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             assertFalse("未改动约束却生成 ADD CONSTRAINT: " + sql,
                     sql.toUpperCase(Locale.ROOT).contains("ADD CONSTRAINT"));
             // client 侧会重建原始快照，随后真实执行不得抛 Constraint already exists
@@ -558,7 +558,7 @@ public class H2ClientContractIntegrationTest {
             param.setTableName(tableName);
             param.setColumns(DBColumns.of(new ArrayList<>()));
 
-            String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             assertTrue("删除约束应生成 DROP CONSTRAINT: " + sql,
                     sql.toUpperCase(Locale.ROOT).contains("DROP CONSTRAINT \"CONSTRAINT_77\""));
         } finally {

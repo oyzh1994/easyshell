@@ -29,6 +29,7 @@ import java.util.function.Function;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 同一次保存里「改名后立即删除」的全方言 × 全对象回归矩阵。
@@ -120,23 +121,26 @@ public class TableAlterRenameDropMatrixTest {
     private static List<Dialect> dialects() {
         return List.of(
                 new Dialect("Oracle", "oracle", "Oracle", false,
-                        p -> OracleTableAlertSqlGenerator.generateSql(p, true)),
+                        p -> {
+                            p.setIdentitySupported(true);
+                            return DBTableAlertSqlGenerator.generateSql(p, OracleTableAlertSqlGenerator.class);
+                        }),
                 new Dialect("Dameng", "dameng", "Dameng", false,
-                        p -> DamengTableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, DamengTableAlertSqlGenerator.class)),
                 new Dialect("DB2", "db2", "Db2", false,
-                        p -> Db2TableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, Db2TableAlertSqlGenerator.class)),
                 new Dialect("MySQL", "mysql", "Mysql", false,
-                        p -> MysqlTableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, MysqlTableAlertSqlGenerator.class)),
                 new Dialect("MariaDB", "mariadb", "Mariadb", false,
-                        p -> MariadbTableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, MariadbTableAlertSqlGenerator.class)),
                 new Dialect("PostgreSQL", "postgresql", "Postgresql", false,
-                        p -> PostgresqlTableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, PostgresqlTableAlertSqlGenerator.class)),
                 new Dialect("SQLServer", "sqlserver", "SqlServer", false,
-                        p -> SqlServerTableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, SqlServerTableAlertSqlGenerator.class)),
                 new Dialect("H2", "h2", "H2", false,
-                        p -> H2TableAlertSqlGenerator.generateSql(p)),
+                        p -> DBTableAlertSqlGenerator.generateSql(p, H2TableAlertSqlGenerator.class)),
                 new Dialect("SQLite", "sqlite", "SQLite", true,
-                        p -> SQLiteTableAlertSqlGenerator.generateSql(p)));
+                        p -> DBTableAlertSqlGenerator.generateSql(p, SQLiteTableAlertSqlGenerator.class)));
     }
 
     /**

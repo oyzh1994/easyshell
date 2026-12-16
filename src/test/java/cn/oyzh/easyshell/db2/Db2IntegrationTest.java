@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -58,7 +59,7 @@ public class Db2IntegrationTest {
         user = System.getProperty("db2.user", "db2inst1");
         password = System.getProperty("db2.password", "easyshell");
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("DB2");
+        QaDefaults.loadDriver("DB2");
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
             available = connection.isValid(5);
         } catch (Exception ex) {
@@ -75,7 +76,7 @@ public class Db2IntegrationTest {
     private Connection connect() throws Exception {
         Assume.assumeTrue("本地未启动 DB2，跳过集成测试", available);
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("DB2");
+        QaDefaults.loadDriver("DB2");
         Connection connection = DriverManager.getConnection(url, user, password);
         // 与 ShellDb2ConnManager.useSchema 保持一致
         try (Statement statement = connection.createStatement()) {

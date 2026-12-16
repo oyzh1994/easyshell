@@ -30,6 +30,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * MariaDB 生成列设计、DDL 执行和元数据回读集成测试。
@@ -105,7 +106,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         DBTableCreateParam<MariadbTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
-        String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, MariadbTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS"));
         client.createTable(param);
 

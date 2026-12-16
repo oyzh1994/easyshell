@@ -3,8 +3,7 @@ package cn.oyzh.easyshell.sqlite.generator.function;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 
 import java.util.Objects;
@@ -16,7 +15,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteFunctionCreateSqlGenerator extends DBSqlGenerator {
+public class SQLiteFunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator {
 
     /**
      * 完整查询语句的起始关键字。SQL 表达式编辑器用的是查询编辑器，用户可能直接写完整 SELECT，
@@ -29,35 +28,14 @@ public class SQLiteFunctionCreateSqlGenerator extends DBSqlGenerator {
         super(DBDialect.SQLITE);
     }
 
-
     /**
      * 生成SQL片段
      *
      * @param param 创建函数参数
      */
-    private void _generate(DBFunctionCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionCreateParam<?> param) {
         this.sqlBuilder.append(createFunction(param == null ? null : (SQLiteFunction) param.getFunction()));
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
-        return new SQLiteFunctionCreateSqlGenerator().generateSingle(param);
     }
 
     /**

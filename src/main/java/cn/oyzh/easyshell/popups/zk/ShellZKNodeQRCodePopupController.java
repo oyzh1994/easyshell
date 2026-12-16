@@ -17,7 +17,6 @@ import javafx.stage.WindowEvent;
 
 import java.awt.image.BufferedImage;
 
-
 /**
  * zk数据二维码业务
  *

@@ -343,7 +343,6 @@ public class ShellImportKeyController extends StageController {
         return false;
     }
 
-
     /**
      * 处理公钥
      *

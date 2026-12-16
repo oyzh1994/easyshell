@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,18 +24,18 @@ import java.util.UUID;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
+public class SQLiteTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     public SQLiteTableAlertSqlGenerator( ) {
         super(DBDialect.SQLITE);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改表参数
      */
-    private void _generate(DBTableAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBTableAlertParam<?> param) {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String tableName = param.tableName();
@@ -90,47 +90,5 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
         }
         script.append("COMMIT;");
         this.sqlBuilder.append(script);
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改表参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param) {
-        return new SQLiteTableAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改表参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBTableAlertParam<?> param) {
-        return new SQLiteTableAlertSqlGenerator().generateSingle(param);
     }
 }

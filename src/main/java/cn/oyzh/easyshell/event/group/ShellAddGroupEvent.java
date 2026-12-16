@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.event.group;
 
-
 import cn.oyzh.event.Event;
 
 /**

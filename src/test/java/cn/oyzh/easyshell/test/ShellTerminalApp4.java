@@ -185,7 +185,6 @@ public class ShellTerminalApp4 extends Application {
         HBox box1 = new HBox(button3, button4);
         root.getChildren().add(box1);
 
-
         root.getChildren().add(widget);
         widget.setPrefHeight(600);
         widget.setPrefWidth(800);
@@ -213,6 +212,4 @@ public class ShellTerminalApp4 extends Application {
 
     }
 
-
 }
-

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db2.generator.sequence;
 
 import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -12,18 +12,18 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-10-21
  */
-public class Db2SequenceCreateSqlGenerator extends DBSqlGenerator {
+public class Db2SequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
     public Db2SequenceCreateSqlGenerator( ) {
         super(DBDialect.DB2);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建序列参数
      */
-    private void _generate(DBSequenceCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceCreateParam<?> param) {
         Db2Sequence sequence = (Db2Sequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
@@ -60,26 +60,5 @@ public class Db2SequenceCreateSqlGenerator extends DBSqlGenerator {
             // DB2 的写法是 NO CYCLE（Oracle 为 NOCYCLE）
             this.sqlBuilder.append(" NO CYCLE ");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
-        return new Db2SequenceCreateSqlGenerator().generateSingle(param);
     }
 }

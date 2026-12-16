@@ -20,7 +20,7 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -32,7 +32,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
+public class PostgresqlTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
 
     public PostgresqlTableAlertSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
@@ -43,7 +43,8 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(DBTableAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBTableAlertParam<?> param) {
         PostgresqlTable table = (PostgresqlTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // 修改字段
@@ -666,47 +667,4 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
         }
         return new String[]{timing, events};
     }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableAlertParam<?> param) {
-        return new PostgresqlTableAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条表修改SQL
-     *
-     * @param param 表修改参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableAlertParam<?> param) {
-        return new PostgresqlTableAlertSqlGenerator().generateSingle(param);
-    }
-
 }

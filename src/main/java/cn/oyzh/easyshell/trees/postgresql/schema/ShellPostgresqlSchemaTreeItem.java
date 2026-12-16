@@ -55,6 +55,8 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 
 //import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 
@@ -306,7 +308,6 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     }
 
     // 旧实现：序列分组已由 ShellDBSchemaTreeItem#getSequenceTypeChild 统一提供，原文注释保留待清理
-
 
     // ===== 表操作 =====
 
@@ -1050,12 +1051,12 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     public String createSequenceSql(DBSequenceCreateParam<?> param) {
-        return PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
+        return DBSequenceCreateSqlGenerator.generateSqlSingle(param, PostgresqlSequenceCreateSqlGenerator.class);
     }
 
     @Override
     public String alertSequenceSql(DBSequenceAlertParam<?> param) {
-        return PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(param);
+        return DBSequenceAlertSqlGenerator.generateSqlSingle(param, PostgresqlSequenceAlertSqlGenerator.class);
     }
 
 }

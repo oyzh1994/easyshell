@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.postgresql.object;
 
-
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
@@ -188,7 +187,6 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
             }
         }
     }
-
 
     @Override
     public DBRecordData getRecordData() {

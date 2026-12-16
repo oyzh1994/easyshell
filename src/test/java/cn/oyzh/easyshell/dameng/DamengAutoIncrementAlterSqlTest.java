@@ -14,6 +14,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 达梦修改字段为自增时，自增语句必须在主键变更之后生成。
@@ -51,7 +52,7 @@ public class DamengAutoIncrementAlterSqlTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(id)));
 
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
         String sql = String.join("\n", sqlList);
 
         int pkIndex = indexOfContaining(sqlList, "ADD PRIMARY KEY");

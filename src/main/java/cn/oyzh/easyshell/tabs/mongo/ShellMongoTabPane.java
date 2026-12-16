@@ -686,4 +686,3 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
         }
     }
 }
-

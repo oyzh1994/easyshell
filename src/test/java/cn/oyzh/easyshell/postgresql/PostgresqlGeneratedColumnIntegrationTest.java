@@ -30,6 +30,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * PostgreSQL 生成列设计、DDL 执行与元数据回读集成测试。
@@ -99,7 +101,7 @@ public class PostgresqlGeneratedColumnIntegrationTest {
         DBTableCreateParam<PostgresqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, source, stored, virtual)));
-        String sql = PostgresqlTableCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS"));
         client.createTable(param);
 
@@ -139,8 +141,8 @@ public class PostgresqlGeneratedColumnIntegrationTest {
         upper.setGeneratedExpression("lower(\"c_text\")");
         upper.setChanged(true);
         assertFalse(upper.requiresGeneratedColumnRebuild());
-        String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(alertParam(tableName,
-                DBColumns.of(List.of(upper))));
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam(tableName,
+                DBColumns.of(List.of(upper))), PostgresqlTableAlertSqlGenerator.class);
         assertTrue(sql, sql.contains("SET EXPRESSION AS (lower(\"c_text\"))"));
         alterColumn(tableName, upper);
         PostgresqlColumn lowered = selectedColumn(tableName, "c_upper");

@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
+import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
@@ -58,8 +58,9 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
 
 /**
  * MariaDB 客户端契约集成测试。
@@ -375,7 +376,7 @@ public class MariadbClientContractIntegrationTest {
         DBEvent selected = client.selectEvent(client.eventParam(DATABASE, null, eventName));
         assertNotNull(selected);
         assertTrue(client.eventSize(DATABASE, null) >= 1);
-        assertTrue(MariadbEventSqlGenerator.generateCreateSql(createParam).toUpperCase(Locale.ROOT).contains("CREATE"));
+        assertTrue(DBEventCreateSqlGenerator.generateSqlSingle(createParam, MariadbEventCreateSqlGenerator.class).toUpperCase(Locale.ROOT).contains("CREATE"));
         assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase(Locale.ROOT).contains("EVENT"));
 
         selected.setDefinition("UPDATE `" + tableName + "` SET `name` = 'changed'");

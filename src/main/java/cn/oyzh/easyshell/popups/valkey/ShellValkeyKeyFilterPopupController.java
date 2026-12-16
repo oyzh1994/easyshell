@@ -14,7 +14,6 @@ import javafx.stage.WindowEvent;
 import static atlantafx.base.controls.Popover.ArrowLocation.BOTTOM_LEFT;
 import static javafx.stage.PopupWindow.AnchorLocation.WINDOW_TOP_LEFT;
 
-
 /**
  * redis键过滤弹窗
  *

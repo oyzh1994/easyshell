@@ -34,6 +34,7 @@ import java.util.Locale;
 import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.check;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 组件真库矩阵 · Oracle 表设计页保存失败时的索引保留（DDL 隐式提交补偿）。
@@ -200,7 +201,7 @@ public class OracleIndexLossMatrixTest {
             t.setChanged(true);
             DBTableAlertParam<OracleTable> param = baseAlertParam("T");
             param.setTriggers(DBTriggers.of(List.of(t)));
-            String sql = String.join("\n", OracleTableAlertSqlGenerator.generateSql(param));
+            String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, OracleTableAlertSqlGenerator.class));
             assertTrue("应输出 CREATE OR REPLACE TRIGGER: " + sql,
                     sql.contains("CREATE OR REPLACE TRIGGER"));
             assertFalse("同名变更不应生成 DROP TRIGGER（否则失败会丢旧触发器）: " + sql,

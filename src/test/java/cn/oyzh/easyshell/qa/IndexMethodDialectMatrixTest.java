@@ -18,6 +18,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 数据库测试矩阵 · 索引方法按方言生成。
@@ -249,6 +250,6 @@ public class IndexMethodDialectMatrixTest {
         param.setTableName("t1");
         param.setColumns(DBColumns.of(List.of(column)));
         param.setIndexes(DBIndexs.of(List.of(index)));
-        return DamengTableAlertSqlGenerator.generateSql(param);
+        return DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
     }
 }

@@ -402,4 +402,3 @@ public class ShellValkeyDataImportHandler extends DataImportHandler {
         this.dbIndex = dbIndex;
     }
 }
-

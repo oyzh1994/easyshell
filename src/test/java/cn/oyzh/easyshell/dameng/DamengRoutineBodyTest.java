@@ -9,6 +9,7 @@ import java.lang.reflect.Method;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
 
 /**
  * 达梦例程体提取回归测试。
@@ -85,7 +86,7 @@ public class DamengRoutineBodyTest {
         DBFunctionAlertParam<DamengFunction> param = new DBFunctionAlertParam<>(null, "DEMO");
         param.setSchema("DEMO");
         param.setFunction(function);
-        String sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, DamengFunctionAlertSqlGenerator.class);
 
         assertFalse(sql, sql.contains("AS\nCREATE"));
         assertEquals("生成 SQL 只能有一处 CREATE", 1, countIgnoreCase(sql, "CREATE OR REPLACE FUNCTION"));

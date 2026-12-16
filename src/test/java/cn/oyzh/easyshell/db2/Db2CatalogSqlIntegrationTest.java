@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.easyshell.qa.QaDefaults;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -61,7 +62,7 @@ public class Db2CatalogSqlIntegrationTest {
         user = System.getProperty("db2.user", "db2inst1");
         password = System.getProperty("db2.password", "easyshell");
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("DB2");
+        QaDefaults.loadDriver("DB2");
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
             available = connection.isValid(5);
         } catch (Exception ex) {
@@ -91,7 +92,7 @@ public class Db2CatalogSqlIntegrationTest {
 
         List<String> failures = new ArrayList<>();
         // 批内先跑隔离驱动用例后全局 DriverManager 只剩类加载器不匹配的隔离副本，先注册应用副本
-        cn.oyzh.easyshell.qa.QaDefaults.loadDriver("DB2");
+        QaDefaults.loadDriver("DB2");
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
             int checked = 0;
             for (Statement statement : statements) {

@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,18 +31,18 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-11-29
  */
-public class H2TableCreateSqlGenerator extends DBSqlGenerator {
+public class H2TableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     public H2TableCreateSqlGenerator( ) {
         super(DBDialect.H2);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
         this.sqlBuilder.append(createTable(
                 StringUtil.blankToDefault(param.getTable().getSchema(), param.getTable().getDbName()),
                 param.tableName(), new ArrayList<>(param.getColumns()),
@@ -89,48 +89,6 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
             }
         }
         return String.join(",\n", definitions);
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new H2TableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建表参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new H2TableCreateSqlGenerator().generateSingle(param);
     }
 
     /**

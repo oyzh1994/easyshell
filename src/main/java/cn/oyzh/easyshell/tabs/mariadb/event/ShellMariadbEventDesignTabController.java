@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventIntervalTypeCombobox;
 // import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventOnCompletionCombobox;
 // import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventStatusCombobox;
-// import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
+// import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 // import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 // import cn.oyzh.fx.db.DBDialect;
@@ -33,7 +33,8 @@
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.i18n.I18nHelper;
 // import javafx.beans.value.ObservableValue;
-// import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
+// import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
+// import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 // import javafx.fxml.FXML;
 //
 //
@@ -715,11 +716,11 @@
 //             }
 //             DBEventCreateParam<MariadbEvent> param = new DBEventCreateParam<>(this.dbItem.dbName(), null);
 //             param.setEvent(tempEvent);
-//             sql = MariadbEventSqlGenerator.generateCreateSql(param);
+//             sql = MariadbEventCreateSqlGenerator.generateSqlSingle(param);
 //         } else {
 //             DBEventAlertParam<MariadbEvent> param = new DBEventAlertParam<>(this.dbItem.dbName(), null);
 //             param.setEvent(tempEvent);
-//             sql = MariadbEventSqlGenerator.generateAlertSql(param);
+//             sql = MariadbEventAlertSqlGenerator.generateSqlSingle(param);
 //         }
 //         this.preview.text(sql);
 //     }

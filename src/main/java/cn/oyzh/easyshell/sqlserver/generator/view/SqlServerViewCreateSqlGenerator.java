@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -16,18 +16,18 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-22
  */
-public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
+public class SqlServerViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
     public SqlServerViewCreateSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建视图参数
      */
-    private void _generate(DBViewCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBViewCreateParam<?> param) {
         SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -68,47 +68,5 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      */
     private String normalizeDefinition(String definition) {
         return ShellSqlServerHelper.normalizeViewDefinition(definition);
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewCreateParam<?> param) {
-        return new SqlServerViewCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewCreateParam<?> param) {
-        return new SqlServerViewCreateSqlGenerator().generateSingle(param);
     }
 }

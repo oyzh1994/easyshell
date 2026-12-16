@@ -82,5 +82,4 @@ public class ShellMoshTermWidget extends ShellStreamTermWidget {
         super.initNode();
     }
 
-
 }

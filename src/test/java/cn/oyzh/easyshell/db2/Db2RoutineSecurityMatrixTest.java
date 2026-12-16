@@ -37,6 +37,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 
 /**
  * DB2 例程（函数/过程）安全性能力矩阵。
@@ -168,7 +172,7 @@ public class Db2RoutineSecurityMatrixTest {
                 Db2Function fn = function(security);
                 DBFunctionCreateParam<Db2Function> p = new DBFunctionCreateParam<>(DB2_DATABASE, DB2_SCHEMA);
                 p.setFunction(fn);
-                String sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(p).toUpperCase(Locale.ROOT);
+                String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(p, Db2FunctionCreateSqlGenerator.class).toUpperCase(Locale.ROOT);
                 assertFalse("function create 不应含 AUTHID（security=" + security + "）", sql.contains("AUTHID"));
                 assertFalse("function create 不应含 SQL SECURITY（security=" + security + "）",
                         sql.contains("SQL SECURITY"));
@@ -177,7 +181,7 @@ public class Db2RoutineSecurityMatrixTest {
                 Db2Procedure proc = procedure(security);
                 DBProcedureCreateParam<Db2Procedure> p = new DBProcedureCreateParam<>(DB2_DATABASE, DB2_SCHEMA);
                 p.setProcedure(proc);
-                String sql = Db2ProcedureCreateSqlGenerator.generateSqlSingle(p).toUpperCase(Locale.ROOT);
+                String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(p, Db2ProcedureCreateSqlGenerator.class).toUpperCase(Locale.ROOT);
                 assertFalse("procedure create 不应含 AUTHID", sql.contains("AUTHID"));
                 assertFalse("procedure create 不应含 SQL SECURITY", sql.contains("SQL SECURITY"));
             }
@@ -194,7 +198,7 @@ public class Db2RoutineSecurityMatrixTest {
             fn.setSpecificName("QA_SEC_F");
             DBFunctionAlertParam<Db2Function> fp = new DBFunctionAlertParam<>(DB2_DATABASE, DB2_SCHEMA);
             fp.setFunction(fn);
-            String fsql = Db2FunctionAlertSqlGenerator.generateSqlSingle(fp).toUpperCase(Locale.ROOT);
+            String fsql = DBFunctionAlertSqlGenerator.generateSqlSingle(fp, Db2FunctionAlertSqlGenerator.class).toUpperCase(Locale.ROOT);
             assertFalse("function alert 不应含 AUTHID", fsql.contains("AUTHID"));
             assertFalse("function alert 不应含 SQL SECURITY", fsql.contains("SQL SECURITY"));
 
@@ -202,7 +206,7 @@ public class Db2RoutineSecurityMatrixTest {
             proc.setSpecificName("QA_SEC_P");
             DBProcedureAlertParam<Db2Procedure> pp = new DBProcedureAlertParam<>(DB2_DATABASE, DB2_SCHEMA);
             pp.setProcedure(proc);
-            String psq = Db2ProcedureAlertSqlGenerator.generateSqlSingle(pp).toUpperCase(Locale.ROOT);
+            String psq = DBProcedureAlertSqlGenerator.generateSqlSingle(pp, Db2ProcedureAlertSqlGenerator.class).toUpperCase(Locale.ROOT);
             assertFalse("procedure alert 不应含 AUTHID", psq.contains("AUTHID"));
             assertFalse("procedure alert 不应含 SQL SECURITY", psq.contains("SQL SECURITY"));
         });

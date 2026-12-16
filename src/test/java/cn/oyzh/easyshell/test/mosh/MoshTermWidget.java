@@ -25,5 +25,4 @@ public class MoshTermWidget extends ShellProcessTermWidget {
         return connector;
     }
 
-
 }

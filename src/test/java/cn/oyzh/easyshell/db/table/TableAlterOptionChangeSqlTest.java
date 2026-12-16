@@ -20,6 +20,7 @@ import cn.oyzh.fx.db.table.DBTable;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 表设计页表级选项/注释变更判定回归测试。
@@ -38,19 +39,19 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void damengOnlyGeneratesChangedOptions() {
-        String unchanged = sql(DamengTableAlertSqlGenerator.generateSql(alertParam(dameng())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(dameng()), DamengTableAlertSqlGenerator.class));
         assertFalse("未变更的表空间与注释不应生成 DDL：" + unchanged, unchanged.contains("MOVE TABLESPACE"));
         assertFalse("未变更的表空间与注释不应生成 DDL：" + unchanged, unchanged.contains("COMMENT ON TABLE"));
 
         DamengTable spaceChanged = dameng();
         spaceChanged.setTableSpace("MAIN2");
-        String spaceSql = sql(DamengTableAlertSqlGenerator.generateSql(alertParam(spaceChanged)));
+        String spaceSql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(spaceChanged), DamengTableAlertSqlGenerator.class));
         assertTrue(spaceSql, spaceSql.contains("MOVE TABLESPACE MAIN2"));
         assertFalse("仅表空间变更时不应生成注释语句：" + spaceSql, spaceSql.contains("COMMENT ON TABLE"));
 
         DamengTable commentChanged = dameng();
         commentChanged.setComment("新注释");
-        String commentSql = sql(DamengTableAlertSqlGenerator.generateSql(alertParam(commentChanged)));
+        String commentSql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(commentChanged), DamengTableAlertSqlGenerator.class));
         assertTrue(commentSql, commentSql.contains("COMMENT ON TABLE"));
         assertTrue(commentSql, commentSql.contains("'新注释'"));
         assertFalse("仅注释变更时不应生成表空间语句：" + commentSql, commentSql.contains("MOVE TABLESPACE"));
@@ -61,13 +62,13 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void oracleOnlyGeneratesChangedOptions() {
-        String unchanged = sql(OracleTableAlertSqlGenerator.generateSql(alertParam(oracle())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(oracle()), OracleTableAlertSqlGenerator.class));
         assertFalse("未变更的表空间与注释不应生成 DDL：" + unchanged, unchanged.contains("MOVE TABLESPACE"));
         assertFalse("未变更的表空间与注释不应生成 DDL：" + unchanged, unchanged.contains("COMMENT ON TABLE"));
 
         OracleTable changed = oracle();
         changed.setComment("新注释");
-        String commentSql = sql(OracleTableAlertSqlGenerator.generateSql(alertParam(changed)));
+        String commentSql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(changed), OracleTableAlertSqlGenerator.class));
         assertTrue(commentSql, commentSql.contains("COMMENT ON TABLE"));
         assertFalse("仅注释变更时不应生成表空间语句：" + commentSql, commentSql.contains("MOVE TABLESPACE"));
     }
@@ -77,13 +78,13 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void postgresqlOnlyGeneratesChangedOptions() {
-        String unchanged = sql(PostgresqlTableAlertSqlGenerator.generateSql(alertParam(postgresql())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(postgresql()), PostgresqlTableAlertSqlGenerator.class));
         assertFalse("未变更的表空间与注释不应生成 DDL：" + unchanged, unchanged.contains("SET TABLESPACE"));
         assertFalse("未变更的表空间与注释不应生成 DDL：" + unchanged, unchanged.contains("COMMENT ON TABLE"));
 
         PostgresqlTable changed = postgresql();
         changed.setComment("新注释");
-        String commentSql = sql(PostgresqlTableAlertSqlGenerator.generateSql(alertParam(changed)));
+        String commentSql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(changed), PostgresqlTableAlertSqlGenerator.class));
         assertTrue(commentSql, commentSql.contains("COMMENT ON TABLE"));
         assertFalse("仅注释变更时不应生成表空间语句：" + commentSql, commentSql.contains("SET TABLESPACE"));
     }
@@ -93,12 +94,12 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void db2OnlyGeneratesChangedComment() {
-        String unchanged = sql(Db2TableAlertSqlGenerator.generateSql(alertParam(db2())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(db2()), Db2TableAlertSqlGenerator.class));
         assertFalse("未变更的注释不应生成 DDL：" + unchanged, unchanged.contains("COMMENT ON TABLE"));
 
         Db2Table changed = db2();
         changed.setComment("新注释");
-        String commentSql = sql(Db2TableAlertSqlGenerator.generateSql(alertParam(changed)));
+        String commentSql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(changed), Db2TableAlertSqlGenerator.class));
         assertTrue(commentSql, commentSql.contains("COMMENT ON TABLE"));
     }
 
@@ -107,12 +108,12 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void sqlServerOnlyGeneratesChangedComment() {
-        String unchanged = sql(SqlServerTableAlertSqlGenerator.generateSql(alertParam(sqlServer())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(sqlServer()), SqlServerTableAlertSqlGenerator.class));
         assertFalse("未变更的注释不应生成 DDL：" + unchanged, unchanged.contains("MS_Description"));
 
         SqlServerTable changed = sqlServer();
         changed.setComment("新注释");
-        String commentSql = sql(SqlServerTableAlertSqlGenerator.generateSql(alertParam(changed)));
+        String commentSql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(changed), SqlServerTableAlertSqlGenerator.class));
         assertTrue(commentSql, commentSql.contains("MS_Description"));
     }
 
@@ -121,20 +122,20 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void mysqlOnlyGeneratesChangedOptions() {
-        String unchanged = sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysql())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysql()), MysqlTableAlertSqlGenerator.class));
         assertTrue("未变更的表选项不应生成 ALTER：" + unchanged, unchanged.isEmpty());
 
-        assertTrue(sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setComment("新注释")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setComment("新注释"))), MysqlTableAlertSqlGenerator.class))
                 .contains("COMMENT = '新注释'"));
-        assertTrue(sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setEngine("MyISAM")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setEngine("MyISAM"))), MysqlTableAlertSqlGenerator.class))
                 .contains("ENGINE = MyISAM"));
-        assertTrue(sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setCharset("gbk")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setCharset("gbk"))), MysqlTableAlertSqlGenerator.class))
                 .contains("CHARACTER SET = gbk"));
-        assertTrue(sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setCollation("gbk_chinese_ci")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setCollation("gbk_chinese_ci"))), MysqlTableAlertSqlGenerator.class))
                 .contains("COLLATE = gbk_chinese_ci"));
-        assertTrue(sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setRowFormat("COMPACT")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setRowFormat("COMPACT"))), MysqlTableAlertSqlGenerator.class))
                 .contains("ROW_FORMAT = COMPACT"));
-        assertTrue(sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setAutoIncrement(100L)))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(m -> m.setAutoIncrement(100L))), MysqlTableAlertSqlGenerator.class))
                 .contains("AUTO_INCREMENT = 100"));
     }
 
@@ -143,20 +144,20 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void mariadbOnlyGeneratesChangedOptions() {
-        String unchanged = sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadb())));
+        String unchanged = sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadb()), MariadbTableAlertSqlGenerator.class));
         assertTrue("未变更的表选项不应生成 ALTER：" + unchanged, unchanged.isEmpty());
 
-        assertTrue(sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setComment("新注释")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setComment("新注释"))), MariadbTableAlertSqlGenerator.class))
                 .contains("COMMENT = '新注释'"));
-        assertTrue(sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setEngine("MyISAM")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setEngine("MyISAM"))), MariadbTableAlertSqlGenerator.class))
                 .contains("ENGINE = MyISAM"));
-        assertTrue(sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setCharset("gbk")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setCharset("gbk"))), MariadbTableAlertSqlGenerator.class))
                 .contains("CHARACTER SET = gbk"));
-        assertTrue(sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setCollation("gbk_chinese_ci")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setCollation("gbk_chinese_ci"))), MariadbTableAlertSqlGenerator.class))
                 .contains("COLLATE = gbk_chinese_ci"));
-        assertTrue(sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setRowFormat("COMPACT")))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setRowFormat("COMPACT"))), MariadbTableAlertSqlGenerator.class))
                 .contains("ROW_FORMAT = COMPACT"));
-        assertTrue(sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setAutoIncrement(100L)))))
+        assertTrue(sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(m -> m.setAutoIncrement(100L))), MariadbTableAlertSqlGenerator.class))
                 .contains("AUTO_INCREMENT = 100"));
     }
 
@@ -165,14 +166,14 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void mysqlClearedTableOptionsDoNotGenerateNull() {
-        String sql = sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(table -> {
+        String sql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(table -> {
             table.setCharset(null);
             table.setCollation(null);
             table.setEngine(null);
             table.setRowFormat(null);
             table.setAutoIncrement(null);
             table.setComment(null);
-        }))));
+        })), MysqlTableAlertSqlGenerator.class));
         assertFalse("清空表选项不应生成 null：" + sql, sql.contains("= null"));
         assertFalse("清空自增值不应生成 DDL：" + sql, sql.contains("AUTO_INCREMENT"));
         assertTrue("清空注释应生成空字符串：" + sql, sql.contains("COMMENT = ''"));
@@ -183,14 +184,14 @@ public class TableAlterOptionChangeSqlTest {
      */
     @Test
     public void mariadbClearedTableOptionsDoNotGenerateNull() {
-        String sql = sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(table -> {
+        String sql = sql(DBTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(table -> {
             table.setCharset(null);
             table.setCollation(null);
             table.setEngine(null);
             table.setRowFormat(null);
             table.setAutoIncrement(null);
             table.setComment(null);
-        }))));
+        })), MariadbTableAlertSqlGenerator.class));
         assertFalse("清空表选项不应生成 null：" + sql, sql.contains("= null"));
         assertFalse("清空自增值不应生成 DDL：" + sql, sql.contains("AUTO_INCREMENT"));
         assertTrue("清空注释应生成空字符串：" + sql, sql.contains("COMMENT = ''"));

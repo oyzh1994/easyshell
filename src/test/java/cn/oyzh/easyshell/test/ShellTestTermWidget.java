@@ -129,5 +129,4 @@ public class ShellTestTermWidget extends TtyTermWidget {
         return (ShellSSHTtyConnector) super.getTtyConnector();
     }
 
-
 }

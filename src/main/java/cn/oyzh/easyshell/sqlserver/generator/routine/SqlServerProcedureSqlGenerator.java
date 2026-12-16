@@ -1,9 +1,8 @@
 package cn.oyzh.easyshell.sqlserver.generator.routine;
 
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 
 /**
@@ -12,42 +11,21 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
  * @author oyzh
  * @since 2024/08/09
  */
-public class SqlServerProcedureSqlGenerator extends DBSqlGenerator {
-    public SqlServerProcedureSqlGenerator( ) {
-        super(DBDialect.SQLSERVER);
+public final class SqlServerProcedureSqlGenerator {
+
+    private SqlServerProcedureSqlGenerator() {
     }
 
-
     /**
-     * 生成SQL片段
+     * 生成单条SQL
      *
      * @param procedure 存储过程
+     * @return SQL语句
      */
-    private void _generate(SqlServerProcedure procedure) {
+    public static String generateSqlSingle(SqlServerProcedure procedure) {
         DBProcedureCreateParam<SqlServerProcedure> param = new DBProcedureCreateParam<>(null, procedure.getSchema());
         param.setSchema(procedure.getSchema());
         param.setProcedure(procedure);
-        this.sqlBuilder.append(SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param));
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 存储过程
-     * @return SQL语句
-     */
-    public String generateSingle(SqlServerProcedure param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 存储过程
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(SqlServerProcedure param) {
-        return new SqlServerProcedureSqlGenerator().generateSingle(param);
+        return DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
     }
 }

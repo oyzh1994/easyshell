@@ -241,7 +241,6 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener, 
         return null;
     }
 
-
     /**
      * 获取表记录tab
      *

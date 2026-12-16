@@ -127,6 +127,16 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * SqlServer数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -1047,7 +1057,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
-            List<String> sqlList = SqlServerTableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, SqlServerTableCreateSqlGenerator.class);
             for (String sqlStr : sqlList) {
                 this.printSql(sqlStr);
                 statement.executeUpdate(sqlStr);
@@ -1075,7 +1085,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            List<String> sqlList = SqlServerTableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, SqlServerTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2141,7 +2151,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            List<String> sqlList = SqlServerViewCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewCreateSqlGenerator.generateSql(param, SqlServerViewCreateSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -2180,7 +2190,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            List<String> sqlList = SqlServerViewAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBViewAlertSqlGenerator.generateSql(param, SqlServerViewAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3817,7 +3827,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
-            String sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceCreateSqlGenerator.generateSqlSingle(param, SqlServerSequenceCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -3834,7 +3844,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            String sql = SqlServerSequenceAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBSequenceAlertSqlGenerator.generateSqlSingle(param, SqlServerSequenceAlertSqlGenerator.class);
             // 无变化
             if (StringUtil.isBlank(sql)) {
                 return;
@@ -4598,7 +4608,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
-            String sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, SqlServerFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -4612,7 +4622,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -4629,7 +4639,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            String sql = SqlServerFunctionAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, SqlServerFunctionAlertSqlGenerator.class);
             this.printSql(sql);
             connection = this.connection(param.getDbName(), null);
             autoCommit = connection.getAutoCommit();
@@ -4658,7 +4668,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
-            String sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, SqlServerProcedureAlertSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);

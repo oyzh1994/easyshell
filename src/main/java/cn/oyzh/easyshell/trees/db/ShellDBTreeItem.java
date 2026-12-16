@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.event.ShellEventTarget;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
 import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
@@ -138,6 +139,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 // 旧实现（按具体基类逐层判定）依赖以下 import，随实现一并注释保留待清理：
 // import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
@@ -154,7 +156,7 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C>, ShellTableTarget<C>, cn.oyzh.easyshell.db.event.ShellEventTarget<C> {
+public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C>, ShellTableTarget<C>, ShellEventTarget<C> {
 
     /**
      * 构造数据库树节点
@@ -622,38 +624,38 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         }
     }
 
-    /**
-     * 读取函数返回值参数（反射访问方言函数模型的 getReturnParam）
-     */
-    @Override
-    public DBRoutineParam getReturnParam(DBFunction function) {
-        try {
-            Object value = function.getClass().getMethod("getReturnParam").invoke(function);
-            return value instanceof DBRoutineParam p ? p : null;
-        } catch (Exception ex) {
-            return null;
-        }
-    }
+    // /**
+    //  * 读取函数返回值参数（反射访问方言函数模型的 getReturnParam）
+    //  */
+    // @Override
+    // public DBRoutineParam getReturnParam(DBFunction function) {
+    //     try {
+    //         Object value = function.getClass().getMethod("getReturnParam").invoke(function);
+    //         return value instanceof DBRoutineParam p ? p : null;
+    //     } catch (Exception ex) {
+    //         return null;
+    //     }
+    // }
 
-    /**
-     * 写入函数返回值参数（反射访问方言函数模型的 setReturnParam）
-     */
-    @Override
-    public void setReturnParam(DBFunction function, DBRoutineParam returnParam) {
-        try {
-            java.lang.reflect.Method method = null;
-            for (java.lang.reflect.Method m : function.getClass().getMethods()) {
-                if (m.getName().equals("setReturnParam") && m.getParameterCount() == 1) {
-                    method = m;
-                    break;
-                }
-            }
-            if (method != null) {
-                method.invoke(function, returnParam);
-            }
-        } catch (Exception ignored) {
-        }
-    }
+    // /**
+    //  * 写入函数返回值参数（反射访问方言函数模型的 setReturnParam）
+    //  */
+    // @Override
+    // public void setReturnParam(DBFunction function, DBRoutineParam returnParam) {
+    //     try {
+    //         java.lang.reflect.Method method = null;
+    //         for (java.lang.reflect.Method m : function.getClass().getMethods()) {
+    //             if (m.getName().equals("setReturnParam") && m.getParameterCount() == 1) {
+    //                 method = m;
+    //                 break;
+    //             }
+    //         }
+    //         if (method != null) {
+    //             method.invoke(function, returnParam);
+    //         }
+    //     } catch (Exception ignored) {
+    //     }
+    // }
 
     /**
      * 方言函数高级面板路径（无高级特性的方言返回 null）
@@ -1532,7 +1534,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     private String h2PreviewSql(DBTableCreateParam<?> param) {
-        StringBuilder sql = new StringBuilder(H2TableCreateSqlGenerator.generateSqlSingle(param));
+        StringBuilder sql = new StringBuilder(DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class));
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
                 param.getTable().getSchema(), param.tableName(), param.getTable().getComment(), param.getColumns())) {
             sql.append('\n').append(commentSql).append(';');

@@ -69,6 +69,12 @@ public class ShellDBViewDesignTabController extends RichTabController {
     private FXTextArea comment;
 
     /**
+     * 注释页签
+     */
+    @FXML
+    private FixedTab commentTab;
+
+    /**
      * 高级特性容器
      */
     @FXML
@@ -158,9 +164,20 @@ public class ShellDBViewDesignTabController extends RichTabController {
      */
     private void doInit() {
         this.initDefinitionEditor();
+        this.initCommentTab();
         this.initAdvancedPane();
         this.initDBListener();
         this.initInfo();
+    }
+
+    /**
+     * 按方言能力控制注释页签：不支持的方言没有可持久化的视图注释，直接移除页签，
+     * 避免用户编辑后保存无效（MySQL/MariaDB/H2/SQLite）。
+     */
+    private void initCommentTab() {
+        if (!this.target.supportViewComment()) {
+            this.tabPane.removeTab(this.commentTab);
+        }
     }
 
     /**

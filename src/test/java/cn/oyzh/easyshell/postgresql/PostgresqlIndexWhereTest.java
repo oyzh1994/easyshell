@@ -17,6 +17,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * PostgreSQL 表设计索引条件（部分索引）测试。
@@ -29,7 +31,7 @@ public class PostgresqlIndexWhereTest {
     @Test
     public void createTableEmitsPartialIndexWhere() {
         DBTableCreateParam<PostgresqlTable> param = createParam();
-        String sql = String.join("\n", PostgresqlTableCreateSqlGenerator.generateSql(param));
+        String sql = String.join("\n", DBTableCreateSqlGenerator.generateSql(param, PostgresqlTableCreateSqlGenerator.class));
         assertTrue(sql, sql.contains("CREATE INDEX \"idx_a\" ON \"public\".\"t\" (\"a\") WHERE a > 0;"));
         assertFalse(sql, sql.contains("))"));
     }
@@ -38,7 +40,7 @@ public class PostgresqlIndexWhereTest {
     public void alterTableEmitsPartialIndexWhere() {
         DBTableAlertParam<PostgresqlTable> param = new DBTableAlertParam<>(table());
         param.setIndexes(DBIndexs.of(List.of(index())));
-        String sql = String.join("\n", PostgresqlTableAlertSqlGenerator.generateSql(param));
+        String sql = String.join("\n", DBTableAlertSqlGenerator.generateSql(param, PostgresqlTableAlertSqlGenerator.class));
         assertTrue(sql, sql.contains("CREATE INDEX \"idx_a\" ON \"public\".\"t\" (\"a\") WHERE a > 0;"));
         assertFalse(sql, sql.contains("))"));
     }

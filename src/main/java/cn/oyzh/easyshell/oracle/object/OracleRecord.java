@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.oracle.object;
 
-
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
@@ -185,7 +184,6 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
             }
         }
     }
-
 
     @Override
     public DBRecordData getRecordData() {

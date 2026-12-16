@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerConnManager;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
@@ -49,7 +51,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSqlGenerator;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -508,15 +510,32 @@ public class DBClientScopeArchitectureTest {
     @Test
     public void testEventSqlGenerationLivesInGenerators() throws Exception {
         for (String className : List.of(
-                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator",
-                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator")) {
+                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator",
+                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator")) {
             Class<?> generator = Class.forName(className);
-            assertTrue(className + " 应继承 DBSqlGenerator",
-                    DBSqlGenerator.class.isAssignableFrom(generator));
+            assertTrue(className + " 应继承 DBEventCreateSqlGenerator",
+                    DBEventCreateSqlGenerator.class.isAssignableFrom(generator));
             List<String> declared = Stream.of(generator.getDeclaredMethods()).map(Method::getName).toList();
-            for (String name : List.of("generateCreateSql", "generateAlertSql",
-                    "generateRenameSql", "generateCloneSql", "generateDropSql")) {
+            for (String name : List.of("generateInner", "generateCloneSql")) {
                 assertTrue(className + " 缺少 " + name, declared.contains(name));
+            }
+            for (String name : List.of("generateSingle", "generateSqlSingle", "generateSql")) {
+                assertFalse(className + " 不应重复声明模板方法 " + name, declared.contains(name));
+            }
+        }
+        for (String className : List.of(
+                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator",
+                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator")) {
+            Class<?> generator = Class.forName(className);
+            assertTrue(className + " 应继承 DBEventAlertSqlGenerator",
+                    DBEventAlertSqlGenerator.class.isAssignableFrom(generator));
+            List<String> declared = Stream.of(generator.getDeclaredMethods()).map(Method::getName).toList();
+            for (String name : List.of("generateInner",
+                    "generateRenameSql", "generateDropSql")) {
+                assertTrue(className + " 缺少 " + name, declared.contains(name));
+            }
+            for (String name : List.of("generateSingle", "generateSqlSingle", "generateSql")) {
+                assertFalse(className + " 不应重复声明模板方法 " + name, declared.contains(name));
             }
         }
     }

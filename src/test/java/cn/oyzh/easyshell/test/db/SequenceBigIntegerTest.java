@@ -25,6 +25,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 
 public class SequenceBigIntegerTest {
 
@@ -75,8 +77,8 @@ public class SequenceBigIntegerTest {
         assertEquals(CURRENT_VAL, sequence.getCurrentVal());
         assertEquals(CACHE_SIZE, sequence.getCacheSize());
         assertEquals(INCREMENT_BY, sequence.getIncrementBy());
-        assertSequenceSql(OracleSequenceCreateSqlGenerator.generateSqlSingle(createParam(sequence)),
-                OracleSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence)));
+        assertSequenceSql(DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(sequence), OracleSequenceCreateSqlGenerator.class),
+                DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence), OracleSequenceAlertSqlGenerator.class));
     }
 
     /**
@@ -90,7 +92,7 @@ public class SequenceBigIntegerTest {
 
         DBSequenceAlertParam<OracleSequence> param = alertParam(changed);
         param.setOriginalSequence(original);
-        String sql = OracleSequenceAlertSqlGenerator.generateSqlSingle(param);
+        String sql = DBSequenceAlertSqlGenerator.generateSqlSingle(param, OracleSequenceAlertSqlGenerator.class);
 
         assertFalse(sql.contains(" MINVALUE "));
         assertTrue(sql.contains(" MAXVALUE " + changed.getMaxVal()));
@@ -111,12 +113,12 @@ public class SequenceBigIntegerTest {
         param.setOriginalSequence(original);
 
         param.setRestartSupported(true);
-        List<String> modernSql = OracleSequenceAlertSqlGenerator.generateSql(param);
+        List<String> modernSql = DBSequenceAlertSqlGenerator.generateSql(param, OracleSequenceAlertSqlGenerator.class);
         assertEquals(1, modernSql.size());
         assertTrue(modernSql.getFirst().contains(" RESTART START WITH 1000"));
 
         param.setRestartSupported(false);
-        List<String> legacySql = OracleSequenceAlertSqlGenerator.generateSql(param);
+        List<String> legacySql = DBSequenceAlertSqlGenerator.generateSql(param, OracleSequenceAlertSqlGenerator.class);
         assertEquals(1, legacySql.size());
         String fallback = legacySql.getFirst();
         assertFalse(fallback.contains(" RESTART "));
@@ -137,8 +139,8 @@ public class SequenceBigIntegerTest {
         assertEquals(CURRENT_VAL, sequence.getCurrentVal());
         assertEquals(CACHE_SIZE, sequence.getCacheSize());
         assertEquals(INCREMENT_BY, sequence.getIncrementBy());
-        assertSequenceSql(DamengSequenceCreateSqlGenerator.generateSqlSingle(createParam(sequence)),
-                DamengSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence)));
+        assertSequenceSql(DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(sequence), DamengSequenceCreateSqlGenerator.class),
+                DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence), DamengSequenceAlertSqlGenerator.class));
     }
 
     /**
@@ -153,8 +155,8 @@ public class SequenceBigIntegerTest {
         assertEquals(CURRENT_VAL, sequence.getCurrentVal());
         assertEquals(CACHE_SIZE, sequence.getCacheSize());
         assertEquals(INCREMENT_BY, sequence.getIncrementBy());
-        assertSequenceSql(PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(createParam(sequence)),
-                PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence)));
+        assertSequenceSql(DBSequenceCreateSqlGenerator.generateSqlSingle(createParam(sequence), PostgresqlSequenceCreateSqlGenerator.class),
+                DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence), PostgresqlSequenceAlertSqlGenerator.class));
     }
 
     /**

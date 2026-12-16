@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.h2.schema;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Index;
 import cn.oyzh.easyshell.h2.object.H2Routine;
@@ -48,6 +49,7 @@ import javafx.scene.control.TreeItem;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 
 /**
  * H2 模式节点。
@@ -237,7 +239,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      */
     @Override
     public String alertSequenceSql(DBSequenceAlertParam<?> param) {
-        return H2SequenceSqlGenerator.generateSqlSingle(param);
+        return DBSequenceAlertSqlGenerator.generateSqlSingle(param, H2SequenceAlertSqlGenerator.class);
     }
 
     // ===== 对象查询 =====
@@ -327,7 +329,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
     // 旧实现：函数/过程分组查找已由 ShellDBTreeItem#getFunctionTypeChild/#getProcedureTypeChild 统一提供，原文注释保留待清理
 
     // 旧实现：序列分组已由 ShellDBSchemaTreeItem#getSequenceTypeChild 统一提供，原文注释保留待清理
-
 
     // ===== 表结构变更 =====
 

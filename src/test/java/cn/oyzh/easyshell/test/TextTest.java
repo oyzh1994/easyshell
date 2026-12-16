@@ -13,7 +13,6 @@ import java.nio.charset.Charset;
  */
 public class TextTest {
 
-
     // 从模块列表中提取模块名并拼接为字符串数组格式
     @Test
     public void test() {

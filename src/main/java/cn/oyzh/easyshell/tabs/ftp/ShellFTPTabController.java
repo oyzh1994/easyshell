@@ -353,7 +353,6 @@ public class ShellFTPTabController extends ShellBaseTabController {
         }
     }
 
-
     /**
      * 隐藏文件
      */

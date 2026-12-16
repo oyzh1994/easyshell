@@ -38,7 +38,6 @@ public class ShellValkeyClientInfoTabController extends SubTabController {
     @FXML
     private FXTableView<ShellValkeyClientItem> listTable;
 
-
     /**
      * 执行初始化
      *

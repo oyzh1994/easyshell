@@ -68,6 +68,8 @@ public class ShellWebdavSardine extends SardineImpl implements Closeable {
                               ShellProxyConfig proxyConfig
     ) {
         this.timeout = timeout;
+        // TODO(reflect): SardineImpl 的凭据构造方法是 protected、builder 是父类私有字段，
+        //     二者都没有公开扩展点；仅在构造阶段反射注入，失败会直接暴露配置错误。
         Method method = ReflectUtil.getMethod(SardineImpl.class,
                 "createDefaultCredentialsProvider",
                 String.class,

@@ -26,6 +26,8 @@ import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 
 /**
  * 存储过程设计目标契约。
@@ -176,14 +178,14 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
      */
     default String createProcedureSql(DBProcedureCreateParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2ProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MysqlProcedureCreateSqlGenerator.class);
+            case MARIADB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MariadbProcedureCreateSqlGenerator.class);
+            case POSTGRESQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PostgresqlProcedureCreateSqlGenerator.class);
+            case ORACLE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OracleProcedureCreateSqlGenerator.class);
+            case SQLSERVER -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
+            case DB2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, Db2ProcedureCreateSqlGenerator.class);
+            case DAMENG -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, DamengProcedureCreateSqlGenerator.class);
+            case H2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, H2ProcedureCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure create preview is not supported by " + this.getDialect());
         };
     }
@@ -196,14 +198,14 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
      */
     default String alertProcedureSql(DBProcedureAlertParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2ProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MysqlProcedureAlertSqlGenerator.class);
+            case MARIADB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MariadbProcedureAlertSqlGenerator.class);
+            case POSTGRESQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PostgresqlProcedureAlertSqlGenerator.class);
+            case ORACLE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OracleProcedureAlertSqlGenerator.class);
+            case SQLSERVER -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, SqlServerProcedureAlertSqlGenerator.class);
+            case DB2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, Db2ProcedureAlertSqlGenerator.class);
+            case DAMENG -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, DamengProcedureAlertSqlGenerator.class);
+            case H2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, H2ProcedureAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure alert preview is not supported by " + this.getDialect());
         };
     }

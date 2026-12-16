@@ -25,6 +25,7 @@ import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -132,8 +133,8 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
                 .map(SQLiteTable::getName)
                 .toList());
         this.returnType.setDialect(DBDialect.SQLITE);
-        this.generatedStorage.getItems().setAll("VIRTUAL", "STORED");
-        this.generatedStorage.setValue(StringUtil.blankToDefault(this.function.getGeneratedStorage(), "VIRTUAL"));
+        this.generatedStorage.setItem(List.of("VIRTUAL", "STORED"));
+        this.generatedStorage.value(StringUtil.blankToDefault(this.function.getGeneratedStorage(), "VIRTUAL"));
         this.targetTable.text(StringUtil.blankToDefault(this.function.getTargetTable(), ""));
         String returnType = StringUtil.blankToDefault(this.function.getReturnType(), "TEXT");
         if (!this.returnType.getItems().contains(returnType)) {

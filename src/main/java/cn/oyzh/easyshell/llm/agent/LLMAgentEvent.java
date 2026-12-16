@@ -11,5 +11,4 @@ public record LLMAgentEvent(LLMAgentEventType type,
                             int totalSteps,
                             String objective) {
 
-
 }

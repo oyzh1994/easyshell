@@ -1,6 +1,5 @@
 //package cn.oyzh.easyshell.data.dameng.dto;
 
-
 //import cn.oyzh.easyshell.dameng.object.DamengColumn;
 
 ///**

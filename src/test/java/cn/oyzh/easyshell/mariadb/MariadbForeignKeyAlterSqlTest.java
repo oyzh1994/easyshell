@@ -13,6 +13,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * MariaDB 修改表时外键语句顺序测试。
@@ -47,7 +48,7 @@ public class MariadbForeignKeyAlterSqlTest {
         DBTableAlertParam<MariadbTable> param = new DBTableAlertParam<>(table);
         param.setForeignKeys(DBForeignKeys.of(List.of(foreignKey)));
 
-        List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, MariadbTableAlertSqlGenerator.class);
 
         assertEquals(sqlList.toString(), 2, sqlList.size());
         assertTrue(sqlList.get(0), sqlList.get(0).contains("DROP FOREIGN KEY `fk_7b2cc`"));

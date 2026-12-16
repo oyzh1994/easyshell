@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2View;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 
 import java.util.List;
@@ -15,63 +15,21 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-03
  */
-public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
+public class H2ViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
     public H2ViewCreateSqlGenerator( ) {
         super(DBDialect.H2);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建视图参数
      */
-    private void _generate(DBViewCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBViewCreateParam<?> param) {
         this.sqlBuilder.append(createView(
                 StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName()),
                 param.getViewName(), param.getView().getDefinition()));
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBViewCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 创建视图参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBViewCreateParam<?> param) {
-        return new H2ViewCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建视图参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBViewCreateParam<?> param) {
-        return new H2ViewCreateSqlGenerator().generateSingle(param);
     }
 
     /**

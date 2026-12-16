@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.zk;
 
-
 import cn.oyzh.fx.db.query.DBQueryPromptItem;
 
 /**

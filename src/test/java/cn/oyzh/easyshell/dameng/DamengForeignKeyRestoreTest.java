@@ -20,6 +20,7 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * 达梦外键修改失败后的旧外键补偿回归测试。
@@ -247,7 +248,7 @@ public class DamengForeignKeyRestoreTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("object_test");
         param.setForeignKeys(DBForeignKeys.of(List.of(changed)));
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
 
         String tempName = "fk_2ba96__EASYSHELL_VERIFY";
         String addTemp = "ADD CONSTRAINT \"" + tempName + "\"";
@@ -291,7 +292,7 @@ public class DamengForeignKeyRestoreTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("object_test");
         param.setForeignKeys(DBForeignKeys.of(List.of(changed)));
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
 
         String tempName = "fk_2ba96__EASYSHELL_VERIFY";
         int addAt = -1;
@@ -334,7 +335,7 @@ public class DamengForeignKeyRestoreTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("object_test");
         param.setForeignKeys(DBForeignKeys.of(List.of(created)));
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
 
         String expected = sqlList.stream()
                 .filter(s -> s.contains("ADD CONSTRAINT \"fk_new\""))

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlCheck;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlIndex;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
@@ -27,15 +27,19 @@ import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -57,8 +61,11 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
 
 /**
  * MySQL 客户端契约集成测试。
@@ -157,6 +164,11 @@ public class MysqlClientContractIntegrationTest {
 
         MysqlView selected = client.selectView(client.viewParam(DATABASE, null, "contract_view"));
         assertNotNull(selected);
+        // MySQL 视图不支持注释，TABLE_COMMENT 固定为 "VIEW"，不应被当作视图注释回填
+        assertNull("MySQL 视图不应回填伪注释", selected.getComment());
+        List<MysqlView> selectedViews = client.selectViews(client.viewParam(DATABASE, null, "contract_view"));
+        assertFalse(selectedViews.isEmpty());
+        assertNull("MySQL 视图列表不应回填伪注释", selectedViews.get(0).getComment());
         assertTrue(client.existView(client.view(DATABASE, null, "contract_view")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, null, "contract_view")).isEmpty());
         assertTrue(client.viewSize(DATABASE, null) >= 1);
@@ -242,6 +254,7 @@ public class MysqlClientContractIntegrationTest {
         function.setDbName(DATABASE);
         function.setName("contract_function");
         function.setCharacteristic("DETERMINISTIC");
+        function.setComment("contract function comment");
         function.setDefinition("BEGIN RETURN 42; END");
         MysqlRoutineParam returnParam = new MysqlRoutineParam();
         returnParam.setType("INT");
@@ -254,6 +267,19 @@ public class MysqlClientContractIntegrationTest {
         MysqlFunction plainFunction = client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "contract_function"));
         assertNotNull(plainFunction);
         assertNull(plainFunction.getCreateDefinition());
+        // MySQL 例程注释存于 ROUTINE_COMMENT，设计页依赖回读展示，缺失会导致「打开即空白、保存清空注释」
+        assertEquals("contract function comment", plainFunction.getComment());
+        DBFunction listedFunction = client.selectFunctions(DATABASE, null).stream()
+                .filter(item -> "contract_function".equals(item.getName()))
+                .findFirst().orElse(null);
+        assertNotNull(listedFunction);
+        assertEquals("contract function comment", listedFunction.getComment());
+        DBFunctionAlertParam<MysqlFunction> functionAlert = new DBFunctionAlertParam<>(DATABASE, null);
+        function.setComment("contract function comment updated");
+        functionAlert.setFunction(function);
+        client.alertFunction(functionAlert);
+        assertEquals("contract function comment updated",
+                client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "contract_function")).getComment());
         MysqlFunction fullFunction = client.selectFunction(client.functionParam(DATABASE, null, "contract_function"));
         assertNotNull(fullFunction);
         assertTrue(fullFunction.getCreateDefinition(), fullFunction.getCreateDefinition().toUpperCase(Locale.ROOT).contains("CREATE DEFINER"));
@@ -268,6 +294,7 @@ public class MysqlClientContractIntegrationTest {
         procedure.setDbName(DATABASE);
         procedure.setName("contract_procedure");
         procedure.setCharacteristic("DETERMINISTIC");
+        procedure.setComment("contract procedure comment");
         procedure.setDefinition("BEGIN SELECT 1; END");
         DBProcedureCreateParam<MysqlProcedure> procedureParam = new DBProcedureCreateParam<>(DATABASE, null);
         procedureParam.setProcedure(procedure);
@@ -277,6 +304,18 @@ public class MysqlClientContractIntegrationTest {
         MysqlProcedure plainProcedure = client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "contract_procedure"));
         assertNotNull(plainProcedure);
         assertNull(plainProcedure.getCreateDefinition());
+        assertEquals("contract procedure comment", plainProcedure.getComment());
+        DBProcedure listedProcedure = client.selectProcedures(DATABASE, null).stream()
+                .filter(item -> "contract_procedure".equals(item.getName()))
+                .findFirst().orElse(null);
+        assertNotNull(listedProcedure);
+        assertEquals("contract procedure comment", listedProcedure.getComment());
+        DBProcedureAlertParam<MysqlProcedure> procedureAlert = new DBProcedureAlertParam<>(DATABASE, null);
+        procedure.setComment("contract procedure comment updated");
+        procedureAlert.setProcedure(procedure);
+        client.alertProcedure(procedureAlert);
+        assertEquals("contract procedure comment updated",
+                client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "contract_procedure")).getComment());
         MysqlProcedure fullProcedure = client.selectProcedure(client.procedureParam(DATABASE, null, "contract_procedure"));
         assertNotNull(fullProcedure);
         assertTrue(fullProcedure.getCreateDefinition(), fullProcedure.getCreateDefinition().toUpperCase(Locale.ROOT).contains("CREATE DEFINER"));
@@ -329,7 +368,7 @@ public class MysqlClientContractIntegrationTest {
         DBEvent selected = client.selectEvent(client.eventParam(DATABASE, null, eventName));
         assertNotNull(selected);
         assertTrue(client.eventSize(DATABASE, null) >= 1);
-        assertTrue(MysqlEventSqlGenerator.generateCreateSql(createParam).toUpperCase(Locale.ROOT).contains("CREATE"));
+        assertTrue(DBEventCreateSqlGenerator.generateSqlSingle(createParam, MysqlEventCreateSqlGenerator.class).toUpperCase(Locale.ROOT).contains("CREATE"));
         assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase(Locale.ROOT).contains("EVENT"));
 
         selected.setDefinition("UPDATE `" + tableName + "` SET `name` = 'changed'");
@@ -338,7 +377,7 @@ public class MysqlClientContractIntegrationTest {
         System.out.println("DEBUG-EV type=" + selected.getType() + " at=" + selected.getExecuteAt()
                 + " status=" + selected.getEventStatus() + " oncompl=" + selected.getOnCompletion()
                 + " iv=" + selected.getIntervalValue() + " if=" + selected.getIntervalField());
-        System.out.println("DEBUG-ALERT=" + MysqlEventSqlGenerator.generateAlertSql(alertParam).replace("\n", " | "));
+        System.out.println("DEBUG-ALERT=" + DBEventAlertSqlGenerator.generateSqlSingle(alertParam, MysqlEventAlertSqlGenerator.class).replace("\n", " | "));
         client.alertEvent(alertParam);
         assertNotNull(client.selectEvent(new DBEventSelectParam(DATABASE, null, eventName)));
 

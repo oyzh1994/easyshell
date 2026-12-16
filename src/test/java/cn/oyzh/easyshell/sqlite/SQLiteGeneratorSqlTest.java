@@ -25,6 +25,12 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * SQLite SQL生成器测试。
@@ -39,17 +45,17 @@ public class SQLiteGeneratorSqlTest {
     @Test
     public void testTableGenerateApi() {
         DBTableCreateParam<SQLiteTable> createParam = this.createTableParam();
-        List<String> createSqlList = SQLiteTableCreateSqlGenerator.generateSql(createParam);
+        List<String> createSqlList = DBTableCreateSqlGenerator.generateSql(createParam, SQLiteTableCreateSqlGenerator.class);
         assertEquals(1, createSqlList.size());
         assertEquals(1, count(createSqlList.getFirst(), "CREATE TABLE"));
 
-        String createSql = SQLiteTableCreateSqlGenerator.generateSqlSingle(createParam);
+        String createSql = DBTableCreateSqlGenerator.generateSqlSingle(createParam, SQLiteTableCreateSqlGenerator.class);
         assertEquals(1, count(createSql, "CREATE TABLE"));
 
         DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(createParam.getTable());
         alertParam.setTable(createParam.getTable());
         alertParam.setColumns(createParam.getColumns());
-        List<String> alertSqlList = SQLiteTableAlertSqlGenerator.generateSql(alertParam);
+        List<String> alertSqlList = DBTableAlertSqlGenerator.generateSql(alertParam, SQLiteTableAlertSqlGenerator.class);
         assertEquals(1, alertSqlList.size());
         assertTrue(alertSqlList.getFirst().startsWith("BEGIN;"));
         assertTrue(alertSqlList.getFirst().endsWith("COMMIT;"));
@@ -101,7 +107,7 @@ public class SQLiteGeneratorSqlTest {
         DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(List.of(renamed)));
-        String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam, SQLiteTableAlertSqlGenerator.class);
 
         assertTrue(sql.contains("CHECK (\"aget\" > 5)"));
         assertTrue(sql.contains("INSERT INTO \"__easyshell_new_"));
@@ -129,7 +135,7 @@ public class SQLiteGeneratorSqlTest {
         DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(List.of(id, keep, removed)));
-        String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
+        String sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam, SQLiteTableAlertSqlGenerator.class);
 
         // 重建表定义保留 id、name，不含被删的 note
         assertTrue(sql.contains("\"id\" INTEGER PRIMARY KEY"));
@@ -150,16 +156,16 @@ public class SQLiteGeneratorSqlTest {
         view.setDefinition("SELECT 1 AS value");
 
         DBViewCreateParam<SQLiteView> createParam = new DBViewCreateParam<>(view);
-        List<String> createSqlList = SQLiteViewCreateSqlGenerator.generateSql(createParam);
-        assertEquals(List.of(SQLiteViewCreateSqlGenerator.generateSqlSingle(createParam)), createSqlList);
+        List<String> createSqlList = DBViewCreateSqlGenerator.generateSql(createParam, SQLiteViewCreateSqlGenerator.class);
+        assertEquals(List.of(DBViewCreateSqlGenerator.generateSqlSingle(createParam, SQLiteViewCreateSqlGenerator.class)), createSqlList);
 
         DBViewAlertParam<SQLiteView> alertParam = new DBViewAlertParam<>(view);
-        List<String> alertSqlList = SQLiteViewAlertSqlGenerator.generateSql(alertParam);
+        List<String> alertSqlList = DBViewAlertSqlGenerator.generateSql(alertParam, SQLiteViewAlertSqlGenerator.class);
         assertEquals(2, alertSqlList.size());
         assertTrue(alertSqlList.getFirst().startsWith("DROP VIEW IF EXISTS "));
         assertTrue(alertSqlList.getLast().startsWith("CREATE VIEW "));
 
-        String alertSql = SQLiteViewAlertSqlGenerator.generateSqlSingle(alertParam);
+        String alertSql = DBViewAlertSqlGenerator.generateSqlSingle(alertParam, SQLiteViewAlertSqlGenerator.class);
         assertTrue(alertSql.indexOf("DROP VIEW IF EXISTS ") < alertSql.indexOf("CREATE VIEW "));
     }
 
@@ -189,16 +195,16 @@ public class SQLiteGeneratorSqlTest {
         DBFunctionCreateParam<SQLiteFunction> createParam = new DBFunctionCreateParam<>(null, null);
         createParam.setFunction(function);
         assertEquals("CREATE VIEW \"simple_view\" AS\nSELECT 1 AS value;",
-                SQLiteFunctionCreateSqlGenerator.generateSqlSingle(createParam));
+                DBFunctionCreateSqlGenerator.generateSqlSingle(createParam, SQLiteFunctionCreateSqlGenerator.class));
 
         DBFunctionAlertParam<SQLiteFunction> alertParam = new DBFunctionAlertParam<>(null, null);
         alertParam.setFunction(function);
-        List<String> alertSqlList = SQLiteFunctionAlertSqlGenerator.generateSql(alertParam);
+        List<String> alertSqlList = DBFunctionAlertSqlGenerator.generateSql(alertParam, SQLiteFunctionAlertSqlGenerator.class);
         assertEquals(2, alertSqlList.size());
         assertTrue(alertSqlList.getFirst().startsWith("DROP VIEW IF EXISTS "));
         assertTrue(alertSqlList.getLast().startsWith("CREATE VIEW "));
 
-        String alertSql = SQLiteFunctionAlertSqlGenerator.generateSqlSingle(alertParam);
+        String alertSql = DBFunctionAlertSqlGenerator.generateSqlSingle(alertParam, SQLiteFunctionAlertSqlGenerator.class);
         assertTrue(alertSql.startsWith("DROP VIEW IF EXISTS \"simple_view\";"));
         assertTrue(alertSql.indexOf("CREATE VIEW ") > alertSql.indexOf("DROP VIEW IF EXISTS "));
     }
@@ -220,7 +226,7 @@ public class SQLiteGeneratorSqlTest {
         param.setFunction(function);
         assertEquals("ALTER TABLE \" raw_table \" ADD COLUMN \" raw_name \" REAL "
                         + "GENERATED ALWAYS AS ( price * 2 ) invalid;",
-                SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
+                DBFunctionCreateSqlGenerator.generateSqlSingle(param, SQLiteFunctionCreateSqlGenerator.class));
 
         SQLiteFunction invalid = new SQLiteFunction();
         invalid.setName("bad");

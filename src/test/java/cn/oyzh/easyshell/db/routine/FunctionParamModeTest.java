@@ -27,6 +27,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 
 /**
  * 函数参数模式能力矩阵测试：
@@ -108,7 +110,7 @@ public class FunctionParamModeTest {
         function.setReturnParam(returnParam);
         DBFunctionCreateParam<MariadbFunction> param = new DBFunctionCreateParam<>("qa", null);
         param.setFunction(function);
-        String sql = MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
+        String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
         assertTrue(sql, sql.contains("`p_in` INT"));
         assertFalse(sql, sql.contains("IN `p_in` INT"));
         assertTrue(sql, sql.contains("OUT `p_out` INT"));
@@ -116,7 +118,7 @@ public class FunctionParamModeTest {
 
         DBFunctionAlertParam<MariadbFunction> alertParam = new DBFunctionAlertParam<>("qa", null);
         alertParam.setFunction(function);
-        String alertSql = MariadbFunctionAlertSqlGenerator.generateSqlSingle(alertParam);
+        String alertSql = DBFunctionAlertSqlGenerator.generateSqlSingle(alertParam, MariadbFunctionAlertSqlGenerator.class);
         assertTrue(alertSql, alertSql.contains("OUT `p_out` INT"));
         assertTrue(alertSql, alertSql.contains("INOUT `p_io` INT"));
     }

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.dameng.generator.sequence;
 
 import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -16,18 +16,18 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-10-21
  */
-public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
+public class DamengSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerator {
     public DamengSequenceAlertSqlGenerator( ) {
         super(DBDialect.DAMENG);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改序列参数
      */
-    private void _generate(DBSequenceAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceAlertParam<?> param) {
         DamengSequence sequence = (DamengSequence) param.getSequence();
         DamengSequence original = param.originalSequence();
         String prefix = "ALTER SEQUENCE "
@@ -91,47 +91,5 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
         }
         return (min == null || value.compareTo(min) >= 0)
                 && (max == null || value.compareTo(max) <= 0);
-    }
-
-    /**
-     * 生成表修改SQL列表
-     *
-     * @param param 表修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBSequenceAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成建序列SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBSequenceAlertParam<?> param) {
-        return new DamengSequenceAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceAlertParam<?> param) {
-        return new DamengSequenceAlertSqlGenerator().generateSingle(param);
     }
 }

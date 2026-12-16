@@ -13,7 +13,6 @@ import cn.oyzh.easyshell.trees.redis.root.ShellRedisRootTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
 
-
 /**
  * redis树节点过滤器
  *

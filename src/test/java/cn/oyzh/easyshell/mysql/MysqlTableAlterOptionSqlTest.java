@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * MySQL 修改表时表选项（注释/字符集等）的分隔符测试。
@@ -109,6 +110,6 @@ public class MysqlTableAlterOptionSqlTest {
             check.setCreated(true);
             param.setChecks(DBChecks.of(List.of(check)));
         }
-        return String.join("\n", MysqlTableAlertSqlGenerator.generateSql(param));
+        return String.join("\n", DBTableAlertSqlGenerator.generateSql(param, MysqlTableAlertSqlGenerator.class));
     }
 }

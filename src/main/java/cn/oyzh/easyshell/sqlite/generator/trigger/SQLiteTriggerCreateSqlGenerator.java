@@ -1,10 +1,8 @@
 package cn.oyzh.easyshell.sqlite.generator.trigger;
 
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
-import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.Locale;
 
@@ -14,11 +12,13 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteTriggerCreateSqlGenerator extends DBSqlGenerator {
-    public SQLiteTriggerCreateSqlGenerator( ) {
-        super(DBDialect.SQLITE);
-    }
+public final class SQLiteTriggerCreateSqlGenerator {
 
+    /**
+     * 构造SQLiteTriggerCreateSqlGenerator实例
+     */
+    private SQLiteTriggerCreateSqlGenerator() {
+    }
 
     /**
      * 生成SQL片段。
@@ -26,31 +26,19 @@ public class SQLiteTriggerCreateSqlGenerator extends DBSqlGenerator {
      * @param trigger   触发器对象
      * @param tableName 表名
      */
-    private void _generate(SQLiteTrigger trigger, String tableName) {
+    private static void appendSql(StringBuilder builder, SQLiteTrigger trigger, String tableName) {
         String policy = StringUtil.blankToDefault(trigger.getPolicy(), "AFTER INSERT")
                 .trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
         String body = trigger.triggerBody();
-        this.sqlBuilder.append("CREATE TRIGGER ")
+        builder.append("CREATE TRIGGER ")
                 .append(SQLiteGeneratorUtil.quote(trigger.getName()))
                 .append(' ').append(policy)
                 .append(" ON ").append(SQLiteGeneratorUtil.quote(tableName))
                 .append("\nBEGIN\n").append(body);
         if (!body.endsWith(";")) {
-            this.sqlBuilder.append(';');
+            builder.append(';');
         }
-        this.sqlBuilder.append("\nEND;");
-    }
-
-    /**
-     * 生成单条SQL。
-     *
-     * @param trigger   触发器对象
-     * @param tableName 表名
-     * @return SQL语句
-     */
-    public String generateSingle(SQLiteTrigger trigger, String tableName) {
-        this._generate(trigger, tableName);
-        return this.buildSqlSingle();
+        builder.append("\nEND;");
     }
 
     /**
@@ -61,6 +49,8 @@ public class SQLiteTriggerCreateSqlGenerator extends DBSqlGenerator {
      * @return SQL语句
      */
     public static String generateSqlSingle(SQLiteTrigger trigger, String tableName) {
-        return new SQLiteTriggerCreateSqlGenerator().generateSingle(trigger, tableName);
+        StringBuilder builder = new StringBuilder();
+        appendSql(builder, trigger, tableName);
+        return builder.toString().trim();
     }
 }

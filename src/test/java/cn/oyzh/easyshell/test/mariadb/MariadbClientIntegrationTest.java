@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
-import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
+import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
@@ -43,7 +43,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
-import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * MariaDB JDBC、元数据、SQL、记录与数据库对象集成测试

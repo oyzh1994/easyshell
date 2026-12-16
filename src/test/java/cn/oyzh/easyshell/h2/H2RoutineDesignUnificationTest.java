@@ -10,7 +10,6 @@ import cn.oyzh.easyshell.h2.generator.routine.H2RoutineSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.tabs.h2.routine.H2RoutineAdvancedSupport;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
@@ -29,6 +28,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 
 /**
  * H2 函数/过程统一设计页的纯业务映射测试。
@@ -158,7 +161,7 @@ public class H2RoutineDesignUnificationTest {
         H2RoutineAdvancedSupport.apply(routine, true, "java.lang.Math.abs", true);
         DBFunctionAlertParam<H2Routine> alertParam = new DBFunctionAlertParam<>(null, "PUBLIC");
         alertParam.setFunction(routine);
-        String alert = H2FunctionAlertSqlGenerator.generateSqlSingle(alertParam);
+        String alert = DBFunctionAlertSqlGenerator.generateSqlSingle(alertParam, H2FunctionAlertSqlGenerator.class);
         assertTrue(alert, alert.startsWith("DROP ALIAS IF EXISTS \"PUBLIC\".\"alert_ext\";\n"));
         assertTrue(alert, alert.contains("CREATE ALIAS \"PUBLIC\".\"alert_ext\" DETERMINISTIC FOR 'java.lang.Math.abs';"));
         assertFalse(alert, alert.contains(" AS "));
@@ -168,18 +171,17 @@ public class H2RoutineDesignUnificationTest {
         source.setDefinition("int evaluate(int value) { return value; }");
         DBFunctionAlertParam<H2Routine> sourceParam = new DBFunctionAlertParam<>(null, null);
         sourceParam.setFunction(source);
-        String sourceAlert = H2FunctionAlertSqlGenerator.generateSqlSingle(sourceParam);
+        String sourceAlert = DBFunctionAlertSqlGenerator.generateSqlSingle(sourceParam, H2FunctionAlertSqlGenerator.class);
         assertTrue(sourceAlert, sourceAlert.contains("\nCREATE ALIAS \"alert_src\" AS 'int evaluate"));
         assertTrue(sourceAlert, sourceAlert.endsWith(";"));
     }
 
     @Test
     public void h2RoutineGeneratorsFollowDialectStructure() throws Exception {
-        assertTrue(DBSqlGenerator.class.isAssignableFrom(H2RoutineSqlGenerator.class));
-        assertTrue(H2RoutineSqlGenerator.class.isAssignableFrom(H2FunctionCreateSqlGenerator.class));
-        assertTrue(H2RoutineSqlGenerator.class.isAssignableFrom(H2FunctionAlertSqlGenerator.class));
-        assertTrue(H2RoutineSqlGenerator.class.isAssignableFrom(H2ProcedureCreateSqlGenerator.class));
-        assertTrue(H2RoutineSqlGenerator.class.isAssignableFrom(H2ProcedureAlertSqlGenerator.class));
+        assertTrue(DBFunctionCreateSqlGenerator.class.isAssignableFrom(H2FunctionCreateSqlGenerator.class));
+        assertTrue(DBFunctionAlertSqlGenerator.class.isAssignableFrom(H2FunctionAlertSqlGenerator.class));
+        assertTrue(DBProcedureCreateSqlGenerator.class.isAssignableFrom(H2ProcedureCreateSqlGenerator.class));
+        assertTrue(DBProcedureAlertSqlGenerator.class.isAssignableFrom(H2ProcedureAlertSqlGenerator.class));
         assertEquals(DBDialect.H2, new H2FunctionCreateSqlGenerator().getDialect());
 
         H2Routine routine = new H2Routine();
@@ -191,10 +193,10 @@ public class H2RoutineDesignUnificationTest {
         DBFunctionAlertParam<H2Routine> fAlert = new DBFunctionAlertParam<>(null, "PUBLIC");
         fAlert.setFunction(routine);
         String createSql = "CREATE ALIAS \"PUBLIC\".\"structure_fn\" AS 'int evaluate(int v) { return v; }';";
-        assertEquals(createSql, H2FunctionCreateSqlGenerator.generateSqlSingle(fCreate));
+        assertEquals(createSql, DBFunctionCreateSqlGenerator.generateSqlSingle(fCreate, H2FunctionCreateSqlGenerator.class));
         assertEquals("DROP ALIAS IF EXISTS \"PUBLIC\".\"structure_fn\";\n" + createSql,
-                H2FunctionAlertSqlGenerator.generateSqlSingle(fAlert));
-        assertEquals(2, H2FunctionAlertSqlGenerator.generateSql(fAlert).size());
+                DBFunctionAlertSqlGenerator.generateSqlSingle(fAlert, H2FunctionAlertSqlGenerator.class));
+        assertEquals(2, DBFunctionAlertSqlGenerator.generateSql(fAlert, H2FunctionAlertSqlGenerator.class).size());
 
         H2Routine procedure = new H2Routine();
         procedure.setSchema("PUBLIC");
@@ -204,11 +206,11 @@ public class H2RoutineDesignUnificationTest {
         pCreate.setProcedure(procedure);
         DBProcedureAlertParam<H2Routine> pAlert = new DBProcedureAlertParam<>(null, "PUBLIC");
         pAlert.setProcedure(procedure);
-        assertTrue(H2ProcedureCreateSqlGenerator.generateSqlSingle(pCreate).startsWith("CREATE ALIAS"));
-        String procedureAlertSql = H2ProcedureAlertSqlGenerator.generateSqlSingle(pAlert);
+        assertTrue(DBProcedureCreateSqlGenerator.generateSqlSingle(pCreate, H2ProcedureCreateSqlGenerator.class).startsWith("CREATE ALIAS"));
+        String procedureAlertSql = DBProcedureAlertSqlGenerator.generateSqlSingle(pAlert, H2ProcedureAlertSqlGenerator.class);
         assertTrue(procedureAlertSql.startsWith("DROP ALIAS IF EXISTS \"PUBLIC\".\"structure_proc\";\n"));
         assertTrue(procedureAlertSql.endsWith(";"));
-        assertEquals(2, H2ProcedureAlertSqlGenerator.generateSql(pAlert).size());
+        assertEquals(2, DBProcedureAlertSqlGenerator.generateSql(pAlert, H2ProcedureAlertSqlGenerator.class).size());
 
         List<String> oldSource = Files.readAllLines(Paths.get(
                 "src/main/java/cn/oyzh/easyshell/h2/generator/function/H2FunctionSqlGenerator.java"));

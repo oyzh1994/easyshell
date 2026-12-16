@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -20,18 +20,18 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-22
  */
-public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
+public class SqlServerProcedureAlertSqlGenerator extends DBProcedureAlertSqlGenerator {
     public SqlServerProcedureAlertSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(DBProcedureAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBProcedureAlertParam<?> param) {
         SqlServerProcedure procedure = (SqlServerProcedure) param.getProcedure();
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
         String fullName = DBUtil.wrap(schema, procedure.getName(), this.getDialect());
@@ -113,47 +113,5 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改存储过程参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBProcedureAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改存储过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改存储过程参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBProcedureAlertParam<?> param) {
-        return new SqlServerProcedureAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改存储过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureAlertParam<?> param) {
-        return new SqlServerProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -20,18 +20,18 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-22
  */
-public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
+public class SqlServerProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerator {
     public SqlServerProcedureCreateSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(DBProcedureCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBProcedureCreateParam<?> param) {
         SqlServerProcedure procedure = (SqlServerProcedure) param.getProcedure();
         String definition = ShellSqlServerHelper.normalizeProcedureDefinition(procedure.getDefinition());
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
@@ -111,26 +111,5 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建存储过程参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBProcedureCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建存储过程参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBProcedureCreateParam<?> param) {
-        return new SqlServerProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

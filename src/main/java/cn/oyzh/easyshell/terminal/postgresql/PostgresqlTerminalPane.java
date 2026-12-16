@@ -175,7 +175,6 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         });
     }
 
-
     /**
      * 是否临时连接
      *

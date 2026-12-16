@@ -1,11 +1,9 @@
 package cn.oyzh.easyshell.util.sqlserver;
 
-
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumnField;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-
 
 /**
  * SqlServer字段类型工具类

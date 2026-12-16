@@ -55,6 +55,8 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 
 /**
  * Oracle数据库树模式节点
@@ -293,7 +295,6 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     }
 
     // 旧实现：序列分组已由 ShellDBSchemaTreeItem#getSequenceTypeChild 统一提供，原文注释保留待清理
-
 
     // ===== 表操作 =====
 
@@ -1040,12 +1041,12 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public String createSequenceSql(DBSequenceCreateParam<?> param) {
-        return OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
+        return DBSequenceCreateSqlGenerator.generateSqlSingle(param, OracleSequenceCreateSqlGenerator.class);
     }
 
     @Override
     public String alertSequenceSql(DBSequenceAlertParam<?> param) {
-        return OracleSequenceAlertSqlGenerator.generateSqlSingle(param);
+        return DBSequenceAlertSqlGenerator.generateSqlSingle(param, OracleSequenceAlertSqlGenerator.class);
     }
 
 }

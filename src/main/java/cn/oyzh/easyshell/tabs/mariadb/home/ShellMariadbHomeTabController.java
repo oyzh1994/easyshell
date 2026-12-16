@@ -8,7 +8,6 @@ import cn.oyzh.fx.plus.controls.tab.FXTab;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
-
 /**
  * MariaDB 主页标签页控制器
  *

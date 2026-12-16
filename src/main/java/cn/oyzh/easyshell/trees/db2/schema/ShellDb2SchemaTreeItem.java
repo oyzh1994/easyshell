@@ -55,6 +55,8 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 
 /**
  * Db2数据库树模式节点
@@ -307,7 +309,6 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
     }
 
     // 旧实现：序列分组已由 ShellDBSchemaTreeItem#getSequenceTypeChild 统一提供，原文注释保留待清理
-
 
     // ===== 表操作 =====
 
@@ -1037,12 +1038,12 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
 
     @Override
     public String createSequenceSql(DBSequenceCreateParam<?> param) {
-        return Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
+        return DBSequenceCreateSqlGenerator.generateSqlSingle(param, Db2SequenceCreateSqlGenerator.class);
     }
 
     @Override
     public String alertSequenceSql(DBSequenceAlertParam<?> param) {
-        return Db2SequenceAlertSqlGenerator.generateSqlSingle(param);
+        return DBSequenceAlertSqlGenerator.generateSqlSingle(param, Db2SequenceAlertSqlGenerator.class);
     }
 
 }

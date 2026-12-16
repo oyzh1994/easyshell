@@ -15,8 +15,9 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
@@ -123,6 +124,16 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * MySQL数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -776,7 +787,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             String dbName = param.dbName();
             connection = this.connection(dbName, null);
             Statement statement = connection.createStatement();
-            List<String> sqlList = MysqlTableCreateSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableCreateSqlGenerator.generateSql(param, MysqlTableCreateSqlGenerator.class);
             connection.setAutoCommit(false);
             for (String sql : sqlList) {
                 this.printSql(sql);
@@ -806,7 +817,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 param.getForeignKeys(), this.getDialect(),
                 param.dbName(), param.getSchema(), param.tableName());
         try {
-            List<String> sqlList = MysqlTableAlertSqlGenerator.generateSql(param);
+            List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, MysqlTableAlertSqlGenerator.class);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -1251,7 +1262,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("DEFINITION");
                 String checkOption = resultSet.getString("CHECK_OPTION");
                 String securityType = resultSet.getString("SECURITY_TYPE");
-                String tableComment = resultSet.getString("TABLE_COMMENT");
+                // MySQL/MariaDB 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
                 if (entry.isFull()) {
                     //Map<String, String> info = ShellMysqlHelper.getViewInfo(connection, dbName, tableName);
                     //view.setDefiner(info.get("DEFINER"));
@@ -1274,7 +1285,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     view.setCreateDefinition(createView);
                 }
                 view.setName(name);
-                view.setComment(tableComment);
+                // MySQL/MariaDB 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
@@ -1358,7 +1369,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String updatable = resultSet.getString("UPDATABLE");
                 String definition = resultSet.getString("DEFINITION");
                 String checkOption = resultSet.getString("CHECK_OPTION");
-                String tableComment = resultSet.getString("TABLE_COMMENT");
+                // MySQL/MariaDB 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 if (entry.isFull()) {
                     //Map<String, String> info = ShellMysqlHelper.getViewInfo(connection, dbName, tableName);
@@ -1383,7 +1394,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
                 view.setName(name);
                 view.setDbName(dbName);
-                view.setComment(tableComment);
+                // MySQL/MariaDB 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
@@ -1583,7 +1594,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public void createView(DBViewCreateParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
-            String sql = MysqlViewCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBViewCreateSqlGenerator.generateSqlSingle(param, MysqlViewCreateSqlGenerator.class);
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
@@ -1596,7 +1607,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public void alertView(DBViewAlertParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
-            String sql = MysqlViewAlertSqlGenerator.generateSqlSingle(param);
+            String sql = DBViewAlertSqlGenerator.generateSqlSingle(param, MysqlViewAlertSqlGenerator.class);
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
@@ -2491,7 +2502,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2531,6 +2543,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
+                function.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
@@ -2558,7 +2571,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2600,6 +2614,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
+                function.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(function);
             }
@@ -2623,7 +2638,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2663,6 +2679,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
+                procedure.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
@@ -2691,7 +2708,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `SECURITY_TYPE`,
                         `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`
+                        `ROUTINE_DEFINITION`,
+                        `ROUTINE_COMMENT`
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
@@ -2733,6 +2751,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 procedure.setDbName(dbName);
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
+                procedure.setComment(resultSet.getString("ROUTINE_COMMENT"));
                 procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(procedure);
             }
@@ -2859,7 +2878,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
-            String sql = MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -2873,7 +2892,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-            String sql = MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
+            String sql = DBProcedureCreateSqlGenerator.generateSqlSingle(param, MysqlProcedureCreateSqlGenerator.class);
             this.printSql(sql);
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -2890,7 +2909,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(param.getDbName(), null);
             connection.setAutoCommit(false);
-            List<String> list = MysqlFunctionAlertSqlGenerator.generateSql(param);
+            List<String> list = DBFunctionAlertSqlGenerator.generateSql(param, MysqlFunctionAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
             for (String sql : list) {
                 this.printSql(sql);
@@ -2911,7 +2930,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(param.getDbName(), null);
             connection.setAutoCommit(false);
-            List<String> list = MysqlProcedureAlertSqlGenerator.generateSql(param);
+            List<String> list = DBProcedureAlertSqlGenerator.generateSql(param, MysqlProcedureAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
             for (String sql : list) {
                 this.printSql(sql);
@@ -4041,7 +4060,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-
     // ===== 事件（MySQL/MariaDB 专属实现） =====
     @Override
     public <T extends DBEvent> T selectEvent(DBEventSelectParam param) {
@@ -4187,7 +4205,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
     //        DBDialect dialect = this.getDialect();
@@ -4229,7 +4247,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return sql.toString();
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventIntervalClause(Integer value, String field) {
     //        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
@@ -4238,7 +4256,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return " + INTERVAL '" + value + "' " + field;
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventStatusClause(DBEvent event) {
     //        String status = event.getEventStatus();
@@ -4257,13 +4275,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return status.toUpperCase();
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventCreateSql(DBEventCreateParam<?> param) {
     //        return this.eventDefinitionSql("CREATE", param);
     //    }
 
-    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    // SQL 生成已移至事件 SQL 生成器；原文按项目约定保留待清理。
     //    @Override
     //    public String eventAlertSql(DBEventAlertParam<?> param) {
     //        return this.eventDefinitionSql("ALTER", param);
@@ -4271,12 +4289,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventSqlGenerator.generateCreateSql(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), DBEventCreateSqlGenerator.generateSqlSingle(param, MysqlEventCreateSqlGenerator.class));
     }
 
     @Override
     public void alertEvent(DBEventAlertParam<?> param) {
-        this.executeSqlSimple(param.getDbName(), param.getSchema(), MysqlEventSqlGenerator.generateAlertSql(param));
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), DBEventAlertSqlGenerator.generateSqlSingle(param, MysqlEventAlertSqlGenerator.class));
     }
 
     @Override
@@ -4286,7 +4304,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         String oldEventName = param.getName();
         String newEventName = param.getNewName();
         String dbName = this.scopeOf(database, schema);
-        String sql = MysqlEventSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
+        String sql = MysqlEventAlertSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -4302,13 +4320,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         sourceEvent.setName(eventName);
         String createSql = this.showCreateEvent(sourceEvent);
         String dbName = this.scopeOf(database, schema);
-        String sql = MysqlEventSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
+        String sql = MysqlEventCreateSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
         this.executeSqlSimple(database, schema, sql);
     }
 
     @Override
     public void dropEvent(DBEvent event) {
-        String sql = MysqlEventSqlGenerator.generateDropSql(event);
+        String sql = MysqlEventAlertSqlGenerator.generateDropSql(event);
         this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
     }
 

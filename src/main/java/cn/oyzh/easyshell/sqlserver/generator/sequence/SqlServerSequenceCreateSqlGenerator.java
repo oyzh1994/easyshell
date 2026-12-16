@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver.generator.sequence;
 
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -14,18 +14,18 @@ import java.math.BigInteger;
  * @author oyzh
  * @since 2026-11-06
  */
-public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
+public class SqlServerSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
     public SqlServerSequenceCreateSqlGenerator( ) {
         super(DBDialect.SQLSERVER);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 创建序列参数
      */
-    private void _generate(DBSequenceCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBSequenceCreateParam<?> param) {
         SqlServerSequence sequence = (SqlServerSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
@@ -65,26 +65,5 @@ public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
         } else {
             this.sqlBuilder.append(" NO CYCLE");
         }
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBSequenceCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 创建序列参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
-        return new SqlServerSequenceCreateSqlGenerator().generateSingle(param);
     }
 }

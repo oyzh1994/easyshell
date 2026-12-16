@@ -429,7 +429,6 @@ public class ShellH2ArchitectureTest {
         }
     }
 
-
     /**
      * 测试Simple视图记录Edits写入ThroughBase表
      *
@@ -538,7 +537,6 @@ public class ShellH2ArchitectureTest {
                     .forEach(path -> path.toFile().delete());
         }
     }
-
 
     /**
      * 测试组Nodes加载OnDoubleClick
@@ -824,7 +822,6 @@ public class ShellH2ArchitectureTest {
         }
     }
 
-
     /**
      * 测试查询组UpsertsRemovesNodesWithoutRebuilding树
      *
@@ -954,7 +951,6 @@ public class ShellH2ArchitectureTest {
                     .forEach(path -> path.toFile().delete());
         }
     }
-
 
     /**
      * 测试H2表PagesMatchSqliteStructure

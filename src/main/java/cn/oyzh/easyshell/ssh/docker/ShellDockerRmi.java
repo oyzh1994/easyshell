@@ -77,4 +77,3 @@ public class ShellDockerRmi {
         this.imageName = imageName;
     }
 }
-

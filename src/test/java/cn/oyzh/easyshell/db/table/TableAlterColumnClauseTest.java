@@ -49,6 +49,7 @@ import java.util.function.Consumer;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * ALTER TABLE 字段子句拼接回归测试。
@@ -87,7 +88,7 @@ public class TableAlterColumnClauseTest {
                 renamedDamengColumn("name2", "name22"),
                 renamedDamengColumn("age1", "age12"))));
 
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
         String sql = String.join("\n", sqlList);
 
         assertEquals("两列重命名应生成两条语句，实际:\n" + sql, 2, count(sql, "RENAME COLUMN"));
@@ -111,7 +112,7 @@ public class TableAlterColumnClauseTest {
         param.setColumns(DBColumns.of(List.of(
                 deletedDamengColumn("c1"), deletedDamengColumn("c2"), deletedDamengColumn("c3"))));
 
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
         String sql = String.join("\n", sqlList);
 
         assertEquals("三列删除应生成三条语句，实际:\n" + sql, 3, count(sql, "DROP COLUMN"));
@@ -138,7 +139,7 @@ public class TableAlterColumnClauseTest {
         columns.add(modifiedDamengColumn("status"));
         param.setColumns(DBColumns.of(columns));
 
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
         String sql = String.join("\n", sqlList);
 
         assertEquals("重命名必须逐列，实际:\n" + sql, 2, count(sql, "RENAME COLUMN"));
@@ -160,25 +161,25 @@ public class TableAlterColumnClauseTest {
     @Test
     public void otherDialectsKeepTheirRenameStyle() {
         // Oracle / DB2 / PostgreSQL：每列一条 RENAME COLUMN
-        assertOneRenamePerStatement("Oracle", OracleTableAlertSqlGenerator.generateSql(
-                alertParam(new OracleTable(), List.of(renamed("OracleColumn", "c1", "c11"), renamed("OracleColumn", "c2", "c22")))),
+        assertOneRenamePerStatement("Oracle", DBTableAlertSqlGenerator.generateSql(
+                alertParam(new OracleTable(), List.of(renamed("OracleColumn", "c1", "c11"), renamed("OracleColumn", "c2", "c22"))), OracleTableAlertSqlGenerator.class),
                 "RENAME COLUMN");
-        assertOneRenamePerStatement("DB2", Db2TableAlertSqlGenerator.generateSql(
-                alertParam(new Db2Table(), List.of(renamed("Db2Column", "c1", "c11"), renamed("Db2Column", "c2", "c22")))),
+        assertOneRenamePerStatement("DB2", DBTableAlertSqlGenerator.generateSql(
+                alertParam(new Db2Table(), List.of(renamed("Db2Column", "c1", "c11"), renamed("Db2Column", "c2", "c22"))), Db2TableAlertSqlGenerator.class),
                 "RENAME COLUMN");
-        assertOneRenamePerStatement("PG", PostgresqlTableAlertSqlGenerator.generateSql(
-                alertParam(new PostgresqlTable(), List.of(renamed("PostgresqlColumn", "c1", "c11"), renamed("PostgresqlColumn", "c2", "c22")))),
+        assertOneRenamePerStatement("PG", DBTableAlertSqlGenerator.generateSql(
+                alertParam(new PostgresqlTable(), List.of(renamed("PostgresqlColumn", "c1", "c11"), renamed("PostgresqlColumn", "c2", "c22"))), PostgresqlTableAlertSqlGenerator.class),
                 "RENAME COLUMN");
         // SQL Server：每列一条 sp_rename
-        List<String> ssSql = SqlServerTableAlertSqlGenerator.generateSql(
+        List<String> ssSql = DBTableAlertSqlGenerator.generateSql(
                 alertParam(new SqlServerTable(), List.of(
-                        renamed("SqlServerColumn", "c1", "c11"), renamed("SqlServerColumn", "c2", "c22"))));
+                        renamed("SqlServerColumn", "c1", "c11"), renamed("SqlServerColumn", "c2", "c22"))), SqlServerTableAlertSqlGenerator.class);
         assertEquals("SQL Server 重命名应逐列 sp_rename，实际:\n" + String.join("\n", ssSql),
                 2, count(String.join("\n", ssSql), "sp_rename"));
         // MySQL：合并到单条 ALTER，使用 CHANGE COLUMN（非 RENAME COLUMN）
-        List<String> mySql = MysqlTableAlertSqlGenerator.generateSql(
+        List<String> mySql = DBTableAlertSqlGenerator.generateSql(
                 alertParam(new MysqlTable(), List.of(
-                        renamed("MysqlColumn", "c1", "c11"), renamed("MysqlColumn", "c2", "c22"))));
+                        renamed("MysqlColumn", "c1", "c11"), renamed("MysqlColumn", "c2", "c22"))), MysqlTableAlertSqlGenerator.class);
         String myText = String.join("\n", mySql);
         assertTrue(myText, myText.contains("CHANGE COLUMN"));
         assertFalse("MySQL 不应生成 RENAME COLUMN，实际:\n" + myText, myText.contains("RENAME COLUMN"));
@@ -196,25 +197,28 @@ public class TableAlterColumnClauseTest {
     public void renameThenDropColumnUsesOriginalName() {
         // 逐列 DROP 的方言：DROP COLUMN 必须指向库中原名
         assertRenameThenDrop("Oracle", new OracleTable(), "OracleColumn", "t1",
-                param -> OracleTableAlertSqlGenerator.generateSql(param, true), true);
+                param -> {
+                    param.setIdentitySupported(true);
+                    return DBTableAlertSqlGenerator.generateSql(param, OracleTableAlertSqlGenerator.class);
+                }, true);
         assertRenameThenDrop("Dameng", new DamengTable(), "DamengColumn", "t1",
-                param -> DamengTableAlertSqlGenerator.generateSql(param), true);
+                param -> DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class), true);
         assertRenameThenDrop("DB2", new Db2Table(), "Db2Column", "t1",
-                param -> Db2TableAlertSqlGenerator.generateSql(param), true);
+                param -> DBTableAlertSqlGenerator.generateSql(param, Db2TableAlertSqlGenerator.class), true);
         assertRenameThenDrop("PostgreSQL", new PostgresqlTable(), "PostgresqlColumn", "t1",
-                param -> PostgresqlTableAlertSqlGenerator.generateSql(param), true);
+                param -> DBTableAlertSqlGenerator.generateSql(param, PostgresqlTableAlertSqlGenerator.class), true);
         assertRenameThenDrop("SQLServer", new SqlServerTable(), "SqlServerColumn", "t1",
-                param -> SqlServerTableAlertSqlGenerator.generateSql(param), true);
+                param -> DBTableAlertSqlGenerator.generateSql(param, SqlServerTableAlertSqlGenerator.class), true);
         // MySQL/MariaDB 把 DROP 合并在一条 ALTER 中，同样必须按原名
         assertRenameThenDrop("MySQL", new MysqlTable(), "MysqlColumn", "t1",
-                param -> MysqlTableAlertSqlGenerator.generateSql(param), true);
+                param -> DBTableAlertSqlGenerator.generateSql(param, MysqlTableAlertSqlGenerator.class), true);
         assertRenameThenDrop("MariaDB", new MariadbTable(), "MariadbColumn", "t1",
-                param -> MariadbTableAlertSqlGenerator.generateSql(param), true);
+                param -> DBTableAlertSqlGenerator.generateSql(param, MariadbTableAlertSqlGenerator.class), true);
         // 重建表方言：被删列完全不进入新表定义，新名也不得出现在复制语句里
         assertRenameThenDrop("H2", new H2Table(), "H2Column", "t1",
-                param -> H2TableAlertSqlGenerator.generateSql(param), false);
+                param -> DBTableAlertSqlGenerator.generateSql(param, H2TableAlertSqlGenerator.class), false);
         assertRenameThenDrop("SQLite", new SQLiteTable(), "SQLiteColumn", "t1",
-                param -> SQLiteTableAlertSqlGenerator.generateSql(param), false);
+                param -> DBTableAlertSqlGenerator.generateSql(param, SQLiteTableAlertSqlGenerator.class), false);
     }
 
     /**
@@ -241,7 +245,7 @@ public class TableAlterColumnClauseTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(column)));
 
-        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
         String sql = String.join("\n", sqlList);
 
         assertTrue(sql, sql.contains("RENAME COLUMN \"c1\" TO \"c1_new\";"));

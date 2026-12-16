@@ -908,4 +908,3 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
         return false;
     }
 }
-

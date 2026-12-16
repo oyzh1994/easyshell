@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -20,18 +20,18 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
+public class PostgresqlFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator {
     public PostgresqlFunctionAlertSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
-
 
     /**
      * 生成SQL片段
      *
      * @param param 修改函数参数
      */
-    private void _generate(DBFunctionAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionAlertParam<?> param) {
         PostgresqlFunction function = (PostgresqlFunction) param.getFunction();
         String definition = function.getDefinition();
         // 函数体已是完整的CREATE语句，原样返回
@@ -429,26 +429,5 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionAlertParam<?> param) {
-        return new PostgresqlFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

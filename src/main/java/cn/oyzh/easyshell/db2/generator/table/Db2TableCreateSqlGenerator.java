@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -29,11 +29,10 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
+public class Db2TableCreateSqlGenerator extends DBTableCreateSqlGenerator {
     public Db2TableCreateSqlGenerator( ) {
         super(DBDialect.DB2);
     }
-
 
     /**
      * 变更标志位
@@ -50,7 +49,9 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(DBTableCreateParam<?> param) {
+    @Override
+    protected void generateInner(DBTableCreateParam<?> param) {
+        this.identitySupported = param.isIdentitySupported();
         String schema = param.schema();
         Db2Table table = (Db2Table) param.getTable();
         String tableName = param.tableName();
@@ -462,48 +463,6 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
             return " CLUSTER";
         }
         return "";
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public String generateSingle(DBTableCreateParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成建表SQL列表
-     *
-     * @param param 建表参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBTableCreateParam<?> param) {
-        return new Db2TableCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条建表SQL
-     *
-     * @param param 建表参数
-     * @return 单条SQL
-     */
-    public static String generateSqlSingle(DBTableCreateParam<?> param) {
-        return new Db2TableCreateSqlGenerator().generateSingle(param);
     }
 
     /**

@@ -41,6 +41,8 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 
 import java.util.List;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 表设计目标（库节点或模式节点）
@@ -261,15 +263,15 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default String createTableDesignSql(DBTableCreateParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlTableCreateSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbTableCreateSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlTableCreateSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleTableCreateSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerTableCreateSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2TableCreateSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengTableCreateSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2TableCreateSqlGenerator.generateSqlSingle(param);
-            case SQLITE -> SQLiteTableCreateSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, MysqlTableCreateSqlGenerator.class);
+            case MARIADB -> DBTableCreateSqlGenerator.generateSqlSingle(param, MariadbTableCreateSqlGenerator.class);
+            case POSTGRESQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
+            case ORACLE -> DBTableCreateSqlGenerator.generateSqlSingle(param, OracleTableCreateSqlGenerator.class);
+            case SQLSERVER -> DBTableCreateSqlGenerator.generateSqlSingle(param, SqlServerTableCreateSqlGenerator.class);
+            case DB2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, Db2TableCreateSqlGenerator.class);
+            case DAMENG -> DBTableCreateSqlGenerator.generateSqlSingle(param, DamengTableCreateSqlGenerator.class);
+            case H2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
+            case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -282,15 +284,15 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default String alterTableDesignSql(DBTableAlertParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlTableAlertSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbTableAlertSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleTableAlertSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerTableAlertSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2TableAlertSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengTableAlertSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2TableAlertSqlGenerator.generateSqlSingle(param);
-            case SQLITE -> SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, MysqlTableAlertSqlGenerator.class);
+            case MARIADB -> DBTableAlertSqlGenerator.generateSqlSingle(param, MariadbTableAlertSqlGenerator.class);
+            case POSTGRESQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
+            case ORACLE -> DBTableAlertSqlGenerator.generateSqlSingle(param, OracleTableAlertSqlGenerator.class);
+            case SQLSERVER -> DBTableAlertSqlGenerator.generateSqlSingle(param, SqlServerTableAlertSqlGenerator.class);
+            case DB2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, Db2TableAlertSqlGenerator.class);
+            case DAMENG -> DBTableAlertSqlGenerator.generateSqlSingle(param, DamengTableAlertSqlGenerator.class);
+            case H2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
+            case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -305,12 +307,26 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     }
 
     /**
-     * 是否展示字段注释（SQLite 底层不生成，但保留 UI）
+     * 是否展示字段注释（SQLite 不支持字段注释：SQL 生成与元数据回读均无注释）
      *
      * @return 是否展示
      */
     default boolean showColumnComment() {
-        return true;
+        // 原实现所有方言都展示字段注释列（SQLite 底层不生成也不回读注释，编辑后保存不生效）
+        // return true;
+        return this.getDialect() != DBDialect.SQLITE;
+    }
+
+    /**
+     * 是否支持表注释。
+     * <p>
+     * SQLite 没有表注释能力（CREATE/ALTER 生成器不写注释、元数据也不回读注释），
+     * 表设计页应移除注释页签；其余方言均通过 COMMENT ON TABLE 或扩展属性落库并可回读。
+     *
+     * @return 是否支持
+     */
+    default boolean supportTableComment() {
+        return this.getDialect() != DBDialect.SQLITE;
     }
 
     /**

@@ -30,6 +30,8 @@ import cn.oyzh.fx.db.routine.DBRoutineParam;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
 
 /**
  * 函数设计目标契约。
@@ -108,7 +110,9 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @param function 函数对象
      * @return 返回值参数，可能为 null
      */
-    DBRoutineParam getReturnParam(DBFunction function);
+    default DBRoutineParam getReturnParam(DBFunction function) {
+        return function.getReturnParam();
+    }
 
     /**
      * 写入函数返回值参数
@@ -116,7 +120,9 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @param function    函数对象
      * @param returnParam 返回值参数
      */
-    void setReturnParam(DBFunction function, DBRoutineParam returnParam);
+    default void setReturnParam(DBFunction function, DBRoutineParam returnParam) {
+        function.setReturnParam(returnParam);
+    }
 
     /**
      * 查询函数
@@ -235,14 +241,14 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      */
     default String createFunctionSql(DBFunctionCreateParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2FunctionCreateSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
+            case MARIADB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
+            case POSTGRESQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
+            case ORACLE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
+            case SQLSERVER -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, SqlServerFunctionCreateSqlGenerator.class);
+            case DB2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, Db2FunctionCreateSqlGenerator.class);
+            case DAMENG -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, DamengFunctionCreateSqlGenerator.class);
+            case H2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, H2FunctionCreateSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
         };
@@ -256,14 +262,14 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      */
     default String alertFunctionSql(DBFunctionAlertParam<?> param) {
         return switch (this.getDialect()) {
-            case MYSQL -> MysqlFunctionAlertSqlGenerator.generateSqlSingle(param);
-            case MARIADB -> MariadbFunctionAlertSqlGenerator.generateSqlSingle(param);
-            case POSTGRESQL -> PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
-            case ORACLE -> OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
-            case SQLSERVER -> SqlServerFunctionAlertSqlGenerator.generateSqlSingle(param);
-            case DB2 -> Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
-            case DAMENG -> DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2FunctionAlertSqlGenerator.generateSqlSingle(param);
+            case MYSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MysqlFunctionAlertSqlGenerator.class);
+            case MARIADB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MariadbFunctionAlertSqlGenerator.class);
+            case POSTGRESQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
+            case ORACLE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);
+            case SQLSERVER -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, SqlServerFunctionAlertSqlGenerator.class);
+            case DB2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, Db2FunctionAlertSqlGenerator.class);
+            case DAMENG -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, DamengFunctionAlertSqlGenerator.class);
+            case H2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, H2FunctionAlertSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
         };

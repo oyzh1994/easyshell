@@ -3,10 +3,6 @@ package cn.oyzh.easyshell.h2.generator.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.DBSequenceAlertParam;
-import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -14,34 +10,20 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * H2 序列 SQL 生成器。
+ * H2 序列 SQL 支撑工具。
+ * <p>
+ * 创建的生成器为 {@link H2SequenceCreateSqlGenerator}，修改的生成器为
+ * {@link H2SequenceAlertSqlGenerator}；本类保留序列语句构建、校验与数值解析等
+ * 公共语义，供两个生成器及业务侧复用。
  *
  * @since 2026-11-29
  */
-public class H2SequenceSqlGenerator extends DBSqlGenerator {
+public final class H2SequenceSqlGenerator {
 
     /**
      * 构造H2SequenceSqlGenerator实例
      */
-    public H2SequenceSqlGenerator() {
-        super(DBDialect.H2);
-    }
-
-    /**
-     * 生成创建预览SQL。
-     *
-     * @param param 创建参数
-     * @return SQL
-     */
-    public String generateSingle(DBSequenceCreateParam<?> param) {
-        H2Sequence sequence = param.sequence();
-        if (sequence == null) {
-            throw new IllegalArgumentException("Sequence is required");
-        }
-        if (StringUtil.isBlank(sequence.getSchema())) {
-            sequence.setSchema(param.getSchema());
-        }
-        return this.generateSingle(sequence);
+    private H2SequenceSqlGenerator() {
     }
 
     /**
@@ -50,125 +32,60 @@ public class H2SequenceSqlGenerator extends DBSqlGenerator {
      * @param sequence 序列
      * @return SQL
      */
-    public String generateSingle(H2Sequence sequence) {
-        this.appendCreate(sequence);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 创建
-     *
-     * @param sequence 参数
-     * @return 结果字符串
-     */
     public static String create(H2Sequence sequence) {
-        return new H2SequenceSqlGenerator().generateSingle(sequence);
+        StringBuilder sql = new StringBuilder();
+        appendCreate(sql, sequence);
+        return sql.toString();
     }
 
     /**
-     * 创建预览静态入口。
+     * 生成修改SQL列表。
      *
-     * @param param 创建参数
-     * @return SQL
+     * @param originalName 原始名称
+     * @param original 原始序列
+     * @param sequence 目标序列
+     * @return SQL列表
      */
-    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
-        return new H2SequenceSqlGenerator().generateSingle(param);
+    public static List<String> alter(String originalName, H2Sequence original,
+                                     H2Sequence sequence) {
+        StringBuilder sql = new StringBuilder();
+        appendAlter(sql, originalName, original, sequence);
+        List<String> list = new ArrayList<>();
+        if (StringUtil.isNotEmpty(sql)) {
+            list.add(sql.toString().trim());
+        }
+        return list;
     }
 
     /**
      * 追加创建SQL片段。
      *
+     * @param sql 目标构建器
      * @param sequence 序列
      */
-    private void appendCreate(H2Sequence sequence) {
+    static void appendCreate(StringBuilder sql, H2Sequence sequence) {
         H2GeneratorUtil.requireName(sequence == null ? null : sequence.getName());
         validate(sequence, null);
-        this.sqlBuilder.append("CREATE SEQUENCE ")
+        sql.append("CREATE SEQUENCE ")
                 .append(H2GeneratorUtil.qualified(sequence.getSchema(), sequence.getName()));
-        appendOptions(this.sqlBuilder, sequence, true, true, false);
-    }
-
-    /**
-     * 生成修改SQL列表。
-     *
-     * @param param 修改参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBSequenceAlertParam<?> param) {
-        if (param == null || param.getSequence() == null) {
-            throw new IllegalArgumentException("Sequence is required");
-        }
-        H2Sequence sequence = param.sequence();
-        if (StringUtil.isBlank(sequence.getSchema())) {
-            sequence.setSchema(param.getSchema());
-        }
-        H2Sequence original = param.getOriginalSequence() == null
-                ? null : (H2Sequence) param.getOriginalSequence();
-        String originalName = original == null ? sequence.getName() : original.getName();
-        return this.generate(originalName, original, sequence);
-    }
-
-    /**
-     * 生成修改SQL列表。
-     *
-     * @param originalName 原始名称
-     * @param original 原始序列
-     * @param sequence 目标序列
-     * @return SQL列表
-     */
-    public List<String> generate(String originalName, H2Sequence original, H2Sequence sequence) {
-        this.appendAlter(originalName, original, sequence);
-        return this.buildSql();
-    }
-
-    /**
-     * 获取alter
-     *
-     * @param originalName 原始值名称
-     * @param original 原始值
-     * @param sequence 参数
-     * @return 结果字符串
-     */
-    public static List<String> alter(String originalName, H2Sequence original,
-                                     H2Sequence sequence) {
-        return new H2SequenceSqlGenerator().generate(originalName, original, sequence);
-    }
-
-    /**
-     * 修改预览静态入口。
-     *
-     * @param param 修改参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBSequenceAlertParam<?> param) {
-        return new H2SequenceSqlGenerator().generate(param);
-    }
-
-    /**
-     * 修改预览静态入口（单条）。
-     *
-     * @param param 修改参数
-     * @return SQL
-     */
-    public static String generateSqlSingle(DBSequenceAlertParam<?> param) {
-        List<String> scripts = generateSql(param);
-        return scripts.isEmpty() ? "-- No changes" : String.join(";\n", scripts);
+        appendOptions(sql, sequence, true, true, false);
     }
 
     /**
      * 追加修改SQL片段。
      *
+     * @param sql 目标构建器
      * @param originalName 原始名称
      * @param original 原始序列
      * @param sequence 目标序列
      */
-    private void appendAlter(String originalName, H2Sequence original, H2Sequence sequence) {
+    static void appendAlter(StringBuilder sql, String originalName, H2Sequence original, H2Sequence sequence) {
         H2GeneratorUtil.requireName(sequence == null ? null : sequence.getName());
         validate(sequence, original);
         String name = StringUtil.isBlank(originalName) ? sequence.getName() : originalName;
-        this.sqlBuilder.append("ALTER SEQUENCE ")
+        sql.append("ALTER SEQUENCE ")
                 .append(H2GeneratorUtil.qualified(sequence.getSchema(), name));
-        int optionStart = this.sqlBuilder.length();
+        int optionStart = sql.length();
         BigInteger currentValue = original == null ? null : original.getCurrentVal();
         boolean restart = original == null || !Objects.equals(currentValue, sequence.getCurrentVal());
         // H2 同时校验 BASE_VALUE 和 START_VALUE：只改 MINVALUE/MAXVALUE 时，
@@ -180,9 +97,9 @@ public class H2SequenceSqlGenerator extends DBSqlGenerator {
                 && sequence.getCurrentVal() != null
                 && (rangeChanged || !inRange(original.getCurrentVal(),
                 sequence.getMinVal(), sequence.getMaxVal()));
-        appendOptions(this.sqlBuilder, sequence, false, updateStart, restart);
-        if (optionStart == this.sqlBuilder.length()) {
-            StringUtil.clear(this.sqlBuilder);
+        appendOptions(sql, sequence, false, updateStart, restart);
+        if (optionStart == sql.length()) {
+            StringUtil.clear(sql);
         }
     }
 
@@ -190,7 +107,7 @@ public class H2SequenceSqlGenerator extends DBSqlGenerator {
      * 追加Options
      *
      * @param sql SQL
-     * @param sequence 参数
+     * @param sequence 序列
      * @param create 创建
      * @param updateStart 更新Start
      * @param restart 参数

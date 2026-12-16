@@ -195,7 +195,6 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         }
     }
 
-
     /**
      * 获取指定名称对应的图标
      *

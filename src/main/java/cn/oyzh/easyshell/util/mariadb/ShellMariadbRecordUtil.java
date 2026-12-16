@@ -222,7 +222,6 @@ public class ShellMariadbRecordUtil {
         return val;
     }
 
-
     //    public static ContextMenu getColumnContextMenu(MariadbRecordProperty property) {
     //        ContextMenu contextMenu = new ContextMenu();
     //        contextMenu.getItems().setAll(getColumnMenuItem(property));

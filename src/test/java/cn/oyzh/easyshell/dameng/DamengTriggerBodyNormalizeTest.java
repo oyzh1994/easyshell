@@ -16,6 +16,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 达梦触发器定义规范化回归测试。
@@ -163,7 +165,7 @@ public class DamengTriggerBodyNormalizeTest {
         DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTableName("t1");
         param.setTriggers(DBTriggers.of(List.of(trigger)));
-        return DamengTableAlertSqlGenerator.generateSql(param);
+        return DBTableAlertSqlGenerator.generateSql(param, DamengTableAlertSqlGenerator.class);
     }
 
     private static List<String> createSql(String definition) {
@@ -175,7 +177,7 @@ public class DamengTriggerBodyNormalizeTest {
         param.setTableName("t1");
         param.setColumns(DBColumns.of(List.of()));
         param.setTriggers(DBTriggers.of(List.of(trigger)));
-        return DamengTableCreateSqlGenerator.generateSql(param);
+        return DBTableCreateSqlGenerator.generateSql(param, DamengTableCreateSqlGenerator.class);
     }
 
     private static DamengTrigger trigger(String definition) {

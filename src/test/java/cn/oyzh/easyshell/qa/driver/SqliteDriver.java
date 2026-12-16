@@ -47,6 +47,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * SQLite 文件型方言适配器。
@@ -490,12 +492,12 @@ public class SqliteDriver implements DbDriver {
 
     @Override
     public String previewCreate(DBTableCreateParam<?> param) {
-        return SQLiteTableCreateSqlGenerator.generateSqlSingle(param);
+        return DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
     }
 
     @Override
     public String previewAlter(DBTableAlertParam<?> param) {
-        return SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
+        return DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
     }
 
     @Override

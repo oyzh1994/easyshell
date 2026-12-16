@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
  * MariaDB 修改表时表选项（注释/字符集等）的分隔符测试。
@@ -88,6 +89,6 @@ public class MariadbTableAlterOptionSqlTest {
             check.setCreated(true);
             param.setChecks(DBChecks.of(List.of(check)));
         }
-        return String.join("\n", MariadbTableAlertSqlGenerator.generateSql(param));
+        return String.join("\n", DBTableAlertSqlGenerator.generateSql(param, MariadbTableAlertSqlGenerator.class));
     }
 }

@@ -277,7 +277,6 @@ public class QueryCompletionIndexCrossScopeTest {
         assertTrue(id + " 跨库/模式 SQL DDL 后，重新激活该作用域必须能看到新表（补全索引不能陈旧）", visible);
     }
 
-
     // ---------- 设施 ----------
 
     private static void ddl(DBClient client, String sql) {

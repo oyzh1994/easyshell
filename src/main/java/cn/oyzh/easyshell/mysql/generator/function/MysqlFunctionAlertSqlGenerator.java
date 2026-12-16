@@ -6,7 +6,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-08-28
  */
-public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
+public class MysqlFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator {
 
     public MysqlFunctionAlertSqlGenerator( ) {
         super(DBDialect.MYSQL);
@@ -28,7 +28,8 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(DBFunctionAlertParam<?> param) {
+    @Override
+    protected void generateInner(DBFunctionAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), this.getDialect());
         MysqlFunction function = (MysqlFunction) param.getFunction();
 
@@ -87,47 +88,5 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         builder.append(" \n")
                 .append(function.getDefinition());
         this.sqlList.add(builder.toString());
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改函数参数
-     * @return SQL列表
-     */
-    public List<String> generate(DBFunctionAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改函数参数
-     * @return SQL语句
-     */
-    public String generateSingle(DBFunctionAlertParam<?> param) {
-        this._generate(param);
-        return this.buildSqlSingle();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param 修改函数参数
-     * @return SQL列表
-     */
-    public static List<String> generateSql(DBFunctionAlertParam<?> param) {
-        return new MysqlFunctionAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成单条SQL
-     *
-     * @param param 修改函数参数
-     * @return SQL语句
-     */
-    public static String generateSqlSingle(DBFunctionAlertParam<?> param) {
-        return new MysqlFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

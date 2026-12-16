@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.mariadb;
 
-
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.conn.DBConnManager;
@@ -8,7 +7,6 @@ import cn.oyzh.fx.db.conn.DBConnManager;
 import java.sql.Connection;
 import java.util.Map;
 import java.util.Properties;
-
 
 /**
  * MariaDB连接管理器

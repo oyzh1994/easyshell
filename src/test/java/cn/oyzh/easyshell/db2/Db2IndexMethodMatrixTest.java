@@ -29,6 +29,8 @@ import static cn.oyzh.easyshell.qa.scenario.ScenarioAssert.checkThrows;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * DB2 索引方式能力矩阵：验证 UI 下拉只暴露 DB2 真实支持的索引方式，
@@ -200,7 +202,7 @@ public class Db2IndexMethodMatrixTest {
             param.setIndexes(DBIndexs.of(java.util.List.of(clus)));
             param.setIdentitySupported(true);
 
-            java.util.List<String> sqlList = Db2TableAlertSqlGenerator.generateSql(param);
+            java.util.List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, Db2TableAlertSqlGenerator.class);
             String sql = String.join("\n", sqlList);
             assertTrue("alert 生成器生成 CREATE INDEX", sql.contains("CREATE INDEX"));
             assertTrue("alert 生成器 CLUSTER 在列后", sql.contains("(\"a\") CLUSTER"));
@@ -234,7 +236,7 @@ public class Db2IndexMethodMatrixTest {
         param.setTable(table);
         param.setColumns(DBColumns.of(java.util.List.of(a)));
         param.setIndexes(DBIndexs.of(java.util.List.of(index)));
-        return String.join("\n", Db2TableCreateSqlGenerator.generateSql(param));
+        return String.join("\n", DBTableCreateSqlGenerator.generateSql(param, Db2TableCreateSqlGenerator.class));
     }
 
     private static <T> T runFx(java.util.concurrent.Callable<T> task) throws Throwable {

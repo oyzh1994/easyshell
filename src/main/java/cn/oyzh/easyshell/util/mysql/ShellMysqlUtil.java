@@ -234,8 +234,6 @@ private ShellMysqlUtil() {
     //     return builder.toString();
     // }
 
-
-
     // @Deprecated
     // public static String wrap(String dbName, String tableName) {
     //     return wrap(dbName) + "." + wrap(tableName);
