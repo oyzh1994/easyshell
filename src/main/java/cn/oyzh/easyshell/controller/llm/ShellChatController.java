@@ -456,6 +456,7 @@ public class ShellChatController extends SubStageController {
         services.afterToolExecution(audit::record);
         String systemMessage = joinSystemMessages(
                 promptSystemMessage,
+                LLMUtil.languageSystemMessage(),
                 sessionContext == null ? "" : sessionContext.promptText(),
                 toolsEnabled && request.toolPolicy.exposes(LLMToolScope.SESSION)
                         ? toolSelection.sessionSystemMessage() : "",

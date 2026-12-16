@@ -61,6 +61,7 @@ Linux（X11/Wayland 的 XWayland）下 JavaFX 走 GTK 输入法模块，中文�
 changes    -> 每个版本的更新清单
 docker     -> Docker 配置文件
 docs       -> 文档相关资源
+legacy       -> 旧版本资源
 package    -> 打包相关配置
 resource   -> 项目相关资源文件
 skills    -> 技能

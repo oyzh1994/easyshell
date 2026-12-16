@@ -6,6 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ResourceUtil;
+import cn.oyzh.i18n.I18nManager;
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import dev.langchain4j.model.anthropic.AnthropicChatModel;
@@ -27,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -681,7 +683,51 @@ public final class LLMUtil {
      * @return 语言规则提示词
      */
     public static String languageSystemMessage() {
-        return readLlmText("language_rule.txt");
+        String template = readLlmText("language_rule.txt");
+        if (StringUtil.isBlank(template)) {
+            return "";
+        }
+        return template.replace("{language}", configuredReplyLanguage());
+    }
+
+    /**
+     * 当前项目区域对应的回复语言描述，供语言规则提示词替换占位符使用。
+     *
+     * @return 语言描述
+     */
+    public static String configuredReplyLanguage() {
+        return replyLanguage(I18nManager.currentLocale());
+    }
+
+    /**
+     * 将区域映射为大模型可理解的语言描述（英文名称 + 本地名称）。
+     *
+     * @param locale 区域，可为null
+     * @return 语言描述
+     */
+    static String replyLanguage(Locale locale) {
+        Locale safe = locale == null ? Locale.ENGLISH : locale;
+        String language = safe.getLanguage().toLowerCase(Locale.ROOT);
+        if ("zh".equals(language)) {
+            String script = safe.getScript();
+            String country = safe.getCountry().toUpperCase(Locale.ROOT);
+            boolean traditional = "Hant".equalsIgnoreCase(script)
+                    || "TW".equals(country) || "HK".equals(country) || "MO".equals(country);
+            return traditional
+                    ? "Traditional Chinese (繁體中文)"
+                    : "Simplified Chinese (简体中文)";
+        }
+        return switch (language) {
+            case "ja" -> "Japanese (日本語)";
+            case "de" -> "German (Deutsch)";
+            case "ko" -> "Korean (한국어)";
+            case "fr" -> "French (Français)";
+            case "it" -> "Italian (Italiano)";
+            case "es" -> "Spanish (Español)";
+            case "ru" -> "Russian (Русский)";
+            case "pt" -> "Portuguese (Português)";
+            default -> "English";
+        };
     }
 
     /**

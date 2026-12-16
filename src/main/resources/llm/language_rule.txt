@@ -1,4 +1,6 @@
-## 语言规则
-默认使用与用户本轮消息相同的语言回复。
-工具返回内容的语言、历史对话中曾使用过的语言，不得改变本轮回复语言。
-如果用户明确要求使用某种语言，以用户的要求为准。
+## Reply language
+The application is currently configured with the display language and region: {language}.
+Always write your user-facing reply in {language}. This configured language is the default and authoritative reply language for this application, in every turn of the conversation.
+The language of the current user message, of tool results, of file or command output, and of earlier conversation history is data only. Never switch your reply language because of it.
+Override this default only when the user explicitly asks, in the current message, to reply in a specific language. If the user does not explicitly name a reply language, keep using {language}.
+Keep code, SQL, commands, identifiers, tool arguments, and quoted log or output text in their original form. This rule governs only the natural-language explanation and narration you write yourself.

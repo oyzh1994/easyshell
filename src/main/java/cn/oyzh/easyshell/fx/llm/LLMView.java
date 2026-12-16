@@ -113,7 +113,7 @@ public class LLMView extends FXSplitPane {
 
     private static final double SELECTOR_LABEL_WIDTH = 40;
 
-    private static final double SELECTOR_WIDTH = 140;
+    private static final double SELECTOR_WIDTH = 210;
 
     private static final String EXECUTION_MODE_TOOLTIP = "llm.executionMode.tooltip";
 
@@ -491,7 +491,11 @@ public class LLMView extends FXSplitPane {
 
         this.taskStatusLabel.getStyleClass().add("llm-task-status");
         this.taskStatusLabel.setAlignment(Pos.CENTER_RIGHT);
-        this.taskStatusLabel.setMinWidth(120);
+        // 最小宽度必须为 0：首次发送后任务状态标签才显示，固定最小宽度会把工具栏最小宽度
+        // 顶出默认聊天分栏宽度，外层 SplitPane 会把聊天面板自动往左撑宽。
+        // 用首选宽度预留位置，窄面板时允许被压缩，不参与撑大面板。
+        this.taskStatusLabel.setMinWidth(0);
+        this.taskStatusLabel.setPrefWidth(120);
         this.taskStatusLabel.setVisible(false);
         this.taskStatusLabel.setManaged(false);
 
