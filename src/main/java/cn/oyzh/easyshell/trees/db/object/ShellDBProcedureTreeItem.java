@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutine;
@@ -248,6 +249,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
             items.add(MenuItemHelper.procedureInfo(this::showInfo));
         }
         this.appendMenuItems(items);
+        ShellDBCopyHelper.appendObjectMenu(items, this, this.procedureName());
         return items;
     }
 

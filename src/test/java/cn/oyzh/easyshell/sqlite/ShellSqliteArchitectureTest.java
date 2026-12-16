@@ -324,10 +324,14 @@ public class ShellSqliteArchitectureTest {
                 ShellDBFunctionTreeItem<ShellSqliteClient> item =
                         new ShellDBFunctionTreeItem<>(function, treeView);
                 functionGroup.addChild(item);
-                List<String> texts = item.getMenuItems().stream().map(MenuItem::getText).toList();
-                assertEquals(2, texts.size());
+                List<MenuItem> menuItems = item.getMenuItems();
+                List<String> texts = menuItems.stream().map(MenuItem::getText).toList();
+                assertEquals(4, menuItems.size());
                 assertEquals(I18nHelper.designFunction(), texts.get(0));
                 assertEquals(I18nHelper.functionInfo(), texts.get(1));
+                assertTrue(menuItems.get(2) instanceof javafx.scene.control.SeparatorMenuItem);
+                assertTrue(menuItems.get(3) instanceof javafx.scene.control.Menu);
+                assertEquals(I18nHelper.copy(), menuItems.get(3).getText());
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

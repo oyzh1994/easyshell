@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBIndexTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
@@ -8,6 +9,7 @@ import cn.oyzh.easyshell.db.info.ShellInfoIndex;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -115,6 +117,12 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
         items.add(MenuItemHelper.separator());
         items.add(MenuItemHelper.cloneIndex(this::cloneIndex));
         items.add(MenuItemHelper.indexInfo(this::showInfo));
+        String name = this.indexName();
+        ShellDBTreeItem<?, ?> scopeItem = this.target instanceof ShellDBTreeItem<?, ?> item ? item : null;
+        String dbName = scopeItem == null ? this.value.getDbName() : scopeItem.dbName();
+        String schema = scopeItem == null ? this.value.getSchema() : scopeItem.schema();
+        ShellDBCopyHelper.appendCopyMenu(items, name, ShellDBCopyHelper.qualifiedName(
+                this.target.getDialect(), dbName, schema, this.tableName(), name));
         return items;
     }
 

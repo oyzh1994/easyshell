@@ -15,9 +15,15 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.event.EventListener;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ColumnSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.KeySVGGlyph;
+import cn.oyzh.fx.plus.util.ClipboardUtil;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -93,6 +99,26 @@ public class ShellDBTableSubGroupsTest {
             assertEquals(ShellDBTableSubKind.CHECK, groups.get(4).kind());
             assertTrue("创建表节点时不应查询子对象", runOnFx(() -> groups.get(0).isChildEmpty()));
 
+            // 表节点菜单末尾应为复制菜单
+            List<MenuItem> tableMenu = runOnFx(item::getMenuItems);
+            assertTrue("表节点菜单应与复制菜单以分隔符分割",
+                    tableMenu.get(tableMenu.size() - 2) instanceof SeparatorMenuItem);
+            Menu tableCopy = (Menu) tableMenu.getLast();
+            assertEquals(I18nHelper.copy(), tableCopy.getText());
+            assertEquals(I18nHelper.name(), tableCopy.getItems().get(0).getText());
+            assertEquals(ShellI18nHelper.qualifiedName(), tableCopy.getItems().get(1).getText());
+            String tableCopiedName = runOnFx(() -> {
+                tableCopy.getItems().get(0).fire();
+                return ClipboardUtil.getString();
+            });
+            assertEquals("QA_SUB_T", tableCopiedName);
+            String tableQualified = runOnFx(() -> {
+                tableCopy.getItems().get(1).fire();
+                return ClipboardUtil.getString();
+            });
+            assertTrue("表限定名称应带方言包装: " + tableQualified,
+                    tableQualified.endsWith("\"QA_SUB_T\""));
+
             // 字段分组：展开节点时按需加载
             ShellDBTableSubGroupTreeItem fieldGroup = groups.get(0);
             runOnFx(() -> {
@@ -124,9 +150,7 @@ public class ShellDBTableSubGroupsTest {
                     runOnFx(() -> amountField.getValue().graphicColor()),
                     runOnFx(() -> idField.getValue().graphicColor()));
             List<MenuItem> fieldMenu = runOnFx(idField::getMenuItems);
-            assertEquals("字段右键菜单应为编辑字段", 1, fieldMenu.size());
-            assertFalse("编辑字段文案缺失", ShellI18nHelper.editField().isBlank());
-            assertEquals(ShellI18nHelper.editField(), fieldMenu.get(0).getText());
+            assertSubObjectMenu(fieldMenu, ShellI18nHelper.editField(), "ID", "\"QA_SUB_T\".\"ID\"");
             EVENTS.clear();
             runOnFx(() -> {
                 fieldMenu.get(0).fire();
@@ -148,9 +172,8 @@ public class ShellDBTableSubGroupsTest {
                     (ShellDBTableSubObjectTreeItem) indexGroup.unfilteredChildren().get(0));
             assertEquals("IDX_QA_SUB_T_NOTE", indexLeaf.itemName());
             List<MenuItem> indexMenu = runOnFx(indexLeaf::getMenuItems);
-            assertEquals("索引右键菜单应为编辑索引", 1, indexMenu.size());
-            assertFalse("编辑索引文案缺失", ShellI18nHelper.editIndex().isBlank());
-            assertEquals(ShellI18nHelper.editIndex(), indexMenu.get(0).getText());
+            assertSubObjectMenu(indexMenu, ShellI18nHelper.editIndex(),
+                    "IDX_QA_SUB_T_NOTE", "\"QA_SUB_T\".\"IDX_QA_SUB_T_NOTE\"");
 
             // 外键分组
             ShellDBTableSubGroupTreeItem fkGroup = groups.get(2);
@@ -167,9 +190,8 @@ public class ShellDBTableSubGroupsTest {
                     runOnFx(() -> fkLeaf.getValue().name().contains("QA_SUB_PARENT")
                             && fkLeaf.getValue().name().contains("→")));
             List<MenuItem> fkMenu = runOnFx(fkLeaf::getMenuItems);
-            assertEquals("外键右键菜单应为编辑外键", 1, fkMenu.size());
-            assertFalse("编辑外键文案缺失", ShellI18nHelper.editForeignKey().isBlank());
-            assertEquals(ShellI18nHelper.editForeignKey(), fkMenu.get(0).getText());
+            assertSubObjectMenu(fkMenu, ShellI18nHelper.editForeignKey(),
+                    fkLeaf.itemName(), "\"QA_SUB_T\"." + DBUtil.wrap(fkLeaf.itemName(), DBDialect.H2));
 
             // 检查分组
             ShellDBTableSubGroupTreeItem checkGroup = groups.get(4);
@@ -182,9 +204,8 @@ public class ShellDBTableSubGroupsTest {
             ShellDBTableSubObjectTreeItem checkLeaf = runOnFx(() ->
                     (ShellDBTableSubObjectTreeItem) checkGroup.unfilteredChildren().get(0));
             List<MenuItem> checkMenu = runOnFx(checkLeaf::getMenuItems);
-            assertEquals("检查右键菜单应为编辑检查", 1, checkMenu.size());
-            assertFalse("编辑检查文案缺失", ShellI18nHelper.editCheck().isBlank());
-            assertEquals(ShellI18nHelper.editCheck(), checkMenu.get(0).getText());
+            assertSubObjectMenu(checkMenu, ShellI18nHelper.editCheck(),
+                    checkLeaf.itemName(), "\"QA_SUB_T\"." + DBUtil.wrap(checkLeaf.itemName(), DBDialect.H2));
 
             // 双击叶子节点应发布带页签与对象名的设计事件
             EVENTS.clear();
@@ -205,6 +226,33 @@ public class ShellDBTableSubGroupsTest {
         } finally {
             d.close();
         }
+    }
+
+    /**
+     * 校验表子对象菜单：编辑项 + 分隔符 + 末尾复制菜单（名称/限定名称）
+     */
+    private static void assertSubObjectMenu(List<MenuItem> menu, String editText, String name, String qualifiedSuffix) {
+        assertEquals("表子对象菜单应为编辑项、分隔符、复制菜单", 3, menu.size());
+        assertEquals(editText, menu.get(0).getText());
+        assertTrue("编辑项与复制菜单之间应有分隔符", menu.get(1) instanceof SeparatorMenuItem);
+        Menu copyMenu = (Menu) menu.get(2);
+        assertEquals("复制菜单文案应为复制", I18nHelper.copy(), copyMenu.getText());
+        assertEquals("复制子菜单应有名称与限定名称", 2, copyMenu.getItems().size());
+        assertEquals(I18nHelper.name(), copyMenu.getItems().get(0).getText());
+        assertEquals(ShellI18nHelper.qualifiedName(), copyMenu.getItems().get(1).getText());
+
+        String copiedName = runOnFx(() -> {
+            copyMenu.getItems().get(0).fire();
+            return ClipboardUtil.getString();
+        });
+        assertEquals("复制名称内容不正确", name, copiedName);
+
+        String qualified = runOnFx(() -> {
+            copyMenu.getItems().get(1).fire();
+            return ClipboardUtil.getString();
+        });
+        assertTrue("限定名称应以表与对象名结尾且做方言包装: " + qualified,
+                qualified.endsWith(qualifiedSuffix));
     }
 
     private static void awaitLoaded(ShellDBTableSubGroupTreeItem group) throws InterruptedException {

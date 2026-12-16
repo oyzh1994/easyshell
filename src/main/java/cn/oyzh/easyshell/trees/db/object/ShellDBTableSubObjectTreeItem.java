@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.easyshell.trees.db.value.ShellDBTableSubObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
@@ -86,6 +87,9 @@ public class ShellDBTableSubObjectTreeItem extends RichTreeItem<ShellDBTableSubO
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.menuItem(this.editLabel(), new EditSVGGlyph(), this::openDesign));
+        ShellDBTableTreeItem<?, ?, ?, ?> table = this.group.tableItem();
+        ShellDBCopyHelper.appendCopyMenu(items, this.itemName(), ShellDBCopyHelper.qualifiedName(
+                table.getDialect(), table.dbName(), table.schema(), table.tableName(), this.itemName()));
         return items;
     }
 

@@ -1684,6 +1684,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 限定名称
+     *
+     * @return 结果字符串
+     */
+    public static String qualifiedName() {
+        return text("shell.db.qualifiedName");
+    }
+
+    /**
      * 确认删除索引
      *
      * @param name 名称

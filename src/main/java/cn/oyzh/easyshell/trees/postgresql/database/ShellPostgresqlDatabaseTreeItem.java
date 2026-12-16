@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.easyshell.util.db.ShellDBDatabaseInfoUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -338,6 +339,8 @@ public class ShellPostgresqlDatabaseTreeItem extends ShellDBTreeItem<ShellDBScop
         // 三级结构（库-模式-对象）整库转储/传输必须先选模式，入口以禁用态提供
         items.add(this.wholeDatabaseDumpMenuItem(this::wholeDatabaseUnsupported));
         items.add(this.wholeDatabaseTransportMenuItem(this::wholeDatabaseUnsupported));
+        ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
+                this.getDialect(), this.dbName()));
         return items;
     }
 

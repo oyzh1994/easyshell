@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.check.DBCheck;
@@ -513,6 +514,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
             items.add(MenuItemHelper.tableInfo(this::showInfo));
         }
         this.appendMenuItems(items);
+        ShellDBCopyHelper.appendObjectMenu(items, this, this.tableName());
         return items;
     }
 
