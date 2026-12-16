@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -318,6 +319,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
             items.add(MenuItemHelper.viewInfo(this::showInfo));
         }
         this.appendMenuItems(items);
+        ShellDBCopyHelper.appendObjectMenu(items, this, this.viewName());
         return items;
     }
 

@@ -471,12 +471,14 @@ public class ShellTypeSharedTest {
             RichTreeView view = new ShellMysqlTreeView();
             ShellDBTypeTreeItem item = new ShellDBTypeTreeItem(new TestType("T_OLD", "OBJECT"), view, new TestTarget());
             List<MenuItem> items = item.getMenuItems();
-            assertEquals(6, items.size());
+            assertEquals(8, items.size());
             assertEquals(ShellI18nHelper.designType(), items.get(0).getText());
             assertEquals(ShellI18nHelper.renameType(), items.get(1).getText());
             assertTrue(items.get(3) instanceof SeparatorMenuItem);
             assertEquals(ShellI18nHelper.cloneType(), items.get(4).getText());
             assertEquals(I18nHelper.typeInfo(), items.get(5).getText());
+            assertTrue(items.get(6) instanceof SeparatorMenuItem);
+            assertEquals(I18nHelper.copy(), items.get(7).getText());
         });
     }
 

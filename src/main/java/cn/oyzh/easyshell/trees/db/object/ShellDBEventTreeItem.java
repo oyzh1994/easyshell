@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBEventTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -212,6 +213,7 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
             items.add(MenuItemHelper.eventInfo(this::showInfo));
         }
         this.appendMenuItems(items);
+        ShellDBCopyHelper.appendObjectMenu(items, this, this.eventName());
         return items;
     }
 

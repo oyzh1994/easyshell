@@ -1630,6 +1630,69 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 编辑字段
+     *
+     * @return 结果字符串
+     */
+    public static String editField() {
+        return text("shell.db.editField");
+    }
+
+    /**
+     * 编辑索引
+     *
+     * @return 结果字符串
+     */
+    public static String editIndex() {
+        return text("shell.db.editIndex");
+    }
+
+    /**
+     * 编辑外键
+     *
+     * @return 结果字符串
+     */
+    public static String editForeignKey() {
+        return text("shell.db.editForeignKey");
+    }
+
+    /**
+     * 编辑触发器
+     *
+     * @return 结果字符串
+     */
+    public static String editTrigger() {
+        return text("shell.db.editTrigger");
+    }
+
+    /**
+     * 编辑检查约束
+     *
+     * @return 结果字符串
+     */
+    public static String editCheck() {
+        return text("shell.db.editCheck");
+    }
+
+    /**
+     * 非空
+     *
+     * @return 结果字符串
+     */
+    public static String notNull() {
+        return text("shell.db.notNull");
+    }
+
+    /**
+     * 限定名称
+     *
+     * @return 结果字符串
+     */
+    public static String qualifiedName() {
+        return text("shell.db.qualifiedName");
+    }
+
+    /**
      * 确认删除索引
      *
      * @param name 名称

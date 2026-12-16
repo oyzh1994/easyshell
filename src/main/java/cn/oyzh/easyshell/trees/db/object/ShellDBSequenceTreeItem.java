@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.trees.db.value.ShellDBSequenceTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
@@ -229,6 +230,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
             items.add(MenuItemHelper.sequenceInfo(this::showInfo));
         }
         this.appendMenuItems(items);
+        ShellDBCopyHelper.appendObjectMenu(items, this, this.sequenceName());
         return items;
     }
 

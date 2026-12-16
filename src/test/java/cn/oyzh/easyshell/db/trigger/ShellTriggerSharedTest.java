@@ -642,12 +642,14 @@ public class ShellTriggerSharedTest {
             ShellDBTriggerTreeItem item = new ShellDBTriggerTreeItem(
                     new TestTrigger("TRG_OLD", "T_USER"), view, new TestTarget());
             List<MenuItem> items = item.getMenuItems();
-            assertEquals(6, items.size());
+            assertEquals(8, items.size());
             assertEquals(ShellI18nHelper.designTrigger(), items.get(0).getText());
             assertEquals(ShellI18nHelper.renameTrigger(), items.get(1).getText());
             assertTrue(items.get(3) instanceof SeparatorMenuItem);
             assertEquals(ShellI18nHelper.cloneTrigger(), items.get(4).getText());
             assertEquals(I18nHelper.triggerInfo(), items.get(5).getText());
+            assertTrue(items.get(6) instanceof SeparatorMenuItem);
+            assertEquals(I18nHelper.copy(), items.get(7).getText());
         });
     }
 

@@ -165,18 +165,83 @@ public class ShellDBTableDesignTabController extends ParentTabController {
     private String originalName;
 
     /**
+     * 待选中的页签标识（后台初始化完成后应用）
+     */
+    private volatile String pendingTabId;
+
+    /**
+     * 待选中的子对象名称
+     */
+    private volatile String pendingItemName;
+
+    /**
+     * 是否已完成初始化
+     */
+    private volatile boolean initialized;
+
+    /**
      * 初始化
      *
      * @param table  表对象
      * @param target 表设计目标
      */
     public void init(DBTable table, ShellTableTarget<?> target) {
+        this.initialized = false;
         this.table = table;
         this.target = target;
         this.newData = table == null || table.isNew() || StringUtil.isBlank(table.getName());
         this.tableName = table == null ? null : table.getName();
         this.originalName = this.newData ? null : this.tableName;
         StageManager.showMask(this.getWindow(), this::doInit);
+    }
+
+    /**
+     * 选中指定页签与子对象
+     * <p>
+     * 新建标签页的数据加载在后台线程完成，未初始化完成时先记录选中请求，
+     * 待 {@link #doInit()} 加载完成后再应用；已打开的标签页则立即切换并选中。
+     *
+     * @param tabId    页签标识
+     * @param itemName 子对象名称
+     */
+    public void selectSubItem(String tabId, String itemName) {
+        this.pendingTabId = tabId;
+        this.pendingItemName = itemName;
+        if (this.initialized) {
+            this.applyPendingSelection();
+        }
+    }
+
+    /**
+     * 应用待选中的页签与子对象
+     */
+    private void applyPendingSelection() {
+        String tabId = this.pendingTabId;
+        String itemName = this.pendingItemName;
+        if (StringUtil.isBlank(tabId)) {
+            return;
+        }
+        FXUtil.runWait(() -> {
+            this.tabPane.selectTab(tabId);
+            DBStatusTableView<DBObject> view = switch (tabId) {
+                case "columnTab" -> this.columnTable;
+                case "indexTab" -> this.indexTable;
+                case "foreignKeyTab" -> this.foreignKeyTable;
+                case "triggerTab" -> this.triggerTable;
+                case "checkTab" -> this.checkTable;
+                default -> null;
+            };
+            if (view == null || StringUtil.isBlank(itemName)) {
+                return;
+            }
+            for (DBObject item : view.getItems()) {
+                if (item instanceof DBNameObject named && StringUtil.equalsIgnoreCase(named.getName(), itemName)) {
+                    view.getSelectionModel().select(item);
+                    view.scrollTo(item);
+                    break;
+                }
+            }
+        });
     }
 
     /**
@@ -201,6 +266,8 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.initTables();
         this.initDBListener();
         this.initInfo();
+        this.initialized = true;
+        this.applyPendingSelection();
     }
 
     /**

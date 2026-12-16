@@ -22,6 +22,7 @@ import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.view.DBView;
@@ -300,6 +301,8 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         items.add(MenuItemHelper.dumpData(() -> ShellSqliteViewFactory.dumpData(this.client(), null)));
         items.add(MenuItemHelper.runSqlFile(() -> ShellSqliteViewFactory.runSqlFile(this.client())));
         items.add(MenuItemHelper.transportData(() -> ShellSqliteViewFactory.transportData(this.connect())));
+        ShellDBCopyHelper.appendCopyMenu(items, this.dbName(), ShellDBCopyHelper.qualifiedName(
+                this.getDialect(), this.dbName()));
         return items;
     }
 

@@ -17,6 +17,16 @@ public class ShellDBTableDesignEvent extends Event<DBTable> {
     private ShellDBTreeItem<?, ?> dbItem;
 
     /**
+     * 需要选中的表设计页签标识
+     */
+    private String subTabId;
+
+    /**
+     * 需要选中的子对象名称
+     */
+    private String itemName;
+
+    /**
      * 获取表名称
      *
      * @return 表名称
@@ -41,5 +51,41 @@ public class ShellDBTableDesignEvent extends Event<DBTable> {
      */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
+    }
+
+    /**
+     * 获取需要选中的表设计页签标识
+     *
+     * @return 页签标识
+     */
+    public String getSubTabId() {
+        return this.subTabId;
+    }
+
+    /**
+     * 设置需要选中的表设计页签标识
+     *
+     * @param subTabId 页签标识
+     */
+    public void setSubTabId(String subTabId) {
+        this.subTabId = subTabId;
+    }
+
+    /**
+     * 获取需要选中的子对象名称
+     *
+     * @return 子对象名称
+     */
+    public String getItemName() {
+        return this.itemName;
+    }
+
+    /**
+     * 设置需要选中的子对象名称
+     *
+     * @param itemName 子对象名称
+     */
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
     }
 }

@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellQueryUtil;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
@@ -83,6 +84,10 @@ public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
         items.add(MenuItemHelper.renameQuery(this::rename));
         items.add(MenuItemHelper.deleteQuery(this::delete));
         items.add(new FXMenuItem(new CopySVGGlyph(), ShellI18nHelper.cloneQuery(), this::cloneQuery));
+        String dbName = StringUtil.isNotBlank(this.value.getDbName()) ? this.value.getDbName() : this.dbName();
+        String schema = StringUtil.isNotBlank(this.value.getSchema()) ? this.value.getSchema() : this.schema();
+        ShellDBCopyHelper.appendCopyMenu(items, this.queryName(), ShellDBCopyHelper.qualifiedName(
+                this.getDialect(), dbName, schema, this.queryName()));
         return items;
     }
 
