@@ -6046,4 +6046,31 @@ public class ShellI18nHelper {
         return text("shell.llm.context.compacting");
     }
 
+    /**
+     * 获取图标颜色
+     *
+     * @return 结果字符串
+     */
+    public static String iconColor() {
+        return text("shell.iconColor");
+    }
+
+    /**
+     * 获取单色图标
+     *
+     * @return 结果字符串
+     */
+    public static String iconColorMonochrome() {
+        return text("shell.iconColor.monochrome");
+    }
+
+    /**
+     * 获取多彩图标
+     *
+     * @return 结果字符串
+     */
+    public static String iconColorColorful() {
+        return text("shell.iconColor.colorful");
+    }
+
 }

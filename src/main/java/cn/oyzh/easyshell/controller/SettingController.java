@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.domain.ShellShortcut;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox;
+import cn.oyzh.easyshell.fx.ShellIconColorComboBox;
 import cn.oyzh.easyshell.fx.ShellShortcutKeyMapComboBox;
 import cn.oyzh.easyshell.fx.ShellShortcutKeyTableView;
 import cn.oyzh.easyshell.fx.sync.ShellSyncTypeCombobox;
@@ -46,6 +47,7 @@ import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.picker.FXColorPicker;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.text.FXSlider;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleGroup;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
@@ -597,6 +599,12 @@ public class SettingController extends StageController {
     private ShellGraphicModeComboBox graphicMode;
 
     /**
+     * 图标颜色模式
+     */
+    @FXML
+    private ShellIconColorComboBox iconColor;
+
+    /**
      * x11，端口
      */
     @FXML
@@ -885,6 +893,9 @@ public class SettingController extends StageController {
             // 图形模式
             this.graphicMode.select(this.setting.getGraphicMode());
 
+            // 图标颜色模式
+            this.iconColor.select(this.setting.isColorfulIcon() ? 1 : 0);
+
             // xserver
             this.x11Auth.setText(this.setting.getX11Auth());
             this.x11Port.setValue(this.setting.getX11Port());
@@ -926,6 +937,7 @@ public class SettingController extends StageController {
             short fontWeight = this.fontWeight.getWeight();
             Byte editorFontSize = this.editorFontSize.byteValue();
             int graphicMode = this.graphicMode.getSelectedIndex();
+            byte iconColorMode = (byte) Math.max(this.iconColor.getSelectedIndex(), 0);
             short editorFontWeight = this.editorFontWeight.getWeight();
             String editorFontFamily = this.editorFontFamily.getText();
             Byte terminalFontSize = this.terminalFontSize.byteValue();
@@ -938,6 +950,8 @@ public class SettingController extends StageController {
 
             // 图形模式
             this.setting.setGraphicMode(graphicMode);
+            // 图标颜色模式
+            this.setting.setIconColorMode(iconColorMode);
             // 终端设置
             this.setting.setTermBeep(this.termBeep.isSelected());
             this.setting.setTermRefreshRate(this.termFps.getFps());
@@ -1024,6 +1038,8 @@ public class SettingController extends StageController {
                 FontManager.apply(this.setting.fontConfig());
                 // 应用主题配置
                 ThemeManager.apply(this.setting.themeConfig());
+                // 应用图标颜色配置
+                SVGGlyph.setGlobalColorful(this.setting.isColorfulIcon());
                 // 应用透明度配置
                 OpacityManager.apply(this.setting.opacityConfig());
                 // 保存时提示重启

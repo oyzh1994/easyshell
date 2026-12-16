@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox?>
+<?import cn.oyzh.easyshell.fx.ShellIconColorComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellShortcutKeyMapComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellShortcutKeyTableView?>
 <?import cn.oyzh.easyshell.fx.sync.ShellSyncTypeCombobox?>
@@ -106,6 +107,16 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </ShellGraphicModeComboBox>
+                    <InfoLabel text="%shell.iconColor">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ShellIconColorComboBox initIndex="0" prefHeight="30" fx:id="iconColor" flexWidth="100% - 140">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ShellIconColorComboBox>
                     <!--                    <InfoLabel text="%shell.connect.tip11">-->
                     <!--                        <VBox.margin>-->
                     <!--                            <Insets left="30"/>-->
