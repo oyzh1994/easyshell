@@ -6,7 +6,9 @@ import cn.oyzh.easyshell.oracle.object.OracleTrigger;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
+import cn.oyzh.fx.db.ui.DBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -179,6 +181,46 @@ public class ShellTriggerDesignUiTest {
             assertEquals("", editor.textProperty().get());
             second.setDefinition("STALE_TWO");
             assertEquals("", editor.textProperty().get());
+            return null;
+        });
+    }
+
+    /**
+     * 行内修改触发器名称与策略时，下方完整定义也应同步刷新
+     */
+    @Test
+    public void nameAndPolicyInlineEditRefreshesFullDefinition() throws Throwable {
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/table/shellDBTableDesignTab.fxml");
+            ShellDBTableDesignTabController controller =
+                    (ShellDBTableDesignTabController) result.getController();
+            invokePrivate(controller, "initTables");
+
+            DBStatusTableView<DBObject> triggerTable = getField(controller, "triggerTable");
+            ShellDBEditor editor = getField(controller, "triggerDefinition");
+            OracleTrigger trigger = new OracleTrigger("trg_first");
+            trigger.setSchema("DEMO");
+            trigger.setTableName("t1");
+            trigger.setPolicy("AFTER INSERT");
+            trigger.setDefinition("DEF_ONE");
+            triggerTable.getItems().setAll(trigger);
+            triggerTable.selectFirst();
+            assertTrue(editor.textProperty().get().contains("trg_first"));
+
+            ClearableTextField nameControl = trigger.getNameControl();
+            nameControl.setText("trg_renamed");
+            String afterRename = editor.textProperty().get();
+            assertTrue("修改名称后完整定义应刷新: " + afterRename,
+                    afterRename.contains("trg_renamed") && !afterRename.contains("trg_first"));
+
+            DBTriggerPolicyComboBox policyControl = trigger.getPolicyControl();
+            String newPolicy = policyControl.getItems().stream()
+                    .filter(item -> !"AFTER INSERT".equals(item))
+                    .findFirst()
+                    .orElse("BEFORE UPDATE");
+            policyControl.setValue(newPolicy);
+            String afterPolicy = editor.textProperty().get();
+            assertTrue("修改策略后完整定义应刷新: " + afterPolicy, afterPolicy.contains(newPolicy));
             return null;
         });
     }

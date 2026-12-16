@@ -51,6 +51,16 @@ public abstract class ShellDBTriggerBase extends DBTriggerBase implements ShellD
         this.definitionChangeListener = listener;
     }
 
+    /**
+     * 通知完整定义展示刷新。
+     * <p>名称、策略等影响完整定义拼装的字段由行内控件修改后调用。</p>
+     */
+    public void notifyDefinitionChanged() {
+        if (this.definitionChangeListener != null) {
+            this.definitionChangeListener.run();
+        }
+    }
+
     @Override
     public void setDefinition(String definition) {
         String oldDefinition = this.getDefinition();

@@ -6,6 +6,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
 import cn.oyzh.easyshell.db.trigger.ShellDBTrigger;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -43,7 +44,10 @@ public class ShellDBTriggerControlHelper {
         if (StringUtil.isEmpty(trigger.getName())) {
             trigger.setName(DBUtil.genTriggerName());
         }
-        textField.addTextChangeListener((observable, oldValue, newValue) -> trigger.setName(newValue));
+        textField.addTextChangeListener((observable, oldValue, newValue) -> {
+            trigger.setName(newValue);
+            notifyDefinitionChanged(trigger);
+        });
         textField.setText(trigger.getName());
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -59,11 +63,20 @@ public class ShellDBTriggerControlHelper {
      * @return 策略选择控件
      */
     public static <C extends FXComboBox<String>> C policyControl(C comboBox, DBTrigger trigger) {
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> trigger.setPolicy(newValue));
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
+            trigger.setPolicy(newValue);
+            notifyDefinitionChanged(trigger);
+        });
         comboBox.selectFirstIfNull(trigger.getPolicy());
         TableViewUtil.rowOnCtrlS(comboBox);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
+    }
+
+    private static void notifyDefinitionChanged(DBTrigger trigger) {
+        if (trigger instanceof ShellDBTriggerBase base) {
+            base.notifyDefinitionChanged();
+        }
     }
 
     /**

@@ -1048,6 +1048,10 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         if (this.preview != null) {
             this.preview.destroy();
         }
+        if (this.triggerDefinitionTrigger instanceof ShellDBTriggerBase base) {
+            base.setDefinitionChangeListener(null);
+            this.triggerDefinitionTrigger = null;
+        }
         if (this.triggerDefinition != null) {
             this.triggerDefinition.destroy();
         }
