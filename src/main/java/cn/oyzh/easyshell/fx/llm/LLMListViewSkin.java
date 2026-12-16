@@ -22,7 +22,9 @@ public final class LLMListViewSkin extends ListViewSkin<LLMMessage> {
 
     @Override
     protected VirtualFlow<ListCell<LLMMessage>> createVirtualFlow() {
-        this.messageFlow = new LLMListViewVirtualFlow();
+        // createVirtualFlow 在父类构造期被调用，此时本类字段尚未赋值，按需从 skinnable 读取
+        this.messageFlow = new LLMListViewVirtualFlow(() ->
+                this.getSkinnable() instanceof LLMListView lv && lv.isAutoFollowEnabled());
         return this.messageFlow;
     }
 

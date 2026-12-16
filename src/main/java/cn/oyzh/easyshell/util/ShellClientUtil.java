@@ -3,13 +3,17 @@ package cn.oyzh.easyshell.util;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.ftp.ShellFTPClient;
+// FTP 客户端改由模块加载器创建，共享类常量池不再直接引用模块类
+//import cn.oyzh.easyshell.ftp.ShellFTPClient;
 import cn.oyzh.easyshell.http.ShellHttpClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.local.ShellLocalClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mosh.ShellMoshClient;
+// SMB 客户端改由模块加载器创建，共享类常量池不再直接引用模块类，便于空闲时卸载
+//import cn.oyzh.easyshell.smb.ShellSMBClient;
+import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -21,14 +25,14 @@ import cn.oyzh.easyshell.rsh.ShellRshClient;
 import cn.oyzh.easyshell.s3.ShellS3ClientV2;
 import cn.oyzh.easyshell.serial.ShellSerialClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
-import cn.oyzh.easyshell.smb.ShellSMBClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.vnc1.ShellVNCClient;
-import cn.oyzh.easyshell.webdav.ShellWebdavClient;
+// Webdav 客户端改由模块加载器创建，共享类常量池不再直接引用模块类
+//import cn.oyzh.easyshell.webdav.ShellWebdavClient;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 
 /**
@@ -75,7 +79,9 @@ public class ShellClientUtil {
         } else if (connect.isSFTPType()) {
             client = new ShellSFTPClient(connect);
         } else if (connect.isFTPType()) {
-            client = new ShellFTPClient(connect);
+            // 旧实现直接 new，共享类常量池会钉住 FTP 模块加载器
+            //client = new ShellFTPClient(connect);
+            client = ShellProtocolModules.newClient(ShellProtocolModules.FTP, connect);
         } else if (connect.isSerialType()) {
             client = new ShellSerialClient(connect);
         } else if (connect.isTelnetType()) {
@@ -92,7 +98,9 @@ public class ShellClientUtil {
 //            client = new ShellS3Client(connect);
             client = new ShellS3ClientV2(connect);
         } else if (connect.isSMBType()) {
-            client = new ShellSMBClient(connect);
+            // 旧实现直接 new，共享类常量池会钉住 SMB 模块加载器
+            //client = new ShellSMBClient(connect);
+            client = ShellProtocolModules.newClient(ShellProtocolModules.SMB, connect);
         } else if (connect.isRDPType()) {
             client = new ShellRDPClient(connect);
         } else if (connect.isValkeyType()) {
@@ -102,7 +110,9 @@ public class ShellClientUtil {
         } else if (connect.isZKType()) {
             client = new ShellZKClient(connect);
         } else if (connect.isWebdavType()) {
-            client = new ShellWebdavClient(connect);
+            // 旧实现直接 new，共享类常量池会钉住 Webdav 模块加载器
+            //client = new ShellWebdavClient(connect);
+            client = ShellProtocolModules.newClient(ShellProtocolModules.WEBDAV, connect);
         } else if (connect.isMysqlType()) {
             client = new ShellMysqlClient(connect);
         } else if (connect.isSqliteType()) {

@@ -113,7 +113,7 @@ public class LLMView extends FXSplitPane {
 
     private static final double SELECTOR_LABEL_WIDTH = 40;
 
-    private static final double SELECTOR_WIDTH = 210;
+    private static final double SELECTOR_WIDTH = 180;
 
     private static final String EXECUTION_MODE_TOOLTIP = "llm.executionMode.tooltip";
 
@@ -392,6 +392,8 @@ public class LLMView extends FXSplitPane {
         this.inputArea.setMaxWidth(Double.MAX_VALUE);
         this.inputArea.setMaxHeight(Double.MAX_VALUE);
         this.inputArea.textProperty().addListener((observable, oldValue, newValue) -> {
+            // 占位提示只跟随是否为空，先于附件/输入法保护更新，保证一输入就立即消失
+            this.updateInputPrompt(newValue);
             // 程序性改写（插入/删除/回滚 token）不再二次触发保护，避免递归
             if (this.guardingAttachmentText) {
                 return;
@@ -418,6 +420,8 @@ public class LLMView extends FXSplitPane {
             if (!active) {
                 return;
             }
+            // 输入法组合中的拼音/候选也算已有输入，立即隐藏占位，避免与组合文本重叠
+            this.inputPrompt.setVisible(false);
             this.composingIme = true;
             this.imeSettle.playFromStart();
         });
@@ -1761,7 +1765,19 @@ public class LLMView extends FXSplitPane {
         boolean hasText = StringUtil.isNotBlank(LLMAttachmentToken.strip(text));
         this.sendButton.setDisable(!this.busy && !hasText && this.selectedFiles.isEmpty());
         // 内容为空时显示占位提示
-        this.inputPrompt.setVisible(StringUtil.isEmpty(text));
+        this.updateInputPrompt(text);
+    }
+
+    /**
+     * 根据输入文本更新占位提示可见性
+     *
+     * @param text 输入文本
+     */
+    private void updateInputPrompt(String text) {
+        boolean visible = StringUtil.isEmpty(text);
+        if (this.inputPrompt.isVisible() != visible) {
+            this.inputPrompt.setVisible(visible);
+        }
     }
 
     /**

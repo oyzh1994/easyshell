@@ -9,8 +9,9 @@ import cn.oyzh.easyshell.controller.connect.db2.ShellAddDb2ConnectController;
 import cn.oyzh.easyshell.controller.connect.db2.ShellUpdateDb2ConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellAddDamengConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellUpdateDamengConnectController;
-import cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController;
-import cn.oyzh.easyshell.controller.connect.ftp.ShellUpdateFTPConnectController;
+// FTP 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
+//import cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController;
+//import cn.oyzh.easyshell.controller.connect.ftp.ShellUpdateFTPConnectController;
 import cn.oyzh.easyshell.controller.connect.http.ShellAddHttpConnectController;
 import cn.oyzh.easyshell.controller.connect.http.ShellUpdateHttpConnectController;
 import cn.oyzh.easyshell.controller.connect.local.ShellAddLocalConnectController;
@@ -45,8 +46,10 @@ import cn.oyzh.easyshell.controller.connect.serial.ShellAddSerialConnectControll
 import cn.oyzh.easyshell.controller.connect.serial.ShellUpdateSerialConnectController;
 import cn.oyzh.easyshell.controller.connect.sftp.ShellAddSFTPConnectController;
 import cn.oyzh.easyshell.controller.connect.sftp.ShellUpdateSFTPConnectController;
-import cn.oyzh.easyshell.controller.connect.smb.ShellAddSMBConnectController;
-import cn.oyzh.easyshell.controller.connect.smb.ShellUpdateSMBConnectController;
+// SMB 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
+//import cn.oyzh.easyshell.controller.connect.smb.ShellAddSMBConnectController;
+//import cn.oyzh.easyshell.controller.connect.smb.ShellUpdateSMBConnectController;
+import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.controller.connect.ssh.ShellAddSSHConnectController;
 import cn.oyzh.easyshell.controller.connect.ssh.ShellUpdateSSHConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
@@ -57,8 +60,9 @@ import cn.oyzh.easyshell.controller.connect.telnet.ShellAddTelnetConnectControll
 import cn.oyzh.easyshell.controller.connect.telnet.ShellUpdateTelnetConnectController;
 import cn.oyzh.easyshell.controller.connect.vnc.ShellAddVNCConnectController;
 import cn.oyzh.easyshell.controller.connect.vnc.ShellUpdateVNCConnectController;
-import cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController;
-import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
+// Webdav 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
+//import cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController;
+//import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellAddZKConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellUpdateZKConnectController;
 import cn.oyzh.easyshell.controller.data.ShellDataExportController;
@@ -275,9 +279,13 @@ public class ShellViewFactory {
      */
     public static void addFTPConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddFTPConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("group", group);
-            adapter.display();
+            // 旧实现直接 parseStage 控制器类，共享类常量池会钉住 FTP 模块加载器
+            //StageAdapter adapter = StageManager.parseStage(ShellAddFTPConnectController.class, StageManager.getPrimaryStage());
+            //adapter.setProp("group", group);
+            //adapter.display();
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.FTP,
+                    "cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController",
+                    StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
@@ -357,9 +365,13 @@ public class ShellViewFactory {
      */
     public static void addSMBConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddSMBConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("group", group);
-            adapter.display();
+            // 旧实现直接 parseStage 控制器类，共享类常量池会钉住 SMB 模块加载器
+            //StageAdapter adapter = StageManager.parseStage(ShellAddSMBConnectController.class, StageManager.getPrimaryStage());
+            //adapter.setProp("group", group);
+            //adapter.display();
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.SMB,
+                    "cn.oyzh.easyshell.controller.connect.smb.ShellAddSMBConnectController",
+                    StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
@@ -437,9 +449,13 @@ public class ShellViewFactory {
      */
     public static void addWebdavConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddWebdavConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("group", group);
-            adapter.display();
+            // 旧实现直接 parseStage 控制器类，共享类常量池会钉住 Webdav 模块加载器
+            //StageAdapter adapter = StageManager.parseStage(ShellAddWebdavConnectController.class, StageManager.getPrimaryStage());
+            //adapter.setProp("group", group);
+            //adapter.display();
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.WEBDAV,
+                    "cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController",
+                    StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
@@ -727,9 +743,13 @@ public class ShellViewFactory {
      */
     public static void updateFTPConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateFTPConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("shellConnect", connect);
-            adapter.display();
+            // 旧实现直接 parseStage 控制器类，共享类常量池会钉住 FTP 模块加载器
+            //StageAdapter adapter = StageManager.parseStage(ShellUpdateFTPConnectController.class, StageManager.getPrimaryStage());
+            //adapter.setProp("shellConnect", connect);
+            //adapter.display();
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.FTP,
+                    "cn.oyzh.easyshell.controller.connect.ftp.ShellUpdateFTPConnectController",
+                    StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
@@ -807,9 +827,13 @@ public class ShellViewFactory {
      */
     public static void updateSMBConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateSMBConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("shellConnect", connect);
-            adapter.display();
+            // 旧实现直接 parseStage 控制器类，共享类常量池会钉住 SMB 模块加载器
+            //StageAdapter adapter = StageManager.parseStage(ShellUpdateSMBConnectController.class, StageManager.getPrimaryStage());
+            //adapter.setProp("shellConnect", connect);
+            //adapter.display();
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.SMB,
+                    "cn.oyzh.easyshell.controller.connect.smb.ShellUpdateSMBConnectController",
+                    StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
@@ -887,9 +911,13 @@ public class ShellViewFactory {
      */
     public static void updateWebdavConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateWebdavConnectController.class, StageManager.getPrimaryStage());
-            adapter.setProp("shellConnect", connect);
-            adapter.display();
+            // 旧实现直接 parseStage 控制器类，共享类常量池会钉住 Webdav 模块加载器
+            //StageAdapter adapter = StageManager.parseStage(ShellUpdateWebdavConnectController.class, StageManager.getPrimaryStage());
+            //adapter.setProp("shellConnect", connect);
+            //adapter.display();
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.WEBDAV,
+                    "cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController",
+                    StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());

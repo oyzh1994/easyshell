@@ -10,17 +10,20 @@ import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverClassLoaderPool;
 import cn.oyzh.fx.db.driver.JdbcDriverConnection;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
+import cn.oyzh.fx.db.driver.ManagedDriverClassLoader;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -880,6 +883,88 @@ public class ShellJdbcDriverCoreTest {
                 jre11Dir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("jdkTarget"));
         assertEquals("com.dameng:DmJdbcDriver11:" + version,
                 loadedJre11.getVersions().getFirst().getCoordinate());
+    }
+
+    /**
+     * 真实 H2 连接关闭后按即时策略回收受管加载器，类元数据可被 GC 卸载。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void idleH2DriverClassLoaderIsReclaimedAfterConnectionClose() throws Exception {
+        Path sourceJar = Path.of(Class.forName("org.h2.Driver")
+                .getProtectionDomain().getCodeSource().getLocation().toURI());
+        String version = JdbcDriverRegistry.normalizeVersion(JdbcDriverUtil.readVersion(sourceJar));
+        assertFalse(version.isBlank());
+        Path dir = temporaryFolder.newFolder("drivers-h2-unload").toPath();
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
+        assertNotNull(seed);
+        Path versionDir = registry.versionDir(
+                seed, JdbcDriverVersion.SOURCE_REMOTE, version);
+        Files.createDirectories(versionDir);
+        String jarName = "h2-" + version + ".jar";
+        Files.copy(sourceJar, versionDir.resolve(jarName), StandardCopyOption.REPLACE_EXISTING);
+        writeRemoteMetadata(registry, seed, version, List.of(jarName));
+
+        JdbcDriverClassLoaderPool pool = new JdbcDriverClassLoaderPool(
+                JdbcDriverClassLoaderPool.ReclaimPolicy.IMMEDIATE, 0L, 60_000L);
+        JdbcDriverManager manager = new JdbcDriverManager(registry, pool);
+        JdbcDriver driver = JdbcDriverRegistry.findById(manager.list(), seed.getId());
+        assertNotNull(driver);
+
+        WeakReference<ClassLoader> loaderRef = openAndCloseH2(manager, driver, version);
+        assertEquals(0, pool.loaderCount());
+        assertEquals(0, manager.activeConnectionCount(
+                driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version));
+
+        awaitReclaimed(loaderRef);
+        assertNull("连接释放并退役后驱动加载器应可被 GC 回收", loaderRef.get());
+    }
+
+    /**
+     * 在独立栈帧中打开并关闭 H2 连接，返回驱动加载器弱引用。
+     *
+     * @param manager 驱动管理器
+     * @param driver  驱动
+     * @param version 版本
+     * @return 加载器弱引用
+     * @throws Exception 异常
+     */
+    private static WeakReference<ClassLoader> openAndCloseH2(JdbcDriverManager manager,
+                                                             JdbcDriver driver,
+                                                             String version) throws Exception {
+        WeakReference<ClassLoader> ref;
+        Properties properties = new Properties();
+        properties.setProperty("user", "sa");
+        try (Connection connection = manager.connect(driver, version,
+                JdbcDriverVersion.SOURCE_REMOTE,
+                "jdbc:h2:mem:jdbc_loader_unload_" + System.nanoTime(), properties)) {
+            assertNotNull(connection);
+            ClassLoader loader = connection.getMetaData().getConnection().getClass().getClassLoader();
+            assertTrue(loader instanceof ManagedDriverClassLoader);
+            ref = new WeakReference<>(loader);
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery("SELECT 1")) {
+                assertTrue(resultSet.next());
+                assertEquals(1, resultSet.getInt(1));
+            }
+        }
+        return ref;
+    }
+
+    /**
+     * 循环触发 GC 等待弱引用被清除。
+     *
+     * @param ref 弱引用
+     * @throws InterruptedException 中断
+     */
+    private static void awaitReclaimed(WeakReference<?> ref) throws InterruptedException {
+        for (int i = 0; i < 100 && ref.get() != null; i++) {
+            System.gc();
+            System.runFinalization();
+            Thread.sleep(30L);
+        }
     }
 
     /**
