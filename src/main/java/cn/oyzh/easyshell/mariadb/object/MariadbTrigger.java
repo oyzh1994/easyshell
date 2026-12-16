@@ -35,5 +35,6 @@ public class MariadbTrigger extends ShellDBTriggerBase implements DBTrigger, Obj
     @Override
     public void copy(MariadbTrigger trigger) {
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
     }
 }

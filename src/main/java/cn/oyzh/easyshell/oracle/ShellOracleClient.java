@@ -2849,6 +2849,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         A.TABLE_NAME AS EVENT_OBJECT_TABLE,
                         %s,
                         A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
+                        A.STATUS AS TRIGGER_STATUS,
                         NULL AS DLL
                     FROM
                         ALL_TRIGGERS A
@@ -2880,9 +2881,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 String actionStatement = resultSet.getString("ACTION_STATEMENT");
                 String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
                 String manipulation = resultSet.getString("EVENT_MANIPULATION");
+                String status = resultSet.getString("TRIGGER_STATUS");
                 trigger.setName(name);
                 trigger.setSchema(schema);
                 trigger.setTableName(tableName);
+                trigger.initEnabled(status == null || !"DISABLED".equalsIgnoreCase(status.trim()));
                 trigger.setDefinition(param.isFull()
                         ? ShellOracleHelper.fixTiggerDefinition(actionStatement) : "");
                 trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);

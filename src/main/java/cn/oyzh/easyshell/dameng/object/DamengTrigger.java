@@ -35,5 +35,6 @@ public class DamengTrigger extends ShellDBTriggerBase implements DBTrigger, Obje
     @Override
     public void copy(DamengTrigger trigger) {
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
     }
 }

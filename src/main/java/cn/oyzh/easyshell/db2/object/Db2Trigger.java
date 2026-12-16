@@ -35,5 +35,6 @@ public class Db2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectC
     @Override
     public void copy(Db2Trigger trigger) {
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
     }
 }

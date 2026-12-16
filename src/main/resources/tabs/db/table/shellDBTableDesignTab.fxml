@@ -113,14 +113,19 @@
             </DBStatusTableView>
         </FixedTab>
         <FixedTab text="%base.triggers" fx:id="triggerTab">
-            <DBStatusTableView fixedCellSize="30" fx:id="triggerTable" flexHeight="100%" flexWidth="100%">
-                <columns>
-                    <DBStatusColumn/>
-                    <FXTableColumn flexWidth="45% - 290" valueName="nameControl" text="%base.name"/>
-                    <FXTableColumn realWidth="250" valueName="policyControl" text="%base.policy"/>
-                    <FXTableColumn flexWidth="55%" valueName="definitionControl" text="%base.definition"/>
-                </columns>
-            </DBStatusTableView>
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <DBStatusTableView fixedCellSize="30" fx:id="triggerTable" flexHeight="100% - 150" flexWidth="100%">
+                    <columns>
+                        <DBStatusColumn/>
+                        <FXTableColumn flexWidth="45% - 290" valueName="nameControl" text="%base.name"/>
+                        <FXTableColumn realWidth="250" valueName="policyControl" text="%base.policy"/>
+                        <FXTableColumn realWidth="90" valueName="enabledControl"
+                                       text="%shell.db.trigger.enabled"/>
+                        <FXTableColumn flexWidth="55% - 90" valueName="definitionControl" text="%base.definition"/>
+                    </columns>
+                </DBStatusTableView>
+                <ShellDBEditor fx:id="triggerDefinition" editable="false" flexWidth="100%" realHeight="150"/>
+            </FXVBox>
         </FixedTab>
         <FixedTab text="%base.checks" fx:id="checkTab">
             <DBStatusTableView fixedCellSize="30" fx:id="checkTable" flexHeight="100%" flexWidth="100%">

@@ -2,9 +2,20 @@ package cn.oyzh.easyshell.db.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db2.ShellDb2Helper;
+import cn.oyzh.easyshell.dameng.ShellDamengHelper;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
+import cn.oyzh.easyshell.oracle.ShellOracleHelper;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Collection;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -206,5 +217,306 @@ public class ShellTriggerHelper {
      */
     public static String renameDefinition(String definition, String newName) {
         return ShellIndexHelper.replaceDefinitionName(definition, CREATE_TRIGGER_PATTERN, newName);
+    }
+
+    /**
+     * 触发器定义（名称/策略/定义）是否发生变更。
+     * <p>
+     * 启用/禁用状态单独处理，不能把「仅切换启用状态」误判为需要删除重建触发器。
+     *
+     * @param trigger 触发器
+     * @return 是否发生定义级变更
+     */
+    public static boolean isDefinitionChanged(DBTrigger trigger) {
+        return DBObjectList.isChanged(trigger) && trigger.isChangedDefinition();
+    }
+
+    /**
+     * 触发器是否需要先删除旧对象（删除或定义级变更）。
+     *
+     * @param trigger 触发器
+     * @return 是否需要删除
+     */
+    public static boolean isDropRequired(DBTrigger trigger) {
+        return DBObjectList.isDeleted(trigger) || isDefinitionChanged(trigger);
+    }
+
+    /**
+     * 触发器是否需要创建（新增或定义级变更）。
+     *
+     * @param trigger 触发器
+     * @return 是否需要创建
+     */
+    public static boolean isCreateRequired(DBTrigger trigger) {
+        return DBObjectList.isCreated(trigger) || isDefinitionChanged(trigger);
+    }
+
+    /**
+     * 是否需要生成启用/禁用 SQL。
+     * <p>
+     * 支持原生启用/禁用的方言在新建/重建触发器后按当前状态显式恢复禁用；
+     * 不支持的原生状态变更场景由 {@link #enabledSql} 返回 null 自动忽略。
+     *
+     * @param trigger 触发器
+     * @return 是否需要生成
+     */
+    public static boolean shouldApplyEnabledSql(DBTrigger trigger) {
+        if (trigger == null || DBObjectList.isDeleted(trigger) || !(trigger instanceof ShellDBTrigger shell)) {
+            return false;
+        }
+        if (shell.isEnabledChanged()) {
+            return true;
+        }
+        // 重建触发器后数据库默认启用，原本禁用的触发器需要显式再次禁用
+        return isCreateRequired(trigger) && !shell.isEnabled();
+    }
+
+    /**
+     * 获取触发器当前启用状态。
+     * <p>
+     * 非 Shell 触发器模型（如数据搬运探针）没有启用状态，按数据库默认启用处理。
+     *
+     * @param trigger 触发器
+     * @return 是否启用
+     */
+    public static boolean isEnabled(DBTrigger trigger) {
+        return !(trigger instanceof ShellDBTrigger shell) || shell.isEnabled();
+    }
+
+    /**
+     * 完整触发器定义中 FOR EACH ROW 之后的主体匹配模式
+     */
+    private static final Pattern FOR_EACH_ROW_PATTERN = Pattern.compile(
+            "(?is)\\bFOR\\s+EACH\\s+ROW\\b\\s*(.*)$");
+
+    /**
+     * 完整触发器定义中 AS 之后的主体匹配模式
+     */
+    private static final Pattern CREATE_TRIGGER_AS_PATTERN = Pattern.compile(
+            "(?is)^\\s*CREATE(?:\\s+OR\\s+ALTER)?\\s+TRIGGER\\b.*?\\bAS\\b\\s*(.*)$");
+
+    /**
+     * 函数定义匹配模式
+     */
+    private static final Pattern CREATE_FUNCTION_PATTERN = Pattern.compile(
+            "(?is)\\bCREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\b");
+
+    /**
+     * 生成触发器完整定义用于界面展示。
+     * <p>
+     * 未改动的已加载触发器优先使用数据库回读的完整创建语句；名称、策略、定义或所属表变化后
+     * 按当前字段重新拼接，保证展示内容与实际保存内容一致。
+     *
+     * @param trigger 触发器
+     * @return 完整触发器定义
+     */
+    public static String fullDefinition(DBTrigger trigger) {
+        if (trigger == null) {
+            return "";
+        }
+        // PostgreSQL 回读的建触发器语句不含函数体，始终按当前字段拼接函数与触发器完整定义
+        if (trigger.getDialect() != DBDialect.POSTGRESQL
+                && StringUtil.isNotBlank(trigger.getCreateDefinition())
+                && !trigger.isNameChanged()
+                && !trigger.isPolicyChanged()
+                && !trigger.isDefinitionChanged()
+                && !trigger.isTableNameChanged()) {
+            return trigger.getCreateDefinition();
+        }
+        return composeFullDefinition(trigger);
+    }
+
+    /**
+     * 按当前字段拼接完整触发器定义。
+     *
+     * @param trigger 触发器
+     * @return 完整触发器定义，无法拼接时返回空字符串
+     */
+    private static String composeFullDefinition(DBTrigger trigger) {
+        String definition = trigger.getDefinition();
+        if (StringUtil.isBlank(definition)) {
+            return "";
+        }
+        DBDialect dialect = trigger.getDialect();
+        String schema = trigger.getSchema();
+        String name = trigger.getName();
+        String tableName = trigger.getTableName();
+        String policy = StringUtil.blankToDefault(trigger.getPolicy(), "AFTER INSERT").trim();
+        return switch (dialect) {
+            case ORACLE -> "CREATE OR REPLACE TRIGGER "
+                    + DBUtil.wrap(schema, name, dialect) + " " + policy
+                    + " ON " + DBUtil.wrap(schema, tableName, dialect)
+                    + " FOR EACH ROW\n" + ShellOracleHelper.normalizeTriggerBody(definition);
+            case DAMENG -> {
+                String body = ShellDamengHelper.normalizeTriggerBody(definition).trim();
+                if (!body.isEmpty() && !body.endsWith(";")) {
+                    body += ";";
+                }
+                yield "CREATE OR REPLACE TRIGGER " + DBUtil.wrap(name, dialect)
+                        + " " + policy + " ON " + DBUtil.wrap(tableName, dialect)
+                        + " FOR EACH ROW\nBEGIN\n" + body + "\nEND;";
+            }
+            case MYSQL, MARIADB -> {
+                String body = definition.strip();
+                if (!body.endsWith(";")) {
+                    body += ";";
+                }
+                yield "CREATE TRIGGER " + DBUtil.wrap(name, dialect)
+                        + " " + policy + " ON " + DBUtil.wrap(tableName, dialect)
+                        + " FOR EACH ROW\n" + body;
+            }
+            case POSTGRESQL -> {
+                String functionName = tableName + "_" + name + "_fn";
+                String functionFullName = DBUtil.wrap(schema, functionName, dialect);
+                String body = ShellPostgresqlHelper.normalizeTriggerBody(definition, trigger.getPolicy());
+                if (body == null) {
+                    yield "";
+                }
+                String[] policyParts = policyParts(policy, "AFTER");
+                yield "CREATE OR REPLACE FUNCTION " + functionFullName
+                        + "() RETURNS trigger LANGUAGE plpgsql AS $$\n" + body
+                        + "\n$$;\nCREATE TRIGGER " + DBUtil.wrap(name, dialect)
+                        + " " + policyParts[0] + " " + policyParts[1]
+                        + " ON " + DBUtil.wrap(schema, tableName, dialect)
+                        + " FOR EACH ROW EXECUTE FUNCTION " + functionFullName + "();";
+            }
+            case SQLSERVER -> {
+                String body = ShellSqlServerHelper.normalizeTriggerBody(definition, trigger.getPolicy());
+                if (body == null) {
+                    yield "";
+                }
+                String[] policyParts = policyParts(policy, "AFTER");
+                yield "CREATE OR ALTER TRIGGER " + DBUtil.wrap(schema, name, dialect)
+                        + " ON " + DBUtil.wrap(schema, tableName, dialect)
+                        + " " + policyParts[0] + " " + policyParts[1]
+                        + " AS\n" + body;
+            }
+            case DB2 -> ShellDb2Helper.buildTriggerDdl(schema, name, policy, tableName, definition);
+            case H2 -> trigger instanceof H2Trigger h2 ? h2.toCreateSql(tableName) : "";
+            case SQLITE -> trigger instanceof SQLiteTrigger sqlite ? sqlite.toCreateSql(tableName) : "";
+            default -> "";
+        };
+    }
+
+    /**
+     * 解析触发器策略为触发时机与触发事件
+     *
+     * @param policy        触发器策略
+     * @param defaultTiming 默认触发时机
+     * @return 索引0为触发时机，索引1为触发事件
+     */
+    private static String[] policyParts(String policy, String defaultTiming) {
+        String timing = defaultTiming;
+        String events = StringUtil.isBlank(policy) ? "INSERT" : policy.trim();
+        String upper = events.toUpperCase(Locale.ROOT);
+        if (upper.startsWith("INSTEAD OF ")) {
+            timing = "INSTEAD OF";
+            events = events.substring("INSTEAD OF ".length()).trim();
+        } else if (upper.startsWith("BEFORE ")) {
+            timing = "BEFORE";
+            events = events.substring("BEFORE ".length()).trim();
+        } else if (upper.startsWith("AFTER ")) {
+            timing = "AFTER";
+            events = events.substring("AFTER ".length()).trim();
+        }
+        if (StringUtil.isBlank(events)) {
+            events = "INSERT";
+        }
+        return new String[]{timing, events};
+    }
+
+    /**
+     * 从编辑器中的完整触发器定义提取触发器主体。
+     * <p>
+     * 表格设计页的生成器按名称、策略和主体重新拼接 DDL，因此完整定义编辑后只需回写主体，
+     * 避免把 CREATE TRIGGER 头部当成主体造成双重嵌套。
+     *
+     * @param trigger  触发器
+     * @param fullText 编辑器中的完整定义
+     * @return 触发器主体
+     */
+    public static String extractDefinition(DBTrigger trigger, String fullText) {
+        if (fullText == null) {
+            return null;
+        }
+        String text = fullText.strip();
+        if (text.isEmpty() || trigger == null) {
+            return text;
+        }
+        DBDialect dialect = trigger.getDialect();
+        return switch (dialect) {
+            case ORACLE -> ShellOracleHelper.normalizeTriggerBody(text);
+            case DAMENG -> ShellDamengHelper.normalizeTriggerBody(text);
+            case DB2 -> ShellDb2Helper.fixTiggerDefinition(text);
+            case MYSQL, MARIADB -> {
+                Matcher matcher = FOR_EACH_ROW_PATTERN.matcher(text);
+                String body = matcher.find() ? matcher.group(1) : text;
+                yield stripTrailingSemicolon(body);
+            }
+            case POSTGRESQL -> {
+                // 仅提交 CREATE TRIGGER（未包含函数体）时保留原函数体，避免把触发器语句当函数体
+                if (!CREATE_FUNCTION_PATTERN.matcher(text).find()
+                        && text.matches("(?is)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?TRIGGER\\b.*")) {
+                    yield trigger.getDefinition();
+                }
+                String body = ShellPostgresqlHelper.parseFunctionBody(text);
+                body = ShellPostgresqlHelper.fixTiggerDefinition(body);
+                yield ShellPostgresqlHelper.normalizeTriggerBody(body, trigger.getPolicy());
+            }
+            case SQLSERVER -> {
+                Matcher matcher = CREATE_TRIGGER_AS_PATTERN.matcher(text);
+                String body = matcher.matches() ? matcher.group(1) : text;
+                yield ShellSqlServerHelper.normalizeTriggerBody(body, trigger.getPolicy());
+            }
+            case H2 -> H2Trigger.extractTriggerBody(text);
+            case SQLITE -> SQLiteTrigger.extractTriggerBody(text);
+            default -> text;
+        };
+    }
+
+    /**
+     * 去掉定义末尾多余的分号与空白
+     *
+     * @param body 定义主体
+     * @return 处理后的主体
+     */
+    private static String stripTrailingSemicolon(String body) {
+        String value = body == null ? "" : body.strip();
+        while (value.endsWith(";")) {
+            value = value.substring(0, value.length() - 1).stripTrailing();
+        }
+        return value;
+    }
+
+    /**
+     * 生成启用/禁用触发器 SQL。
+     * <p>
+     * MySQL/MariaDB、DB2、H2、SQLite 不提供原生启用/禁用能力，返回 null，界面状态仅保留不落 SQL。
+     *
+     * @param dialect     方言
+     * @param schema      模式名称
+     * @param tableName   表名称
+     * @param triggerName 触发器名称
+     * @param enabled     是否启用
+     * @return 启用/禁用 SQL，方言不支持时返回 null
+     */
+    public static String enabledSql(DBDialect dialect, String schema, String tableName,
+                                    String triggerName, boolean enabled) {
+        if (dialect == null || StringUtil.isBlank(triggerName)) {
+            return null;
+        }
+        return switch (dialect) {
+            case ORACLE, DAMENG -> "ALTER TRIGGER "
+                    + DBUtil.wrap(schema, triggerName, dialect)
+                    + (enabled ? " ENABLE;" : " DISABLE;");
+            case POSTGRESQL -> "ALTER TABLE "
+                    + DBUtil.wrap(schema, tableName, dialect)
+                    + (enabled ? " ENABLE TRIGGER " : " DISABLE TRIGGER ")
+                    + DBUtil.wrap(triggerName, dialect) + ";";
+            case SQLSERVER -> (enabled ? "ENABLE TRIGGER " : "DISABLE TRIGGER ")
+                    + DBUtil.wrap(schema, triggerName, dialect)
+                    + " ON " + DBUtil.wrap(schema, tableName, dialect) + ";";
+            default -> null;
+        };
     }
 }

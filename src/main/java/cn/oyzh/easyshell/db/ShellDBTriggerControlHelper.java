@@ -6,7 +6,9 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
+import cn.oyzh.easyshell.db.trigger.ShellDBTrigger;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
@@ -62,6 +64,24 @@ public class ShellDBTriggerControlHelper {
         TableViewUtil.rowOnCtrlS(comboBox);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
+    }
+
+    /**
+     * 构造是否启用选择控件。
+     *
+     * @param trigger 触发器
+     * @return 是否启用选择控件
+     */
+    public static FXCheckBox enabledControl(ShellDBTrigger trigger) {
+        FXCheckBox checkBox = new FXCheckBox();
+        checkBox.setSelected(trigger.isEnabled());
+        checkBox.selectedChanged((observable, oldValue, newValue) -> {
+            trigger.setEnabled(newValue);
+            trigger.setChangedFlag("enabled", trigger.isEnabledChanged());
+        });
+        TableViewUtil.rowOnCtrlS(checkBox);
+        TableViewUtil.selectRowOnMouseClicked(checkBox);
+        return checkBox;
     }
 
     /**

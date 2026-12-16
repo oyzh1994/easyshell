@@ -4,6 +4,7 @@ import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.object.Db2Table;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -112,14 +113,14 @@ public class Db2TableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
         for (DBTrigger trigger : triggers) {
-            if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
+            if (ShellTriggerHelper.isDropRequired(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
                         .append(DBUtil.wrap(param.getSchema(), trigger.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
-            if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
+            if (ShellTriggerHelper.isCreateRequired(trigger)) {
                 // DB2 LUW 不支持 CREATE OR REPLACE TRIGGER，上面已先 DROP
                 this.sqlList.add(ShellDb2Helper.buildTriggerDdl(param.getSchema(), trigger.getName(),
                         trigger.getPolicy(), param.tableName(), trigger.getDefinition()));

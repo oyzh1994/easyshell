@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.postgresql.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -146,6 +147,13 @@ public class PostgresqlTableCreateSqlGenerator extends DBTableCreateSqlGenerator
                     .append(functionFullName)
                     .append("();");
             this.sqlList.add(builder.toString());
+            if (!ShellTriggerHelper.isEnabled(trigger)) {
+                String enabledSql = ShellTriggerHelper.enabledSql(this.getDialect(), schema, param.tableName(),
+                        trigger.getName(), false);
+                if (StringUtil.isNotBlank(enabledSql)) {
+                    this.sqlList.add(enabledSql);
+                }
+            }
         }
     }
 

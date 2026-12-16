@@ -13,6 +13,7 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
@@ -127,6 +128,13 @@ public class SqlServerTableCreateSqlGenerator extends DBTableCreateSqlGenerator 
                     .append(" AS\n")
                     .append(body);
             this.sqlList.add(builder.toString());
+            if (!ShellTriggerHelper.isEnabled(trigger)) {
+                String enabledSql = ShellTriggerHelper.enabledSql(this.getDialect(), schema, param.tableName(),
+                        trigger.getName(), false);
+                if (StringUtil.isNotBlank(enabledSql)) {
+                    this.sqlList.add(enabledSql);
+                }
+            }
         }
     }
 

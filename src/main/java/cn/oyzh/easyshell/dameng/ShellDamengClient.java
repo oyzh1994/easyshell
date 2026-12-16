@@ -2167,6 +2167,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         A.TABLE_NAME AS EVENT_OBJECT_TABLE,
                         A.TRIGGER_BODY AS ACTION_STATEMENT,
                         A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
+                        A.STATUS AS TRIGGER_STATUS,
                         DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
                     FROM
                         ALL_TRIGGERS A
@@ -2201,9 +2202,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String createDefinition = resultSet.getString("ACTION_STATEMENT");
                 String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
                 String manipulation = resultSet.getString("EVENT_MANIPULATION");
+                String status = resultSet.getString("TRIGGER_STATUS");
                 trigger.setName(name);
                 trigger.setSchema(schema);
                 trigger.setTableName(tableName);
+                trigger.initEnabled(isDamengTriggerEnabled(status));
                 trigger.setCreateDefinition(createDefinition);
                 trigger.setDefinition(ShellDamengHelper.fixTiggerDefinition(createDefinition));
                 trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);
@@ -2217,6 +2220,22 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 判断达梦触发器是否启用。
+     * <p>达梦 {@code ALL_TRIGGERS.STATUS} 实际返回 {@code Y/N}（禁用为 {@code N}），
+     * 与 Oracle 的 {@code ENABLED/DISABLED} 不同；这里同时兼容两种取值。</p>
+     *
+     * @param status 状态值
+     * @return 是否启用
+     */
+    private static boolean isDamengTriggerEnabled(String status) {
+        if (status == null) {
+            return true;
+        }
+        String value = status.trim();
+        return !"DISABLED".equalsIgnoreCase(value) && !"N".equalsIgnoreCase(value);
     }
 
     @Override

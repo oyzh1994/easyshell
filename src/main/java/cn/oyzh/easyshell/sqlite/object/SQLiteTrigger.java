@@ -83,7 +83,17 @@ public class SQLiteTrigger extends ShellDBTriggerBase implements DBTrigger, Obje
      * @return 触发器主体SQL
      */
     public String triggerBody() {
-        String sql = StringUtil.blankToDefault(this.getDefinition(), "").trim();
+        return extractTriggerBody(this.getDefinition());
+    }
+
+    /**
+     * 从触发器定义或完整创建 SQL 中提取触发器主体。
+     *
+     * @param definition 触发器定义
+     * @return 触发器主体
+     */
+    public static String extractTriggerBody(String definition) {
+        String sql = StringUtil.blankToDefault(definition, "").trim();
         if (sql.regionMatches(true, 0, "CREATE", 0, "CREATE".length())) {
             return triggerBody(sql);
         }
@@ -123,6 +133,7 @@ public class SQLiteTrigger extends ShellDBTriggerBase implements DBTrigger, Obje
             return;
         }
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
         this.setOriginalName(trigger.originalName());
         this.setOriginalPolicy(trigger.originalPolicy());
         this.setOriginalDefinition(trigger.getOriginalDefinition());

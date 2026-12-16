@@ -35,5 +35,6 @@ public class OracleTrigger extends ShellDBTriggerBase implements DBTrigger, Obje
     @Override
     public void copy(OracleTrigger trigger) {
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
     }
 }
