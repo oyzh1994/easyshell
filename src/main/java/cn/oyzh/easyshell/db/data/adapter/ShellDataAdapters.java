@@ -110,6 +110,8 @@ public final class ShellDataAdapters {
             case SQLITE -> SQLITE;
             case SQLSERVER -> SQLSERVER;
             case MONGODB -> MONGO;
+            // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
+            case JDBC -> null;
         };
     }
 
@@ -136,6 +138,7 @@ public final class ShellDataAdapters {
             case SQLITE -> ShellPrototype.SQLITE;
             case SQLSERVER -> ShellPrototype.SQLSERVER;
             case MONGODB -> ShellPrototype.MONGO;
+            case JDBC -> ShellPrototype.JDBC;
         };
     }
 }

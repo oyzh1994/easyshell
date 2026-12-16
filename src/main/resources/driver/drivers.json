@@ -363,6 +363,81 @@
 			"defaultPort": 5236,
 			"license": "proprietary",
 			"autoDownload": true
+		},
+		{
+			"id": "kingbase8-jdbc",
+			"name": "KingbaseES (JDBC)",
+			"type": "KINGBASE",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"kingbase",
+				"kingbase8"
+			],
+			"maven": "cn.com.kingbase:kingbase8:9.0.1",
+			"latestVersion": "9.0.1",
+			"jarFile": "kingbase8-9.0.1.jar",
+			"driverClass": "com.kingbase8.Driver",
+			"urlPatterns": [
+				"jdbc:kingbase8://{host}:{port}/{database}"
+			],
+			"defaultPort": 54321,
+			"license": "proprietary",
+			"autoDownload": true
+		},
+		{
+			"id": "opengauss-jdbc",
+			"name": "openGauss (JDBC)",
+			"type": "OPENGAUSS",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"opengauss",
+				"gaussdb"
+			],
+			"maven": "org.opengauss:opengauss-jdbc:7.0.0-og",
+			"latestVersion": "7.0.0-og",
+			"jarFile": "opengauss-jdbc-7.0.0-og.jar",
+			"driverClass": "org.opengauss.Driver",
+			"urlPatterns": [
+				"jdbc:opengauss://{host}:{port}/{database}"
+			],
+			"defaultPort": 5432,
+			"license": "Apache-2.0",
+			"autoDownload": true
+		},
+		{
+			"id": "oceanbase-jdbc",
+			"name": "OceanBase (JDBC)",
+			"type": "OCEANBASE",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"oceanbase",
+				"ob"
+			],
+			"maven": "com.oceanbase:oceanbase-client:2.4.19",
+			"latestVersion": "2.4.19",
+			"jarFile": "oceanbase-client-2.4.19.jar",
+			"driverClass": "com.oceanbase.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:oceanbase://{host}:{port}/{database}"
+			],
+			"defaultPort": 2881,
+			"license": "LGPL-2.1",
+			"autoDownload": true
 		}
 	],
 	"protocols": [

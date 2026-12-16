@@ -46,6 +46,7 @@ import cn.oyzh.easyshell.tabs.serial.ShellSerialTab;
 import cn.oyzh.easyshell.tabs.sftp.ShellSFTPTab;
 import cn.oyzh.easyshell.tabs.smb.ShellSMBTab;
 import cn.oyzh.easyshell.tabs.split.ShellSplitTab;
+import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.h2.ShellH2Tab;
 import cn.oyzh.easyshell.tabs.ssh.ShellSSHTab;
@@ -393,6 +394,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellMysqlTab.of(connect);
             } else if (connect.isSqliteType()) {
                 tab = ShellSqliteTab.of(connect);
+            } else if (connect.isJdbcType()) {
+                tab = ShellJdbcTab.of(connect);
             } else if (connect.isH2Type()) {
                 tab = ShellH2Tab.of(connect);
             } else if (connect.isMariadbType()) {

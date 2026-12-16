@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.db.value;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubGroupTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.CkeckSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.CheckSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ColumnSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ForeignkeySVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.IndexSVGGlyph;
@@ -47,7 +47,7 @@ public class ShellDBTableSubGroupTreeItemValue extends RichTreeItemValue {
                 case INDEX -> new IndexSVGGlyph();
                 case FOREIGN_KEY -> new ForeignkeySVGGlyph();
                 case TRIGGER -> new TriggerSVGGlyph();
-                case CHECK -> new CkeckSVGGlyph();
+                case CHECK -> new CheckSVGGlyph();
             };
             glyph.disableTheme();
             super.graphic(glyph);

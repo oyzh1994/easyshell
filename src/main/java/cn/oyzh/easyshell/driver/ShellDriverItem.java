@@ -476,15 +476,47 @@ public class ShellDriverItem {
     }
 
     /**
-     * 获取协议标签。
+     * 获取协议/标签显示文本。
      *
-     * @return 协议标签，JDBC 固定为 jdbc
+     * <p>标准 JDBC 驱动只有 {@code jdbc} 协议标签；清单声明里带有标签的驱动（目前只有
+     * {@code compat} 兼容标签）会在协议标签后追加 i18n 化后的标签文案。标签只是驱动声明
+     * 上的标记，去掉后即为标准（专属）驱动。</p>
+     *
+     * @return 协议与标签列表
      */
     public List<String> getTags() {
         if (this.isProtocol()) {
             return this.driverPackage.getProtocols();
         }
-        return List.of(JdbcDriver.PROTOCOL_JDBC);
+        List<String> tags = new ArrayList<>();
+        tags.add(JdbcDriver.PROTOCOL_JDBC);
+        for (String tag : this.getTagIds()) {
+            if (!JdbcDriver.PROTOCOL_JDBC.equalsIgnoreCase(tag) && !tags.contains(tag)) {
+                tags.add(ShellI18nHelper.driverTag(tag));
+            }
+        }
+        return tags;
+    }
+
+    /**
+     * 获取原始标签 id 列表（协议标签 + 驱动声明的标签），用于搜索匹配。
+     *
+     * @return 标签 id 列表
+     */
+    public List<String> getTagIds() {
+        if (this.isProtocol()) {
+            return this.driverPackage.getProtocols();
+        }
+        List<String> tags = new ArrayList<>();
+        tags.add(JdbcDriver.PROTOCOL_JDBC);
+        if (this.driver != null) {
+            for (String tag : this.driver.getTags()) {
+                if (StringUtil.isNotBlank(tag) && !tags.contains(tag)) {
+                    tags.add(tag);
+                }
+            }
+        }
+        return tags;
     }
 
     /**

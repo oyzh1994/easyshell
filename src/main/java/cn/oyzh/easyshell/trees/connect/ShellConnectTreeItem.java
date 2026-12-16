@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
+import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
@@ -413,6 +414,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否通用 JDBC 类型
+     *
+     * @return 结果
+     */
+    public boolean isJdbcType() {
+        return value.isJdbcType();
+    }
+
+    /**
      * 是否H2类型
      *
      * @return 结果
@@ -566,6 +576,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateMysqlConnect(this.value);
         } else if (this.isSqliteType()) {
             ShellViewFactory.updateSqliteConnect(this.value);
+        } else if (this.isJdbcType()) {
+            ShellViewFactory.updateJdbcConnect(this.value);
         } else if (this.isH2Type()) {
             ShellViewFactory.updateH2Connect(this.value);
         } else if (this.isMariadbType()) {
@@ -645,6 +657,14 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             builder.append(ShellI18nHelper.label(I18nHelper.parityBits(), this.value.getSerialParityBits())).append("\n");
             builder.append(ShellI18nHelper.label(I18nHelper.numStopBits(), this.value.getSerialNumStopBits())).append("\n");
             builder.append(ShellI18nHelper.label(I18nHelper.flowControl(), this.value.getSerialFlowControl())).append("\n");
+        } else if (this.isJdbcType()) {
+            builder.append(ShellI18nHelper.label(I18nHelper.url(), ShellJdbcHelper.url(this.value))).append("\n");
+            if (StringUtil.isNotBlank(this.value.getUser())) {
+                builder.append(ShellI18nHelper.label(I18nHelper.userName(), this.value.getUser())).append("\n");
+            }
+            if (StringUtil.isNotBlank(this.value.getPassword())) {
+                builder.append(ShellI18nHelper.label(I18nHelper.password(), this.value.getPassword())).append("\n");
+            }
         } else {
             builder.append(ShellI18nHelper.label(I18nHelper.host(), this.value.hostIp())).append("\n");
             builder.append(ShellI18nHelper.label(I18nHelper.port(), this.value.hostPort())).append("\n");

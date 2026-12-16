@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.serial.ShellSerialClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.smb.ShellSMBClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
+import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
@@ -107,6 +108,8 @@ public class ShellClientUtil {
             client = new ShellMysqlClient(connect);
         } else if (connect.isSqliteType()) {
             client = new ShellSqliteClient(connect);
+        } else if (connect.isJdbcType()) {
+            client = new ShellJdbcClient(connect);
         } else if (connect.isH2Type()) {
             client = new ShellH2Client(connect);
         } else if (connect.isMariadbType()) {

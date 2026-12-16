@@ -10,6 +10,9 @@ import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.object.Db2Record;
 import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
+import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
+import cn.oyzh.easyshell.jdbc.object.JdbcRecordFilter;
+import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordFilter;
@@ -189,6 +192,7 @@ public final class ShellRecordTargets {
             case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
+            case JDBC -> new JdbcRecord(columns(columns));
             default -> null;
         };
     }
@@ -209,6 +213,7 @@ public final class ShellRecordTargets {
             case SQLSERVER -> new SqlServerRecordFilter();
             case H2 -> new H2RecordFilter();
             case SQLITE -> new SQLiteRecordFilter();
+            case JDBC -> new JdbcRecordFilter();
             default -> null;
         };
     }
@@ -308,6 +313,11 @@ public final class ShellRecordTargets {
         if (record instanceof SQLiteRecord r && column instanceof SQLiteColumn c) {
             SQLiteRecordPrimaryKey key = new SQLiteRecordPrimaryKey();
             key.init(c, r);
+            return key;
+        }
+        if (record instanceof JdbcRecord r) {
+            JdbcRecordPrimaryKey key = new JdbcRecordPrimaryKey();
+            key.init(column, r);
             return key;
         }
         return null;

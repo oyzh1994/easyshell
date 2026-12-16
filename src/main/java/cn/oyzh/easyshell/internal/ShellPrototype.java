@@ -135,6 +135,12 @@ public class ShellPrototype {
     public static final String DB2 = "DB2";
 
     /**
+     * 通用 JDBC 兼容模式连接类型
+     * <p>不绑定具体数据库产品，连接时按所选 JDBC 驱动与 URL 模板建立纯 JDBC 连接。</p>
+     */
+    public static final String JDBC = "JDBC";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";
