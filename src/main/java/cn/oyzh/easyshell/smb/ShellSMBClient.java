@@ -15,6 +15,8 @@ import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.internal.ShellClientActionUtil;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.module.ModuleLease;
+import cn.oyzh.easyshell.module.ModuleManaged;
 import com.hierynomus.msdtyp.AccessMask;
 import com.hierynomus.msfscc.FileAttributes;
 import com.hierynomus.msfscc.fileinformation.FileAllInformation;
@@ -54,7 +56,7 @@ import java.util.function.Function;
  * @author oyzh
  * @since 2025-07-23
  */
-public class ShellSMBClient implements ShellFileClient<ShellSMBFile> {
+public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleManaged {
 
     /**
      * smb共享
@@ -105,6 +107,11 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile> {
      * 当前状态监听器
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellFileClient.super.onStateChanged(state3);
+
+    /**
+     * 模块租约：客户端关闭前保持 SMB 模块加载器存活
+     */
+    private ModuleLease moduleLease;
 
     /**
      * 构造smb协议客户端
@@ -232,7 +239,19 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile> {
         } catch (Exception ex) {
             ex.printStackTrace();
             JulLog.warn("SMB client close error.", ex);
+        } finally {
+            // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
+            ModuleLease lease = this.moduleLease;
+            this.moduleLease = null;
+            if (lease != null) {
+                lease.close();
+            }
         }
+    }
+
+    @Override
+    public void onModuleLease(ModuleLease lease) {
+        this.moduleLease = lease;
     }
 
     @Override
