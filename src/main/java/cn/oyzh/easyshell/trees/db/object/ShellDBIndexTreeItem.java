@@ -111,11 +111,14 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.designIndex(this::design));
-        items.add(MenuItemHelper.renameIndex(this::rename));
-        items.add(MenuItemHelper.deleteIndex(this::delete));
-        items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.cloneIndex(this::cloneIndex));
+        boolean editable = !(this.target instanceof ShellDBTreeItem<?, ?> targetItem) || targetItem.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.designIndex(this::design));
+            items.add(MenuItemHelper.renameIndex(this::rename));
+            items.add(MenuItemHelper.deleteIndex(this::delete));
+            items.add(MenuItemHelper.separator());
+            items.add(MenuItemHelper.cloneIndex(this::cloneIndex));
+        }
         items.add(MenuItemHelper.indexInfo(this::showInfo));
         String name = this.indexName();
         ShellDBTreeItem<?, ?> scopeItem = this.target instanceof ShellDBTreeItem<?, ?> item ? item : null;

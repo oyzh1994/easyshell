@@ -30,14 +30,24 @@ import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunctionBase;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.routine.DBProcedureBase;
+import cn.oyzh.fx.db.routine.DBRoutine;
+import cn.oyzh.fx.db.type.DBType;
+import cn.oyzh.fx.db.type.DBTypeBase;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -62,8 +72,10 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -823,8 +835,15 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      */
     private List<String> metadataTables(DatabaseMetaData metaData, String catalog, String schema) throws Exception {
         List<String> tables = new ArrayList<>();
-        try (ResultSet resultSet = metaData.getTables(catalog, schema, "%", new String[]{"TABLE"})) {
+        // 不按驱动返回的 TABLE_TYPE 固定值过滤：部分驱动使用 BASE TABLE 等非标准类型名，
+        // 统一由 Java 侧按类型含义筛选。
+        try (ResultSet resultSet = metaData.getTables(catalog, schema, "%", null)) {
             while (resultSet.next()) {
+                String type = getString(resultSet, "TABLE_TYPE");
+                String upperType = type == null ? "" : type.toUpperCase(Locale.ROOT);
+                if (!upperType.contains("TABLE") || upperType.contains("SYSTEM") || upperType.contains("VIEW")) {
+                    continue;
+                }
                 String name = getString(resultSet, "TABLE_NAME");
                 if (StringUtil.isNotBlank(name)) {
                     tables.add(name);
@@ -942,6 +961,55 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return indexes;
     }
 
+    @Override
+    public String selectIndexDefinition(DBIndex object) {
+        if (object == null || StringUtil.isBlank(object.getName())) {
+            return null;
+        }
+        String catalog = StringUtil.isNotBlank(object.getDbName()) ? object.getDbName() : this.currentCatalog();
+        String schema = StringUtil.isNotBlank(object.getSchema()) ? object.getSchema() : this.currentSchema();
+        DBIndex index = object;
+        if (StringUtil.isBlank(index.getTableName()) || CollectionUtil.isEmpty(index.getColumns())) {
+            DBIndexSelectParam param = new DBIndexSelectParam(catalog, schema, object.getName());
+            param.setTableName(object.getTableName());
+            List<DBIndex> found = this.selectIndexes(param);
+            for (DBIndex item : found) {
+                if (StringUtil.equalsIgnoreCase(item.getName(), object.getName())) {
+                    index = item;
+                    break;
+                }
+            }
+        }
+        if (StringUtil.isBlank(index.getTableName()) || CollectionUtil.isEmpty(index.getColumns())) {
+            return null;
+        }
+        StringBuilder builder = new StringBuilder("CREATE ");
+        if (index.isUnique()) {
+            builder.append("UNIQUE ");
+        }
+        builder.append("INDEX ").append(this.quote(index.getName()))
+                .append(" ON ").append(this.tableQualified(catalog, schema, index.getTableName()))
+                .append(" (");
+        List<DBIndexColumn> columns = index.getColumns();
+        for (int i = 0; i < columns.size(); i++) {
+            if (i > 0) {
+                builder.append(", ");
+            }
+            String columnName = columns.get(i).getColumnName();
+            // 简单标识符按驱动引号包装，函数表达式等原样保留
+            if (columnName != null && columnName.matches("[A-Za-z_][A-Za-z0-9_$]*")) {
+                builder.append(this.quote(columnName));
+            } else {
+                builder.append(columnName);
+            }
+        }
+        builder.append(')');
+        if (StringUtil.isNotBlank(index.getWhere())) {
+            builder.append(" WHERE ").append(index.getWhere());
+        }
+        return builder.toString();
+    }
+
     /**
      * 将 JDBC 外键规则转换为通用策略名称
      *
@@ -1053,7 +1121,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(param.getDbName(), param.getSchema());
             StringBuilder sql = new StringBuilder("""
-                    SELECT TRIGGER_NAME, EVENT_MANIPULATION, EVENT_OBJECT_TABLE, ACTION_STATEMENT, ACTION_TIMING
+                    SELECT TRIGGER_NAME, TRIGGER_SCHEMA, EVENT_MANIPULATION, EVENT_OBJECT_TABLE, ACTION_STATEMENT, ACTION_TIMING
                     FROM INFORMATION_SCHEMA.TRIGGERS
                     WHERE 1 = 1""");
             List<Object> args = new ArrayList<>();
@@ -1079,7 +1147,8 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                         trigger.setName(getString(resultSet, "TRIGGER_NAME"));
                         trigger.setTableName(getString(resultSet, "EVENT_OBJECT_TABLE"));
                         trigger.setDbName(param.getDbName());
-                        trigger.setSchema(param.getSchema());
+                        String triggerSchema = getString(resultSet, "TRIGGER_SCHEMA");
+                        trigger.setSchema(StringUtil.isNotBlank(triggerSchema) ? triggerSchema : param.getSchema());
                         String timing = getString(resultSet, "ACTION_TIMING");
                         String manipulation = getString(resultSet, "EVENT_MANIPULATION");
                         if (StringUtil.isNotBlank(timing) && StringUtil.isNotBlank(manipulation)) {
@@ -1094,6 +1163,717 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             JulLog.debug("JDBC trigger metadata unavailable: {}", ex.getMessage());
         }
         return triggers;
+    }
+
+    // ===== 例程（函数、过程） =====
+
+    /**
+     * 例程 SQL 元数据行
+     *
+     * @param name         例程名称
+     * @param specificName 具体名称
+     * @param definition   例程定义
+     */
+    private record JdbcRoutineRow(String name, String specificName, String definition) {
+    }
+
+    /**
+     * 构造例程查询作用域名称（模式优先，无模式层级时取库名）
+     *
+     * @param catalog 库名称
+     * @param schema  模式名称
+     * @return 作用域名称，无法确定时返回null
+     */
+    private String routineScope(String catalog, String schema) {
+        if (StringUtil.isNotBlank(schema)) {
+            return schema;
+        }
+        if (this.supportSchemas()) {
+            String current = this.currentSchema();
+            if (StringUtil.isNotBlank(current)) {
+                return current;
+            }
+        }
+        return catalog;
+    }
+
+    /**
+     * 通过标准 SQL 查询例程清单与定义（INFORMATION_SCHEMA.ROUTINES）
+     *
+     * @param catalog     catalog
+     * @param schema      schema
+     * @param routineType 例程类型（FUNCTION/PROCEDURE）
+     * @return 例程行列表
+     */
+    private List<JdbcRoutineRow> selectRoutineRows(String catalog, String schema, String routineType) {
+        List<JdbcRoutineRow> rows = new ArrayList<>();
+        try {
+            Connection connection = this.connection(catalog, schema);
+            StringBuilder sql = new StringBuilder("""
+                    SELECT ROUTINE_NAME, SPECIFIC_NAME, ROUTINE_DEFINITION
+                    FROM INFORMATION_SCHEMA.ROUTINES
+                    WHERE ROUTINE_TYPE = ?""");
+            List<Object> args = new ArrayList<>();
+            args.add(routineType);
+            String scope = this.routineScope(catalog, schema);
+            if (StringUtil.isNotBlank(scope)) {
+                sql.append(" AND ROUTINE_SCHEMA = ?");
+                args.add(scope);
+            }
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                for (int i = 0; i < args.size(); i++) {
+                    statement.setObject(i + 1, args.get(i));
+                }
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        String name = getString(resultSet, "ROUTINE_NAME");
+                        if (StringUtil.isBlank(name)) {
+                            continue;
+                        }
+                        rows.add(new JdbcRoutineRow(name,
+                                getString(resultSet, "SPECIFIC_NAME"),
+                                getString(resultSet, "ROUTINE_DEFINITION")));
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            // 不支持标准 INFORMATION_SCHEMA.ROUTINES 的驱动（如 SQLite）静默降级
+            JulLog.debug("JDBC INFORMATION_SCHEMA.ROUTINES unavailable: {}", ex.getMessage());
+        }
+        return rows;
+    }
+
+    /**
+     * 例程匹配键
+     *
+     * @param name         例程名称
+     * @param specificName 具体名称
+     * @return 匹配键
+     */
+    private static String routineKey(String name, String specificName) {
+        return StringUtil.isNotBlank(specificName)
+                ? "S:" + specificName
+                : "N:" + (name == null ? "" : name.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * 在已收集的例程中查找与 SQL 元数据行匹配的对象
+     *
+     * @param values 已收集的例程
+     * @param row    元数据行
+     * @param <R>    例程类型
+     * @return 匹配对象，未找到返回null
+     */
+    private static <R extends DBRoutine> R findRoutine(java.util.Collection<R> values, JdbcRoutineRow row) {
+        String key = routineKey(row.name(), row.specificName());
+        for (R item : values) {
+            if (key.equals(routineKey(item.getName(), item.getSpecificName()))) {
+                return item;
+            }
+        }
+        if (StringUtil.isNotBlank(row.specificName())) {
+            for (R item : values) {
+                if (StringUtil.equalsIgnoreCase(item.getName(), row.name())
+                        && StringUtil.equalsIgnoreCase(item.getSpecificName(), row.specificName())) {
+                    return item;
+                }
+            }
+        } else {
+            for (R item : values) {
+                if (StringUtil.equalsIgnoreCase(item.getName(), row.name())) {
+                    return item;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 判断例程名称/具体名称是否命中 SQL 元数据行
+     *
+     * @param rows         元数据行列表
+     * @param name         例程名称
+     * @param specificName 具体名称
+     * @return 是否命中
+     */
+    private static boolean matchesRoutine(List<JdbcRoutineRow> rows, String name, String specificName) {
+        for (JdbcRoutineRow row : rows) {
+            if (StringUtil.isNotBlank(specificName) && StringUtil.isNotBlank(row.specificName())) {
+                if (StringUtil.equalsIgnoreCase(specificName, row.specificName())) {
+                    return true;
+                }
+            } else if (StringUtil.equalsIgnoreCase(name, row.name())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends DBFunction> List<T> selectFunctions(DBFunctionSelectParam param) {
+        List<DBFunction> functions = new ArrayList<>();
+        if (param == null) {
+            return (List<T>) functions;
+        }
+        String catalog = this.scopeCatalog(param);
+        String schema = this.scopeSchema(param);
+        String functionName = param.getFunctionName();
+        String pattern = StringUtil.isBlank(functionName) ? "%" : functionName;
+        List<JdbcRoutineRow> functionRows = this.selectRoutineRows(catalog, schema, "FUNCTION");
+        List<JdbcRoutineRow> procedureRows = this.selectRoutineRows(catalog, schema, "PROCEDURE");
+        Map<String, DBFunctionBase> map = new LinkedHashMap<>();
+        try {
+            Connection connection = this.connection(catalog, schema);
+            try (ResultSet resultSet = connection.getMetaData().getFunctions(catalog, schema, pattern)) {
+                while (resultSet.next()) {
+                    String name = getString(resultSet, "FUNCTION_NAME");
+                    if (StringUtil.isBlank(name)) {
+                        continue;
+                    }
+                    if (StringUtil.isNotBlank(functionName) && !StringUtil.equalsIgnoreCase(name, functionName)) {
+                        continue;
+                    }
+                    String specificName = getString(resultSet, "SPECIFIC_NAME");
+                    // 部分驱动（如 MySQL）的 getFunctions 会混入过程，按标准 SQL 分类过滤
+                    if (matchesRoutine(procedureRows, name, specificName)
+                            && !matchesRoutine(functionRows, name, specificName)) {
+                        continue;
+                    }
+                    DBFunctionBase function = new DBFunctionBase(DBDialect.JDBC);
+                    function.setName(name);
+                    String cat = getString(resultSet, "FUNCTION_CAT");
+                    String sch = getString(resultSet, "FUNCTION_SCHEM");
+                    function.setDbName(StringUtil.isNotBlank(cat) ? cat : catalog);
+                    function.setSchema(StringUtil.isNotBlank(sch) ? sch : schema);
+                    function.setComment(getString(resultSet, "REMARKS"));
+                    function.setSpecificName(specificName);
+                    map.put(routineKey(name, function.getSpecificName()), function);
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC getFunctions failed: {}", ex.getMessage());
+        }
+        // 标准 SQL 补充：部分驱动（如 MySQL 旧版）未实现 getFunctions，或需要回读例程定义
+        for (JdbcRoutineRow row : functionRows) {
+            if (StringUtil.isNotBlank(functionName) && !StringUtil.equalsIgnoreCase(row.name(), functionName)) {
+                continue;
+            }
+            DBFunctionBase function = findRoutine(map.values(), row);
+            if (function == null) {
+                function = new DBFunctionBase(DBDialect.JDBC);
+                function.setName(row.name());
+                function.setDbName(catalog);
+                function.setSchema(schema);
+                function.setSpecificName(row.specificName());
+                map.put(routineKey(row.name(), row.specificName()), function);
+            }
+            if (StringUtil.isNotBlank(row.definition()) && StringUtil.isBlank(function.getDefinition())) {
+                function.setDefinition(row.definition());
+            }
+        }
+        for (DBFunctionBase function : map.values()) {
+            if (StringUtil.isNotBlank(param.getSpecificName())
+                    && !StringUtil.equalsIgnoreCase(param.getSpecificName(), function.getSpecificName())) {
+                continue;
+            }
+            functions.add(function);
+        }
+        functions.sort(Comparator.comparing(DBFunction::getName, Comparator.nullsLast(String::compareToIgnoreCase)));
+        return (List<T>) functions;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends DBFunction> T selectFunction(DBFunctionSelectParam param) {
+        if (param == null) {
+            return null;
+        }
+        List<T> functions = this.selectFunctions(param);
+        if (CollectionUtil.isEmpty(functions)) {
+            return null;
+        }
+        String specificName = param.getSpecificName();
+        if (StringUtil.isNotBlank(specificName)) {
+            for (T function : functions) {
+                if (function instanceof DBRoutine routine
+                        && StringUtil.equalsIgnoreCase(routine.getSpecificName(), specificName)) {
+                    return function;
+                }
+            }
+        }
+        return functions.getFirst();
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends DBProcedure> List<T> selectProcedures(DBProcedureSelectParam param) {
+        List<DBProcedure> procedures = new ArrayList<>();
+        if (param == null) {
+            return (List<T>) procedures;
+        }
+        String catalog = this.scopeCatalog(param);
+        String schema = this.scopeSchema(param);
+        String procedureName = param.getProcedureName();
+        String pattern = StringUtil.isBlank(procedureName) ? "%" : procedureName;
+        List<JdbcRoutineRow> functionRows = this.selectRoutineRows(catalog, schema, "FUNCTION");
+        List<JdbcRoutineRow> procedureRows = this.selectRoutineRows(catalog, schema, "PROCEDURE");
+        Map<String, DBProcedureBase> map = new LinkedHashMap<>();
+        try {
+            Connection connection = this.connection(catalog, schema);
+            try (ResultSet resultSet = connection.getMetaData().getProcedures(catalog, schema, pattern)) {
+                while (resultSet.next()) {
+                    String name = getString(resultSet, "PROCEDURE_NAME");
+                    if (StringUtil.isBlank(name)) {
+                        continue;
+                    }
+                    if (StringUtil.isNotBlank(procedureName) && !StringUtil.equalsIgnoreCase(name, procedureName)) {
+                        continue;
+                    }
+                    String specificName = getString(resultSet, "SPECIFIC_NAME");
+                    // 部分驱动（如 MySQL）的 getProcedures 会混入函数，按标准 SQL 分类过滤
+                    if (matchesRoutine(functionRows, name, specificName)
+                            && !matchesRoutine(procedureRows, name, specificName)) {
+                        continue;
+                    }
+                    DBProcedureBase procedure = new DBProcedureBase(DBDialect.JDBC);
+                    procedure.setName(name);
+                    String cat = getString(resultSet, "PROCEDURE_CAT");
+                    String sch = getString(resultSet, "PROCEDURE_SCHEM");
+                    procedure.setDbName(StringUtil.isNotBlank(cat) ? cat : catalog);
+                    procedure.setSchema(StringUtil.isNotBlank(sch) ? sch : schema);
+                    procedure.setComment(getString(resultSet, "REMARKS"));
+                    procedure.setSpecificName(specificName);
+                    map.put(routineKey(name, procedure.getSpecificName()), procedure);
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC getProcedures failed: {}", ex.getMessage());
+        }
+        for (JdbcRoutineRow row : procedureRows) {
+            if (StringUtil.isNotBlank(procedureName) && !StringUtil.equalsIgnoreCase(row.name(), procedureName)) {
+                continue;
+            }
+            DBProcedureBase procedure = findRoutine(map.values(), row);
+            if (procedure == null) {
+                procedure = new DBProcedureBase(DBDialect.JDBC);
+                procedure.setName(row.name());
+                procedure.setDbName(catalog);
+                procedure.setSchema(schema);
+                procedure.setSpecificName(row.specificName());
+                map.put(routineKey(row.name(), row.specificName()), procedure);
+            }
+            if (StringUtil.isNotBlank(row.definition()) && StringUtil.isBlank(procedure.getDefinition())) {
+                procedure.setDefinition(row.definition());
+            }
+        }
+        for (DBProcedureBase procedure : map.values()) {
+            if (StringUtil.isNotBlank(param.getSpecificName())
+                    && !StringUtil.equalsIgnoreCase(param.getSpecificName(), procedure.getSpecificName())) {
+                continue;
+            }
+            procedures.add(procedure);
+        }
+        procedures.sort(Comparator.comparing(DBProcedure::getName, Comparator.nullsLast(String::compareToIgnoreCase)));
+        return (List<T>) procedures;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends DBProcedure> T selectProcedure(DBProcedureSelectParam param) {
+        if (param == null) {
+            return null;
+        }
+        List<T> procedures = this.selectProcedures(param);
+        if (CollectionUtil.isEmpty(procedures)) {
+            return null;
+        }
+        String specificName = param.getSpecificName();
+        if (StringUtil.isNotBlank(specificName)) {
+            for (T procedure : procedures) {
+                if (procedure instanceof DBRoutine routine
+                        && StringUtil.equalsIgnoreCase(routine.getSpecificName(), specificName)) {
+                    return procedure;
+                }
+            }
+        }
+        return procedures.getFirst();
+    }
+
+    // ===== 类型 =====
+
+    /**
+     * 将 JDBC 类型代码映射为对象类型名称
+     *
+     * @param dataType JDBC 类型代码
+     * @return 对象类型名称，未知返回null
+     */
+    private static String jdbcTypeObjectType(Integer dataType) {
+        if (dataType == null) {
+            return null;
+        }
+        return switch (dataType) {
+            case Types.DISTINCT -> "DISTINCT";
+            case Types.STRUCT -> "STRUCTURED";
+            default -> null;
+        };
+    }
+
+    /**
+     * 按名称收集类型对象（已存在时仅补齐对象类型）
+     *
+     * @param map        类型集合
+     * @param name       类型名称
+     * @param catalog    库名称
+     * @param schema     模式名称
+     * @param objectType 对象类型
+     * @return 类型对象
+     */
+    private static DBTypeBase collectType(Map<String, DBTypeBase> map, String name,
+                                          String catalog, String schema, String objectType) {
+        if (StringUtil.isBlank(name)) {
+            return null;
+        }
+        String key = name.toLowerCase(Locale.ROOT);
+        DBTypeBase existing = map.get(key);
+        if (existing != null) {
+            if (StringUtil.isBlank(existing.getObjectType()) && StringUtil.isNotBlank(objectType)) {
+                existing.setObjectType(objectType);
+            }
+            return existing;
+        }
+        DBTypeBase type = new DBTypeBase(DBDialect.JDBC);
+        type.setName(name);
+        type.setDbName(catalog);
+        type.setSchema(schema);
+        if (StringUtil.isNotBlank(objectType)) {
+            type.setObjectType(objectType);
+        }
+        map.put(key, type);
+        return type;
+    }
+
+    /**
+     * 查询作用域内表与视图名称（用于过滤表/视图自动生成的行类型）
+     *
+     * @param metaData 元数据
+     * @param catalog  catalog
+     * @param schema   schema
+     * @return 表与视图名称集合
+     */
+    private Set<String> metadataTableOrViewNames(DatabaseMetaData metaData, String catalog, String schema) {
+        Set<String> names = new HashSet<>();
+        try (ResultSet resultSet = metaData.getTables(catalog, schema, "%", null)) {
+            while (resultSet.next()) {
+                String type = getString(resultSet, "TABLE_TYPE");
+                String upperType = type == null ? "" : type.toUpperCase(Locale.ROOT);
+                if (upperType.contains("SYSTEM")) {
+                    continue;
+                }
+                if (upperType.contains("TABLE") || upperType.contains("VIEW")) {
+                    String name = getString(resultSet, "TABLE_NAME");
+                    if (StringUtil.isNotBlank(name)) {
+                        names.add(name.toLowerCase(Locale.ROOT));
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return names;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends DBType> List<T> selectTypes(DBTypeSelectParam param) {
+        List<DBType> types = new ArrayList<>();
+        if (param == null) {
+            return (List<T>) types;
+        }
+        String catalog = this.scopeCatalog(param);
+        String schema = this.scopeSchema(param);
+        String typeName = param.getTypeName();
+        String scope = this.routineScope(catalog, schema);
+        Map<String, DBTypeBase> map = new LinkedHashMap<>();
+        // 1. 标准 JDBC 元数据：DatabaseMetaData#getUDTs
+        try {
+            Connection connection = this.connection(catalog, schema);
+            DatabaseMetaData metaData = connection.getMetaData();
+            Set<String> tableOrViewNames = this.metadataTableOrViewNames(metaData, catalog, schema);
+            try (ResultSet resultSet = metaData.getUDTs(catalog, schema, "%", null)) {
+                while (resultSet.next()) {
+                    String name = getString(resultSet, "TYPE_NAME");
+                    if (StringUtil.isBlank(name)) {
+                        continue;
+                    }
+                    if (StringUtil.isNotBlank(typeName) && !StringUtil.equalsIgnoreCase(name, typeName)) {
+                        continue;
+                    }
+                    // 部分驱动会把表/视图对应的行类型也作为 UDT 返回，过滤掉避免与表重名
+                    if (tableOrViewNames.contains(name.toLowerCase(Locale.ROOT))) {
+                        continue;
+                    }
+                    String cat = getString(resultSet, "TYPE_CAT");
+                    String sch = getString(resultSet, "TYPE_SCHEM");
+                    Integer dataType = getInt(resultSet, "DATA_TYPE");
+                    collectType(map, name,
+                            StringUtil.isNotBlank(cat) ? cat : catalog,
+                            StringUtil.isNotBlank(sch) ? sch : schema,
+                            jdbcTypeObjectType(dataType));
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC getUDTs failed: {}", ex.getMessage());
+        }
+        // 2. 标准 SQL 补充：INFORMATION_SCHEMA.USER_DEFINED_TYPES / DOMAINS / COLUMNS 中隐含的用户类型
+        try {
+            Connection connection = this.connection(catalog, schema);
+            String scopeFilter = StringUtil.isNotBlank(scope) ? scope : null;
+            // USER_DEFINED_TYPES（标准 SQL 视图，部分方言只包含结构化/区分类型）
+            try {
+                StringBuilder sql = new StringBuilder(
+                        "SELECT USER_DEFINED_TYPE_NAME FROM INFORMATION_SCHEMA.USER_DEFINED_TYPES WHERE 1 = 1");
+                List<Object> args = new ArrayList<>();
+                if (scopeFilter != null) {
+                    sql.append(" AND USER_DEFINED_TYPE_SCHEMA = ?");
+                    args.add(scopeFilter);
+                }
+                if (StringUtil.isNotBlank(typeName)) {
+                    sql.append(" AND USER_DEFINED_TYPE_NAME = ?");
+                    args.add(typeName);
+                }
+                try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < args.size(); i++) {
+                        statement.setObject(i + 1, args.get(i));
+                    }
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        while (resultSet.next()) {
+                            collectType(map, getString(resultSet, "USER_DEFINED_TYPE_NAME"), catalog, schema, null);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // 视图不存在或列名不同则跳过
+            }
+            // DOMAINS（标准 SQL 域）
+            try {
+                StringBuilder sql = new StringBuilder("""
+                        SELECT DOMAIN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE, DOMAIN_DEFAULT
+                        FROM INFORMATION_SCHEMA.DOMAINS WHERE 1 = 1""");
+                List<Object> args = new ArrayList<>();
+                if (scopeFilter != null) {
+                    sql.append(" AND DOMAIN_SCHEMA = ?");
+                    args.add(scopeFilter);
+                }
+                if (StringUtil.isNotBlank(typeName)) {
+                    sql.append(" AND DOMAIN_NAME = ?");
+                    args.add(typeName);
+                }
+                try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < args.size(); i++) {
+                        statement.setObject(i + 1, args.get(i));
+                    }
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        while (resultSet.next()) {
+                            String name = getString(resultSet, "DOMAIN_NAME");
+                            DBTypeBase type = collectType(map, name, catalog, schema, "DOMAIN");
+                            if (type == null) {
+                                continue;
+                            }
+                            // 标准 JDBC 可能把域归类为 DISTINCT，标准 SQL 明确为 DOMAIN 时以标准 SQL 为准
+                            type.setObjectType("DOMAIN");
+                            if (StringUtil.isBlank(type.getCreateDefinition())) {
+                                String definition = this.domainDefinition(name, schema,
+                                        getString(resultSet, "DATA_TYPE"),
+                                        getInt(resultSet, "CHARACTER_MAXIMUM_LENGTH"),
+                                        getInt(resultSet, "NUMERIC_PRECISION"),
+                                        getInt(resultSet, "NUMERIC_SCALE"),
+                                        getString(resultSet, "DOMAIN_DEFAULT"));
+                                if (definition != null) {
+                                    type.setCreateDefinition(definition);
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // 视图不存在或列名不同则跳过
+            }
+            // COLUMNS 中引用的用户自定义类型（可发现标准 JDBC 未返回的枚举等类型）
+            try {
+                StringBuilder sql = new StringBuilder("""
+                        SELECT DISTINCT UDT_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                        WHERE DATA_TYPE = 'USER-DEFINED' AND UDT_NAME IS NOT NULL""");
+                List<Object> args = new ArrayList<>();
+                if (scopeFilter != null) {
+                    sql.append(" AND UDT_SCHEMA = ?");
+                    args.add(scopeFilter);
+                }
+                if (StringUtil.isNotBlank(typeName)) {
+                    sql.append(" AND UDT_NAME = ?");
+                    args.add(typeName);
+                }
+                try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < args.size(); i++) {
+                        statement.setObject(i + 1, args.get(i));
+                    }
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        while (resultSet.next()) {
+                            collectType(map, getString(resultSet, "UDT_NAME"), catalog, schema, null);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // 视图不存在或列名不同则跳过
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC INFORMATION_SCHEMA types unavailable: {}", ex.getMessage());
+        }
+        // 3. PostgreSQL 系（PostgreSQL/Kingbase/openGauss）目录补充：标准 SQL 未提供枚举定义与复合类型定义
+        try {
+            Connection connection = this.connection(catalog, schema);
+            this.enrichTypesFromCatalog(connection, catalog, schema, scope, typeName, map);
+        } catch (Exception ex) {
+            JulLog.debug("JDBC catalog type enrichment unavailable: {}", ex.getMessage());
+        }
+        types.addAll(map.values());
+        types.sort(Comparator.comparing(DBType::getName, Comparator.nullsLast(String::compareToIgnoreCase)));
+        return (List<T>) types;
+    }
+
+    /**
+     * 构建标准 SQL 域定义
+     *
+     * @param name            域名称
+     * @param schema          模式名称
+     * @param dataType        数据类型
+     * @param charLength      字符长度
+     * @param precision       数值精度
+     * @param scale           数值小数位
+     * @param domainDefault   默认值
+     * @return 建域语句，无法构建时返回null
+     */
+    private String domainDefinition(String name, String schema, String dataType,
+                                    Integer charLength, Integer precision, Integer scale,
+                                    String domainDefault) {
+        if (StringUtil.isBlank(name) || StringUtil.isBlank(dataType)) {
+            return null;
+        }
+        StringBuilder builder = new StringBuilder("CREATE DOMAIN ").append(this.typeQualified(schema, name))
+                .append(" AS ").append(dataType.trim());
+        if (charLength != null) {
+            builder.append('(').append(charLength).append(')');
+        } else if (precision != null) {
+            builder.append('(').append(precision);
+            if (scale != null && scale > 0) {
+                builder.append(", ").append(scale);
+            }
+            builder.append(')');
+        }
+        if (StringUtil.isNotBlank(domainDefault)) {
+            builder.append(" DEFAULT ").append(domainDefault);
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 构建类型限定名称（模式优先，无模式时仅名称）
+     *
+     * @param schema 模式名称
+     * @param name   类型名称
+     * @return 限定名称
+     */
+    private String typeQualified(String schema, String name) {
+        if (StringUtil.isNotBlank(schema)) {
+            return this.qualified(null, schema, name);
+        }
+        return this.quote(name);
+    }
+
+    /**
+     * 从 PostgreSQL 系目录补充类型对象类型与建类型语句
+     * <p>
+     * 标准 SQL 的 USER_DEFINED_TYPES/DOMAINS 不包含枚举定义，JDBC 的 getUDTs
+     * 也无法完整返回复合类型定义。PostgreSQL 系具备 pg_catalog，可据此补全；
+     * 其他数据库执行该查询失败后静默忽略。
+     *
+     * @param connection 连接
+     * @param catalog    库名称
+     * @param schema     模式名称
+     * @param scope      作用域名（模式或库）
+     * @param typeName   类型名称过滤条件
+     * @param map        类型集合
+     */
+    private void enrichTypesFromCatalog(Connection connection, String catalog, String schema,
+                                        String scope, String typeName, Map<String, DBTypeBase> map) {
+        if (StringUtil.isBlank(scope)) {
+            return;
+        }
+        String sql = """
+                SELECT t.typname AS type_name,
+                       CASE t.typtype
+                           WHEN 'e' THEN 'ENUM'
+                           WHEN 'd' THEN 'DOMAIN'
+                           WHEN 'c' THEN 'STRUCTURED'
+                           WHEN 'r' THEN 'RANGE'
+                       END AS object_type,
+                       CASE t.typtype
+                           WHEN 'e' THEN
+                               'CREATE TYPE ' || quote_ident(n.nspname) || '.' || quote_ident(t.typname) || ' AS ENUM (' ||
+                               (SELECT string_agg(quote_literal(e.enumlabel), ', ' ORDER BY e.enumsortorder)
+                                FROM pg_catalog.pg_enum e WHERE e.enumtypid = t.oid) || ')'
+                           WHEN 'd' THEN
+                               'CREATE DOMAIN ' || quote_ident(n.nspname) || '.' || quote_ident(t.typname) ||
+                               ' AS ' || format_type(t.typbasetype, t.typtypmod)
+                           WHEN 'c' THEN
+                               'CREATE TYPE ' || quote_ident(n.nspname) || '.' || quote_ident(t.typname) || ' AS (' ||
+                               (SELECT string_agg(quote_ident(a.attname) || ' ' || format_type(a.atttypid, a.atttypmod), ', '
+                                                  ORDER BY a.attnum)
+                                FROM pg_catalog.pg_attribute a
+                                WHERE a.attrelid = t.typrelid AND a.attnum > 0 AND NOT a.attisdropped) || ')'
+                       END AS create_definition
+                FROM pg_catalog.pg_type t
+                JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+                WHERE t.typtype IN ('e', 'd', 'c', 'r')
+                  AND n.nspname = ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM pg_catalog.pg_class c
+                      WHERE c.oid = t.typrelid AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+                  )""";
+        StringBuilder builder = new StringBuilder(sql);
+        List<Object> args = new ArrayList<>();
+        args.add(scope);
+        if (StringUtil.isNotBlank(typeName)) {
+            builder.append(" AND t.typname = ?");
+            args.add(typeName);
+        }
+        try (PreparedStatement statement = connection.prepareStatement(builder.toString())) {
+            for (int i = 0; i < args.size(); i++) {
+                statement.setObject(i + 1, args.get(i));
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String name = getString(resultSet, "type_name");
+                    if (StringUtil.isBlank(name)) {
+                        continue;
+                    }
+                    String objectType = getString(resultSet, "object_type");
+                    DBTypeBase type = collectType(map, name, catalog, schema, objectType);
+                    if (type == null) {
+                        continue;
+                    }
+                    // 目录类型信息比 JDBC getUDTs 的能力位更准确（如域被驱动归为 DISTINCT）
+                    if (StringUtil.isNotBlank(objectType)) {
+                        type.setObjectType(objectType);
+                    }
+                    String definition = getString(resultSet, "create_definition");
+                    if (StringUtil.isNotBlank(definition)) {
+                        type.setCreateDefinition(definition);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // 非 PostgreSQL 系数据库无 pg_catalog，静默跳过
+        }
     }
 
     // ===== 记录 =====

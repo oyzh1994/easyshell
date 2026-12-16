@@ -11,10 +11,15 @@ import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeItemTreeItem;
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeTreeItem;
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcTreeView;
 import cn.oyzh.easyshell.trees.jdbc.database.ShellJdbcDatabaseTreeItem;
@@ -52,8 +57,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-16
  */
-public class ShellJdbcRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellJdbcClient>
-        implements ShellDBScopeItem, ShellJdbcScopeTreeItem {
+public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRootTreeItemValue> {
 
     /**
      * 构造通用 JDBC 树根节点
@@ -155,6 +159,10 @@ public class ShellJdbcRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemVa
         List<TreeItem<?>> items = new ArrayList<>();
         items.add(new ShellJdbcTablesTreeItem(this.getTreeView()));
         items.add(new ShellJdbcViewsTreeItem(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBFunctionsTreeItem<ShellJdbcClient>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellDBQueriesTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellJdbcTerminalTreeItem(this.getTreeView()));
         return items;

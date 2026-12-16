@@ -11,7 +11,9 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -26,6 +28,8 @@ import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
 import org.junit.AfterClass;
@@ -195,6 +199,12 @@ public class JdbcClientContractIntegrationTest {
         assertNotNull(nameIndex);
         assertEquals(1, nameIndex.getColumns().size());
         assertEquals("name", nameIndex.getColumns().getFirst().getColumnName());
+        String indexDefinition = client.selectIndexDefinition(nameIndex);
+        assertNotNull(indexDefinition);
+        assertTrue(indexDefinition, indexDefinition.startsWith("CREATE INDEX"));
+        assertTrue(indexDefinition, indexDefinition.contains(index));
+        assertTrue(indexDefinition, indexDefinition.contains("(`name`)"));
+        assertTrue(indexDefinition, indexDefinition.contains(DATABASE) && indexDefinition.contains(table));
 
         List<DBForeignKey> foreignKeys = client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, null, table));
         assertEquals(1, foreignKeys.size());
@@ -211,6 +221,41 @@ public class JdbcClientContractIntegrationTest {
         assertEquals(trigger, triggers.getFirst().getName());
         assertEquals("BEFORE INSERT", triggers.getFirst().getPolicy());
         assertTrue(triggers.getFirst().getDefinition().toUpperCase(Locale.ROOT).contains("TRIM"));
+    }
+
+    /**
+     * 例程元数据：函数与过程按标准 SQL 分类，含定义回读与相互过滤。
+     */
+    @Test
+    public void routines() {
+        String function = "fn_jdbc_meta_add";
+        String procedure = "sp_jdbc_meta_noop";
+        client.executeSqlSimple(null, null, "DROP FUNCTION IF EXISTS `" + DATABASE + "`.`" + function + "`");
+        client.executeSqlSimple(null, null, "DROP PROCEDURE IF EXISTS `" + DATABASE + "`.`" + procedure + "`");
+        client.executeSqlSimple(null, null, "CREATE FUNCTION `" + DATABASE + "`.`" + function + "`(a int, b int) "
+                + "RETURNS int DETERMINISTIC RETURN a + b");
+        client.executeSqlSimple(null, null, "CREATE PROCEDURE `" + DATABASE + "`.`" + procedure + "`() "
+                + "SET @jdbc_meta_noop = 1");
+
+        List<DBFunction> functions = client.selectFunctions(new DBFunctionSelectParam(DATABASE, null, null));
+        assertTrue(functions.stream().anyMatch(item -> function.equalsIgnoreCase(item.getName())));
+        // MySQL 的 getFunctions 会混入过程，需按标准 SQL 分类过滤
+        assertFalse(functions.stream().anyMatch(item -> procedure.equalsIgnoreCase(item.getName())));
+        DBFunction functionObject = client.selectFunction(new DBFunctionSelectParam(DATABASE, null, function));
+        assertNotNull(functionObject);
+        assertEquals(function, functionObject.getName());
+        assertNotNull(functionObject.getDefinition());
+        assertTrue(functionObject.getDefinition(), functionObject.getDefinition().contains("a + b"));
+
+        List<DBProcedure> procedures = client.selectProcedures(new DBProcedureSelectParam(DATABASE, null, null));
+        assertTrue(procedures.stream().anyMatch(item -> procedure.equalsIgnoreCase(item.getName())));
+        // MySQL 的 getProcedures 会混入函数，需按标准 SQL 分类过滤
+        assertFalse(procedures.stream().anyMatch(item -> function.equalsIgnoreCase(item.getName())));
+        DBProcedure procedureObject = client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, procedure));
+        assertNotNull(procedureObject);
+        assertEquals(procedure, procedureObject.getName());
+        assertNotNull(procedureObject.getDefinition());
+        assertTrue(procedureObject.getDefinition(), procedureObject.getDefinition().contains("jdbc_meta_noop"));
     }
 
     /**

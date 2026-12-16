@@ -107,11 +107,14 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.designTrigger(this::design));
-        items.add(MenuItemHelper.renameTrigger(this::rename));
-        items.add(MenuItemHelper.deleteTrigger(this::delete));
-        items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.cloneTrigger(this::cloneTrigger));
+        boolean editable = !(this.target instanceof ShellDBTreeItem<?, ?> targetItem) || targetItem.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.designTrigger(this::design));
+            items.add(MenuItemHelper.renameTrigger(this::rename));
+            items.add(MenuItemHelper.deleteTrigger(this::delete));
+            items.add(MenuItemHelper.separator());
+            items.add(MenuItemHelper.cloneTrigger(this::cloneTrigger));
+        }
         items.add(MenuItemHelper.triggerInfo(this::showInfo));
         String name = this.triggerName();
         ShellDBTreeItem<?, ?> scopeItem = this.target instanceof ShellDBTreeItem<?, ?> item ? item : null;
