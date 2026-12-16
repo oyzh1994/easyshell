@@ -1037,6 +1037,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
                 this.addTab(tab);
             }
             this.select(tab);
+            tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
             ex.printStackTrace();
         }

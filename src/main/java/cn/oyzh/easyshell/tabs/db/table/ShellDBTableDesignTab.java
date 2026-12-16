@@ -75,6 +75,16 @@ public class ShellDBTableDesignTab extends RichTab {
         this.flush();
     }
 
+    /**
+     * 选中指定页签与子对象
+     *
+     * @param tabId    页签标识
+     * @param itemName 子对象名称
+     */
+    public void selectSubItem(String tabId, String itemName) {
+        this.controller().selectSubItem(tabId, itemName);
+    }
+
     @Override
     public ShellDBTableDesignTabController controller() {
         return (ShellDBTableDesignTabController) super.controller();

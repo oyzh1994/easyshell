@@ -38,10 +38,13 @@ import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
+import javafx.application.Platform;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +94,32 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     protected ShellDBTableTreeItem(RichTreeView treeView, T value) {
         super(treeView);
         this.value = value;
+        this.initSubGroups();
+    }
+
+    /**
+     * 初始化表节点下的子对象分组
+     * <p>
+     * 分组节点只描述类型与数量，不查询数据库；各分组实际子对象在展开或双击时按需加载，
+     * 这样表节点立即可展开且不会在加载表列表时额外产生结构查询。
+     */
+    private void initSubGroups() {
+        if (!this.isChildEmpty()) {
+            return;
+        }
+        List<TreeItem<?>> groups = new ArrayList<>();
+        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FIELD));
+        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.INDEX));
+        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FOREIGN_KEY));
+        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.TRIGGER));
+        if (this.client() != null && this.supportCheck()) {
+            groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.CHECK));
+        }
+        if (Platform.isFxApplicationThread() || this.getTreeView() == null) {
+            this.unfilteredChildren().addAll(groups);
+        } else {
+            FXUtil.runWait(() -> this.unfilteredChildren().addAll(groups));
+        }
     }
 
     /**
@@ -239,6 +268,16 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
             this.reloadChild();
         }
         ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
+    }
+
+    /**
+     * 打开表设计页并定位到指定页签与子对象
+     *
+     * @param tabId    表设计页签标识
+     * @param itemName 子对象名称
+     */
+    public void design(String tabId, String itemName) {
+        ShellDBTableEventUtil.designTable(this.value(), this.dbItem(), tabId, itemName);
     }
 
     /**
@@ -565,6 +604,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
                 copier.copy(table);
             }
             super.loadChild();
+            this.initSubGroups();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }

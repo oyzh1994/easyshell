@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.trees.db;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
@@ -48,6 +50,10 @@ public class ShellDBTreeItemFilter<C extends ShellBaseClient & DBClient> extends
         }
         // 骨架节点不参与过滤
         if (item instanceof ShellDBScopeItem || item instanceof ShellDBGroupItem) {
+            return true;
+        }
+        // 表节点下的子对象分组与叶子随表节点一起展示，不单独参与过滤
+        if (item instanceof ShellDBTableSubGroupTreeItem || item instanceof ShellDBTableSubObjectTreeItem) {
             return true;
         }
         // 普通对象节点

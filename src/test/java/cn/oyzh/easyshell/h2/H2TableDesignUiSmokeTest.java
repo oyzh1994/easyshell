@@ -190,6 +190,70 @@ public class H2TableDesignUiSmokeTest {
     }
 
     /**
+     * 从表节点子对象跳转设计页：选中指定页签并选中对应子对象行。
+     */
+    @Test
+    public void selectSubItemSelectsTabAndRow() throws Throwable {
+        ShellDBTableDesignTabController controller = this.openDesign(TABLE);
+        runOnFx(() -> {
+            // 通过控制器暴露入口调用，等价于 TabPane 收到设计事件后的 tab.selectSubItem(...)
+            controller.selectSubItem("columnTab", "NAME");
+            Object tabPane = getField(controller, "tabPane");
+            assertEquals("columnTab", invoke(tabPane, "getSelectTabId"));
+            DBStatusTableView view = (DBStatusTableView) getField(controller, "columnTable");
+            assertNotNull("未选中目标字段", view.getSelectedItem());
+            assertEquals("NAME", ((DBColumn) view.getSelectedItem()).getName());
+
+            controller.selectSubItem("indexTab", null);
+            assertEquals("indexTab", invoke(tabPane, "getSelectTabId"));
+            return null;
+        });
+    }
+
+    /**
+     * 新建页签初始化尚未完成时，选中请求先挂起，doInit 完成后自动应用。
+     */
+    @Test
+    public void selectSubItemBeforeInitAppliesAfterInit() throws Throwable {
+        AtomicReference<ShellDBTableDesignTabController> ref = new AtomicReference<>();
+        runOnFx(() -> {
+            TestableTab tab = new TestableTab();
+            tab.loadForTest();
+            ShellDBTableDesignTabController controller = tab.controllerForTest();
+            setField(controller, "target", schemaItem);
+            setField(controller, "tableName", TABLE);
+            setField(controller, "originalName", TABLE);
+            setField(controller, "newData", false);
+            controller.selectSubItem("columnTab", "NOTE");
+            ref.set(controller);
+            return null;
+        });
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        Thread loader = new Thread(() -> {
+            try {
+                invoke(ref.get(), "doInit");
+            } catch (Throwable ex) {
+                error.set(ex);
+            }
+        }, "h2-ui-smoke-pending-selection");
+        loader.start();
+        loader.join(30_000);
+        assertFalse("doInit 线程超时", loader.isAlive());
+        if (error.get() != null) {
+            throw error.get();
+        }
+        runOnFx(() -> {
+            ShellDBTableDesignTabController controller = ref.get();
+            Object tabPane = getField(controller, "tabPane");
+            assertEquals("columnTab", invoke(tabPane, "getSelectTabId"));
+            DBStatusTableView view = (DBStatusTableView) getField(controller, "columnTable");
+            assertNotNull("未选中目标字段", view.getSelectedItem());
+            assertEquals("NOTE", ((DBColumn) view.getSelectedItem()).getName());
+            return null;
+        });
+    }
+
+    /**
      * 加载设计页并注入真实作用域，在独立线程执行 doInit（内部含 FXUtil.runWait，不能在 FX 线程调用）。
      */
     private ShellDBTableDesignTabController openDesign(String tableName) throws Throwable {
