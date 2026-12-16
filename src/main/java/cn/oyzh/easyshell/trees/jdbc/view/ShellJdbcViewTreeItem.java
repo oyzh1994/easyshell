@@ -68,7 +68,8 @@ public class ShellJdbcViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         }
         return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
-                .definition(view.getDefinition());
+                .definition(view.getDefinition())
+                .createDefinition(view.getCreateDefinition());
     }
 
     @Override

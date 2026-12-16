@@ -627,6 +627,14 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     tables.add((T) table);
                 }
             }
+            // 等元数据结果集关闭后再补充 DDL，避免部分驱动不允许同一连接多结果集并存
+            if (param.isFull()) {
+                for (T table : tables) {
+                    if (table instanceof DBTableBase base) {
+                        base.setCreateDefinition(this.tableCreateDdl(connection, catalog, schema, table.getName()));
+                    }
+                }
+            }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
@@ -672,10 +680,386 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     views.add((T) view);
                 }
             }
+            // 等元数据结果集关闭后再补充视图定义，避免部分驱动不允许同一连接多结果集并存
+            if (param.isFull()) {
+                for (T view : views) {
+                    if (view instanceof DBViewBase base) {
+                        this.fillViewDdl(connection, catalog, schema, base);
+                    }
+                }
+            }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
         return views;
+    }
+
+    // ===== 表、视图 DDL =====
+
+    /**
+     * 获取数据库产品名称（小写）
+     *
+     * @param connection 连接
+     * @return 产品名称
+     */
+    private static String productName(Connection connection) {
+        try {
+            String product = connection.getMetaData().getDatabaseProductName();
+            return product == null ? "" : product.toLowerCase(Locale.ROOT);
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * 判断产品名称是否匹配任一关键字
+     *
+     * @param product  产品名称（小写）
+     * @param keywords 关键字
+     * @return 是否匹配
+     */
+    private static boolean productMatches(String product, String... keywords) {
+        for (String keyword : keywords) {
+            if (product.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 执行 SHOW CREATE TABLE/VIEW 并取 DDL 列
+     * <p>
+     * MySQL 系返回第 2 列（Create Table/Create View），单列驱动（如 ClickHouse）取第 1 列。
+     *
+     * @param connection 连接
+     * @param sql        SQL
+     * @return DDL，不支持或失败时返回 null
+     */
+    private String queryShowCreate(Connection connection, String sql) {
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            if (resultSet.next()) {
+                int count = resultSet.getMetaData().getColumnCount();
+                if (count >= 2) {
+                    String value = resultSet.getString(2);
+                    if (StringUtil.isNotBlank(value)) {
+                        return value;
+                    }
+                }
+                if (count >= 1) {
+                    String value = resultSet.getString(1);
+                    if (StringUtil.isNotBlank(value)) {
+                        return value;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC SHOW CREATE unavailable: {}", ex.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 查询 SQLite 对象建表/建视图语句
+     *
+     * @param connection 连接
+     * @param type       对象类型（table/view）
+     * @param name       对象名称
+     * @return SQL，失败时返回 null
+     */
+    private String sqliteObjectSql(Connection connection, String type, String name) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT sql FROM sqlite_master WHERE type = ? AND name = ?")) {
+            statement.setString(1, type);
+            statement.setString(2, name);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    String sql = getString(resultSet, "sql");
+                    if (StringUtil.isNotBlank(sql)) {
+                        return sql;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC sqlite_master unavailable: {}", ex.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 查询表建表语句（DDL）
+     * <p>
+     * 优先使用数据库原生 SHOW CREATE TABLE（MySQL 系、ClickHouse）或 SQLite 系统表，
+     * 否则按标准 JDBC 元数据合成 CREATE TABLE（字段、类型、默认值、非空、主键，并附加索引语句）。
+     *
+     * @param connection 连接
+     * @param catalog    catalog
+     * @param schema     schema
+     * @param tableName  表名称
+     * @return 建表语句，无法获取时返回 null
+     */
+    private String tableCreateDdl(Connection connection, String catalog, String schema, String tableName) {
+        if (StringUtil.isBlank(tableName)) {
+            return null;
+        }
+        try {
+            String product = productName(connection);
+            boolean mysqlLike = productMatches(product, "mysql", "mariadb", "tidb", "oceanbase",
+                    "starrocks", "doris", "polardb");
+            if (mysqlLike || product.contains("clickhouse")) {
+                String ddl = this.queryShowCreate(connection,
+                        "SHOW CREATE TABLE " + this.tableQualified(catalog, schema, tableName));
+                if (StringUtil.isNotBlank(ddl)) {
+                    return ddl;
+                }
+            }
+            if (product.contains("sqlite")) {
+                String ddl = this.sqliteObjectSql(connection, "table", tableName);
+                if (StringUtil.isNotBlank(ddl)) {
+                    return ddl;
+                }
+            }
+            return this.buildTableDdl(catalog, schema, tableName, mysqlLike);
+        } catch (Exception ex) {
+            JulLog.debug("JDBC table DDL unavailable for {}: {}", tableName, ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 按标准 JDBC 元数据合成建表语句
+     *
+     * @param catalog   catalog
+     * @param schema    schema
+     * @param tableName 表名称
+     * @param mysqlLike 是否 MySQL 系（用于 AUTO_INCREMENT 输出）
+     * @return 建表语句，无字段时返回 null
+     */
+    private String buildTableDdl(String catalog, String schema, String tableName, boolean mysqlLike) {
+        List<? extends DBColumn> columns;
+        try {
+            columns = this.selectColumns(new DBColumnSelectParam(catalog, schema, tableName));
+        } catch (Exception ex) {
+            JulLog.debug("JDBC synthesize table DDL failed: {}", ex.getMessage());
+            return null;
+        }
+        if (CollectionUtil.isEmpty(columns)) {
+            return null;
+        }
+        StringBuilder builder = new StringBuilder("CREATE TABLE ")
+                .append(this.tableQualified(catalog, schema, tableName)).append(" (\n");
+        List<String> primaryKeys = new ArrayList<>();
+        for (int i = 0; i < columns.size(); i++) {
+            DBColumn column = columns.get(i);
+            if (i > 0) {
+                builder.append(",\n");
+            }
+            builder.append("    ").append(this.quote(column.getName()))
+                    .append(' ').append(this.ddlColumnType(column));
+            if (!column.isNullable()) {
+                builder.append(" NOT NULL");
+            }
+            Object defaultValue = column.getDefaultValue();
+            if (defaultValue != null && StringUtil.isNotBlank(defaultValue.toString())) {
+                builder.append(" DEFAULT ").append(defaultValue);
+            }
+            if (mysqlLike && column.isAutoIncrement()) {
+                builder.append(" AUTO_INCREMENT");
+            }
+            if (column.isPrimaryKey()) {
+                primaryKeys.add(column.getName());
+            }
+        }
+        if (!primaryKeys.isEmpty()) {
+            builder.append(",\n    PRIMARY KEY (");
+            for (int i = 0; i < primaryKeys.size(); i++) {
+                if (i > 0) {
+                    builder.append(", ");
+                }
+                builder.append(this.quote(primaryKeys.get(i)));
+            }
+            builder.append(')');
+        }
+        builder.append("\n)");
+        // 附加索引语句，使表 DDL 包含索引信息
+        try {
+            DBIndexSelectParam indexParam = new DBIndexSelectParam(catalog, schema, null);
+            indexParam.setTableName(tableName);
+            List<DBIndex> indexes = this.selectIndexes(indexParam);
+            for (DBIndex index : indexes) {
+                String indexDdl = this.selectIndexDefinition(index);
+                if (StringUtil.isNotBlank(indexDdl)) {
+                    builder.append(";\n").append(indexDdl);
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC table DDL indexes unavailable: {}", ex.getMessage());
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 生成字段 DDL 类型（含长度与小数位）
+     *
+     * @param column 字段
+     * @return 类型
+     */
+    private String ddlColumnType(DBColumn column) {
+        String type = column.getType();
+        if (StringUtil.isBlank(type)) {
+            return "VARCHAR";
+        }
+        String upper = type.toUpperCase(Locale.ROOT);
+        Integer size = column.getSize();
+        Integer digits = column.getDigits();
+        boolean sized = (upper.contains("CHAR") && !upper.contains("TEXT") && !upper.contains("CLOB"))
+                || upper.equals("BINARY") || upper.equals("VARBINARY")
+                || upper.equals("DECIMAL") || upper.equals("NUMERIC")
+                || upper.equals("NUMBER") || upper.equals("DEC");
+        if (!sized || size == null || size <= 0) {
+            return type;
+        }
+        StringBuilder builder = new StringBuilder(type).append('(').append(size);
+        boolean decimal = upper.equals("DECIMAL") || upper.equals("NUMERIC")
+                || upper.equals("NUMBER") || upper.equals("DEC");
+        if (decimal && digits != null && digits > 0) {
+            builder.append(',').append(digits);
+        }
+        return builder.append(')').toString();
+    }
+
+    /**
+     * 填充视图定义与建视图语句
+     *
+     * @param connection 连接
+     * @param catalog    catalog
+     * @param schema     schema
+     * @param view       视图对象
+     */
+    private void fillViewDdl(Connection connection, String catalog, String schema, DBViewBase view) {
+        try {
+            String definition = this.viewSelectDefinition(connection, catalog, schema, view.getName());
+            String createDefinition = this.viewCreateDdl(connection, catalog, schema, view.getName(), definition);
+            view.setDefinition(definition);
+            view.setCreateDefinition(createDefinition);
+        } catch (Exception ex) {
+            JulLog.debug("JDBC view DDL unavailable for {}: {}", view.getName(), ex.getMessage());
+        }
+    }
+
+    /**
+     * 查询视图定义文本（标准 SQL INFORMATION_SCHEMA.VIEWS，SQLite 回退 sqlite_master）
+     *
+     * @param connection 连接
+     * @param catalog    catalog
+     * @param schema     schema
+     * @param viewName   视图名称
+     * @return 视图定义文本，无法获取时返回 null
+     */
+    private String viewSelectDefinition(Connection connection, String catalog, String schema, String viewName) {
+        if (StringUtil.isBlank(viewName)) {
+            return null;
+        }
+        String scope = this.routineScope(catalog, schema);
+        try {
+            StringBuilder sql = new StringBuilder(
+                    "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME = ?");
+            if (StringUtil.isNotBlank(scope)) {
+                sql.append(" AND TABLE_SCHEMA = ?");
+            }
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                statement.setString(1, viewName);
+                if (StringUtil.isNotBlank(scope)) {
+                    statement.setString(2, scope);
+                }
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (resultSet.next()) {
+                        String value = getString(resultSet, "VIEW_DEFINITION");
+                        if (StringUtil.isNotBlank(value)) {
+                            return value;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC INFORMATION_SCHEMA.VIEWS unavailable: {}", ex.getMessage());
+        }
+        if (productName(connection).contains("sqlite")) {
+            return this.sqliteObjectSql(connection, "view", viewName);
+        }
+        return null;
+    }
+
+    /**
+     * 生成建视图语句
+     * <p>
+     * MySQL 系优先使用 SHOW CREATE VIEW（保留完整语法），其他数据库按视图定义合成
+     * {@code CREATE OR REPLACE VIEW <限定名> AS <定义>}。
+     *
+     * @param connection 连接
+     * @param catalog    catalog
+     * @param schema     schema
+     * @param viewName   视图名称
+     * @param definition 视图定义文本
+     * @return 建视图语句，无法获取时返回 null
+     */
+    private String viewCreateDdl(Connection connection, String catalog, String schema, String viewName,
+                                 String definition) {
+        String product = productName(connection);
+        String qualified = this.tableQualified(catalog, schema, viewName);
+        if (productMatches(product, "mysql", "mariadb", "tidb", "oceanbase",
+                "starrocks", "doris", "polardb")) {
+            String ddl = this.queryShowCreate(connection, "SHOW CREATE VIEW " + qualified);
+            if (StringUtil.isNotBlank(ddl)) {
+                return ddl;
+            }
+        }
+        if (product.contains("sqlite")) {
+            String ddl = this.sqliteObjectSql(connection, "view", viewName);
+            if (StringUtil.isNotBlank(ddl)) {
+                return ddl;
+            }
+        }
+        if (StringUtil.isBlank(definition)) {
+            return null;
+        }
+        String text = definition.trim();
+        while (text.endsWith(";")) {
+            text = text.substring(0, text.length() - 1).trim();
+        }
+        if (StringUtil.isBlank(text)) {
+            return null;
+        }
+        if (text.toUpperCase(Locale.ROOT).startsWith("CREATE ")) {
+            return text;
+        }
+        String prefix = productMatches(product, "sql server", "sqlserver")
+                ? "CREATE VIEW " : "CREATE OR REPLACE VIEW ";
+        return prefix + qualified + " AS\n" + text;
+    }
+
+    /**
+     * 查询建视图语句
+     *
+     * @param view 视图
+     * @return 建视图语句
+     */
+    @Override
+    public String showCreateView(DBView view) {
+        if (view == null) {
+            return null;
+        }
+        try {
+            DBViewSelectParam param = this.viewParam(view.getDbName(), view.getSchema(), view.getName());
+            DBView full = this.selectView(param);
+            if (full != null) {
+                return StringUtil.blankToDefault(full.getCreateDefinition(), full.getDefinition());
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC showCreateView failed: {}", ex.getMessage());
+        }
+        return StringUtil.blankToDefault(view.getCreateDefinition(), view.getDefinition());
     }
 
     // ===== 字段 =====

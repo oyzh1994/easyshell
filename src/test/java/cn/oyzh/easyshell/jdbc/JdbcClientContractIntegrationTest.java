@@ -164,6 +164,29 @@ public class JdbcClientContractIntegrationTest {
         List<? extends DBColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(DATABASE, null, view));
         assertEquals(2, viewColumns.size());
         assertEquals(List.of("id", "name"), viewColumns.stream().map(DBColumn::getName).toList());
+
+        // 表 DDL：完整查询与 showCreateTable 均可获取建表语句
+        DBTableSelectParam fullTableParam = new DBTableSelectParam(DATABASE, null);
+        fullTableParam.setTableName(table);
+        fullTableParam.setFull(true);
+        DBTable fullTable = client.selectTable(fullTableParam);
+        assertNotNull(fullTable);
+        assertNotNull(fullTable.getCreateDefinition());
+        assertTrue(fullTable.getCreateDefinition(), fullTable.getCreateDefinition().contains("CREATE TABLE"));
+        assertTrue(fullTable.getCreateDefinition(), fullTable.getCreateDefinition().contains(table));
+        assertTrue(fullTable.getCreateDefinition(), fullTable.getCreateDefinition().contains("PRIMARY KEY"));
+        assertEquals(fullTable.getCreateDefinition(), client.showCreateTable(tableObject));
+
+        // 视图 DDL：定义文本与建视图语句
+        DBViewSelectParam fullViewParam = new DBViewSelectParam(DATABASE, null, view);
+        fullViewParam.setFull(true);
+        DBView fullView = client.selectView(fullViewParam);
+        assertNotNull(fullView);
+        assertNotNull(fullView.getDefinition());
+        assertTrue(fullView.getDefinition().toLowerCase(Locale.ROOT).contains("select"));
+        assertNotNull(fullView.getCreateDefinition());
+        assertTrue(fullView.getCreateDefinition().contains(view));
+        assertEquals(fullView.getCreateDefinition(), client.showCreateView(viewObject));
     }
 
     /**
