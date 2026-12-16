@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -109,6 +110,9 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
         items.add(MenuItemHelper.separator());
         items.add(MenuItemHelper.cloneType(this::cloneType));
         items.add(MenuItemHelper.typeInfo(this::showInfo));
+        String name = this.typeName();
+        ShellDBCopyHelper.appendCopyMenu(items, name, ShellDBCopyHelper.qualifiedName(
+                this.target.getDialect(), this.target.typeDbName(), this.target.typeScope(), name));
         return items;
     }
 

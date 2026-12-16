@@ -1035,6 +1035,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 this.addTab(tab);
             }
             this.select(tab);
+            tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
             ex.printStackTrace();
         }

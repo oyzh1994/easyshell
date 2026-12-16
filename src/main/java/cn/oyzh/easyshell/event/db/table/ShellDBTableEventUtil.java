@@ -104,9 +104,23 @@ public class ShellDBTableEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(DBTable table, ShellDBTreeItem<?, ?> dbItem) {
+        designTable(table, dbItem, null, null);
+    }
+
+    /**
+     * 表设计事件（可指定需要选中的页签与子对象）
+     *
+     * @param table  表对象
+     * @param dbItem 数据库节点
+     * @param tabId  需要选中的表设计页签标识
+     * @param itemName 需要选中的子对象名称
+     */
+    public static void designTable(DBTable table, ShellDBTreeItem<?, ?> dbItem, String tabId, String itemName) {
         ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
+        event.setSubTabId(tabId);
+        event.setItemName(itemName);
         EventUtil.post(event);
     }
 

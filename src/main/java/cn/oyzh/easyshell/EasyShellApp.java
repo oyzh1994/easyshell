@@ -41,6 +41,7 @@ import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.event.FXEventBus;
 import cn.oyzh.fx.plus.event.FXEventConfig;
 import cn.oyzh.fx.plus.ext.FXApplication;
@@ -201,6 +202,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
             FontManager.apply(setting.fontConfig());
             // 应用主题
             ThemeManager.apply(setting.themeConfig());
+            // 应用图标颜色配置（默认单色，可在设置中开启多彩）
+            SVGGlyph.setGlobalColorful(setting.isColorfulIcon());
             // 应用透明度
             OpacityManager.apply(setting.opacityConfig());
             // 初始化动态 JDBC Provider

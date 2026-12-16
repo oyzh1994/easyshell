@@ -12,14 +12,19 @@ import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerAlertedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeAddedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeAlertedEvent;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.tree.view.RichTreeCell;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.event.FXEventListener;
+import javafx.event.EventTarget;
+import javafx.scene.Node;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.util.Callback;
 
 /**
@@ -46,6 +51,31 @@ public abstract class ShellDBTreeView<C extends ShellBaseClient & DBClient> exte
         this.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         this.setCellFactory((Callback<TreeView<?>, TreeCell<?>>) param -> new RichTreeCell<>());
         super.setRoot(this.createRoot());
+        // 表节点双击用于打开表，禁止 JavaFX 默认的双击展开/折叠行为；展开只由左侧箭头触发展开
+        this.addEventFilter(MouseEvent.MOUSE_PRESSED, this::filterTableDoubleClick);
+    }
+
+    /**
+     * 拦截表节点双击时 JavaFX 默认的展开/折叠切换，保留左箭头单击展开
+     *
+     * @param event 鼠标事件
+     */
+    private void filterTableDoubleClick(MouseEvent event) {
+        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() < 2) {
+            return;
+        }
+        EventTarget target = event.getTarget();
+        if (!(target instanceof Node node)) {
+            return;
+        }
+        for (Node current = node; current != null; current = current.getParent()) {
+            if (current instanceof TreeCell<?> cell && cell.getTreeView() == this) {
+                if (cell.getTreeItem() instanceof ShellDBTableTreeItem<?, ?, ?, ?>) {
+                    event.consume();
+                }
+                return;
+            }
+        }
     }
 
     /**

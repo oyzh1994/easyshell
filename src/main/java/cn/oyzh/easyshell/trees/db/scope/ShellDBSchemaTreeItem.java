@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.DBName;
@@ -268,6 +269,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
         items.add(MenuItemHelper.dumpData(this::dump));
         items.add(MenuItemHelper.runSqlFile(this::runSqlFile));
         items.add(MenuItemHelper.transportData(this::transportData));
+        ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
+                this.getDialect(), this.dbName(), this.schema()));
         return items;
     }
 

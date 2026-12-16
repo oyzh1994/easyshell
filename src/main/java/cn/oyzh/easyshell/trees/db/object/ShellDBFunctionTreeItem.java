@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBRoutine;
@@ -261,6 +262,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
             items.add(MenuItemHelper.functionInfo(this::showInfo));
         }
         this.appendMenuItems(items);
+        ShellDBCopyHelper.appendObjectMenu(items, this, this.functionName());
         return items;
     }
 
