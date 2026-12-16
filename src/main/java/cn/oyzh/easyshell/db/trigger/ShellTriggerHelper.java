@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -314,16 +315,51 @@ public class ShellTriggerHelper {
         if (trigger == null) {
             return "";
         }
-        // PostgreSQL 回读的建触发器语句不含函数体，始终按当前字段拼接函数与触发器完整定义
-        if (trigger.getDialect() != DBDialect.POSTGRESQL
-                && StringUtil.isNotBlank(trigger.getCreateDefinition())
-                && !trigger.isNameChanged()
+        boolean unmodified = !trigger.isNameChanged()
                 && !trigger.isPolicyChanged()
                 && !trigger.isDefinitionChanged()
-                && !trigger.isTableNameChanged()) {
-            return trigger.getCreateDefinition();
+                && !trigger.isTableNameChanged();
+        if (unmodified) {
+            if (trigger.getDialect() == DBDialect.POSTGRESQL) {
+                // PostgreSQL 回读的建触发器语句不含函数体；函数定义（pg_get_functiondef）包含真实函数名，
+                // 需原样保留函数定义再拼接触发器定义，避免外部自定义函数名被误拼为「表_触发器_fn」
+                if (trigger instanceof PostgresqlTrigger postgresql
+                        && StringUtil.isNotBlank(postgresql.getFunctionDefinition())
+                        && StringUtil.isNotBlank(trigger.getCreateDefinition())) {
+                    return joinSqlDefinitions(postgresql.getFunctionDefinition(), trigger.getCreateDefinition());
+                }
+            } else if (StringUtil.isNotBlank(trigger.getCreateDefinition())) {
+                return trigger.getCreateDefinition();
+            }
         }
         return composeFullDefinition(trigger);
+    }
+
+    /**
+     * 拼接多条完整 SQL 定义，统一规范结尾分号
+     *
+     * @param definitions 完整 SQL 定义
+     * @return 拼接后的完整定义
+     */
+    private static String joinSqlDefinitions(String... definitions) {
+        StringBuilder builder = new StringBuilder();
+        for (String definition : definitions) {
+            if (StringUtil.isBlank(definition)) {
+                continue;
+            }
+            String value = definition.strip();
+            while (value.endsWith(";")) {
+                value = value.substring(0, value.length() - 1).stripTrailing();
+            }
+            if (value.isEmpty()) {
+                continue;
+            }
+            if (builder.length() > 0) {
+                builder.append('\n');
+            }
+            builder.append(value).append(';');
+        }
+        return builder.toString();
     }
 
     /**

@@ -73,6 +73,76 @@ public class ShellTriggerDefinitionViewTest {
     }
 
     /**
+     * PostgreSQL 已加载触发器应使用数据库回读的真实函数定义（含真实函数名）与触发器定义
+     */
+    @Test
+    public void postgresqlLoadedTriggerUsesActualFunctionDefinition() {
+        String functionDefinition = "CREATE OR REPLACE FUNCTION \"demo\".\"custom_fn\"()\n"
+                + "  RETURNS trigger\n  LANGUAGE plpgsql\n AS $function$BEGIN RETURN NEW; END;$function$";
+        String triggerDefinition = "CREATE TRIGGER \"trg\" AFTER INSERT ON \"demo\".\"t1\" "
+                + "FOR EACH ROW EXECUTE FUNCTION \"demo\".\"custom_fn\"()";
+        PostgresqlTrigger trigger = new PostgresqlTrigger("trg");
+        trigger.setSchema("demo");
+        trigger.setTableName("t1");
+        trigger.setPolicy("AFTER INSERT");
+        trigger.setDefinition("BEGIN RETURN NEW; END;");
+        trigger.setFunctionDefinition(functionDefinition);
+        trigger.setCreateDefinition(triggerDefinition);
+        trigger.commitCurrentData();
+
+        String full = ShellTriggerHelper.fullDefinition(trigger);
+        assertTrue("应保留真实函数名: " + full, full.contains("\"custom_fn\""));
+        assertFalse("不应拼接不存在的约定函数名: " + full, full.contains("t1_trg_fn"));
+        assertTrue("应包含触发器定义: " + full, full.contains("CREATE TRIGGER \"trg\""));
+        assertTrue("两条语句均应以分号结尾: " + full, full.endsWith("();"));
+    }
+
+    /**
+     * PostgreSQL 自定义函数名触发器在编辑/删除时按真实函数名清理旧函数
+     */
+    @Test
+    public void postgresqlAlertDropsActualCustomFunction() {
+        PostgresqlTrigger trigger = new PostgresqlTrigger("trg");
+        trigger.setSchema("demo");
+        trigger.setTableName("t1");
+        trigger.setPolicy("AFTER INSERT");
+        trigger.setDefinition("BEGIN RETURN NEW; END;");
+        trigger.setFunctionDefinition("CREATE OR REPLACE FUNCTION \"demo\".\"custom_fn\"() "
+                + "RETURNS trigger LANGUAGE plpgsql AS $function$BEGIN RETURN NEW; END;$function$");
+        trigger.setCreateDefinition("CREATE TRIGGER \"trg\" AFTER INSERT ON \"demo\".\"t1\" "
+                + "FOR EACH ROW EXECUTE FUNCTION \"demo\".\"custom_fn\"()");
+        trigger.commitCurrentData();
+        trigger.setDefinition("BEGIN RETURN OLD; END;");
+
+        cn.oyzh.easyshell.postgresql.object.PostgresqlTable table =
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlTable();
+        table.setSchema("demo");
+        table.setName("t1");
+        cn.oyzh.fx.db.param.DBTableAlertParam<cn.oyzh.easyshell.postgresql.object.PostgresqlTable> param =
+                new cn.oyzh.fx.db.param.DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setDbName("postgres");
+        param.setSchema("demo");
+        param.setTableName("t1");
+        param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(java.util.List.of()));
+        param.setIndexes(cn.oyzh.fx.db.index.DBIndexs.of(java.util.List.of()));
+        param.setForeignKeys(cn.oyzh.fx.db.foreignKey.DBForeignKeys.of(java.util.List.of()));
+        param.setChecks(cn.oyzh.fx.db.check.DBChecks.of(java.util.List.of()));
+        param.setTriggers(cn.oyzh.fx.db.trigger.DBTriggers.of(java.util.List.of(trigger)));
+
+        java.util.List<String> sqlList = cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator.generateSql(
+                param, cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator.class);
+        String sql = String.join("\n", sqlList);
+        assertTrue("应删除真实自定义函数: " + sql,
+                sql.contains("DROP FUNCTION IF EXISTS \"demo\".\"custom_fn\"();"));
+        assertTrue("自定义函数应仅在无其他触发器依赖时删除: " + sql,
+                sql.contains("to_regprocedure('\"demo\".\"custom_fn\"()')"));
+        assertFalse("不应按约定名删除不存在的函数: " + sql,
+                sql.contains("DROP FUNCTION IF EXISTS \"demo\".\"t1_trg_fn\"")
+                        || sql.contains("to_regprocedure('\"demo\".\"t1_trg_fn\""));
+    }
+
+    /**
      * 提供各方言触发器样例
      */
     private static final class ListHolder {

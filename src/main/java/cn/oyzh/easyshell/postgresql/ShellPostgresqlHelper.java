@@ -718,6 +718,45 @@ public class ShellPostgresqlHelper {
 //    }
 
     /**
+     * 从函数创建语句中解析函数名（保留模式限定与引号）。
+     * <p>用于回读的外部触发器函数名不是「表_触发器_fn」约定命名时，
+     * 重建/删除触发器需按真实函数名清理旧函数。</p>
+     *
+     * @param functionDefinition 函数创建语句（如 pg_get_functiondef 输出）
+     * @return 函数名，无法解析时返回 null
+     */
+    public static String parseFunctionName(String functionDefinition) {
+        if (StringUtil.isBlank(functionDefinition)) {
+            return null;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("(?is)\\bCREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(.+?)\\s*\\(")
+                .matcher(functionDefinition);
+        if (!matcher.find()) {
+            return null;
+        }
+        String name = matcher.group(1).strip();
+        return name.isEmpty() ? null : name;
+    }
+
+    /**
+     * 构造仅在没有触发器依赖时才删除函数的 SQL。
+     * <p>外部触发器的函数可能被多个触发器共用，直接 DROP FUNCTION 会因依赖报错；
+     * 先删除当前触发器，再仅当函数已无其他触发器引用时清理，避免误删共享函数或残留孤立函数。</p>
+     *
+     * @param functionFullName 已限定模式的函数名（可含引号）
+     * @return 条件删除函数 SQL
+     */
+    public static String dropFunctionIfUnusedSql(String functionFullName) {
+        String escaped = functionFullName.replace("'", "''");
+        return "DO $easyshell$ BEGIN "
+                + "IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = to_regprocedure('"
+                + escaped + "()')) THEN "
+                + "EXECUTE 'DROP FUNCTION IF EXISTS " + escaped + "();'; "
+                + "END IF; END $easyshell$;";
+    }
+
+    /**
      * 默认环境变量
      */
     public static Map<String, String> DEFAULT_ENVIRONMENT = new HashMap<>();

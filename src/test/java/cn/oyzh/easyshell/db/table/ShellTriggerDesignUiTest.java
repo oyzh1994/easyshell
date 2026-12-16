@@ -142,6 +142,48 @@ public class ShellTriggerDesignUiTest {
     }
 
     /**
+     * 切换选中行或取消选中后，旧行的定义变化不得覆盖当前完整定义展示
+     */
+    @Test
+    public void staleTriggerEditDoesNotOverwriteCurrentFullDefinition() throws Throwable {
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/table/shellDBTableDesignTab.fxml");
+            ShellDBTableDesignTabController controller =
+                    (ShellDBTableDesignTabController) result.getController();
+            invokePrivate(controller, "initTables");
+
+            DBStatusTableView<DBObject> triggerTable = getField(controller, "triggerTable");
+            ShellDBEditor editor = getField(controller, "triggerDefinition");
+            OracleTrigger first = new OracleTrigger("trg_first");
+            first.setSchema("DEMO");
+            first.setTableName("t1");
+            first.setDefinition("DEF_ONE");
+            OracleTrigger second = new OracleTrigger("trg_second");
+            second.setSchema("DEMO");
+            second.setTableName("t1");
+            second.setDefinition("DEF_TWO");
+            triggerTable.getItems().setAll(first, second);
+
+            triggerTable.selectFirst();
+            triggerTable.getSelectionModel().select(1);
+            assertTrue(editor.textProperty().get().contains("DEF_TWO"));
+
+            // 旧行在非选中状态下被程序修改，不应把下方完整定义刷回旧行
+            first.setDefinition("STALE_ONE");
+            String current = editor.textProperty().get();
+            assertTrue("当前应仍展示选中行的完整定义: " + current,
+                    current.contains("DEF_TWO") && !current.contains("STALE_ONE"));
+
+            // 取消选中后旧行修改同样不应写入只读完整定义
+            triggerTable.getSelectionModel().clearSelection();
+            assertEquals("", editor.textProperty().get());
+            second.setDefinition("STALE_TWO");
+            assertEquals("", editor.textProperty().get());
+            return null;
+        });
+    }
+
+    /**
      * 启用状态复选框联动触发器模型与变更标记
      */
     @Test

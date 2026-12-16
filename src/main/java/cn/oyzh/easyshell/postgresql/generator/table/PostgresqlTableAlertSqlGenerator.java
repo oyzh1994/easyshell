@@ -16,6 +16,7 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -107,6 +108,13 @@ public class PostgresqlTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                 String triggerName = StringUtil.isBlank(trigger.originalName()) ? trigger.getName() : trigger.originalName();
                 if (StringUtil.isNotBlank(triggerName)) {
                     String functionFullName = DBUtil.wrap(schema, param.tableName() + "_" + triggerName + "_fn", this.getDialect());
+                    // 回读的外部触发器可能使用自定义函数名：按真实函数名条件清理，避免旧函数残留，
+                    // 同时不误删多个触发器共用的函数
+                    String customFunctionName = null;
+                    if (trigger instanceof PostgresqlTrigger postgresql
+                            && StringUtil.isNotBlank(postgresql.getFunctionDefinition())) {
+                        customFunctionName = ShellPostgresqlHelper.parseFunctionName(postgresql.getFunctionDefinition());
+                    }
                     // 先删除触发器，再删除触发器函数
                     StringBuilder builder = new StringBuilder();
                     builder.append("DROP TRIGGER ")
@@ -115,11 +123,15 @@ public class PostgresqlTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                             .append(tableFullName)
                             .append(";");
                     this.sqlList.add(builder.toString());
-                    builder = new StringBuilder();
-                    builder.append("DROP FUNCTION IF EXISTS ")
-                            .append(functionFullName)
-                            .append("();");
-                    this.sqlList.add(builder.toString());
+                    if (StringUtil.isNotBlank(customFunctionName)) {
+                        this.sqlList.add(ShellPostgresqlHelper.dropFunctionIfUnusedSql(customFunctionName));
+                    } else {
+                        builder = new StringBuilder();
+                        builder.append("DROP FUNCTION IF EXISTS ")
+                                .append(functionFullName)
+                                .append("();");
+                        this.sqlList.add(builder.toString());
+                    }
                 }
             }
             if (ShellTriggerHelper.isCreateRequired(trigger)) {
