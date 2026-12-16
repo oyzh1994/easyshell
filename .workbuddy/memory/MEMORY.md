@@ -33,6 +33,7 @@
 ## 数据与 QA harness
 - 查询：doRun/explain 用 `hasQueryResult(isSuccess&&!columnList().isEmpty())` 开结果 tab；补全索引用 CAS `tryBeginLoad/endLoad` 防按键堆积，refreshIndex 强制刷新不走 CAS。H2 schema 前缀补全仍未支持。
 - `qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert` 的 PASS/FAIL/SKIP 无静默跳过；连接从导出 json 注入 env，密码不回显；达梦 schema 用 `prop("dameng.schema","DAMENG_SCHEMA",USER)`。非 SQL 数据流转矩阵 `qa/nosql/full/NoSqlDataFlowMatrixTest`。
+- 跳板/代理与受限子用户真库矩阵：`qa/network/DbJumpProxyLiveMatrixTest`（7 方言×直连/1级/2级跳板/4 代理，H2 非直连 SKIP）、`qa/permission/SubUserPermissionLiveMatrixTest`（8 方言最小权限+合理权限错误）；SOCKS5 握手 IP 字面量必须用 ATYP 0x01/0x04 且 readFully 完整消费响应；DB2 子用户需容器 useradd，PG 删角色前 `DROP OWNED BY`；`DBQueryResults.isSuccess()` 不含单语句失败须逐 result 检查。详见 skill 与矩阵 §57/§58。
 - H2 SQL 拆分：Java 源码 `$$...$$` 块由 dollar quote 保护，不能再叠加 routineMode；H2SqlDialect 使用 `SqlLexicalProfile.H2`。
 - Oracle：例程签名类型 BIGINT→NUMBER、JSON→CLOB（不能是受约束的 NUMBER(19)），BIGINT 返回值须 `ALL_OBJECTS.STATUS=VALID` 验收；编译异常附 ALL_ERRORS；函数 create 用 `CREATE OR REPLACE FUNCTION`；`selectFunctionsSimple(full=false)` 不用 null 覆盖 params/returnParam/definition。
 - i18n：easyshell 用 ascii+\uXXXX+LF+%s，base-i18n 用 latin-1+CRLF+{0}，8 语言；新增 FXML 文案必须同步 8 个资源包。

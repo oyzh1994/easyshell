@@ -657,3 +657,33 @@ mvn -q -Dtest=<Database>IntegrationTest test
 For shared library changes, first run the relevant library tests and install the
 artifact before running the application test. Keep test output visible enough to
 confirm the real database endpoint was reached.
+
+## Network transport and restricted sub-user live matrices (2026-12-16)
+
+- `DbJumpProxyLiveMatrixTest` exercises the real client entrypoints over a single
+  SSH jump, a two-hop SSH jump (`qa-sftp` -> `easyshell-qa-jump2`) and four TCP
+  proxies (HTTP CONNECT open/auth, SOCKS5 open/auth) for MySQL, MariaDB,
+  PostgreSQL, SQL Server, Oracle, DB2 and Dameng; H2 non-direct transports are
+  explicit capability SKIPs. Every cell performs probe query + CREATE/INSERT/
+  SELECT/DROP round-trip, and auth proxies also assert wrong credentials fail
+  fast. Matrix: 71 PASS / 0 FAIL / 7 SKIP; concurrent stress: 112/112, 0 failed.
+- `SubUserPermissionLiveMatrixTest` creates a unique least-privilege user per
+  dialect (SELECT + INSERT on one table only) and asserts granted operations
+  succeed while UPDATE/DELETE/DROP TABLE/CREATE TABLE/ungranted-table SELECT
+  return dialect-specific permission errors (not NPE/timeout/EOF) and leave data
+  untouched; wrong-password login fails fast; cleanup removes objects and users.
+  Covers MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, DB2, Dameng and H2:
+  88 PASS / 0 FAIL / 0 SKIP; stress 64/64, 0 failed.
+- Key gotchas encoded in the harness:
+  - Socket-factory based drivers (PostgreSQL 42.7+, SQL Server 13.x) require a
+    no-arg `createSocket()` override and real target host/port in the factory
+    arg; auth must set `authType` on the proxy config.
+  - DB2 and Dameng should both use `ShellDBProxyTunnel` + `127.0.0.1:localPort`
+    rewriting rather than driver-specific/system-property proxy paths.
+  - SOCKS5 handshake must send IPv4/IPv6 literals with ATYP 0x01/0x04 (not
+    domain 0x03) and read full replies; otherwise proxy-side DNS jitter and TCP
+    fragmentation surface as database handshake EOF.
+  - DB2 restricted users need an OS account created in the container; PG role
+    cleanup needs `DROP OWNED BY <role>` before `DROP ROLE`; check per-result
+    `DBQueryResult.isSuccess()/getMsg()` because `DBQueryResults.isSuccess()`
+    only reflects top-level `errMsg`.

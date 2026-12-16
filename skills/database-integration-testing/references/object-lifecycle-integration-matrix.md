@@ -3000,3 +3000,39 @@ SQLite 树是扁平结构、无库节点：`ShellSqliteViewFactory.dumpData()` �
 - 新增 `MariadbClientContractIntegrationTest.functionParameterModesSupportOutAndInout`：真库创建 OUT/INOUT 函数并回读模式。反向恢复生成器 `getDefinition(false)` → 生成 SQL 丢失 `OUT`/`INOUT` 断言失败。
 - 新增 `Db2ObjectLifecycleClientIntegrationTest.functionWithOutputParamsSupportsModes`：真库创建 IN/OUT/INOUT 函数、校验 DDL 使用 `BEGIN ... END` 且回读三模式。反向强制 `BEGIN ATOMIC` → DB2 报 `SQLCODE=-206 SQLSTATE=42703 SQLERRMC=P_OUT`。
 - `Db2DdlSyntaxTest`、`Db2SpecificNameTest`、`Db2FunctionParamDefinitionTest`、`SqlServerDesignUiTest`、`ShellDBRoutineDesignUiTest`、`RoutineParamLocalTest`、`RoutineParamModeStatusTest`、`RoutineParamCharsetDefinitionTest`、`RoutineParamLiveMatrixTest` 全绿；MariaDB/DB2 真库类全绿。
+
+## §57 数据库跳板机/代理真库矩阵与代理适配缺陷（2026-12-16）
+
+### 新增测试
+`qa/network/DbJumpProxyLiveMatrixTest`：
+- 设施：跳板 `qa-sftp`（127.0.0.1:2222，root/123456）、二级跳板 `easyshell-qa-jump2`（从一级经 `host.docker.internal:2223`）、代理 `easyshell-proxy-{http-open,http-auth,socks-open,socks-auth}`（31280–31283，认证 `proxyuser/proxy-pass`）。
+- 方言：MySQL/MariaDB/PostgreSQL/SQL Server/Oracle/DB2/达梦/H2。H2 仅直连；跳板/代理单元格显式 SKIP（“ShellH2Client 未接入跳板机/代理能力”）。
+- 每格：连接 → 探针查询 → CREATE TABLE → INSERT → SELECT 回读 'ok' → DROP TABLE；认证代理额外验证错误密码快速失败；跳板不可达（本机未监听端口）快速失败。跳板/代理目标用宿主机不可解析地址，成功 SQL 即证明流量真实经过跳板/代理。
+- 结果：**71 PASS / 0 FAIL / 7 SKIP**；`stressConcurrentTransports`（4 种传输 × 7 方言交叉并发，threads=8、iterations=4）**112/112、0 失败**。
+
+### 本轮修复的 4 个代理适配缺陷
+- PostgreSQL 42.7+：`PGStream` 调无参 `socketFactory.createSocket()`；`ShellPostgresqlProxySocketFactory` 补 `@Override createSocket()` 并以 targetHost/targetPort 调 `ShellProxyUtil.createSocket`。`ShellPostgresqlConnManager` 的 `socketFactoryArg` 扩为 `protocol|host|port|user|password|timeout|targetHost|targetPort`，且构造器从 user/password 推 `authType`（否则认证代理报 401）。
+- SQL Server 13.x：`IOBuffer` 通过 `socketFactoryClass`/`socketFactoryConstructorArg` 创建 socketFactory，随后无参 `createSocket()`；`ShellSqlServerProxySocketFactory` 同 PG 补无参重载/8 段参数/authType；`ShellSqlServerConnManager.initConnection` 原先未写入任何 socketFactory 属性，现按代理配置注入两者。
+- DB2：`ShellDb2ConnManager.configureProxy` 原用 `ShellDb2ProxyTunnel`（HTTP 挂起）+ 系统 SOCKS 属性，改为 `ShellDBProxyTunnel`，并在 `initConnection` 用 `rewriteProxyConnectionString` 把 URL 的 `//host:port` 改写为 `//127.0.0.1:localPort`，关闭仍经 `ShellDb2ConnectionWrapper` 释放隧道。
+- 达梦：`ShellDamengClient.initClient` 原只把代理写入 DBConnConfig 而 `ShellDamengConnManager` 不消费（静默直连），改为与 MySQL 一致的 `ShellDBProxyTunnel` + `127.0.0.1:localPort`，并在 `close()` 释放。
+
+### SOCKS5 IP 字面量 + 分包修复（base-common）
+- 根因：`ProxyUtil.socks5Handshake(Socket...)` 把 targetHost 一律按域名 ATYP=0x03 发送，dante 对 IP 字符串也做 DNS 解析；Docker DNS 偶发超时（约 5s）导致代理连接卡死，`ShellDBProxyTunnel` 静默关闭本地连接后，MariaDB 驱动报 `Could not connect to 127.0.0.1:52964 : unexpected end of stream, read 0 bytes from 4`。旧实现还对每个回复只 `read(buffer)` 一次，分包/残留响应字节会误判协议错误或污染后续数据库握手。
+- 修复：IPv4 字面量编码 ATYP=0x01+4 字节、IPv6 编码 0x04+16 字节、域名才用 0x03；认证方法/认证结果/连接响应全部 `readFully`，连接响应按 ATYP 读完整绑定地址+端口。
+- 验证：`base-common` `ProxyUtilHandshakeMessageTest` 新增 `encodesIpv4LiteralAsIpv4AddressType`（断言请求 ATYP=0x01、地址 10.20.30.40、端口 3306 且响应后首字节 'Z' 不被吞）与 `handlesFragmentedRepliesAndDomainTarget`（分片回复成功）。反向令 IPv4 分支走域名路径精确失败 `expected:<1> but was:<3>`；恢复后 4/4 PASS。直连探针旧实现 8 线程×150 次 socks-auth 到 MariaDB 失败 69 次，修复后 960 次 0 失败、耗时由约 10s 降至 <1s。
+
+## §58 数据库受限子用户权限矩阵（2026-12-16）
+
+### 新增测试
+`qa/permission/SubUserPermissionLiveMatrixTest`：
+- 方言：MySQL/MariaDB/PostgreSQL/SQL Server/Oracle/DB2/达梦/H2（8）。
+- 夹具：管理员建唯一后缀受限子用户，仅授予登录（Oracle/达梦 `CREATE SESSION`）与 T1 的 `SELECT, INSERT`；同时建未授权表 T2；T1/T2 各种子行。
+- 步骤（每方言 11 格）：setup → connect → select-granted（读到 seed）→ insert-granted（写入并回读）→ update-denied → delete-denied → drop-table-denied → select-ungranted-table-denied → create-table-denied → wrong-password-rejected → cleanup。被拒步骤后由管理员回读 seed 且表仍存在；cleanup 严格断言 DROP 成功且 DB2 OS 用户删除成功。
+- 合理错误白名单：MySQL/MariaDB 1142/1044/1143/1227 或 `COMMAND DENIED`；PG `42501`/`permission denied`/`must be owner`；SQL Server `permission was denied`/`3701`；Oracle `ORA-01031`/`ORA-00942`；DB2 `SQL0551N`/`SQL0204N`/`SQLSTATE=42501`；达梦权限错误码/中文权限提示；H2 `90096 Not enough rights`。NPE/ClassCast/超时/EOF 明确判非合理错误。
+- 结果：**88 PASS / 0 FAIL / 0 SKIP**；`restrictedSubUserStress`（threads=12、iterations=8，48+16=64 任务）**64/64、0 失败**；每任务仅首轮验证错误密码，避免 Oracle `FAILED_LOGIN_ATTEMPTS=10` 锁号。
+
+### 方言坑
+- DB2 用户是 OS 账号：需 `docker exec easyshell-db2` 执行 `useradd/chpasswd`，授权 `GRANT CONNECT ON DATABASE TO USER`，清理 `userdel -r`。
+- PostgreSQL 先 `DROP TABLE` 再 `DROP OWNED BY role` 撤销 schema/对象授权依赖，最后 `DROP ROLE`；否则报 objects depend on it。
+- H2 TCP 模式支持 `CREATE USER ... PASSWORD` 与对象级 `GRANT SELECT, INSERT ON PUBLIC.t TO u`，子用户拒绝错误为 `90096`，错误密码 `28000`。H2 子用户可连续并发写不同主键；测试后需 `DROP USER IF EXISTS`。
+- 产品 `DBQueryResults.isSuccess()` 仅由顶层 `errMsg` 判定，单语句失败只落在 `results[i].isSuccess()/msg`；断言必须逐 result 检查，否则权限失败会被误判成功。

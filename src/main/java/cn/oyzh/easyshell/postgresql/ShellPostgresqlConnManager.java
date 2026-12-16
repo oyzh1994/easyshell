@@ -69,10 +69,17 @@ public class ShellPostgresqlConnManager extends DBConnManager {
             proxyConfig.setPort(this.config.getProxyPort());
             proxyConfig.setUser(this.config.getProxyUser());
             proxyConfig.setPassword(this.config.getProxyPassword());
+            // isPasswordAuth() 判的是 authType 字段，不设就不会向代理下发凭据
+            proxyConfig.setAuthType(
+                    StringUtil.isNotBlank(this.config.getProxyUser()) || StringUtil.isNotBlank(this.config.getProxyPassword())
+                            ? "password" : "none"
+            );
             props.put("socketFactory", this.config.getSocketFactory());
             props.put("socketFactoryArg", ShellPostgresqlProxySocketFactory.buildArg(
                     proxyConfig,
-                    Math.max(1, this.config.getConnectTimeout()) * 1000
+                    Math.max(1, this.config.getConnectTimeout()) * 1000,
+                    this.config.getHost(),
+                    this.config.getPort()
             ));
         }
         // 自定义环境参数设置

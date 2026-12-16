@@ -3,11 +3,11 @@ package cn.oyzh.easyshell.db2;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
+import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 
 import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -52,10 +52,14 @@ public class ShellDb2ConnManager extends DBConnManager {
                     });
         }
 
-        ShellDb2ProxyTunnel proxyTunnel = null;
+        ShellDBProxyTunnel proxyTunnel = null;
         try {
             proxyTunnel = this.configureProxy(config);
             String connectionString = buildConnectionString(config);
+            if (proxyTunnel != null) {
+                // 本地隧道对驱动暴露普通TCP端口，把URL里的目标主机端口改写到本地隧道
+                connectionString = this.rewriteProxyConnectionString(connectionString, config, proxyTunnel.start());
+            }
             for (Map.Entry<Object, Object> entry : properties.entrySet()) {
                 if (!"password".equalsIgnoreCase(String.valueOf(entry.getKey()))) {
                     JulLog.info("db2 connect prop: {}={}", entry.getKey(), entry.getValue());
@@ -73,6 +77,24 @@ public class ShellDb2ConnManager extends DBConnManager {
             closeQuietly(proxyTunnel);
             throw new SQLException("Failed to initialize DB2 connection", ex);
         }
+    }
+
+    /**
+     * 把连接串中的目标主机端口改写为本地代理隧道地址。
+     *
+     * @param connectionString 原始连接串
+     * @param config           连接配置
+     * @param localPort        本地隧道端口
+     * @return 改写后的连接串
+     */
+    private String rewriteProxyConnectionString(String connectionString, DBConnConfig config, int localPort) {
+        String target = "//" + config.getHost() + ":" + config.getPort();
+        int index = connectionString.indexOf(target);
+        if (index < 0) {
+            return connectionString;
+        }
+        return connectionString.substring(0, index) + "//127.0.0.1:" + localPort
+                + connectionString.substring(index + target.length());
     }
 
     @Override
@@ -103,7 +125,7 @@ public class ShellDb2ConnManager extends DBConnManager {
      * @return 处理结果
      * @throws SQLException 异常
      */
-    private ShellDb2ProxyTunnel configureProxy(DBConnConfig config) throws SQLException {
+    private ShellDBProxyTunnel configureProxy(DBConnConfig config) throws SQLException {
         String type = config.getProxyType();
         if (StringUtil.isBlank(config.getProxyHost()) || config.getProxyPort() == null || config.getProxyPort() <= 0) {
             return null;
@@ -111,18 +133,33 @@ public class ShellDb2ConnManager extends DBConnManager {
         if (!isSocksProxy(type) && !"http".equalsIgnoreCase(type)) {
             throw new SQLException("Unsupported DB2 proxy protocol: " + type);
         }
-        boolean authentication = StringUtil.isNotBlank(config.getProxyUser()) || StringUtil.isNotBlank(config.getProxyPassword());
-        // 无认证的SOCKS代理可直接交给JCC；HTTP和带认证的代理统一走本地隧道
-        if (!authentication && isSocksProxy(type)) {
-            return null;
-        }
-        ShellDb2ProxyTunnel tunnel = new ShellDb2ProxyTunnel(this.createProxyConfig(config),
-                Math.max(1, config.getConnectTimeout()) * 1000);
+        // 旧实现：无认证SOCK请交给JCC（依赖JVM全局socksProxyHost）；其它情况启动「面向JCC讲SOCKS5」的
+        // ShellDb2ProxyTunnel 并设置全局 System.setProperty("socksProxyHost/Port")。
+        // 问题：
+        // 1. HTTP代理时 ShellDb2ProxyTunnel 本地讲HTTP CONNECT，而JCC按全局socksProxyHost讲SOCKS5，握手死等；
+        // 2. socks无认证分支直接return null，JCC从未被告知代理，实际退化成直连；
+        // 3. 全局系统属性污染整个JVM且关闭连接后不恢复，多连接并发互相覆盖。
+        // 现统一改为本地普通TCP隧道 ShellDBProxyTunnel：JCC只需连本地端口，隧道再按配置走HTTP/SOCKS上游（含认证）。
+        // boolean authentication = StringUtil.isNotBlank(config.getProxyUser()) || StringUtil.isNotBlank(config.getProxyPassword());
+        // if (!authentication && isSocksProxy(type)) {
+        //     return null;
+        // }
+        // ShellDb2ProxyTunnel tunnel = new ShellDb2ProxyTunnel(this.createProxyConfig(config),
+        //         Math.max(1, config.getConnectTimeout()) * 1000);
+        // try {
+        //     InetSocketAddress endpoint = tunnel.start();
+        //     // 通过JCC的SOCKS能力连接本地隧道端口
+        //     System.setProperty("socksProxyHost", endpoint.getHostString());
+        //     System.setProperty("socksProxyPort", String.valueOf(endpoint.getPort()));
+        //     return tunnel;
+        // } catch (IOException | RuntimeException ex) {
+        //     closeQuietly(tunnel);
+        //     throw new SQLException("Failed to start DB2 proxy tunnel", ex);
+        // }
+        ShellDBProxyTunnel tunnel = new ShellDBProxyTunnel(this.createProxyConfig(config),
+                config.getHost(), config.getPort(), Math.max(1, config.getConnectTimeout()) * 1000);
         try {
-            InetSocketAddress endpoint = tunnel.start();
-            // 通过JCC的SOCKS能力连接本地隧道端口
-            System.setProperty("socksProxyHost", endpoint.getHostString());
-            System.setProperty("socksProxyPort", String.valueOf(endpoint.getPort()));
+            tunnel.start();
             return tunnel;
         } catch (IOException | RuntimeException ex) {
             closeQuietly(tunnel);

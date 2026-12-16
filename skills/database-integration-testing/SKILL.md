@@ -1166,3 +1166,28 @@ Do not use a full regression suite for routine iterations unless the user asks f
 - **SQLite 隔离 provider**：`SqliteDriver.useTestProvider()` 无参只导入隔离注册表（id `custom-sqlite-<ver>`），连接默认仍解析 `sqlite-3` 报 `DBDriverNotFoundException`；必须 `SqliteDriver.useTestProvider(ShellConnect)` 或 `ShellDBProviderConfig.select(connect, id, version, source)` 把 provider 钉到连接。凡自建连接测试（含 `ShellSqliteViewColumnsRefreshTest`、`ShellSqliteBrokenViewNavigationTest`、`SqliteDataWorkflowUiIntegrationTest`）均需 pin。
 - **默认作用域**：Oracle/Dameng/DB2 适配器 `defaultScope` 返回登录用户（模式=用户），MySQL/MariaDB/Mongo 跳过系统库；相关集成测试断言应据此对齐（`OracleDataWorkflowUiIntegrationTest`、`DamengDataWorkflowUiIntegrationTest`）。
 - **JSON 连接冒烟**：`docker/mongo/mongo-ssl-compose.yml` 需有效证书（重签 CA/服务端+客户端双用途 `mongo.crt`/`mongo.key`、`mongo.pem`=crt+key）且 `allowConnectionsWithoutCertificates:false` 必须配客户端证书；Oracle11g 例程/子用户需先 `CREATE USER "demo2"` 并授权。冒烟脚本覆盖 28 PASS / 9 SKIP（本地缺失文件/占位密码跳过）。
+
+## 数据库跳板机/代理真库矩阵与 SOCKS5 地址类型修复 (2026-12-16)
+
+- 新增 `qa/network/DbJumpProxyLiveMatrixTest`：复用 docker 真实设施——跳板 `qa-sftp`(127.0.0.1:2222) → 二级跳板 `easyshell-qa-jump2`(host.docker.internal:2223)，以及 4 种代理 http-open(31280)/http-auth(31281)/socks-open(31282)/socks-auth(31283)（认证 `proxyuser/proxy-pass`），覆盖 MySQL/MariaDB/PostgreSQL/SQL Server/Oracle/DB2/达梦 + H2。H2 未接入跳板/代理能力，非直连单元格显式 SKIP。
+  - 每格执行「连接→探针查询→CREATE TABLE→INSERT→SELECT 回读→DROP TABLE」；认证代理追加错误凭据必须快速失败；跳板目标用宿主机不可解析的 `host.docker.internal`、代理目标用容器网桥 `172.17.0.1`，成功 SQL 即证明流量确实经过跳板/代理而不是退化成直连。
+  - 结果：矩阵 **71 PASS / 0 FAIL / 7 SKIP**；并发压力 `-Dqa.network.stress.threads=8 -Dqa.network.stress.iterations=4` **112/112 完成、0 失败**。
+- 本轮修复的代理缺陷：
+  - PostgreSQL 42.7+ / SQL Server 13.x 的 socketFactory 使用无参 `createSocket()`：代理 socket 工厂必须覆写无参重载，用 targetHost/targetPort 调 `ShellProxyUtil.createSocket`；构造器 arg 扩为 8 段并同步 `authType`（否则认证代理 401 / authentication failed）；SQL Server `initConnection` 还需注入 `socketFactoryClass` 与 `socketFactoryConstructorArg`。
+  - DB2：原 `ShellDb2ProxyTunnel` 仅支持 SOCKS（系统属性），HTTP 代理会挂起；统一改用 `ShellDBProxyTunnel` 并经 `rewriteProxyConnectionString` 把 JDBC URL 主机端口改写为 `127.0.0.1:localPort`。
+  - 达梦：原仅把代理配置写进 DBConnConfig 不生效、静默直连；改为与 MySQL 一致的 `ShellDBProxyTunnel` + `127.0.0.1:localPort`，close 时释放隧道。
+- SOCKS5 根因修复（`base-common` `ProxyUtil.socks5Handshake(Socket...)`）：旧实现把 IP 字面量也按域名 ATYP=0x03 发送，dante 每次都要解析 DNS，Docker DNS 偶发抖动导致约 5s 卡死，隧道静默关闭本地连接后表现为 MariaDB `unexpected end of stream, read 0 bytes from 4`；且每个回复只 `read` 一次，分包时会误判并残留响应字节污染后续应用数据。修复：IPv4→ATYP=0x01、IPv6→ATYP=0x04、域名才 0x03；认证/连接响应按 ATYP 长度 `readFully` 并完整消费绑定地址+端口。base 仓库同步 `mvn -o -pl base-common -am -DskipTests install`。
+- 回归：`ProxyUtilHandshakeMessageTest`（4 用例，新增 IP 字面量 ATYP 与分包响应+残留字节断言）；反向把 IPv4 分支强制走域名路径精确失败 `IP 字面量应使用 IPv4 地址类型 expected:<1> but was:<3>`；修复后 4/4 PASS。
+
+## 数据库受限子用户权限矩阵 (2026-12-16)
+
+- 新增 `qa/permission/SubUserPermissionLiveMatrixTest`，覆盖 MySQL/MariaDB/PostgreSQL/SQL Server/Oracle/DB2/达梦/H2 共 8 方言：
+  - 管理员创建唯一后缀受限子用户，仅授登录所需权限（Oracle/达梦 `CREATE SESSION`）与表 T1 的 `SELECT, INSERT`；同时创建未授权表 T2。
+  - 子用户场景：连接与探针查询、授权 SELECT 读到 seed、授权 INSERT 并回读、未授权 UPDATE/DELETE/DROP TABLE/CREATE TABLE/SELECT 未授权表必须返回数据库权限类错误（MySQL 1142/1044、PG 42501、SQL Server permission denied/3701、Oracle ORA-01031/ORA-00942、DB2 SQL0551N/SQLSTATE=42501、达梦权限错误码、H2 90096 `Not enough rights`），且被拒后种子数据与表仍完好；错误密码必须快速被认证类错误拒绝；清理必须成功删除对象与账号。
+  - 结果：矩阵 **88 PASS / 0 FAIL / 0 SKIP**；压力 `-Dqa.subuser.stress.threads=12 -Dqa.subuser.stress.iterations=8` **64/64 完成、0 失败**（错误密码仅首轮执行，避免触发 Oracle 默认 FAILED_LOGIN_ATTEMPTS=10 锁定账号）。
+- 方言要点：
+  - DB2 子用户需 `docker exec easyshell-db2 useradd + chpasswd` 创建 OS 用户，并 `GRANT CONNECT ON DATABASE TO USER`；清理 `userdel -r`。
+  - PostgreSQL 清理角色前必须先 `DROP OWNED BY role` 撤销授权依赖，否则 `DROP ROLE` 报 `role ... cannot be dropped because some objects depend on it`。
+  - H2 支持对象级 GRANT 与用户级拒绝（TCP 模式，`sa` 建表授权即可），错误为 `90096 Not enough rights for object ...`；错误密码为 `Wrong user name or password [28000]`。
+  - `DBQueryResults.isSuccess()` 只看顶层 errMsg，单条语句失败保存在各 `DBQueryResult.msg/isSuccess`；矩阵断言必须同时检查每个 result。
+  - 权限错误断言按方言白名单匹配「权限/对象不可见」类错误，禁止把 NPE / ClassCast / 超时 / 协议 EOF 当作合理错误。

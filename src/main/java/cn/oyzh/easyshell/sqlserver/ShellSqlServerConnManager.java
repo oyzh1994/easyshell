@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.sqlserver;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 
 import java.sql.Connection;
@@ -82,6 +83,26 @@ public class ShellSqlServerConnManager extends DBConnManager {
         props.put("applicationName", "EasyShell");
         props.put("encrypt", String.valueOf(this.config.isUseSSL()));
         props.put("trustServerCertificate", String.valueOf(!this.config.isUseSSL()));
+        // 代理配置：mssql-jdbc 通过 socketFactoryClass/socketFactoryConstructorArg 实例化自定义工厂
+        if (StringUtil.isNotBlank(this.config.getSocketFactory())) {
+            ShellProxyConfig proxyConfig = new ShellProxyConfig();
+            proxyConfig.setProtocol(this.config.getProxyType());
+            proxyConfig.setHost(this.config.getProxyHost());
+            proxyConfig.setPort(this.config.getProxyPort());
+            proxyConfig.setUser(this.config.getProxyUser());
+            proxyConfig.setPassword(this.config.getProxyPassword());
+            proxyConfig.setAuthType(
+                    StringUtil.isNotBlank(this.config.getProxyUser()) || StringUtil.isNotBlank(this.config.getProxyPassword())
+                            ? "password" : "none"
+            );
+            props.put("socketFactoryClass", this.config.getSocketFactory());
+            props.put("socketFactoryConstructorArg", ShellSqlServerProxySocketFactory.buildArg(
+                    proxyConfig,
+                    Math.max(1, connectTimeout) * 1000,
+                    this.config.getHost(),
+                    this.config.getPort()
+            ));
+        }
         // 自定义环境参数设置
         String envs = this.config.getEnv();
         if (StringUtil.isNotBlank(envs)) {

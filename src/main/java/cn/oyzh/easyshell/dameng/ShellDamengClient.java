@@ -43,6 +43,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
+import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.table.DBTable;
@@ -106,6 +107,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
@@ -231,6 +233,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void close() {
         try {
             IOUtil.close(this.connManager);
+            this.closeProxyTunnel();
             IOUtil.close(this.jumpForwarder);
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
@@ -239,6 +242,16 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             ex.printStackTrace();
             JulLog.warn("Dameng client close error.", ex);
+        }
+    }
+
+    /**
+     * 关闭代理隧道
+     */
+    private void closeProxyTunnel() {
+        if (this.proxyTunnel != null) {
+            this.proxyTunnel.close();
+            this.proxyTunnel = null;
         }
     }
 
@@ -266,13 +279,26 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         connConfig.setEnv(this.shellConnect.getEnvironment());
         // 代理处理
         if (this.shellConnect.isEnableProxy()) {
+            // 旧实现：把代理参数写入 DBConnConfig，但 ShellDamengConnManager 未消费这些字段，代理静默失效（实际直连）。
+            // 现改为与 MySQL/MariaDB 一致的本地代理隧道：驱动连本地隧道端口，隧道按代理配置访问目标库。
+            // ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
+            // connConfig.setProxyHost(proxyConfig.getHost());
+            // connConfig.setProxyPort(proxyConfig.getPort());
+            // connConfig.setProxyType(proxyConfig.getProtocol());
+            // if (proxyConfig.isPasswordAuth()) {
+            //     connConfig.setProxyUser(proxyConfig.getUser());
+            //     connConfig.setProxyPassword(proxyConfig.getPassword());
+            // }
             ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
-            connConfig.setProxyHost(proxyConfig.getHost());
-            connConfig.setProxyPort(proxyConfig.getPort());
-            connConfig.setProxyType(proxyConfig.getProtocol());
-            if (proxyConfig.isPasswordAuth()) {
-                connConfig.setProxyUser(proxyConfig.getUser());
-                connConfig.setProxyPassword(proxyConfig.getPassword());
+            this.closeProxyTunnel();
+            try {
+                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, ip, port,
+                        this.shellConnect.connectTimeOutMs());
+                int localPort = this.proxyTunnel.start();
+                connConfig.setHost("127.0.0.1");
+                connConfig.setPort(localPort);
+            } catch (IOException ex) {
+                throw new RuntimeException("Failed to start Dameng proxy tunnel", ex);
             }
         }
         this.getConnManager().setConfig(connConfig);
@@ -447,6 +473,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * ssh端口转发器
      */
     private SSHJumpForwarder jumpForwarder;
+
+    /**
+     * 代理隧道
+     */
+    private ShellDBProxyTunnel proxyTunnel;
 
     /**
      * db信息
