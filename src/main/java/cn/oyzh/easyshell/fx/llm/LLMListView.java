@@ -66,6 +66,7 @@ public class LLMListView extends FXListView<LLMMessage> {
             }
         });
         FXUtil.runLater(this::installScrollBarListener);
+        LLMDiagnostics.hook(this);
     }
 
     @Override
@@ -108,6 +109,10 @@ public class LLMListView extends FXListView<LLMMessage> {
         if (this.autoScroll && !this.userScrolling) {
             // 内容不足一屏时不滚动，否则首条消息顶部会被裁掉
             if (this.canScroll(scrollBar) && scrollBar.getValue() < scrollBar.getMax()) {
+                if (LLMDiagnostics.ENABLED) {
+                    LLMDiagnostics.event("LIST_FOLLOW val=" + scrollBar.getValue()
+                            + " max=" + scrollBar.getMax());
+                }
                 scrollBar.setValue(scrollBar.getMax());
             }
         }
@@ -575,6 +580,11 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @param cell 单元格
      */
     void refreshMessageLayoutForFold(LLMMessageCell cell) {
+        if (LLMDiagnostics.ENABLED) {
+            LLMDiagnostics.event("REFRESH_CELL_LAYOUT idx=" + (cell == null ? -1 : cell.getIndex())
+                    + " h=" + (cell == null ? -1 : cell.getHeight())
+                    + " autoFollow=" + this.isAutoFollowEnabled());
+        }
         if (this.getSkin() instanceof LLMListViewSkin skin) {
             skin.refreshCellLayout(cell);
         } else if (cell != null) {
@@ -790,7 +800,10 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @return 结果
      */
     private boolean canScroll(ScrollBar scrollBar) {
-        return scrollBar != null && scrollBar.getMax() > scrollBar.getVisibleAmount();
+        // 滚动条隐藏（内容不足一屏）时 VirtualFlow 不会把 max 归一为 1，max 仍是单元格数量，
+        // 若据此判定可滚动会把 value 写成 cellCount、驱动出越界 position，造成消息偶尔被拉下再弹回。
+        return scrollBar != null && scrollBar.isVisible()
+                && scrollBar.getMax() > scrollBar.getVisibleAmount();
     }
 
     /**
@@ -814,6 +827,15 @@ public class LLMListView extends FXListView<LLMMessage> {
      */
     boolean isAutoScrollEnabled() {
         return this.autoScroll;
+    }
+
+    /**
+     * 是否处于自动贴底且未被用户手动滚动打断的状态
+     *
+     * @return 是否自动跟随底部
+     */
+    boolean isAutoFollowEnabled() {
+        return this.autoScroll && !this.userScrolling;
     }
 
 }

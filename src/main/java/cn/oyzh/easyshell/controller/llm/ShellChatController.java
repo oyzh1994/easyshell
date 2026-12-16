@@ -924,6 +924,9 @@ public class ShellChatController extends SubStageController {
                     if (firstThinking.getAndSet(false)
                             && view.isShowThinking()
                             && Objects.equals(placeholder.getMessage(), ShellI18nHelper.thinkingPlaceholder())) {
+                        // 先进入流式视图再清空占位正文：避免出现「富文本清空 -> 空气泡 -> 流式状态」
+                        // 的中间高度塌陷，导致整个列表上方文字下移一帧再弹回。
+                        placeholder.beginStreaming();
                         this.view.replaceMessage(placeholder, "");
                     }
                     this.view.appendThinking(placeholder, token.text());
@@ -934,6 +937,8 @@ public class ShellChatController extends SubStageController {
                     }
                     if (firstResponse.getAndSet(false)) {
                         placeholder.finishThinking();
+                        // 首个正文片段即进入轻量流式视图，避免先整篇渲染一次富文本再切 Canvas
+                        placeholder.beginStreaming();
                         this.view.replaceMessage(placeholder, token);
                     } else {
                         this.view.appendMessage(placeholder, token);
@@ -1018,6 +1023,9 @@ public class ShellChatController extends SubStageController {
                             }
                             // Agent 事件只用于正式回复开始前的状态展示。正文开始流式输出后，
                             // 后续事件不能再覆盖或混入正文。
+                            // 提前进入流式视图：状态文案长度变化只会在流式视图内按最大高度保持，
+                            // 不会让气泡高度来回收缩导致列表上方文字闪现。
+                            placeholder.beginStreaming();
                             view.replaceMessage(placeholder, agentEventText(event));
                         }
 
@@ -1029,6 +1037,8 @@ public class ShellChatController extends SubStageController {
                             if (firstThinking.getAndSet(false)
                                     && firstResponse.get()
                                     && view.isShowThinking()) {
+                                // 与普通流式分支一致：先切换流式视图再清空占位，避免高度塌陷闪现
+                                placeholder.beginStreaming();
                                 view.replaceMessage(placeholder, "");
                             }
                             view.appendThinking(placeholder, text);
@@ -1041,6 +1051,8 @@ public class ShellChatController extends SubStageController {
                             }
                             if (firstResponse.getAndSet(false)) {
                                 placeholder.finishThinking();
+                                // 首个正文片段即进入轻量流式视图，避免先整篇渲染一次富文本再切 Canvas
+                                placeholder.beginStreaming();
                                 view.replaceMessage(placeholder, text);
                             } else {
                                 view.appendMessage(placeholder, text);
@@ -1266,6 +1278,8 @@ public class ShellChatController extends SubStageController {
                     this.view.addErrorMessage(ShellI18nHelper.emptyResponse(), placeholder.getSessionTabId());
                 }
             }
+            // 流式阶段结束后切回富文本视图，保留最终内容的选择、复制与折叠能力
+            placeholder.endStreaming();
             if (LLMResponseUtil.outputTruncated(response)) {
                 this.view.addErrorMessage(ShellI18nHelper.outputTruncated(), placeholder.getSessionTabId());
             }
@@ -1425,6 +1439,11 @@ public class ShellChatController extends SubStageController {
     private void finishRequest(LLMRequest request, boolean save) {
         if (request == null) {
             return;
+        }
+        // 兜底结束流式状态：错误、停止、重试放弃等路径都必须退出轻量流式视图
+        LLMMessage streamingPlaceholder = request.placeholder;
+        if (streamingPlaceholder != null) {
+            streamingPlaceholder.endStreaming();
         }
         if (request.finished.compareAndSet(false, true)) {
             if (this.activeRequest == request) {

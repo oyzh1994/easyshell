@@ -45,6 +45,12 @@ public class LLMMessage {
 
     private final BooleanProperty thinkingCollapsed = new SimpleBooleanProperty(false);
 
+    /**
+     * 是否正在流式输出。仅运行时使用，不持久化；由 append 置为 true，
+     * 请求结束时由控制器主动置回 false，用于切换轻量流式视图与富文本视图。
+     */
+    private final BooleanProperty streaming = new SimpleBooleanProperty(false);
+
     private transient boolean thinkingFinished;
 
     private transient Map<String, Boolean> thinkingFoldStates = Map.of();
@@ -471,6 +477,51 @@ public class LLMMessage {
     }
 
     /**
+     * 是否正在流式输出。
+     *
+     * @return 正在流式输出返回 true
+     */
+    public boolean isStreaming() {
+        return this.streaming.get();
+    }
+
+    /**
+     * 获取流式状态属性。
+     *
+     * @return 流式状态属性
+     */
+    public BooleanProperty streamingProperty() {
+        return this.streaming;
+    }
+
+    /**
+     * 标记开始流式输出。在 FX 线程立即生效，其他线程阻塞切回 FX 线程执行。
+     */
+    public void beginStreaming() {
+        this.setStreamingOnFx(true);
+    }
+
+    /**
+     * 标记流式输出结束，消息单元格会切回富文本视图。
+     */
+    public void endStreaming() {
+        this.setStreamingOnFx(false);
+    }
+
+    /**
+     * 在 FX 线程设置流式状态。
+     *
+     * @param streaming 流式状态
+     */
+    private void setStreamingOnFx(boolean streaming) {
+        if (Platform.isFxApplicationThread()) {
+            this.streaming.set(streaming);
+        } else {
+            FXUtil.runWait(() -> this.streaming.set(streaming));
+        }
+    }
+
+    /**
      * 将首次结束的思考链标记为折叠，后续用户展开操作不会被覆盖。
      */
     public void finishThinking() {
@@ -522,7 +573,12 @@ public class LLMMessage {
      */
     public void appendThinking(String thinking) {
         if (StringUtil.isNotEmpty(thinking)) {
-            FXUtil.runWait(() -> this.thinking.set(this.thinking.get() + thinking));
+            FXUtil.runWait(() -> {
+                if (!this.streaming.get()) {
+                    this.streaming.set(true);
+                }
+                this.thinking.set(this.thinking.get() + thinking);
+            });
         }
     }
 
@@ -569,7 +625,12 @@ public class LLMMessage {
      */
     public void appendMessage(String message) {
         if (StringUtil.isNotEmpty(message)) {
-            FXUtil.runWait(() -> this.message.set(this.message.get() + message));
+            FXUtil.runWait(() -> {
+                if (!this.streaming.get()) {
+                    this.streaming.set(true);
+                }
+                this.message.set(this.message.get() + message);
+            });
         }
     }
 

@@ -115,6 +115,11 @@ public final class LLMMessageView extends LLMEditor {
     private boolean pendingThinkingCollapsed;
 
     /**
+     * 是否把思考链 / Agent 执行轨迹整段作为可折叠过程区
+     */
+    private boolean pendingFoldReasoning;
+
+    /**
      * 内容更新是否已调度
      */
     private boolean updateScheduled;
@@ -199,7 +204,7 @@ public final class LLMMessageView extends LLMEditor {
      * @param formatType 内容格式
      */
     public void setMessage(String text, EditorFormatType formatType) {
-        this.setMessage(text, formatType, false);
+        this.setMessage(text, formatType, false, false);
     }
 
     /**
@@ -210,9 +215,23 @@ public final class LLMMessageView extends LLMEditor {
      * @param thinkingCollapsed 是否折叠已结束的思考链
      */
     public void setMessage(String text, EditorFormatType formatType, boolean thinkingCollapsed) {
+        this.setMessage(text, formatType, thinkingCollapsed, false);
+    }
+
+    /**
+     * 设置消息内容。
+     *
+     * @param text              消息内容
+     * @param formatType        内容格式
+     * @param thinkingCollapsed 是否折叠已结束的思考链
+     * @param foldReasoning     是否把过程区（思考链 / Agent 轨迹）整段折叠为单行摘要
+     */
+    public void setMessage(String text, EditorFormatType formatType, boolean thinkingCollapsed,
+                           boolean foldReasoning) {
         this.pendingText = text == null ? "" : text;
         this.pendingFormat = formatType == null ? EditorFormatType.RAW : formatType;
         this.pendingThinkingCollapsed = thinkingCollapsed;
+        this.pendingFoldReasoning = foldReasoning;
         if (this.updateScheduled) {
             return;
         }
@@ -272,7 +291,7 @@ public final class LLMMessageView extends LLMEditor {
      * @param formatType 内容格式
      */
     public void setMessageNow(String text, EditorFormatType formatType) {
-        this.setMessageNow(text, formatType, false);
+        this.setMessageNow(text, formatType, false, false);
     }
 
     /**
@@ -284,6 +303,19 @@ public final class LLMMessageView extends LLMEditor {
      */
     public void setMessageNow(String text, EditorFormatType formatType,
                               boolean thinkingCollapsed) {
+        this.setMessageNow(text, formatType, thinkingCollapsed, false);
+    }
+
+    /**
+     * 立即设置消息内容，用于单元格首次显示。
+     *
+     * @param text              消息内容
+     * @param formatType        内容格式
+     * @param thinkingCollapsed 是否折叠已结束的思考链
+     * @param foldReasoning     是否把过程区（思考链 / Agent 轨迹）整段折叠为单行摘要
+     */
+    public void setMessageNow(String text, EditorFormatType formatType,
+                              boolean thinkingCollapsed, boolean foldReasoning) {
         // 递增代次：让上一条消息残留的延迟渲染任务全部失效，杜绝串台
         this.generation++;
         this.updateScheduled = false;
@@ -292,6 +324,7 @@ public final class LLMMessageView extends LLMEditor {
         this.pendingText = text == null ? "" : text;
         this.pendingFormat = formatType == null ? EditorFormatType.RAW : formatType;
         this.pendingThinkingCollapsed = thinkingCollapsed;
+        this.pendingFoldReasoning = foldReasoning;
         this.applyMessage(false);
     }
 
@@ -312,7 +345,7 @@ public final class LLMMessageView extends LLMEditor {
             this.setFormatType(formatType);
         }
         boolean foldsChanged = this.applyThinkingFolds(text,
-                this.pendingThinkingCollapsed, notifyFoldChanges);
+                this.pendingThinkingCollapsed, notifyFoldChanges, this.pendingFoldReasoning);
         if (textChanged || formatChanged || foldsChanged) {
             this.invalidateSize();
         }
@@ -350,8 +383,10 @@ public final class LLMMessageView extends LLMEditor {
      * @param text      消息内容
      * @param collapsed 是否折叠
      * @param notifyFoldChanges notifyFoldChanges
+     * @param foldReasoning 是否把思考链 / Agent 轨迹整段折叠为过程摘要
      */
-    private boolean applyThinkingFolds(String text, boolean collapsed, boolean notifyFoldChanges) {
+    private boolean applyThinkingFolds(String text, boolean collapsed,
+                                       boolean notifyFoldChanges, boolean foldReasoning) {
         String commandHeader = "### " + I18nResourceBundle.i18nString(
                 "shell.llm.agent.trace.command");
         String commandGroupHeader = "### " + I18nResourceBundle.i18nString(
@@ -381,6 +416,63 @@ public final class LLMMessageView extends LLMEditor {
                 headings.add(new EditorHeading(i,
                         line.substring(2, line.length() - 2).strip(),
                         "editor-block-heading-section"));
+            }
+        }
+        // 思考结束后把整段过程（思考链 / Agent 轨迹标题、目标、耗时、结果、错误等）
+        // 折叠成一个摘要块，默认只展示最终回答，展开后再看完整过程结构，避免过程内容挤占正文。
+        if (collapsed && foldReasoning) {
+            int answerLine = -1;
+            for (int i = 0; i < lines.length; i++) {
+                if (answerHeader.equals(lines[i].strip())) {
+                    answerLine = i;
+                    break;
+                }
+            }
+            int end = answerLine >= 0 ? answerLine - 1 : lines.length - 1;
+            while (end >= 0) {
+                String stripped = lines[end].strip();
+                if (stripped.isEmpty() || "---".equals(stripped)) {
+                    end--;
+                } else {
+                    break;
+                }
+            }
+            if (end >= 0) {
+                boolean hasHeading = false;
+                boolean hasNonCommandHeading = false;
+                String commandTitle = null;
+                for (int i = 0; i <= end; i++) {
+                    String line = lines[i].strip();
+                    if (!line.startsWith("### ") || line.length() <= 4) {
+                        continue;
+                    }
+                    hasHeading = true;
+                    if (line.startsWith(commandHeader) || line.startsWith(commandGroupHeader)) {
+                        if (commandTitle == null) {
+                            commandTitle = line.substring(4).strip();
+                        }
+                    } else {
+                        hasNonCommandHeading = true;
+                    }
+                }
+                boolean commandOnly = hasHeading && !hasNonCommandHeading && commandTitle != null;
+                String title;
+                Color bodyColor = null;
+                Color indicatorColor = null;
+                if (commandOnly) {
+                    title = commandTitle;
+                    indicatorColor = commandIndicatorColor(lines, 0, end);
+                } else if (hasHeading) {
+                    title = I18nResourceBundle.i18nString("shell.llm.agent.trace");
+                } else {
+                    title = ShellI18nHelper.thinkingLabel();
+                    bodyColor = thinkingColor();
+                }
+                String id = "thinking-collapsed-" + foldIndex++;
+                boolean foldCollapsed = this.foldStates.getOrDefault(id, true);
+                folds.add(new EditorFold(id, 0, end, title, foldCollapsed,
+                        bodyColor, indicatorColor));
+                return this.updateBlocks(headings, folds, notifyFoldChanges);
             }
         }
         // 本地命令区块始终可折叠，默认折叠，保留用户手工展开状态。
@@ -491,7 +583,7 @@ public final class LLMMessageView extends LLMEditor {
         super.changeTheme(style);
         if (this.pendingText != null
                 && this.applyThinkingFolds(this.pendingText,
-                this.pendingThinkingCollapsed, false)) {
+                this.pendingThinkingCollapsed, false, this.pendingFoldReasoning)) {
             this.invalidateSize();
         }
     }

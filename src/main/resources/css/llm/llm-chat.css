@@ -854,3 +854,9 @@
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
+
+/* 流式输出阶段由 Canvas 直接绘制，容器保持透明不抢背景 */
+.llm-streaming-text {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}

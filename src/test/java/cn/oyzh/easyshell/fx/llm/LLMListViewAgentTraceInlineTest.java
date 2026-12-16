@@ -221,17 +221,43 @@ public class LLMListViewAgentTraceInlineTest {
 
             LLMMessageView content = findStyledView(
                     context.listView(), 0, "llm-bubble-text-assistant");
+            // 思考结束后默认只展示最终回答：过程、结果等结构整体收进一个折叠块
             assertFalse(content.getText().contains("step thinking"));
-            assertTrue(content.getText().contains("step result"));
+            assertFalse("默认视图不应展示过程结果结构：" + content.getText(),
+                    content.getText().contains("step result"));
             assertTrue(content.getText().contains("final answer"));
             assertFalse(content.getText().contains("**结果**"));
             assertTrue(content.getFolds().getFirst().collapsed());
-            assertTrue("fold header not found, text=" + content.getText(),
-                    runFx(() -> content.lookup(".editor-fold-header") != null));
-            assertTrue(runFx(() -> content.lookupAll(".editor-block-heading").stream()
-                    .anyMatch(node -> node instanceof Label label
-                            && ShellI18nHelper.shellLlmAgentTraceResult()
-                            .equals(label.getText()))));
+            HBox header = runFx(() -> (HBox) content.lookup(".editor-fold-header"));
+            assertTrue("fold header not found, text=" + content.getText(), header != null);
+            assertTrue("默认视图不应渲染结果标题",
+                    runFx(() -> content.lookupAll(".editor-block-heading").stream()
+                            .noneMatch(node -> node instanceof Label label
+                                    && ShellI18nHelper.shellLlmAgentTraceResult()
+                                    .equals(label.getText()))));
+
+            // 展开后完整过程（含思考与结果结构）重新可见
+            runFxAndWait(() -> Event.fireEvent(header, new MouseEvent(
+                    MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0,
+                    MouseButton.PRIMARY, 1,
+                    false, false, false, false, true, false, false,
+                    true, false, true, null)));
+            for (int i = 0; i < 4; i++) {
+                waitForPulse();
+            }
+            LLMMessageView expanded = findStyledView(
+                    context.listView(), 0, "llm-bubble-text-assistant");
+            assertFalse("fold header handler did not toggle the fold",
+                    expanded.getFolds().getFirst().collapsed());
+            assertTrue("展开后应显示过程内容：" + expanded.getText(),
+                    expanded.getText().contains("step thinking")
+                            && expanded.getText().contains("step result")
+                            && expanded.getText().contains("final answer"));
+            assertTrue("展开后应显示结果标题",
+                    runFx(() -> expanded.lookupAll(".editor-block-heading").stream()
+                            .anyMatch(node -> node instanceof Label label
+                                    && ShellI18nHelper.shellLlmAgentTraceResult()
+                                    .equals(label.getText()))));
         } finally {
             TestContext context = contextRef.get();
             if (context != null) {

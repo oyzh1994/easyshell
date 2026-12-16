@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
 import javafx.scene.layout.Region;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import org.junit.Test;
 
@@ -54,6 +55,13 @@ public class LLMViewTaskStatusWidthTest {
 
                 widthAfterRef.set(view.getWidth());
                 dividerAfterRef.set(root.getDividerPositions()[0]);
+                // 运行时间不能被压缩成省略号：标签实际宽度需容纳完整文本
+                Text text = new Text(label.getText());
+                text.setFont(label.getFont());
+                double textWidth = text.getLayoutBounds().getWidth();
+                assertTrue("任务状态标签被压缩，文本无法完整显示: labelWidth="
+                                + label.getWidth() + ", textWidth=" + textWidth,
+                        label.getWidth() >= textWidth);
                 stageRef.set(stage);
             });
             double before = widthBeforeRef.get();

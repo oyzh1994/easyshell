@@ -40,9 +40,11 @@ import javafx.stage.Window;
 import javafx.util.Duration;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public final class LLMMessageCell extends ListCell<LLMMessage> {
 
@@ -77,6 +79,16 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private LLMAskUserCard boundAskCard;
 
     private final LLMMessageView text = new LLMMessageView();
+
+    /**
+     * 流式输出期间的轻量 Canvas 视图，流式结束后切回 {@link #text}
+     */
+    private final LLMStreamingMessageView streamingText = new LLMStreamingMessageView();
+
+    /**
+     * 当前是否处于流式展示模式
+     */
+    private boolean streamingDisplay;
 
     /**
      * 当前绑定的消息
@@ -128,6 +140,16 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             return;
         }
         this.refreshText();
+    };
+
+    /**
+     * 流式状态变更监听：进入/结束流式输出时切换轻量视图与富文本视图
+     */
+    private final ChangeListener<Boolean> streamingListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
+        this.refreshDisplay(false);
     };
 
     /**
@@ -205,6 +227,24 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             });
         });
 
+        this.streamingText.setMaxWidth(Double.MAX_VALUE);
+        this.streamingText.setMinWidth(0);
+        this.streamingText.maxWidthProperty().bind(
+                Bindings.max(40, this.bubble.maxWidthProperty().subtract(28)));
+        this.streamingText.measurementWidthProperty().bind(
+                this.streamingText.maxWidthProperty());
+        this.streamingText.maxWidthProperty().addListener(
+                (observable, oldValue, newValue) -> this.requestLayout());
+        this.streamingText.setHeightChangeHandler(() -> {
+            if (this.getListView() instanceof LLMListView listView) {
+                listView.refreshMessageLayoutForFold(this);
+            } else {
+                this.requestLayout();
+            }
+        });
+        this.streamingText.setManaged(false);
+        this.streamingText.setVisible(false);
+
         this.attachments.getStyleClass().addAll("llm-bubble-attachments", "llm-bubble-inline");
         this.attachments.setMinWidth(0);
         this.attachments.maxWidthProperty().bind(
@@ -237,7 +277,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.systemLabel.setManaged(false);
         this.systemLabel.setVisible(false);
 
-        this.bubble.getChildren().addAll(this.text, this.attachments);
+        // 流式视图与富文本视图互斥显示（同一时刻仅一个 managed），
+        // 保持 text 在首个子节点，避免改变既有气泡结构断言
+        this.bubble.getChildren().addAll(this.text, this.streamingText, this.attachments);
         this.bubbleStack.getChildren().addAll(this.bubble, this.askHost, this.meta);
         this.row.getChildren().addAll(this.bubbleStack, this.systemLabel);
         this.setGraphic(this.row);
@@ -251,9 +293,12 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         if (style != null) {
             String key = style.getName() + "|" + style.getForegroundColorHex()
                     + "|" + style.getBackgroundColorHex() + "|" + style.getAccentColorHex();
+            this.streamingText.setBaseFont(this.text.getEditorFont() == null
+                    ? this.text.getFont() : this.text.getEditorFont());
             if (!key.equals(this.appliedThemeKey)) {
                 this.appliedThemeKey = key;
                 this.text.changeTheme(style);
+                this.streamingText.changeTheme(style);
             }
         }
     }
@@ -270,11 +315,15 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.boundMessage.agentTraceProperty().removeListener(this.agentTraceListener);
             this.boundMessage.thinkingCollapsedProperty()
                     .removeListener(this.thinkingCollapsedListener);
+            this.boundMessage.streamingProperty().removeListener(this.streamingListener);
             this.boundMessage = null;
+            this.streamingDisplay = false;
             this.text.resetFoldState();
         }
         if (empty || item == null) {
             this.hideAttachmentPreview();
+            this.streamingDisplay = false;
+            this.hideStreamingText();
             this.text.resetFoldState();
             this.text.setFoldStates(Map.of());
             this.text.setMessageNow("", EditorFormatType.RAW);
@@ -293,6 +342,8 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         // 虚拟列表复用单元格时，恢复气泡布局并收起系统提示
         this.bubbleStack.setManaged(true);
         this.bubbleStack.setVisible(true);
+        this.streamingDisplay = false;
+        this.hideStreamingText();
         this.systemLabel.setManaged(false);
         this.systemLabel.setVisible(false);
         // 虚拟列表复用单元格时，确保编辑器使用当前主题
@@ -324,6 +375,8 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         item.agentTraceProperty().addListener(this.agentTraceListener);
         item.thinkingCollapsedProperty().removeListener(this.thinkingCollapsedListener);
         item.thinkingCollapsedProperty().addListener(this.thinkingCollapsedListener);
+        item.streamingProperty().removeListener(this.streamingListener);
+        item.streamingProperty().addListener(this.streamingListener);
         this.boundMessage = item;
         this.text.setFoldStates(item.getThinkingFoldStates());
 
@@ -485,6 +538,8 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      */
     private void showAskCard(LLMMessage item) {
         // 隐藏常规气泡内容，避免正文编辑器参与布局或抢占高度测量。
+        this.hideStreamingText();
+        this.streamingDisplay = false;
         this.text.setManaged(false);
         this.text.setVisible(false);
         this.attachments.getChildren().clear();
@@ -533,6 +588,8 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.attachments.setVisible(false);
         // 清空复用残留的正文：否则上一条长消息的文本仍参与高度测量与折叠，
         // 与系统提示的矮高度反复竞争，导致虚拟列表高度估算抖动。
+        this.streamingDisplay = false;
+        this.hideStreamingText();
         this.text.resetFoldState();
         this.text.setMessageNow("", EditorFormatType.RAW);
         this.text.setManaged(false);
@@ -588,10 +645,12 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.attachments.getChildren().clear();
             this.attachments.setManaged(false);
             this.attachments.setVisible(false);
+            this.hideStreamingText();
             this.updateTextVisibility("");
             return;
         }
         if (item.isUser() && !item.getFiles().isEmpty()) {
+            this.hideStreamingText();
             this.text.setManaged(false);
             this.text.setVisible(false);
             this.buildInlineContent(item);
@@ -602,16 +661,170 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.attachments.getChildren().clear();
         this.attachments.setManaged(false);
         this.attachments.setVisible(false);
+        if (this.isStreamingDisplay(item)) {
+            this.refreshStreamingDisplay(item, immediate);
+            return;
+        }
+        boolean wasStreaming = this.streamingDisplay;
+        this.streamingDisplay = false;
+        if (wasStreaming && LLMDiagnostics.ENABLED) {
+            LLMDiagnostics.event("STREAM_DISPLAY_END idx=" + this.getIndex());
+        }
+        if (wasStreaming || this.streamingText.isManaged()
+                || this.streamingText.isVisible()) {
+            this.streamingText.clear();
+            this.streamingText.setManaged(false);
+            this.streamingText.setVisible(false);
+            // 流式结束切回富文本时立即完整渲染最终内容，避免停留在流式中间态
+            immediate = true;
+        }
         String displayText = this.displayText(item);
+        boolean foldReasoning = this.hasReasoningPrefix(item);
         this.text.setFoldStates(item.getThinkingFoldStates());
         if (immediate) {
             this.text.setMessageNow(displayText, this.messageFormat(item),
-                    item.isThinkingCollapsed());
+                    item.isThinkingCollapsed(), foldReasoning);
         } else {
             this.text.setMessage(displayText, this.messageFormat(item),
-                    item.isThinkingCollapsed());
+                    item.isThinkingCollapsed(), foldReasoning);
         }
         this.updateTextVisibility(displayText);
+    }
+
+    /**
+     * 是否为流式展示模式的助手消息。
+     *
+     * @param item 消息
+     * @return 是否走轻量流式视图
+     */
+    private boolean isStreamingDisplay(LLMMessage item) {
+        return item != null && item.isStreaming()
+                && !item.isUser() && !item.isError()
+                && !item.isSystem() && !item.isAskUser();
+    }
+
+    /**
+     * 刷新流式 Canvas 视图。正文只渲染回答文本，思考链与工具轨迹压缩成简短状态行，
+     * 避免流式阶段反复解析与重排大量内容。
+     *
+     * @param item      消息
+     * @param immediate 是否立即渲染
+     */
+    private void refreshStreamingDisplay(LLMMessage item, boolean immediate) {
+        this.text.setManaged(false);
+        this.text.setVisible(false);
+        String answer = item.getMessage();
+        String placeholder = ShellI18nHelper.thinkingPlaceholder();
+        if (Objects.equals(answer, placeholder)) {
+            answer = "";
+        }
+        List<String> statuses = this.buildStreamingStatuses(item, answer);
+        boolean wasStreamingDisplay = this.streamingDisplay;
+        if (immediate || !this.streamingDisplay) {
+            this.streamingText.setContentNow(answer, statuses);
+        } else {
+            this.streamingText.setContent(answer, statuses);
+        }
+        this.streamingDisplay = true;
+        if (!wasStreamingDisplay && LLMDiagnostics.ENABLED) {
+            LLMDiagnostics.event("STREAM_DISPLAY_START idx=" + this.getIndex()
+                    + " answerLen=" + answer.length() + " statuses=" + statuses.size()
+                    + " thinking=" + item.getThinking().length()
+                    + " trace=" + (item.getAgentTrace() == null ? 0 : item.getAgentTrace().length()));
+        }
+        this.updateStreamingVisibility(answer, statuses);
+    }
+
+    /**
+     * 构建流式阶段的简短状态行（思考状态、工具执行进度）。
+     *
+     * @param item   消息
+     * @param answer 已清理占位文本的回答正文
+     * @return 状态行
+     */
+    private List<String> buildStreamingStatuses(LLMMessage item, String answer) {
+        List<String> statuses = new ArrayList<>(2);
+        String placeholder = ShellI18nHelper.thinkingPlaceholder();
+        boolean placeholderShown = false;
+        if (Objects.equals(item.getMessage(), placeholder)) {
+            statuses.add(placeholder);
+            placeholderShown = true;
+        }
+        if (this.thinkingVisible.get() && StringUtil.isNotBlank(item.getThinking())) {
+            String label = item.isThinkingCollapsed()
+                    ? "▸ " + ShellI18nHelper.thinkingLabel()
+                    : placeholder;
+            if (!placeholderShown || !Objects.equals(label, placeholder)) {
+                statuses.add(label);
+            }
+        }
+        String trace = item.getAgentTrace();
+        if (StringUtil.isNotBlank(trace)) {
+            String progress = this.agentTraceProgress(trace);
+            if (StringUtil.isNotBlank(progress)) {
+                statuses.add("▸ " + progress);
+            }
+        }
+        if (statuses.isEmpty() && StringUtil.isBlank(answer)) {
+            statuses.add(placeholder);
+        }
+        return statuses;
+    }
+
+    /**
+     * 提取 Agent 轨迹中最新一步的简短进度。
+     *
+     * @param trace 轨迹文本
+     * @return 进度摘要
+     */
+    private String agentTraceProgress(String trace) {
+        String heading = null;
+        String lastNonBlank = null;
+        for (String line : trace.split("\\R")) {
+            String stripped = line.strip();
+            if (stripped.isEmpty()) {
+                continue;
+            }
+            lastNonBlank = stripped;
+            if (stripped.startsWith("### ") && stripped.length() > 4) {
+                heading = stripped.substring(4).strip();
+            }
+        }
+        String candidate = heading != null ? heading : lastNonBlank;
+        if (candidate == null) {
+            return "";
+        }
+        candidate = candidate.replace("**", "")
+                .replace("`", "")
+                .replace("###", "")
+                .strip();
+        if (candidate.length() > 120) {
+            candidate = candidate.substring(0, 119) + "…";
+        }
+        return candidate;
+    }
+
+    /**
+     * 控制流式视图显隐。
+     *
+     * @param answer   清理后的正文
+     * @param statuses 状态行
+     */
+    private void updateStreamingVisibility(String answer, List<String> statuses) {
+        boolean visible = StringUtil.isNotBlank(answer) || !statuses.isEmpty();
+        this.streamingText.setManaged(visible);
+        this.streamingText.setVisible(visible);
+        this.text.setManaged(false);
+        this.text.setVisible(false);
+    }
+
+    /**
+     * 收起并清理流式视图。
+     */
+    private void hideStreamingText() {
+        this.streamingText.setManaged(false);
+        this.streamingText.setVisible(false);
+        this.streamingText.clear();
     }
 
     /**
@@ -674,6 +887,22 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         boolean visible = StringUtil.isNotBlank(displayText);
         this.text.setManaged(visible);
         this.text.setVisible(visible);
+    }
+
+    /**
+     * 展示内容前面是否带思考链 / Agent 轨迹过程区。
+     *
+     * @param item 消息
+     * @return 是否带过程区
+     */
+    private boolean hasReasoningPrefix(LLMMessage item) {
+        if (item.isUser() || item.isError()) {
+            return false;
+        }
+        if (StringUtil.isNotBlank(item.getAgentTrace())) {
+            return true;
+        }
+        return this.thinkingVisible.get() && StringUtil.isNotBlank(item.getThinking());
     }
 
     /**
