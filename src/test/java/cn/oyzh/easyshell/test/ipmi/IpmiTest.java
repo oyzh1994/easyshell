@@ -1,145 +1,630 @@
 package cn.oyzh.easyshell.test.ipmi;
 
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
+import cn.oyzh.easyshell.ipmi.ShellIpmiTtyConnector;
 import org.junit.Test;
+import org.metricshub.ipmi.client.ChassisStatus;
+import org.metricshub.ipmi.client.DeviceId;
+import org.metricshub.ipmi.client.Fru;
+import org.metricshub.ipmi.client.IpmiAuthenticationException;
 import org.metricshub.ipmi.client.IpmiClient;
-import org.metricshub.ipmi.client.IpmiClientConfiguration;
-import org.metricshub.ipmi.core.api.async.ConnectionHandle;
-import org.metricshub.ipmi.core.api.sol.SerialOverLan;
-import org.metricshub.ipmi.core.api.sol.SpecificCipherSuiteSelector;
-import org.metricshub.ipmi.core.api.sync.IpmiConnector;
+import org.metricshub.ipmi.client.IpmiClientException;
+import org.metricshub.ipmi.client.IpmiTimeoutException;
+import org.metricshub.ipmi.client.RawResponse;
+import org.metricshub.ipmi.client.SelEntry;
+import org.metricshub.ipmi.client.Sensor;
+import org.metricshub.ipmi.client.SolConsole;
+import org.metricshub.ipmi.core.coding.commands.PrivilegeLevel;
+import org.metricshub.ipmi.core.coding.commands.chassis.PowerCommand;
 
-import java.net.InetAddress;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
- * IPMI 测试
- * <p>
- * 使用 metricshub ipmi-java 1.2.02 的高级客户端 API
- * IpmiClient 封装了连接、会话管理、命令发送，直接返回解析后的结果。
+ * IPMI 协议冒烟测试（metricshub ipmi-java 2.2.01 同步客户端 API）。
+ *
+ * <p>默认连接本机 docker 模拟器 {@code 127.0.0.1:623/UDP}（账号 {@code ADMIN/ADMIN}），
+ * 可通过 {@code -Dipmi.host} / {@code -Dipmi.port} / {@code -Dipmi.user} /
+ * {@code -Dipmi.password} 或同名环境变量覆盖。模拟器启动方式见
+ * {@code docker/ipmi/README.md}。</p>
+ *
+ * <p>固定使用加密套件 3（{@code cipherSuite(3)}）跳过能力发现：OpenIPMI ipmi_sim
+ * 对会话建立前的能力查询以经典 RMCP 回包，ipmi-java 的能力发现流程会等待 RMCP+ 回包至超时。</p>
  *
  * @author oyzh
  * @since 2026-07-12
  */
 public class IpmiTest {
 
-    // ====== 测试配置（替换为实际 BMC 信息）======
-    private static final String BMC_HOST = "127.0.0.1";
-    private static final int BMC_PORT = 2623;          // IPMI 默认 UDP 端口 623
-    private static final String BMC_USER = "admin";
-    private static final String BMC_PASS = "admin";
-    private static final long TIMEOUT_MS = 10000;     // 10s 超时
+    /**
+     * BMC 主机
+     */
+    private static String host() {
+        return setting("ipmi.host", "BMC_HOST", "127.0.0.1");
+    }
 
     /**
-     * 测试
+     * BMC 端口
+     */
+    private static int port() {
+        return Integer.parseInt(setting("ipmi.port", "BMC_PORT", "623"));
+    }
+
+    /**
+     * BMC 用户
+     */
+    private static String user() {
+        return setting("ipmi.user", "BMC_USER", "ADMIN");
+    }
+
+    /**
+     * BMC 密码
+     */
+    private static String password() {
+        return setting("ipmi.password", "BMC_PASS", "ADMIN");
+    }
+
+    /**
+     * 读取系统属性或环境变量覆盖值。
+     */
+    private static String setting(String property, String env, String defaultValue) {
+        String value = System.getProperty(property);
+        if (value == null || value.isBlank()) {
+            value = System.getenv(env);
+        }
+        return value == null || value.isBlank() ? defaultValue : value.trim();
+    }
+
+    /**
+     * 构造同步客户端。
+     */
+    private static IpmiClient newClient() {
+        return IpmiClient.builder(host())
+                .port(port())
+                .credentials(user(), password().toCharArray())
+                .privilege(PrivilegeLevel.Administrator)
+                .cipherSuite(3)
+                .timeout(Duration.ofSeconds(10))
+                .messageTimeout(Duration.ofSeconds(3))
+                .retries(1)
+                .build();
+    }
+
+    /**
+     * 设备信息、机箱状态、传感器、FRU、SEL 与原始命令的完整读取。
      *
      * @throws Exception 异常
      */
     @Test
-    public void test() throws Exception {
-        System.out.println("test");
+    public void deviceChassisSensorsFruSelAndRaw() throws Exception {
+        IpmiClient client = newClient();
+        try {
+            DeviceId deviceId = client.deviceId();
+            assertNotNull("deviceId 不应为 null", deviceId);
+            assertNotNull("IPMI 版本不应为 null", deviceId.ipmiVersion());
+            System.out.println("===== Device ID =====");
+            System.out.println(deviceId);
 
-        String bmcIp = "120.24.176.61";
-        int port = 2623;
-        InetAddress address = InetAddress.getByName(bmcIp);
-        String username = "ADMIN";
-        String password = "ADMIN";
+            ChassisStatus chassis = client.chassisStatus();
+            assertNotNull("chassisStatus 不应为 null", chassis);
+            System.out.println("===== Chassis Status =====");
+            System.out.println(chassis);
 
-        IpmiConnector connector = new IpmiConnector(13369);
-        ConnectionHandle handle = connector.createConnection(address, port);
-//        Session session= connector.openSession(handle,username,password,null);
-//        System.out.println(session);
-//        CipherSuite cipherSuite = handle.getCipherSuite(); // 获取默认加密套件[reference:8]
-//        //connection.openSession(username, password, cipherSuite);
-//
-//// 2. 构建一个具体的 IPMI 命令，例如获取传感器读数
-//// 注意：GetSensorReading 的构造可能需要具体参数，请查阅 Javadoc[reference:9]
-//        PayloadCoder command = new GetSensorReading(IpmiVersion.V20, cipherSuite, AuthenticationType.RMCPPlus,);
-//
-//// 3. 发送命令并获取响应
-//        ResponseData messageId = connector.sendMessage(handle, command);
+            List<Sensor> sensors = List.copyOf(client.sensors().execute());
+            assertFalse("传感器列表不应为空", sensors.isEmpty());
+            Sensor mbTemp = sensors.stream()
+                    .filter(sensor -> "MBTemp".equalsIgnoreCase(sensor.name()))
+                    .findFirst().orElse(null);
+            assertNotNull("应包含模拟传感器 MBTemp: " + sensors, mbTemp);
+            assertEquals("MBTemp 读数应为 96.0", 96.0, mbTemp.reading().orElse(Double.NaN), 0.01);
+            System.out.println("===== Sensors (" + sensors.size() + ") =====");
+            sensors.forEach(System.out::println);
 
-        SpecificCipherSuiteSelector suiteSelector = new SpecificCipherSuiteSelector(handle.getCipherSuite());
+            List<Fru> frus = List.copyOf(client.frus().execute());
+            assertNotNull("FRU 列表不应为 null", frus);
+            assertFalse("FRU 列表不应为空（模拟器已预置系统板 FRU）", frus.isEmpty());
+            Fru systemBoard = frus.stream().filter(fru -> fru.id() == 0).findFirst().orElse(null);
+            assertNotNull("应包含系统板 FRU(device id 0): " + frus, systemBoard);
+            assertEquals("FRU 厂商应为 EasyShell", "EasyShell", systemBoard.manufacturer());
+            assertEquals("FRU 型号应为 IPMI Simulator", "IPMI Simulator", systemBoard.model());
+            assertEquals("FRU 序列号应为 ESIM-PROD-0001", "ESIM-PROD-0001", systemBoard.serialNumber());
+            System.out.println("===== FRUs (" + frus.size() + ") =====");
+            frus.forEach(System.out::println);
 
-        SerialOverLan sol = new SerialOverLan(connector, bmcIp, port, username, password, suiteSelector);
-        sol.writeString("sdr list");
-        byte[] data = sol.readBytes(1024, 5000);
-        System.out.println("收到数据: " + new String(data));
+            List<SelEntry> sels = List.copyOf(client.sel().execute());
+            assertNotNull("SEL 列表不应为 null", sels);
+            assertTrue("SEL 列表应至少包含 2 条预置事件: " + sels.size(), sels.size() >= 2);
+            SelEntry firstSel = sels.get(0);
+            assertTrue("SEL 事件应带时间戳", firstSel.timestamp().isPresent());
+            assertTrue("SEL 事件描述应含 Upper Critical Going High: " + firstSel.description(),
+                    firstSel.description().toLowerCase().contains("upper critical going high"));
+            assertTrue("SEL 第二条事件应为 Entity Presence: " + sels.get(1).description(),
+                    sels.get(1).description().toLowerCase().contains("device present"));
+            System.out.println("===== SEL (" + sels.size() + ") =====");
+            sels.forEach(System.out::println);
+
+            // Get Device ID：成功完成码 0x00 且返回设备字段（>= 11 字节）
+            RawResponse deviceResponse = client.raw(0x06, 0x01).execute();
+            assertEquals("Get Device ID 完成码应为 0", 0, deviceResponse.rawCompletionCode());
+            assertTrue("Get Device ID 返回数据应至少 11 字节",
+                    deviceResponse.data() != null && deviceResponse.data().length >= 11);
+            System.out.println("===== Raw 06 01 =====");
+            System.out.println(deviceResponse);
+        } finally {
+            client.close();
+        }
     }
-    
-    /**
-     * 使用高级 API 获取 FRU 和传感器信息（推荐）
-     */
-    @Test
-    public void testGetFrusAndSensors() throws Exception {
-        IpmiClientConfiguration config = new IpmiClientConfiguration(
-                BMC_HOST, BMC_PORT, BMC_USER, BMC_PASS.toCharArray(), null, false, TIMEOUT_MS);
-
-        String result = IpmiClient.getFrusAndSensorsAsStringResult(config);
-        System.out.println("===== FRU & Sensors =====");
-        System.out.println(result);
-    }
-
-    /**
-     * 使用高级 API 获取机箱状态
-     */
-    @Test
-    public void testGetChassisStatus() throws Exception {
-        IpmiClientConfiguration config = new IpmiClientConfiguration(
-                BMC_HOST, BMC_PORT, BMC_USER, BMC_PASS.toCharArray(), null, false, TIMEOUT_MS);
-
-        String result = IpmiClient.getChassisStatusAsStringResult(config);
-        System.out.println("===== Chassis Status =====");
-        System.out.println(result);
-    }
-
-    ///**
-    // * 获取传感器列表（结构化数据）
-    // */
-    //@Test
-    //public void testGetSensors() throws Exception {
-    //    IpmiClientConfiguration config = new IpmiClientConfiguration(
-    //            BMC_HOST, BMC_PORT, BMC_USER, BMC_PASS.toCharArray(), null, false, TIMEOUT_MS);
-    //
-    //    List<Sensor> sensors = IpmiClient.getSensors(config);
-    //    System.out.println("===== Sensors (" + sensors.size() + ") =====");
-    //    for (Sensor sensor : sensors) {
-    //        System.out.printf("  [%s] %s = %s %s (status: %s)%n",
-    //                sensor.getSensorType(), sensor.getEntityName(),
-    //                sensor.getValue(), sensor.getUnit(), sensor.getStatus());
-    //    }
-    //}
-    //
-    ///**
-    // * 获取 FRU 列表（结构化数据）
-    // */
-    //@Test
-    //public void testGetFrus() throws Exception {
-    //    IpmiClientConfiguration config = new IpmiClientConfiguration(
-    //            BMC_HOST, BMC_PORT, BMC_USER, BMC_PASS.toCharArray(), null, false, TIMEOUT_MS);
-    //
-    //    List<Fru> frus = IpmiClient.getFrus(config);
-    //    System.out.println("===== FRUs (" + frus.size() + ") =====");
-    //    for (Fru fru : frus) {
-    //        System.out.println("  FRU: " + fru.getName());
-    //        for (FruDevice device : fru.getDevices()) {
-    //            System.out.println("    Device: " + device.getDeviceName());
-    //        }
-    //    }
-    //}
 
     /**
-     * 一次性获取全部信息
+     * SOL 控制台写入并回读。
+     *
+     * @throws Exception 异常
      */
     @Test
-    public void testGetAll() throws Exception {
-        IpmiClientConfiguration config = new IpmiClientConfiguration(
-                BMC_HOST, BMC_PORT, BMC_USER, BMC_PASS.toCharArray(), null, false, TIMEOUT_MS);
+    public void solConsoleWriteAndRead() throws Exception {
+        IpmiClient client = newClient();
+        try {
+            try (SolConsole console = client.sol().timeout(Duration.ofSeconds(5)).open()) {
+                assertNotNull("SOL 控制台输入流不应为 null", console.input());
+                assertNotNull("SOL 控制台输出流不应为 null", console.output());
+                String token = "ipmi-sol-" + System.currentTimeMillis();
+                // ipmi_sim 1.0.13 在 SOL 停用后不重置重复包检测状态（last_acked_packet），
+                // 新会话首包序号固定为 1，可能与上次会话末包序号相同而被当重复包丢弃；
+                // 先写一个预热字节推进序号，再写入断言标记。
+                console.output().write(new byte[]{'\r', '\n'});
+                // SOL 对端是交互式 shell（docker/ipmi/entrypoint.sh）：发送 echo 命令并等待
+                // 输入回显与命令输出两处都出现 token。
+                console.output().write(("echo " + token + "\r\n").getBytes(StandardCharsets.US_ASCII));
+                console.output().flush();
+                String echo = readUntil(console.input(), token, 5000L);
+                assertTrue("SOL 终端应回显输入，实际收到: " + echo, echo.contains("echo " + token));
+                String output = readUntilCount(console.input(), token, 2, 5000L);
+                assertTrue("SOL 对应执行 echo 命令并输出 token，实际收到: " + echo + output,
+                        countOccurrences(echo + output, token) >= 2);
+            }
+        } finally {
+            client.close();
+        }
+    }
 
-        // 机箱状态
-        System.out.println("===== Chassis Status =====");
-        System.out.println(IpmiClient.getChassisStatusAsStringResult(config));
+    /**
+     * 错误密码应抛出认证异常。
+     */
+    @Test
+    public void wrongPasswordThrowsAuthenticationException() {
+        IpmiClient client = IpmiClient.builder(host())
+                .port(port())
+                .credentials(user(), "wrong-password".toCharArray())
+                .privilege(PrivilegeLevel.Administrator)
+                .cipherSuite(3)
+                .timeout(Duration.ofSeconds(5))
+                .messageTimeout(Duration.ofSeconds(2))
+                .retries(0)
+                .build();
+        try {
+            client.deviceId();
+            fail("错误密码不应通过认证");
+        } catch (IpmiAuthenticationException ex) {
+            // 密码错误在控制台侧校验失败时 statusCode 为 null，BMC 侧拒绝时带具体状态码
+            System.out.println("认证异常: " + ex + ", statusCode=" + ex.statusCode());
+        } finally {
+            client.close();
+        }
+    }
 
-        // FRU 和传感器
-        System.out.println("===== FRU & Sensors =====");
-        System.out.println(IpmiClient.getFrusAndSensorsAsStringResult(config));
+    /**
+     * 不可达端点应在超时窗口内抛出连接/超时异常。
+     */
+    @Test
+    public void unreachableEndpointFailsWithinTimeout() {
+        long begin = System.currentTimeMillis();
+        IpmiClient client = IpmiClient.builder("127.0.0.1")
+                .port(1)
+                .credentials("ADMIN", "ADMIN".toCharArray())
+                .cipherSuite(3)
+                .timeout(Duration.ofMillis(1500))
+                .messageTimeout(Duration.ofMillis(500))
+                .retries(0)
+                .build();
+        try {
+            client.deviceId();
+            fail("不可达端点不应连接成功");
+        } catch (IpmiClientException ex) {
+            assertTrue("应为连接或超时异常，实际: " + ex.getClass().getName(),
+                    ex instanceof org.metricshub.ipmi.client.IpmiConnectionException
+                            || ex instanceof IpmiTimeoutException);
+        } finally {
+            client.close();
+        }
+        long elapsed = System.currentTimeMillis() - begin;
+        assertTrue("不可达端点应快速失败，实际耗时 " + elapsed + "ms", elapsed < 10000);
+    }
+
+    /**
+     * 电源控制（开机/关机/重启/强制重启）与识别灯命令（回归 0xCC 错误）。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void chassisPowerControlAndIdentify() throws Exception {
+        IpmiClient client = newClient();
+        boolean initialPowerOn = true;
+        try {
+            initialPowerOn = client.chassisStatus().powerOn();
+
+            // 关机并确认状态
+            client.chassisControl(PowerCommand.PowerDown);
+            assertTrue("PowerDown 后应关机", waitPowerState(client, false, 3000L));
+
+            // 开机（此前 ipmi_sim 未配置 chassis_control 会返回 0xCC）
+            client.chassisControl(PowerCommand.PowerUp);
+            assertTrue("PowerUp 后应开机", waitPowerState(client, true, 3000L));
+
+            // 电源循环：ipmi_sim 先下电、约 1 秒后重新上电
+            client.chassisControl(PowerCommand.PowerCycle);
+            Thread.sleep(1400L);
+            assertTrue("PowerCycle 后应重新上电", waitPowerState(client, true, 3000L));
+
+            // 强制重启：复位后保持上电
+            client.chassisControl(PowerCommand.HardReset);
+            Thread.sleep(200L);
+            assertTrue("HardReset 后应保持上电", client.chassisStatus().powerOn());
+
+            // 关机后 PowerCycle 应由客户端侧拒绝
+            client.chassisControl(PowerCommand.PowerDown);
+            assertTrue("PowerDown 后应关机", waitPowerState(client, false, 3000L));
+            try {
+                client.chassisControl(PowerCommand.PowerCycle);
+                fail("关机状态下 PowerCycle 应抛出 IllegalStateException");
+            } catch (IllegalStateException ex) {
+                System.out.println("关机状态 PowerCycle 预期异常: " + ex.getMessage());
+            }
+
+            // 识别灯开启/关闭（此前同样返回 0xCC）
+            client.chassisIdentify(255);
+            client.chassisIdentify(0);
+        } finally {
+            try {
+                client.chassisControl(initialPowerOn ? PowerCommand.PowerUp : PowerCommand.PowerDown);
+                waitPowerState(client, initialPowerOn, 3000L);
+            } catch (Throwable ignore) {
+            }
+            client.close();
+        }
+    }
+
+    /**
+     * 电源操作应写入新的 SEL 系统事件（强制重启 -> Hard reset，关机 -> Power off/down，开机 -> Power up）。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void powerOperationsAppendSelEvents() throws Exception {
+        IpmiClient client = newClient();
+        boolean initialPowerOn = true;
+        try {
+            initialPowerOn = client.chassisStatus().powerOn();
+            if (!initialPowerOn) {
+                client.chassisControl(PowerCommand.PowerUp);
+                assertTrue("PowerUp 后应开机", waitPowerState(client, true, 3000L));
+            }
+
+            // 强制重启：应追加 System Boot Initiated / Initiated by hard reset 事件
+            int baseId = maxSelId(client.sel().execute());
+            client.chassisControl(PowerCommand.HardReset);
+            SelEntry resetEvent = waitNewSelEvent(client, baseId, "hard reset", 3000L);
+            assertNotNull("强制重启后应产生 Hard reset 事件日志", resetEvent);
+            assertTrue("Hard reset 事件应带时间戳", resetEvent.timestamp().isPresent());
+            System.out.println("强制重启新增事件: " + resetEvent.description());
+
+            // 关机：应追加 Power off/down 事件
+            int afterResetId = maxSelId(client.sel().execute());
+            client.chassisControl(PowerCommand.PowerDown);
+            assertTrue("PowerDown 后应关机", waitPowerState(client, false, 3000L));
+            SelEntry powerOffEvent = waitNewSelEvent(client, afterResetId, "power off", 3000L);
+            assertNotNull("关机后应产生 Power off/down 事件日志", powerOffEvent);
+            System.out.println("关机新增事件: " + powerOffEvent.description());
+
+            // 开机：应追加 Power up 事件
+            int afterOffId = maxSelId(client.sel().execute());
+            client.chassisControl(PowerCommand.PowerUp);
+            assertTrue("PowerUp 后应开机", waitPowerState(client, true, 3000L));
+            SelEntry powerUpEvent = waitNewSelEvent(client, afterOffId, "power up", 3000L);
+            assertNotNull("开机后应产生 Power up 事件日志", powerUpEvent);
+            System.out.println("开机新增事件: " + powerUpEvent.description());
+        } finally {
+            try {
+                client.chassisControl(initialPowerOn ? PowerCommand.PowerUp : PowerCommand.PowerDown);
+                waitPowerState(client, initialPowerOn, 3000L);
+            } catch (Throwable ignore) {
+            }
+            client.close();
+        }
+    }
+
+    /**
+     * 同端点旧客户端占用 SOL 负载时，新客户端应接管 SOL（回归：刷新/重连报
+     * “The SOL payload is in use by another session”）。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void solPayloadReclaimedFromSameEndpointClient() throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setName("ipmi-sol-reclaim");
+        connect.setType("ipmi");
+        connect.setHost(host() + ":" + port());
+        connect.setUser(user());
+        connect.setPassword(password());
+        connect.setCharset("UTF-8");
+        connect.setConnectTimeOut(5);
+        connect.setExecuteTimeOut(5);
+
+        ShellIpmiClient first = new ShellIpmiClient(connect);
+        ShellIpmiClient second = new ShellIpmiClient(connect);
+        try {
+            first.start(5000);
+            assertTrue("首客户端应连接成功", first.isConnected());
+            assertTrue("首客户端 SOL 应可用，错误: " + first.getSolError(), first.isSolAvailable());
+
+            // 模拟旧客户端仍占用 SOL 负载时新客户端启动（如刷新重连/快速重连）
+            second.start(5000);
+            assertTrue("新客户端应连接成功", second.isConnected());
+            assertTrue("新客户端应接管 SOL 负载，实际错误: " + second.getSolError(), second.isSolAvailable());
+            assertFalse("旧客户端 SOL 控制台应已释放", first.isSolAvailable());
+            assertTrue("旧客户端主会话应保留连接", first.isConnected());
+            assertNotNull("旧客户端仍应可查询机箱状态", first.chassisStatus());
+        } finally {
+            second.close();
+            first.close();
+        }
+
+        // 全部关闭后 SOL 负载应释放，可重新打开
+        ShellIpmiClient third = new ShellIpmiClient(connect);
+        try {
+            third.start(5000);
+            assertTrue("重新打开连接后 SOL 应可用，错误: " + third.getSolError(), third.isSolAvailable());
+        } finally {
+            third.close();
+        }
+    }
+
+    /**
+     * 空闲超过 BMC 会话超时（ipmi_sim 约 30 秒）后，客户端应通过保活保持会话可用，
+     * 首次刷新/查询不再出现 PT5S 超时（回归：连接一会后点击刷新报设备 ID 超时）。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void idleSessionStaysAlivePastBmcTimeout() throws Throwable {
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+            assertTrue("初始 SOL 应可用，错误: " + client.getSolError(), client.isSolAvailable());
+            // 等待时间需超过 ipmi_sim 约 30 秒的空闲会话超时，验证 10 秒保活生效
+            Thread.sleep(35000L);
+            DeviceId deviceId = client.deviceId();
+            assertNotNull("空闲后 deviceId 应可正常读取", deviceId);
+            assertTrue("空闲后连接应保持已连接状态", client.isConnected());
+            assertTrue("空闲后 SOL 应仍可用", client.isSolAvailable());
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 关闭 SOL 终端连接器不应关闭共享 IPMI 客户端（回归：SOL 停用后设备页刷新连续报
+     * “IPMI client is not connected”），设备信息仍应可查询。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void ttyConnectorCloseKeepsManagementSession() throws Throwable {
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+            ShellIpmiTtyConnector connector = new ShellIpmiTtyConnector(client);
+            connector.close();
+            assertTrue("关闭终端连接器后客户端应仍处于连接状态", client.isConnected());
+            assertFalse("关闭终端连接器应释放 SOL 控制台", client.isSolAvailable());
+            DeviceId deviceId = client.deviceId();
+            assertNotNull("关闭终端连接器后仍应可读取设备信息", deviceId);
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 连接阶段仍应受调用方超时约束，不可达端点不应等待操作总超时。
+     */
+    @Test
+    public void startUnreachableEndpointFailsWithinConnectTimeout() {
+        ShellConnect connect = newShellConnect();
+        connect.setHost("127.0.0.1:1");
+        ShellIpmiClient client = new ShellIpmiClient(connect);
+        long begin = System.currentTimeMillis();
+        try {
+            client.start(5000);
+            fail("不可达端点不应连接成功");
+        } catch (Throwable ex) {
+            long elapsed = System.currentTimeMillis() - begin;
+            assertFalse("连接失败后不应处于已连接状态", client.isConnected());
+            assertTrue("连接阶段应在连接超时附近失败，实际耗时 " + elapsed + "ms", elapsed < 9000);
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 构造 IPMI 连接配置。
+     *
+     * @return 连接配置
+     */
+    private static ShellConnect newShellConnect() {
+        ShellConnect connect = new ShellConnect();
+        connect.setName("ipmi-test");
+        connect.setType("ipmi");
+        connect.setHost(host() + ":" + port());
+        connect.setUser(user());
+        connect.setPassword(password());
+        connect.setCharset("UTF-8");
+        connect.setConnectTimeOut(5);
+        connect.setExecuteTimeOut(5);
+        return connect;
+    }
+
+    /**
+     * 取 SEL 中最大记录 ID（空日志返回 0）。
+     *
+     * @param entries SEL 列表
+     * @return 最大记录 ID
+     */
+    private static int maxSelId(List<SelEntry> entries) {
+        int max = 0;
+        if (entries != null) {
+            for (SelEntry entry : entries) {
+                if (entry.id() > max) {
+                    max = entry.id();
+                }
+            }
+        }
+        return max;
+    }
+
+    /**
+     * 轮询等待 ID 大于基线且描述包含关键字的新 SEL 事件（模拟器 chassis 脚本异步写日志）。
+     *
+     * @param client    IPMI 客户端
+     * @param baseId    基线 SEL 记录 ID
+     * @param keyword   事件描述关键字（小写匹配）
+     * @param timeoutMs 超时毫秒
+     * @return 新事件，超时或异常返回 null
+     */
+    private static SelEntry waitNewSelEvent(IpmiClient client, int baseId, String keyword, long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        do {
+            try {
+                for (SelEntry entry : client.sel().execute()) {
+                    if (entry.id() > baseId) {
+                        String description = entry.description();
+                        if (description != null && description.toLowerCase().contains(keyword)) {
+                            return entry;
+                        }
+                    }
+                }
+            } catch (Throwable ignore) {
+            }
+            try {
+                Thread.sleep(150L);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        } while (System.currentTimeMillis() < deadline);
+        return null;
+    }
+
+    /**
+     * 轮询等待电源状态到达期望值。
+     *
+     * @param client     IPMI 客户端
+     * @param expected   期望电源状态
+     * @param timeoutMs  超时毫秒
+     * @return 到达期望状态返回 true
+     */
+    private static boolean waitPowerState(IpmiClient client, boolean expected, long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        do {
+            try {
+                if (client.chassisStatus().powerOn() == expected) {
+                    return true;
+                }
+            } catch (Throwable ignore) {
+            }
+            try {
+                Thread.sleep(150L);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        } while (System.currentTimeMillis() < deadline);
+        return false;
+    }
+
+    /**
+     * 统计子串出现次数。
+     */
+    private static int countOccurrences(String text, String sub) {
+        int count = 0;
+        int index = 0;
+        while ((index = text.indexOf(sub, index)) >= 0) {
+            count++;
+            index += sub.length();
+        }
+        return count;
+    }
+
+    /**
+     * 轮询读取 SOL 输出直到期望子串出现指定次数或超时。
+     */
+    private static String readUntilCount(InputStream input, String expected, int count, long timeoutMs) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[256];
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            int available = input.available();
+            if (available > 0) {
+                int read = input.read(buffer, 0, Math.min(buffer.length, available));
+                if (read < 0) {
+                    break;
+                }
+                out.write(buffer, 0, read);
+                String text = out.toString(StandardCharsets.ISO_8859_1);
+                if (countOccurrences(text, expected) >= count) {
+                    return text;
+                }
+            } else {
+                Thread.sleep(20L);
+            }
+        }
+        return out.toString(StandardCharsets.ISO_8859_1);
+    }
+
+    /**
+     * 轮询读取 SOL 输出直到出现期望内容或超时。
+     */
+    private static String readUntil(InputStream input, String expected, long timeoutMs) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[256];
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            int available = input.available();
+            if (available > 0) {
+                int read = input.read(buffer, 0, Math.min(buffer.length, available));
+                if (read < 0) {
+                    break;
+                }
+                out.write(buffer, 0, read);
+                String text = out.toString(StandardCharsets.ISO_8859_1);
+                if (text.contains(expected)) {
+                    return text;
+                }
+            } else {
+                Thread.sleep(20L);
+            }
+        }
+        return out.toString(StandardCharsets.ISO_8859_1);
     }
 }

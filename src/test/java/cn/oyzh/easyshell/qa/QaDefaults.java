@@ -31,17 +31,19 @@ public final class QaDefaults {
     /**
      * 前缀到默认端点的映射
      */
-    private static final Map<String, Endpoint> ENDPOINTS = Map.of(
-            "PG", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres"),
-            "POSTGRESQL", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres"),
-            "MYSQL", new Endpoint("127.0.0.1", 13306, "root", "123456", "easyshell_mysql_contract_it"),
-            "MARIADB", new Endpoint("127.0.0.1", 33306, "root", "123456", "easyshell_mariadb_contract_it"),
-            "SQLSERVER", new Endpoint("127.0.0.1", 14333, "sa", "easyshell@2026", "master"),
-            "DB2", new Endpoint("127.0.0.1", 15000, "db2inst1", "easyshell", "TESTDB"),
-            "ORACLE", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE"),
-            "ORACLE11G", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE"),
-            "ORACLE23", new Endpoint("127.0.0.1", 31521, "SYSTEM", "easyshell@2026", "FREEPDB1"),
-            "DAMENG", new Endpoint("127.0.0.1", 15237, "SYSDBA", "SYSDBA", "SYSDBA")
+    private static final Map<String, Endpoint> ENDPOINTS = Map.ofEntries(
+            Map.entry("PG", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres")),
+            Map.entry("POSTGRESQL", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres")),
+            Map.entry("MYSQL", new Endpoint("127.0.0.1", 13306, "root", "123456", "easyshell_mysql_contract_it")),
+            Map.entry("MARIADB", new Endpoint("127.0.0.1", 33306, "root", "123456", "easyshell_mariadb_contract_it")),
+            Map.entry("SQLSERVER", new Endpoint("127.0.0.1", 14333, "sa", "easyshell@2026", "master")),
+            Map.entry("DB2", new Endpoint("127.0.0.1", 15000, "db2inst1", "easyshell", "TESTDB")),
+            Map.entry("ORACLE", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE")),
+            Map.entry("ORACLE11G", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE")),
+            Map.entry("ORACLE23", new Endpoint("127.0.0.1", 31521, "SYSTEM", "easyshell@2026", "FREEPDB1")),
+            Map.entry("DAMENG", new Endpoint("127.0.0.1", 15237, "SYSDBA", "SYSDBA", "SYSDBA")),
+            // IPMI 为 UDP 协议，端口需映射到 BMC 报告的 623（SOL 会话按 623 通信）
+            Map.entry("IPMI", new Endpoint("127.0.0.1", 623, "ADMIN", "ADMIN", ""))
     );
 
     /**

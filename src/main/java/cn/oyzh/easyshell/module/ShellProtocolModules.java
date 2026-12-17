@@ -54,6 +54,11 @@ public final class ShellProtocolModules {
     public static final String WEBDAV = "webdav";
 
     /**
+     * IPMI 协议模块标识。
+     */
+    public static final String IPMI = "ipmi";
+
+    /**
      * 连接编辑窗口持有的租约属性键。
      */
     private static final String LEASE_PROPERTY = "easyshell.module.lease";
@@ -88,7 +93,15 @@ public final class ShellProtocolModules {
                             .owned("cn.oyzh.easyshell.controller.connect.webdav")
                             .build(),
                     "cn.oyzh.easyshell.webdav.ShellWebdavClient",
-                    "cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab"));
+                    "cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab"),
+            IPMI, new ModuleDefinition(
+                    ModuleSpec.builder(IPMI)
+                            .owned("cn.oyzh.easyshell.ipmi")
+                            .owned("cn.oyzh.easyshell.tabs.ipmi")
+                            .owned("cn.oyzh.easyshell.controller.connect.ipmi")
+                            .build(),
+                    "cn.oyzh.easyshell.ipmi.ShellIpmiClient",
+                    "cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTab"));
 
     /**
      * 模块加载器池。

@@ -52,6 +52,8 @@
         <!-- <druid.version>1.2.28</druid.version> -->
         <!-- <pty4j.version>0.14.0</pty4j.version> -->
         <sardine.version>5.13</sardine.version>
+        <!-- ipmi-java：IPMI 2.0/RMCP+ 客户端（ipmi 协议驱动），无运行期传递依赖 -->
+        <ipmi-java.version>2.3.00</ipmi-java.version>
         <!-- 锁定 -->
         <!-- 已由谁取代：curator 依赖移除（原生 ZooKeeper 改造），待清理 -->
         <!-- <curator-version>4.3.0</curator-version> -->
@@ -640,7 +642,16 @@
         </dependency>
         <!-- webdav结束 -->
 
-        <!-- mysql开始 -->
+        <!-- ipmi开始（ipmi 协议驱动，LGPL-3.0，无运行期依赖） -->
+        <!-- https://mvnrepository.com/artifact/org.metricshub/ipmi-java -->
+        <dependency>
+            <groupId>org.metricshub</groupId>
+            <artifactId>ipmi-java</artifactId>
+            <version>${ipmi-java.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- ipmi结束 -->
+
         <!-- https://mvnrepository.com/artifact/com.mysql/mysql-connector-j -->
         <dependency>
             <groupId>com.mysql</groupId>
@@ -772,12 +783,6 @@
             <scope>test</scope>
         </dependency>
 
-        <dependency>
-            <groupId>org.metricshub</groupId>
-            <artifactId>ipmi-java</artifactId>
-            <version>1.2.02</version>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -942,6 +947,11 @@
                         <exclude>
                             <groupId>com.fazecast</groupId>
                             <artifactId>jSerialComm</artifactId>
+                        </exclude>
+                        <!-- ipmi -->
+                        <exclude>
+                            <groupId>org.metricshub</groupId>
+                            <artifactId>ipmi-java</artifactId>
                         </exclude>
                         <!-- smb -->
                         <exclude>

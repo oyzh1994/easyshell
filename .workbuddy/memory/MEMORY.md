@@ -38,6 +38,11 @@
 - Oracle：例程签名类型 BIGINT→NUMBER、JSON→CLOB（不能是受约束的 NUMBER(19)），BIGINT 返回值须 `ALL_OBJECTS.STATUS=VALID` 验收；编译异常附 ALL_ERRORS；函数 create 用 `CREATE OR REPLACE FUNCTION`；`selectFunctionsSimple(full=false)` 不用 null 覆盖 params/returnParam/definition。
 - i18n：easyshell 用 ascii+\uXXXX+LF+%s，base-i18n 用 latin-1+CRLF+{0}，8 语言；新增 FXML 文案必须同步 8 个资源包。
 
+- IPMI 标签页双 Tab：`ShellIpmiTabController`（`ShellParentTabController`）经 `fx:include` 管 `ShellIpmiTermTabController`/`ShellIpmiDeviceTabController`（`SubTabController`）；`FixedTab` 根无 `getStylesheets()`，CSS 加到 `root.getContent()`；FXML 用 `HBox.hgrow` 必须 import `javafx.scene.layout.HBox`。设备页查询用 `StageManager.showMask` 后台 + `FXUtil.runWait` 更新 UI，`replaceClient` 的 UI 更新也要 `FXUtil.runWait`。
+
+- IPMI SOL 负载独占：同端点旧客户端未关闭会导致新客户端 `in use by another session`；`ShellIpmiClient` 用进程内 `ACTIVE_CLIENTS` + `openSolConsole` 冲突时释放同端点旧客户端 SOL/会话后重试，`close()` 幂等同步。终端刷新须先关闭旧终端并 `IOUtil.close(oldClient)` 再启动新客户端。
+
+- IPMI 连接表单：`hostIp` + `hostPort`（默认 623）拆分，保存仍拼 `host:port` 存 `ShellConnect.host`（IPv6 加方括号）；`ShellIpmiClient` 无额外连接参数，privilege/cipher suite 内部固定。\n
 ## 通用 JDBC 兼容驱动坑
 - ClickHouse 驱动不支持 `setAutoCommit(false)`，代理包装成 `UndeclaredThrowableException`（message=null 会让 `DBQueryResults.isSuccess()` 假绿、results 为 null）；`ShellJdbcClient.executeSql` 必须捕获并按自动提交继续，回滚也要捕获任意 `Exception`，异常消息为空时回退类名。
 - openGauss/Kingbase 的 `isValid` 复用带 queryTimeout 的 PreparedStatement，`killTimerTask` 偶发互锁导致测试永久挂住；`ShellJdbcConnManager` 对 `jdbc:opengauss:`/`jdbc:kingbase8:` 只做 `isClosed()` 校验（jstack 证据：`PgStatement.killTimerTask` TIMED_WAITING）。
@@ -47,3 +52,8 @@
 - TDengine 3.6.0：WebSocket 驱动 `com.taosdata.jdbc.ws.WebSocketDriver` 只接受 `jdbc:TAOS-WS://`（非 TAOS-WebSocket），dist 用 classifier `@dist`；CLI stdin 管道导入逐字符解析致 USE 失效，须 `taos -s` 逐条全限定执行，时序表首列必须 TIMESTAMP。容器坑：镜像 fqdn 写死 buildkitsandbox（FQDN 错删 /var/lib/taos/* 重建），磁盘 >95% 触发 `minimalDataDirGB=2.0` 拒建表（taos.cfg 调 minimalDataDirGB 0.1 + diskUsageThreshold 0.99 后 restart）。
 - Derby 10.17：SPI 驱动类 `org.apache.derby.iapi.jdbc.AutoloadedDriver`（EmbeddedDriver 已移出主 jar），`StandardException` 拆到 derbyshared（meta.json depFiles 必带 derbyshared jar）；别名列名默认大写需 `AS "c"`；嵌入式无容器 `jdbc:derby:memory:xxx;create=true`。
 - 国内 Docker 镜像源 `docker.m.daocloud.io` 可拉 trino/tdengine/influxdb/opengauss/oceanbase/kingbase/clickhouse 等；Firebird/CockroachDB/CrateDB/Doris/Presto 在该源 manifest FAIL。
+- IPMI 模拟器电源/识别灯：`ipmi_sim` 未配 `lan.conf` 的 `chassis_control "<prog> 0x20"` 时 Chassis Control(0x02)/Identify(0x04) 一律回 `0xCC`；`docker/ipmi/chassis_control.sh` 实现 `get power|boot`、`set power|reset|shutdown|boot|identify`（状态在 `/var/ipmi_sim/chassis/`，初始关机；`identify` 实参可能为合并的 `"<interval> <force>"`）。`PowerCycle` 是模拟器先 `set power 0` 约 1s 后再 `set power 1`，设备页/测试刷新状态前须等待重新上电（UI `awaitPowerCycle` 最多 5s）；`Get Chassis Status` 只回 3 字节，`identifyState()` 为 empty。
+
+- IPMI 模拟器 FRU/SEL：`sim.emu` 的 `mc_add_fru_data ... file 0 "/etc/ipmi/fru.bin"` 路径必须加引号；FRU 板卡区前缀 4B（语言+3B mfg 时间），区域长度为 8 倍数+校验和。`sel_add`/Add SEL Entry 都会被 SEL 时钟覆盖时间戳，须在 entrypoint 用 `sel_seed.sh` 先 Set SEL Time(0x0A 0x49) 再 Add SEL Entry(0x0A 0x44)，结束恢复当前时间；`sel_seed.sh` 须幂等（重启已有 SEL 时跳过追加但必须重设 SEL 时钟为当前时间，否则 ipmi_sim 重启后回到 Pre-Init 计时）。电源/复位事件由 `chassis_control.sh` 异步写 SEL（`log_sel` 后台 sleep 0.3s 再 lanplus raw 0x0a 0x44，因 ipmi_sim 同步调用脚本，直接发会自锁）：reset（开机时）→ `0x1d 0x01 0x6f 0x01`（Initiated by hard reset），power 0/shutdown → `0x09 0x01 0x6f 0x00`（Power off/down），power 1 → `0x1d 0x01 0x6f 0x00`（Initiated by power up）；仅状态变化时记录，PowerCycle 产生 off + power up 两条。
+
+- IPMI 会话保活/超时：`ipmi_sim` 会话约 30s 空闲过期，`ipmi-java` 默认 keepAlive 30s 会踩边界（31s 后首包超时），`ShellIpmiClient` 必须 `keepAlive(10s)` + 短 messageTimeout/重试（2s×2）+ 操作总 timeout≥20s；首次连接校验需单独受调用方 timeout 约束（`validateConnection`）。`SolConsole` 去活导致终端线程结束时，`ShellIpmiTtyConnector.close()` 只能 `releaseSolConsole()`，禁止关闭共享 `ShellIpmiClient`（否则后续管理操作全报 `IPMI client is not connected`）。

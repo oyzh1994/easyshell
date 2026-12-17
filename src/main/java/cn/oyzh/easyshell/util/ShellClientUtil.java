@@ -114,6 +114,9 @@ public class ShellClientUtil {
             // 旧实现直接 new，共享类常量池会钉住 Webdav 模块加载器
             //client = new ShellWebdavClient(connect);
             client = ShellProtocolModules.newClient(ShellProtocolModules.WEBDAV, connect);
+        } else if (connect.isIpmiType()) {
+            // IPMI 客户端由模块加载器定义，共享类常量池不直接引用模块类
+            client = ShellProtocolModules.newClient(ShellProtocolModules.IPMI, connect);
         } else if (connect.isMysqlType()) {
             client = new ShellMysqlClient(connect);
         } else if (connect.isSqliteType()) {

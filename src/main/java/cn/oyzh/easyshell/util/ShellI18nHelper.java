@@ -1560,6 +1560,152 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取IPMI设备信息标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDevice() {
+        return text("shell.ipmi.device");
+    }
+
+    /**
+     * 获取IPMI传感器标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSensors() {
+        return text("shell.ipmi.sensors");
+    }
+
+    /**
+     * 获取IPMI事件日志标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSel() {
+        return text("shell.ipmi.sel");
+    }
+
+    /**
+     * 获取IPMI FRU信息标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFru() {
+        return text("shell.ipmi.fru");
+    }
+
+    /**
+     * 获取IPMI机箱状态标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiChassis() {
+        return text("shell.ipmi.chassis");
+    }
+
+    /**
+     * 获取IPMI原始命令标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRaw() {
+        return text("shell.ipmi.raw");
+    }
+
+    /**
+     * 获取IPMI原始命令格式无效提示
+     *
+     * @param input 输入内容
+     * @return 结果字符串
+     */
+    public static String ipmiRawInvalid(Object input) {
+        return text("shell.ipmi.rawInvalid", input);
+    }
+
+    /**
+     * 获取IPMI SOL控制台不可用提示
+     *
+     * @param error 错误信息
+     * @return 结果字符串
+     */
+    public static String ipmiSolUnavailable(Object error) {
+        return text("shell.ipmi.solUnavailable", error);
+    }
+
+    /**
+     * 获取IPMI已开机状态
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiPoweredOn() {
+        return text("shell.ipmi.poweredOn");
+    }
+
+    /**
+     * 获取IPMI已关机状态
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiPoweredOff() {
+        return text("shell.ipmi.poweredOff");
+    }
+
+    /**
+     * 获取IPMI告警状态
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAbnormal() {
+        return text("shell.ipmi.abnormal");
+    }
+
+    /**
+     * 获取IPMI无故障状态
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNoFault() {
+        return text("shell.ipmi.noFault");
+    }
+
+    /**
+     * 确认开启服务器电源
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmPowerOn() {
+        return text("shell.ipmi.confirmPowerOn");
+    }
+
+    /**
+     * 确认关闭服务器电源
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmPowerOff() {
+        return text("shell.ipmi.confirmPowerOff");
+    }
+
+    /**
+     * 确认重启服务器
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmPowerCycle() {
+        return text("shell.ipmi.confirmPowerCycle");
+    }
+
+    /**
+     * 确认强制重启服务器
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmHardReset() {
+        return text("shell.ipmi.confirmHardReset");
+    }
+
+    /**
      * 获取文本
      *
      * @param key 键

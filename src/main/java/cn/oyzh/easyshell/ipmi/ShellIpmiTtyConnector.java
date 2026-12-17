@@ -1,0 +1,125 @@
+package cn.oyzh.easyshell.ipmi;
+
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.fx.tty.TtyStreamConnector;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+
+/**
+ * IPMI SOL Tty连接器
+ *
+ * @author oyzh
+ * @since 2026-12-17
+ */
+public class ShellIpmiTtyConnector extends TtyStreamConnector {
+
+    /**
+     * IPMI客户端
+     */
+    private volatile ShellIpmiClient client;
+
+    /**
+     * 构造函数
+     *
+     * @param client IPMI客户端
+     */
+    public ShellIpmiTtyConnector(ShellIpmiClient client) {
+        super(client.getCharset());
+        this.client = client;
+    }
+
+    @Override
+    public int read(char[] buf, int offset, int length) throws IOException {
+        if (this.client == null) {
+            return -1;
+        }
+        if (this.reader == null) {
+            this.ready();
+        }
+        if (this.reader == null) {
+            return -1;
+        }
+        return this.reader.read(buf, offset, length);
+    }
+
+    @Override
+    public void write(String str) throws IOException {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        if (JulLog.isDebugEnabled()) {
+            JulLog.debug("shell write : {}", str);
+        }
+        current.write(str.getBytes(this.charset()));
+    }
+
+    @Override
+    public void write(byte[] bytes) throws IOException {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        if (JulLog.isDebugEnabled()) {
+            JulLog.debug("shell write : {}", new String(bytes, this.charset()));
+        }
+        current.write(bytes);
+    }
+
+    @Override
+    public boolean isConnected() {
+        ShellIpmiClient current = this.client;
+        return current != null && current.isConnected();
+    }
+
+    @Override
+    public boolean ready() throws IOException {
+        if (this.client == null) {
+            throw new IOException("ipmi tty connector is closed");
+        }
+        if (this.reader == null) {
+            InputStream input = this.client.getSolInputStream();
+            if (input == null) {
+                throw new IOException("IPMI SOL console is not available");
+            }
+            this.reader = new InputStreamReader(input, this.charset());
+        }
+        return super.ready();
+    }
+
+    @Override
+    public String getName() {
+        return "ipmi-tty";
+    }
+
+    @Override
+    public synchronized void close() {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        this.client = null;
+        IOUtil.close(this.reader);
+        this.reader = null;
+        super.close();
+        // 终端结束（SOL 负载被停用/会话重建）只释放 SOL 控制台，不能关闭共享的 IPMI 客户端：
+        // 设备信息等管理操作复用同一客户端与主会话，误关会导致后续刷新全部报 “IPMI client is not connected”
+        current.releaseSolConsole();
+        // 取代说明：原实现关闭整个共享客户端，现仅释放该终端持有的 SOL 控制台。
+        // IOUtil.close(current);
+    }
+
+    @Override
+    public InputStream input() {
+        return null;
+    }
+
+    @Override
+    public OutputStream output() {
+        return null;
+    }
+}

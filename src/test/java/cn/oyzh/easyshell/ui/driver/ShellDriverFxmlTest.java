@@ -349,7 +349,9 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/ftp/shellAddFTPConnect.fxml:ftp",
                 "/fxml/connect/ftp/shellUpdateFTPConnect.fxml:ftp",
                 "/fxml/connect/zk/shellAddZKConnect.fxml:zookeeper",
-                "/fxml/connect/zk/shellUpdateZKConnect.fxml:zookeeper"
+                "/fxml/connect/zk/shellUpdateZKConnect.fxml:zookeeper",
+                "/fxml/connect/ipmi/shellAddIpmiConnect.fxml:ipmi",
+                "/fxml/connect/ipmi/shellUpdateIpmiConnect.fxml:ipmi"
         );
         for (String entry : protocols) {
             String resource = entry.substring(0, entry.lastIndexOf(':'));
@@ -392,7 +394,7 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(46, proxyForms);
+        assertEquals(48, proxyForms);
         assertEquals(26, jumpForms);
     }
 

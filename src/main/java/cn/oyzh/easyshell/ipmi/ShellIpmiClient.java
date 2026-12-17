@@ -1,0 +1,622 @@
+package cn.oyzh.easyshell.ipmi;
+
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.system.SystemUtil;
+import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.internal.ShellClientChecker;
+import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.module.ModuleLease;
+import cn.oyzh.easyshell.module.ModuleManaged;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ChangeListener;
+import org.metricshub.ipmi.client.ChassisStatus;
+import org.metricshub.ipmi.client.DeviceId;
+import org.metricshub.ipmi.client.Fru;
+import org.metricshub.ipmi.client.FruList;
+import org.metricshub.ipmi.client.IpmiClient;
+import org.metricshub.ipmi.client.IpmiCompletionCodeException;
+import org.metricshub.ipmi.client.IpmiTimeoutException;
+import org.metricshub.ipmi.client.RawRequest;
+import org.metricshub.ipmi.client.RawResponse;
+import org.metricshub.ipmi.client.SelEntry;
+import org.metricshub.ipmi.client.SelEntryList;
+import org.metricshub.ipmi.client.Sensor;
+import org.metricshub.ipmi.client.SensorList;
+import org.metricshub.ipmi.client.SolConsole;
+import org.metricshub.ipmi.core.coding.commands.PrivilegeLevel;
+import org.metricshub.ipmi.core.coding.commands.chassis.PowerCommand;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+/**
+ * IPMI 客户端（外置协议模块实现）。
+ *
+ * <p>基于 ipmi-java 的同步 {@link IpmiClient} 封装连接生命周期：启动时校验设备信息并尝试
+ * 激活 Serial over LAN 控制台，终端标签页读写 SOL 控制台流，同时提供传感器、SEL、FRU、
+ * 机箱状态与原始命令查询。客户端实现 {@link ModuleManaged}，关闭时归还模块租约。</p>
+ *
+ * <p>默认使用固定加密套件 3 建立会话，跳过 Get Channel Cipher Suites / Get Channel
+ * Authentication Capabilities 能力发现：部分 BMC（例如 OpenIPMI 的 ipmi_sim）对会话建立前
+ * 的 RMCP+ 能力查询以经典 RMCP 封包回复，ipmi-java 的能力发现流程会一直等待 RMCP+ 回包
+ * 直至超时；固定套件直接进入 Open Session 可避免该问题。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-17
+ */
+public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
+
+    /**
+     * 默认 IPMI 端口
+     */
+    public static final int DEFAULT_PORT = 623;
+
+    /**
+     * 默认加密套件（RAKP-HMAC-SHA1 / 无加密）
+     */
+    public static final int DEFAULT_CIPHER_SUITE = 3;
+
+    /**
+     * 会话保活周期：部分 BMC（含 ipmi_sim）会话空闲约 30 秒即过期，ipmi-java 默认 30 秒保活
+     * 刚好落在过期边界，空闲后首次操作会超时并丢弃会话；缩短到 10 秒确保空闲连接持续可用。
+     */
+    private static final Duration KEEP_ALIVE_INTERVAL = Duration.ofSeconds(10);
+
+    /**
+     * 单条消息等待应答超时上限（毫秒）
+     */
+    private static final long MAX_MESSAGE_TIMEOUT_MS = 2000L;
+
+    /**
+     * 消息无应答重发次数
+     */
+    private static final int MESSAGE_RETRIES = 2;
+
+    /**
+     * 连接建立后的常规操作总超时下限（毫秒），需覆盖重试与会话重建
+     */
+    private static final long MIN_OPERATION_TIMEOUT_MS = 20000L;
+
+    /**
+     * 当前进程内活跃的 IPMI 客户端（用于 SOL 负载被同端点旧会话占用时的接管释放）
+     */
+    private static final Set<ShellIpmiClient> ACTIVE_CLIENTS = ConcurrentHashMap.newKeySet();
+
+    /**
+     * 连接
+     */
+    private final ShellConnect shellConnect;
+
+    /**
+     * ipmi-java 客户端
+     */
+    private IpmiClient ipmiClient;
+
+    /**
+     * SOL 控制台，BMC 不支持或端口不可达时为空
+     */
+    private SolConsole solConsole;
+
+    /**
+     * 最近一次错误
+     */
+    private Throwable lastError;
+
+    /**
+     * SOL 控制台打开失败的错误
+     */
+    private Throwable solError;
+
+    /**
+     * 模块租约：客户端存活期间保持 IPMI 模块加载器存活
+     */
+    private ModuleLease moduleLease;
+
+    /**
+     * 是否已关闭
+     */
+    private volatile boolean closed;
+
+    /**
+     * 连接状态
+     */
+    private final SimpleObjectProperty<ShellConnState> state = new SimpleObjectProperty<>(ShellConnState.NOT_INITIALIZED);
+
+    /**
+     * 当前状态监听器
+     */
+    private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellBaseClient.super.onStateChanged(state3);
+
+    /**
+     * 构造 IPMI 客户端
+     *
+     * @param shellConnect 连接配置
+     */
+    public ShellIpmiClient(ShellConnect shellConnect) {
+        this.shellConnect = shellConnect;
+        this.addStateListener(this.stateListener);
+    }
+
+    @Override
+    public void start(int timeout) throws Throwable {
+        if (this.isConnected() || this.isConnecting()) {
+            return;
+        }
+        try {
+            this.state.set(ShellConnState.CONNECTING);
+            this.solError = null;
+            this.lastError = null;
+            int timeoutMs = timeout > 0 ? timeout : this.connectTimeout();
+            if (timeoutMs <= 0) {
+                timeoutMs = 5000;
+            }
+            Duration deadline = Duration.ofMillis(timeoutMs);
+            long messageTimeoutMs = Math.max(500L, Math.min(MAX_MESSAGE_TIMEOUT_MS, timeoutMs / 2L));
+            long operationTimeoutMs = Math.max(timeoutMs, MIN_OPERATION_TIMEOUT_MS);
+            int port = this.shellConnect.hostPort();
+            if (port <= 0) {
+                port = DEFAULT_PORT;
+            }
+            String user = this.shellConnect.getUser();
+            String password = this.shellConnect.getPassword();
+            IpmiClient client = IpmiClient.builder(this.shellConnect.hostIp())
+                    .port(port)
+                    .credentials(user == null ? "" : user,
+                            password == null ? new char[0] : password.toCharArray())
+                    .privilege(PrivilegeLevel.Administrator)
+                    .cipherSuite(DEFAULT_CIPHER_SUITE)
+                    .timeout(Duration.ofMillis(operationTimeoutMs))
+                    .messageTimeout(Duration.ofMillis(messageTimeoutMs))
+                    .retries(MESSAGE_RETRIES)
+                    .keepAlive(KEEP_ALIVE_INTERVAL)
+                    .build();
+            this.ipmiClient = client;
+            // 读取设备信息，验证认证、权限与 RMCP+ 会话；连接阶段仍受调用方给出的 timeout 约束
+            validateConnection(client, timeoutMs);
+            // 取代说明：原直接调用 client.deviceId()，且客户端 timeout/messageTimeout 同为连接超时，
+            // 单次丢包或重试即触发外层超时并丢弃会话；现使用操作总超时 + 短消息超时重试 + 保活，
+            // 首次校验经 validateConnection 在连接超时窗口内执行。原代码如下：
+            // IpmiClient client = IpmiClient.builder(this.shellConnect.hostIp())
+            //         .port(port)
+            //         .credentials(user == null ? "" : user,
+            //                 password == null ? new char[0] : password.toCharArray())
+            //         .privilege(PrivilegeLevel.Administrator)
+            //         .cipherSuite(DEFAULT_CIPHER_SUITE)
+            //         .timeout(deadline)
+            //         .messageTimeout(messageTimeout)
+            //         .build();
+            // client.deviceId();
+            // 激活 SOL 控制台；不支持 SOL 的 BMC 或 623/UDP 不可达时仍保留管理能力，仅终端不可用
+            try {
+                this.solConsole = this.openSolConsole(client, deadline);
+            } catch (Throwable ex) {
+                this.solConsole = null;
+                this.solError = ex;
+                JulLog.warn("IPMI SOL console unavailable: {}", ex.getMessage());
+                JulLog.debug("IPMI SOL open failed", ex);
+            }
+            this.state.set(ShellConnState.CONNECTED);
+            ACTIVE_CLIENTS.add(this);
+            // 添加到状态监听器队列
+            ShellClientChecker.push(this);
+        } catch (Throwable ex) {
+            this.lastError = ex;
+            this.state.set(ShellConnState.FAILED);
+            ACTIVE_CLIENTS.remove(this);
+            this.releaseResources();
+            throw ex;
+        } finally {
+            // 执行一次gc，快速回收内存
+            SystemUtil.gc();
+        }
+    }
+
+    /**
+     * 按调用方给出的连接超时校验会话（执行 Get Device ID）。
+     *
+     * <p>ipmi-java 的操作超时在构建客户端时固定；为避免持久客户端后续操作被连接超时限制，
+     * 客户端使用较长的操作总超时，而首次校验单独在连接超时窗口内执行。</p>
+     *
+     * @param client     ipmi-java 客户端
+     * @param timeoutMs  连接超时毫秒
+     * @throws Throwable 校验失败异常
+     */
+    private static void validateConnection(IpmiClient client, int timeoutMs) throws Throwable {
+        ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
+            Thread thread = new Thread(r, "ipmi-connect-check");
+            thread.setDaemon(true);
+            return thread;
+        });
+        try {
+            Future<?> future = executor.submit(client::deviceId);
+            try {
+                future.get(timeoutMs, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException ex) {
+                future.cancel(true);
+                throw new IpmiTimeoutException("The IPMI connection to " + client.host()
+                        + " did not complete within " + Duration.ofMillis(timeoutMs));
+            } catch (ExecutionException ex) {
+                throw ex.getCause() == null ? ex : ex.getCause();
+            } catch (InterruptedException ex) {
+                future.cancel(true);
+                Thread.currentThread().interrupt();
+                throw ex;
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    /**
+     * 打开 SOL 控制台。
+     *
+     * <p>SOL 负载实例在 BMC 侧为独占资源：当同端点的旧客户端（例如刷新重连时尚未完全关闭的
+     * 旧会话、快速关闭后异步释放中的客户端或重复打开的同一连接标签页）仍持有 SOL 负载时，
+     * BMC 会返回 “The SOL payload is in use by another session”。此时先释放同端点其它客户端的
+     * SOL 控制台并重试，仍失败则关闭这些旧客户端后再重试一次，避免旧会话泄漏导致 SOL 永久不可用。</p>
+     *
+     * @param client   ipmi-java 客户端
+     * @param deadline 超时时间
+     * @return SOL 控制台
+     * @throws Throwable 打开失败异常
+     */
+    private SolConsole openSolConsole(IpmiClient client, Duration deadline) throws Throwable {
+        try {
+            return client.sol().timeout(deadline).open();
+        } catch (Throwable first) {
+            if (!isSolInUse(first)) {
+                throw first;
+            }
+            List<ShellIpmiClient> peers = this.sameEndpointClients();
+            if (peers.isEmpty()) {
+                throw first;
+            }
+            // 先只释放同端点旧客户端的 SOL 控制台（保留其管理会话），再重试
+            for (ShellIpmiClient peer : peers) {
+                peer.releaseSolConsole();
+            }
+            try {
+                return client.sol().timeout(deadline).open();
+            } catch (Throwable second) {
+                // 旧客户端 SOL 未释放成功，关闭旧客户端（释放会话）后再重试一次
+                for (ShellIpmiClient peer : peers) {
+                    IOUtil.close(peer);
+                }
+                try {
+                    return client.sol().timeout(deadline).open();
+                } catch (Throwable third) {
+                    third.addSuppressed(first);
+                    throw third;
+                }
+            }
+        }
+    }
+
+    /**
+     * 判断 SOL 打开失败是否由 SOL 负载被其它会话占用导致。
+     *
+     * @param error 错误
+     * @return 是返回 true
+     */
+    private static boolean isSolInUse(Throwable error) {
+        Throwable current = error;
+        while (current != null) {
+            String message = current.getMessage();
+            if (message != null && (message.contains("in use by another session")
+                    || message.contains("held by a console this client already opened"))) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    /**
+     * 获取同端点的其它活跃 IPMI 客户端。
+     *
+     * @return 同端点其它客户端列表
+     */
+    private List<ShellIpmiClient> sameEndpointClients() {
+        List<ShellIpmiClient> peers = new ArrayList<>();
+        String host = this.shellConnect.hostIp();
+        int port = this.shellConnect.hostPort();
+        if (port <= 0) {
+            port = DEFAULT_PORT;
+        }
+        for (ShellIpmiClient client : ACTIVE_CLIENTS) {
+            if (client == this || !client.isConnected()) {
+                continue;
+            }
+            String otherHost = client.shellConnect.hostIp();
+            int otherPort = client.shellConnect.hostPort();
+            if (otherPort <= 0) {
+                otherPort = DEFAULT_PORT;
+            }
+            boolean sameHost = host == null ? otherHost == null : host.equalsIgnoreCase(otherHost);
+            if (sameHost && port == otherPort) {
+                peers.add(client);
+            }
+        }
+        return peers;
+    }
+
+    /**
+     * 释放 SOL 控制台（停用 BMC 侧 SOL 负载），保持主会话与管理能力。
+     */
+    public synchronized void releaseSolConsole() {
+        SolConsole console = this.solConsole;
+        this.solConsole = null;
+        if (console != null) {
+            IOUtil.close(console);
+        }
+    }
+
+    /**
+     * 写入数据到 SOL 控制台
+     *
+     * @param data 数据
+     */
+    public void write(byte[] data) {
+        SolConsole console = this.solConsole;
+        if (data == null || console == null || console.deactivated()) {
+            return;
+        }
+        try {
+            console.output().write(data);
+        } catch (IOException ex) {
+            this.lastError = ex;
+            JulLog.warn("IPMI SOL write error: {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * 写入数据到 SOL 控制台
+     *
+     * @param str 字符串
+     */
+    public void write(String str) {
+        if (str != null) {
+            this.write(str.getBytes(this.getCharset()));
+        }
+    }
+
+    /**
+     * 获取 SOL 输入流
+     *
+     * @return SOL 控制台输入流，未激活返回 null
+     */
+    public InputStream getSolInputStream() {
+        SolConsole console = this.solConsole;
+        return console == null || console.deactivated() ? null : console.input();
+    }
+
+    /**
+     * SOL 控制台是否可用
+     *
+     * @return 可用返回 true
+     */
+    public boolean isSolAvailable() {
+        SolConsole console = this.solConsole;
+        return console != null && !console.deactivated();
+    }
+
+    /**
+     * 获取设备信息
+     *
+     * @return 设备信息
+     */
+    public DeviceId deviceId() {
+        return this.requireClient().deviceId();
+    }
+
+    /**
+     * 获取机箱状态
+     *
+     * @return 机箱状态
+     */
+    public ChassisStatus chassisStatus() {
+        return this.requireClient().chassisStatus();
+    }
+
+    /**
+     * 获取全部传感器
+     *
+     * @return 传感器列表
+     */
+    public List<Sensor> sensors() {
+        SensorList list = this.requireClient().sensors().execute();
+        return new ArrayList<>(list);
+    }
+
+    /**
+     * 获取全部 FRU
+     *
+     * @return FRU 列表
+     */
+    public List<Fru> frus() {
+        FruList list = this.requireClient().frus().execute();
+        return new ArrayList<>(list);
+    }
+
+    /**
+     * 获取全部 SEL 记录
+     *
+     * @return SEL 列表
+     */
+    public List<SelEntry> sel() {
+        SelEntryList list = this.requireClient().sel().execute();
+        return new ArrayList<>(list);
+    }
+
+    /**
+     * 控制机箱电源
+     *
+     * @param command 电源指令
+     */
+    public void chassisControl(PowerCommand command) {
+        this.requireClient().chassisControl(command);
+    }
+
+    /**
+     * 机箱识别灯闪烁指定秒数（0 关闭）
+     *
+     * @param seconds 秒数 0-255
+     */
+    public void chassisIdentify(int seconds) {
+        this.requireClient().chassisIdentify(seconds);
+    }
+
+    /**
+     * 机箱识别灯持续开启
+     */
+    public void chassisIdentifyForever() {
+        this.requireClient().chassisIdentifyForever();
+    }
+
+    /**
+     * 发送原始 IPMI 命令
+     *
+     * @param networkFunction 网络功能码
+     * @param command         命令码
+     * @param data            数据字节
+     * @return 响应
+     */
+    public RawResponse raw(int networkFunction, int command, int... data) {
+        RawRequest request = this.requireClient().raw(networkFunction, command);
+        if (data != null && data.length > 0) {
+            request = request.data(data);
+        }
+        return request.execute();
+    }
+
+    /**
+     * 获取已连接的客户端
+     *
+     * @return 客户端
+     */
+    private IpmiClient requireClient() {
+        IpmiClient client = this.ipmiClient;
+        if (client == null) {
+            throw new IllegalStateException("IPMI client is not connected");
+        }
+        return client;
+    }
+
+    /**
+     * 释放底层资源
+     */
+    private void releaseResources() {
+        SolConsole console = this.solConsole;
+        this.solConsole = null;
+        IOUtil.close(console);
+        IpmiClient client = this.ipmiClient;
+        this.ipmiClient = null;
+        IOUtil.close(client);
+    }
+
+    @Override
+    public synchronized void close() {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        ACTIVE_CLIENTS.remove(this);
+        try {
+            this.releaseResources();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JulLog.warn("IPMI client close error.", ex);
+        } finally {
+            try {
+                this.state.set(ShellConnState.CLOSED);
+                this.removeStateListener(this.stateListener);
+                this.stateProperty().unbind();
+            } finally {
+                // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
+                ModuleLease lease = this.moduleLease;
+                this.moduleLease = null;
+                if (lease != null) {
+                    lease.close();
+                }
+            }
+        }
+    }
+
+    @Override
+    public ShellConnect getShellConnect() {
+        return this.shellConnect;
+    }
+
+    @Override
+    public boolean isConnected() {
+        return this.ipmiClient != null && this.state.get() == ShellConnState.CONNECTED;
+    }
+
+    @Override
+    public ObjectProperty<ShellConnState> stateProperty() {
+        return this.state;
+    }
+
+    /**
+     * 获取最后错误码
+     *
+     * @return 错误码
+     */
+    public Integer getLastErrorCode() {
+        Throwable error = this.lastError;
+        if (error instanceof IpmiCompletionCodeException ex) {
+            return ex.rawCompletionCode();
+        }
+        return error == null ? 0 : 1;
+    }
+
+    /**
+     * 获取最后错误位置
+     *
+     * @return 错误位置
+     */
+    public Integer getLastErrorLocation() {
+        Throwable error = this.lastError;
+        if (error instanceof IpmiCompletionCodeException ex) {
+            return ex.networkFunction() == null ? ex.command() : ex.networkFunction().getCode() * 256 + ex.command();
+        }
+        return null;
+    }
+
+    /**
+     * 获取 SOL 控制台打开失败的错误
+     *
+     * @return 错误
+     */
+    public Throwable getSolError() {
+        return this.solError;
+    }
+
+    /**
+     * 获取最近一次错误
+     *
+     * @return 错误
+     */
+    public Throwable getLastError() {
+        return this.lastError;
+    }
+
+    @Override
+    public void onModuleLease(ModuleLease lease) {
+        this.moduleLease = lease;
+    }
+}
