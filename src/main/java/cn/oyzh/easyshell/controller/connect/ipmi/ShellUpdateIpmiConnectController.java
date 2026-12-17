@@ -7,8 +7,8 @@ import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.store.ShellConnectStore;
-import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;
@@ -111,6 +111,30 @@ public class ShellUpdateIpmiConnectController extends StageController {
     private ShellOsTypeComboBox osType;
 
     /**
+     * 加密套件
+     */
+    @FXML
+    private FXComboBox<Integer> cipherSuiteCombo;
+
+    /**
+     * 特权级别
+     */
+    @FXML
+    private FXComboBox<String> privilegeCombo;
+
+    /**
+     * 消息超时（毫秒）
+     */
+    @FXML
+    private NumberTextField messageTimeout;
+
+    /**
+     * 重试次数
+     */
+    @FXML
+    private NumberTextField retries;
+
+    /**
      * 代理面板
      */
     @FXML
@@ -176,7 +200,12 @@ public class ShellUpdateIpmiConnectController extends StageController {
             // 代理
             shellConnect.setProxyConfig(this.proxyPane.getConfig(this.shellConnect));
             shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
-            ShellConnectUtil.testConnect(this.stage, shellConnect, timeout * 1000);
+            // 高级选项（加密套件、特权级别、消息超时、重试次数）存入 extras
+            ShellIpmiConnectSupport.applyOptions(shellConnect, this.cipherSuiteCombo, this.privilegeCombo,
+                    this.messageTimeout, this.retries);
+            // 取代说明：原调用通用 ShellConnectUtil.testConnect，失败统一弹异常对话框；现由 IPMI 连接支持按诊断类别提示
+            // ShellConnectUtil.testConnect(this.stage, shellConnect, timeout * 1000);
+            ShellIpmiConnectSupport.testConnect(this.stage, shellConnect, timeout * 1000);
         }
     }
 
@@ -222,6 +251,9 @@ public class ShellUpdateIpmiConnectController extends StageController {
             // 代理配置
             this.shellConnect.setProxyConfig(this.proxyPane.getConfig(this.shellConnect));
             this.shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
+            // 高级选项（加密套件、特权级别、消息超时、重试次数）存入 extras
+            ShellIpmiConnectSupport.applyOptions(this.shellConnect, this.cipherSuiteCombo, this.privilegeCombo,
+                    this.messageTimeout, this.retries);
             // 保存数据
             if (this.connectStore.replace(this.shellConnect)) {
                 ShellEventUtil.connectUpdated(this.shellConnect);
@@ -258,6 +290,10 @@ public class ShellUpdateIpmiConnectController extends StageController {
         this.password.setText(this.shellConnect.getPassword());
         // 代理配置
         this.proxyPane.configure(this.shellConnect);
+        // 高级选项回填
+        ShellIpmiConnectSupport.initOptions(this.cipherSuiteCombo, this.privilegeCombo);
+        ShellIpmiConnectSupport.loadOptions(this.shellConnect, this.cipherSuiteCombo, this.privilegeCombo,
+                this.messageTimeout, this.retries);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

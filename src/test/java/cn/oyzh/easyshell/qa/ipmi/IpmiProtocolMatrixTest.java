@@ -4,9 +4,13 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
 import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
+import cn.oyzh.easyshell.ipmi.IpmiDiagnosis;
 import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
+import cn.oyzh.easyshell.ipmi.IpmiSelfTestResult;
+import cn.oyzh.easyshell.ipmi.IpmiWatchdog;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiFormatter;
+import cn.oyzh.easyshell.ipmi.ShellIpmiOptions;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -61,6 +65,7 @@ public class IpmiProtocolMatrixTest {
     private static final String[] SCENARIOS = {
             "conn-metadata", "chassis-status", "chassis-power-identify", "sensors", "fru", "sel",
             "maintenance-query", "boot-option-roundtrip",
+            "advanced-options", "watchdog-roundtrip", "bmc-maintenance", "diagnosis-classify",
             "raw-get-device-id", "raw-error-completion", "sol-open-write-echo",
             "auth-fail", "unreachable-fail", "close-session"
     };
@@ -224,6 +229,137 @@ public class IpmiProtocolMatrixTest {
                                 "恢复原启动设备后应一致");
                     });
 
+            ScenarioAssert.checkThrows(ID, MATRIX, "advanced-options",
+                    "ShellIpmiOptions.extras -> 套件/特权/重试/超时连接", () -> {
+                        ShellConnect probe = new ShellConnect();
+                        probe.setName("qa-ipmi-options");
+                        probe.setType(ID);
+                        probe.setHost(host + ":" + port);
+                        probe.setUser(user);
+                        probe.setPassword(password);
+                        probe.setCharset("UTF-8");
+                        probe.setConnectTimeOut(5);
+                        probe.setExecuteTimeOut(5);
+                        boolean local = isLocalHost(host);
+                        int suite = local ? 2 : 3;
+                        PrivilegeLevel privilege = local ? PrivilegeLevel.Operator : PrivilegeLevel.Administrator;
+                        ShellIpmiOptions.apply(probe, suite, privilege, 1, 1200);
+                        ScenarioAssert.equals(suite, ShellIpmiOptions.getCipherSuite(probe),
+                                "extras 应回读加密套件");
+                        ScenarioAssert.equals(privilege.name(), ShellIpmiOptions.getPrivilege(probe).name(),
+                                "extras 应回读特权级别");
+                        ScenarioAssert.equals(1, ShellIpmiOptions.getRetries(probe), "extras 应回读重试次数");
+                        ScenarioAssert.equals(1200, ShellIpmiOptions.getMessageTimeout(probe),
+                                "extras 应回读消息超时");
+                        ShellIpmiClient probeClient = new ShellIpmiClient(probe);
+                        try {
+                            probeClient.start(5000);
+                            ScenarioAssert.isTrue(probeClient.isConnected(), "按 extras 高级选项应可连接");
+                            ScenarioAssert.isTrue(probeClient.deviceId() != null,
+                                    "高级选项连接应可读取设备信息");
+                        } finally {
+                            probeClient.close();
+                        }
+                    });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "watchdog-roundtrip",
+                    "Get/Set/Reset/Stop Watchdog Timer (0x06/0x25/0x24/0x22)", () -> {
+                        IpmiWatchdog initial = client.watchdog();
+                        ScenarioAssert.isTrue(initial != null, "Get Watchdog Timer 应可用");
+                        try {
+                            client.setWatchdog(IpmiWatchdog.USE_SMS_OS, IpmiWatchdog.ACTION_NONE, 25.0);
+                            IpmiWatchdog running = client.watchdog();
+                            ScenarioAssert.isTrue(running != null && running.isRunning(), "设置后看门狗应运行");
+                            ScenarioAssert.equals(IpmiWatchdog.USE_SMS_OS, running.getTimerUse(),
+                                    "用途应为 SMS/OS");
+                            ScenarioAssert.equals(IpmiWatchdog.ACTION_NONE, running.getTimeoutAction(),
+                                    "动作应为无动作");
+                            ScenarioAssert.isTrue(Math.abs(running.getInitialCountdownSeconds() - 25.0) < 0.11,
+                                    "初始倒计时应为 25 秒，实际 " + running.getInitialCountdownSeconds());
+                            ScenarioAssert.isTrue(running.getPresentCountdownSeconds() > 0,
+                                    "运行中当前倒计时应大于 0");
+                            client.resetWatchdog();
+                            IpmiWatchdog reset = client.watchdog();
+                            ScenarioAssert.isTrue(reset != null && reset.isRunning(), "重置倒计时后应保持运行");
+                        } finally {
+                            client.stopWatchdog();
+                        }
+                        IpmiWatchdog stopped = client.watchdog();
+                        ScenarioAssert.isTrue(stopped != null && !stopped.isRunning(), "停止后看门狗应停止");
+                        ScenarioAssert.isTrue(stopped.getInitialCountdownSeconds() == 0.0,
+                                "停止后初始倒数应为 0");
+                    });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "bmc-maintenance",
+                    "selfTest/coldReset/warmReset 不支持时优雅降级", () -> {
+                        IpmiSelfTestResult result = client.selfTest();
+                        if (result != null) {
+                            ScenarioAssert.isTrue(result.getResult() >= 0x55 && result.getResult() <= 0x58,
+                                    "自检结果码应合法: 0x" + Integer.toHexString(result.getResult()));
+                        } else if (isLocalHost(host)) {
+                            boolean coldRejected = false;
+                            try {
+                                client.coldReset();
+                            } catch (UnsupportedOperationException ex) {
+                                coldRejected = true;
+                            }
+                            ScenarioAssert.isTrue(coldRejected,
+                                    "不支持时冷复位应抛出 UnsupportedOperationException");
+                            boolean warmRejected = false;
+                            try {
+                                client.warmReset();
+                            } catch (UnsupportedOperationException ex) {
+                                warmRejected = true;
+                            }
+                            ScenarioAssert.isTrue(warmRejected,
+                                    "不支持时热复位应抛出 UnsupportedOperationException");
+                        }
+                    });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "diagnosis-classify",
+                    "IpmiDiagnosis 认证/套件/超时/不可达分类", () -> {
+                        ScenarioAssert.equals(IpmiDiagnosis.Category.AUTHENTICATION_FAILED,
+                                IpmiDiagnosis.diagnose(new IpmiAuthenticationException(
+                                        "The BMC refused the login: wrong password or BMC key",
+                                        new Exception("Authentication check failed"))),
+                                "认证异常应归类认证失败");
+                        ScenarioAssert.equals(IpmiDiagnosis.Category.CIPHER_SUITE_MISMATCH,
+                                IpmiDiagnosis.diagnose(new IpmiClientException(
+                                        "The BMC lists no cipher suite and refused each of [3]")),
+                                "套件协商异常应归类加密套件不匹配");
+                        ScenarioAssert.equals(IpmiDiagnosis.Category.TIMEOUT,
+                                IpmiDiagnosis.diagnose(new IpmiTimeoutException(
+                                        "The IPMI connection did not complete within PT2S")),
+                                "超时异常应归类超时");
+                        ScenarioAssert.equals(IpmiDiagnosis.Category.PORT_UNREACHABLE,
+                                IpmiDiagnosis.diagnose(new IpmiConnectionException(
+                                        "No reply from host:623 to the session setup",
+                                        new Exception("Message timed out"))),
+                                "连接异常应归类端口不可达");
+                        ShellConnect bad = new ShellConnect();
+                        bad.setName("qa-ipmi-diag");
+                        bad.setType(ID);
+                        bad.setHost(host + ":" + port);
+                        bad.setUser(user);
+                        bad.setPassword(password + "-wrong");
+                        bad.setCharset("UTF-8");
+                        bad.setConnectTimeOut(5);
+                        bad.setExecuteTimeOut(5);
+                        ShellIpmiClient badClient = new ShellIpmiClient(bad);
+                        Throwable error = null;
+                        try {
+                            badClient.start(5000);
+                        } catch (Throwable ex) {
+                            error = ex;
+                        } finally {
+                            badClient.close();
+                        }
+                        ScenarioAssert.isTrue(error != null, "错误密码应连接失败");
+                        ScenarioAssert.equals(IpmiDiagnosis.Category.AUTHENTICATION_FAILED,
+                                IpmiDiagnosis.diagnose(error), "错误密码连接失败应归类认证失败");
+                        ScenarioAssert.isTrue(!IpmiDiagnosis.advice(error).isBlank(), "诊断建议不应为空");
+                    });
+
             ScenarioAssert.checkThrows(ID, MATRIX, "raw-get-device-id", "raw(0x06,0x01)/formatRaw", () -> {
                 RawResponse response = client.raw(0x06, 0x01);
                 ScenarioAssert.equals(0, response.rawCompletionCode(), "Get Device ID 完成码应为 0");
@@ -327,6 +463,16 @@ public class IpmiProtocolMatrixTest {
         } finally {
             client.close();
         }
+    }
+
+    /**
+     * 判断主机是否为本机回环地址
+     *
+     * @param host 主机
+     * @return 本机返回 true
+     */
+    private static boolean isLocalHost(String host) {
+        return "127.0.0.1".equals(host) || "localhost".equalsIgnoreCase(host) || "::1".equals(host);
     }
 
     /**

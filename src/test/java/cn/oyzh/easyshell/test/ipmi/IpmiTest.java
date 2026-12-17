@@ -3,8 +3,13 @@ package cn.oyzh.easyshell.test.ipmi;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
 import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
+import cn.oyzh.easyshell.ipmi.IpmiDiagnosis;
 import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
+import cn.oyzh.easyshell.ipmi.IpmiSelfTestResult;
+import cn.oyzh.easyshell.ipmi.IpmiSensorTrend;
+import cn.oyzh.easyshell.ipmi.IpmiWatchdog;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
+import cn.oyzh.easyshell.ipmi.ShellIpmiOptions;
 import cn.oyzh.easyshell.ipmi.ShellIpmiTtyConnector;
 import org.junit.Assume;
 import org.junit.Test;
@@ -652,6 +657,185 @@ public class IpmiTest {
      *
      * @return 本机模拟器返回 true
      */
+    /**
+     * 连接高级选项（extras 存储）与连接诊断：指定加密套件 2、Operator 特权连接成功；
+     * 错误密码归类为认证失败，不可达端口归类为超时/端口不可达。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void advancedOptionsFromExtrasAndConnectionDiagnosis() throws Throwable {
+        // 1. 指定套件 2、Operator、重试 1、消息超时 800ms 经 extras 生效并连接成功
+        ShellConnect connect = newShellConnect();
+        ShellIpmiOptions.apply(connect, 2, PrivilegeLevel.Operator, 1, 800);
+        ShellIpmiClient client = new ShellIpmiClient(connect);
+        try {
+            client.start(5000);
+            assertTrue("按 extras 高级选项应连接成功", client.isConnected());
+            assertNotNull("Operator 特权应可读取设备信息", client.deviceId());
+            assertEquals(2, ShellIpmiOptions.getCipherSuite(connect));
+            assertEquals(PrivilegeLevel.Operator, ShellIpmiOptions.getPrivilege(connect));
+        } finally {
+            client.close();
+        }
+
+        // 2. 错误密码：认证失败诊断
+        ShellConnect badAuth = newShellConnect();
+        badAuth.setPassword(password() + "-wrong");
+        badAuth.setConnectTimeOut(5);
+        ShellIpmiClient authClient = new ShellIpmiClient(badAuth);
+        Throwable authError = null;
+        try {
+            authClient.start(5000);
+        } catch (Throwable ex) {
+            authError = ex;
+        } finally {
+            authClient.close();
+        }
+        assertNotNull("错误密码应连接失败", authError);
+        assertEquals("错误密码应归类为认证失败", IpmiDiagnosis.Category.AUTHENTICATION_FAILED,
+                IpmiDiagnosis.diagnose(authError));
+        assertEquals("认证失败诊断类别应与最后错误一致", IpmiDiagnosis.Category.AUTHENTICATION_FAILED,
+                authClient.getLastDiagnosis());
+        assertFalse("认证失败应给出排查建议", IpmiDiagnosis.advice(authError).isBlank());
+
+        // 3. 不可达端口：在连接超时窗口内失败并给出超时/端口不可达建议
+        ShellConnect unreachable = newShellConnect();
+        unreachable.setHost("127.0.0.1:1");
+        ShellIpmiClient unreachableClient = new ShellIpmiClient(unreachable);
+        Throwable unreachableError = null;
+        long begin = System.currentTimeMillis();
+        try {
+            unreachableClient.start(1500);
+        } catch (Throwable ex) {
+            unreachableError = ex;
+        } finally {
+            unreachableClient.close();
+        }
+        long elapsed = System.currentTimeMillis() - begin;
+        assertNotNull("不可达端口应连接失败", unreachableError);
+        IpmiDiagnosis.Category category = IpmiDiagnosis.diagnose(unreachableError);
+        assertTrue("不可达端口应归类为超时或端口不可达，实际 " + category,
+                category == IpmiDiagnosis.Category.TIMEOUT
+                        || category == IpmiDiagnosis.Category.PORT_UNREACHABLE);
+        assertFalse("不可达端口应给出排查建议", IpmiDiagnosis.advice(unreachableError).isBlank());
+        assertTrue("不可达端口应快速失败，实际耗时 " + elapsed + "ms", elapsed < 10000);
+    }
+
+    /**
+     * BMC 维护：自检与冷/热复位在模拟器上优雅降级；看门狗设置/查询/重置/停止往返；
+     * 同时校验传感器趋势采样缓冲可记录模拟读数。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void bmcMaintenanceSelfTestResetAndWatchdog() throws Throwable {
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+
+            // 自检：模拟器返回 0xC1 应降级为 null；若 BMC 支持则结果码应合法
+            IpmiSelfTestResult selfTest = client.selfTest();
+            if (isLocalSimulatorHost()) {
+                assertTrue("模拟器未实现自检应返回 null，实际 " + selfTest, selfTest == null);
+            } else if (selfTest != null) {
+                assertTrue("自检结果码应合法", selfTest.getResult() >= 0x55 && selfTest.getResult() <= 0x58);
+            }
+
+            // 冷/热复位：仅在本地模拟器上执行（避免真实 BMC 被复位），应抛 UnsupportedOperationException
+            if (isLocalSimulatorHost()) {
+                boolean coldRejected = false;
+                try {
+                    client.coldReset();
+                } catch (UnsupportedOperationException ex) {
+                    coldRejected = true;
+                    assertTrue("冷复位不支持提示应说明 0xC1: " + ex.getMessage(),
+                            ex.getMessage() != null && ex.getMessage().contains("0xC1"));
+                }
+                assertTrue("模拟器冷复位应抛出 UnsupportedOperationException", coldRejected);
+                boolean warmRejected = false;
+                try {
+                    client.warmReset();
+                } catch (UnsupportedOperationException ex) {
+                    warmRejected = true;
+                    assertTrue("热复位不支持提示应说明 0xC1: " + ex.getMessage(),
+                            ex.getMessage() != null && ex.getMessage().contains("0xC1"));
+                }
+                assertTrue("模拟器热复位应抛出 UnsupportedOperationException", warmRejected);
+            }
+
+            // 看门狗：设置（无动作，30 秒）-> 查询运行态 -> 重置倒计时 -> 停止并确认
+            try {
+                IpmiWatchdog initial = client.watchdog();
+                assertNotNull("看门狗查询应可用", initial);
+                assertTrue("看门狗查询格式应包含 use=", initial.summary().contains("use="));
+
+                client.setWatchdog(IpmiWatchdog.USE_SMS_OS, IpmiWatchdog.ACTION_NONE, 30.0);
+                IpmiWatchdog running = client.watchdog();
+                assertNotNull(running);
+                assertEquals("用途应为 SMS/OS", IpmiWatchdog.USE_SMS_OS, running.getTimerUse());
+                assertEquals("动作应为无动作", IpmiWatchdog.ACTION_NONE, running.getTimeoutAction());
+                assertEquals("初始倒计时应为 30 秒", 30.0, running.getInitialCountdownSeconds(), 0.11);
+                assertEquals("当前倒计时应接近 30 秒", 30.0, running.getPresentCountdownSeconds(), 1.5);
+                assertTrue("设置后看门狗应处于运行中", running.isRunning());
+
+                client.resetWatchdog();
+                IpmiWatchdog afterReset = client.watchdog();
+                assertNotNull(afterReset);
+                assertTrue("重置倒计时后仍应运行", afterReset.isRunning());
+                assertEquals("重置倒计时不应改变初始值", 30.0,
+                        afterReset.getInitialCountdownSeconds(), 0.11);
+
+                client.stopWatchdog();
+                IpmiWatchdog stopped = client.watchdog();
+                assertNotNull(stopped);
+                assertFalse("停止后看门狗不应运行", stopped.isRunning());
+                assertEquals("停止后初始倒数应为 0", 0.0, stopped.getInitialCountdownSeconds(), 0.001);
+                assertEquals("停止后应保留用途", IpmiWatchdog.USE_SMS_OS, stopped.getTimerUse());
+
+                // 参数校验
+                boolean invalidUse = false;
+                try {
+                    client.setWatchdog(0, IpmiWatchdog.ACTION_NONE, 10.0);
+                } catch (IllegalArgumentException ex) {
+                    invalidUse = true;
+                }
+                assertTrue("非法用途(0)应被拒绝", invalidUse);
+                boolean invalidAction = false;
+                try {
+                    client.setWatchdog(IpmiWatchdog.USE_SMS_OS, 9, 10.0);
+                } catch (IllegalArgumentException ex) {
+                    invalidAction = true;
+                }
+                assertTrue("非法动作(9)应被拒绝", invalidAction);
+            } finally {
+                try {
+                    client.stopWatchdog();
+                } catch (Throwable ignore) {
+                }
+            }
+
+            // 传感器趋势采样：从真实传感器读数记录采样点
+            IpmiSensorTrend trend = new IpmiSensorTrend();
+            List<Sensor> sensors = client.sensors();
+            long now = System.currentTimeMillis();
+            int recorded = 0;
+            for (Sensor sensor : sensors) {
+                if (sensor.reading().isPresent()) {
+                    trend.record(sensor.number(), sensor.reading().getAsDouble(), now);
+                    recorded++;
+                    assertEquals(1, trend.size(sensor.number()));
+                    assertEquals(sensor.reading().getAsDouble(),
+                            trend.samples(sensor.number()).get(0).getValue(), 0.001);
+                }
+            }
+            assertTrue("应至少记录一个带数值读数的传感器采样", recorded > 0);
+        } finally {
+            client.close();
+        }
+    }
+
     private static boolean isLocalSimulatorHost() {
         String h = host();
         return "127.0.0.1".equals(h) || "localhost".equalsIgnoreCase(h) || "::1".equals(h);

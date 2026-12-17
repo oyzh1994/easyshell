@@ -317,3 +317,25 @@
 .ipmi-maint-pane .combo-box .arrow {
     -fx-background-color: -color-fg-muted;
 }
+
+/* 传感器趋势图 */
+.ipmi-maint-pane .chart {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6;
+}
+
+.ipmi-maint-pane .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.ipmi-maint-pane .chart-vertical-grid-lines,
+.ipmi-maint-pane .chart-horizontal-grid-lines {
+    -fx-stroke: -color-border-muted;
+}
+
+.ipmi-maint-pane .axis {
+    -fx-tick-label-fill: -color-fg-muted;
+}

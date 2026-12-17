@@ -5,7 +5,9 @@ import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiDeviceTabController;
 import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTabController;
 import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTermTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXButton;
+import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
@@ -188,16 +190,38 @@ public class ShellIpmiTabFxmlTest {
         assertField(deviceController, "executeRawButton", FXButton.class);
         assertField(deviceController, "copyRawButton", FXButton.class);
 
+        // 新增：BMC 维护
+        assertField(deviceController, "selfTestButton", FXButton.class);
+        assertField(deviceController, "selfTestValue", FXLabel.class);
+        assertField(deviceController, "coldResetButton", FXButton.class);
+        assertField(deviceController, "warmResetButton", FXButton.class);
+        assertField(deviceController, "watchdogStatusValue", FXLabel.class);
+        assertField(deviceController, "watchdogUseCombo", FXComboBox.class);
+        assertField(deviceController, "watchdogActionCombo", FXComboBox.class);
+        assertField(deviceController, "watchdogTimeoutField", NumberTextField.class);
+        assertField(deviceController, "watchdogApplyButton", FXButton.class);
+        assertField(deviceController, "watchdogStopButton", FXButton.class);
+        assertField(deviceController, "watchdogResetButton", FXButton.class);
+
+        // 新增：传感器趋势
+        assertField(deviceController, "trendSensorCombo", FXComboBox.class);
+        assertField(deviceController, "trendSummaryLabel", FXLabel.class);
+        assertField(deviceController, "trendChart", FXLineChart.class);
+
         // 设备页内各子页动作按钮节点存在
         for (String id : new String[]{"sensorDetailButton", "clearSelButton", "bootApplyButton",
-                "syncTimeButton", "reportButton", "softShutdownButton"}) {
+                "syncTimeButton", "reportButton", "softShutdownButton", "selfTestButton",
+                "coldResetButton", "warmResetButton", "watchdogApplyButton", "trendChart"}) {
             assertNotNull("设备页应包含控件 " + id, rootNode.lookup("#" + id));
         }
         for (String handler : new String[]{"#fruDetail", "#copyFru", "#exportFru", "#copySel", "#exportSel",
                 "#clearSel", "#exportReport", "#softShutdown", "#applyBootDevice", "#syncBmcTime",
-                "#copyRawResult", "#executeRaw"}) {
+                "#copyRawResult", "#executeRaw", "#runSelfTest", "#coldReset", "#warmReset",
+                "#applyWatchdog", "#stopWatchdog", "#resetWatchdog"}) {
             assertTrue("设备页 FXML 应绑定动作 " + handler, deviceFxml.contains(handler));
         }
+        assertTrue("设备页应包含 BMC 维护标签", deviceFxml.contains("%shell.ipmi.bmcMaintenance"));
+        assertTrue("设备页应包含传感器趋势标签", deviceFxml.contains("%shell.ipmi.sensorTrend"));
 
         // 8 语言标签文案：zh_CN=服务器，zh_TW=伺服器，en=Server
         assertEquals("服务器", i18nValue("zh_CN", "shell.ipmi.deviceTab"));

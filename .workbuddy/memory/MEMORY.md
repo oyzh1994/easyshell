@@ -42,7 +42,8 @@
 
 - IPMI SOL 负载独占：同端点旧客户端未关闭会导致新客户端 `in use by another session`；`ShellIpmiClient` 用进程内 `ACTIVE_CLIENTS` + `openSolConsole` 冲突时释放同端点旧客户端 SOL/会话后重试，`close()` 幂等同步。终端刷新须先关闭旧终端并 `IOUtil.close(oldClient)` 再启动新客户端。
 
-- IPMI 连接表单：`hostIp` + `hostPort`（默认 623）拆分，保存仍拼 `host:port` 存 `ShellConnect.host`（IPv6 加方括号）；`ShellIpmiClient` 无额外连接参数，privilege/cipher suite 内部固定。\n
+- IPMI 连接表单：`hostIp` + `hostPort`（默认 623）拆分，保存仍拼 `host:port` 存 `ShellConnect.host`（IPv6 加方括号）；高级选项（加密套件默认 3/可选 2,3,7,8,11,12,16,17、特权级别 Administrator/Operator/User、消息超时 200-30000ms、重试 0-10）存 `ShellConnect.extras`（键 `ipmiCipherSuite/ipmiPrivilege/ipmiRetries/ipmiMessageTimeout`，读写统一走 `ShellIpmiOptions`），不扩展连接表字段；测试连接失败由 `IpmiDiagnosis` 分类（认证/套件不匹配/超时/端口不可达）并给出 8 语言排查建议（`IpmiDiagnosis.advice`）。
+- IPMI P1 维护与趋势（2026-12-18）：`ShellIpmiClient` 新增 `selfTest()/coldReset()/warmReset()`（0xC1→null 或抛 `UnsupportedOperationException`，冷热复位需确认）、`watchdog()/setWatchdog(...)/stopWatchdog()/resetWatchdog()`（Set 0x06/0x24 固定 6 字节 小端 countdown×100ms；ipmi_sim 只接受 action=0，其他动作回 0xCC；Reset 0x06/0x22 在模拟器 cc=0）；设备页新增「BMC 维护」「传感器趋势」子页（`IpmiSensorTrend` 每传感器环形缓冲 120 点，自动/手动刷新采样，`FXLineChart` 展示）。`IpmiSensorTrend`/`IpmiP1SupportTest`/`ShellIpmiConnectSupportTest` 覆盖选项与解析。
 ## 通用 JDBC 兼容驱动坑
 - ClickHouse 驱动不支持 `setAutoCommit(false)`，代理包装成 `UndeclaredThrowableException`（message=null 会让 `DBQueryResults.isSuccess()` 假绿、results 为 null）；`ShellJdbcClient.executeSql` 必须捕获并按自动提交继续，回滚也要捕获任意 `Exception`，异常消息为空时回退类名。
 - openGauss/Kingbase 的 `isValid` 复用带 queryTimeout 的 PreparedStatement，`killTimerTask` 偶发互锁导致测试永久挂住；`ShellJdbcConnManager` 对 `jdbc:opengauss:`/`jdbc:kingbase8:` 只做 `isClosed()` 校验（jstack 证据：`PgStatement.killTimerTask` TIMED_WAITING）。

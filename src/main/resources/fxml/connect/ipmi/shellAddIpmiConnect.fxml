@@ -17,6 +17,7 @@
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
 <?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
 <?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
@@ -133,6 +134,70 @@
                         <Insets left="30" top="5"/>
                     </VBox.margin>
                 </FXTextArea>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.ipmi.advanced">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <InfoLabel text="%shell.ipmi.cipherSuite">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXComboBox fx:id="cipherSuiteCombo" prefWidth="220" prefHeight="30"
+                            promptText="%shell.ipmi.cipherSuiteTip">
+                    <VBox.margin>
+                        <Insets left="30" top="5"/>
+                    </VBox.margin>
+                </FXComboBox>
+                <InfoLabel text="%shell.ipmi.privilege">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXComboBox fx:id="privilegeCombo" prefWidth="220" prefHeight="30"
+                            promptText="%shell.ipmi.privilegeTip">
+                    <VBox.margin>
+                        <Insets left="30" top="5"/>
+                    </VBox.margin>
+                </FXComboBox>
+                <InfoLabel text="%shell.ipmi.messageTimeout">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <NumberTextField fx:id="messageTimeout" realHeight="30" flexWidth="100% - 180"
+                                     min="200" max="30000" value="2000" require="true"
+                                     tipText="%shell.ipmi.messageTimeoutTip">
+                        <HBox.margin>
+                            <Insets left="30" top="5"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%shell.ipmi.millisecond">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
+                <InfoLabel text="%shell.ipmi.retries">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <NumberTextField fx:id="retries" realHeight="30" flexWidth="100% - 180"
+                                     min="0" max="10" value="2" require="true"
+                                     tipText="%shell.ipmi.retriesTip">
+                        <HBox.margin>
+                            <Insets left="30" top="5"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%shell.ipmi.times">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.proxy" fx:id="proxyTab">

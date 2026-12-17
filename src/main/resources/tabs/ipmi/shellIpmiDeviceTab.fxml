@@ -15,6 +15,10 @@
 <?import cn.oyzh.fx.gui.svg.glyph.StopSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.TimeSVGGlyph?>
 <?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.gui.text.field.NumberTextField?>
+<?import cn.oyzh.fx.plus.controls.chart.FXLineChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXButton?>
@@ -317,6 +321,95 @@
                             </FXButton>
                         </FXHBox>
                     </FXVBox>
+                </FXVBox>
+            </FXTab>
+            <FXTab closable="false" text="%shell.ipmi.bmcMaintenance">
+                <FXVBox flexWidth="100%" flexHeight="100%" styleClass="ipmi-maint-pane" spacing="10">
+                    <FXVBox styleClass="ipmi-panel" spacing="6">
+                        <FXLabel text="%shell.ipmi.selfTest" styleClass="ipmi-panel-title"/>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXButton fx:id="selfTestButton" text="%shell.ipmi.runSelfTest"
+                                      onMousePrimaryClicked="#runSelfTest" styleClass="ipmi-btn,ipmi-btn-primary">
+                                <graphic>
+                                    <PlaySVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                            <FXLabel fx:id="selfTestValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                    </FXVBox>
+                    <FXVBox styleClass="ipmi-panel" spacing="6">
+                        <FXLabel text="%shell.ipmi.bmcReset" styleClass="ipmi-panel-title"/>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXButton fx:id="coldResetButton" text="%shell.ipmi.coldReset"
+                                      onMousePrimaryClicked="#coldReset" styleClass="ipmi-btn,ipmi-btn-danger">
+                                <graphic>
+                                    <RestartSVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                            <FXButton fx:id="warmResetButton" text="%shell.ipmi.warmReset"
+                                      onMousePrimaryClicked="#warmReset" styleClass="ipmi-btn,ipmi-btn-warning">
+                                <graphic>
+                                    <ResetSVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                        </FXHBox>
+                        <FXLabel text="%shell.ipmi.resetNote" wrapText="true" styleClass="ipmi-kv-title"/>
+                    </FXVBox>
+                    <FXVBox styleClass="ipmi-panel" spacing="6">
+                        <FXLabel text="%shell.ipmi.watchdog" styleClass="ipmi-panel-title"/>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXLabel text="%shell.ipmi.watchdogStatus" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="watchdogStatusValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXLabel text="%shell.ipmi.watchdogUse" styleClass="ipmi-kv-title"/>
+                            <FXComboBox fx:id="watchdogUseCombo" realHeight="26" prefWidth="150"/>
+                            <FXLabel text="%shell.ipmi.watchdogAction" styleClass="ipmi-kv-title"/>
+                            <FXComboBox fx:id="watchdogActionCombo" realHeight="26" prefWidth="140"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXLabel text="%shell.ipmi.watchdogTimeout" styleClass="ipmi-kv-title"/>
+                            <NumberTextField fx:id="watchdogTimeoutField" realHeight="26" prefWidth="100"
+                                             min="1" max="6553" value="300" require="true"/>
+                            <FXLabel text="%base.second"/>
+                            <FXButton fx:id="watchdogApplyButton" text="%shell.ipmi.watchdogApply"
+                                      onMousePrimaryClicked="#applyWatchdog" styleClass="ipmi-btn,ipmi-btn-primary">
+                                <graphic>
+                                    <ApplySVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                            <FXButton fx:id="watchdogStopButton" text="%shell.ipmi.watchdogStop"
+                                      onMousePrimaryClicked="#stopWatchdog" styleClass="ipmi-btn">
+                                <graphic>
+                                    <StopSVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                            <FXButton fx:id="watchdogResetButton" text="%shell.ipmi.watchdogReset"
+                                      onMousePrimaryClicked="#resetWatchdog" styleClass="ipmi-btn">
+                                <graphic>
+                                    <ResetSVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                        </FXHBox>
+                    </FXVBox>
+                </FXVBox>
+            </FXTab>
+            <FXTab closable="false" text="%shell.ipmi.sensorTrend">
+                <FXVBox flexWidth="100%" flexHeight="100%" styleClass="ipmi-maint-pane" spacing="8">
+                    <FXHBox flexWidth="100%" realHeight="34" alignment="CENTER_LEFT" spacing="8">
+                        <FXLabel text="%shell.ipmi.trendSensor" styleClass="ipmi-kv-title"/>
+                        <FXComboBox fx:id="trendSensorCombo" realHeight="26" prefWidth="260"
+                                    promptText="%shell.ipmi.trendSensor"/>
+                        <FXLabel fx:id="trendSummaryLabel" styleClass="ipmi-kv-title"/>
+                    </FXHBox>
+                    <FXLineChart fx:id="trendChart" flexWidth="100%" flexHeight="100% - 44">
+                        <xAxis>
+                            <CategoryAxis/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="%shell.ipmi.reading"/>
+                        </yAxis>
+                    </FXLineChart>
                 </FXVBox>
             </FXTab>
             <FXTab closable="false" text="%shell.ipmi.raw">

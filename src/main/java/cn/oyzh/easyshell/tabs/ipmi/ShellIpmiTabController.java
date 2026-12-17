@@ -4,6 +4,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.ipmi.IpmiDiagnosis;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.tabs.ShellParentTabController;
 import cn.oyzh.easyshell.util.ShellClientUtil;
@@ -89,7 +90,8 @@ public class ShellIpmiTabController extends ShellParentTabController {
                     this.client.close();
                     MessageBox.warn(I18nHelper.connectFail()
                             + " errCode: " + this.client.getLastErrorCode()
-                            + " errLocation: " + this.client.getLastErrorLocation(), this.getWindow());
+                            + " errLocation: " + this.client.getLastErrorLocation()
+                            + "\n" + IpmiDiagnosis.advice(this.client.getLastError()), this.getWindow());
                     this.closeTab();
                     return;
                 }
@@ -107,8 +109,11 @@ public class ShellIpmiTabController extends ShellParentTabController {
                 });
             } catch (Throwable ex) {
                 if (!ThreadUtil.isInterrupted()) {
+                    // 取代说明：原直接弹出异常堆栈；现按 IPMI 诊断类别显示排查建议，保留日志便于定位
                     ex.printStackTrace();
-                    MessageBox.exception(ex, this.getWindow());
+                    Throwable cause = this.client != null && this.client.getLastError() != null
+                            ? this.client.getLastError() : ex;
+                    MessageBox.warn(I18nHelper.connectFail() + "\n" + IpmiDiagnosis.advice(cause), this.getWindow());
                 }
                 this.closeTab();
             }

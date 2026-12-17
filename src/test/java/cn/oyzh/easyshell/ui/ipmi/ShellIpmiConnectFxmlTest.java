@@ -3,7 +3,9 @@ package cn.oyzh.easyshell.ui.ipmi;
 import cn.oyzh.easyshell.controller.connect.ipmi.ShellAddIpmiConnectController;
 import cn.oyzh.easyshell.controller.connect.ipmi.ShellUpdateIpmiConnectController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.gui.text.field.PortTextField;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
@@ -71,6 +73,8 @@ public class ShellIpmiConnectFxmlTest {
             // 旧合拼地址字段应已移除
         }
         assertTrue("不应再保留合并的 host 字段", legacy == null);
+        // 高级选项控件（extras）绑定
+        assertAdvancedFields(result.getController());
     }
 
     /**
@@ -89,6 +93,36 @@ public class ShellIpmiConnectFxmlTest {
         hostPort.setAccessible(true);
         assertTrue("修改表单应绑定主机输入框", hostIp.get(result.getController()) instanceof ClearableTextField);
         assertTrue("修改表单应绑定端口输入框", hostPort.get(result.getController()) instanceof PortTextField);
+        assertAdvancedFields(result.getController());
+    }
+
+    /**
+     * 校验连接表单高级选项控件绑定与默认值
+     *
+     * @param controller 控制器
+     * @throws Exception 异常
+     */
+    private static void assertAdvancedFields(Object controller) throws Exception {
+        Field cipherField = controller.getClass().getDeclaredField("cipherSuiteCombo");
+        cipherField.setAccessible(true);
+        Object cipher = cipherField.get(controller);
+        assertTrue("加密套件应为 FXComboBox", cipher instanceof FXComboBox);
+        Field privilegeField = controller.getClass().getDeclaredField("privilegeCombo");
+        privilegeField.setAccessible(true);
+        Object privilege = privilegeField.get(controller);
+        assertTrue("特权级别应为 FXComboBox", privilege instanceof FXComboBox);
+        Field timeoutField = controller.getClass().getDeclaredField("messageTimeout");
+        timeoutField.setAccessible(true);
+        Object timeout = timeoutField.get(controller);
+        assertTrue("消息超时应为 NumberTextField", timeout instanceof NumberTextField);
+        assertEquals("消息超时默认值应为 2000ms", 2000L,
+                ((Number) ((NumberTextField) timeout).getValue()).longValue());
+        Field retriesField = controller.getClass().getDeclaredField("retries");
+        retriesField.setAccessible(true);
+        Object retries = retriesField.get(controller);
+        assertTrue("重试次数应为 NumberTextField", retries instanceof NumberTextField);
+        assertEquals("重试次数默认值应为 2", 2L,
+                ((Number) ((NumberTextField) retries).getValue()).longValue());
     }
 
     /**

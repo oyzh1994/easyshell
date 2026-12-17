@@ -2292,6 +2292,494 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取IPMI高级页签文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAdvanced() {
+        return text("shell.ipmi.advanced");
+    }
+
+    /**
+     * 获取IPMI加密套件文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiCipherSuite() {
+        return text("shell.ipmi.cipherSuite");
+    }
+
+    /**
+     * 获取IPMI加密套件提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiCipherSuiteTip() {
+        return text("shell.ipmi.cipherSuiteTip");
+    }
+
+    /**
+     * 获取IPMI特权级别文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiPrivilege() {
+        return text("shell.ipmi.privilege");
+    }
+
+    /**
+     * 获取IPMI特权级别提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiPrivilegeTip() {
+        return text("shell.ipmi.privilegeTip");
+    }
+
+    /**
+     * 获取IPMI消息超时文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiMessageTimeout() {
+        return text("shell.ipmi.messageTimeout");
+    }
+
+    /**
+     * 获取IPMI消息超时提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiMessageTimeoutTip() {
+        return text("shell.ipmi.messageTimeoutTip");
+    }
+
+    /**
+     * 获取IPMI重试次数文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRetries() {
+        return text("shell.ipmi.retries");
+    }
+
+    /**
+     * 获取IPMI重试次数提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRetriesTip() {
+        return text("shell.ipmi.retriesTip");
+    }
+
+    /**
+     * 获取毫秒单位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiMillisecond() {
+        return text("shell.ipmi.millisecond");
+    }
+
+    /**
+     * 获取次数单位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiTimes() {
+        return text("shell.ipmi.times");
+    }
+
+    /**
+     * 获取IPMI认证失败诊断文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiagnosisAuth() {
+        return text("shell.ipmi.diagnosisAuth");
+    }
+
+    /**
+     * 获取IPMI加密套件协商失败诊断文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiagnosisCipher() {
+        return text("shell.ipmi.diagnosisCipher");
+    }
+
+    /**
+     * 获取IPMI连接超时诊断文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiagnosisTimeout() {
+        return text("shell.ipmi.diagnosisTimeout");
+    }
+
+    /**
+     * 获取IPMI端口不可达诊断文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiagnosisUnreachable() {
+        return text("shell.ipmi.diagnosisUnreachable");
+    }
+
+    /**
+     * 获取IPMI未知错误诊断文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiagnosisUnknown() {
+        return text("shell.ipmi.diagnosisUnknown");
+    }
+
+    /**
+     * 获取BMC维护文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBmcMaintenance() {
+        return text("shell.ipmi.bmcMaintenance");
+    }
+
+    /**
+     * 获取BMC自检文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelfTest() {
+        return text("shell.ipmi.selfTest");
+    }
+
+    /**
+     * 获取执行BMC自检文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRunSelfTest() {
+        return text("shell.ipmi.runSelfTest");
+    }
+
+    /**
+     * 获取BMC自检通过文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelfTestPassed() {
+        return text("shell.ipmi.selfTestPassed");
+    }
+
+    /**
+     * 获取BMC自检未实现文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelfTestNotImplemented() {
+        return text("shell.ipmi.selfTestNotImplemented");
+    }
+
+    /**
+     * 获取BMC自检损坏文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelfTestCorrupted() {
+        return text("shell.ipmi.selfTestCorrupted");
+    }
+
+    /**
+     * 获取BMC自检致命错误文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelfTestFatal() {
+        return text("shell.ipmi.selfTestFatal");
+    }
+
+    /**
+     * 获取BMC复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBmcReset() {
+        return text("shell.ipmi.bmcReset");
+    }
+
+    /**
+     * 获取BMC冷复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiColdReset() {
+        return text("shell.ipmi.coldReset");
+    }
+
+    /**
+     * 获取BMC热复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWarmReset() {
+        return text("shell.ipmi.warmReset");
+    }
+
+    /**
+     * 获取确认BMC冷复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmColdReset() {
+        return text("shell.ipmi.confirmColdReset");
+    }
+
+    /**
+     * 获取确认BMC热复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmWarmReset() {
+        return text("shell.ipmi.confirmWarmReset");
+    }
+
+    /**
+     * 获取BMC复位说明文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiResetNote() {
+        return text("shell.ipmi.resetNote");
+    }
+
+    /**
+     * 获取看门狗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdog() {
+        return text("shell.ipmi.watchdog");
+    }
+
+    /**
+     * 获取看门狗状态文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogStatus() {
+        return text("shell.ipmi.watchdogStatus");
+    }
+
+    /**
+     * 获取看门狗用途文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUse() {
+        return text("shell.ipmi.watchdogUse");
+    }
+
+    /**
+     * 获取看门狗超时动作文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogAction() {
+        return text("shell.ipmi.watchdogAction");
+    }
+
+    /**
+     * 获取看门狗超时时间文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogTimeout() {
+        return text("shell.ipmi.watchdogTimeout");
+    }
+
+    /**
+     * 获取设置看门狗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogApply() {
+        return text("shell.ipmi.watchdogApply");
+    }
+
+    /**
+     * 获取停止看门狗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogStop() {
+        return text("shell.ipmi.watchdogStop");
+    }
+
+    /**
+     * 获取重置看门狗倒计时文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogReset() {
+        return text("shell.ipmi.watchdogReset");
+    }
+
+    /**
+     * 获取看门狗运行中文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogRunning() {
+        return text("shell.ipmi.watchdogRunning");
+    }
+
+    /**
+     * 获取看门狗已停止文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogStopped() {
+        return text("shell.ipmi.watchdogStopped");
+    }
+
+    /**
+     * 获取看门狗未启用文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogNotConfigured() {
+        return text("shell.ipmi.watchdogNotConfigured");
+    }
+
+    /**
+     * 获取看门狗不支持文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUnsupported() {
+        return text("shell.ipmi.watchdogUnsupported");
+    }
+
+    /**
+     * 获取看门狗无动作文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogNoAction() {
+        return text("shell.ipmi.watchdogNoAction");
+    }
+
+    /**
+     * 获取看门狗硬复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogHardReset() {
+        return text("shell.ipmi.watchdogHardReset");
+    }
+
+    /**
+     * 获取看门狗下电文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogPowerDown() {
+        return text("shell.ipmi.watchdogPowerDown");
+    }
+
+    /**
+     * 获取看门狗电源循环文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogPowerCycle() {
+        return text("shell.ipmi.watchdogPowerCycle");
+    }
+
+    /**
+     * 获取看门狗用途:BIOS FRB2文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUseBiosFrb2() {
+        return text("shell.ipmi.watchdogUseBiosFrb2");
+    }
+
+    /**
+     * 获取看门狗用途:BIOS POST文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUseBiosPost() {
+        return text("shell.ipmi.watchdogUseBiosPost");
+    }
+
+    /**
+     * 获取看门狗用途:OS加载文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUseOsLoad() {
+        return text("shell.ipmi.watchdogUseOsLoad");
+    }
+
+    /**
+     * 获取看门狗用途:SMS/OS文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUseSmsOs() {
+        return text("shell.ipmi.watchdogUseSmsOs");
+    }
+
+    /**
+     * 获取看门狗用途:OEM文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatchdogUseOem() {
+        return text("shell.ipmi.watchdogUseOem");
+    }
+
+    /**
+     * 获取传感器趋势文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSensorTrend() {
+        return text("shell.ipmi.sensorTrend");
+    }
+
+    /**
+     * 获取趋势传感器文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiTrendSensor() {
+        return text("shell.ipmi.trendSensor");
+    }
+
+    /**
+     * 获取趋势无数据文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiTrendNoData() {
+        return text("shell.ipmi.trendNoData");
+    }
+
+    /**
+     * 获取趋势采样摘要文本
+     *
+     * @param total 采样点数
+     * @param max   最大点数
+     * @return 结果字符串
+     */
+    public static String ipmiTrendSummary(Object total, Object max) {
+        return text("shell.ipmi.trendSummary", total, max);
+    }
+
+    /**
      * 获取文本
      *
      * @param key 键

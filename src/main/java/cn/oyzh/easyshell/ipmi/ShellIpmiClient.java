@@ -93,6 +93,11 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
     private static final long MIN_OPERATION_TIMEOUT_MS = 20000L;
 
     /**
+     * 完成码：命令不支持/非法命令
+     */
+    private static final int COMPLETION_CODE_INVALID_COMMAND = 0xC1;
+
+    /**
      * 当前进程内活跃的 IPMI 客户端（用于 SOL 负载被同端点旧会话占用时的接管释放）
      */
     private static final Set<ShellIpmiClient> ACTIVE_CLIENTS = ConcurrentHashMap.newKeySet();
@@ -166,23 +171,31 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
                 timeoutMs = 5000;
             }
             Duration deadline = Duration.ofMillis(timeoutMs);
-            long messageTimeoutMs = Math.max(500L, Math.min(MAX_MESSAGE_TIMEOUT_MS, timeoutMs / 2L));
+            String user = this.shellConnect.getUser();
+            String password = this.shellConnect.getPassword();
+            // 取代说明：原固定使用 Administrator 特权、套件 3、重试 MESSAGE_RETRIES 与
+            // min(2000, 连接超时/2) 的消息超时；现从 ShellConnect.extras 读取高级选项
+            // （ShellIpmiOptions），缺省值保持与原行为一致（套件 3、Administrator、重试 2、
+            // 消息超时 2000ms），且消息超时不超过连接超时以避免校验阶段被外层提前中断。
+            int cipherSuite = ShellIpmiOptions.getCipherSuite(this.shellConnect);
+            PrivilegeLevel privilege = ShellIpmiOptions.getPrivilege(this.shellConnect);
+            int retries = ShellIpmiOptions.getRetries(this.shellConnect);
+            long messageTimeoutMs = Math.max(ShellIpmiOptions.MIN_MESSAGE_TIMEOUT_MS,
+                    Math.min(ShellIpmiOptions.getMessageTimeout(this.shellConnect), Math.min(timeoutMs, ShellIpmiOptions.MAX_MESSAGE_TIMEOUT_MS)));
             long operationTimeoutMs = Math.max(timeoutMs, MIN_OPERATION_TIMEOUT_MS);
             int port = this.shellConnect.hostPort();
             if (port <= 0) {
                 port = DEFAULT_PORT;
             }
-            String user = this.shellConnect.getUser();
-            String password = this.shellConnect.getPassword();
             IpmiClient client = IpmiClient.builder(this.shellConnect.hostIp())
                     .port(port)
                     .credentials(user == null ? "" : user,
                             password == null ? new char[0] : password.toCharArray())
-                    .privilege(PrivilegeLevel.Administrator)
-                    .cipherSuite(DEFAULT_CIPHER_SUITE)
+                    .privilege(privilege)
+                    .cipherSuite(cipherSuite)
                     .timeout(Duration.ofMillis(operationTimeoutMs))
                     .messageTimeout(Duration.ofMillis(messageTimeoutMs))
-                    .retries(MESSAGE_RETRIES)
+                    .retries(retries)
                     .keepAlive(KEEP_ALIVE_INTERVAL)
                     .build();
             this.ipmiClient = client;
@@ -342,6 +355,11 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
             if (client == this || !client.isConnected()) {
                 continue;
             }
+            // 仅接管同一连接的旧会话（刷新重连/快速重连），避免测试连接或其它连接标签页
+            // 抢占已有终端正在使用的 SOL 负载；不同连接共用同一 BMC 时 SOL 占用由 BMC 仲裁
+            if (!sameConnection(client.shellConnect, this.shellConnect)) {
+                continue;
+            }
             String otherHost = client.shellConnect.hostIp();
             int otherPort = client.shellConnect.hostPort();
             if (otherPort <= 0) {
@@ -353,6 +371,26 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
             }
         }
         return peers;
+    }
+
+    /**
+     * 判断两个连接配置是否指向同一连接记录（同一对象或相同非空 ID）。
+     *
+     * @param first  连接1
+     * @param second 连接2
+     * @return 同一连接返回 true
+     */
+    private static boolean sameConnection(ShellConnect first, ShellConnect second) {
+        if (first == second) {
+            return true;
+        }
+        if (first == null || second == null) {
+            return false;
+        }
+        String firstId = first.getId();
+        String secondId = second.getId();
+        return firstId != null && !firstId.isBlank()
+                && firstId.equals(secondId);
     }
 
     /**
@@ -652,6 +690,166 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
     }
 
     /**
+     * BMC 自检（Get Self Test Results，App 0x06/0x04）。
+     *
+     * @return 自检结果，BMC 不支持该命令（0xC1）时返回 null
+     */
+    public IpmiSelfTestResult selfTest() {
+        RawResponse response = this.raw(0x06, 0x04);
+        int code = response.rawCompletionCode();
+        if (code == COMPLETION_CODE_INVALID_COMMAND) {
+            return null;
+        }
+        if (code != 0) {
+            throw new IllegalStateException(String.format(
+                    "Get Self Test Results failed, completion code 0x%02X", code));
+        }
+        return IpmiSelfTestResult.parse(response.data());
+    }
+
+    /**
+     * BMC 冷复位（Cold Reset，App 0x06/0x02）。
+     *
+     * @throws UnsupportedOperationException BMC 不支持该命令时抛出
+     */
+    public void coldReset() {
+        this.resetCommand(0x02, "Cold Reset");
+    }
+
+    /**
+     * BMC 热复位（Warm Reset，App 0x06/0x03）。
+     *
+     * @throws UnsupportedOperationException BMC 不支持该命令时抛出
+     */
+    public void warmReset() {
+        this.resetCommand(0x03, "Warm Reset");
+    }
+
+    /**
+     * 发送 BMC 复位命令。
+     *
+     * @param command 命令码
+     * @param name    命令名称
+     */
+    private void resetCommand(int command, String name) {
+        RawResponse response = this.raw(0x06, command);
+        int code = response.rawCompletionCode();
+        if (code == COMPLETION_CODE_INVALID_COMMAND) {
+            throw new UnsupportedOperationException(name + " is not supported by the BMC (completion code 0xC1)");
+        }
+        if (code != 0) {
+            throw new IllegalStateException(String.format("%s failed, completion code 0x%02X", name, code));
+        }
+    }
+
+    /**
+     * 获取看门狗状态（Get Watchdog Timer，App 0x06/0x25）。
+     *
+     * @return 看门狗状态，BMC 不支持该命令（0xC1）时返回 null
+     */
+    public IpmiWatchdog watchdog() {
+        RawResponse response = this.raw(0x06, 0x25);
+        int code = response.rawCompletionCode();
+        if (code == COMPLETION_CODE_INVALID_COMMAND) {
+            return null;
+        }
+        if (code != 0) {
+            throw new IllegalStateException(String.format(
+                    "Get Watchdog Timer failed, completion code 0x%02X", code));
+        }
+        return IpmiWatchdog.parse(response.data());
+    }
+
+    /**
+     * 设置看门狗（Set Watchdog Timer，App 0x06/0x24）。
+     *
+     * @param use                   用途（1-5，见 IpmiWatchdog.USE_*）
+     * @param action                超时动作（0-3，见 IpmiWatchdog.ACTION_*）
+     * @param preTimeoutInterval    预超时间隔（秒）
+     * @param preTimeoutInterrupt   预超时中断类型（0-3，见 IpmiWatchdog.PRE_*）
+     * @param countdownSeconds      超时倒计时（秒），0 表示停止
+     * @throws UnsupportedOperationException BMC 不支持该命令时抛出
+     */
+    public void setWatchdog(int use, int action, int preTimeoutInterval, int preTimeoutInterrupt,
+                            double countdownSeconds) {
+        if (use < IpmiWatchdog.USE_BIOS_FRB2 || use > IpmiWatchdog.USE_OEM) {
+            throw new IllegalArgumentException("Invalid watchdog timer use: " + use);
+        }
+        if (action < IpmiWatchdog.ACTION_NONE || action > IpmiWatchdog.ACTION_POWER_CYCLE) {
+            throw new IllegalArgumentException("Invalid watchdog timeout action: " + action);
+        }
+        if (preTimeoutInterrupt < IpmiWatchdog.PRE_NONE || preTimeoutInterrupt > IpmiWatchdog.PRE_MESSAGING) {
+            throw new IllegalArgumentException("Invalid pre-timeout interrupt: " + preTimeoutInterrupt);
+        }
+        int rawCountdown = (int) Math.round(Math.max(0, countdownSeconds) * 10.0);
+        rawCountdown = Math.max(0, Math.min(0xFFFF, rawCountdown));
+        int preInterval = Math.max(0, Math.min(0xFF, preTimeoutInterval));
+        int actionFlags = (action & 0x07) | ((preTimeoutInterrupt & 0x07) << 4);
+        RawResponse response = this.raw(0x06, 0x24,
+                use & 0x07,
+                actionFlags,
+                preInterval,
+                0x00,
+                rawCountdown & 0xFF,
+                (rawCountdown >> 8) & 0xFF);
+        int code = response.rawCompletionCode();
+        if (code == COMPLETION_CODE_INVALID_COMMAND) {
+            throw new UnsupportedOperationException(
+                    "Set Watchdog Timer is not supported by the BMC (completion code 0xC1)");
+        }
+        if (code != 0) {
+            throw new IllegalStateException(String.format(
+                    "Set Watchdog Timer failed, completion code 0x%02X", code));
+        }
+    }
+
+    /**
+     * 设置看门狗（无预超时中断）。
+     *
+     * @param use              用途（1-5）
+     * @param action           超时动作（0-3）
+     * @param countdownSeconds 超时倒计时（秒）
+     */
+    public void setWatchdog(int use, int action, double countdownSeconds) {
+        this.setWatchdog(use, action, 0, IpmiWatchdog.PRE_NONE, countdownSeconds);
+    }
+
+    /**
+     * 停止看门狗（保留当前用途，倒计时清零）。
+     */
+    public void stopWatchdog() {
+        int use = IpmiWatchdog.USE_SMS_OS;
+        try {
+            IpmiWatchdog current = this.watchdog();
+            if (current != null && current.getTimerUse() >= IpmiWatchdog.USE_BIOS_FRB2
+                    && current.getTimerUse() <= IpmiWatchdog.USE_OEM) {
+                use = current.getTimerUse();
+            }
+        } catch (RuntimeException ex) {
+            JulLog.debug("IPMI watchdog query before stop failed: {}", ex.getMessage());
+        }
+        this.setWatchdog(use, IpmiWatchdog.ACTION_NONE, 0, IpmiWatchdog.PRE_NONE, 0);
+    }
+
+    /**
+     * 重置看门狗倒计时（Reset Watchdog Timer，App 0x06/0x22）。
+     *
+     * @throws UnsupportedOperationException BMC 不支持该命令时抛出
+     */
+    public void resetWatchdog() {
+        RawResponse response = this.raw(0x06, 0x22);
+        int code = response.rawCompletionCode();
+        if (code == COMPLETION_CODE_INVALID_COMMAND) {
+            throw new UnsupportedOperationException(
+                    "Reset Watchdog Timer is not supported by the BMC (completion code 0xC1)");
+        }
+        if (code != 0) {
+            throw new IllegalStateException(String.format(
+                    "Reset Watchdog Timer failed, completion code 0x%02X", code));
+        }
+    }
+
+    /**
      * 发送原始 IPMI 命令
      *
      * @param networkFunction 网络功能码
@@ -777,6 +975,15 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
      */
     public Throwable getLastError() {
         return this.lastError;
+    }
+
+    /**
+     * 获取最近一次连接失败的诊断类别
+     *
+     * @return 诊断类别
+     */
+    public IpmiDiagnosis.Category getLastDiagnosis() {
+        return IpmiDiagnosis.diagnose(this.lastError);
     }
 
     @Override

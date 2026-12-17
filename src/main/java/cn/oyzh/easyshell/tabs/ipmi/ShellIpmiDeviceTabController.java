@@ -10,15 +10,20 @@ import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
 import cn.oyzh.easyshell.ipmi.IpmiFruRow;
 import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
 import cn.oyzh.easyshell.ipmi.IpmiSelRow;
+import cn.oyzh.easyshell.ipmi.IpmiSelfTestResult;
 import cn.oyzh.easyshell.ipmi.IpmiSensorRow;
+import cn.oyzh.easyshell.ipmi.IpmiSensorTrend;
+import cn.oyzh.easyshell.ipmi.IpmiWatchdog;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiFormatter;
 import cn.oyzh.easyshell.store.ipmi.ShellIpmiRawHistoryStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.button.FXButton;
+import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
@@ -40,6 +45,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.TableRow;
+import javafx.scene.chart.XYChart;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import org.metricshub.ipmi.client.ChassisStatus;
@@ -70,6 +76,7 @@ import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalDouble;
 import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -106,6 +113,22 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     private static final IpmiBootDevice[] BOOT_DEVICES = {
             IpmiBootDevice.NONE, IpmiBootDevice.HDD, IpmiBootDevice.PXE, IpmiBootDevice.CDROM, IpmiBootDevice.BIOS
+    };
+
+    /**
+     * 看门狗用途代码顺序（与下拉框一致）
+     */
+    private static final int[] WATCHDOG_USES = {
+            IpmiWatchdog.USE_BIOS_FRB2, IpmiWatchdog.USE_BIOS_POST, IpmiWatchdog.USE_OS_LOAD,
+            IpmiWatchdog.USE_SMS_OS, IpmiWatchdog.USE_OEM
+    };
+
+    /**
+     * 看门狗超时动作代码顺序（与下拉框一致）
+     */
+    private static final int[] WATCHDOG_ACTIONS = {
+            IpmiWatchdog.ACTION_NONE, IpmiWatchdog.ACTION_HARD_RESET,
+            IpmiWatchdog.ACTION_POWER_DOWN, IpmiWatchdog.ACTION_POWER_CYCLE
     };
 
     /**
@@ -357,6 +380,90 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private FXButton syncTimeButton;
 
     /**
+     * 执行 BMC 自检按钮
+     */
+    @FXML
+    private FXButton selfTestButton;
+
+    /**
+     * BMC 自检结果
+     */
+    @FXML
+    private FXLabel selfTestValue;
+
+    /**
+     * BMC 冷复位按钮
+     */
+    @FXML
+    private FXButton coldResetButton;
+
+    /**
+     * BMC 热复位按钮
+     */
+    @FXML
+    private FXButton warmResetButton;
+
+    /**
+     * 看门狗状态
+     */
+    @FXML
+    private FXLabel watchdogStatusValue;
+
+    /**
+     * 看门狗用途下拉框
+     */
+    @FXML
+    private FXComboBox<String> watchdogUseCombo;
+
+    /**
+     * 看门狗超时动作下拉框
+     */
+    @FXML
+    private FXComboBox<String> watchdogActionCombo;
+
+    /**
+     * 看门狗超时时间（秒）
+     */
+    @FXML
+    private NumberTextField watchdogTimeoutField;
+
+    /**
+     * 应用看门狗设置按钮
+     */
+    @FXML
+    private FXButton watchdogApplyButton;
+
+    /**
+     * 停止看门狗按钮
+     */
+    @FXML
+    private FXButton watchdogStopButton;
+
+    /**
+     * 重置看门狗倒计时按钮
+     */
+    @FXML
+    private FXButton watchdogResetButton;
+
+    /**
+     * 趋势传感器下拉框
+     */
+    @FXML
+    private FXComboBox<String> trendSensorCombo;
+
+    /**
+     * 趋势摘要标签
+     */
+    @FXML
+    private FXLabel trendSummaryLabel;
+
+    /**
+     * 传感器趋势折线图
+     */
+    @FXML
+    private FXLineChart<String, Number> trendChart;
+
+    /**
      * 原始命令输入框
      */
     @FXML
@@ -473,6 +580,31 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private IpmiBootSetting lastBootSetting;
 
     /**
+     * 传感器读数趋势采样（内存环形缓冲）
+     */
+    private final IpmiSensorTrend sensorTrend = new IpmiSensorTrend();
+
+    /**
+     * 趋势时间格式
+     */
+    private final SimpleDateFormat trendTimeFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
+
+    /**
+     * 趋势下拉框与传感器编号对应列表
+     */
+    private final List<Integer> trendSensorNumbers = new ArrayList<>();
+
+    /**
+     * 趋势下拉框更新中标志
+     */
+    private boolean trendRefreshing;
+
+    /**
+     * 看门狗下拉框已按当前状态同步标志
+     */
+    private boolean watchdogSynced;
+
+    /**
      * 获取IPMI客户端
      *
      * @return IPMI客户端
@@ -528,6 +660,9 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     public void replaceClient(ShellIpmiClient client) {
         this.client = client;
+        this.sensorTrend.clear();
+        this.trendSensorNumbers.clear();
+        this.watchdogSynced = false;
         FXUtil.runWait(() -> {
             this.updateConnectionBadge();
             if (this.root != null && this.root.isSelected()) {
@@ -670,6 +805,30 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 Platform.runLater(() -> this.rawHistoryCombo.getSelectionModel().clearSelection());
             });
         }
+        if (this.watchdogUseCombo != null) {
+            this.watchdogUseCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiWatchdogUseBiosFrb2(),
+                    ShellI18nHelper.ipmiWatchdogUseBiosPost(),
+                    ShellI18nHelper.ipmiWatchdogUseOsLoad(),
+                    ShellI18nHelper.ipmiWatchdogUseSmsOs(),
+                    ShellI18nHelper.ipmiWatchdogUseOem()));
+            this.watchdogUseCombo.getSelectionModel().select(3);
+        }
+        if (this.watchdogActionCombo != null) {
+            this.watchdogActionCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiWatchdogNoAction(),
+                    ShellI18nHelper.ipmiWatchdogHardReset(),
+                    ShellI18nHelper.ipmiWatchdogPowerDown(),
+                    ShellI18nHelper.ipmiWatchdogPowerCycle()));
+            this.watchdogActionCombo.getSelectionModel().select(1);
+        }
+        if (this.trendSensorCombo != null) {
+            this.trendSensorCombo.getSelectionModel().selectedIndexProperty().addListener((obs, oldValue, newValue) -> {
+                if (!this.trendRefreshing) {
+                    this.renderTrend();
+                }
+            });
+        }
     }
 
     @Override
@@ -757,6 +916,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         String restartCause = null;
         Instant selTime = null;
         IpmiBootSetting boot = null;
+        IpmiWatchdog watchdog = null;
         List<String> errors = new ArrayList<>();
         try {
             device = current.deviceId();
@@ -803,6 +963,19 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         } catch (Throwable ex) {
             errors.add(message(ex));
         }
+        try {
+            watchdog = current.watchdog();
+        } catch (Throwable ex) {
+            errors.add(message(ex));
+        }
+        // 传感器读数趋势采样：仅记录具有数值读数的传感器
+        long sampleTime = System.currentTimeMillis();
+        for (Sensor sensor : sensors) {
+            OptionalDouble reading = sensor.reading();
+            if (reading != null && reading.isPresent()) {
+                this.sensorTrend.record(sensor.number(), reading.getAsDouble(), sampleTime);
+            }
+        }
         DeviceId finalDevice = device;
         ChassisStatus finalChassis = chassis;
         List<Sensor> finalSensors = sensors;
@@ -812,6 +985,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         String finalRestartCause = restartCause;
         Instant finalSelTime = selTime;
         IpmiBootSetting finalBoot = boot;
+        IpmiWatchdog finalWatchdog = watchdog;
         FXUtil.runWait(() -> {
             // 刷新期间终端重连替换了客户端时，丢弃旧客户端的采集结果，避免覆盖新状态
             if (this.client == null || this.client != current) {
@@ -841,6 +1015,9 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             this.applySensorFilter();
             this.applySelFilter();
             this.renderBootSetting(finalBoot);
+            this.renderWatchdog(finalWatchdog);
+            this.syncTrendSensors(finalSensors);
+            this.renderTrend();
             this.updateConnectionBadge();
         });
         if (errors.isEmpty()) {
@@ -1258,6 +1435,406 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshing.set(false);
             }
         });
+    }
+
+    /**
+     * 执行 BMC 自检（Get Self Test Results）
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void runSelfTest(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                IpmiSelfTestResult result = current.selfTest();
+                String text = selfTestText(result);
+                FXUtil.runWait(() -> {
+                    if (this.selfTestValue != null) {
+                        this.selfTestValue.setText(text);
+                    }
+                });
+                if (result == null) {
+                    MessageBox.warn(ShellI18nHelper.ipmiUnsupported(), this.getWindow());
+                } else if (result.isPassed()) {
+                    MessageBox.okToast(text, this.getWindow());
+                } else {
+                    MessageBox.warn(text, this.getWindow());
+                }
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 转换 BMC 自检结果文本
+     *
+     * @param result 自检结果
+     * @return 文本
+     */
+    private static String selfTestText(IpmiSelfTestResult result) {
+        if (result == null) {
+            return ShellI18nHelper.ipmiUnsupported();
+        }
+        String base;
+        if (result.isPassed()) {
+            base = ShellI18nHelper.ipmiSelfTestPassed();
+        } else if (result.isNotImplemented()) {
+            base = ShellI18nHelper.ipmiSelfTestNotImplemented();
+        } else if (result.isCorrupted()) {
+            base = ShellI18nHelper.ipmiSelfTestCorrupted();
+        } else if (result.isFatal()) {
+            base = ShellI18nHelper.ipmiSelfTestFatal();
+        } else {
+            base = String.format(Locale.ROOT, "0x%02X", result.getResult());
+        }
+        List<String> problems = result.problems();
+        if (!problems.isEmpty()) {
+            base += " (" + String.join(", ", problems) + ")";
+        }
+        return base;
+    }
+
+    /**
+     * BMC 冷复位
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void coldReset(MouseEvent event) {
+        this.confirmBmcReset(true);
+    }
+
+    /**
+     * BMC 热复位
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void warmReset(MouseEvent event) {
+        this.confirmBmcReset(false);
+    }
+
+    /**
+     * 确认并执行 BMC 复位
+     *
+     * @param cold true 冷复位，false 热复位
+     */
+    private void confirmBmcReset(boolean cold) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        String confirm = cold ? ShellI18nHelper.ipmiConfirmColdReset() : ShellI18nHelper.ipmiConfirmWarmReset();
+        if (!MessageBox.confirm(confirm, this.getWindow())) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                if (cold) {
+                    current.coldReset();
+                } else {
+                    current.warmReset();
+                }
+                MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+            } catch (UnsupportedOperationException ex) {
+                MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 应用看门狗设置（Set Watchdog Timer）
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void applyWatchdog(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        int useIndex = this.selectedIndex(this.watchdogUseCombo, 3);
+        int use = WATCHDOG_USES[Math.max(0, Math.min(WATCHDOG_USES.length - 1, useIndex))];
+        int actionIndex = this.selectedIndex(this.watchdogActionCombo, 1);
+        int action = WATCHDOG_ACTIONS[Math.max(0, Math.min(WATCHDOG_ACTIONS.length - 1, actionIndex))];
+        int seconds = this.watchdogTimeoutField == null ? 0 : this.watchdogTimeoutField.getIntValue();
+        if (seconds <= 0) {
+            MessageBox.warn(I18nHelper.contentCanNotEmpty(), this.getWindow());
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                current.setWatchdog(use, action, seconds);
+                this.refreshData(false);
+                MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+            } catch (UnsupportedOperationException ex) {
+                MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 停止看门狗
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void stopWatchdog(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                current.stopWatchdog();
+                this.refreshData(false);
+                MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+            } catch (UnsupportedOperationException ex) {
+                MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 重置看门狗倒计时
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void resetWatchdog(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                current.resetWatchdog();
+                this.refreshData(false);
+                MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+            } catch (UnsupportedOperationException ex) {
+                MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 渲染看门狗状态
+     *
+     * @param watchdog 看门狗状态
+     */
+    private void renderWatchdog(IpmiWatchdog watchdog) {
+        if (this.watchdogStatusValue == null) {
+            return;
+        }
+        if (watchdog == null) {
+            this.watchdogStatusValue.setText(ShellI18nHelper.ipmiWatchdogUnsupported());
+            return;
+        }
+        if (!watchdog.isRunning()) {
+            this.watchdogStatusValue.setText(ShellI18nHelper.ipmiWatchdogNotConfigured());
+            return;
+        }
+        String status = String.format(Locale.ROOT, "%s · %s · %s · %s %.1fs / %.1fs",
+                ShellI18nHelper.ipmiWatchdogRunning(),
+                watchdogUseName(watchdog.getTimerUse()),
+                watchdogActionName(watchdog.getTimeoutAction()),
+                ShellI18nHelper.ipmiWatchdogTimeout(),
+                watchdog.getPresentCountdownSeconds(),
+                watchdog.getInitialCountdownSeconds());
+        this.watchdogStatusValue.setText(status);
+        if (!this.watchdogSynced) {
+            this.watchdogSynced = true;
+            int useIndex = 0;
+            for (int i = 0; i < WATCHDOG_USES.length; i++) {
+                if (WATCHDOG_USES[i] == watchdog.getTimerUse()) {
+                    useIndex = i;
+                    break;
+                }
+            }
+            if (this.watchdogUseCombo != null) {
+                this.watchdogUseCombo.getSelectionModel().select(useIndex);
+            }
+            int actionIndex = 0;
+            for (int i = 0; i < WATCHDOG_ACTIONS.length; i++) {
+                if (WATCHDOG_ACTIONS[i] == watchdog.getTimeoutAction()) {
+                    actionIndex = i;
+                    break;
+                }
+            }
+            if (this.watchdogActionCombo != null) {
+                this.watchdogActionCombo.getSelectionModel().select(actionIndex);
+            }
+            if (this.watchdogTimeoutField != null && watchdog.getInitialCountdownSeconds() > 0) {
+                this.watchdogTimeoutField.setValue((int) Math.max(1,
+                        Math.round(watchdog.getInitialCountdownSeconds())));
+            }
+        }
+    }
+
+    /**
+     * 看门狗用途文本
+     *
+     * @param use 用途代码
+     * @return 文本
+     */
+    private static String watchdogUseName(int use) {
+        return switch (use) {
+            case IpmiWatchdog.USE_BIOS_FRB2 -> ShellI18nHelper.ipmiWatchdogUseBiosFrb2();
+            case IpmiWatchdog.USE_BIOS_POST -> ShellI18nHelper.ipmiWatchdogUseBiosPost();
+            case IpmiWatchdog.USE_OS_LOAD -> ShellI18nHelper.ipmiWatchdogUseOsLoad();
+            case IpmiWatchdog.USE_SMS_OS -> ShellI18nHelper.ipmiWatchdogUseSmsOs();
+            case IpmiWatchdog.USE_OEM -> ShellI18nHelper.ipmiWatchdogUseOem();
+            default -> "-";
+        };
+    }
+
+    /**
+     * 看门狗超时动作文本
+     *
+     * @param action 动作代码
+     * @return 文本
+     */
+    private static String watchdogActionName(int action) {
+        return switch (action) {
+            case IpmiWatchdog.ACTION_NONE -> ShellI18nHelper.ipmiWatchdogNoAction();
+            case IpmiWatchdog.ACTION_HARD_RESET -> ShellI18nHelper.ipmiWatchdogHardReset();
+            case IpmiWatchdog.ACTION_POWER_DOWN -> ShellI18nHelper.ipmiWatchdogPowerDown();
+            case IpmiWatchdog.ACTION_POWER_CYCLE -> ShellI18nHelper.ipmiWatchdogPowerCycle();
+            default -> "-";
+        };
+    }
+
+    /**
+     * 同步趋势传感器下拉项
+     *
+     * @param sensors 传感器列表
+     */
+    private void syncTrendSensors(List<Sensor> sensors) {
+        if (this.trendSensorCombo == null) {
+            return;
+        }
+        List<Integer> numbers = new ArrayList<>();
+        List<String> items = new ArrayList<>();
+        if (sensors != null) {
+            for (Sensor sensor : sensors) {
+                OptionalDouble reading = sensor.reading();
+                if (reading != null && reading.isPresent()) {
+                    numbers.add(sensor.number());
+                    String name = sensor.name();
+                    if (name == null || name.isBlank()) {
+                        name = "#" + sensor.number();
+                    }
+                    items.add(sensor.number() + " - " + name);
+                }
+            }
+        }
+        if (numbers.equals(this.trendSensorNumbers) && this.trendSensorCombo.getItems() != null
+                && this.trendSensorCombo.getItems().size() == items.size()) {
+            return;
+        }
+        Integer selected = this.selectedTrendSensorNumber();
+        this.trendRefreshing = true;
+        try {
+            this.trendSensorNumbers.clear();
+            this.trendSensorNumbers.addAll(numbers);
+            this.trendSensorCombo.getItems().setAll(items);
+            int index = selected == null ? -1 : this.trendSensorNumbers.indexOf(selected);
+            if (index < 0 && !this.trendSensorNumbers.isEmpty()) {
+                index = 0;
+            }
+            if (index >= 0) {
+                this.trendSensorCombo.getSelectionModel().select(index);
+            } else {
+                this.trendSensorCombo.getSelectionModel().clearSelection();
+            }
+        } finally {
+            this.trendRefreshing = false;
+        }
+    }
+
+    /**
+     * 获取当前选中的趋势传感器编号
+     *
+     * @return 传感器编号，未选中返回 null
+     */
+    private Integer selectedTrendSensorNumber() {
+        if (this.trendSensorCombo == null) {
+            return null;
+        }
+        Number index = this.trendSensorCombo.getSelectionModel().getSelectedIndex();
+        int i = index == null ? -1 : index.intValue();
+        return i >= 0 && i < this.trendSensorNumbers.size() ? this.trendSensorNumbers.get(i) : null;
+    }
+
+    /**
+     * 绘制选中传感器的历史趋势
+     */
+    private void renderTrend() {
+        if (this.trendChart == null) {
+            return;
+        }
+        Integer sensorNumber = this.selectedTrendSensorNumber();
+        List<IpmiSensorTrend.Sample> samples = sensorNumber == null
+                ? List.of() : this.sensorTrend.samples(sensorNumber);
+        XYChart.Series<String, Number> series = this.trendChart.getChartData(0);
+        if (series == null) {
+            series = new XYChart.Series<>();
+            series.setName(ShellI18nHelper.ipmiSensorTrend());
+            this.trendChart.addChartData(series);
+        }
+        series.getData().clear();
+        for (IpmiSensorTrend.Sample sample : samples) {
+            series.getData().add(new XYChart.Data<>(
+                    this.trendTimeFormat.format(new Date(sample.getTimestamp())), sample.getValue()));
+        }
+        if (this.trendSummaryLabel != null) {
+            this.trendSummaryLabel.setText(samples.isEmpty()
+                    ? ShellI18nHelper.ipmiTrendNoData()
+                    : ShellI18nHelper.ipmiTrendSummary(samples.size(), IpmiSensorTrend.MAX_SAMPLES));
+        }
+    }
+
+    /**
+     * 获取下拉框选中下标
+     *
+     * @param combo    下拉框
+     * @param fallback 兜底下标
+     * @return 下标
+     */
+    private int selectedIndex(FXComboBox<?> combo, int fallback) {
+        if (combo == null) {
+            return fallback;
+        }
+        Number index = combo.getSelectionModel().getSelectedIndex();
+        return index == null ? fallback : index.intValue();
     }
 
     /**
