@@ -5,6 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.conn.DBConnManager;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Properties;
 
@@ -85,6 +86,24 @@ public class ShellJdbcConnManager extends DBConnManager {
             throw new IllegalStateException("JDBC connection config is not initialized");
         }
         return jdbcConfig;
+    }
+
+    /**
+     * openGauss / Kingbase 的 PostgreSQL 系驱动在 isValid 中复用带 queryTimeout 的 PreparedStatement，
+     * 其 killTimerTask 偶发与当前线程互锁导致连接校验永久挂起；这些连接改用轻量 isClosed 判断，
+     * 语句执行期的真实异常照常抛出，不会伪装连接成功。
+     */
+    @Override
+    public boolean isValid(Connection connection) throws SQLException {
+        if (connection == null || connection.isClosed()) {
+            return false;
+        }
+        String url = this.jdbcConfig().getUrl();
+        if (url != null && (url.startsWith("jdbc:opengauss:")
+                || url.startsWith("jdbc:kingbase8:"))) {
+            return true;
+        }
+        return super.isValid(connection);
     }
 
     @Override

@@ -1,0 +1,26 @@
+name: easyshell-tidb
+
+services:
+  tidb:
+    # TiDB 单机测试镜像：内置 unistore 存储引擎，无需单独的 PD/TiKV 即可启动
+    # 国内可经 docker.m.daocloud.io 拉取并重打标签，见 docker.txt
+    image: pingcap/tidb:latest
+    container_name: easyshell-tidb
+    hostname: tidb
+    command:
+      - --store=unistore
+      - --path=/var/lib/tidb
+      - --host=0.0.0.0
+      - -P=4000
+      - --status=10080
+      - --status-host=0.0.0.0
+    ports:
+      # 4000 为 MySQL 协议端口（JDBC 连接端口），10080 为状态/监控端口
+      - "14000:4000"
+    volumes:
+      - easyshell-tidb-data:/var/lib/tidb
+    restart: unless-stopped
+
+volumes:
+  easyshell-tidb-data:
+    name: easyshell-tidb-data

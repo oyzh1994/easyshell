@@ -1,0 +1,29 @@
+name: easyshell-questdb
+
+services:
+  questdb:
+    # QuestDB 时序数据库（PostgreSQL 线协议兼容，JDBC 复用 PostgreSQL 驱动）
+    # 国内可经 docker.m.daocloud.io 拉取并重打标签，见 docker.txt
+    image: questdb/questdb:latest
+    container_name: easyshell-questdb
+    hostname: questdb
+    environment:
+      # PostgreSQL 线协议端口（8812）的用户与密码；不设置时默认为 admin / quest
+      QDB_PG_USER: easyshell
+      QDB_PG_PASSWORD: QuestDB@2026
+    ports:
+      # 8812 为 PostgreSQL 线协议端口（JDBC 连接端口）；9000 为 HTTP 控制台端口（未映射）
+      - "18812:8812"
+    volumes:
+      - easyshell-questdb-data:/var/lib/questdb
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8812' 2>/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  easyshell-questdb-data:
+    name: easyshell-questdb-data

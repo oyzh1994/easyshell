@@ -35,7 +35,8 @@ public final class ShellJdbcDriverContext {
      */
     public static final List<String> SUPPORTED_TYPES = List.of(
             "MYSQL", "MARIADB", "ORACLE", "DB2", "DM", "POSTGRESQL", "SQLITE", "H2", "SQLSERVER",
-            "KINGBASE", "OPENGAUSS", "OCEANBASE", "JDBC");
+            "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
+            "TRINO", "TDENGINE", "DERBY", "JDBC");
 
     /**
      * 驱动注册表。

@@ -65,12 +65,14 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.lang.reflect.UndeclaredThrowableException;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
@@ -2652,7 +2654,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             transactional = oldAutoCommit
                     && sqlList.stream().noneMatch(ShellJdbcClient::isTransactionControl);
             if (transactional) {
-                connection.setAutoCommit(false);
+                transactional = this.beginTransaction(connection);
             }
             statement = connection.createStatement();
             for (String execSql : sqlList) {
@@ -2682,13 +2684,18 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             failed = true;
-            try {
-                if (connection != null && !connection.getAutoCommit()) {
+            if (transactional && connection != null) {
+                try {
                     connection.rollback();
+                } catch (Exception ignored) {
+                    // 代理连接可能把驱动异常包装为 UndeclaredThrowableException，
+                    // 回滚失败不能覆盖原始 SQL 错误
                 }
-            } catch (SQLException ignored) {
             }
             String message = ex.getMessage();
+            if (StringUtil.isBlank(message)) {
+                message = ex.getClass().getSimpleName();
+            }
             if (failedSql != null) {
                 message = message + " [SQL: " + failedSql + "]";
             }
@@ -2702,6 +2709,45 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
         }
         return results;
+    }
+
+    /**
+     * 尝试开启事务；不支持事务控制的 JDBC 驱动（如 ClickHouse）按自动提交继续执行。
+     *
+     * @param connection 连接
+     * @return 是否成功开启事务
+     */
+    private static boolean beginTransaction(Connection connection) throws SQLException {
+        try {
+            connection.setAutoCommit(false);
+            return true;
+        } catch (SQLException | UndeclaredThrowableException ex) {
+            if (isAutoCommitUnsupported(ex)) {
+                return false;
+            }
+            if (ex instanceof SQLException sqlException) {
+                throw sqlException;
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * 是否为驱动不支持自动提交切换的异常（代理连接可能包装为 UndeclaredThrowableException）
+     *
+     * @param ex 异常
+     * @return 是否不支持
+     */
+    private static boolean isAutoCommitUnsupported(Throwable ex) {
+        for (Throwable item = ex; item != null; item = item.getCause()) {
+            if (item instanceof SQLFeatureNotSupportedException) {
+                return true;
+            }
+            if (item.getCause() == item) {
+                break;
+            }
+        }
+        return false;
     }
 
     /**
@@ -2763,8 +2809,10 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             if (connection != null && !connection.isClosed()) {
                 connection.setAutoCommit(autoCommit);
             }
-        } catch (SQLException ex) {
-            JulLog.warn("Restore JDBC auto commit failed", ex);
+        } catch (Exception ex) {
+            if (!isAutoCommitUnsupported(ex)) {
+                JulLog.warn("Restore JDBC auto commit failed", ex);
+            }
         }
     }
 

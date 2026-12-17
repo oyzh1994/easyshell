@@ -1,0 +1,69 @@
+# TiDB Docker 环境
+
+以下命令在 `docker/tidb` 目录执行。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.m.daocloud.io/pingcap/tidb:latest
+docker tag docker.m.daocloud.io/pingcap/tidb:latest pingcap/tidb:latest
+```
+
+说明：
+
+- 镜像来自 PingCAP 官方 `pingcap/tidb`（约 393MB）；`docker.m.daocloud.io` 可直接拉取，`docker.1ms.run` 也可尝试。
+- 该镜像只包含 `tidb-server`，默认使用 `unistore` 本地存储引擎，单容器即可运行（无需 PD/TiKV，仅适合本地测试）。
+- 连接协议为 MySQL 协议，JDBC 使用 MySQL Connector/J：`com.mysql:mysql-connector-j`，URL 前缀 `jdbc:mysql://`。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 不挂载任何本地文件，数据持久化到命名卷 `easyshell-tidb-data`（容器内 `/var/lib/tidb`）。
+- 镜像内没有 mysql 客户端，初始化脚本用本机已有的 `mysql:5.7` 镜像起一次性客户端容器连接宿主机端口执行，不需要挂载文件。
+- 端口 4000 映射到宿主机 14000；10080 为状态端口（未映射）。
+
+## 3. 初始化测试对象
+
+```bash
+# 首次初始化（root 默认空密码，脚本内会设置密码 TiDB@2026）
+docker run --rm -i --add-host=host.docker.internal:host-gateway mysql:5.7 \
+  mysql -h host.docker.internal -P 14000 -u root --default-character-set=utf8mb4 < init.sql
+
+# 已设置密码后重复初始化
+docker run --rm -i --add-host=host.docker.internal:host-gateway mysql:5.7 \
+  mysql -h host.docker.internal -P 14000 -u root -pTiDB@2026 --default-character-set=utf8mb4 < init.sql
+```
+
+- 脚本可重复执行：测试表先 `DROP` 再重建。
+- 若本机没有 `mysql:5.7` 镜像，可用任意 MySQL 客户端（`mysql` 命令行或 EasyShell 通用 JDBC 连接）执行 `init.sql`。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：14000
+数据库：demo
+用户：root
+密码：TiDB@2026
+JDBC URL：jdbc:mysql://127.0.0.1:14000/demo
+驱动：com.mysql:mysql-connector-j:26.10.0（com.mysql.cj.jdbc.Driver）
+```
+
+## 5. 验证
+
+```bash
+docker run --rm --add-host=host.docker.internal:host-gateway mysql:5.7 \
+  mysql -h host.docker.internal -P 14000 -u root -pTiDB@2026 -D demo \
+  -e "SELECT count(*) FROM object_test; SELECT version();"
+```
+
+## 6. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

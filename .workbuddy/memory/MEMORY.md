@@ -37,3 +37,9 @@
 - H2 SQL 拆分：Java 源码 `$$...$$` 块由 dollar quote 保护，不能再叠加 routineMode；H2SqlDialect 使用 `SqlLexicalProfile.H2`。
 - Oracle：例程签名类型 BIGINT→NUMBER、JSON→CLOB（不能是受约束的 NUMBER(19)），BIGINT 返回值须 `ALL_OBJECTS.STATUS=VALID` 验收；编译异常附 ALL_ERRORS；函数 create 用 `CREATE OR REPLACE FUNCTION`；`selectFunctionsSimple(full=false)` 不用 null 覆盖 params/returnParam/definition。
 - i18n：easyshell 用 ascii+\uXXXX+LF+%s，base-i18n 用 latin-1+CRLF+{0}，8 语言；新增 FXML 文案必须同步 8 个资源包。
+
+## 通用 JDBC 兼容驱动坑
+- ClickHouse 驱动不支持 `setAutoCommit(false)`，代理包装成 `UndeclaredThrowableException`（message=null 会让 `DBQueryResults.isSuccess()` 假绿、results 为 null）；`ShellJdbcClient.executeSql` 必须捕获并按自动提交继续，回滚也要捕获任意 `Exception`，异常消息为空时回退类名。
+- openGauss/Kingbase 的 `isValid` 复用带 queryTimeout 的 PreparedStatement，`killTimerTask` 偶发互锁导致测试永久挂住；`ShellJdbcConnManager` 对 `jdbc:opengauss:`/`jdbc:kingbase8:` 只做 `isClosed()` 校验（jstack 证据：`PgStatement.killTimerTask` TIMED_WAITING）。
+- OceanBase JDBC 必须带 `?socketTimeout=60000`（默认 10s 在 Windows overlayfs 下 DDL 偶发 `Connection timed out`）；MINI 模式 `OB_MEMORY_LIMIT=5G` 只够 sys+test 两个 2G 单元，DDL 报 `-4013`，需 6G 并对已有卷 `ALTER RESOURCE UNIT test_unit MEMORY_SIZE='3G'`。
+- 金仓社区镜像仅 `DB_MODE=sqlserver`：`TIMESTAMP` 改 `DATETIME`、无 BLOB/MySQL 式 `COMMENT =`，二进制用 `decode(...,'hex')::varbinary`；openGauss 用 `COMMENT ON TABLE` 与 BYTEA/JSON。

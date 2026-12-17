@@ -1,0 +1,15 @@
+name: easyshell-trino
+
+services:
+  trino:
+    # Trino 单节点（coordinator + worker 同进程），国内镜像经 docker.m.daocloud.io 拉取后重打标签，见 docker.txt
+    image: trinodb/trino:435
+    container_name: easyshell-trino
+    hostname: trino
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      # 8080 为 Trino JDBC/HTTP 端口
+      - "18080:8080"
+    # 不挂载任何本地文件，也不覆盖 /etc/trino：直接沿用镜像内置的 memory / tpch / tpcds / jmx catalog
+    restart: unless-stopped

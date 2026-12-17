@@ -433,11 +433,223 @@
 			"jarFile": "oceanbase-client-2.4.19.jar",
 			"driverClass": "com.oceanbase.jdbc.Driver",
 			"urlPatterns": [
-				"jdbc:oceanbase://{host}:{port}/{database}"
+				"jdbc:oceanbase://{host}:{port}/{database}?socketTimeout=60000"
 			],
 			"defaultPort": 2881,
 			"license": "LGPL-2.1",
 			"autoDownload": true
+		},
+		{
+			"id": "tidb-jdbc",
+			"name": "TiDB (MySQL 兼容)",
+			"type": "TIDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"tidb",
+				"pingcap"
+			],
+			"maven": "com.mysql:mysql-connector-j:26.10.0",
+			"latestVersion": "26.10.0",
+			"jarFile": "mysql-connector-j-26.10.0.jar",
+			"driverClass": "com.mysql.cj.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:mysql://{host}:{port}/{database}"
+			],
+			"defaultPort": 4000,
+			"license": "GPL-2.0",
+			"autoDownload": true
+		},
+		{
+			"id": "clickhouse-jdbc",
+			"name": "ClickHouse (JDBC)",
+			"type": "CLICKHOUSE",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"clickhouse",
+				"ch"
+			],
+			"maven": "com.clickhouse:clickhouse-jdbc:0.11.3@all",
+			"latestVersion": "0.11.3",
+			"jarFile": "clickhouse-jdbc-0.11.3-all.jar",
+			"driverClass": "com.clickhouse.jdbc.ClickHouseDriver",
+			"urlPatterns": [
+				"jdbc:clickhouse://{host}:{port}/{database}?compress=0"
+			],
+			"defaultPort": 8123,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
+			"id": "questdb-jdbc",
+			"name": "QuestDB (PostgreSQL 兼容)",
+			"type": "QUESTDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"questdb",
+				"qdb"
+			],
+			"maven": "org.postgresql:postgresql:42.7.15",
+			"latestVersion": "42.7.15",
+			"versionPrefix": "42.",
+			"jarFile": "postgresql-42.7.15.jar",
+			"driverClass": "org.postgresql.Driver",
+			"urlPatterns": [
+				"jdbc:postgresql://{host}:{port}/{database}"
+			],
+			"defaultPort": 8812,
+			"license": "BSD-2-Clause",
+			"autoDownload": true
+		},
+		{
+			"id": "duckdb-jdbc",
+			"name": "DuckDB (JDBC)",
+			"type": "DUCKDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"duckdb"
+			],
+			"maven": "org.duckdb:duckdb_jdbc:2.0.1.0",
+			"latestVersion": "2.0.1.0",
+			"jarFile": "duckdb_jdbc-2.0.1.0.jar",
+			"driverClass": "org.duckdb.DuckDBDriver",
+			"urlPatterns": [
+				"jdbc:duckdb:{path}"
+			],
+			"defaultPort": null,
+			"license": "MIT",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
+			"id": "hsqldb-jdbc",
+			"name": "HSQLDB (JDBC)",
+			"type": "HSQLDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"hsqldb",
+				"hsql"
+			],
+			"maven": "org.hsqldb:hsqldb:2.7.4",
+			"latestVersion": "2.7.4",
+			"jarFile": "hsqldb-2.7.4.jar",
+			"driverClass": "org.hsqldb.jdbc.JDBCDriver",
+			"urlPatterns": [
+				"jdbc:hsqldb:hsql://{host}:{port}/{database}"
+			],
+			"defaultPort": 9001,
+			"license": "BSD-3-Clause",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
+			"id": "trino-jdbc",
+			"name": "Trino (JDBC)",
+			"type": "TRINO",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"trino",
+				"presto"
+			],
+			"maven": "io.trino:trino-jdbc:435",
+			"latestVersion": "435",
+			"jarFile": "trino-jdbc-435.jar",
+			"driverClass": "io.trino.jdbc.TrinoDriver",
+			"urlPatterns": [
+				"jdbc:trino://{host}:{port}/{database}"
+			],
+			"defaultPort": 8080,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
+			"id": "taos-jdbcdriver",
+			"name": "TDengine (JDBC)",
+			"type": "TDENGINE",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"tdengine",
+				"taos"
+			],
+			"maven": "com.taosdata.jdbc:taos-jdbcdriver:3.6.0@dist",
+			"latestVersion": "3.6.0",
+			"jarFile": "taos-jdbcdriver-3.6.0-dist.jar",
+			"driverClass": "com.taosdata.jdbc.ws.WebSocketDriver",
+			"urlPatterns": [
+				"jdbc:TAOS-WebSocket://{host}:{port}/{database}"
+			],
+			"defaultPort": 6041,
+			"license": "AGPL-3.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
+			"id": "derby-jdbc",
+			"name": "Apache Derby (JDBC)",
+			"type": "DERBY",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"compat"
+			],
+			"aliases": [
+				"derby",
+				"java-db"
+			],
+			"maven": "org.apache.derby:derby:10.17.1.0",
+			"latestVersion": "10.17.1.0",
+			"jarFile": "derby-10.17.1.0.jar",
+			"driverClass": "org.apache.derby.iapi.jdbc.AutoloadedDriver",
+			"urlPatterns": [
+				"jdbc:derby:{path}"
+			],
+			"defaultPort": null,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
 		}
 	],
 	"protocols": [

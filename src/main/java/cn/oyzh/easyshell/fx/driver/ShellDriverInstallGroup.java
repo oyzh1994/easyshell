@@ -72,7 +72,18 @@ public final class ShellDriverInstallGroup {
             Map.entry("ORACLE", "Oracle"),
             Map.entry("SQLSERVER", "SQL Server"),
             Map.entry("DB2", "IBM Db2"),
-            Map.entry("DM", "DM")
+            Map.entry("DM", "DM"),
+            Map.entry("KINGBASE", "KingbaseES"),
+            Map.entry("OPENGAUSS", "openGauss"),
+            Map.entry("OCEANBASE", "OceanBase"),
+            Map.entry("TIDB", "TiDB"),
+            Map.entry("CLICKHOUSE", "ClickHouse"),
+            Map.entry("QUESTDB", "QuestDB"),
+            Map.entry("DUCKDB", "DuckDB"),
+            Map.entry("HSQLDB", "HSQLDB"),
+            Map.entry("TRINO", "Trino"),
+            Map.entry("TDENGINE", "TDengine"),
+            Map.entry("DERBY", "Apache Derby")
     );
 
     /**

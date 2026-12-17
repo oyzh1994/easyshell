@@ -35,7 +35,7 @@
                         <Insets left="30" top="5"/>
                     </VBox.margin>
                 </ClearableTextField>
-                <InfoLabel text="%base.osType">
+                <InfoLabel text="%base.protocolType">
                     <VBox.margin>
                         <Insets left="30" top="10"/>
                     </VBox.margin>

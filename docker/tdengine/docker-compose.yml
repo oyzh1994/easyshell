@@ -1,0 +1,27 @@
+name: easyshell-tdengine
+
+services:
+  tdengine:
+    # TDengine 3.3 单节点：taosd + taosAdapter（WebSocket/REST 端点）同容器，国内镜像经 docker.m.daocloud.io 拉取后重打标签
+    image: tdengine/tdengine:3.3.3.0
+    container_name: easyshell-tdengine
+    hostname: tdengine
+    environment:
+      - TZ=Asia/Shanghai
+      # 单副本，避免多节点复制配置
+      - TAOS_REPLICA=1
+    ports:
+      # 6030 原生协议，6041 为 taosAdapter 的 REST/WebSocket 端口（JDBC WebSocket 驱动使用）
+      - "16030:6030"
+      - "16041:6041"
+    volumes:
+      # 仅命名卷，不挂载任何本地文件
+      - easyshell-tdengine-data:/var/lib/taos
+      - easyshell-tdengine-log:/var/log/taos
+    restart: unless-stopped
+
+volumes:
+  easyshell-tdengine-data:
+    name: easyshell-tdengine-data
+  easyshell-tdengine-log:
+    name: easyshell-tdengine-log

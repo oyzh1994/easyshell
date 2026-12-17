@@ -1,0 +1,66 @@
+# QuestDB Docker 环境
+
+以下命令在 `docker/questdb` 目录执行。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.m.daocloud.io/questdb/questdb:latest
+docker tag docker.m.daocloud.io/questdb/questdb:latest questdb/questdb:latest
+```
+
+说明：
+
+- 镜像来自 QuestDB 官方 `questdb/questdb`（约 300MB）；`docker.m.daocloud.io` 可直接拉取，`docker.1ms.run` 也可尝试。
+- QuestDB 不提供独立 JDBC 驱动，使用 PostgreSQL 线协议（端口 8812），JDBC 复用 `org.postgresql:postgresql`，URL 前缀 `jdbc:postgresql://`。
+- 兼容范围有限：基本连接、建表、写入、查询可用；标准 JDBC 元数据（`DatabaseMetaData.getTables`）与部分 PostgreSQL 系统表查询不受支持。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 不挂载任何本地文件，数据持久化到命名卷 `easyshell-questdb-data`（容器内 `/var/lib/questdb`）。
+- 通过环境变量创建 PostgreSQL 线协议用户 `easyshell`（密码 `QuestDB@2026`）；不设置时默认账号为 `admin` / `quest`。
+- 健康检查通过 `/dev/tcp` 探测 8812 端口；端口映射到宿主机 18812。
+
+## 3. 初始化测试对象
+
+容器内没有 psql 客户端，用临时 PostgreSQL 客户端容器连接宿主机端口执行（不挂载文件）：
+
+```bash
+docker run --rm -i -e PGPASSWORD=QuestDB@2026 --add-host=host.docker.internal:host-gateway postgres:latest \
+  psql -h host.docker.internal -p 18812 -U easyshell -d qdb -v ON_ERROR_STOP=1 < init.sql
+```
+
+- 脚本可重复执行：先 `DROP TABLE IF EXISTS` 再重建对象与样例数据。
+- 也可以直接用 EasyShell 的通用 JDBC 连接（`jdbc:postgresql://127.0.0.1:18812/qdb`）执行 `init.sql` 中的语句。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：18812
+数据库：qdb
+用户：easyshell
+密码：QuestDB@2026
+JDBC URL：jdbc:postgresql://127.0.0.1:18812/qdb
+驱动：org.postgresql:postgresql:42.7.15（org.postgresql.Driver）
+```
+
+## 5. 验证
+
+```bash
+docker run --rm -e PGPASSWORD=QuestDB@2026 --add-host=host.docker.internal:host-gateway postgres:latest \
+  psql -h host.docker.internal -p 18812 -U easyshell -d qdb \
+  -c "SELECT count() FROM object_test;" -c "SELECT version();"
+```
+
+## 6. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

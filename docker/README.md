@@ -18,6 +18,12 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - SQL Server：`sqlserver/README.md`（SQL Server 2022、持久卷、Compose 与测试对象初始化脚本）
 - DB2：`db2/README.md`（Db2 Community、测试对象与复杂类型初始化脚本）
 - 达梦：`dameng/docker.txt`（初始化脚本：`dameng/init.sql`）
+- 人大金仓 KingbaseES：`kingbase/docker.txt`（Compose：`kingbase/docker-compose.yml`，初始化脚本：`kingbase/init.sql`）
+- openGauss：`opengauss/docker.txt`（Compose：`opengauss/docker-compose.yml`，初始化脚本：`opengauss/init.sql`）
+- OceanBase CE：`oceanbase/docker.txt`（Compose：`oceanbase/docker-compose.yml`，初始化脚本：`oceanbase/init.sql`）
+- TiDB：`tidb/docker.txt`（Compose：`tidb/docker-compose.yml`，MySQL 协议，初始化脚本：`tidb/init.sql`）
+- ClickHouse：`clickhouse/docker.txt`（Compose：`clickhouse/docker-compose.yml`，HTTP/JDBC 端口 18123，初始化脚本：`clickhouse/init.sql`）
+- QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
 - SQLite：`sqlite/sqlite.txt`（初始化脚本：`sqlite/init.sql`）
 - MongoDB：`mongo/docker.txt`（复杂 BSON 初始化脚本：`mongo/complex-init.js`）
 - Valkey：`valkey/README.md`（单节点、ACL、主从/哨兵、集群、TLS）
@@ -27,6 +33,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 以及虚拟列/生成列），并附带特殊字符、空串与 NULL 样例数据；同时提供表/函数/视图/触发器/过程/索引/序列/类型等示例对象。
 方言不支持的对象按能力省略（如 SQLite 无过程/序列/事件/独立类型，MySQL/MariaDB 无原生序列/独立类型，
 Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
+KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入导入（见各自 `docker.txt`）。
 
 所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、SQL Server、DB2、Oracle 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。
