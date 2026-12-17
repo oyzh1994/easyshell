@@ -98,7 +98,17 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
      * @return 触发器主体SQL
      */
     public String triggerBody() {
-        String sql = StringUtil.blankToDefault(this.getDefinition(), "").trim();
+        return extractTriggerBody(this.getDefinition());
+    }
+
+    /**
+     * 从触发器定义或完整创建 SQL 中提取触发器主体。
+     *
+     * @param definition 触发器定义
+     * @return 触发器主体
+     */
+    public static String extractTriggerBody(String definition) {
+        String sql = StringUtil.blankToDefault(definition, "").trim();
         if (sql.regionMatches(true, 0, "CREATE", 0, "CREATE".length())) {
             String classBody = triggerClassName(sql);
             if (StringUtil.isNotBlank(classBody)) {
@@ -268,6 +278,7 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
             return;
         }
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
         this.setOriginalName(trigger.originalName());
         this.setOriginalPolicy(trigger.originalPolicy());
         this.setOriginalDefinition(trigger.getOriginalDefinition());

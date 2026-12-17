@@ -35,5 +35,6 @@ public class MysqlTrigger extends ShellDBTriggerBase implements DBTrigger, Objec
     @Override
     public void copy(MysqlTrigger trigger) {
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
     }
 }

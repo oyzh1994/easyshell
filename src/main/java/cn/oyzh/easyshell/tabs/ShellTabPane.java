@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.event.window.ShellShowKeyEvent;
 import cn.oyzh.easyshell.event.window.ShellShowMessageEvent;
 import cn.oyzh.easyshell.event.window.ShellShowSplitEvent;
 import cn.oyzh.easyshell.event.window.ShellShowTerminalEvent;
+import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.rdp.ShellRDPClient;
 import cn.oyzh.easyshell.rdp.ShellRDPUtil;
 import cn.oyzh.easyshell.shortcut.ShellShortcutAction;
@@ -25,7 +26,8 @@ import cn.oyzh.easyshell.tabs.changelog.ShellChangelogTab;
 import cn.oyzh.easyshell.tabs.dameng.ShellDamengTab;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2Tab;
 import cn.oyzh.easyshell.tabs.oracle.ShellOracleTab;
-import cn.oyzh.easyshell.tabs.ftp.ShellFTPTab;
+// FTP 标签页改由模块加载器创建，避免共享类在启动期加载并钉住 FTP 模块类
+//import cn.oyzh.easyshell.tabs.ftp.ShellFTPTab;
 import cn.oyzh.easyshell.tabs.home.ShellHomeTab;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTab;
 import cn.oyzh.easyshell.tabs.key.ShellKeyTab;
@@ -44,7 +46,8 @@ import cn.oyzh.easyshell.tabs.rsh.ShellRshTab;
 import cn.oyzh.easyshell.tabs.s3.ShellS3Tab;
 import cn.oyzh.easyshell.tabs.serial.ShellSerialTab;
 import cn.oyzh.easyshell.tabs.sftp.ShellSFTPTab;
-import cn.oyzh.easyshell.tabs.smb.ShellSMBTab;
+// SMB 标签页改由模块加载器创建，避免共享类在启动期加载并钉住 SMB 模块类
+//import cn.oyzh.easyshell.tabs.smb.ShellSMBTab;
 import cn.oyzh.easyshell.tabs.split.ShellSplitTab;
 import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
@@ -54,7 +57,8 @@ import cn.oyzh.easyshell.tabs.telnet.ShellTelnetTab;
 import cn.oyzh.easyshell.tabs.terminal.ShellTerminalTab;
 import cn.oyzh.easyshell.tabs.valkey.ShellValkeyTab;
 import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
-import cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab;
+// Webdav 标签页改由模块加载器创建，避免共享类在启动期加载并钉住 Webdav 模块类
+//import cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab;
 import cn.oyzh.easyshell.tabs.zk.ShellZKTab;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
@@ -369,9 +373,13 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
             } else if (connect.isSFTPType()) {
                 tab = ShellSFTPTab.of(connect);
             } else if (connect.isSMBType()) {
-                tab = ShellSMBTab.of(connect);
+                // 旧实现直接调用 ShellSMBTab.of，会触发 SMB 模块类在共享加载器定义
+                //tab = ShellSMBTab.of(connect);
+                tab = ShellProtocolModules.newConnectTab(ShellProtocolModules.SMB, connect);
             } else if (connect.isFTPType()) {
-                tab = ShellFTPTab.of(connect);
+                // 旧实现直接调用 ShellFTPTab.of，会触发 FTP 模块类在共享加载器定义
+                //tab = ShellFTPTab.of(connect);
+                tab = ShellProtocolModules.newConnectTab(ShellProtocolModules.FTP, connect);
             } else if (connect.isS3Type()) {
                 tab = ShellS3Tab.of(connect);
             } else if (connect.isSerialType()) {
@@ -389,7 +397,9 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
             } else if (connect.isZKType()) {
                 tab = ShellZKTab.of(connect);
             } else if (connect.isWebdavType()) {
-                tab = ShellWebdavTab.of(connect);
+                // 旧实现直接调用 ShellWebdavTab.of，会触发 Webdav 模块类在共享加载器定义
+                //tab = ShellWebdavTab.of(connect);
+                tab = ShellProtocolModules.newConnectTab(ShellProtocolModules.WEBDAV, connect);
             } else if (connect.isMysqlType()) {
                 tab = ShellMysqlTab.of(connect);
             } else if (connect.isSqliteType()) {

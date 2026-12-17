@@ -3096,6 +3096,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     SELECT
                         TR.NAME AS "TRIGGER_NAME",
                         TR.IS_INSTEAD_OF_TRIGGER AS "INSTEAD_OF",
+                        TR.IS_DISABLED AS "TRIGGER_DISABLED",
                         TB.NAME AS "EVENT_OBJECT_TABLE",
                         M.DEFINITION AS "FUNCTION_DEFINITION",
                         M.DEFINITION AS "DLL",
@@ -3136,8 +3137,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String functionDefinition = resultSet.getString("FUNCTION_DEFINITION");
                 String createDefinition = resultSet.getString("DLL");
                 String events = resultSet.getString("EVENTS");
+                boolean disabled = resultSet.getBoolean("TRIGGER_DISABLED") && !resultSet.wasNull();
                 trigger.setName(name);
                 trigger.setSchema(schema);
+                trigger.initEnabled(!disabled);
                 // 旧实现未回填库名，trigger.getDbName() 恒为 null；SQL Server 连接按库划分，
                 // showCreateTrigger/dropTrigger/rebuildTrigger 会连到 master 找不到触发器。
                 // 【已取代】回填查询参数库名，与 PostgreSQL selectTriggers 对齐。

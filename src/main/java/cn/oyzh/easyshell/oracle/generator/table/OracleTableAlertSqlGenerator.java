@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
@@ -116,7 +117,7 @@ public class OracleTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
-            if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
+            if (ShellTriggerHelper.isCreateRequired(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 String body = ShellOracleHelper.normalizeTriggerBody(trigger.getDefinition());
                 builder.append("CREATE OR REPLACE TRIGGER ")
@@ -136,6 +137,15 @@ public class OracleTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                             .append(DBUtil.wrap(param.getSchema(), trigger.originalName(), this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
+                }
+            }
+        }
+        for (DBTrigger trigger : triggers) {
+            if (ShellTriggerHelper.shouldApplyEnabledSql(trigger)) {
+                String sql = ShellTriggerHelper.enabledSql(this.getDialect(), param.getSchema(), param.tableName(),
+                        trigger.getName(), ShellTriggerHelper.isEnabled(trigger));
+                if (StringUtil.isNotBlank(sql)) {
+                    this.sqlList.add(sql);
                 }
             }
         }

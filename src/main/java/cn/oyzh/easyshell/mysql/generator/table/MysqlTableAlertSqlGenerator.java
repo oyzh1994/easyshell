@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -152,7 +153,7 @@ public class MysqlTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
         for (DBTrigger trigger : triggers) {
-            if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
+            if (ShellTriggerHelper.isDropRequired(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
                         .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
@@ -161,7 +162,7 @@ public class MysqlTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             }
         }
         for (DBTrigger trigger : triggers) {
-            if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
+            if (ShellTriggerHelper.isCreateRequired(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("CREATE TRIGGER ")
                         .append(DBUtil.wrap(trigger.getName(), this.getDialect()))

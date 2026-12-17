@@ -66,6 +66,7 @@ public class SqlServerTrigger extends ShellDBTriggerBase implements DBTrigger, O
             return;
         }
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
         this.setFunctionDefinition(trigger.getFunctionDefinition());
     }
 }

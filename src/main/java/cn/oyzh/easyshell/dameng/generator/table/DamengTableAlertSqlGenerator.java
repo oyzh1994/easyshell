@@ -15,6 +15,7 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -112,7 +113,7 @@ public class DamengTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
-            if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
+            if (ShellTriggerHelper.isCreateRequired(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 // 旧实现：String body = trigger.getDefinition().trim();
                 // 替换为规范化提取：definition 若已是完整 CREATE TRIGGER DDL（克隆/历史脏数据），
@@ -139,6 +140,15 @@ public class DamengTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                             .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
+                }
+            }
+        }
+        for (DBTrigger trigger : triggers) {
+            if (ShellTriggerHelper.shouldApplyEnabledSql(trigger)) {
+                String sql = ShellTriggerHelper.enabledSql(this.getDialect(), param.getSchema(), param.tableName(),
+                        trigger.getName(), ShellTriggerHelper.isEnabled(trigger));
+                if (StringUtil.isNotBlank(sql)) {
+                    this.sqlList.add(sql);
                 }
             }
         }

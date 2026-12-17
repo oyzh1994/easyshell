@@ -6,6 +6,8 @@ import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.db.table.ShellDBTableDesignData;
 import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.check.DBCheck;
@@ -143,6 +145,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
 
     @FXML
     private ShellDBEditor preview;
+
+    @FXML
+    private ShellDBEditor triggerDefinition;
 
     private DBTable table;
 
@@ -353,6 +358,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.columnTable.setCtrlSAction(this::save);
         this.triggerTable.setCtrlSAction(this::save);
         this.foreignKeyTable.setCtrlSAction(this::save);
+        // 选中触发器行时在下方只读展示完整定义
+        this.triggerTable.selectedItemChanged((observable, oldValue, newValue) ->
+                this.initTriggerDefinition(newValue instanceof DBTrigger trigger ? trigger : null));
         NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
         NodeUtil.nodeOnCtrlS(this.tableComment, this::save);
         NodeUtil.nodeOnCtrlS(this.preview, this::save);
@@ -474,6 +482,36 @@ public class ShellDBTableDesignTabController extends ParentTabController {
     }
 
     /**
+     * 当前完整定义展示对应的触发器
+     */
+    private DBTrigger triggerDefinitionTrigger;
+
+    /**
+     * 将选中触发器的完整定义只读展示到下方编辑器
+     *
+     * @param trigger 选中的触发器，未选中时为 null
+     */
+    private void initTriggerDefinition(DBTrigger trigger) {
+        if (this.triggerDefinition == null) {
+            return;
+        }
+        DBTrigger previous = this.triggerDefinitionTrigger;
+        if (previous instanceof ShellDBTriggerBase previousBase && previous != trigger) {
+            // 切换选中行时解除旧行的回调，避免旧行变更覆盖当前行的完整定义
+            previousBase.setDefinitionChangeListener(null);
+        }
+        this.triggerDefinitionTrigger = trigger;
+        if (trigger instanceof ShellDBTriggerBase base) {
+            // 行内修改触发语句后同步刷新下方只读的完整定义
+            base.setDefinitionChangeListener(() -> this.initTriggerDefinition(base));
+        }
+        String definition = trigger == null ? "" : ShellTriggerHelper.fullDefinition(trigger);
+        this.triggerDefinition.text(definition == null ? "" : definition);
+        this.triggerDefinition.setEditable(false);
+        this.triggerDefinition.forgetHistory();
+    }
+
+    /**
      * 加载数据
      */
     private void initInfo() {
@@ -481,6 +519,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         try {
             if (this.preview != null) {
                 this.preview.setDialect(this.target.getDialect());
+            }
+            if (this.triggerDefinition != null) {
+                this.triggerDefinition.setDialect(this.target.getDialect());
             }
             if (this.newData) {
                 this.unsaved = true;
@@ -510,7 +551,11 @@ public class ShellDBTableDesignTabController extends ParentTabController {
                 NodeGroupUtil.disappear(this.getTab(), "action2");
                 NodeGroupUtil.display(this.getTab(), "action3");
                 this.columnTable.selectFirst();
+                if (!this.triggerTable.getItems().isEmpty()) {
+                    this.triggerTable.selectFirst();
+                }
             }
+            this.initTriggerDefinition(this.selected(this.triggerTable, DBTrigger.class));
             if (this.options != null) {
                 this.options.init(this.target, this.table, this.newData);
             }
@@ -1002,6 +1047,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         }
         if (this.preview != null) {
             this.preview.destroy();
+        }
+        if (this.triggerDefinition != null) {
+            this.triggerDefinition.destroy();
         }
         super.destroy();
     }

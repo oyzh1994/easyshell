@@ -66,6 +66,7 @@ public class PostgresqlTrigger extends ShellDBTriggerBase implements DBTrigger, 
             return;
         }
         this.copyTrigger(trigger);
+        this.copyTriggerEnabled(trigger);
         this.setFunctionDefinition(trigger.getFunctionDefinition());
     }
 }

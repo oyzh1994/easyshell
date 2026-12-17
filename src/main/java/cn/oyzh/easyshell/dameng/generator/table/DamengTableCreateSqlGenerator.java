@@ -15,6 +15,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -134,6 +135,13 @@ public class DamengTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
                     .append(" FOR EACH ROW BEGIN ")
                     .append(body).append(" END;");
             this.sqlList.add(builder.toString());
+            if (!ShellTriggerHelper.isEnabled(trigger)) {
+                String enabledSql = ShellTriggerHelper.enabledSql(this.getDialect(), param.getSchema(),
+                        param.tableName(), trigger.getName(), false);
+                if (StringUtil.isNotBlank(enabledSql)) {
+                    this.sqlList.add(enabledSql);
+                }
+            }
         }
     }
 

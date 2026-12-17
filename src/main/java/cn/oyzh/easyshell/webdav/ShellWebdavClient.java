@@ -18,6 +18,8 @@ import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.internal.ShellClientActionUtil;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.module.ModuleLease;
+import cn.oyzh.easyshell.module.ModuleManaged;
 import com.github.sardine.DavResource;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -45,7 +47,12 @@ import java.util.function.Function;
  * @author oyzh
  * @since 2025-10-09
  */
-public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
+public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, ModuleManaged {
+
+    /**
+     * 模块租约：客户端存活期间保持 Webdav 模块加载器存活
+     */
+    private ModuleLease moduleLease;
 
     /**
      * 连接状态
@@ -599,6 +606,13 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
         } catch (Exception ex) {
             ex.printStackTrace();
             JulLog.warn("Webdav client close error.", ex);
+        } finally {
+            // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
+            ModuleLease lease = this.moduleLease;
+            this.moduleLease = null;
+            if (lease != null) {
+                lease.close();
+            }
         }
     }
 
@@ -648,5 +662,10 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
      */
     private String getAuthorization() {
         return HttpUtil.basic(this.connect.getUser(), this.connect.getPassword());
+    }
+
+    @Override
+    public void onModuleLease(ModuleLease lease) {
+        this.moduleLease = lease;
     }
 }

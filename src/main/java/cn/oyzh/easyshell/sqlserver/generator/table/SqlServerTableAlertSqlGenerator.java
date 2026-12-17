@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.sqlserver.generator.table;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -106,14 +107,14 @@ public class SqlServerTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         String tableFullName = DBUtil.wrap(schema, param.tableName(), this.getDialect());
         // 删除、变更的语句先执行，否则可能异常
         for (DBTrigger trigger : triggers) {
-            if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
+            if (ShellTriggerHelper.isDropRequired(trigger)) {
                 String triggerName = StringUtil.isBlank(trigger.originalName()) ? trigger.getName() : trigger.originalName();
                 if (StringUtil.isNotBlank(triggerName)) {
                     this.sqlList.add("DROP TRIGGER IF EXISTS "
                             + DBUtil.wrap(schema, triggerName, this.getDialect()) + ";");
                 }
             }
-            if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
+            if (ShellTriggerHelper.isCreateRequired(trigger)) {
                 // SqlServer触发器必须有名称和触发器函数体
                 if (StringUtil.isBlank(trigger.getName()) || StringUtil.isBlank(trigger.getDefinition())) {
                     continue;
@@ -130,6 +131,15 @@ public class SqlServerTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                         .append(" ").append(policy[0]).append(" ").append(policy[1])
                         .append(" AS\n").append(body);
                 this.sqlList.add(builder.toString());
+            }
+        }
+        for (DBTrigger trigger : triggers) {
+            if (ShellTriggerHelper.shouldApplyEnabledSql(trigger)) {
+                String sql = ShellTriggerHelper.enabledSql(this.getDialect(), schema, param.tableName(),
+                        trigger.getName(), ShellTriggerHelper.isEnabled(trigger));
+                if (StringUtil.isNotBlank(sql)) {
+                    this.sqlList.add(sql);
+                }
             }
         }
     }

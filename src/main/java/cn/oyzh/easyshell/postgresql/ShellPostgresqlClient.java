@@ -3301,6 +3301,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     SELECT
                         T.TGNAME AS "TRIGGER_NAME",
                         T.TGTYPE AS "TRIGGER_TYPE",
+                        T.TGENABLED AS "TRIGGER_ENABLED",
                         C.RELNAME AS "EVENT_OBJECT_TABLE",
                         PG_CATALOG.PG_GET_FUNCTIONDEF(T.TGFOID) AS "FUNCTION_DEFINITION",
                         PG_CATALOG.PG_GET_TRIGGERDEF(T.OID, TRUE) AS "DLL"
@@ -3341,10 +3342,13 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
                 String functionDefinition = resultSet.getString("FUNCTION_DEFINITION");
                 String createDefinition = resultSet.getString("DLL");
+                String triggerEnabled = resultSet.getString("TRIGGER_ENABLED");
                 trigger.setName(name);
                 trigger.setSchema(schema);
                 trigger.setDbName(database);
                 trigger.setTableName(tableName);
+                // PostgreSQL tgenabled = 'D' 表示禁用，其余（O/R/A）均为启用
+                trigger.initEnabled(triggerEnabled == null || !"D".equalsIgnoreCase(triggerEnabled.trim()));
                 trigger.setCreateDefinition(createDefinition);
                 trigger.setFunctionDefinition(functionDefinition);
                 String policy = this.triggerTiming(type) + " " + this.triggerManipulation(type);

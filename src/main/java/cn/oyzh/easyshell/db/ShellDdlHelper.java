@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBException;
 import cn.oyzh.fx.db.DBName;
@@ -183,7 +184,7 @@ public class ShellDdlHelper {
             if (trigger == null) {
                 continue;
             }
-            boolean dropped = DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger);
+            boolean dropped = ShellTriggerHelper.isDropRequired(trigger);
             if (!dropped) {
                 continue;
             }
