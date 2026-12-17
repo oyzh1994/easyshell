@@ -2718,6 +2718,12 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      * @return 是否成功开启事务
      */
     private static boolean beginTransaction(Connection connection) throws SQLException {
+        // Trino 驱动虽接受 setAutoCommit(false)，但 memory/tpch 等 catalog 只支持在
+        // autocommit 模式下写入（"Catalog only supports writes using autocommit"），
+        // 因此按产品名识别后直接走自动提交，避免建表/插入失败。
+        if (isAutocommitOnlyProduct(connection)) {
+            return false;
+        }
         try {
             connection.setAutoCommit(false);
             return true;
@@ -2748,6 +2754,27 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
         }
         return false;
+    }
+
+    /**
+     * 是否为只支持 autocommit 写入的产品（如 Trino 的 memory/tpch catalog）。
+     *
+     * <p>这类驱动允许 setAutoCommit(false) 调用本身，但在非 autocommit 模式下执行
+     * DDL/DML 会直接报错，无法用异常捕获自动提交切换的方式识别，只能按产品名判定。</p>
+     *
+     * @param connection 连接
+     * @return 是否只支持 autocommit 写入
+     */
+    private static boolean isAutocommitOnlyProduct(Connection connection) {
+        if (connection == null) {
+            return false;
+        }
+        try {
+            String product = connection.getMetaData().getDatabaseProductName();
+            return product != null && product.toLowerCase(Locale.ROOT).contains("trino");
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     /**

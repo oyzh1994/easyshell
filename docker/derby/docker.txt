@@ -1,0 +1,32 @@
+# Apache Derby 说明
+
+Apache Derby 是纯 Java 嵌入式数据库，**无需 Docker 容器、无需挂载文件**：驱动 jar 随应用加载，直接在 JVM 内启动内存库。此目录仅保留基准对象脚本供参考。
+
+## 驱动
+
+```text
+Maven：org.apache.derby:derby:10.17.1.0
+驱动类：org.apache.derby.iapi.jdbc.AutoloadedDriver  （Derby 10.17 的 SPI 注册类）
+协议：jdbc
+```
+
+> Derby 10.17 起 `org.apache.derby.jdbc.EmbeddedDriver` 已从主 jar 移除，SPI `META-INF/services/java.sql.Driver` 注册的是 `org.apache.derby.iapi.jdbc.AutoloadedDriver`，驱动清单按此配置。
+
+## 连接（嵌入式内存库）
+
+```text
+JDBC URL：jdbc:derby:memory:compat_it;create=true
+用户：APP（可留空）
+密码：留空
+```
+
+- 内存库随 JVM 退出即清空，每次连接用相同 URL 即可在同一 JVM 内复用。
+- 若需文件库，改用 `jdbc:derby:./derbydata;create=true`（会落盘到当前目录）。
+
+## 初始化测试对象
+
+连接后执行 `init.sql`（先建 `object_test` 6 行、`complex_types` 1 行）。脚本可重复执行前先 `DROP TABLE`。
+
+## 说明
+
+本库不提供 `docker-compose.yml`，因为它本身就是嵌入式引擎，无独立服务进程。基准测试在测试代码内直接建表读写完成。

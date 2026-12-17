@@ -1,0 +1,65 @@
+# Trino Docker 环境
+
+以下命令在 `docker/trino` 目录执行。Trino 是分布式 SQL 查询引擎，通过 JDBC 协议访问，与本项目的通用 JDBC 客户端（`TAG_COMPAT`）对接。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.m.daocloud.io/trinodb/trino:435
+docker tag docker.m.daocloud.io/trinodb/trino:435 trinodb/trino:435
+```
+
+- 镜像为 Trino 官方 `trinodb/trino:435`（单节点即 coordinator + worker 同进程）。`docker.m.daocloud.io` 可直接拉取；如失败可尝试 `docker.1ms.run`。
+- 仅 `linux/amd64`；JDBC 走 HTTP 端口 8080。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+- 不挂载任何本地文件，也不覆盖镜像内置 `/etc/trino/catalog`，直接沿用 `memory` / `tpch` / `tpcds` / `jmx` 四个 catalog。
+- 端口映射：容器 8080 → 宿主 18080。
+- 单节点无需额外 worker；首次启动约 20~40 秒，`curl http://127.0.0.1:18080/v1/info` 返回 200 即就绪。
+
+## 3. 初始化测试对象（不挂载文件）
+
+```bash
+docker exec -i easyshell-trino \
+  trino --server localhost:8080 --catalog memory --schema default < init.sql
+```
+
+- `memory` 连接器为纯内存，容器重启后数据清空，重启后需重新执行本步。
+- 脚本先 `DROP TABLE IF EXISTS` 再建表，可重复执行。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：18080
+Catalog：memory
+Schema：default
+用户：任意（Trino 默认不校验用户，可留空或用 trino）
+JDBC URL：jdbc:trino://127.0.0.1:18080/memory/default
+驱动：io.trino:trino-jdbc:435（io.trino.jdbc.TrinoDriver）
+```
+
+> 版本说明：Trino 的 Maven 版本是纯数字 `435`。版本目录规则已支持纯数字版本号（`DriverLayout.normalizeVersion` 的点号段为 0~5 个），目录为 `trino-jdbc-remote-435`、驱动清单 `latestVersion` 为 `435`，jar 文件名为 `trino-jdbc-435.jar`，Maven 坐标与逻辑版本一致，自动安装可直接按 `io.trino:trino-jdbc:435` 下载。
+
+- Trino 的 JDBC URL 路径为 `catalog/schema`，本项目里把 `{database}` 填成 `memory/default` 即可。
+- 内置 `tpch`/`tpcds` catalog 含标准基准数据（如 `tpch.tiny.nation`），可用于只读查询基准。
+
+## 5. 验证
+
+```bash
+printf 'SELECT count(*) FROM memory.default.object_test;\n' | \
+  docker exec -i easyshell-trino trino --server localhost:8080 --catalog memory --schema default
+```
+
+预期返回 6。
+
+## 6. 清理
+
+```bash
+docker compose -f docker-compose.yml down
+```

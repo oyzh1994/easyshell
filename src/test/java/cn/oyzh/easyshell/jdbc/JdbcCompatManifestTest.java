@@ -79,7 +79,7 @@ public class JdbcCompatManifestTest {
                 ShellJdbcHelper.templateUrl(template("hsqldb-jdbc")));
         assertEquals("jdbc:trino://127.0.0.1:8080/database",
                 ShellJdbcHelper.templateUrl(template("trino-jdbc")));
-        assertEquals("jdbc:TAOS-WebSocket://127.0.0.1:6041/database",
+        assertEquals("jdbc:TAOS-WS://127.0.0.1:6041/database",
                 ShellJdbcHelper.templateUrl(template("taos-jdbcdriver")));
         assertEquals("jdbc:derby:./data", ShellJdbcHelper.templateUrl(template("derby-jdbc")));
     }
@@ -101,7 +101,7 @@ public class JdbcCompatManifestTest {
                 .stream().anyMatch(driver -> "hsqldb-jdbc".equals(driver.getId())));
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:trino://127.0.0.1:8080/tpch/tiny")
                 .stream().anyMatch(driver -> "trino-jdbc".equals(driver.getId())));
-        assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:TAOS-WebSocket://127.0.0.1:6041/demo")
+        assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:TAOS-WS://127.0.0.1:6041/demo")
                 .stream().anyMatch(driver -> "taos-jdbcdriver".equals(driver.getId())));
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:derby:./data")
                 .stream().anyMatch(driver -> "derby-jdbc".equals(driver.getId())));

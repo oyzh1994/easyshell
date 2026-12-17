@@ -616,7 +616,7 @@
 			"jarFile": "taos-jdbcdriver-3.6.0-dist.jar",
 			"driverClass": "com.taosdata.jdbc.ws.WebSocketDriver",
 			"urlPatterns": [
-				"jdbc:TAOS-WebSocket://{host}:{port}/{database}"
+				"jdbc:TAOS-WS://{host}:{port}/{database}"
 			],
 			"defaultPort": 6041,
 			"license": "AGPL-3.0",

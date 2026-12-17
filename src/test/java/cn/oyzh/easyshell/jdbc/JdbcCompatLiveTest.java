@@ -264,6 +264,87 @@ public class JdbcCompatLiveTest {
     }
 
     /**
+     * Trino：单节点 coordinator，memory catalog 查询与建表读写基准。
+     */
+    @Test
+    public void trino() throws Throwable {
+        Assume.assumeTrue("Trino not reachable", reachable(18080));
+        try (ShellJdbcClient client = open("trino-jdbc", "435",
+                "jdbc:trino://127.0.0.1:18080/memory/default", "trino", null)) {
+            assertTrue("product=" + client.selectProduct(),
+                    client.selectProduct().toLowerCase().contains("trino"));
+            assertNotNull(client.selectVersion());
+            assertEquals(6L, number(client.executeSingleSql("memory", null,
+                    "SELECT count(*) AS c FROM memory.default.object_test"), "c"));
+
+            long start = System.nanoTime();
+            client.executeSqlSimple("memory", null, "DROP TABLE IF EXISTS memory.default.compat_it_t");
+            client.executeSqlSimple("memory", null,
+                    "CREATE TABLE memory.default.compat_it_t (id bigint, name varchar(50))");
+            client.executeSqlSimple("memory", null,
+                    "INSERT INTO memory.default.compat_it_t VALUES (1, 'a'), (2, 'b'), (3, 'c')");
+            assertEquals(3L, number(client.executeSingleSql("memory", null,
+                    "SELECT count(*) AS c FROM memory.default.compat_it_t"), "c"));
+            System.out.println("[bench] trino create+insert+query = "
+                    + (System.nanoTime() - start) / 1_000_000 + " ms");
+            client.executeSqlSimple("memory", null, "DROP TABLE memory.default.compat_it_t");
+        }
+    }
+
+    /**
+     * TDengine：taosAdapter WebSocket 线协议连接、查询与建表读写基准。
+     */
+    @Test
+    public void tdengine() throws Throwable {
+        Assume.assumeTrue("TDengine not reachable", reachable(16041));
+        try (ShellJdbcClient client = open("taos-jdbcdriver", "3.6.0",
+                "jdbc:TAOS-WS://127.0.0.1:16041/demo", "root", "taosdata")) {
+            assertNotNull(client.selectProduct());
+            assertNotNull(client.selectVersion());
+            assertEquals(6L, number(client.executeSingleSql("demo", null,
+                    "SELECT count(*) AS c FROM demo.object_test"), "c"));
+
+            long start = System.nanoTime();
+            client.executeSqlSimple("demo", null, "DROP TABLE IF EXISTS demo.compat_it_t");
+            client.executeSqlSimple("demo", null,
+                    "CREATE TABLE demo.compat_it_t (ts TIMESTAMP, id INT, name VARCHAR(50))");
+            client.executeSqlSimple("demo", null,
+                    "INSERT INTO demo.compat_it_t VALUES ('2026-01-01 09:00:00', 1, 'a') "
+                            + "('2026-01-02 09:00:00', 2, 'b') ('2026-01-03 09:00:00', 3, 'c')");
+            assertEquals(3L, number(client.executeSingleSql("demo", null,
+                    "SELECT count(*) AS c FROM demo.compat_it_t"), "c"));
+            System.out.println("[bench] tdengine create+insert+query = "
+                    + (System.nanoTime() - start) / 1_000_000 + " ms");
+            client.executeSqlSimple("demo", null, "DROP TABLE demo.compat_it_t");
+        }
+    }
+
+    /**
+     * Apache Derby：嵌入式内存库连接、查询与建表读写基准。
+     */
+    @Test
+    public void derby() throws Throwable {
+        // Derby 10.17 SPI 驱动类由 AutoloadedDriver 注册，内存库随 JVM 生命周期存在
+        try (ShellJdbcClient client = open("derby-jdbc", "10.17.1.0",
+                "jdbc:derby:memory:compat_it;create=true", "APP", null)) {
+            assertNotNull(client.selectProduct());
+            assertNotNull(client.selectVersion());
+
+            long start = System.nanoTime();
+            // Derby 不支持 DROP TABLE IF EXISTS；内存库随 JVM 新建，无需预删除
+            client.executeSqlSimple(null, null,
+                    "CREATE TABLE compat_it_t (id INTEGER PRIMARY KEY, name VARCHAR(50))");
+            client.executeSqlSimple(null, null, "INSERT INTO compat_it_t VALUES (1, 'a'), (2, 'b'), (3, 'c')");
+            // Derby 列名默认大写，用双引号保留小写别名 c，与 number() 取值键一致
+            assertEquals(3L, number(client.executeSingleSql(null, null,
+                    "SELECT COUNT(*) AS \"c\" FROM compat_it_t"), "c"));
+            System.out.println("[bench] derby create+insert+query = "
+                    + (System.nanoTime() - start) / 1_000_000 + " ms");
+            client.executeSqlSimple(null, null, "DROP TABLE compat_it_t");
+        }
+    }
+
+    /**
      * 未安装驱动时不应伪装连接成功。
      */
     @Test
