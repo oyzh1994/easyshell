@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.gui.svg.glyph.ApplySVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.ExecuteSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.EyeSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.ExportSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.EyeCloseSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.EyeOpenSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.InfoSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.PlaySVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.ResetSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.RestartSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.ServerSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.StopSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.TimeSVGGlyph?>
 <?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXButton?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
 <?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
 <?import cn.oyzh.fx.plus.controls.tab.FXTab?>
@@ -20,9 +28,6 @@
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.HiddenSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.EyeOpenSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.EyeCloseSVGGlyph?>
 <FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.ipmi.ShellIpmiDeviceTabController"
@@ -39,6 +44,15 @@
                 </FXHBox.margin>
             </FXLabel>
             <FXVBox HBox.hgrow="ALWAYS"/>
+            <FXButton fx:id="reportButton" text="%shell.ipmi.exportReport" onMousePrimaryClicked="#exportReport"
+                      styleClass="ipmi-btn">
+                <graphic>
+                    <ExportSVGGlyph/>
+                </graphic>
+                <FXHBox.margin>
+                    <Insets right="8"/>
+                </FXHBox.margin>
+            </FXButton>
             <FXButton fx:id="refreshButton" text="%base.refresh" onMousePrimaryClicked="#refresh"
                       styleClass="ipmi-btn">
                 <graphic>
@@ -102,7 +116,21 @@
                     <FXLabel fx:id="faultsValue" text="-" styleClass="ipmi-kv-value"/>
                 </FXHBox>
             </FXHBox>
-            <FXHBox alignment="CENTER_LEFT" spacing="8" styleClass="ipmi-actions">
+            <FXHBox alignment="CENTER_LEFT" spacing="18">
+                <FXHBox alignment="CENTER_LEFT" spacing="6">
+                    <FXLabel text="%shell.ipmi.poh" styleClass="ipmi-kv-title"/>
+                    <FXLabel fx:id="pohValue" text="-" styleClass="ipmi-kv-value"/>
+                </FXHBox>
+                <FXHBox alignment="CENTER_LEFT" spacing="6">
+                    <FXLabel text="%shell.ipmi.restartCause" styleClass="ipmi-kv-title"/>
+                    <FXLabel fx:id="restartCauseValue" text="-" styleClass="ipmi-kv-value"/>
+                </FXHBox>
+                <FXHBox alignment="CENTER_LEFT" spacing="6">
+                    <FXLabel text="%shell.ipmi.bmcTime" styleClass="ipmi-kv-title"/>
+                    <FXLabel fx:id="bmcTimeValue" text="-" styleClass="ipmi-kv-value"/>
+                </FXHBox>
+            </FXHBox>
+            <FXHBox alignment="CENTER_LEFT" spacing="6" styleClass="ipmi-actions">
                 <FXButton fx:id="powerOnButton" text="%shell.ipmi.powerOn" onMousePrimaryClicked="#powerOn"
                           styleClass="ipmi-btn,ipmi-btn-primary">
                     <graphic>
@@ -111,6 +139,12 @@
                 </FXButton>
                 <FXButton fx:id="powerOffButton" text="%shell.ipmi.powerOff" onMousePrimaryClicked="#powerOff"
                           styleClass="ipmi-btn,ipmi-btn-danger">
+                    <graphic>
+                        <StopSVGGlyph/>
+                    </graphic>
+                </FXButton>
+                <FXButton fx:id="softShutdownButton" text="%shell.ipmi.softShutdown" onMousePrimaryClicked="#softShutdown"
+                          styleClass="ipmi-btn,ipmi-btn-warning">
                     <graphic>
                         <StopSVGGlyph/>
                     </graphic>
@@ -140,58 +174,177 @@
             </FXHBox>
         </FXVBox>
 
-        <!-- 传感器 / FRU / 事件日志 / 原始命令 -->
-        <FXTabPane fx:id="detailTabPane" flexWidth="100%" flexHeight="100% - 252" tabClosingPolicy="UNAVAILABLE">
+        <!-- 传感器 / FRU / 事件日志 / 启动与维护 / 原始命令 -->
+        <FXTabPane fx:id="detailTabPane" flexWidth="100%" flexHeight="100% - 280" tabClosingPolicy="UNAVAILABLE">
             <FXTab closable="false" text="%shell.ipmi.sensors">
-                <FXTableView fx:id="sensorTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
-                    <columns>
-                        <FXTableColumn flexWidth="22%" valueName="name" text="%base.name"/>
-                        <FXTableColumn flexWidth="17%" valueName="type" text="%base.type"/>
-                        <FXTableColumn flexWidth="15%" valueName="entity" text="%shell.ipmi.entity"/>
-                        <FXTableColumn flexWidth="12%" valueName="reading" text="%shell.ipmi.reading"/>
-                        <FXTableColumn flexWidth="12%" valueName="status" text="%base.status"/>
-                        <FXTableColumn flexWidth="22% - 12" valueName="problem" text="%shell.ipmi.problem"/>
-                    </columns>
-                </FXTableView>
+                <FXVBox flexWidth="100%" flexHeight="100%">
+                    <FXHBox flexWidth="100%" realHeight="34" alignment="CENTER_LEFT" spacing="6"
+                            styleClass="ipmi-sub-toolbar">
+                        <ClearableTextField fx:id="sensorSearchField" tipText="%shell.ipmi.sensorSearchTip"
+                                            realHeight="26" prefWidth="220"/>
+                        <FXComboBox fx:id="sensorFilterCombo" realHeight="26" prefWidth="96"/>
+                        <FXLabel fx:id="sensorSummary" styleClass="ipmi-kv-title"/>
+                        <FXVBox HBox.hgrow="ALWAYS"/>
+                        <FXLabel text="%shell.ipmi.autoRefresh" styleClass="ipmi-kv-title"/>
+                        <FXComboBox fx:id="autoRefreshCombo" realHeight="26" prefWidth="86"/>
+                        <FXButton fx:id="sensorDetailButton" text="%shell.ipmi.details"
+                                  onMousePrimaryClicked="#sensorDetail" styleClass="ipmi-btn">
+                            <graphic>
+                                <InfoSVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                    </FXHBox>
+                    <FXTableView fx:id="sensorTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
+                        <columns>
+                            <FXTableColumn flexWidth="5%" valueName="number" text="%shell.ipmi.number"/>
+                            <FXTableColumn flexWidth="18%" valueName="name" text="%base.name"/>
+                            <FXTableColumn flexWidth="13%" valueName="type" text="%base.type"/>
+                            <FXTableColumn flexWidth="14%" valueName="entity" text="%shell.ipmi.entity"/>
+                            <FXTableColumn flexWidth="10%" valueName="reading" text="%shell.ipmi.reading"/>
+                            <FXTableColumn flexWidth="16%" valueName="threshold" text="%shell.ipmi.threshold"/>
+                            <FXTableColumn flexWidth="10%" valueName="status" text="%base.status"/>
+                            <FXTableColumn flexWidth="14% - 12" valueName="problem" text="%shell.ipmi.problem"/>
+                        </columns>
+                    </FXTableView>
+                </FXVBox>
             </FXTab>
             <FXTab closable="false" text="%shell.ipmi.fru">
-                <FXTableView fx:id="fruTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
-                    <columns>
-                        <FXTableColumn flexWidth="5%" valueName="id" text="%base.id"/>
-                        <FXTableColumn flexWidth="17%" valueName="name" text="%base.name"/>
-                        <FXTableColumn flexWidth="14%" valueName="entity" text="%shell.ipmi.entity"/>
-                        <FXTableColumn flexWidth="16%" valueName="vendor" text="%base.vendor"/>
-                        <FXTableColumn flexWidth="14%" valueName="model" text="%base.model"/>
-                        <FXTableColumn flexWidth="15%" valueName="serialNumber" text="%shell.ipmi.serialNumber"/>
-                        <FXTableColumn flexWidth="19% - 12" valueName="partNumber" text="%shell.ipmi.partNumber"/>
-                    </columns>
-                </FXTableView>
+                <FXVBox flexWidth="100%" flexHeight="100%">
+                    <FXHBox flexWidth="100%" realHeight="34" alignment="CENTER_LEFT" spacing="6"
+                            styleClass="ipmi-sub-toolbar">
+                        <FXLabel fx:id="fruSummary" styleClass="ipmi-kv-title"/>
+                        <FXVBox HBox.hgrow="ALWAYS"/>
+                        <FXButton text="%shell.ipmi.details" onMousePrimaryClicked="#fruDetail" styleClass="ipmi-btn">
+                            <graphic>
+                                <InfoSVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                        <FXButton text="%shell.ipmi.copySelected" onMousePrimaryClicked="#copyFru" styleClass="ipmi-btn">
+                            <graphic>
+                                <CopySVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                        <FXButton text="%shell.ipmi.exportCsv" onMousePrimaryClicked="#exportFru" styleClass="ipmi-btn">
+                            <graphic>
+                                <ExportSVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                    </FXHBox>
+                    <FXTableView fx:id="fruTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
+                        <columns>
+                            <FXTableColumn flexWidth="5%" valueName="id" text="%base.id"/>
+                            <FXTableColumn flexWidth="17%" valueName="name" text="%base.name"/>
+                            <FXTableColumn flexWidth="14%" valueName="entity" text="%shell.ipmi.entity"/>
+                            <FXTableColumn flexWidth="16%" valueName="vendor" text="%base.vendor"/>
+                            <FXTableColumn flexWidth="14%" valueName="model" text="%base.model"/>
+                            <FXTableColumn flexWidth="15%" valueName="serialNumber" text="%shell.ipmi.serialNumber"/>
+                            <FXTableColumn flexWidth="19% - 12" valueName="partNumber" text="%shell.ipmi.partNumber"/>
+                        </columns>
+                    </FXTableView>
+                </FXVBox>
             </FXTab>
             <FXTab closable="false" text="%shell.ipmi.sel">
-                <FXTableView fx:id="selTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
-                    <columns>
-                        <FXTableColumn flexWidth="6%" valueName="id" text="%base.id"/>
-                        <FXTableColumn flexWidth="17%" valueName="time" text="%base.time"/>
-                        <FXTableColumn flexWidth="14%" valueName="type" text="%base.type"/>
-                        <FXTableColumn flexWidth="18%" valueName="sensor" text="%shell.ipmi.sensor"/>
-                        <FXTableColumn flexWidth="10%" valueName="direction" text="%shell.ipmi.direction"/>
-                        <FXTableColumn flexWidth="35% - 12" valueName="description" text="%shell.ipmi.description"/>
-                    </columns>
-                </FXTableView>
+                <FXVBox flexWidth="100%" flexHeight="100%">
+                    <FXHBox flexWidth="100%" realHeight="34" alignment="CENTER_LEFT" spacing="6"
+                            styleClass="ipmi-sub-toolbar">
+                        <ClearableTextField fx:id="selSearchField" tipText="%shell.ipmi.selSearchTip"
+                                            realHeight="26" prefWidth="220"/>
+                        <FXComboBox fx:id="selDirectionCombo" realHeight="26" prefWidth="110"/>
+                        <FXLabel fx:id="selSummary" styleClass="ipmi-kv-title"/>
+                        <FXVBox HBox.hgrow="ALWAYS"/>
+                        <FXButton text="%shell.ipmi.copySelected" onMousePrimaryClicked="#copySel" styleClass="ipmi-btn">
+                            <graphic>
+                                <CopySVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                        <FXButton text="%shell.ipmi.exportCsv" onMousePrimaryClicked="#exportSel" styleClass="ipmi-btn">
+                            <graphic>
+                                <ExportSVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                        <FXButton fx:id="clearSelButton" text="%shell.ipmi.clearSel"
+                                  onMousePrimaryClicked="#clearSel" styleClass="ipmi-btn,ipmi-btn-danger">
+                            <graphic>
+                                <DeleteSVGGlyph/>
+                            </graphic>
+                        </FXButton>
+                    </FXHBox>
+                    <FXTableView fx:id="selTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
+                        <columns>
+                            <FXTableColumn flexWidth="6%" valueName="id" text="%base.id"/>
+                            <FXTableColumn flexWidth="17%" valueName="time" text="%base.time"/>
+                            <FXTableColumn flexWidth="14%" valueName="type" text="%base.type"/>
+                            <FXTableColumn flexWidth="18%" valueName="sensor" text="%shell.ipmi.sensor"/>
+                            <FXTableColumn flexWidth="10%" valueName="direction" text="%shell.ipmi.direction"/>
+                            <FXTableColumn flexWidth="35% - 12" valueName="description" text="%shell.ipmi.description"/>
+                        </columns>
+                    </FXTableView>
+                </FXVBox>
+            </FXTab>
+            <FXTab closable="false" text="%shell.ipmi.maintenance">
+                <FXVBox flexWidth="100%" flexHeight="100%" styleClass="ipmi-maint-pane" spacing="10">
+                    <FXVBox styleClass="ipmi-panel" spacing="6">
+                        <FXLabel text="%shell.ipmi.bootDevice" styleClass="ipmi-panel-title"/>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXLabel text="%shell.ipmi.bootOptionsCurrent" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="bootCurrentValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXComboBox fx:id="bootDeviceCombo" realHeight="26" prefWidth="150"/>
+                            <FXComboBox fx:id="bootOptionCombo" realHeight="26" prefWidth="130"/>
+                            <FXButton fx:id="bootApplyButton" text="%shell.ipmi.apply"
+                                      onMousePrimaryClicked="#applyBootDevice" styleClass="ipmi-btn,ipmi-btn-primary">
+                                <graphic>
+                                    <ApplySVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                        </FXHBox>
+                    </FXVBox>
+                    <FXVBox styleClass="ipmi-panel" spacing="6">
+                        <FXLabel text="%shell.ipmi.bmcTime" styleClass="ipmi-panel-title"/>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXLabel text="%shell.ipmi.selTime" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="selTimeValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
+                            <FXLabel text="%shell.ipmi.localTime" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="localTimeValue" text="-" styleClass="ipmi-kv-value"/>
+                            <FXButton fx:id="syncTimeButton" text="%shell.ipmi.syncBmcTime"
+                                      onMousePrimaryClicked="#syncBmcTime" styleClass="ipmi-btn">
+                                <graphic>
+                                    <TimeSVGGlyph/>
+                                </graphic>
+                            </FXButton>
+                        </FXHBox>
+                    </FXVBox>
+                </FXVBox>
             </FXTab>
             <FXTab closable="false" text="%shell.ipmi.raw">
                 <FXVBox styleClass="ipmi-raw-pane" flexWidth="100%" flexHeight="100%" spacing="8">
+                    <FXHBox flexWidth="100%" realHeight="30" alignment="CENTER_LEFT" spacing="8">
+                        <FXComboBox fx:id="rawTemplateCombo" promptText="%shell.ipmi.rawTemplates"
+                                    realHeight="26" prefWidth="260"/>
+                        <FXComboBox fx:id="rawHistoryCombo" promptText="%shell.ipmi.rawHistory"
+                                    realHeight="26" prefWidth="240"/>
+                    </FXHBox>
                     <FXHBox flexWidth="100%" realHeight="32" alignment="CENTER_LEFT" spacing="8">
-                        <ClearableTextField fx:id="rawField" tipText="%shell.ipmi.rawTip" realHeight="26" prefWidth="420"/>
+                        <ClearableTextField fx:id="rawField" tipText="%shell.ipmi.rawTip" realHeight="26"
+                                            flexWidth="100% - 220"/>
                         <FXButton fx:id="executeRawButton" text="%base.execute" onMousePrimaryClicked="#executeRaw"
                                   styleClass="ipmi-btn,ipmi-btn-primary">
                             <graphic>
                                 <ExecuteSVGGlyph/>
                             </graphic>
                         </FXButton>
+                        <FXButton fx:id="copyRawButton" text="%shell.ipmi.rawCopy" onMousePrimaryClicked="#copyRawResult"
+                                  styleClass="ipmi-btn">
+                            <graphic>
+                                <CopySVGGlyph/>
+                            </graphic>
+                        </FXButton>
                     </FXHBox>
                     <FXTextArea fx:id="rawResult" editable="false" wrapText="true" focusTraversable="false"
-                                styleClass="ipmi-raw-result" flexWidth="100%" flexHeight="100% - 42"/>
+                                styleClass="ipmi-raw-result" flexWidth="100%" flexHeight="100% - 86"/>
                 </FXVBox>
             </FXTab>
         </FXTabPane>

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTabController;
 import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTermTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXButton;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
@@ -15,14 +16,23 @@ import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
 import javafx.scene.Parent;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -85,11 +95,37 @@ public class ShellIpmiTabFxmlTest {
         Object termController = assertField(controller, "termTabController", ShellIpmiTermTabController.class);
         Object deviceController = assertField(controller, "deviceTabController", ShellIpmiDeviceTabController.class);
 
-        // 终端子标签页
+        // 顶层子标签顺序：服务器在前，终端在后
+        assertTrue("根节点应为标签页面板", result.getNode() instanceof TabPane);
+        TabPane tabPane = (TabPane) result.getNode();
+        assertTrue("应包含服务器与终端两个顶层子标签", tabPane.getTabs().size() == 2);
+        Tab firstTab = tabPane.getTabs().get(0);
+        Tab secondTab = tabPane.getTabs().get(1);
+        assertNotNull("第一个顶层子标签不应为 null", firstTab);
+        assertNotNull("第二个顶层子标签不应为 null", secondTab);
+        Parent rootNode = (Parent) result.getNode();
+        List<?> subControllers = ((ShellIpmiTabController) controller).getSubControllers();
+        assertTrue("子控制器应先设备后终端，实际 " + subControllers,
+                subControllers.size() == 2 && subControllers.get(0) == deviceController && subControllers.get(1) == termController);
+        FixedTab deviceRoot = (FixedTab) assertField(deviceController, "root", FixedTab.class);
+        FixedTab termRoot = (FixedTab) assertField(termController, "root", FixedTab.class);
+        assertNotNull("服务器标签文本应由资源解析", deviceRoot.getText());
+        assertFalse("服务器标签文本不应为空", deviceRoot.getText().isBlank());
+        assertNotNull("终端标签文本应由资源解析", termRoot.getText());
+        String tabFxml = readResource("/tabs/ipmi/shellIpmiTab.fxml");
+        assertTrue("shellIpmiTab.fxml 中 deviceTab 应排在 termTab 之前",
+                tabFxml.indexOf("fx:id=\"deviceTab\"") >= 0
+                        && tabFxml.indexOf("fx:id=\"termTab\"") > tabFxml.indexOf("fx:id=\"deviceTab\""));
+        String deviceFxml = readResource("/tabs/ipmi/shellIpmiDeviceTab.fxml");
+        assertTrue("设备页标签应引用 shell.ipmi.deviceTab 资源", deviceFxml.contains("%shell.ipmi.deviceTab"));
+
+        // 终端子标签页：清屏与导出日志图标按钮
         assertField(termController, "root", FixedTab.class);
         assertField(termController, "widget", ShellIpmiTermWidget.class);
         assertField(termController, "termSize", FXText.class);
         assertField(termController, "solTip", FXLabel.class);
+        assertNotNull("终端页应有清屏按钮", rootNode.lookup("#clearButton"));
+        assertNotNull("终端页应有导出日志按钮", rootNode.lookup("#exportLogButton"));
 
         // 设备子标签页：概览/机箱控制/表格/原始命令
         assertField(deviceController, "root", FixedTab.class);
@@ -115,6 +151,80 @@ public class ShellIpmiTabFxmlTest {
         assertField(deviceController, "selTable", FXTableView.class);
         assertField(deviceController, "rawField", ClearableTextField.class);
         assertField(deviceController, "rawResult", FXTextArea.class);
+
+        // 新增：导出报告/软关机/机箱扩展信息
+        assertField(deviceController, "refreshButton", FXButton.class);
+        assertField(deviceController, "reportButton", FXButton.class);
+        assertField(deviceController, "softShutdownButton", FXButton.class);
+        assertField(deviceController, "pohValue", FXLabel.class);
+        assertField(deviceController, "restartCauseValue", FXLabel.class);
+        assertField(deviceController, "bmcTimeValue", FXLabel.class);
+        assertField(deviceController, "fruSummary", FXLabel.class);
+        assertField(deviceController, "sensorSummary", FXLabel.class);
+        assertField(deviceController, "selSummary", FXLabel.class);
+
+        // 新增：传感器搜索/仅异常/自动刷新
+        assertField(deviceController, "sensorSearchField", ClearableTextField.class);
+        assertField(deviceController, "sensorFilterCombo", FXComboBox.class);
+        assertField(deviceController, "autoRefreshCombo", FXComboBox.class);
+
+        // 新增：SEL 搜索/方向/清空
+        assertField(deviceController, "selSearchField", ClearableTextField.class);
+        assertField(deviceController, "selDirectionCombo", FXComboBox.class);
+        assertField(deviceController, "clearSelButton", FXButton.class);
+
+        // 新增：启动与维护
+        assertField(deviceController, "bootCurrentValue", FXLabel.class);
+        assertField(deviceController, "bootDeviceCombo", FXComboBox.class);
+        assertField(deviceController, "bootOptionCombo", FXComboBox.class);
+        assertField(deviceController, "bootApplyButton", FXButton.class);
+        assertField(deviceController, "selTimeValue", FXLabel.class);
+        assertField(deviceController, "localTimeValue", FXLabel.class);
+        assertField(deviceController, "syncTimeButton", FXButton.class);
+
+        // 新增：原始命令模板/历史/复制
+        assertField(deviceController, "rawTemplateCombo", FXComboBox.class);
+        assertField(deviceController, "rawHistoryCombo", FXComboBox.class);
+        assertField(deviceController, "executeRawButton", FXButton.class);
+        assertField(deviceController, "copyRawButton", FXButton.class);
+
+        // 设备页内各子页动作按钮节点存在
+        for (String id : new String[]{"sensorDetailButton", "clearSelButton", "bootApplyButton",
+                "syncTimeButton", "reportButton", "softShutdownButton"}) {
+            assertNotNull("设备页应包含控件 " + id, rootNode.lookup("#" + id));
+        }
+        for (String handler : new String[]{"#fruDetail", "#copyFru", "#exportFru", "#copySel", "#exportSel",
+                "#clearSel", "#exportReport", "#softShutdown", "#applyBootDevice", "#syncBmcTime",
+                "#copyRawResult", "#executeRaw"}) {
+            assertTrue("设备页 FXML 应绑定动作 " + handler, deviceFxml.contains(handler));
+        }
+
+        // 8 语言标签文案：zh_CN=服务器，zh_TW=伺服器，en=Server
+        assertEquals("服务器", i18nValue("zh_CN", "shell.ipmi.deviceTab"));
+        assertEquals("伺服器", i18nValue("zh_TW", "shell.ipmi.deviceTab"));
+        assertEquals("Server", i18nValue("en", "shell.ipmi.deviceTab"));
+    }
+
+    /**
+     * 读取类路径文本资源
+     */
+    private static String readResource(String path) throws IOException {
+        try (InputStream input = ShellIpmiTabFxmlTest.class.getResourceAsStream(path)) {
+            assertNotNull("应存在资源 " + path, input);
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /**
+     * 读取指定语言资源文件中的键值
+     */
+    private static String i18nValue(String locale, String key) throws IOException {
+        Properties properties = new Properties();
+        try (InputStream input = ShellIpmiTabFxmlTest.class.getResourceAsStream("/i18n_" + locale + ".properties")) {
+            assertNotNull("应存在资源文件 i18n_" + locale + ".properties", input);
+            properties.load(new java.io.InputStreamReader(input, StandardCharsets.UTF_8));
+        }
+        return properties.getProperty(key);
     }
 
     /**

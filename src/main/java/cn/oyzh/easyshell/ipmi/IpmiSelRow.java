@@ -24,6 +24,11 @@ public class IpmiSelRow {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
     /**
+     * 原始事件对象（详情/过滤使用）
+     */
+    private SelEntry entry;
+
+    /**
      * 事件 ID
      */
     private String id;
@@ -77,6 +82,7 @@ public class IpmiSelRow {
      */
     public static IpmiSelRow from(SelEntry entry) {
         IpmiSelRow row = new IpmiSelRow();
+        row.entry = entry;
         row.id = String.valueOf(entry.id());
         Optional<Instant> timestamp = entry.timestamp();
         if (timestamp.isPresent()) {
@@ -102,6 +108,10 @@ public class IpmiSelRow {
         String description = entry.description();
         row.description = description == null || description.isBlank() ? "-" : description;
         return row;
+    }
+
+    public SelEntry getEntry() {
+        return entry;
     }
 
     public String getId() {

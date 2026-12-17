@@ -14,6 +14,11 @@ import java.util.List;
 public class IpmiFruRow {
 
     /**
+     * 原始 FRU 对象（详情展示使用）
+     */
+    private Fru fru;
+
+    /**
      * FRU ID
      */
     private String id;
@@ -72,6 +77,7 @@ public class IpmiFruRow {
      */
     public static IpmiFruRow from(Fru fru) {
         IpmiFruRow row = new IpmiFruRow();
+        row.fru = fru;
         row.id = String.valueOf(fru.id());
         row.name = value(fru.name());
         row.entity = fru.entity() == null ? "-" : fru.entity().name() + " " + fru.entityInstance();
@@ -90,6 +96,10 @@ public class IpmiFruRow {
      */
     private static String value(String text) {
         return text == null || text.isBlank() ? "-" : text;
+    }
+
+    public Fru getFru() {
+        return fru;
     }
 
     public String getId() {

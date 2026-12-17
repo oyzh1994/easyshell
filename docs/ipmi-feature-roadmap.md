@@ -1,6 +1,6 @@
 # IPMI 功能对标与迭代清单
 
-> 状态基线：2026-12-18（IPMI 模块首版提交后）。
+> 状态基线：2026-12-18（IPMI 功能迭代与原始命令历史本地持久化已落地，首版 `0c77c33b2`，本次迭代已提交）。
 > 对标产品：`ipmitool` / FreeIPMI（命令行运维）、Supermicro IPMIView、Dell iDRAC / HPE iLO / 通用 iBMC Web 控制台。
 > 关联实现：`src/main/java/cn/oyzh/easyshell/ipmi`、`src/main/java/cn/oyzh/easyshell/tabs/ipmi`、`docker/ipmi`、`changes/v1.2.8.md`。
 
@@ -24,20 +24,20 @@
 
 | 方向 | 具体能力 | 实现状态 |
 | --- | --- | --- |
-| 电源控制 | 增加**软关机（SoftShutdown）**，与强制断电区分，独立确认文案；模拟器同步写入 `Power off/down` SEL 事件 | 本次迭代 |
-| 机箱/电源信息 | 增加**开机时长（POH）**、**上次重启原因**、**BMC/SEL 时间**展示；BMC 不支持时优雅降级 | 本次迭代 |
-| 传感器 | 增加编号、阈值列；搜索与「仅异常」筛选；异常计数摘要；行双击/按钮查看完整详情（阈值、状态位、问题）；自动刷新（关闭/5s/10s/30s） | 本次迭代 |
-| 事件日志 | 关键字搜索、方向筛选、按时间倒序；显示 SEL 时间；复制所选、导出 CSV；**清空 SEL**（Reserve SEL + Clear SEL，强二次确认） | 本次迭代 |
-| FRU | 行双击/按钮查看完整分区详情（机箱/板卡/产品字段、生产日期、问题列表）；复制所选、导出 CSV | 本次迭代 |
-| 原始命令 | 常用命令模板下拉（Get Device ID、Get Chassis Status、Get SEL Info、Get SEL Time）；执行历史下拉；严格十六进制校验；复制结果 | 本次迭代 |
-| SOL 终端 | 清屏按钮、会话日志导出（保留最近输出，支持长会话截断） | 本次迭代 |
-| 巡检报告 | 「导出报告」将设备信息、机箱状态、传感器、FRU、SEL 导出为单文件 HTML，便于排障留档 | 本次迭代 |
+| 电源控制 | 增加**软关机（SoftShutdown）**，与强制断电区分，独立确认文案；模拟器同步写入 `Power off/down` SEL 事件 | 已实现（2026-12-18） |
+| 机箱/电源信息 | 增加**开机时长（POH）**、**上次重启原因**、**BMC/SEL 时间**展示；BMC 不支持时优雅降级 | 已实现（2026-12-18） |
+| 传感器 | 增加编号、阈值列；搜索与「仅异常」筛选；异常计数摘要；行双击/按钮查看完整详情（阈值、状态位、问题）；自动刷新（关闭/5s/10s/30s） | 已实现（2026-12-18） |
+| 事件日志 | 关键字搜索、方向筛选、按时间倒序；显示 SEL 时间；复制所选、导出 CSV；**清空 SEL**（Reserve SEL + Clear SEL，强二次确认） | 已实现（2026-12-18） |
+| FRU | 行双击/按钮查看完整分区详情（机箱/板卡/产品字段、生产日期、问题列表）；复制所选、导出 CSV | 已实现（2026-12-18） |
+| 原始命令 | 常用命令模板下拉（Get Device ID、Get Chassis Status、Get SEL Info、Get SEL Time）；执行历史下拉（本地 SQLite 持久化，按连接隔离，上限 50 条，去重置顶，超限驱逐最早记录）；严格十六进制校验；复制结果 | 已实现（2026-12-18） |
+| SOL 终端 | 清屏按钮、会话日志导出（保留最近输出，支持长会话截断） | 已实现（2026-12-18） |
+| 巡检报告 | 「导出报告」将设备信息、机箱状态、传感器、FRU、SEL 导出为单文件 HTML，便于排障留档 | 已实现（2026-12-18） |
 
 ### P1（贴近 IPMIView / iDRAC 的常用能力）
 
 | 方向 | 具体能力 | 实现状态 |
 | --- | --- | --- |
-| 下次启动设备 | 硬盘 / 网络(PXE) / 光驱 / BIOS，一次性或永久生效（Set/Get System Boot Options 参数 5） | 本次迭代（模拟器可验证设备选择） |
+| 下次启动设备 | 硬盘 / 网络(PXE) / 光驱 / BIOS，一次性或永久生效（Set/Get System Boot Options 参数 5） | 已实现（模拟器可验证启动设备选择回读；ipmi_sim 不回显 valid/persistent 标志位） |
 | 连接高级选项 | 加密套件（默认 3，可填 1/2/3/17 等）、特权级别（Administrator/Operator/User）、超时/重试 | 待开发（需扩展连接模型持久化字段） |
 | BMC 维护 | BMC 冷/热重启（高危确认）、BMC 自检结果、看门狗状态/设置 | 待开发（模拟器对部分命令返回 0xC1，需先补模拟器支持） |
 | 连接诊断 | 区分认证失败、加密套件不匹配、超时、端口不可达的提示与排查建议 | 待开发 |
@@ -64,5 +64,6 @@
 
 - 定向协议测试：`mvn -o -Dtest=IpmiTest,IpmiProtocolMatrixTest test`（模拟器容器 `easyshell-ipmi` 运行于 `127.0.0.1:623/UDP`）。
 - UI 装载测试：`ShellIpmiTabFxmlTest`、`ShellIpmiConnectFxmlTest`（校验新增控件绑定与顶层标签顺序）。
+- 历史存储测试：`ShellIpmiRawHistoryStoreTest`（临时 SQLite：持久化、去重置顶、连接隔离、上限 50 驱逐最早记录）。
 - i18n 校验：`I18nResourceIntegrityTest` 的键集一致、占位符一致、zh_TW 禁词、`ShellI18nHelper` 键覆盖用例。
 - 模拟器容器：`cd docker/ipmi && docker compose up -d --build` 重建后手工回归软关机、启动设备、清空 SEL、终端清屏/导出日志。

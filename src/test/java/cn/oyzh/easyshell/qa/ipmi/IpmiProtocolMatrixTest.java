@@ -2,6 +2,9 @@ package cn.oyzh.easyshell.qa.ipmi;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
+import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
+import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiFormatter;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -27,6 +30,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.Assert.assertFalse;
@@ -56,6 +60,7 @@ public class IpmiProtocolMatrixTest {
      */
     private static final String[] SCENARIOS = {
             "conn-metadata", "chassis-status", "chassis-power-identify", "sensors", "fru", "sel",
+            "maintenance-query", "boot-option-roundtrip",
             "raw-get-device-id", "raw-error-completion", "sol-open-write-echo",
             "auth-fail", "unreachable-fail", "close-session"
     };
@@ -183,6 +188,41 @@ public class IpmiProtocolMatrixTest {
                 ScenarioAssert.isTrue(formatted.contains("Device Present"),
                         "SEL 格式化应含设备在位事件，实际 " + formatted);
             });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "maintenance-query",
+                    "poh/restartCause/selTime/bootSetting 查询降级与读取", () -> {
+                        IpmiPohInfo poh = client.poh();
+                        if (poh != null) {
+                            ScenarioAssert.isTrue(poh.totalMinutes() >= 0, "开机时长不应为负");
+                        }
+                        String cause = client.restartCause();
+                        if (cause != null) {
+                            ScenarioAssert.isTrue(!cause.isBlank(), "重启原因文本不应为空");
+                        }
+                        Instant selTime = client.selTime();
+                        ScenarioAssert.isTrue(selTime != null, "SEL 时间不应为 null");
+                        long skew = Math.abs(Duration.between(selTime, Instant.now()).getSeconds());
+                        ScenarioAssert.isTrue(skew < 120, "SEL 时间应与本机时间接近，偏差 " + skew + "s");
+                        ScenarioAssert.isTrue(client.bootSetting() != null, "启动选项不应为 null");
+                    });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "boot-option-roundtrip",
+                    "setBootDevice(0x00/0x08 参数 5)/bootSetting 往返", () -> {
+                        IpmiBootSetting original = client.bootSetting();
+                        ScenarioAssert.isTrue(original != null, "应读取到原始启动选项");
+                        try {
+                            client.setBootDevice(IpmiBootDevice.PXE, false);
+                            ScenarioAssert.equals(IpmiBootDevice.PXE, client.bootSetting().getDevice(),
+                                    "设置 PXE 后应可回读");
+                            client.setBootDevice(IpmiBootDevice.CDROM, false);
+                            ScenarioAssert.equals(IpmiBootDevice.CDROM, client.bootSetting().getDevice(),
+                                    "设置 CDROM 后应可回读");
+                        } finally {
+                            client.setBootDevice(original.getDevice(), original.isPersistent());
+                        }
+                        ScenarioAssert.equals(original.getDevice(), client.bootSetting().getDevice(),
+                                "恢复原启动设备后应一致");
+                    });
 
             ScenarioAssert.checkThrows(ID, MATRIX, "raw-get-device-id", "raw(0x06,0x01)/formatRaw", () -> {
                 RawResponse response = client.raw(0x06, 0x01);

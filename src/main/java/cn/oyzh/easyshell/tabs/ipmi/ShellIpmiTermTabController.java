@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.ipmi;
 
+import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.ResourceUtil;
@@ -15,6 +16,7 @@ import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.controls.text.FXText;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -25,6 +27,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.input.MouseEvent;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 
@@ -249,6 +252,41 @@ public class ShellIpmiTermTabController extends SubTabController implements Shel
                 throw new RuntimeException(ex);
             }
         });
+    }
+
+    /**
+     * 清屏
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void clearScreen(MouseEvent event) {
+        if (this.widget != null) {
+            this.widget.getTerminalPanel().clearBuffer();
+        }
+    }
+
+    /**
+     * 导出 SOL 会话输出日志
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void exportLog(MouseEvent event) {
+        try {
+            ShellIpmiTermWidget current = this.widget;
+            ShellIpmiTtyConnector connector = current == null ? null : current.getTtyConnector();
+            String log = connector == null ? "" : connector.getSessionLog();
+            File file = FXChooserHelper.save(I18nHelper.saveFile(), "ipmi-sol-session.txt",
+                    FXChooserHelper.txtExtensionFilter(), this.getWindow());
+            if (file == null) {
+                return;
+            }
+            FileUtil.writeUtf8String(log, file);
+            MessageBox.okToast(ShellI18nHelper.ipmiTerminalExported(), this.getWindow());
+        } catch (Throwable ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**

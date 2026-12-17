@@ -1705,6 +1705,592 @@ public class ShellI18nHelper {
         return text("shell.ipmi.confirmHardReset");
     }
 
+
+    /**
+     * 确认软关机
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSoftShutdown() {
+        return text("shell.ipmi.confirmSoftShutdown");
+    }
+
+    /**
+     * 获取IPMI开机时长标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiPoh() {
+        return text("shell.ipmi.poh");
+    }
+
+    /**
+     * 获取IPMI BMC时间标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBmcTime() {
+        return text("shell.ipmi.bmcTime");
+    }
+
+    /**
+     * 获取IPMI上次重启原因标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRestartCause() {
+        return text("shell.ipmi.restartCause");
+    }
+
+    /**
+     * 获取IPMI不支持提示
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUnsupported() {
+        return text("shell.ipmi.unsupported");
+    }
+
+    /**
+     * 获取IPMI启动设备标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootDevice() {
+        return text("shell.ipmi.bootDevice");
+    }
+
+    /**
+     * 获取IPMI启动设备不修改文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootDeviceNone() {
+        return text("shell.ipmi.bootDeviceNone");
+    }
+
+    /**
+     * 获取IPMI启动设备硬盘文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootDeviceHdd() {
+        return text("shell.ipmi.bootDeviceHdd");
+    }
+
+    /**
+     * 获取IPMI启动设备网络文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootDevicePxe() {
+        return text("shell.ipmi.bootDevicePxe");
+    }
+
+    /**
+     * 获取IPMI启动设备光驱文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootDeviceCdrom() {
+        return text("shell.ipmi.bootDeviceCdrom");
+    }
+
+    /**
+     * 获取IPMI启动设备BIOS文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootDeviceBios() {
+        return text("shell.ipmi.bootDeviceBios");
+    }
+
+    /**
+     * 获取IPMI启动选项仅下次文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootOptionsNext() {
+        return text("shell.ipmi.bootOptionsNext");
+    }
+
+    /**
+     * 获取IPMI启动选项永久文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootOptionsPersistent() {
+        return text("shell.ipmi.bootOptionsPersistent");
+    }
+
+    /**
+     * 获取IPMI启动选项当前设置标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBootOptionsCurrent() {
+        return text("shell.ipmi.bootOptionsCurrent");
+    }
+
+    /**
+     * 确认修改启动设备
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmBootDevice() {
+        return text("shell.ipmi.confirmBootDevice");
+    }
+
+    /**
+     * 获取同步BMC时间标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSyncBmcTime() {
+        return text("shell.ipmi.syncBmcTime");
+    }
+
+    /**
+     * 确认同步BMC时间
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmSyncBmcTime() {
+        return text("shell.ipmi.confirmSyncBmcTime");
+    }
+
+    /**
+     * 获取IPMI SEL时间标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelTime() {
+        return text("shell.ipmi.selTime");
+    }
+
+    /**
+     * 获取IPMI本机时间标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiLocalTime() {
+        return text("shell.ipmi.localTime");
+    }
+
+    /**
+     * 获取IPMI筛选全部文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFilterAll() {
+        return text("shell.ipmi.filterAll");
+    }
+
+    /**
+     * 获取IPMI仅异常筛选文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiOnlyAbnormal() {
+        return text("shell.ipmi.onlyAbnormal");
+    }
+
+    /**
+     * 获取IPMI事件断言方向文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAssertion() {
+        return text("shell.ipmi.assertion");
+    }
+
+    /**
+     * 获取IPMI事件解除方向文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDeassertion() {
+        return text("shell.ipmi.deassertion");
+    }
+
+    /**
+     * 获取IPMI导出CSV文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiExportCsv() {
+        return text("shell.ipmi.exportCsv");
+    }
+
+    /**
+     * 获取IPMI复制所选文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiCopySelected() {
+        return text("shell.ipmi.copySelected");
+    }
+
+    /**
+     * 获取IPMI清空日志文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiClearSel() {
+        return text("shell.ipmi.clearSel");
+    }
+
+    /**
+     * 确认清空SEL
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiConfirmClearSel() {
+        return text("shell.ipmi.confirmClearSel");
+    }
+
+    /**
+     * 获取IPMI SEL已清空文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelCleared() {
+        return text("shell.ipmi.selCleared");
+    }
+
+    /**
+     * 获取IPMI导出报告文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiExportReport() {
+        return text("shell.ipmi.exportReport");
+    }
+
+    /**
+     * 获取IPMI报告已导出文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiReportExported() {
+        return text("shell.ipmi.reportExported");
+    }
+
+    /**
+     * 获取IPMI传感器详情标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSensorDetail() {
+        return text("shell.ipmi.sensorDetail");
+    }
+
+    /**
+     * 获取IPMI FRU详情标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFruDetail() {
+        return text("shell.ipmi.fruDetail");
+    }
+
+    /**
+     * 获取IPMI详情文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDetails() {
+        return text("shell.ipmi.details");
+    }
+
+    /**
+     * 获取IPMI编号标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNumber() {
+        return text("shell.ipmi.number");
+    }
+
+    /**
+     * 获取IPMI阈值标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiThreshold() {
+        return text("shell.ipmi.threshold");
+    }
+
+    /**
+     * 获取IPMI自动刷新标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAutoRefresh() {
+        return text("shell.ipmi.autoRefresh");
+    }
+
+    /**
+     * 获取IPMI自动刷新关闭文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAutoRefreshOff() {
+        return text("shell.ipmi.autoRefreshOff");
+    }
+
+    /**
+     * 获取IPMI自动刷新5秒文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAutoRefresh5s() {
+        return text("shell.ipmi.autoRefresh5s");
+    }
+
+    /**
+     * 获取IPMI自动刷新10秒文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAutoRefresh10s() {
+        return text("shell.ipmi.autoRefresh10s");
+    }
+
+    /**
+     * 获取IPMI自动刷新30秒文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAutoRefresh30s() {
+        return text("shell.ipmi.autoRefresh30s");
+    }
+
+    /**
+     * 获取IPMI读数文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiReading() {
+        return text("shell.ipmi.reading");
+    }
+
+    /**
+     * 获取IPMI传感器摘要文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSensorSummary(Object total, Object abnormal) {
+        return text("shell.ipmi.sensorSummary", total, abnormal);
+    }
+
+    /**
+     * 获取IPMI事件日志摘要文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSelSummary(Object total, Object shown) {
+        return text("shell.ipmi.selSummary", total, shown);
+    }
+
+    /**
+     * 获取IPMI FRU摘要文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFruSummary(Object total) {
+        return text("shell.ipmi.fruSummary", total);
+    }
+
+    /**
+     * 获取IPMI原始命令模板标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawTemplates() {
+        return text("shell.ipmi.rawTemplates");
+    }
+
+    /**
+     * 获取IPMI原始命令历史标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawHistory() {
+        return text("shell.ipmi.rawHistory");
+    }
+
+    /**
+     * 获取IPMI原始命令复制结果文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawCopy() {
+        return text("shell.ipmi.rawCopy");
+    }
+
+    /**
+     * 获取IPMI原始命令模板获取设备ID文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawTplDeviceId() {
+        return text("shell.ipmi.rawTplDeviceId");
+    }
+
+    /**
+     * 获取IPMI原始命令模板获取机箱状态文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawTplChassisStatus() {
+        return text("shell.ipmi.rawTplChassisStatus");
+    }
+
+    /**
+     * 获取IPMI原始命令模板获取SEL信息文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawTplSelInfo() {
+        return text("shell.ipmi.rawTplSelInfo");
+    }
+
+    /**
+     * 获取IPMI原始命令模板获取SEL时间文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawTplSelTime() {
+        return text("shell.ipmi.rawTplSelTime");
+    }
+
+    /**
+     * 获取IPMI终端清屏文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiTerminalClear() {
+        return text("shell.ipmi.terminalClear");
+    }
+
+    /**
+     * 获取IPMI终端导出日志文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiTerminalExport() {
+        return text("shell.ipmi.terminalExport");
+    }
+
+    /**
+     * 获取IPMI终端日志已导出文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiTerminalExported() {
+        return text("shell.ipmi.terminalExported");
+    }
+
+    /**
+     * 获取IPMI启动与维护标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiMaintenance() {
+        return text("shell.ipmi.maintenance");
+    }
+
+    /**
+     * 获取IPMI传感器状态位标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiStates() {
+        return text("shell.ipmi.states");
+    }
+
+    /**
+     * 获取IPMI原始读数标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiRawReading() {
+        return text("shell.ipmi.rawReading");
+    }
+
+    /**
+     * 获取IPMI FRU产品信息标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFruProduct() {
+        return text("shell.ipmi.fruProduct");
+    }
+
+    /**
+     * 获取IPMI FRU板卡信息标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFruBoard() {
+        return text("shell.ipmi.fruBoard");
+    }
+
+    /**
+     * 获取IPMI FRU机箱信息标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiFruChassis() {
+        return text("shell.ipmi.fruChassis");
+    }
+
+    /**
+     * 获取IPMI资产标签标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiAssetTag() {
+        return text("shell.ipmi.assetTag");
+    }
+
+    /**
+     * 获取IPMI生产日期标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiMfgDate() {
+        return text("shell.ipmi.mfgDate");
+    }
+
+    /**
+     * 获取IPMI报告生成时间标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiReportGenerated() {
+        return text("shell.ipmi.reportGenerated");
+    }
+
+    /**
+     * 获取IPMI报告连接标题
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiReportHost() {
+        return text("shell.ipmi.reportHost");
+    }
+
+    /**
+     * 获取IPMI暂无数据文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNoData() {
+        return text("shell.ipmi.noData");
+    }
+
     /**
      * 获取文本
      *

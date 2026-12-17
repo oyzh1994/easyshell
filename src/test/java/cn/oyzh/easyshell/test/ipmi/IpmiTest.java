@@ -1,8 +1,12 @@
 package cn.oyzh.easyshell.test.ipmi;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
+import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
+import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiTtyConnector;
+import org.junit.Assume;
 import org.junit.Test;
 import org.metricshub.ipmi.client.ChassisStatus;
 import org.metricshub.ipmi.client.DeviceId;
@@ -22,6 +26,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -465,6 +470,208 @@ public class IpmiTest {
         } finally {
             client.close();
         }
+    }
+
+    /**
+     * 维护信息查询（POH/重启原因不支持时优雅降级、SEL 时间可读可同步）与启动设备设置往返。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void maintenanceQueriesAndBootDeviceRoundTrip() throws Throwable {
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+
+            // Get POH Counter / Get System Restart Cause：ipmi_sim 不支持（0xC1）时应返回 null 而非抛出异常
+            IpmiPohInfo poh = client.poh();
+            if (poh != null) {
+                assertTrue("开机时长不应为负", poh.totalMinutes() >= 0);
+                assertNotNull("开机时长文本不应为空", poh.formatText());
+            }
+            String restartCause = client.restartCause();
+            if (restartCause != null) {
+                assertFalse("重启原因文本不应为空", restartCause.isBlank());
+            }
+
+            // Get SEL Time（0x0A/0x48）与 Set SEL Time（0x0A/0x49）同步
+            Instant selTime = client.selTime();
+            assertNotNull("BMC 应返回 SEL 时间", selTime);
+            long skew = Math.abs(Duration.between(selTime, Instant.now()).getSeconds());
+            assertTrue("模拟器 SEL 时间应与本机时间接近，实际偏差 " + skew + "s", skew < 120);
+            client.syncSelTime();
+            Instant synced = client.selTime();
+            assertNotNull("同步后仍应可读取 SEL 时间", synced);
+            long syncSkew = Math.abs(Duration.between(synced, Instant.now()).getSeconds());
+            assertTrue("同步后 SEL 时间偏差应很小，实际 " + syncSkew + "s", syncSkew < 30);
+
+            // 启动设备设置往返（Get/Set System Boot Options 参数 5）：PXE -> 硬盘 -> 光驱 -> 恢复原值
+            IpmiBootSetting original = client.bootSetting();
+            assertNotNull("应可读取启动选项", original);
+            try {
+                client.setBootDevice(IpmiBootDevice.PXE, false);
+                IpmiBootSetting pxe = client.bootSetting();
+                assertNotNull("设置后应仍可读取启动选项", pxe);
+                assertEquals("设置后启动设备应为 PXE", IpmiBootDevice.PXE, pxe.getDevice());
+                assertFalse("仅下次启动不应标记为永久生效", pxe.isPersistent());
+
+                client.setBootDevice(IpmiBootDevice.HDD, true);
+                IpmiBootSetting hdd = client.bootSetting();
+                assertNotNull(hdd);
+                assertEquals("设置后启动设备应为硬盘", IpmiBootDevice.HDD, hdd.getDevice());
+
+                client.setBootDevice(IpmiBootDevice.CDROM, false);
+                IpmiBootSetting cdrom = client.bootSetting();
+                assertNotNull(cdrom);
+                assertEquals("设置后启动设备应为光驱", IpmiBootDevice.CDROM, cdrom.getDevice());
+
+                client.setBootDevice(IpmiBootDevice.BIOS, false);
+                IpmiBootSetting bios = client.bootSetting();
+                assertNotNull(bios);
+                assertEquals("设置后启动设备应为 BIOS", IpmiBootDevice.BIOS, bios.getDevice());
+            } finally {
+                client.setBootDevice(original.getDevice(), original.isPersistent());
+            }
+            assertEquals("恢复后启动设备应与原值一致", original.getDevice(), client.bootSetting().getDevice());
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 软关机（chassis control soft shutdown）应关机并写入 SEL Power off/down 事件。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void softShutdownPowersOffAndLogsSelEvent() throws Exception {
+        IpmiClient client = newClient();
+        boolean initialPowerOn = true;
+        try {
+            initialPowerOn = client.chassisStatus().powerOn();
+            if (!initialPowerOn) {
+                client.chassisControl(PowerCommand.PowerUp);
+                assertTrue("PowerUp 后应开机", waitPowerState(client, true, 3000L));
+            }
+            int baseId = maxSelId(client.sel().execute());
+            client.chassisControl(PowerCommand.SoftShutdown);
+            assertTrue("SoftShutdown 后应关机", waitPowerState(client, false, 5000L));
+            SelEntry event = waitNewSelEvent(client, baseId, "power off", 3000L);
+            assertNotNull("软关机后应产生 Power off/down 事件日志", event);
+            assertTrue("软关机事件应带时间戳", event.timestamp().isPresent());
+            System.out.println("软关机新增事件: " + event.description());
+        } finally {
+            try {
+                client.chassisControl(initialPowerOn ? PowerCommand.PowerUp : PowerCommand.PowerDown);
+                waitPowerState(client, initialPowerOn, 3000L);
+            } catch (Throwable ignore) {
+            }
+            client.close();
+        }
+    }
+
+    /**
+     * 清空 SEL（Reserve SEL + Clear SEL）应清空日志，随后可重新注入预置事件恢复模拟器状态。
+     * 仅在本机模拟器上执行，避免清空真实 BMC 的事件日志。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void clearSelRemovesEntriesAndRestoresSeedEvents() throws Throwable {
+        Assume.assumeTrue("清空 SEL 用例仅针对本机模拟器运行，避免破坏真实 BMC 日志", isLocalSimulatorHost());
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+            assertTrue("清空前模拟器应已有事件", client.sel().size() >= 2);
+            boolean cleared = false;
+            try {
+                client.clearSel();
+                cleared = true;
+                List<SelEntry> afterClear = client.sel();
+                assertTrue("清空后 SEL 应为空，实际 " + afterClear.size(), afterClear.isEmpty());
+            } finally {
+                if (cleared) {
+                    seedSimulatorSel(client);
+                }
+            }
+            List<SelEntry> restored = client.sel();
+            assertTrue("恢复预置后 SEL 应至少 2 条，实际 " + restored.size(), restored.size() >= 2);
+            assertTrue("恢复后的首条事件应为温度临界事件: " + restored.get(0).description(),
+                    restored.get(0).description().toLowerCase().contains("upper critical going high"));
+            assertTrue("恢复后的第二条事件应为设备在位事件: " + restored.get(1).description(),
+                    restored.get(1).description().toLowerCase().contains("device present"));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * SOL 终端连接器应缓存会话输出，供关闭/导出日志使用。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void ttyConnectorCapturesSessionLog() throws Throwable {
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        ShellIpmiTtyConnector connector = null;
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+            assertTrue("SOL 应可用，错误: " + client.getSolError(), client.isSolAvailable());
+            connector = new ShellIpmiTtyConnector(client);
+            connector.write("\r\n");
+            String token = "ipmi-log-" + Long.toString(System.nanoTime(), 36);
+            connector.write("echo " + token + "\r\n");
+            char[] buf = new char[256];
+            StringBuilder output = new StringBuilder();
+            long deadline = System.currentTimeMillis() + 5000L;
+            while (System.currentTimeMillis() < deadline && !output.toString().contains(token)) {
+                if (connector.ready()) {
+                    int read = connector.read(buf, 0, buf.length);
+                    if (read > 0) {
+                        output.append(buf, 0, read);
+                    }
+                } else {
+                    Thread.sleep(20L);
+                }
+            }
+            assertTrue("终端应收到命令回显与输出，实际: " + output, output.toString().contains(token));
+            assertTrue("会话日志应包含 SOL 输出", connector.getSessionLog().contains(token));
+        } finally {
+            if (connector != null) {
+                connector.close();
+            }
+            client.close();
+        }
+    }
+
+    /**
+     * 判断当前目标是否为本机模拟器
+     *
+     * @return 本机模拟器返回 true
+     */
+    private static boolean isLocalSimulatorHost() {
+        String h = host();
+        return "127.0.0.1".equals(h) || "localhost".equalsIgnoreCase(h) || "::1".equals(h);
+    }
+
+    /**
+     * 通过 IPMI 原始命令恢复模拟器预置的两条 SEL 事件（与 docker/ipmi/sel_seed.sh 一致）。
+     *
+     * @param client 客户端
+     */
+    private static void seedSimulatorSel(ShellIpmiClient client) {
+        // 2026-12-17 14:20:00 UTC MBTemp 超过上限临界阈值
+        client.setSelTime(Instant.ofEpochSecond(1797517200L));
+        client.raw(0x0A, 0x44, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
+                0x20, 0x00, 0x04, 0x01, 0x01, 0x01, 0x09, 0x9A, 0x90);
+        // 2026-12-17 14:21:30 UTC mm1pres 实体存在断言
+        client.setSelTime(Instant.ofEpochSecond(1797517290L));
+        client.raw(0x0A, 0x44, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
+                0x20, 0x00, 0x04, 0x25, 0x02, 0x6F, 0x00, 0xFF, 0xFF);
+        client.syncSelTime();
     }
 
     /**

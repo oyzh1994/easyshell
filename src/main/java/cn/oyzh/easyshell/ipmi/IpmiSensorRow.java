@@ -17,6 +17,16 @@ import java.util.OptionalDouble;
 public class IpmiSensorRow {
 
     /**
+     * 原始传感器对象（详情展示使用）
+     */
+    private Sensor sensor;
+
+    /**
+     * 传感器编号
+     */
+    private String number;
+
+    /**
      * 传感器名称
      */
     private String name;
@@ -47,6 +57,11 @@ public class IpmiSensorRow {
     private String problem;
 
     /**
+     * 阈值摘要（LNR/LC/LNC/UNC/UC/UNR）
+     */
+    private String threshold;
+
+    /**
      * 转换传感器列表
      *
      * @param sensors 传感器列表
@@ -70,12 +85,15 @@ public class IpmiSensorRow {
      */
     public static IpmiSensorRow from(Sensor sensor) {
         IpmiSensorRow row = new IpmiSensorRow();
+        row.sensor = sensor;
+        row.number = String.valueOf(sensor.number());
         row.name = value(sensor.name());
         row.type = sensor.type() == null ? "-" : sensor.type().name();
         row.entity = sensor.entity() == null ? "-" : sensor.entity().name() + " " + sensor.entityInstance();
         row.reading = formatReading(sensor);
         row.status = sensor.status() == null ? "-" : sensor.status().name();
         row.problem = sensor.problem().orElse("-");
+        row.threshold = formatThresholds(sensor);
         return row;
     }
 
@@ -106,6 +124,52 @@ public class IpmiSensorRow {
             return String.join(", ", states);
         }
         return "-";
+    }
+
+    /**
+     * 格式化阈值摘要（仅展示已配置的阈值）。
+     *
+     * @param sensor 传感器
+     * @return 阈值文本
+     */
+    public static String formatThresholds(Sensor sensor) {
+        if (sensor == null) {
+            return "-";
+        }
+        List<String> parts = new ArrayList<>();
+        addThreshold(parts, "LNR", sensor.lowerNonRecoverable());
+        addThreshold(parts, "LC", sensor.lowerCritical());
+        addThreshold(parts, "LNC", sensor.lowerNonCritical());
+        addThreshold(parts, "UNC", sensor.upperNonCritical());
+        addThreshold(parts, "UC", sensor.upperCritical());
+        addThreshold(parts, "UNR", sensor.upperNonRecoverable());
+        return parts.isEmpty() ? "-" : String.join(" / ", parts);
+    }
+
+    /**
+     * 追加单个阈值
+     *
+     * @param parts 结果列表
+     * @param label 标签
+     * @param value 阈值
+     */
+    private static void addThreshold(List<String> parts, String label, OptionalDouble value) {
+        if (value != null && value.isPresent()) {
+            parts.add(label + " " + formatNumber(value.getAsDouble()));
+        }
+    }
+
+    /**
+     * 格式化数值（整数不显示小数，其余保留一位小数）
+     *
+     * @param value 数值
+     * @return 文本
+     */
+    public static String formatNumber(double value) {
+        if (Math.abs(value - Math.rint(value)) < 0.005) {
+            return String.format(Locale.ROOT, "%.0f", value);
+        }
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     /**
@@ -145,8 +209,20 @@ public class IpmiSensorRow {
         return text == null || text.isBlank() ? "-" : text;
     }
 
+    public Sensor getSensor() {
+        return sensor;
+    }
+
+    public String getNumber() {
+        return number;
+    }
+
     public String getName() {
         return name;
+    }
+
+    public String getThreshold() {
+        return threshold;
     }
 
     public String getType() {

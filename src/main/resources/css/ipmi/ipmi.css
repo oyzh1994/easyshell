@@ -280,3 +280,40 @@
     -fx-background-color: -color-bg-inset;
     -fx-background-radius: 6;
 }
+
+/* 详情子页工具条与维护页 */
+.ipmi-sub-toolbar {
+    -fx-padding: 4 10 4 10;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.ipmi-maint-pane {
+    -fx-padding: 10 12 10 12;
+    -fx-background-color: -color-bg-default;
+}
+
+.ipmi-sub-toolbar .combo-box,
+.ipmi-raw-pane .combo-box,
+.ipmi-maint-pane .combo-box {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+    -fx-font-size: 12px;
+}
+
+.ipmi-sub-toolbar .combo-box .list-cell,
+.ipmi-raw-pane .combo-box .list-cell,
+.ipmi-maint-pane .combo-box .list-cell {
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: transparent;
+}
+
+.ipmi-sub-toolbar .combo-box .arrow,
+.ipmi-raw-pane .combo-box .arrow,
+.ipmi-maint-pane .combo-box .arrow {
+    -fx-background-color: -color-fg-muted;
+}

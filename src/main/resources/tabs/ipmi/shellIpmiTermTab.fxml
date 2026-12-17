@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.ipmi.ShellIpmiTermWidget?>
+<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.ExportSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.SnippetSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph?>
@@ -41,6 +43,16 @@
                     <Insets left="8" top="8"/>
                 </FXHBox.margin>
             </SnippetSVGGlyph>
+            <ClearSVGGlyph fx:id="clearButton" tipText="%shell.ipmi.terminalClear" onMousePrimaryClicked="#clearScreen">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </ClearSVGGlyph>
+            <ExportSVGGlyph fx:id="exportLogButton" tipText="%shell.ipmi.terminalExport" onMousePrimaryClicked="#exportLog">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </ExportSVGGlyph>
         </FXHBox>
     </FXVBox>
 </FixedTab>

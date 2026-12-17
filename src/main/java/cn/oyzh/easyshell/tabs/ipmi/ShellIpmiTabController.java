@@ -97,11 +97,12 @@ public class ShellIpmiTabController extends ShellParentTabController {
                 this.hideLeft();
                 // 初始化子标签页
                 FXUtil.runWait(() -> {
-                    if (this.termTabController != null) {
-                        this.termTabController.init(this.client);
-                    }
+                    // 与顶层标签顺序一致：先初始化服务器页，再初始化终端页
                     if (this.deviceTabController != null) {
                         this.deviceTabController.init(this.client);
+                    }
+                    if (this.termTabController != null) {
+                        this.termTabController.init(this.client);
                     }
                 });
             } catch (Throwable ex) {
@@ -163,11 +164,11 @@ public class ShellIpmiTabController extends ShellParentTabController {
     @Override
     public List<? extends RichTabController> getSubControllers() {
         List<RichTabController> controllers = new ArrayList<>();
-        if (this.termTabController != null) {
-            controllers.add(this.termTabController);
-        }
         if (this.deviceTabController != null) {
             controllers.add(this.deviceTabController);
+        }
+        if (this.termTabController != null) {
+            controllers.add(this.termTabController);
         }
         return controllers;
     }

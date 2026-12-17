@@ -32,6 +32,7 @@ import org.metricshub.ipmi.core.coding.commands.chassis.PowerCommand;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -485,6 +486,169 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
      */
     public void chassisIdentifyForever() {
         this.requireClient().chassisIdentifyForever();
+    }
+
+    /**
+     * 获取开机时长（Get POH Counter 0x06/0x0F）。
+     *
+     * @return 开机时长，BMC 不支持（Invalid Command 0xC1）时返回 null
+     */
+    public IpmiPohInfo poh() {
+        try {
+            RawResponse response = this.raw(0x06, 0x0F);
+            byte[] data = response.data();
+            if (data == null || data.length < 5) {
+                return null;
+            }
+            int minutesPerCount = data[0] & 0xFF;
+            long count = ((long) (data[1] & 0xFF))
+                    | ((long) (data[2] & 0xFF) << 8)
+                    | ((long) (data[3] & 0xFF) << 16)
+                    | ((long) (data[4] & 0xFF) << 24);
+            return new IpmiPohInfo(minutesPerCount, count);
+        } catch (IpmiCompletionCodeException ex) {
+            // 部分 BMC 不支持 Get POH Counter，优雅降级
+            return null;
+        }
+    }
+
+    /**
+     * 获取上次重启原因（Get System Restart Cause 0x06/0x07）。
+     *
+     * @return 重启原因文本，BMC 不支持时返回 null
+     */
+    public String restartCause() {
+        try {
+            RawResponse response = this.raw(0x06, 0x07);
+            byte[] data = response.data();
+            if (data == null || data.length == 0) {
+                return null;
+            }
+            return restartCauseName(data[0] & 0xFF);
+        } catch (IpmiCompletionCodeException ex) {
+            // 部分 BMC 不支持 Get System Restart Cause，优雅降级
+            return null;
+        }
+    }
+
+    /**
+     * 解析重启原因代码。
+     *
+     * @param cause IPMI 2.0 表 22-16 重启原因代码
+     * @return 原因名称
+     */
+    private static String restartCauseName(int cause) {
+        return switch (cause) {
+            case 0x01 -> "Unknown";
+            case 0x02 -> "Chassis control command";
+            case 0x03 -> "Power button";
+            case 0x04 -> "Watchdog";
+            case 0x05 -> "Hard reset";
+            case 0x06 -> "Power cycle";
+            case 0x07 -> "Warm reset";
+            case 0x08 -> "Push button reset";
+            case 0x09 -> "AC power restored";
+            default -> String.format("Cause 0x%02X", cause);
+        };
+    }
+
+    /**
+     * 获取 SEL 时间（Get SEL Time 0x0A/0x48）。
+     *
+     * @return SEL 时间，不可用时返回 null
+     */
+    public Instant selTime() {
+        try {
+            return this.requireClient().selTime().orElse(null);
+        } catch (IpmiCompletionCodeException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 将 BMC SEL 时钟同步为当前系统时间（Set SEL Time 0x0A/0x49）。
+     */
+    public void syncSelTime() {
+        this.setSelTime(Instant.now());
+    }
+
+    /**
+     * 设置 BMC SEL 时钟。
+     *
+     * @param time 目标时间
+     */
+    public void setSelTime(Instant time) {
+        long seconds = (time == null ? Instant.now() : time).getEpochSecond();
+        RawResponse response = this.raw(0x0A, 0x49,
+                (int) (seconds & 0xFF),
+                (int) ((seconds >> 8) & 0xFF),
+                (int) ((seconds >> 16) & 0xFF),
+                (int) ((seconds >> 24) & 0xFF));
+        if (response.rawCompletionCode() != 0) {
+            throw new IllegalStateException(String.format(
+                    "Set SEL Time failed, completion code 0x%02X", response.rawCompletionCode()));
+        }
+    }
+
+    /**
+     * 清空 SEL（Reserve SEL 0x0A/0x42 + Clear SEL 0x0A/0x47）。
+     *
+     * <p>ipmi_sim 等 BMC 要求先申请保留 ID（清除期间独占 SEL），再携带保留 ID、
+     * 'C' 'L' 'R' 魔数与 0xAA（发起擦除）执行清除。</p>
+     */
+    public void clearSel() {
+        RawResponse reserve = this.raw(0x0A, 0x42);
+        byte[] data = reserve.data();
+        int reservationId = 0;
+        // 部分 BMC 未实现 Reserve SEL 会返回非 0 完成码，按规范可用保留 ID 0 执行清除
+        if (reserve.rawCompletionCode() == 0 && data != null && data.length >= 2) {
+            reservationId = (data[0] & 0xFF) | ((data[1] & 0xFF) << 8);
+        }
+        // 第 6 字节必须为 0xAA（initiate erase）；0x00 仅查询擦除进度，不会真正清空 SEL
+        RawResponse response = this.raw(0x0A, 0x47,
+                reservationId & 0xFF,
+                (reservationId >> 8) & 0xFF,
+                0x43, 0x4C, 0x52,
+                0xAA);
+        if (response.rawCompletionCode() != 0) {
+            throw new IllegalStateException(String.format(
+                    "Clear SEL failed, completion code 0x%02X", response.rawCompletionCode()));
+        }
+    }
+
+    /**
+     * 获取启动选项（Get System Boot Options 参数 5）。
+     *
+     * @return 启动选项，响应不足时返回 null
+     */
+    public IpmiBootSetting bootSetting() {
+        RawResponse response = this.raw(0x00, 0x09, 0x05, 0x00, 0x00);
+        byte[] data = response.data();
+        if (response.rawCompletionCode() != 0 || data == null || data.length < 4) {
+            return null;
+        }
+        int flags = data[2] & 0xFF;
+        int selector = data[3] & 0xFF;
+        return new IpmiBootSetting(
+                IpmiBootDevice.fromSelector(selector),
+                (flags & 0x40) != 0,
+                (flags & 0x80) != 0);
+    }
+
+    /**
+     * 设置下次启动设备（Set System Boot Options 参数 5）。
+     *
+     * @param device     启动设备
+     * @param persistent true 永久生效，false 仅下次启动
+     */
+    public void setBootDevice(IpmiBootDevice device, boolean persistent) {
+        int flags = 0x80 | (persistent ? 0x40 : 0);
+        int selector = device == null ? 0 : device.selector();
+        RawResponse response = this.raw(0x00, 0x08, 0x05, flags, selector, 0x00, 0x00, 0x00, 0x00);
+        if (response.rawCompletionCode() != 0) {
+            throw new IllegalStateException(String.format(
+                    "Set System Boot Options failed, completion code 0x%02X", response.rawCompletionCode()));
+        }
     }
 
     /**

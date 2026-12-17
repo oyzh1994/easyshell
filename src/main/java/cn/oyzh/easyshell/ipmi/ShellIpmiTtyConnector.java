@@ -18,9 +18,19 @@ import java.io.OutputStream;
 public class ShellIpmiTtyConnector extends TtyStreamConnector {
 
     /**
+     * 会话输出日志上限（字符数），超出后丢弃最早内容
+     */
+    private static final int MAX_SESSION_LOG_CHARS = 256 * 1024;
+
+    /**
      * IPMI客户端
      */
     private volatile ShellIpmiClient client;
+
+    /**
+     * SOL 终端输出缓存（供导出会话日志）
+     */
+    private final StringBuilder sessionLog = new StringBuilder();
 
     /**
      * 构造函数
@@ -43,7 +53,35 @@ public class ShellIpmiTtyConnector extends TtyStreamConnector {
         if (this.reader == null) {
             return -1;
         }
-        return this.reader.read(buf, offset, length);
+        int read = this.reader.read(buf, offset, length);
+        if (read > 0) {
+            this.appendSessionLog(buf, offset, read);
+        }
+        return read;
+    }
+
+    /**
+     * 追加会话输出到日志缓存（超出上限时裁剪最早内容）。
+     *
+     * @param buf    缓冲区
+     * @param offset 偏移
+     * @param length 长度
+     */
+    private synchronized void appendSessionLog(char[] buf, int offset, int length) {
+        this.sessionLog.append(buf, offset, length);
+        int overflow = this.sessionLog.length() - MAX_SESSION_LOG_CHARS;
+        if (overflow > 0) {
+            this.sessionLog.delete(0, overflow);
+        }
+    }
+
+    /**
+     * 获取本次 SOL 会话的输出日志。
+     *
+     * @return 会话输出文本
+     */
+    public synchronized String getSessionLog() {
+        return this.sessionLog.toString();
     }
 
     @Override

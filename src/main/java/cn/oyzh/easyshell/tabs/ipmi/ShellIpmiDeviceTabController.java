@@ -1,29 +1,47 @@
 package cn.oyzh.easyshell.tabs.ipmi;
 
+import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.ResourceUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
+import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
 import cn.oyzh.easyshell.ipmi.IpmiFruRow;
+import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
 import cn.oyzh.easyshell.ipmi.IpmiSelRow;
 import cn.oyzh.easyshell.ipmi.IpmiSensorRow;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiFormatter;
+import cn.oyzh.easyshell.store.ipmi.ShellIpmiRawHistoryStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.button.FXButton;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.util.ClipboardUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nResourceBundle;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.TableRow;
 import javafx.scene.input.MouseEvent;
+import javafx.util.Duration;
 import org.metricshub.ipmi.client.ChassisStatus;
 import org.metricshub.ipmi.client.DeviceId;
 import org.metricshub.ipmi.client.Fru;
@@ -31,16 +49,34 @@ import org.metricshub.ipmi.client.RawResponse;
 import org.metricshub.ipmi.client.SelEntry;
 import org.metricshub.ipmi.client.Sensor;
 import org.metricshub.ipmi.core.coding.commands.chassis.PowerCommand;
+import org.metricshub.ipmi.core.coding.commands.fru.record.BoardInfo;
+import org.metricshub.ipmi.core.coding.commands.fru.record.ChassisInfo;
+import org.metricshub.ipmi.core.coding.commands.fru.record.ProductInfo;
 
+import java.io.File;
 import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 
 /**
- * IPMI 设备子标签页控制器：设备信息概览、机箱状态与电源控制、传感器/FRU/事件日志表格及原始命令。
+ * IPMI 服务器子标签页控制器：设备信息概览、机箱状态与电源控制、传感器/FRU/事件日志、
+ * 启动与维护、原始命令以及巡检报告导出。
  *
  * @author oyzh
  * @since 2026-12-17
@@ -53,6 +89,30 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private static final List<String> BADGE_STYLES = List.of(
             "ipmi-badge-on", "ipmi-badge-off", "ipmi-badge-ok",
             "ipmi-badge-error", "ipmi-badge-warn", "ipmi-badge-muted");
+
+    /**
+     * 原始命令模板对应命令
+     */
+    private static final String[] RAW_TEMPLATE_COMMANDS = {"06 01", "00 01", "0A 40", "0A 48"};
+
+    // 取代说明：原始命令历史改为本地持久化存储（ShellIpmiRawHistoryStore），上限与驱逐逻辑由存储层统一维护，原内存上限 10 废止
+    // /**
+    //  * 原始命令历史上限
+    //  */
+    // private static final int MAX_RAW_HISTORY = 10;
+
+    /**
+     * 启动设备下拉顺序（与 {@link #BOOT_DEVICES} 一致）
+     */
+    private static final IpmiBootDevice[] BOOT_DEVICES = {
+            IpmiBootDevice.NONE, IpmiBootDevice.HDD, IpmiBootDevice.PXE, IpmiBootDevice.CDROM, IpmiBootDevice.BIOS
+    };
+
+    /**
+     * 时间格式
+     */
+    private static final DateTimeFormatter TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
     /**
      * 标签页根节点
@@ -139,12 +199,32 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private FXLabel faultsValue;
 
     /**
+     * 开机时长
+     */
+    @FXML
+    private FXLabel pohValue;
+
+    /**
+     * 上次重启原因
+     */
+    @FXML
+    private FXLabel restartCauseValue;
+
+    /**
+     * BMC 时间
+     */
+    @FXML
+    private FXLabel bmcTimeValue;
+
+    /**
      * 电源控制按钮
      */
     @FXML
     private FXButton powerOnButton;
     @FXML
     private FXButton powerOffButton;
+    @FXML
+    private FXButton softShutdownButton;
     @FXML
     private FXButton powerCycleButton;
     @FXML
@@ -157,10 +237,46 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private FXButton refreshButton;
 
     /**
+     * 导出报告按钮
+     */
+    @FXML
+    private FXButton reportButton;
+
+    /**
+     * 传感器搜索框
+     */
+    @FXML
+    private ClearableTextField sensorSearchField;
+
+    /**
+     * 传感器筛选（全部/仅异常）
+     */
+    @FXML
+    private FXComboBox<String> sensorFilterCombo;
+
+    /**
+     * 传感器摘要
+     */
+    @FXML
+    private FXLabel sensorSummary;
+
+    /**
+     * 自动刷新周期
+     */
+    @FXML
+    private FXComboBox<String> autoRefreshCombo;
+
+    /**
      * 传感器表格
      */
     @FXML
     private FXTableView<IpmiSensorRow> sensorTable;
+
+    /**
+     * FRU 摘要
+     */
+    @FXML
+    private FXLabel fruSummary;
 
     /**
      * FRU 表格
@@ -169,10 +285,76 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private FXTableView<IpmiFruRow> fruTable;
 
     /**
+     * 事件日志搜索框
+     */
+    @FXML
+    private ClearableTextField selSearchField;
+
+    /**
+     * 事件方向筛选
+     */
+    @FXML
+    private FXComboBox<String> selDirectionCombo;
+
+    /**
+     * 事件日志摘要
+     */
+    @FXML
+    private FXLabel selSummary;
+
+    /**
      * 事件日志表格
      */
     @FXML
     private FXTableView<IpmiSelRow> selTable;
+
+    /**
+     * 清空日志按钮
+     */
+    @FXML
+    private FXButton clearSelButton;
+
+    /**
+     * 当前启动设备
+     */
+    @FXML
+    private FXLabel bootCurrentValue;
+
+    /**
+     * 启动设备下拉
+     */
+    @FXML
+    private FXComboBox<String> bootDeviceCombo;
+
+    /**
+     * 启动选项生效方式下拉
+     */
+    @FXML
+    private FXComboBox<String> bootOptionCombo;
+
+    /**
+     * 应用启动设备按钮
+     */
+    @FXML
+    private FXButton bootApplyButton;
+
+    /**
+     * SEL 时间
+     */
+    @FXML
+    private FXLabel selTimeValue;
+
+    /**
+     * 本机时间
+     */
+    @FXML
+    private FXLabel localTimeValue;
+
+    /**
+     * 同步 BMC 时间按钮
+     */
+    @FXML
+    private FXButton syncTimeButton;
 
     /**
      * 原始命令输入框
@@ -181,10 +363,28 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private ClearableTextField rawField;
 
     /**
+     * 原始命令模板下拉
+     */
+    @FXML
+    private FXComboBox<String> rawTemplateCombo;
+
+    /**
+     * 原始命令历史下拉
+     */
+    @FXML
+    private FXComboBox<String> rawHistoryCombo;
+
+    /**
      * 原始命令执行按钮
      */
     @FXML
     private FXButton executeRawButton;
+
+    /**
+     * 原始命令复制结果按钮
+     */
+    @FXML
+    private FXButton copyRawButton;
 
     /**
      * 原始命令结果
@@ -203,9 +403,74 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private boolean selectionSubscribed;
 
     /**
+     * 是否已订阅顶层标签页选中事件
+     */
+    private boolean hostTabSubscribed;
+
+    /**
      * 是否正在刷新
      */
     private final AtomicBoolean refreshing = new AtomicBoolean(false);
+
+    /**
+     * 传感器原始行
+     */
+    private final List<IpmiSensorRow> sensorRows = new ArrayList<>();
+
+    /**
+     * FRU 原始行
+     */
+    private final List<IpmiFruRow> fruRows = new ArrayList<>();
+
+    /**
+     * 事件日志原始行
+     */
+    private final List<IpmiSelRow> selRows = new ArrayList<>();
+
+    /**
+     * 原始命令历史（最新在前）
+     */
+    private final Deque<String> rawHistory = new ArrayDeque<>();
+
+    /**
+     * 自动刷新定时器
+     */
+    private Timeline autoRefreshTimeline;
+
+    /**
+     * 自动刷新失败是否已记录告警
+     */
+    private volatile boolean autoRefreshErrorShown;
+
+    /**
+     * 最近一次设备信息
+     */
+    private DeviceId lastDevice;
+
+    /**
+     * 最近一次机箱状态
+     */
+    private ChassisStatus lastChassis;
+
+    /**
+     * 最近一次开机时长
+     */
+    private IpmiPohInfo lastPoh;
+
+    /**
+     * 最近一次重启原因
+     */
+    private String lastRestartCause;
+
+    /**
+     * 最近一次 SEL 时间
+     */
+    private Instant lastSelTime;
+
+    /**
+     * 最近一次启动选项
+     */
+    private IpmiBootSetting lastBootSetting;
 
     /**
      * 获取IPMI客户端
@@ -217,12 +482,28 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     }
 
     /**
+     * 顶层标签页初始化：订阅其选中状态，切换出当前 IPMI 标签时暂停自动刷新
+     *
+     * @param tab 标签页
+     */
+    @Override
+    public void onTabInit(FXTab tab) {
+        super.onTabInit(tab);
+        if (tab != null && !this.hostTabSubscribed) {
+            this.hostTabSubscribed = true;
+            tab.selectedProperty().addListener((observable, oldValue, newValue) -> this.updateAutoRefreshState());
+        }
+        this.updateAutoRefreshState();
+    }
+
+    /**
      * 初始化设备子标签页（须在 JavaFX 线程调用）
      *
      * @param client IPMI客户端
      */
     public void init(ShellIpmiClient client) {
         this.client = client;
+        this.loadRawHistory();
         this.applyStyle();
         this.updateConnectionBadge();
         if (!this.selectionSubscribed && this.root != null) {
@@ -231,11 +512,13 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 if (newValue) {
                     this.requestRefresh();
                 }
+                this.updateAutoRefreshState();
             });
         }
         if (this.root != null && this.root.isSelected()) {
             this.requestRefresh();
         }
+        this.updateAutoRefreshState();
     }
 
     /**
@@ -250,6 +533,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             if (this.root != null && this.root.isSelected()) {
                 this.requestRefresh();
             }
+            this.updateAutoRefreshState();
         });
     }
 
@@ -288,9 +572,110 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                             this.getStyleClass().add("ipmi-row-muted");
                         }
                     }
+                    this.setOnMouseClicked(event -> {
+                        if (event.getClickCount() == 2 && !this.isEmpty() && this.getItem() != null) {
+                            showSensorDetail(this.getItem());
+                        }
+                    });
                 }
             });
         }
+        if (this.fruTable != null) {
+            this.fruTable.setRowFactory(tv -> new TableRow<>() {
+                @Override
+                protected void updateItem(IpmiFruRow item, boolean empty) {
+                    super.updateItem(item, empty);
+                    this.setOnMouseClicked(event -> {
+                        if (event.getClickCount() == 2 && !this.isEmpty() && this.getItem() != null) {
+                            showFruDetail(this.getItem());
+                        }
+                    });
+                }
+            });
+        }
+        this.initCombos();
+    }
+
+    /**
+     * 初始化下拉与搜索控件
+     */
+    private void initCombos() {
+        if (this.sensorFilterCombo != null) {
+            this.sensorFilterCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiFilterAll(),
+                    ShellI18nHelper.ipmiOnlyAbnormal()));
+            this.sensorFilterCombo.getSelectionModel().select(0);
+            this.sensorFilterCombo.getSelectionModel().selectedIndexProperty()
+                    .addListener((obs, oldValue, newValue) -> this.applySensorFilter());
+        }
+        if (this.sensorSearchField != null) {
+            this.sensorSearchField.textProperty().addListener((obs, oldValue, newValue) -> this.applySensorFilter());
+        }
+        if (this.autoRefreshCombo != null) {
+            this.autoRefreshCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiAutoRefreshOff(),
+                    ShellI18nHelper.ipmiAutoRefresh5s(),
+                    ShellI18nHelper.ipmiAutoRefresh10s(),
+                    ShellI18nHelper.ipmiAutoRefresh30s()));
+            this.autoRefreshCombo.getSelectionModel().select(0);
+            this.autoRefreshCombo.getSelectionModel().selectedIndexProperty()
+                    .addListener((obs, oldValue, newValue) -> this.applyAutoRefresh());
+        }
+        if (this.selDirectionCombo != null) {
+            this.selDirectionCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiFilterAll(),
+                    ShellI18nHelper.ipmiAssertion(),
+                    ShellI18nHelper.ipmiDeassertion()));
+            this.selDirectionCombo.getSelectionModel().select(0);
+            this.selDirectionCombo.getSelectionModel().selectedIndexProperty()
+                    .addListener((obs, oldValue, newValue) -> this.applySelFilter());
+        }
+        if (this.selSearchField != null) {
+            this.selSearchField.textProperty().addListener((obs, oldValue, newValue) -> this.applySelFilter());
+        }
+        if (this.bootDeviceCombo != null) {
+            this.bootDeviceCombo.addItems(Arrays.stream(BOOT_DEVICES)
+                    .map(ShellIpmiDeviceTabController::bootDeviceLabel)
+                    .collect(Collectors.toList()));
+            this.bootDeviceCombo.getSelectionModel().select(0);
+        }
+        if (this.bootOptionCombo != null) {
+            this.bootOptionCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiBootOptionsNext(),
+                    ShellI18nHelper.ipmiBootOptionsPersistent()));
+            this.bootOptionCombo.getSelectionModel().select(0);
+        }
+        if (this.rawTemplateCombo != null) {
+            this.rawTemplateCombo.addItems(List.of(
+                    ShellI18nHelper.ipmiRawTplDeviceId(),
+                    ShellI18nHelper.ipmiRawTplChassisStatus(),
+                    ShellI18nHelper.ipmiRawTplSelInfo(),
+                    ShellI18nHelper.ipmiRawTplSelTime()));
+            this.rawTemplateCombo.getSelectionModel().selectedIndexProperty().addListener((obs, oldValue, newValue) -> {
+                int index = newValue == null ? -1 : newValue.intValue();
+                if (index < 0 || index >= RAW_TEMPLATE_COMMANDS.length) {
+                    return;
+                }
+                this.rawField.setText(RAW_TEMPLATE_COMMANDS[index]);
+                Platform.runLater(() -> this.rawTemplateCombo.getSelectionModel().clearSelection());
+            });
+        }
+        if (this.rawHistoryCombo != null) {
+            this.rawHistoryCombo.getSelectionModel().selectedIndexProperty().addListener((obs, oldValue, newValue) -> {
+                int index = newValue == null ? -1 : newValue.intValue();
+                if (index < 0 || index >= this.rawHistory.size()) {
+                    return;
+                }
+                this.rawField.setText(new ArrayList<>(this.rawHistory).get(index));
+                Platform.runLater(() -> this.rawHistoryCombo.getSelectionModel().clearSelection());
+            });
+        }
+    }
+
+    @Override
+    public void onTabClosed(Event event) {
+        this.stopAutoRefresh();
+        super.onTabClosed(event);
     }
 
     /**
@@ -315,15 +700,36 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     }
 
     /**
-     * 请求异步刷新
+     * 请求异步刷新（显示遮罩）
      */
     private void requestRefresh() {
+        this.requestRefresh(false);
+    }
+
+    /**
+     * 请求异步刷新
+     *
+     * @param silent true 为自动刷新（不显示遮罩与错误弹窗）
+     */
+    private void requestRefresh(boolean silent) {
         if (this.client == null || !this.refreshing.compareAndSet(false, true)) {
+            return;
+        }
+        if (silent) {
+            ThreadUtil.start(() -> {
+                try {
+                    this.refreshData(true);
+                } catch (Throwable ex) {
+                    JulLog.warn("IPMI auto refresh error: {}", ex.getMessage());
+                } finally {
+                    this.refreshing.set(false);
+                }
+            });
             return;
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                this.refreshData();
+                this.refreshData(false);
             } catch (Throwable ex) {
                 MessageBox.exception(ex, this.getWindow());
             } finally {
@@ -334,8 +740,10 @@ public class ShellIpmiDeviceTabController extends SubTabController {
 
     /**
      * 采集设备数据并更新界面
+     *
+     * @param silent 是否静默刷新（自动刷新）
      */
-    private void refreshData() {
+    private void refreshData(boolean silent) {
         ShellIpmiClient current = this.client;
         if (current == null) {
             return;
@@ -345,6 +753,10 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         List<Sensor> sensors = Collections.emptyList();
         List<Fru> frus = Collections.emptyList();
         List<SelEntry> sel = Collections.emptyList();
+        IpmiPohInfo poh = null;
+        String restartCause = null;
+        Instant selTime = null;
+        IpmiBootSetting boot = null;
         List<String> errors = new ArrayList<>();
         try {
             device = current.deviceId();
@@ -371,29 +783,77 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         } catch (Throwable ex) {
             errors.add(message(ex));
         }
+        try {
+            poh = current.poh();
+        } catch (Throwable ex) {
+            errors.add(message(ex));
+        }
+        try {
+            restartCause = current.restartCause();
+        } catch (Throwable ex) {
+            errors.add(message(ex));
+        }
+        try {
+            selTime = current.selTime();
+        } catch (Throwable ex) {
+            errors.add(message(ex));
+        }
+        try {
+            boot = current.bootSetting();
+        } catch (Throwable ex) {
+            errors.add(message(ex));
+        }
         DeviceId finalDevice = device;
         ChassisStatus finalChassis = chassis;
         List<Sensor> finalSensors = sensors;
         List<Fru> finalFrus = frus;
         List<SelEntry> finalSel = sel;
+        IpmiPohInfo finalPoh = poh;
+        String finalRestartCause = restartCause;
+        Instant finalSelTime = selTime;
+        IpmiBootSetting finalBoot = boot;
         FXUtil.runWait(() -> {
             // 刷新期间终端重连替换了客户端时，丢弃旧客户端的采集结果，避免覆盖新状态
             if (this.client == null || this.client != current) {
                 return;
             }
+            this.lastDevice = finalDevice;
+            this.lastChassis = finalChassis;
+            this.lastPoh = finalPoh;
+            this.lastRestartCause = finalRestartCause;
+            this.lastSelTime = finalSelTime;
+            this.lastBootSetting = finalBoot;
             this.renderDevice(finalDevice);
             this.renderChassis(finalChassis);
-            this.sensorTable.setItem(IpmiSensorRow.from(finalSensors));
-            this.fruTable.setItem(IpmiFruRow.from(finalFrus));
-            this.selTable.setItem(IpmiSelRow.from(finalSel));
+            this.renderChassisExtras(finalPoh, finalRestartCause, finalSelTime);
+            this.sensorRows.clear();
+            this.sensorRows.addAll(IpmiSensorRow.from(finalSensors));
+            this.fruRows.clear();
+            this.fruRows.addAll(IpmiFruRow.from(finalFrus));
+            this.selRows.clear();
+            this.selRows.addAll(IpmiSelRow.from(finalSel));
+            this.selRows.sort(Comparator.comparingInt(
+                    (IpmiSelRow row) -> row.getEntry() == null ? 0 : row.getEntry().id()).reversed());
+            this.fruTable.setItem(new ArrayList<>(this.fruRows));
+            if (this.fruSummary != null) {
+                this.fruSummary.setText(ShellI18nHelper.ipmiFruSummary(this.fruRows.size()));
+            }
+            this.applySensorFilter();
+            this.applySelFilter();
+            this.renderBootSetting(finalBoot);
             this.updateConnectionBadge();
         });
-        if (!errors.isEmpty()) {
+        if (errors.isEmpty()) {
+            this.autoRefreshErrorShown = false;
+        } else if (!silent) {
             // 客户端未连接等场景下多个区块会给出同一条错误，去重后再提示
-            String text = String.join("\n", new java.util.LinkedHashSet<>(errors));
+            String text = String.join("\n", new LinkedHashSet<>(errors));
             // 取代说明：原直接拼接全部错误，客户端未连接时会连续显示 5 条相同提示。
             // String text = String.join("\n", errors);
             FXUtil.runWait(() -> MessageBox.warn(text, this.getWindow()));
+        } else if (!this.autoRefreshErrorShown) {
+            this.autoRefreshErrorShown = true;
+            JulLog.warn("IPMI silent refresh error: {}", errors);
         }
     }
 
@@ -435,6 +895,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             this.identifyStateValue.setText("-");
             this.powerOnButton.setDisable(false);
             this.powerOffButton.setDisable(false);
+            this.softShutdownButton.setDisable(false);
             this.powerCycleButton.setDisable(false);
             this.hardResetButton.setDisable(false);
             return;
@@ -445,6 +906,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 powerOn ? "ipmi-badge-on" : "ipmi-badge-off");
         this.powerOnButton.setDisable(powerOn);
         this.powerOffButton.setDisable(!powerOn);
+        this.softShutdownButton.setDisable(!powerOn);
         this.powerCycleButton.setDisable(!powerOn);
         this.hardResetButton.setDisable(!powerOn);
         this.restorePolicyValue.setText(chassis.powerRestorePolicy() == null
@@ -453,10 +915,26 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         if (chassis.lastPowerEvents() == null || chassis.lastPowerEvents().isEmpty()) {
             this.lastPowerEventValue.setText("-");
         } else {
-            List<String> events = new ArrayList<>();
-            chassis.lastPowerEvents().forEach(event -> events.add(event.name()));
-            this.lastPowerEventValue.setText(String.join(", ", events));
+            this.lastPowerEventValue.setText(chassis.lastPowerEvents().stream()
+                    .map(Enum::name).collect(Collectors.joining(", ")));
         }
+        List<String> faults = faults(chassis);
+        if (faults.isEmpty()) {
+            this.setBadge(this.faultsBadge, ShellI18nHelper.ipmiNoFault(), "ipmi-badge-ok");
+            this.faultsValue.setText(ShellI18nHelper.ipmiNoFault());
+        } else {
+            this.setBadge(this.faultsBadge, ShellI18nHelper.ipmiAbnormal(), "ipmi-badge-error");
+            this.faultsValue.setText(String.join(", ", faults));
+        }
+    }
+
+    /**
+     * 获取机箱故障明细
+     *
+     * @param chassis 机箱状态
+     * @return 故障列表
+     */
+    private static List<String> faults(ChassisStatus chassis) {
         List<String> faults = new ArrayList<>();
         if (chassis.powerFault()) {
             faults.add("Power Fault");
@@ -482,12 +960,66 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         if (chassis.frontPanelLockout()) {
             faults.add("Panel Lockout");
         }
-        if (faults.isEmpty()) {
-            this.setBadge(this.faultsBadge, ShellI18nHelper.ipmiNoFault(), "ipmi-badge-ok");
-            this.faultsValue.setText(ShellI18nHelper.ipmiNoFault());
-        } else {
-            this.setBadge(this.faultsBadge, ShellI18nHelper.ipmiAbnormal(), "ipmi-badge-error");
-            this.faultsValue.setText(String.join(", ", faults));
+        return faults;
+    }
+
+    /**
+     * 渲染机箱扩展信息（开机时长/重启原因/BMC 时间）
+     *
+     * @param poh          开机时长
+     * @param restartCause 上次重启原因
+     * @param selTime      SEL 时间
+     */
+    private void renderChassisExtras(IpmiPohInfo poh, String restartCause, Instant selTime) {
+        if (this.pohValue != null) {
+            this.pohValue.setText(poh == null ? ShellI18nHelper.ipmiUnsupported() : poh.formatText());
+        }
+        if (this.restartCauseValue != null) {
+            this.restartCauseValue.setText(restartCause == null ? ShellI18nHelper.ipmiUnsupported() : restartCause);
+        }
+        if (this.bmcTimeValue != null) {
+            this.bmcTimeValue.setText(selTime == null ? "-" : TIME_FORMATTER.format(selTime));
+        }
+        if (this.selTimeValue != null) {
+            this.selTimeValue.setText(selTime == null ? "-" : TIME_FORMATTER.format(selTime));
+        }
+        if (this.localTimeValue != null) {
+            this.localTimeValue.setText(TIME_FORMATTER.format(Instant.now()));
+        }
+    }
+
+    /**
+     * 渲染启动选项
+     *
+     * @param setting 启动选项
+     */
+    private void renderBootSetting(IpmiBootSetting setting) {
+        if (this.bootCurrentValue != null) {
+            this.bootCurrentValue.setText(setting == null
+                    ? ShellI18nHelper.ipmiUnsupported()
+                    : bootDeviceLabel(setting.getDevice()));
+        }
+        if (this.bootDeviceCombo != null) {
+            this.bootDeviceCombo.setDisable(setting == null);
+            if (setting != null) {
+                int index = 0;
+                for (int i = 0; i < BOOT_DEVICES.length; i++) {
+                    if (BOOT_DEVICES[i] == setting.getDevice()) {
+                        index = i;
+                        break;
+                    }
+                }
+                this.bootDeviceCombo.getSelectionModel().select(index);
+            }
+        }
+        if (this.bootOptionCombo != null) {
+            this.bootOptionCombo.setDisable(setting == null);
+            if (setting != null) {
+                this.bootOptionCombo.getSelectionModel().select(setting.isPersistent() ? 1 : 0);
+            }
+        }
+        if (this.bootApplyButton != null) {
+            this.bootApplyButton.setDisable(setting == null);
         }
     }
 
@@ -520,13 +1052,23 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     }
 
     /**
-     * 关机
+     * 关机（强制断电）
      *
      * @param event 事件
      */
     @FXML
     private void powerOff(MouseEvent event) {
         this.executePower(PowerCommand.PowerDown, ShellI18nHelper.ipmiConfirmPowerOff());
+    }
+
+    /**
+     * 软关机（通知操作系统正常关机）
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void softShutdown(MouseEvent event) {
+        this.executePower(PowerCommand.SoftShutdown, ShellI18nHelper.ipmiSoftShutdown());
     }
 
     /**
@@ -570,12 +1112,12 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 if (command == PowerCommand.PowerCycle) {
                     this.awaitPowerCycle(current);
                 }
-                this.refreshData();
+                this.refreshData(false);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             } catch (Throwable ex) {
                 MessageBox.exception(ex, this.getWindow());
                 try {
-                    this.refreshData();
+                    this.refreshData(false);
                 } catch (Throwable ignore) {
                 }
             } finally {
@@ -646,7 +1188,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 current.chassisIdentify(seconds);
-                this.refreshData();
+                this.refreshData(false);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             } catch (Throwable ex) {
                 MessageBox.exception(ex, this.getWindow());
@@ -654,6 +1196,705 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshing.set(false);
             }
         });
+    }
+
+    /**
+     * 应用启动设备设置
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void applyBootDevice(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        int deviceIndex = this.bootDeviceCombo.getSelectionModel().getSelectedIndex();
+        if (deviceIndex < 0 || deviceIndex >= BOOT_DEVICES.length) {
+            return;
+        }
+        IpmiBootDevice device = BOOT_DEVICES[deviceIndex];
+        boolean persistent = this.bootOptionCombo.getSelectionModel().getSelectedIndex() == 1;
+        if (!MessageBox.confirm(ShellI18nHelper.ipmiConfirmBootDevice(), this.getWindow())) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                current.setBootDevice(device, persistent);
+                this.refreshData(false);
+                MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 同步 BMC 时间
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void syncBmcTime(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        if (!MessageBox.confirm(ShellI18nHelper.ipmiConfirmSyncBmcTime(), this.getWindow())) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                current.syncSelTime();
+                this.refreshData(false);
+                MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 应用传感器过滤条件
+     */
+    private void applySensorFilter() {
+        if (this.sensorTable == null) {
+            return;
+        }
+        String keyword = this.sensorSearchField == null
+                ? "" : this.sensorSearchField.getTextTrim().toLowerCase(Locale.ROOT);
+        boolean abnormalOnly = this.sensorFilterCombo != null
+                && this.sensorFilterCombo.getSelectionModel().getSelectedIndex() == 1;
+        List<IpmiSensorRow> filtered = new ArrayList<>();
+        int abnormalCount = 0;
+        for (IpmiSensorRow row : this.sensorRows) {
+            boolean abnormal = isAbnormal(row);
+            if (abnormal) {
+                abnormalCount++;
+            }
+            if (abnormalOnly && !abnormal) {
+                continue;
+            }
+            if (!keyword.isEmpty() && !containsKeyword(keyword,
+                    row.getNumber(), row.getName(), row.getType(), row.getEntity(),
+                    row.getReading(), row.getThreshold(), row.getStatus(), row.getProblem())) {
+                continue;
+            }
+            filtered.add(row);
+        }
+        this.sensorTable.setItem(filtered);
+        if (this.sensorSummary != null) {
+            this.sensorSummary.setText(ShellI18nHelper.ipmiSensorSummary(this.sensorRows.size(), abnormalCount));
+        }
+    }
+
+    /**
+     * 判断传感器是否异常
+     *
+     * @param row 传感器行
+     * @return 异常返回 true
+     */
+    private static boolean isAbnormal(IpmiSensorRow row) {
+        String status = row.getStatus();
+        if ("CRITICAL".equals(status) || "NON_CRITICAL".equals(status) || "NON_RECOVERABLE".equals(status)) {
+            return true;
+        }
+        String problem = row.getProblem();
+        return problem != null && !"-".equals(problem);
+    }
+
+    /**
+     * 应用事件日志过滤与方向筛选
+     */
+    private void applySelFilter() {
+        if (this.selTable == null) {
+            return;
+        }
+        String keyword = this.selSearchField == null
+                ? "" : this.selSearchField.getTextTrim().toLowerCase(Locale.ROOT);
+        int directionIndex = this.selDirectionCombo == null
+                ? 0 : this.selDirectionCombo.getSelectionModel().getSelectedIndex();
+        List<IpmiSelRow> filtered = new ArrayList<>();
+        for (IpmiSelRow row : this.selRows) {
+            if (directionIndex == 1 && !"Assertion".equalsIgnoreCase(row.getDirection())) {
+                continue;
+            }
+            if (directionIndex == 2 && !"Deassertion".equalsIgnoreCase(row.getDirection())) {
+                continue;
+            }
+            if (!keyword.isEmpty() && !containsKeyword(keyword,
+                    row.getId(), row.getTime(), row.getType(), row.getSensor(),
+                    row.getDirection(), row.getDescription())) {
+                continue;
+            }
+            filtered.add(row);
+        }
+        this.selTable.setItem(filtered);
+        if (this.selSummary != null) {
+            this.selSummary.setText(ShellI18nHelper.ipmiSelSummary(this.selRows.size(), filtered.size()));
+        }
+    }
+
+    /**
+     * 关键字匹配
+     *
+     * @param keyword 小写关键字
+     * @param values  候选字段
+     * @return 匹配返回 true
+     */
+    private static boolean containsKeyword(String keyword, String... values) {
+        for (String value : values) {
+            if (value != null && value.toLowerCase(Locale.ROOT).contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 应用自动刷新设置
+     */
+    private void applyAutoRefresh() {
+        int index = 0;
+        if (this.autoRefreshCombo != null) {
+            Integer selected = this.autoRefreshCombo.getSelectionModel().getSelectedIndex();
+            index = selected == null ? 0 : selected;
+        }
+        long seconds = switch (index) {
+            case 1 -> 5L;
+            case 2 -> 10L;
+            case 3 -> 30L;
+            default -> 0L;
+        };
+        this.stopAutoRefresh();
+        if (seconds <= 0) {
+            return;
+        }
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(seconds), event -> this.autoRefreshTick()));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        this.autoRefreshTimeline = timeline;
+        this.updateAutoRefreshState();
+    }
+
+    /**
+     * 停止自动刷新
+     */
+    private void stopAutoRefresh() {
+        if (this.autoRefreshTimeline != null) {
+            this.autoRefreshTimeline.stop();
+            this.autoRefreshTimeline = null;
+        }
+    }
+
+    /**
+     * 根据当前标签页选中状态启停自动刷新
+     */
+    private void updateAutoRefreshState() {
+        Timeline timeline = this.autoRefreshTimeline;
+        if (timeline == null) {
+            return;
+        }
+        // 仅在设备子标签与顶层 IPMI 标签均处于选中状态时运行自动刷新
+        boolean active = this.root != null && this.root.isSelected()
+                && (this.getTab() == null || this.getTab().isSelected())
+                && this.client != null && this.client.isConnected();
+        if (active) {
+            if (timeline.getStatus() != Animation.Status.RUNNING) {
+                timeline.play();
+            }
+        } else {
+            timeline.stop();
+        }
+    }
+
+    /**
+     * 自动刷新触发
+     */
+    private void autoRefreshTick() {
+        if (this.root == null || !this.root.isSelected() || this.client == null) {
+            return;
+        }
+        if (this.getTab() != null && !this.getTab().isSelected()) {
+            return;
+        }
+        this.requestRefresh(true);
+    }
+
+    /**
+     * 查看传感器详情
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void sensorDetail(MouseEvent event) {
+        if (this.sensorTable == null) {
+            return;
+        }
+        IpmiSensorRow row = this.sensorTable.getSelectionModel().getSelectedItem();
+        if (row == null && !this.sensorTable.getItems().isEmpty()) {
+            row = this.sensorTable.getItems().get(0);
+        }
+        if (row != null) {
+            showSensorDetail(row);
+        }
+    }
+
+    /**
+     * 显示传感器详情
+     *
+     * @param row 传感器行
+     */
+    private void showSensorDetail(IpmiSensorRow row) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(ShellI18nHelper.ipmiSensorDetail()).append("\n\n");
+        appendDetailLine(sb, I18nHelper.name(), row.getName());
+        appendDetailLine(sb, ShellI18nHelper.ipmiNumber(), row.getNumber());
+        appendDetailLine(sb, I18nHelper.type(), row.getType());
+        appendDetailLine(sb, i18n("shell.ipmi.entity"), row.getEntity());
+        appendDetailLine(sb, ShellI18nHelper.ipmiReading(), row.getReading());
+        appendDetailLine(sb, ShellI18nHelper.ipmiThreshold(), row.getThreshold());
+        appendDetailLine(sb, I18nHelper.status(), row.getStatus());
+        appendDetailLine(sb, i18n("shell.ipmi.problem"), row.getProblem());
+        Sensor sensor = row.getSensor();
+        if (sensor != null) {
+            if (sensor.states() != null && !sensor.states().isEmpty()) {
+                appendDetailLine(sb, ShellI18nHelper.ipmiStates(), String.join(", ", sensor.states()));
+            }
+            if (sensor.rawReading().isPresent()) {
+                appendDetailLine(sb, ShellI18nHelper.ipmiRawReading(),
+                        String.format("0x%02X", sensor.rawReading().getAsInt()));
+            }
+        }
+        MessageBox.info(sb.toString(), this.getWindow());
+    }
+
+    /**
+     * 查看 FRU 详情
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void fruDetail(MouseEvent event) {
+        if (this.fruTable == null) {
+            return;
+        }
+        IpmiFruRow row = this.fruTable.getSelectionModel().getSelectedItem();
+        if (row == null && !this.fruTable.getItems().isEmpty()) {
+            row = this.fruTable.getItems().get(0);
+        }
+        if (row != null) {
+            showFruDetail(row);
+        }
+    }
+
+    /**
+     * 显示 FRU 详情
+     *
+     * @param row FRU 行
+     */
+    private void showFruDetail(IpmiFruRow row) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(ShellI18nHelper.ipmiFruDetail()).append("\n\n");
+        appendDetailLine(sb, "ID", row.getId());
+        appendDetailLine(sb, I18nHelper.name(), row.getName());
+        appendDetailLine(sb, i18n("shell.ipmi.entity"), row.getEntity());
+        appendDetailLine(sb, i18n("base.vendor"), row.getVendor());
+        appendDetailLine(sb, i18n("base.model"), row.getModel());
+        appendDetailLine(sb, i18n("shell.ipmi.serialNumber"), row.getSerialNumber());
+        appendDetailLine(sb, i18n("shell.ipmi.partNumber"), row.getPartNumber());
+        Fru fru = row.getFru();
+        if (fru != null) {
+            fru.product().ifPresent(product -> {
+                sb.append('\n').append('[').append(ShellI18nHelper.ipmiFruProduct()).append("]\n");
+                appendDetailLine(sb, i18n("base.vendor"), value(product.getManufacturerName()));
+                appendDetailLine(sb, I18nHelper.name(), value(product.getProductName()));
+                appendDetailLine(sb, i18n("base.model"), value(product.getProductModelNumber()));
+                appendDetailLine(sb, i18n("base.version"), value(product.getProductVersion()));
+                appendDetailLine(sb, i18n("shell.ipmi.serialNumber"), value(product.getProductSerialNumber()));
+                appendDetailLine(sb, ShellI18nHelper.ipmiAssetTag(), value(product.getAssetTag()));
+            });
+            fru.board().ifPresent(board -> {
+                sb.append('\n').append('[').append(ShellI18nHelper.ipmiFruBoard()).append("]\n");
+                appendDetailLine(sb, i18n("base.vendor"), value(board.getBoardManufacturer()));
+                appendDetailLine(sb, I18nHelper.name(), value(board.getBoardProductName()));
+                appendDetailLine(sb, i18n("shell.ipmi.serialNumber"), value(board.getBoardSerialNumber()));
+                appendDetailLine(sb, i18n("shell.ipmi.partNumber"), value(board.getBoardPartNumber()));
+                appendDetailLine(sb, ShellI18nHelper.ipmiMfgDate(), formatDate(board.getMfgDate()));
+            });
+            fru.chassis().ifPresent(chassis -> {
+                sb.append('\n').append('[').append(ShellI18nHelper.ipmiFruChassis()).append("]\n");
+                appendDetailLine(sb, I18nHelper.type(), chassis.getChassisType() == null
+                        ? "-" : chassis.getChassisType().name());
+                appendDetailLine(sb, i18n("shell.ipmi.partNumber"), value(chassis.getChassisPartNumber()));
+                appendDetailLine(sb, i18n("shell.ipmi.serialNumber"), value(chassis.getChassisSerialNumber()));
+            });
+            if (!fru.problems().isEmpty()) {
+                sb.append('\n').append('[').append(i18n("shell.ipmi.problem")).append("]\n");
+                for (String problem : fru.problems()) {
+                    sb.append("- ").append(problem).append('\n');
+                }
+            }
+        }
+        MessageBox.info(sb.toString(), this.getWindow());
+    }
+
+    /**
+     * 追加详情行
+     *
+     * @param sb    缓冲区
+     * @param label 标签
+     * @param value 值
+     */
+    private static void appendDetailLine(StringBuilder sb, String label, String value) {
+        sb.append(label).append(": ").append(value == null || value.isBlank() ? "-" : value).append('\n');
+    }
+
+    /**
+     * 格式化日期
+     *
+     * @param date 日期
+     * @return 文本
+     */
+    private static String formatDate(Date date) {
+        return date == null ? "-" : new SimpleDateFormat("yyyy-MM-dd").format(date);
+    }
+
+    /**
+     * 复制所选 FRU
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void copyFru(MouseEvent event) {
+        if (this.fruTable == null) {
+            return;
+        }
+        IpmiFruRow row = this.fruTable.getSelectionModel().getSelectedItem();
+        if (row == null) {
+            return;
+        }
+        ClipboardUtil.setStringAndTip(String.join("\t", row.getId(), row.getName(), row.getEntity(),
+                row.getVendor(), row.getModel(), row.getSerialNumber(), row.getPartNumber()));
+    }
+
+    /**
+     * 导出 FRU CSV
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void exportFru(MouseEvent event) {
+        try {
+            StringBuilder csv = new StringBuilder();
+            csv.append(csvLine(i18n("base.id"), i18n("base.name"), i18n("shell.ipmi.entity"),
+                    i18n("base.vendor"), i18n("base.model"), i18n("shell.ipmi.serialNumber"),
+                    i18n("shell.ipmi.partNumber")));
+            for (IpmiFruRow row : this.fruRows) {
+                csv.append(csvLine(row.getId(), row.getName(), row.getEntity(), row.getVendor(),
+                        row.getModel(), row.getSerialNumber(), row.getPartNumber()));
+            }
+            this.saveCsv("ipmi-fru.csv", csv.toString());
+        } catch (Throwable ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 复制所选事件日志
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void copySel(MouseEvent event) {
+        if (this.selTable == null) {
+            return;
+        }
+        IpmiSelRow row = this.selTable.getSelectionModel().getSelectedItem();
+        if (row == null) {
+            return;
+        }
+        ClipboardUtil.setStringAndTip(String.join("\t", row.getId(), row.getTime(), row.getType(),
+                row.getSensor(), row.getDirection(), row.getDescription()));
+    }
+
+    /**
+     * 导出事件日志 CSV（按当前筛选结果）
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void exportSel(MouseEvent event) {
+        try {
+            StringBuilder csv = new StringBuilder();
+            csv.append(csvLine(i18n("base.id"), i18n("base.time"), i18n("base.type"),
+                    i18n("shell.ipmi.sensor"), i18n("shell.ipmi.direction"), i18n("shell.ipmi.description")));
+            List<IpmiSelRow> rows = this.selTable == null ? this.selRows : this.selTable.getItems();
+            for (IpmiSelRow row : rows) {
+                csv.append(csvLine(row.getId(), row.getTime(), row.getType(), row.getSensor(),
+                        row.getDirection(), row.getDescription()));
+            }
+            this.saveCsv("ipmi-sel.csv", csv.toString());
+        } catch (Throwable ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 清空 SEL
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void clearSel(MouseEvent event) {
+        ShellIpmiClient current = this.client;
+        if (current == null) {
+            return;
+        }
+        if (!MessageBox.confirm(ShellI18nHelper.ipmiConfirmClearSel(), this.getWindow())) {
+            return;
+        }
+        this.refreshing.set(true);
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                current.clearSel();
+                this.refreshData(false);
+                FXUtil.runWait(() -> MessageBox.okToast(ShellI18nHelper.ipmiSelCleared(), this.getWindow()));
+            } catch (Throwable ex) {
+                MessageBox.exception(ex, this.getWindow());
+            } finally {
+                this.refreshing.set(false);
+            }
+        });
+    }
+
+    /**
+     * 导出巡检报告（HTML）
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void exportReport(MouseEvent event) {
+        try {
+            ShellConnect connect = this.client == null ? null : this.client.getShellConnect();
+            String host = connect == null ? "ipmi" : value(connect.getHost());
+            String safeHost = host.replaceAll("[^A-Za-z0-9._-]", "_");
+            String timestamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
+            File file = FXChooserHelper.save(I18nHelper.saveFile(),
+                    "ipmi-report-" + safeHost + "-" + timestamp + ".html",
+                    FXChooserHelper.htmlExtensionFilter(), this.getWindow());
+            if (file == null) {
+                return;
+            }
+            FileUtil.writeUtf8String(this.buildReportHtml(connect), file);
+            MessageBox.okToast(ShellI18nHelper.ipmiReportExported(), this.getWindow());
+        } catch (Throwable ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 构建巡检报告 HTML
+     *
+     * @param connect 连接
+     * @return HTML 文本
+     */
+    private String buildReportHtml(ShellConnect connect) {
+        StringBuilder sb = new StringBuilder(4096);
+        sb.append("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>IPMI Report</title>")
+                .append("<style>body{font-family:Arial,'Microsoft YaHei',sans-serif;margin:24px;color:#222}")
+                .append("h1{font-size:20px}h2{font-size:15px;margin-top:22px;border-bottom:1px solid #ccc;padding-bottom:4px}")
+                .append("table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}")
+                .append("th,td{border:1px solid #ddd;padding:4px 6px;text-align:left}th{background:#f5f5f5}")
+                .append(".kv td:first-child{width:220px;color:#666}</style></head><body>");
+        sb.append("<h1>IPMI Report</h1><table class=\"kv\">");
+        appendHtmlRow(sb, i18n("shell.ipmi.reportHost"),
+                connect == null ? "-" : value(connect.getName()) + " [" + value(connect.getHost()) + "]");
+        appendHtmlRow(sb, i18n("shell.ipmi.reportGenerated"), TIME_FORMATTER.format(Instant.now()));
+        sb.append("</table>");
+
+        // 设备信息
+        sb.append("<h2>").append(escapeHtml(i18n("shell.ipmi.device"))).append("</h2><table class=\"kv\">");
+        DeviceId device = this.lastDevice;
+        if (device == null) {
+            appendHtmlRow(sb, "-", i18n("shell.ipmi.noData"));
+        } else {
+            appendHtmlRow(sb, i18n("shell.ipmi.deviceId"), String.format("0x%02X", device.id()));
+            appendHtmlRow(sb, i18n("shell.ipmi.firmware"), value(device.firmwareRevision()));
+            appendHtmlRow(sb, i18n("shell.ipmi.auxFirmware"), hexBytes(device.auxiliaryFirmwareRevision()));
+            appendHtmlRow(sb, i18n("shell.ipmi.ipmiVersion"), value(device.ipmiVersion()));
+            appendHtmlRow(sb, i18n("shell.ipmi.manufacturerId"), String.format("0x%04X", device.manufacturerId()));
+            appendHtmlRow(sb, i18n("shell.ipmi.productId"), String.format("0x%04X", device.productId()));
+        }
+        sb.append("</table>");
+
+        // 机箱状态
+        sb.append("<h2>").append(escapeHtml(i18n("shell.ipmi.chassis"))).append("</h2><table class=\"kv\">");
+        ChassisStatus chassis = this.lastChassis;
+        if (chassis == null) {
+            appendHtmlRow(sb, "-", i18n("shell.ipmi.noData"));
+        } else {
+            appendHtmlRow(sb, i18n("shell.ipmi.powerState"),
+                    chassis.powerOn() ? ShellI18nHelper.ipmiPoweredOn() : ShellI18nHelper.ipmiPoweredOff());
+            appendHtmlRow(sb, i18n("shell.ipmi.restorePolicy"),
+                    chassis.powerRestorePolicy() == null ? "-" : chassis.powerRestorePolicy().name());
+            appendHtmlRow(sb, i18n("shell.ipmi.lastPowerEvent"),
+                    chassis.lastPowerEvents() == null || chassis.lastPowerEvents().isEmpty() ? "-"
+                            : chassis.lastPowerEvents().stream().map(Enum::name).collect(Collectors.joining(", ")));
+            List<String> faults = faults(chassis);
+            appendHtmlRow(sb, i18n("shell.ipmi.faults"),
+                    faults.isEmpty() ? ShellI18nHelper.ipmiNoFault() : String.join(", ", faults));
+            appendHtmlRow(sb, i18n("shell.ipmi.identifyState"),
+                    chassis.identifyState().map(Enum::name).orElse("-"));
+            appendHtmlRow(sb, i18n("shell.ipmi.poh"),
+                    this.lastPoh == null ? ShellI18nHelper.ipmiUnsupported() : this.lastPoh.formatText());
+            appendHtmlRow(sb, i18n("shell.ipmi.restartCause"),
+                    this.lastRestartCause == null ? ShellI18nHelper.ipmiUnsupported() : this.lastRestartCause);
+            appendHtmlRow(sb, i18n("shell.ipmi.bmcTime"),
+                    this.lastSelTime == null ? "-" : TIME_FORMATTER.format(this.lastSelTime));
+        }
+        sb.append("</table>");
+
+        // 传感器
+        sb.append("<h2>").append(escapeHtml(i18n("shell.ipmi.sensors"))).append("</h2>");
+        List<String[]> sensorData = new ArrayList<>();
+        for (IpmiSensorRow row : this.sensorRows) {
+            sensorData.add(new String[]{row.getNumber(), row.getName(), row.getType(), row.getEntity(),
+                    row.getReading(), row.getThreshold(), row.getStatus(), row.getProblem()});
+        }
+        appendHtmlTable(sb, new String[]{i18n("shell.ipmi.number"), i18n("base.name"), i18n("base.type"),
+                i18n("shell.ipmi.entity"), i18n("shell.ipmi.reading"), i18n("shell.ipmi.threshold"),
+                i18n("base.status"), i18n("shell.ipmi.problem")}, sensorData);
+
+        // FRU
+        sb.append("<h2>").append(escapeHtml(i18n("shell.ipmi.fru"))).append("</h2>");
+        List<String[]> fruData = new ArrayList<>();
+        for (IpmiFruRow row : this.fruRows) {
+            fruData.add(new String[]{row.getId(), row.getName(), row.getEntity(), row.getVendor(),
+                    row.getModel(), row.getSerialNumber(), row.getPartNumber()});
+        }
+        appendHtmlTable(sb, new String[]{i18n("base.id"), i18n("base.name"), i18n("shell.ipmi.entity"),
+                i18n("base.vendor"), i18n("base.model"), i18n("shell.ipmi.serialNumber"),
+                i18n("shell.ipmi.partNumber")}, fruData);
+
+        // 事件日志
+        sb.append("<h2>").append(escapeHtml(i18n("shell.ipmi.sel"))).append("</h2>");
+        List<String[]> selData = new ArrayList<>();
+        for (IpmiSelRow row : this.selRows) {
+            selData.add(new String[]{row.getId(), row.getTime(), row.getType(), row.getSensor(),
+                    row.getDirection(), row.getDescription()});
+        }
+        appendHtmlTable(sb, new String[]{i18n("base.id"), i18n("base.time"), i18n("base.type"),
+                i18n("shell.ipmi.sensor"), i18n("shell.ipmi.direction"), i18n("shell.ipmi.description")}, selData);
+        sb.append("</body></html>");
+        return sb.toString();
+    }
+
+    /**
+     * 追加 HTML 键值行
+     *
+     * @param sb    缓冲区
+     * @param key   键
+     * @param value 值
+     */
+    private static void appendHtmlRow(StringBuilder sb, String key, String value) {
+        sb.append("<tr><td>").append(escapeHtml(key)).append("</td><td>")
+                .append(escapeHtml(value == null ? "-" : value)).append("</td></tr>");
+    }
+
+    /**
+     * 追加 HTML 表格
+     *
+     * @param sb      缓冲区
+     * @param headers 表头
+     * @param rows    数据行
+     */
+    private static void appendHtmlTable(StringBuilder sb, String[] headers, List<String[]> rows) {
+        sb.append("<table><thead><tr>");
+        for (String header : headers) {
+            sb.append("<th>").append(escapeHtml(header)).append("</th>");
+        }
+        sb.append("</tr></thead><tbody>");
+        if (rows.isEmpty()) {
+            sb.append("<tr><td colspan=\"").append(headers.length).append("\">")
+                    .append(escapeHtml(ShellI18nHelper.ipmiNoData())).append("</td></tr>");
+        } else {
+            for (String[] row : rows) {
+                sb.append("<tr>");
+                for (String cell : row) {
+                    sb.append("<td>").append(escapeHtml(cell == null || cell.isBlank() ? "-" : cell)).append("</td>");
+                }
+                sb.append("</tr>");
+            }
+        }
+        sb.append("</tbody></table>");
+    }
+
+    /**
+     * HTML 转义
+     *
+     * @param text 文本
+     * @return 转义文本
+     */
+    private static String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    /**
+     * 保存 CSV 文件
+     *
+     * @param defaultName 默认文件名
+     * @param csv         内容
+     * @throws Exception 异常
+     */
+    private void saveCsv(String defaultName, String csv) throws Exception {
+        File file = FXChooserHelper.save(I18nHelper.saveFile(), defaultName,
+                FXChooserHelper.csvExtensionFilter(), this.getWindow());
+        if (file == null) {
+            return;
+        }
+        // 带 BOM 便于 Excel 正确识别 UTF-8
+        FileUtil.writeUtf8String("\uFEFF" + csv, file);
+        MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
+    }
+
+    /**
+     * 构建 CSV 行
+     *
+     * @param cells 字段
+     * @return CSV 行
+     */
+    private static String csvLine(String... cells) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < cells.length; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append(csvCell(cells[i]));
+        }
+        return sb.append('\n').toString();
+    }
+
+    /**
+     * 转义 CSV 字段
+     *
+     * @param value 字段值
+     * @return 转义后文本
+     */
+    private static String csvCell(String value) {
+        String text = value == null ? "" : value;
+        if (text.contains(",") || text.contains("\"") || text.contains("\n") || text.contains("\r")) {
+            return "\"" + text.replace("\"", "\"\"") + "\"";
+        }
+        return text;
     }
 
     /**
@@ -689,15 +1930,104 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             MessageBox.warn(ShellI18nHelper.ipmiRawInvalid(text), this.getWindow());
             return;
         }
+        final String commandText = text.trim();
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 RawResponse response = current.raw(netFn, command, data);
                 String formatted = ShellIpmiFormatter.formatRaw(response);
-                FXUtil.runWait(() -> this.rawResult.setText(formatted));
+                FXUtil.runWait(() -> {
+                    this.rawResult.setText(formatted);
+                    this.addRawHistory(commandText);
+                });
             } catch (Throwable ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
         });
+    }
+
+    /**
+     * 从本地存储加载原始命令历史（按当前连接隔离）
+     */
+    private void loadRawHistory() {
+        List<String> commands;
+        try {
+            commands = ShellIpmiRawHistoryStore.INSTANCE.loadCommands(this.rawHistoryIid());
+        } catch (Exception ex) {
+            JulLog.warn("load IPMI raw history failed", ex);
+            commands = Collections.emptyList();
+        }
+        this.rawHistory.clear();
+        this.rawHistory.addAll(commands);
+        if (this.rawHistoryCombo != null) {
+            this.rawHistoryCombo.getItems().setAll(this.rawHistory);
+        }
+    }
+
+    /**
+     * 获取原始命令历史的作用域（当前连接id）
+     *
+     * @return 连接id，未关联连接时返回空串
+     */
+    private String rawHistoryIid() {
+        ShellIpmiClient current = this.client;
+        ShellConnect connect = current == null ? null : current.getShellConnect();
+        if (connect == null || connect.getId() == null) {
+            return "";
+        }
+        return connect.getId();
+    }
+
+    /**
+     * 追加原始命令历史
+     *
+     * @param command 命令文本
+     */
+    private void addRawHistory(String command) {
+        if (command == null || command.isBlank()) {
+            return;
+        }
+        try {
+            ShellIpmiRawHistoryStore.INSTANCE.saveCommand(this.rawHistoryIid(), command);
+        } catch (Exception ex) {
+            JulLog.warn("save IPMI raw history failed", ex);
+        }
+        this.rawHistory.remove(command);
+        this.rawHistory.addFirst(command);
+        while (this.rawHistory.size() > ShellIpmiRawHistoryStore.MAX_SIZE) {
+            this.rawHistory.removeLast();
+        }
+        if (this.rawHistoryCombo != null) {
+            this.rawHistoryCombo.getItems().setAll(this.rawHistory);
+        }
+        // 旧实现：仅内存保存，最多 10 条且重启丢失
+        // if (command == null || command.isBlank()) {
+        //     return;
+        // }
+        // this.rawHistory.remove(command);
+        // this.rawHistory.addFirst(command);
+        // while (this.rawHistory.size() > MAX_RAW_HISTORY) {
+        //     this.rawHistory.removeLast();
+        // }
+        // if (this.rawHistoryCombo != null) {
+        //     this.rawHistoryCombo.getItems().setAll(this.rawHistory);
+        // }
+    }
+
+    /**
+     * 复制原始命令结果
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void copyRawResult(MouseEvent event) {
+        if (this.rawResult == null) {
+            return;
+        }
+        String text = this.rawResult.getText();
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        ClipboardUtil.setStringAndTip(text);
     }
 
     /**
@@ -711,11 +2041,40 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         if (hex.startsWith("0x") || hex.startsWith("0X")) {
             hex = hex.substring(2);
         }
-        int parsed = Integer.parseInt(hex, 16);
-        if (parsed < 0 || parsed > 0xFF) {
+        // 严格校验 1~2 位十六进制，拒绝 +1/-1 等 Integer.parseInt 可接受的格式
+        if (hex.isEmpty() || !hex.matches("[0-9a-fA-F]{1,2}")) {
             throw new IllegalArgumentException(value);
         }
-        return parsed;
+        return Integer.parseInt(hex, 16);
+    }
+
+    /**
+     * 转换启动设备显示文本
+     *
+     * @param device 启动设备
+     * @return 文本
+     */
+    private static String bootDeviceLabel(IpmiBootDevice device) {
+        if (device == null) {
+            return ShellI18nHelper.ipmiBootDeviceNone();
+        }
+        return switch (device) {
+            case HDD -> ShellI18nHelper.ipmiBootDeviceHdd();
+            case PXE -> ShellI18nHelper.ipmiBootDevicePxe();
+            case CDROM -> ShellI18nHelper.ipmiBootDeviceCdrom();
+            case BIOS -> ShellI18nHelper.ipmiBootDeviceBios();
+            default -> ShellI18nHelper.ipmiBootDeviceNone();
+        };
+    }
+
+    /**
+     * 读取国际化文本
+     *
+     * @param key 键
+     * @return 文本
+     */
+    private static String i18n(String key) {
+        return I18nResourceBundle.i18nString(key);
     }
 
     /**
