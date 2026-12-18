@@ -182,6 +182,16 @@ public class IpmiP1SupportTest {
         assertFalse("倒计时为 0 且未置运行位应视为停止", stopped.isRunning());
         assertTrue(stopped.summary().contains("Stopped"));
 
+        // Timer Use bit6(0x40) 运行标志：倒计时为 0 但置位时也应视为运行中；停止请求（0x04）不置位
+        IpmiWatchdog runningFlag = IpmiWatchdog.parse(new byte[]{0x44, 0x00, 0x00, 0x00, 0x00, 0x00});
+        assertNotNull(runningFlag);
+        assertEquals(IpmiWatchdog.USE_SMS_OS, runningFlag.getTimerUse());
+        assertTrue("Timer Use 运行位应置位", (0x44 & IpmiWatchdog.USE_FLAG_RUNNING) != 0);
+        assertTrue("置运行位应视为运行中", runningFlag.isRunning());
+        assertEquals(0.0, runningFlag.getInitialCountdownSeconds(), 0.001);
+        assertFalse("未置运行位且倒计时为 0 应为停止",
+                IpmiWatchdog.parse(new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00}).isRunning());
+
         assertNull(IpmiWatchdog.parse(null));
         assertNull(IpmiWatchdog.parse(new byte[]{0x04, 0x00}));
     }

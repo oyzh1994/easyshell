@@ -10,6 +10,7 @@ import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.controls.text.FXText;
@@ -208,12 +209,41 @@ public class ShellIpmiTabFxmlTest {
         assertField(deviceController, "trendSummaryLabel", FXLabel.class);
         assertField(deviceController, "trendChart", FXLineChart.class);
 
+        // 新增：P2 批量操作入口 / 网络与用户 / DCMI
+        // 暂隐藏（2026-12-18）：批量操作入口与 UI 形态待重新设计，先注释 batchButton 断言与对应字段。
+        // 取代：改为校验设备页装载后不存在 #batchButton 节点。
+        // assertField(deviceController, "batchButton", FXButton.class);
+        assertFalse("批量操作入口暂隐藏，设备页不应存在 batchButton 节点",
+                rootNode.lookupAll("#batchButton").iterator().hasNext());
+        assertField(deviceController, "networkUsersTab", FXTab.class);
+        assertField(deviceController, "networkSummary", FXLabel.class);
+        assertField(deviceController, "networkChannelValue", FXLabel.class);
+        assertField(deviceController, "networkMacValue", FXLabel.class);
+        assertField(deviceController, "networkIpValue", FXLabel.class);
+        assertField(deviceController, "networkMaskValue", FXLabel.class);
+        assertField(deviceController, "networkGatewayValue", FXLabel.class);
+        assertField(deviceController, "networkVlanValue", FXLabel.class);
+        assertField(deviceController, "userSummary", FXLabel.class);
+        assertField(deviceController, "userTable", FXTableView.class);
+        assertField(deviceController, "dcmiVersionValue", FXLabel.class);
+        assertField(deviceController, "dcmiCapabilityValue", FXLabel.class);
+        assertField(deviceController, "dcmiCurrentValue", FXLabel.class);
+        assertField(deviceController, "dcmiAvgValue", FXLabel.class);
+        assertField(deviceController, "dcmiMinValue", FXLabel.class);
+        assertField(deviceController, "dcmiMaxValue", FXLabel.class);
+        assertField(deviceController, "dcmiTempValue", FXLabel.class);
+        assertField(deviceController, "dcmiTrendSummary", FXLabel.class);
+        assertField(deviceController, "dcmiPowerChart", FXLineChart.class);
+
         // 设备页内各子页动作按钮节点存在
+        // 取代说明：批量操作入口暂隐藏，batchButton 从控件节点校验中移除，改为下方隐藏断言。
         for (String id : new String[]{"sensorDetailButton", "clearSelButton", "bootApplyButton",
                 "syncTimeButton", "reportButton", "softShutdownButton", "selfTestButton",
-                "coldResetButton", "warmResetButton", "watchdogApplyButton", "trendChart"}) {
+                "coldResetButton", "warmResetButton", "watchdogApplyButton", "trendChart",
+                "userTable", "dcmiPowerChart"}) {
             assertNotNull("设备页应包含控件 " + id, rootNode.lookup("#" + id));
         }
+        // 取代说明：批量操作入口暂隐藏，openBatch 动作绑定已注释，从 handler 校验中移除。
         for (String handler : new String[]{"#fruDetail", "#copyFru", "#exportFru", "#copySel", "#exportSel",
                 "#clearSel", "#exportReport", "#softShutdown", "#applyBootDevice", "#syncBmcTime",
                 "#copyRawResult", "#executeRaw", "#runSelfTest", "#coldReset", "#warmReset",
@@ -222,6 +252,19 @@ public class ShellIpmiTabFxmlTest {
         }
         assertTrue("设备页应包含 BMC 维护标签", deviceFxml.contains("%shell.ipmi.bmcMaintenance"));
         assertTrue("设备页应包含传感器趋势标签", deviceFxml.contains("%shell.ipmi.sensorTrend"));
+        // 取代说明：批量操作入口暂隐藏，按钮定义保留在 XML 注释中，激活节点不应出现 batchButton/openBatch。
+        String activeDeviceFxml = deviceFxml.replaceAll("(?s)<!--.*?-->", "");
+        assertFalse("设备页激活内容不应包含批量操作按钮",
+                activeDeviceFxml.contains("batchButton") || activeDeviceFxml.contains("%shell.ipmi.batchAction"));
+        assertFalse("设备页激活内容不应绑定 openBatch", activeDeviceFxml.contains("#openBatch"));
+        assertTrue("设备页应包含网络与用户标签", deviceFxml.contains("%shell.ipmi.networkUsers"));
+        assertTrue("设备页应包含 DCMI 标签", deviceFxml.contains("%shell.ipmi.dcmi"));
+        assertTrue("设备页应包含用户表列", deviceFxml.contains("%shell.ipmi.userPrivilege"));
+        assertEquals("网络与用户", i18nValue("zh_CN", "shell.ipmi.networkUsers"));
+        assertEquals("網路與使用者", i18nValue("zh_TW", "shell.ipmi.networkUsers"));
+        assertEquals("Network & Users", i18nValue("en", "shell.ipmi.networkUsers"));
+        assertEquals("批量操作", i18nValue("zh_CN", "shell.ipmi.batchAction"));
+        assertEquals("局域网发现", i18nValue("zh_CN", "shell.ipmi.discoverButton"));
 
         // 8 语言标签文案：zh_CN=服务器，zh_TW=伺服器，en=Server
         assertEquals("服务器", i18nValue("zh_CN", "shell.ipmi.deviceTab"));

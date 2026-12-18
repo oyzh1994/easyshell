@@ -2,6 +2,16 @@ package cn.oyzh.easyshell.qa.ipmi;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.ipmi.IpmiBatchAction;
+import cn.oyzh.easyshell.ipmi.IpmiBatchResult;
+import cn.oyzh.easyshell.ipmi.IpmiBatchService;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiCapabilities;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiPowerReading;
+import cn.oyzh.easyshell.ipmi.IpmiDiscoveredDevice;
+import cn.oyzh.easyshell.ipmi.IpmiLanConfig;
+import cn.oyzh.easyshell.ipmi.IpmiLanDiscovery;
+import cn.oyzh.easyshell.ipmi.IpmiUserAccount;
+import cn.oyzh.easyshell.ipmi.IpmiUserRow;
 import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
 import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
 import cn.oyzh.easyshell.ipmi.IpmiDiagnosis;
@@ -66,6 +76,7 @@ public class IpmiProtocolMatrixTest {
             "conn-metadata", "chassis-status", "chassis-power-identify", "sensors", "fru", "sel",
             "maintenance-query", "boot-option-roundtrip",
             "advanced-options", "watchdog-roundtrip", "bmc-maintenance", "diagnosis-classify",
+            "lan-users-readonly", "dcmi-fallback", "discovery-rmcp", "batch-refresh", "batch-power-on",
             "raw-get-device-id", "raw-error-completion", "sol-open-write-echo",
             "auth-fail", "unreachable-fail", "close-session"
     };
@@ -397,6 +408,69 @@ public class IpmiProtocolMatrixTest {
                 String output = readUntilCount(input, token, 2, 5000L);
                 ScenarioAssert.isTrue(countOccurrences(echo + output, token) >= 2,
                         "SOL 对应执行 echo 命令并输出 token，实际: " + echo + output);
+            });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "lan-users-readonly", "LAN 配置与用户只读查询", () -> {
+                IpmiLanConfig lan = client.lanConfig();
+                ScenarioAssert.isTrue(lan != null, "lanConfig 不应为 null");
+                ScenarioAssert.isTrue(lan.getChannel() >= 1, "通道号应合法");
+                ScenarioAssert.isTrue(lan.isChannelInfoAvailable(), "通道信息应可用");
+                ScenarioAssert.equals("802.3 LAN", lan.getMediumName(), "模拟器通道介质应为 802.3 LAN");
+                ScenarioAssert.equals("IPMB-1.0", lan.getProtocolName(), "模拟器通道协议应为 IPMB-1.0");
+                List<IpmiUserAccount> users = client.users();
+                ScenarioAssert.isTrue(users != null && !users.isEmpty(), "应读取到至少一个 BMC 用户");
+                boolean hasAdmin = users.stream()
+                        .anyMatch(account -> "ADMIN".equalsIgnoreCase(account.getName()));
+                ScenarioAssert.isTrue(hasAdmin, "用户列表应包含 ADMIN");
+                List<IpmiUserRow> rows = IpmiUserRow.from(users);
+                ScenarioAssert.equals(users.size(), rows.size(), "用户行数应与账号数一致");
+            });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "dcmi-fallback", "DCMI 不支持时优雅降级", () -> {
+                IpmiDcmiCapabilities capabilities = client.dcmiCapabilities();
+                if (capabilities == null) {
+                    ScenarioAssert.isTrue(client.dcmiPowerReading() == null,
+                            "无 DCMI 能力时功耗读数应为 null");
+                    ScenarioAssert.isTrue(client.dcmiTemperatureReadings(0x40).isEmpty(),
+                            "无 DCMI 温度应为空列表");
+                } else {
+                    ScenarioAssert.isTrue(!capabilities.getVersionText().isBlank(),
+                            "DCMI 版本文本不应为空");
+                    IpmiDcmiPowerReading reading = client.dcmiPowerReading();
+                    if (reading != null) {
+                        ScenarioAssert.isTrue(reading.getCurrentPower() >= 0, "功耗不应为负数");
+                    }
+                }
+            });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "discovery-rmcp", "RMCP 认证能力探测发现设备", () -> {
+                List<IpmiDiscoveredDevice> devices = IpmiLanDiscovery.discover(host, port, 1000);
+                ScenarioAssert.isTrue(devices != null && devices.size() == 1,
+                        "本机应恰好发现 1 台 IPMI 设备，实际 " + (devices == null ? "null" : devices.size()));
+                IpmiDiscoveredDevice device = devices.get(0);
+                ScenarioAssert.equals(port, device.getPort(), "发现端口应一致");
+                ScenarioAssert.isTrue(device.getChannel() == 1, "发现通道应为 1");
+                ScenarioAssert.isTrue(device.isIpmiV20(), "应宣告支持 IPMI 2.0");
+                ScenarioAssert.isTrue(!device.getAuthText().isBlank() && !"-".equals(device.getAuthText()),
+                        "认证方式应非空");
+                ScenarioAssert.isTrue(device.getElapsedMs() >= 0, "探测耗时应为非负数");
+            });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "batch-refresh", "多主机批量刷新状态", () -> {
+                IpmiBatchResult result = IpmiBatchService.execute(connect, IpmiBatchAction.REFRESH_STATUS, 5000);
+                ScenarioAssert.isTrue(result.isSuccess(), "批量刷新应成功: " + result.getMessage());
+                ScenarioAssert.isTrue(result.getMessage().contains("power="),
+                        "摘要应包含 power=: " + result.getMessage());
+                ScenarioAssert.isTrue(result.getMessage().contains("sensors="),
+                        "摘要应包含 sensors=: " + result.getMessage());
+                ScenarioAssert.isTrue(result.getMessage().contains("firmware="),
+                        "摘要应包含 firmware=: " + result.getMessage());
+            });
+
+            ScenarioAssert.checkThrows(ID, MATRIX, "batch-power-on", "多主机批量开机操作", () -> {
+                IpmiBatchResult result = IpmiBatchService.execute(connect, IpmiBatchAction.POWER_ON, 5000);
+                ScenarioAssert.isTrue(result.isSuccess(), "批量开机应成功: " + result.getMessage());
+                ScenarioAssert.equals("PowerUp", result.getMessage(), "批量开机摘要应为 PowerUp");
             });
 
             ScenarioAssert.checkThrows(ID, MATRIX, "auth-fail", "错误密码应抛出 IpmiAuthenticationException", () -> {

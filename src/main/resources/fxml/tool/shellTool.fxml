@@ -6,11 +6,10 @@
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.tool.ShellToolController" realWidth="1050" realHeight="600">
     <FXHeaderBar/>
-    <FXTabPane flexWidth="100%" flexHeight="100% - 30">
+    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 30">
         <fx:include fx:id="networkScanTab" source="shellToolNetworkScanTab.fxml"/>
         <fx:include fx:id="portScanTab" source="shellToolPortScanTab.fxml"/>
-        <fx:include fx:id="telnetTab" source="shellToolTelnetTab.fxml"/>
-        <fx:include fx:id="zookeeperTab" source="shellToolZookeeperTab.fxml"/>
+        <!-- telnet 与 Zookeeper 工具页依赖协议驱动类库，由 ShellToolController 检测驱动可用性后动态加载，缺失时隐藏 -->
         <fx:include fx:id="cacheTab" source="shellToolCacheTab.fxml"/>
         <!-- <fx:include fx:id="x11Tab" source="shellToolX11Tab.fxml"/> -->
     </FXTabPane>

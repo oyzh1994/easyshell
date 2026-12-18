@@ -2780,6 +2780,619 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取批量操作文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchAction() {
+        return text("shell.ipmi.batchAction");
+    }
+
+    /**
+     * 获取批量操作分组文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchGroup() {
+        return text("shell.ipmi.batchGroup");
+    }
+
+    /**
+     * 获取批量操作全部分组文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchAllGroups() {
+        return text("shell.ipmi.batchAllGroups");
+    }
+
+    /**
+     * 获取批量操作未分组文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchUngrouped() {
+        return text("shell.ipmi.batchUngrouped");
+    }
+
+    /**
+     * 获取批量目标设备文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchTargets() {
+        return text("shell.ipmi.batchTargets");
+    }
+
+    /**
+     * 获取批量全选文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchSelectAll() {
+        return text("shell.ipmi.batchSelectAll");
+    }
+
+    /**
+     * 获取批量开始执行文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchRun() {
+        return text("shell.ipmi.batchRun");
+    }
+
+    /**
+     * 获取批量刷新状态文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchRefresh() {
+        return text("shell.ipmi.batchRefresh");
+    }
+
+    /**
+     * 获取批量开机文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchPowerOn() {
+        return text("shell.ipmi.batchPowerOn");
+    }
+
+    /**
+     * 获取批量软关机文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchSoftShutdown() {
+        return text("shell.ipmi.batchSoftShutdown");
+    }
+
+    /**
+     * 获取批量关机文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchPowerOff() {
+        return text("shell.ipmi.batchPowerOff");
+    }
+
+    /**
+     * 获取批量电源循环文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchPowerCycle() {
+        return text("shell.ipmi.batchPowerCycle");
+    }
+
+    /**
+     * 获取批量硬复位文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchHardReset() {
+        return text("shell.ipmi.batchHardReset");
+    }
+
+    /**
+     * 获取批量操作未选择目标文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchNoTarget() {
+        return text("shell.ipmi.batchNoTarget");
+    }
+
+    /**
+     * 获取批量操作确认文本
+     *
+     * @param count 目标数量
+     * @param action 操作名称
+     * @return 结果字符串
+     */
+    public static String ipmiBatchConfirm(Object count, Object action) {
+        return text("shell.ipmi.batchConfirm", count, action);
+    }
+
+    /**
+     * 获取批量操作执行中文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchRunning() {
+        return text("shell.ipmi.batchRunning");
+    }
+
+    /**
+     * 获取批量操作结果摘要文本
+     *
+     * @param success 成功数量
+     * @param failed 失败数量
+     * @return 结果字符串
+     */
+    public static String ipmiBatchSummary(Object success, Object failed) {
+        return text("shell.ipmi.batchSummary", success, failed);
+    }
+
+    /**
+     * 获取 BMC 操作失败文本
+     *
+     * @param detail 失败详情（含 completion code）
+     * @return 结果字符串
+     */
+    public static String ipmiOperationFailed(Object detail) {
+        return text("shell.ipmi.operationFailed", detail);
+    }
+
+    /**
+     * 获取 BMC 无效数据字段 (0xCC) 提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiInvalidDataHint() {
+        return text("shell.ipmi.invalidDataHint");
+    }
+
+    /**
+     * 获取批量操作已选数量文本
+     *
+     * @param count 已选数量
+     * @return 结果字符串
+     */
+    public static String ipmiBatchSelected(Object count) {
+        return text("shell.ipmi.batchSelected", count);
+    }
+
+    /**
+     * 获取批量操作选择连接提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiBatchSelectConnect() {
+        return text("shell.ipmi.batchSelectConnect");
+    }
+
+    /**
+     * 获取网络与用户文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNetworkUsers() {
+        return text("shell.ipmi.networkUsers");
+    }
+
+    /**
+     * 获取网络配置文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNetworkConfig() {
+        return text("shell.ipmi.networkConfig");
+    }
+
+    /**
+     * 获取网络信息只读提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNetworkReadonlyTip() {
+        return text("shell.ipmi.networkReadonlyTip");
+    }
+
+    /**
+     * 获取不支持读取网络配置文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiNetworkUnsupported() {
+        return text("shell.ipmi.networkUnsupported");
+    }
+
+    /**
+     * 获取通道类型文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiChannelType() {
+        return text("shell.ipmi.channelType");
+    }
+
+    /**
+     * 获取MAC地址文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiMacAddress() {
+        return text("shell.ipmi.macAddress");
+    }
+
+    /**
+     * 获取IP地址文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiIpAddress() {
+        return text("shell.ipmi.ipAddress");
+    }
+
+    /**
+     * 获取子网掩码文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiSubnetMask() {
+        return text("shell.ipmi.subnetMask");
+    }
+
+    /**
+     * 获取网关文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiGateway() {
+        return text("shell.ipmi.gateway");
+    }
+
+    /**
+     * 获取VLAN文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiVlan() {
+        return text("shell.ipmi.vlan");
+    }
+
+    /**
+     * 获取BMC用户文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUsers() {
+        return text("shell.ipmi.users");
+    }
+
+    /**
+     * 获取用户数量文本
+     *
+     * @param count 用户数量
+     * @return 结果字符串
+     */
+    public static String ipmiUserCount(Object count) {
+        return text("shell.ipmi.userCount", count);
+    }
+
+    /**
+     * 获取用户ID文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUserId() {
+        return text("shell.ipmi.userId");
+    }
+
+    /**
+     * 获取用户权限级别文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUserPrivilege() {
+        return text("shell.ipmi.userPrivilege");
+    }
+
+    /**
+     * 获取用户IPMI消息文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUserIpmiMsg() {
+        return text("shell.ipmi.userIpmiMsg");
+    }
+
+    /**
+     * 获取用户链路认证文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUserLinkAuth() {
+        return text("shell.ipmi.userLinkAuth");
+    }
+
+    /**
+     * 获取用户回拨文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiUserCallin() {
+        return text("shell.ipmi.userCallin");
+    }
+
+    /**
+     * 获取DCMI文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmi() {
+        return text("shell.ipmi.dcmi");
+    }
+
+    /**
+     * 获取DCMI版本文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiVersion() {
+        return text("shell.ipmi.dcmiVersion");
+    }
+
+    /**
+     * 获取DCMI支持能力文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiCapabilities() {
+        return text("shell.ipmi.dcmiCapabilities");
+    }
+
+    /**
+     * 获取DCMI不支持文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiUnsupported() {
+        return text("shell.ipmi.dcmiUnsupported");
+    }
+
+    /**
+     * 获取功耗监测能力文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiPowerCapability() {
+        return text("shell.ipmi.dcmiPowerCapability");
+    }
+
+    /**
+     * 获取温度监测能力文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiTempCapability() {
+        return text("shell.ipmi.dcmiTempCapability");
+    }
+
+    /**
+     * 获取当前功耗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiPowerCurrent() {
+        return text("shell.ipmi.dcmiPowerCurrent");
+    }
+
+    /**
+     * 获取平均功耗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiPowerAvg() {
+        return text("shell.ipmi.dcmiPowerAvg");
+    }
+
+    /**
+     * 获取最小功耗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiPowerMin() {
+        return text("shell.ipmi.dcmiPowerMin");
+    }
+
+    /**
+     * 获取最大功耗文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiPowerMax() {
+        return text("shell.ipmi.dcmiPowerMax");
+    }
+
+    /**
+     * 获取温度读数文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiTemp() {
+        return text("shell.ipmi.dcmiTemp");
+    }
+
+    /**
+     * 获取功耗趋势文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiPowerTrend() {
+        return text("shell.ipmi.dcmiPowerTrend");
+    }
+
+    /**
+     * 获取功耗采样摘要文本
+     *
+     * @param count 采样点数
+     * @param max 最大点数
+     * @return 结果字符串
+     */
+    public static String ipmiDcmiSampled(Object count, Object max) {
+        return text("shell.ipmi.dcmiSampled", count, max);
+    }
+
+    /**
+     * 获取瓦特文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiWatt() {
+        return text("shell.ipmi.watt");
+    }
+
+    /**
+     * 获取局域网发现按钮文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverButton() {
+        return text("shell.ipmi.discoverButton");
+    }
+
+    /**
+     * 获取发现扫描目标文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverTarget() {
+        return text("shell.ipmi.discoverTarget");
+    }
+
+    /**
+     * 获取发现扫描目标提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverTargetTip() {
+        return text("shell.ipmi.discoverTargetTip");
+    }
+
+    /**
+     * 获取发现端口文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverPort() {
+        return text("shell.ipmi.discoverPort");
+    }
+
+    /**
+     * 获取发现超时文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverTimeout() {
+        return text("shell.ipmi.discoverTimeout");
+    }
+
+    /**
+     * 获取发现开始扫描文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverStart() {
+        return text("shell.ipmi.discoverStart");
+    }
+
+    /**
+     * 获取发现扫描中文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverScanning() {
+        return text("shell.ipmi.discoverScanning");
+    }
+
+    /**
+     * 获取发现无设备文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverEmpty() {
+        return text("shell.ipmi.discoverEmpty");
+    }
+
+    /**
+     * 获取发现设备数量文本
+     *
+     * @param count 设备数量
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverSummary(Object count) {
+        return text("shell.ipmi.discoverSummary", count);
+    }
+
+    /**
+     * 获取发现主机列文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverColHost() {
+        return text("shell.ipmi.discoverColHost");
+    }
+
+    /**
+     * 获取发现端口列文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverColPort() {
+        return text("shell.ipmi.discoverColPort");
+    }
+
+    /**
+     * 获取发现版本列文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverColVersion() {
+        return text("shell.ipmi.discoverColVersion");
+    }
+
+    /**
+     * 获取发现认证方式列文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverColAuth() {
+        return text("shell.ipmi.discoverColAuth");
+    }
+
+    /**
+     * 获取使用选中设备文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverUse() {
+        return text("shell.ipmi.discoverUse");
+    }
+
+    /**
+     * 获取请选择设备提示文本
+     *
+     * @return 结果字符串
+     */
+    public static String ipmiDiscoverSelect() {
+        return text("shell.ipmi.discoverSelect");
+    }
+
+    /**
      * 获取文本
      *
      * @param key 键

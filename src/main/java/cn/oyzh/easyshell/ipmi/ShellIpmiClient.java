@@ -785,8 +785,11 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
         rawCountdown = Math.max(0, Math.min(0xFFFF, rawCountdown));
         int preInterval = Math.max(0, Math.min(0xFF, preTimeoutInterval));
         int actionFlags = (action & 0x07) | ((preTimeoutInterrupt & 0x07) << 4);
+        // 倒计时大于 0 表示启动定时器，Timer Use 字节需置 Timer Running 位（bit6），
+        // 停止时（倒计时为 0）不置该位
+        int useFlags = (use & 0x07) | (rawCountdown > 0 ? IpmiWatchdog.USE_FLAG_RUNNING : 0);
         RawResponse response = this.raw(0x06, 0x24,
-                use & 0x07,
+                useFlags,
                 actionFlags,
                 preInterval,
                 0x00,
@@ -847,6 +850,137 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
             throw new IllegalStateException(String.format(
                     "Reset Watchdog Timer failed, completion code 0x%02X", code));
         }
+    }
+
+    /**
+     * 读取可选命令响应数据：完成码非 0 或异常时返回 null。
+     *
+     * @param networkFunction 网络功能码
+     * @param command         命令码
+     * @param data            请求数据
+     * @return 响应数据（不含完成码），不可用返回 null
+     */
+    private byte[] optionalRawData(int networkFunction, int command, int... data) {
+        try {
+            RawResponse response = this.raw(networkFunction, command, data);
+            if (response.rawCompletionCode() != 0) {
+                return null;
+            }
+            return response.data();
+        } catch (RuntimeException ex) {
+            JulLog.debug("IPMI optional command 0x{:02X}/0x{:02X} failed: {}",
+                    networkFunction, command, ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 获取 LAN/网络配置（Get Channel Info 0x06/0x42 与 Get LAN Configuration Parameters 0x0C/0x02）。
+     *
+     * @return 网络配置，全部不可用时返回 null
+     */
+    public IpmiLanConfig lanConfig() {
+        byte[] channelInfo = this.optionalRawData(0x06, 0x42, 0x0E);
+        int channel = IpmiLanConfig.resolveChannel(channelInfo);
+        byte[] ip = this.optionalRawData(0x0C, 0x02, channel, 0x01, 0x00, 0x00);
+        byte[] subnet = this.optionalRawData(0x0C, 0x02, channel, 0x02, 0x00, 0x00);
+        byte[] gateway = this.optionalRawData(0x0C, 0x02, channel, 0x03, 0x00, 0x00);
+        byte[] mac = this.optionalRawData(0x0C, 0x02, channel, 0x04, 0x00, 0x00);
+        byte[] vlan = this.optionalRawData(0x0C, 0x02, channel, 0x0C, 0x00, 0x00);
+        if (channelInfo == null && ip == null && subnet == null
+                && gateway == null && mac == null && vlan == null) {
+            return null;
+        }
+        return IpmiLanConfig.parse(channel, channelInfo, ip, subnet, gateway, mac, vlan);
+    }
+
+    /**
+     * 获取用户列表（Get User Access 0x06/0x44 与 Get User Name 0x06/0x46）。
+     *
+     * @return 有效用户列表（含用户名、IPMI 消息权限或非 0 权限）
+     */
+    public List<IpmiUserAccount> users() {
+        List<IpmiUserAccount> accounts = new ArrayList<>();
+        // 优先使用 Get Channel Info 返回的实际 LAN 通道号，避免真实机型 LAN 通道非 1 时查询不到
+        byte[] channelInfo = this.optionalRawData(0x06, 0x42, 0x0E);
+        int channel = IpmiLanConfig.resolveChannel(channelInfo);
+        byte[] first = this.optionalRawData(0x06, 0x44, channel, 0x01);
+        if (first == null) {
+            return accounts;
+        }
+        int maxUsers = IpmiUserAccount.maxUserIds(first);
+        if (maxUsers <= 0) {
+            maxUsers = 15;
+        }
+        maxUsers = Math.min(maxUsers, 63);
+        for (int userId = 1; userId <= maxUsers; userId++) {
+            byte[] access = userId == 1 ? first : this.optionalRawData(0x06, 0x44, channel, userId);
+            if (access == null || access.length == 0) {
+                continue;
+            }
+            int accessByte = access.length == 2
+                    ? access[1] & 0xFF : access[access.length - 1] & 0xFF;
+            if (accessByte == 0) {
+                continue;
+            }
+            byte[] name = this.optionalRawData(0x06, 0x46, userId);
+            IpmiUserAccount account = IpmiUserAccount.parse(userId, access, name);
+            if (account.hasAccess()) {
+                accounts.add(account);
+            }
+        }
+        return accounts;
+    }
+
+    /**
+     * 获取 DCMI 能力信息（Get DCMI Capabilities Info，0x2C/0x01）。
+     *
+     * @return 能力信息，BMC 不支持时返回 null
+     */
+    public IpmiDcmiCapabilities dcmiCapabilities() {
+        byte[] data = this.optionalRawData(0x2C, 0x01, 0xDC, 0x01);
+        return data == null ? null : IpmiDcmiCapabilities.parse(data);
+    }
+
+    /**
+     * 获取 DCMI 功耗读数（Get Power Reading，0x2C/0x02）。
+     *
+     * @return 功耗读数，BMC 不支持时返回 null
+     */
+    public IpmiDcmiPowerReading dcmiPowerReading() {
+        byte[] data = this.optionalRawData(0x2C, 0x02, 0xDC, 0x01, 0x00, 0x00);
+        return data == null ? null : IpmiDcmiPowerReading.parse(data);
+    }
+
+    /**
+     * 获取 DCMI 温度读数（Get Temperature Readings，0x2C/0x10）。
+     *
+     * @param entityId 实体 ID（0x40 进风口、0x41 CPU、0x42 主板）
+     * @return 温度读数列表，BMC 不支持时返回空列表
+     */
+    public List<IpmiDcmiTemperature> dcmiTemperatureReadings(int entityId) {
+        List<IpmiDcmiTemperature> readings = new ArrayList<>();
+        int offset = 0;
+        int total = -1;
+        for (int page = 0; page < 8; page++) {
+            byte[] data = this.optionalRawData(0x2C, 0x10, 0xDC, 0x01, entityId, 0x00, offset);
+            if (data == null || data.length < 3) {
+                break;
+            }
+            if (total < 0) {
+                total = data[1] & 0xFF;
+            }
+            int sets = data[2] & 0xFF;
+            if (sets <= 0) {
+                break;
+            }
+            readings.addAll(IpmiDcmiTemperature.parse(entityId, data));
+            offset += sets;
+            if (offset >= total) {
+                break;
+            }
+        }
+        return readings;
     }
 
     /**

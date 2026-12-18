@@ -125,6 +125,11 @@ ipmitool -I lanplus -H 127.0.0.1 -p 623 -U ADMIN -P ADMIN -C 3 sol activate
   单个参数），脚本取首个字段保存 interval；`PowerCycle` 对应 `set power 0` 后由模拟器延迟约
   1 秒再调 `set power 1`，界面/测试刷新状态前需等待重新上电。
 
+- **看门狗限制**：`ipmi_sim 1.0.13` 的 Set Watchdog Timer(0x06/0x24) 仅接受超时动作=无动作(0) 且预超时中断=无(0)，
+  其它动作（硬复位/下电/电源循环）或预超时中断一律返回 `0xCC Invalid data field in request`；
+  真机（OpenBMC/FreeBSD ipmi 驱动等）支持这些动作。Get Watchdog Timer(0x06/0x25) 可读回用途、Timer Running 位、
+  倒计时与当前剩余倒计时，Reset(0x06/0x22) 可用。自动化测试与界面验证请使用「无动作」。
+
 ## 自动化测试
 
 - `src/test/java/cn/oyzh/easyshell/qa/ipmi/IpmiProtocolMatrixTest.java`：IPMI 协议矩阵

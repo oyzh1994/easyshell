@@ -13,6 +13,10 @@ import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageManager;
 import javafx.stage.Window;
 
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -125,6 +129,123 @@ public final class ShellProtocolDriverGuard {
     }
 
     /**
+     * 判断协议驱动当前是否可用（用于工具箱等按驱动决定是否展示入口的场景）。
+     *
+     * <p>已安装：入口类能从当前类路径加载（未接进进程时先尝试追加驱动 jar）；
+     * 未安装：沿用连接前校验的开发态兜底，严格模式下视为不可用。</p>
+     *
+     * @param protocol 协议标识或连接类型
+     * @return 可用返回 true
+     */
+    public static boolean isProtocolAvailable(String protocol) {
+        return isProtocolAvailable(ShellProtocolDriverRegistry.INSTANCE, protocol);
+    }
+
+    /**
+     * 使用指定注册表判断协议驱动是否可用（供测试替换临时驱动目录）。
+     *
+     * @param registry 协议驱动注册表
+     * @param protocol 协议标识或连接类型
+     * @return 可用返回 true
+     */
+    static boolean isProtocolAvailable(ShellProtocolDriverRegistry registry, String protocol) {
+        if (registry == null || protocol == null) {
+            return false;
+        }
+        String key = ShellProtocolDriverRegistry.protocolOf(protocol).toLowerCase(java.util.Locale.ROOT);
+        if (registry.installed(key)) {
+            DriverPackage active = registry.activeDriver(key);
+            if (classpathAvailable(active)) {
+                return true;
+            }
+            try {
+                ShellDriverClassLoaders.append(active);
+            } catch (Exception ex) {
+                JulLog.warn("append protocol driver jars failed: " + key, ex);
+            }
+            // 应用类加载器不可追加（如 IDE 直跑）或协议类库只随驱动目录提供时（IPMI 由模块加载器
+            // 从驱动 jar 加载，provided 类库不在应用类路径上），按驱动 jar 能否加载入口类判定可用
+            return classpathAvailable(active) || driverJarsLoadable(registry, active);
+        }
+        return devFallback(key);
+    }
+
+    /**
+     * 判断驱动目录里的 jar 能否加载协议入口类。
+     *
+     * <p>模块隔离协议（如 IPMI）的类库由模块加载器从驱动目录加载，不依赖应用类路径。
+     * 驱动未安装、文件缺失损坏或入口类加载不到都返回 false。</p>
+     *
+     * @param driverPackage 协议驱动，可为空
+     * @return 入口类可从驱动 jar 加载返回 true
+     */
+    static boolean driverJarsLoadable(DriverPackage driverPackage) {
+        return driverJarsLoadable(ShellProtocolDriverRegistry.INSTANCE, driverPackage);
+    }
+
+    /**
+     * 判断指定驱动目录下的驱动 jar 能否加载协议入口类。
+     *
+     * @param registry      协议驱动注册表
+     * @param driverPackage 协议驱动，可为空
+     * @return 入口类可从驱动 jar 加载返回 true
+     */
+    static boolean driverJarsLoadable(ShellProtocolDriverRegistry registry, DriverPackage driverPackage) {
+        if (driverPackage == null || StringUtil.isBlank(driverPackage.getDriverClass())) {
+            return false;
+        }
+        List<Path> jars = ShellDriverClassLoaders.jars(registry, driverPackage);
+        if (jars == null || jars.isEmpty()) {
+            return false;
+        }
+        List<URL> urls = new ArrayList<>(jars.size());
+        for (Path jar : jars) {
+            if (jar != null && Files.isRegularFile(jar)) {
+                try {
+                    urls.add(jar.toUri().toURL());
+                } catch (Exception ignored) {
+                    // 路径非法直接忽略，最终按不可加载处理
+                }
+            }
+        }
+        if (urls.isEmpty()) {
+            return false;
+        }
+        try (URLClassLoader loader = new URLClassLoader("protocol-driver-availability-"
+                + driverPackage.getId(), urls.toArray(new URL[0]),
+                ShellProtocolDriverGuard.class.getClassLoader())) {
+            Class.forName(driverPackage.getDriverClass(), false, loader);
+            return true;
+        } catch (Throwable ex) {
+            return false;
+        }
+    }
+
+    /**
+     * 已安装驱动在应用类路径和驱动 jar 均加载不到入口类时，才需要记录「本进程不可加载」告警。
+     *
+     * <p>与 {@link #isProtocolAvailable} 判定保持一致：模块隔离协议（IPMI）的类库由模块加载器
+     * 从驱动目录 jar 加载，不在应用类路径上，但驱动 jar 可加载入口类时不应误报。</p>
+     *
+     * @param driverPackage 协议驱动，可为空
+     * @return 需要告警返回 true
+     */
+    static boolean shouldWarnUnloadable(DriverPackage driverPackage) {
+        return shouldWarnUnloadable(ShellProtocolDriverRegistry.INSTANCE, driverPackage);
+    }
+
+    /**
+     * 判断指定驱动目录下的已安装驱动是否需要记录「本进程不可加载」告警。
+     *
+     * @param registry      协议驱动注册表
+     * @param driverPackage 协议驱动，可为空
+     * @return 需要告警返回 true
+     */
+    static boolean shouldWarnUnloadable(ShellProtocolDriverRegistry registry, DriverPackage driverPackage) {
+        return !classpathAvailable(driverPackage) && !driverJarsLoadable(registry, driverPackage);
+    }
+
+    /**
      * 发起连接前校验协议驱动。
      *
      * <p>外部协议驱动通常与接入代码编译期强绑定，只有清单声明且版本一致的类库才能
@@ -174,12 +295,17 @@ public final class ShellProtocolDriverGuard {
             // 已装且版本满足（或清单明确不做校验）：若当前进程还没接上 jar（装驱动前就启动了，
             // 或本次是恢复的会话），这里补一次，发行包里（可追加的应用类加载器）立即生效；
             // 接不上的情况只写日志，不拦连接——业务侧自然会报缺类，日志能说清原因
-            if (check != null && !classpathAvailable(key)) {
-                ShellDriverClassLoaders.append(registry.activeDriver(key));
-                if (!classpathAvailable(key)) {
-                    JulLog.warn("protocol driver installed but not loadable in this process: "
-                            + key + "; the driver jars must be on the application classpath "
-                            + "(restart after making them visible to the running class loader)");
+            if (check != null) {
+                DriverPackage active = registry.activeDriver(key);
+                if (active != null && !classpathAvailable(active)) {
+                    ShellDriverClassLoaders.append(active);
+                    // 模块隔离协议（IPMI）的类库由模块加载器从驱动目录 jar 加载，不在应用类路径上，
+                    // 与 isProtocolAvailable 一致：驱动 jar 可加载入口类时不误报
+                    if (shouldWarnUnloadable(registry, active)) {
+                        JulLog.warn("protocol driver installed but not loadable in this process: "
+                                + key + "; the driver jars must be on the application classpath "
+                                + "(restart after making them visible to the running class loader)");
+                    }
                 }
             }
             VERIFIED.add(key);

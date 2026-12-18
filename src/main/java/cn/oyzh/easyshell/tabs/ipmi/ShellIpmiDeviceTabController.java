@@ -4,15 +4,24 @@ import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.ResourceUtil;
+// 暂隐藏（2026-12-18）：批量操作入口与 UI 形态待重新设计，先注释 import，确定形态后恢复。
+// 取代说明：openBatch 已整段注释，不再引用 ShellIpmiBatchController。
+// import cn.oyzh.easyshell.controller.connect.ipmi.ShellIpmiBatchController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
 import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiCapabilities;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiPowerReading;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiTemperature;
 import cn.oyzh.easyshell.ipmi.IpmiFruRow;
+import cn.oyzh.easyshell.ipmi.IpmiLanConfig;
 import cn.oyzh.easyshell.ipmi.IpmiPohInfo;
 import cn.oyzh.easyshell.ipmi.IpmiSelRow;
 import cn.oyzh.easyshell.ipmi.IpmiSelfTestResult;
 import cn.oyzh.easyshell.ipmi.IpmiSensorRow;
 import cn.oyzh.easyshell.ipmi.IpmiSensorTrend;
+import cn.oyzh.easyshell.ipmi.IpmiUserAccount;
+import cn.oyzh.easyshell.ipmi.IpmiUserRow;
 import cn.oyzh.easyshell.ipmi.IpmiWatchdog;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiFormatter;
@@ -469,6 +478,153 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     @FXML
     private ClearableTextField rawField;
 
+    /*
+     * 批量操作按钮
+     * 暂隐藏（2026-12-18）：批量操作入口与 UI 形态待重新设计，先注释原入口字段，确定形态后恢复。
+     * 取代说明：FXML 中的 batchButton 已整段注释，控制器不再注入该字段；openBatch 入口同步注释。
+     */
+    // @FXML
+    // private FXButton batchButton;
+
+    /**
+     * 网络与用户子页
+     */
+    @FXML
+    private FXTab networkUsersTab;
+
+    /**
+     * 网络摘要
+     */
+    @FXML
+    private FXLabel networkSummary;
+
+    /**
+     * 通道介质/协议
+     */
+    @FXML
+    private FXLabel networkChannelValue;
+
+    /**
+     * MAC 地址
+     */
+    @FXML
+    private FXLabel networkMacValue;
+
+    /**
+     * IP 地址
+     */
+    @FXML
+    private FXLabel networkIpValue;
+
+    /**
+     * 子网掩码
+     */
+    @FXML
+    private FXLabel networkMaskValue;
+
+    /**
+     * 默认网关
+     */
+    @FXML
+    private FXLabel networkGatewayValue;
+
+    /**
+     * VLAN
+     */
+    @FXML
+    private FXLabel networkVlanValue;
+
+    /**
+     * 用户摘要
+     */
+    @FXML
+    private FXLabel userSummary;
+
+    /**
+     * 用户表格
+     */
+    @FXML
+    private FXTableView<IpmiUserRow> userTable;
+
+    /**
+     * DCMI 版本
+     */
+    @FXML
+    private FXLabel dcmiVersionValue;
+
+    /**
+     * DCMI 支持能力
+     */
+    @FXML
+    private FXLabel dcmiCapabilityValue;
+
+    /**
+     * DCMI 温度读数
+     */
+    @FXML
+    private FXLabel dcmiTempValue;
+
+    /**
+     * DCMI 当前功耗
+     */
+    @FXML
+    private FXLabel dcmiCurrentValue;
+
+    /**
+     * DCMI 平均功耗
+     */
+    @FXML
+    private FXLabel dcmiAvgValue;
+
+    /**
+     * DCMI 最小功耗
+     */
+    @FXML
+    private FXLabel dcmiMinValue;
+
+    /**
+     * DCMI 最大功耗
+     */
+    @FXML
+    private FXLabel dcmiMaxValue;
+
+    /**
+     * DCMI 功耗趋势摘要
+     */
+    @FXML
+    private FXLabel dcmiTrendSummary;
+
+    /**
+     * DCMI 功耗趋势图
+     */
+    @FXML
+    private FXLineChart<String, Number> dcmiPowerChart;
+
+    /**
+     * DCMI 功耗趋势采样键（与传感器编号空间隔离）
+     */
+    private static final int POWER_TREND_KEY = -1;
+
+    /**
+     * 网络与用户列表数据
+     */
+    private final List<IpmiUserRow> userRows = new ArrayList<>();
+
+    /**
+     * DCMI 功耗趋势采样
+     */
+    private final IpmiSensorTrend powerTrend = new IpmiSensorTrend();
+
+    /**
+     * DCMI 功耗时间格式
+     */
+    private final SimpleDateFormat powerTimeFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
+
+    /**
+     * 网络与用户是否已加载
+     */
+    private boolean networkLoaded;
+
     /**
      * 原始命令模板下拉
      */
@@ -635,6 +791,9 @@ public class ShellIpmiDeviceTabController extends SubTabController {
      */
     public void init(ShellIpmiClient client) {
         this.client = client;
+        this.networkLoaded = false;
+        this.userRows.clear();
+        this.powerTrend.clear();
         this.loadRawHistory();
         this.applyStyle();
         this.updateConnectionBadge();
@@ -662,6 +821,9 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         this.client = client;
         this.sensorTrend.clear();
         this.trendSensorNumbers.clear();
+        this.powerTrend.clear();
+        this.networkLoaded = false;
+        this.userRows.clear();
         this.watchdogSynced = false;
         FXUtil.runWait(() -> {
             this.updateConnectionBadge();
@@ -725,6 +887,13 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                             showFruDetail(this.getItem());
                         }
                     });
+                }
+            });
+        }
+        if (this.networkUsersTab != null) {
+            this.networkUsersTab.selectedProperty().addListener((observable, oldValue, newValue) -> {
+                if (Boolean.TRUE.equals(newValue) && this.client != null && !this.networkLoaded) {
+                    this.requestRefresh();
                 }
             });
         }
@@ -890,7 +1059,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             try {
                 this.refreshData(false);
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -917,6 +1086,12 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         Instant selTime = null;
         IpmiBootSetting boot = null;
         IpmiWatchdog watchdog = null;
+        IpmiLanConfig lanConfig = null;
+        List<IpmiUserAccount> userAccounts = null;
+        boolean loadNetwork = false;
+        IpmiDcmiCapabilities dcmiCapabilities = null;
+        IpmiDcmiPowerReading dcmiPower = null;
+        List<IpmiDcmiTemperature> dcmiTemperatures = new ArrayList<>();
         List<String> errors = new ArrayList<>();
         try {
             device = current.deviceId();
@@ -968,6 +1143,35 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         } catch (Throwable ex) {
             errors.add(message(ex));
         }
+        // 网络与用户：手动刷新或首次进入该子页时采集；已加载后自动刷新不重复拉取用户列表
+        if (this.networkUsersTab != null && this.networkUsersTab.isSelected()
+                && (!silent || !this.networkLoaded)) {
+            loadNetwork = true;
+            try {
+                lanConfig = current.lanConfig();
+            } catch (Throwable ex) {
+                errors.add(message(ex));
+            }
+            try {
+                userAccounts = current.users();
+            } catch (Throwable ex) {
+                errors.add(message(ex));
+            }
+        }
+        // DCMI 能力、功耗与温度读数（BMC 不支持时返回 null/空集合，界面显示不支持）
+        try {
+            dcmiCapabilities = current.dcmiCapabilities();
+            if (dcmiCapabilities != null) {
+                dcmiPower = current.dcmiPowerReading();
+                if (dcmiCapabilities.isTemperatureSupported()) {
+                    for (int entityId : new int[]{0x40, 0x41, 0x42}) {
+                        dcmiTemperatures.addAll(current.dcmiTemperatureReadings(entityId));
+                    }
+                }
+            }
+        } catch (Throwable ex) {
+            JulLog.debug("IPMI DCMI query failed: {}", ex.getMessage());
+        }
         // 传感器读数趋势采样：仅记录具有数值读数的传感器
         long sampleTime = System.currentTimeMillis();
         for (Sensor sensor : sensors) {
@@ -975,6 +1179,9 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             if (reading != null && reading.isPresent()) {
                 this.sensorTrend.record(sensor.number(), reading.getAsDouble(), sampleTime);
             }
+        }
+        if (dcmiPower != null) {
+            this.powerTrend.record(POWER_TREND_KEY, dcmiPower.getCurrentPower(), sampleTime);
         }
         DeviceId finalDevice = device;
         ChassisStatus finalChassis = chassis;
@@ -986,6 +1193,12 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         Instant finalSelTime = selTime;
         IpmiBootSetting finalBoot = boot;
         IpmiWatchdog finalWatchdog = watchdog;
+        IpmiLanConfig finalLanConfig = lanConfig;
+        List<IpmiUserAccount> finalUserAccounts = userAccounts;
+        boolean finalLoadNetwork = loadNetwork;
+        IpmiDcmiCapabilities finalDcmiCapabilities = dcmiCapabilities;
+        IpmiDcmiPowerReading finalDcmiPower = dcmiPower;
+        List<IpmiDcmiTemperature> finalDcmiTemperatures = dcmiTemperatures;
         FXUtil.runWait(() -> {
             // 刷新期间终端重连替换了客户端时，丢弃旧客户端的采集结果，避免覆盖新状态
             if (this.client == null || this.client != current) {
@@ -1018,6 +1231,11 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             this.renderWatchdog(finalWatchdog);
             this.syncTrendSensors(finalSensors);
             this.renderTrend();
+            this.renderDcmi(finalDcmiCapabilities, finalDcmiPower, finalDcmiTemperatures);
+            if (finalLoadNetwork) {
+                this.renderNetwork(finalLanConfig, finalUserAccounts);
+                this.networkLoaded = true;
+            }
             this.updateConnectionBadge();
         });
         if (errors.isEmpty()) {
@@ -1292,7 +1510,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshData(false);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
                 try {
                     this.refreshData(false);
                 } catch (Throwable ignore) {
@@ -1368,7 +1586,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshData(false);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1402,7 +1620,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshData(false);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1430,7 +1648,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshData(false);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1466,7 +1684,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                     MessageBox.warn(text, this.getWindow());
                 }
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1548,7 +1766,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             } catch (UnsupportedOperationException ex) {
                 MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1584,7 +1802,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             } catch (UnsupportedOperationException ex) {
                 MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1611,7 +1829,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             } catch (UnsupportedOperationException ex) {
                 MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -1638,11 +1856,182 @@ public class ShellIpmiDeviceTabController extends SubTabController {
             } catch (UnsupportedOperationException ex) {
                 MessageBox.warn(ShellI18nHelper.ipmiUnsupported() + "\n" + message(ex), this.getWindow());
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
         });
+    }
+
+    /*
+     * 打开批量操作窗口
+     * 暂隐藏（2026-12-18）：批量操作入口与 UI 形态待重新设计，先注释入口方法，确定形态后恢复。
+     * 取代说明：原 batchButton 的 onMousePrimaryClicked="#openBatch" 已整段注释，批量窗口 ShellIpmiBatchController 保留待重新接入。
+     *
+     * @param event 事件
+     */
+    // @FXML
+    // private void openBatch(MouseEvent event) {
+    //     try {
+    //         var adapter = StageManager.parseStage(ShellIpmiBatchController.class, this.getWindow());
+    //         if (adapter != null) {
+    //             adapter.showAndWait();
+    //         }
+    //     } catch (Exception ex) {
+    //         ex.printStackTrace();
+    //         MessageBox.exception(ex, this.getWindow());
+    //     }
+    // }
+
+    /**
+     * 渲染网络与用户列表
+     *
+     * @param config   网络配置（不可用为 null）
+     * @param accounts 用户账号列表
+     */
+    private void renderNetwork(IpmiLanConfig config, List<IpmiUserAccount> accounts) {
+        if (config == null) {
+            if (this.networkSummary != null) {
+                this.networkSummary.setText(ShellI18nHelper.ipmiNetworkUnsupported());
+            }
+            this.setText(this.networkChannelValue, "-");
+            this.setText(this.networkMacValue, "-");
+            this.setText(this.networkIpValue, "-");
+            this.setText(this.networkMaskValue, "-");
+            this.setText(this.networkGatewayValue, "-");
+            this.setText(this.networkVlanValue, "-");
+        } else {
+            if (this.networkSummary != null) {
+                this.networkSummary.setText(config.isChannelInfoAvailable()
+                        ? String.format(Locale.ROOT, "Vendor 0x%X", config.getVendorId()) : "");
+            }
+            this.setText(this.networkChannelValue, config.isChannelInfoAvailable()
+                    ? config.getMediumName() + " / " + config.getProtocolName() : "-");
+            this.setText(this.networkMacValue, config.getMacAddress());
+            this.setText(this.networkIpValue, config.getIpAddress());
+            this.setText(this.networkMaskValue, config.getSubnetMask());
+            this.setText(this.networkGatewayValue, config.getGateway());
+            if (config.getVlanId() >= 0) {
+                String vlan = String.valueOf(config.getVlanId());
+                if (config.getVlanPriority() >= 0) {
+                    vlan += " / P" + config.getVlanPriority();
+                }
+                this.setText(this.networkVlanValue, vlan);
+            } else {
+                this.setText(this.networkVlanValue, "-");
+            }
+        }
+        this.userRows.clear();
+        this.userRows.addAll(IpmiUserRow.from(accounts));
+        if (this.userTable != null) {
+            this.userTable.setItem(new ArrayList<>(this.userRows));
+        }
+        if (this.userSummary != null) {
+            this.userSummary.setText(accounts == null
+                    ? "-" : ShellI18nHelper.ipmiUserCount(this.userRows.size()));
+        }
+    }
+
+    /**
+     * 设置文本（控件为空时忽略）
+     *
+     * @param label 标签
+     * @param text  文本
+     */
+    private void setText(FXLabel label, String text) {
+        if (label != null) {
+            label.setText(text);
+        }
+    }
+
+    /**
+     * 渲染 DCMI 功耗与温度信息
+     *
+     * @param capabilities 能力信息（不可用为 null）
+     * @param power        功耗读数
+     * @param temperatures 温度读数列表
+     */
+    private void renderDcmi(IpmiDcmiCapabilities capabilities, IpmiDcmiPowerReading power,
+                            List<IpmiDcmiTemperature> temperatures) {
+        if (this.dcmiVersionValue == null) {
+            return;
+        }
+        if (capabilities == null) {
+            this.dcmiVersionValue.setText("-");
+            this.dcmiCapabilityValue.setText(ShellI18nHelper.ipmiDcmiUnsupported());
+            this.dcmiCurrentValue.setText("-");
+            this.dcmiAvgValue.setText("-");
+            this.dcmiMinValue.setText("-");
+            this.dcmiMaxValue.setText("-");
+            this.dcmiTempValue.setText("-");
+            this.renderDcmiTrend(false);
+            return;
+        }
+        this.dcmiVersionValue.setText(capabilities.getVersionText());
+        List<String> caps = new ArrayList<>();
+        if (capabilities.isPowerManagementSupported()) {
+            caps.add(ShellI18nHelper.ipmiDcmiPowerCapability());
+        }
+        if (capabilities.isTemperatureSupported()) {
+            caps.add(ShellI18nHelper.ipmiDcmiTempCapability());
+        }
+        this.dcmiCapabilityValue.setText(caps.isEmpty() ? "-" : String.join(" · ", caps));
+        if (power == null) {
+            this.dcmiCurrentValue.setText("-");
+            this.dcmiAvgValue.setText("-");
+            this.dcmiMinValue.setText("-");
+            this.dcmiMaxValue.setText("-");
+        } else {
+            this.dcmiCurrentValue.setText(power.getCurrentPower() + " W");
+            this.dcmiAvgValue.setText(power.getAveragePower() + " W");
+            this.dcmiMinValue.setText(power.getMinimumPower() + " W");
+            this.dcmiMaxValue.setText(power.getMaximumPower() + " W");
+        }
+        if (!capabilities.isTemperatureSupported() || temperatures == null || temperatures.isEmpty()) {
+            this.dcmiTempValue.setText("-");
+        } else {
+            List<String> parts = new ArrayList<>();
+            for (IpmiDcmiTemperature temperature : temperatures) {
+                parts.add(temperature.getEntityName() + "#" + temperature.getInstance()
+                        + ": " + temperature.getTemperature() + "°C");
+            }
+            this.dcmiTempValue.setText(String.join(", ", parts));
+        }
+        this.renderDcmiTrend(true);
+    }
+
+    /**
+     * 绘制 DCMI 功耗趋势
+     *
+     * @param supported BMC 是否支持 DCMI
+     */
+    private void renderDcmiTrend(boolean supported) {
+        if (this.dcmiPowerChart == null) {
+            return;
+        }
+        List<IpmiSensorTrend.Sample> samples = supported
+                ? this.powerTrend.samples(POWER_TREND_KEY) : List.of();
+        XYChart.Series<String, Number> series = this.dcmiPowerChart.getChartData(0);
+        if (series == null) {
+            series = new XYChart.Series<>();
+            series.setName(ShellI18nHelper.ipmiDcmiPowerTrend());
+            this.dcmiPowerChart.addChartData(series);
+        }
+        series.getData().clear();
+        for (IpmiSensorTrend.Sample sample : samples) {
+            series.getData().add(new XYChart.Data<>(
+                    this.powerTimeFormat.format(new Date(sample.getTimestamp())), sample.getValue()));
+        }
+        if (this.dcmiTrendSummary != null) {
+            if (!supported) {
+                this.dcmiTrendSummary.setText(ShellI18nHelper.ipmiDcmiUnsupported());
+            } else if (samples.isEmpty()) {
+                this.dcmiTrendSummary.setText(ShellI18nHelper.ipmiTrendNoData());
+            } else {
+                this.dcmiTrendSummary.setText(ShellI18nHelper.ipmiDcmiSampled(
+                        samples.size(), IpmiSensorTrend.MAX_SAMPLES));
+            }
+        }
     }
 
     /**
@@ -2243,7 +2632,7 @@ public class ShellIpmiDeviceTabController extends SubTabController {
                 this.refreshData(false);
                 FXUtil.runWait(() -> MessageBox.okToast(ShellI18nHelper.ipmiSelCleared(), this.getWindow()));
             } catch (Throwable ex) {
-                MessageBox.exception(ex, this.getWindow());
+                this.showIpmiOperationFailure(ex);
             } finally {
                 this.refreshing.set(false);
             }
@@ -2693,5 +3082,41 @@ public class ShellIpmiDeviceTabController extends SubTabController {
     private static String message(Throwable ex) {
         String msg = ex.getMessage();
         return msg == null || msg.isBlank() ? ex.getClass().getSimpleName() : msg;
+    }
+
+    /**
+     * 把 BMC 操作的 completion code 失败转为可读提示；非 completion code 异常返回 null（仍走异常弹窗）
+     *
+     * @param ex 异常
+     * @return 友好提示，非 completion code 失败返回 null
+     */
+    static String ipmiFailureMessage(Throwable ex) {
+        if (ex == null) {
+            return null;
+        }
+        String msg = message(ex);
+        String lower = msg.toLowerCase(Locale.ROOT);
+        if (!lower.contains("completion code")) {
+            return null;
+        }
+        String hint = ShellI18nHelper.ipmiOperationFailed(msg);
+        if (lower.contains("0xcc")) {
+            hint = hint + "\n" + ShellI18nHelper.ipmiInvalidDataHint();
+        }
+        return hint;
+    }
+
+    /**
+     * 展示 BMC 操作失败提示：completion code 失败显示可读文案，避免直接弹出堆栈；其它异常保留异常弹窗
+     *
+     * @param ex 异常
+     */
+    private void showIpmiOperationFailure(Throwable ex) {
+        String hint = ipmiFailureMessage(ex);
+        if (hint != null) {
+            MessageBox.warn(hint, this.getWindow());
+            return;
+        }
+        MessageBox.exception(ex, this.getWindow());
     }
 }

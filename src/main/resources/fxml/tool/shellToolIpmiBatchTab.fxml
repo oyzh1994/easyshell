@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.connect.ShellConnectMultiSelectTextField?>
+<?import cn.oyzh.fx.gui.button.ExecuteButton?>
+<?import cn.oyzh.fx.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.ipmi.ShellIpmiBatchToolTabController"
+        flexHeight="100%" flexWidth="100%">
+    <InfoLabel text="%shell.ipmi.batchAction">
+        <VBox.margin>
+            <Insets left="30" top="15"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXComboBox fx:id="actionCombo" flexWidth="100% - 180" realHeight="30">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXComboBox>
+    <InfoLabel text="%shell.ipmi.batchTargets">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXHBox flexWidth="100%">
+        <ShellConnectMultiSelectTextField fx:id="targetField" realHeight="30" flexWidth="100% - 180">
+            <HBox.margin>
+                <Insets left="30" top="5"/>
+            </HBox.margin>
+        </ShellConnectMultiSelectTextField>
+        <FXLabel fx:id="targetCountLabel">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </FXLabel>
+    </FXHBox>
+    <InfoLabel text="%base.info">
+        <VBox.margin>
+            <Insets left="30" top="15"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ReadOnlyTextArea fx:id="resultArea" flexWidth="100% - 180" flexHeight="100% - 290">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </ReadOnlyTextArea>
+    <FXHBox flexWidth="100%" realHeight="55">
+        <ExecuteButton fx:id="runButton" onAction="#run" realHeight="30">
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </ExecuteButton>
+        <FXLabel fx:id="summaryLabel" realHeight="30">
+            <HBox.margin>
+                <Insets left="15" top="17"/>
+            </HBox.margin>
+        </FXLabel>
+    </FXHBox>
+</FXVBox>

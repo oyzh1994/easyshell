@@ -48,6 +48,19 @@
                 </FXHBox.margin>
             </FXLabel>
             <FXVBox HBox.hgrow="ALWAYS"/>
+            <!--
+            暂隐藏（2026-12-18）：批量操作入口与 UI 形态待重新设计，先注释原按钮定义，确定形态后恢复。
+            取代说明：原 batchButton 入口（onMousePrimaryClicked="#openBatch"）整段注释保留，不再注入控制器。
+            <FXButton fx:id="batchButton" text="%shell.ipmi.batchAction" onMousePrimaryClicked="#openBatch"
+                      styleClass="ipmi-btn">
+                <graphic>
+                    <ExecuteSVGGlyph/>
+                </graphic>
+                <FXHBox.margin>
+                    <Insets right="8"/>
+                </FXHBox.margin>
+            </FXButton>
+            -->
             <FXButton fx:id="reportButton" text="%shell.ipmi.exportReport" onMousePrimaryClicked="#exportReport"
                       styleClass="ipmi-btn">
                 <graphic>
@@ -366,12 +379,12 @@
                             <FXComboBox fx:id="watchdogUseCombo" realHeight="26" prefWidth="150"/>
                             <FXLabel text="%shell.ipmi.watchdogAction" styleClass="ipmi-kv-title"/>
                             <FXComboBox fx:id="watchdogActionCombo" realHeight="26" prefWidth="140"/>
-                        </FXHBox>
-                        <FXHBox alignment="CENTER_LEFT" spacing="8">
                             <FXLabel text="%shell.ipmi.watchdogTimeout" styleClass="ipmi-kv-title"/>
                             <NumberTextField fx:id="watchdogTimeoutField" realHeight="26" prefWidth="100"
                                              min="1" max="6553" value="300" require="true"/>
                             <FXLabel text="%base.second"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="8">
                             <FXButton fx:id="watchdogApplyButton" text="%shell.ipmi.watchdogApply"
                                       onMousePrimaryClicked="#applyWatchdog" styleClass="ipmi-btn,ipmi-btn-primary">
                                 <graphic>
@@ -408,6 +421,110 @@
                         </xAxis>
                         <yAxis>
                             <NumberAxis label="%shell.ipmi.reading"/>
+                        </yAxis>
+                    </FXLineChart>
+                </FXVBox>
+            </FXTab>
+            <FXTab fx:id="networkUsersTab" closable="false" text="%shell.ipmi.networkUsers">
+                <FXVBox flexWidth="100%" flexHeight="100%" styleClass="ipmi-maint-pane" spacing="8">
+                    <FXHBox flexWidth="100%" realHeight="30" alignment="CENTER_LEFT" spacing="8">
+                        <FXLabel text="%shell.ipmi.networkConfig" styleClass="ipmi-panel-title"/>
+                        <FXLabel fx:id="networkSummary" styleClass="ipmi-kv-title"/>
+                        <FXVBox HBox.hgrow="ALWAYS"/>
+                        <FXLabel text="%shell.ipmi.networkReadonlyTip" styleClass="ipmi-kv-title"/>
+                    </FXHBox>
+                    <FXVBox styleClass="ipmi-panel" spacing="6">
+                        <FXHBox alignment="CENTER_LEFT" spacing="18">
+                            <FXHBox alignment="CENTER_LEFT" spacing="6">
+                                <FXLabel text="%shell.ipmi.channelType" styleClass="ipmi-kv-title"/>
+                                <FXLabel fx:id="networkChannelValue" text="-" styleClass="ipmi-kv-value"/>
+                            </FXHBox>
+                            <FXHBox alignment="CENTER_LEFT" spacing="6">
+                                <FXLabel text="%shell.ipmi.macAddress" styleClass="ipmi-kv-title"/>
+                                <FXLabel fx:id="networkMacValue" text="-" styleClass="ipmi-kv-value"/>
+                            </FXHBox>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="18">
+                            <FXHBox alignment="CENTER_LEFT" spacing="6">
+                                <FXLabel text="%shell.ipmi.ipAddress" styleClass="ipmi-kv-title"/>
+                                <FXLabel fx:id="networkIpValue" text="-" styleClass="ipmi-kv-value"/>
+                            </FXHBox>
+                            <FXHBox alignment="CENTER_LEFT" spacing="6">
+                                <FXLabel text="%shell.ipmi.subnetMask" styleClass="ipmi-kv-title"/>
+                                <FXLabel fx:id="networkMaskValue" text="-" styleClass="ipmi-kv-value"/>
+                            </FXHBox>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="18">
+                            <FXHBox alignment="CENTER_LEFT" spacing="6">
+                                <FXLabel text="%shell.ipmi.gateway" styleClass="ipmi-kv-title"/>
+                                <FXLabel fx:id="networkGatewayValue" text="-" styleClass="ipmi-kv-value"/>
+                            </FXHBox>
+                            <FXHBox alignment="CENTER_LEFT" spacing="6">
+                                <FXLabel text="%shell.ipmi.vlan" styleClass="ipmi-kv-title"/>
+                                <FXLabel fx:id="networkVlanValue" text="-" styleClass="ipmi-kv-value"/>
+                            </FXHBox>
+                        </FXHBox>
+                    </FXVBox>
+                    <FXHBox flexWidth="100%" realHeight="28" alignment="CENTER_LEFT" spacing="8">
+                        <FXLabel text="%shell.ipmi.users" styleClass="ipmi-panel-title"/>
+                        <FXLabel fx:id="userSummary" styleClass="ipmi-kv-title"/>
+                    </FXHBox>
+                    <FXTableView fx:id="userTable" flexWidth="100%" flexHeight="100% - 170" styleClass="ipmi-table">
+                        <columns>
+                            <FXTableColumn flexWidth="10%" valueName="userId" text="%shell.ipmi.userId"/>
+                            <FXTableColumn flexWidth="28%" valueName="name" text="%base.name"/>
+                            <FXTableColumn flexWidth="22%" valueName="privilege" text="%shell.ipmi.userPrivilege"/>
+                            <FXTableColumn flexWidth="14%" valueName="ipmiMessaging" text="%shell.ipmi.userIpmiMsg"/>
+                            <FXTableColumn flexWidth="13%" valueName="linkAuth" text="%shell.ipmi.userLinkAuth"/>
+                            <FXTableColumn flexWidth="13% - 12" valueName="callIn" text="%shell.ipmi.userCallin"/>
+                        </columns>
+                    </FXTableView>
+                </FXVBox>
+            </FXTab>
+            <FXTab closable="false" text="%shell.ipmi.dcmi">
+                <FXVBox flexWidth="100%" flexHeight="100%" styleClass="ipmi-maint-pane" spacing="8">
+                    <FXHBox alignment="CENTER_LEFT" spacing="18" styleClass="ipmi-panel">
+                        <FXHBox alignment="CENTER_LEFT" spacing="6">
+                            <FXLabel text="%shell.ipmi.dcmiVersion" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="dcmiVersionValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="6">
+                            <FXLabel text="%shell.ipmi.dcmiCapabilities" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="dcmiCapabilityValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="18" styleClass="ipmi-panel">
+                        <FXHBox alignment="CENTER_LEFT" spacing="6">
+                            <FXLabel text="%shell.ipmi.dcmiPowerCurrent" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="dcmiCurrentValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="6">
+                            <FXLabel text="%shell.ipmi.dcmiPowerAvg" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="dcmiAvgValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="6">
+                            <FXLabel text="%shell.ipmi.dcmiPowerMin" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="dcmiMinValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                        <FXHBox alignment="CENTER_LEFT" spacing="6">
+                            <FXLabel text="%shell.ipmi.dcmiPowerMax" styleClass="ipmi-kv-title"/>
+                            <FXLabel fx:id="dcmiMaxValue" text="-" styleClass="ipmi-kv-value"/>
+                        </FXHBox>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" styleClass="ipmi-panel">
+                        <FXLabel text="%shell.ipmi.dcmiTemp" styleClass="ipmi-kv-title"/>
+                        <FXLabel fx:id="dcmiTempValue" text="-" styleClass="ipmi-kv-value"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8">
+                        <FXLabel text="%shell.ipmi.dcmiPowerTrend" styleClass="ipmi-panel-title"/>
+                        <FXLabel fx:id="dcmiTrendSummary" styleClass="ipmi-kv-title"/>
+                    </FXHBox>
+                    <FXLineChart fx:id="dcmiPowerChart" flexWidth="100%" flexHeight="100% - 230">
+                        <xAxis>
+                            <CategoryAxis/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="%shell.ipmi.watt"/>
                         </yAxis>
                     </FXLineChart>
                 </FXVBox>

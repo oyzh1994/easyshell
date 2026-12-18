@@ -12,6 +12,7 @@
 <?import cn.oyzh.fx.gui.text.field.PasswordTextField?>
 <?import cn.oyzh.fx.gui.text.field.PortTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXButton?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
@@ -52,11 +53,17 @@
                             <Insets left="30" top="5"/>
                         </HBox.margin>
                     </ClearableTextField>
-                    <PortTextField fx:id="hostPort" require="true" flexWidth="40% - 190" realHeight="30" value="623">
+                    <PortTextField fx:id="hostPort" require="true" flexWidth="40% - 290" realHeight="30" value="623">
                         <HBox.margin>
                             <Insets left="10" top="5"/>
                         </HBox.margin>
                     </PortTextField>
+                    <FXButton fx:id="discoverButton" text="%shell.ipmi.discoverButton"
+                              onMousePrimaryClicked="#discover" prefWidth="100" realHeight="30">
+                        <HBox.margin>
+                            <Insets left="10" top="5"/>
+                        </HBox.margin>
+                    </FXButton>
                 </FXHBox>
                 <InfoLabel text="%base.user">
                     <VBox.margin>

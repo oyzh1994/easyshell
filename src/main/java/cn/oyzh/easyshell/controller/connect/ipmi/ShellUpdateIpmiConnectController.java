@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
+import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -79,6 +80,12 @@ public class ShellUpdateIpmiConnectController extends StageController {
      */
     @FXML
     private FXTextArea remark;
+
+    /**
+     * 局域网发现按钮
+     */
+    @FXML
+    private FXButton discoverButton;
 
     /**
      * 连接主机
@@ -175,6 +182,17 @@ public class ShellUpdateIpmiConnectController extends StageController {
             return "[" + host + "]:" + port;
         }
         return host + ":" + port;
+    }
+
+    /**
+     * 局域网发现 IPMI 设备，选中后回填主机地址与端口
+     */
+    @FXML
+    private void discover() {
+        ShellIpmiDiscoveryController.open(this.getWindow(), (host, port) -> {
+            this.hostIp.setText(host);
+            this.hostPort.setValue(port);
+        });
     }
 
     /**

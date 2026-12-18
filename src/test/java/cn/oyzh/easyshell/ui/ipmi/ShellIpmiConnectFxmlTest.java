@@ -75,6 +75,8 @@ public class ShellIpmiConnectFxmlTest {
         assertTrue("不应再保留合并的 host 字段", legacy == null);
         // 高级选项控件（extras）绑定
         assertAdvancedFields(result.getController());
+        // 局域网发现入口
+        assertDiscoverEntry(result.getController());
     }
 
     /**
@@ -94,6 +96,24 @@ public class ShellIpmiConnectFxmlTest {
         assertTrue("修改表单应绑定主机输入框", hostIp.get(result.getController()) instanceof ClearableTextField);
         assertTrue("修改表单应绑定端口输入框", hostPort.get(result.getController()) instanceof PortTextField);
         assertAdvancedFields(result.getController());
+        assertDiscoverEntry(result.getController());
+    }
+
+    /**
+     * 校验局域网发现入口按钮与动作方法
+     *
+     * @param controller 控制器
+     * @throws Exception 异常
+     */
+    private static void assertDiscoverEntry(Object controller) throws Exception {
+        Field buttonField = controller.getClass().getDeclaredField("discoverButton");
+        buttonField.setAccessible(true);
+        Object button = buttonField.get(controller);
+        assertNotNull("连接表单应绑定发现按钮", button);
+        assertTrue("发现按钮应为 FXButton",
+                button instanceof cn.oyzh.fx.plus.controls.button.FXButton);
+        assertTrue("控制器应提供 discover 动作方法",
+                controller.getClass().getDeclaredMethod("discover") != null);
     }
 
     /**

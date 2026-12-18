@@ -46,6 +46,11 @@ public final class IpmiWatchdog {
     public static final int USE_OEM = 5;
 
     /**
+     * Timer Use 字节的运行标志位（bit6）：Set Watchdog 时置位启动计时器，停止时不置位
+     */
+    public static final int USE_FLAG_RUNNING = 0x40;
+
+    /**
      * 超时动作：无动作
      */
     public static final int ACTION_NONE = 0;
@@ -159,7 +164,7 @@ public final class IpmiWatchdog {
         double initial = readTenths(data, 4);
         double present = data.length >= 8 ? readTenths(data, 6) : initial;
         // 规范用 byte0 bit6 表示运行中；ipmi_sim 不置该位，以初始倒计时大于 0 作为兼容回退
-        boolean running = (useFlags & 0x40) != 0 || initial > 0;
+        boolean running = (useFlags & USE_FLAG_RUNNING) != 0 || initial > 0;
         return new IpmiWatchdog(useFlags, actionFlags, preTimeoutInterval, expirationFlags,
                 initial, present, running);
     }

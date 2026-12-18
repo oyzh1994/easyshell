@@ -1,6 +1,17 @@
 package cn.oyzh.easyshell.test.ipmi;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.ipmi.IpmiBatchAction;
+import cn.oyzh.easyshell.ipmi.IpmiBatchResult;
+import cn.oyzh.easyshell.ipmi.IpmiBatchService;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiCapabilities;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiPowerReading;
+import cn.oyzh.easyshell.ipmi.IpmiDcmiTemperature;
+import cn.oyzh.easyshell.ipmi.IpmiDiscoveredDevice;
+import cn.oyzh.easyshell.ipmi.IpmiLanConfig;
+import cn.oyzh.easyshell.ipmi.IpmiLanDiscovery;
+import cn.oyzh.easyshell.ipmi.IpmiUserAccount;
+import cn.oyzh.easyshell.ipmi.IpmiUserRow;
 import cn.oyzh.easyshell.ipmi.IpmiBootDevice;
 import cn.oyzh.easyshell.ipmi.IpmiBootSetting;
 import cn.oyzh.easyshell.ipmi.IpmiDiagnosis;
@@ -32,11 +43,14 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -330,26 +344,26 @@ public class IpmiTest {
             }
 
             // 强制重启：应追加 System Boot Initiated / Initiated by hard reset 事件
-            int baseId = maxSelId(client.sel().execute());
+            Set<String> baseline = selSignatures(client.sel().execute());
             client.chassisControl(PowerCommand.HardReset);
-            SelEntry resetEvent = waitNewSelEvent(client, baseId, "hard reset", 3000L);
+            SelEntry resetEvent = waitNewSelEvent(client, baseline, "hard reset", 3000L);
             assertNotNull("强制重启后应产生 Hard reset 事件日志", resetEvent);
             assertTrue("Hard reset 事件应带时间戳", resetEvent.timestamp().isPresent());
             System.out.println("强制重启新增事件: " + resetEvent.description());
 
             // 关机：应追加 Power off/down 事件
-            int afterResetId = maxSelId(client.sel().execute());
+            Set<String> afterReset = selSignatures(client.sel().execute());
             client.chassisControl(PowerCommand.PowerDown);
             assertTrue("PowerDown 后应关机", waitPowerState(client, false, 3000L));
-            SelEntry powerOffEvent = waitNewSelEvent(client, afterResetId, "power off", 3000L);
+            SelEntry powerOffEvent = waitNewSelEvent(client, afterReset, "power off", 3000L);
             assertNotNull("关机后应产生 Power off/down 事件日志", powerOffEvent);
             System.out.println("关机新增事件: " + powerOffEvent.description());
 
             // 开机：应追加 Power up 事件
-            int afterOffId = maxSelId(client.sel().execute());
+            Set<String> afterOff = selSignatures(client.sel().execute());
             client.chassisControl(PowerCommand.PowerUp);
             assertTrue("PowerUp 后应开机", waitPowerState(client, true, 3000L));
-            SelEntry powerUpEvent = waitNewSelEvent(client, afterOffId, "power up", 3000L);
+            SelEntry powerUpEvent = waitNewSelEvent(client, afterOff, "power up", 3000L);
             assertNotNull("开机后应产生 Power up 事件日志", powerUpEvent);
             System.out.println("开机新增事件: " + powerUpEvent.description());
         } finally {
@@ -559,10 +573,10 @@ public class IpmiTest {
                 client.chassisControl(PowerCommand.PowerUp);
                 assertTrue("PowerUp 后应开机", waitPowerState(client, true, 3000L));
             }
-            int baseId = maxSelId(client.sel().execute());
+            Set<String> baseline = selSignatures(client.sel().execute());
             client.chassisControl(PowerCommand.SoftShutdown);
             assertTrue("SoftShutdown 后应关机", waitPowerState(client, false, 5000L));
-            SelEntry event = waitNewSelEvent(client, baseId, "power off", 3000L);
+            SelEntry event = waitNewSelEvent(client, baseline, "power off", 3000L);
             assertNotNull("软关机后应产生 Power off/down 事件日志", event);
             assertTrue("软关机事件应带时间戳", event.timestamp().isPresent());
             System.out.println("软关机新增事件: " + event.description());
@@ -836,6 +850,121 @@ public class IpmiTest {
         }
     }
 
+    /**
+     * LAN 配置与用户只读查询、DCMI 降级（模拟器 0xC1 返回 null/空）与局域网发现探测。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void lanUsersDcmiAndDiscovery() throws Throwable {
+        ShellIpmiClient client = new ShellIpmiClient(newShellConnect());
+        try {
+            client.start(5000);
+            assertTrue("客户端应连接成功", client.isConnected());
+
+            // LAN 配置（只读）
+            IpmiLanConfig lan = client.lanConfig();
+            if (isLocalSimulatorHost()) {
+                assertNotNull("模拟器应返回 LAN 配置", lan);
+                assertTrue("模拟器应返回可用通道信息", lan.isChannelInfoAvailable());
+                assertEquals("通道号应为 1", 1, lan.getChannel());
+                assertEquals("802.3 LAN", lan.getMediumName());
+                assertEquals("IPMB-1.0", lan.getProtocolName());
+            } else if (lan != null && lan.isChannelInfoAvailable()) {
+                assertFalse("通道介质名称不应为空", lan.getMediumName().isBlank());
+                assertFalse("通道协议名称不应为空", lan.getProtocolName().isBlank());
+            }
+
+            // 用户列表
+            List<IpmiUserAccount> users = client.users();
+            assertFalse("应至少读取到一个 BMC 用户", users.isEmpty());
+            boolean hasAdmin = false;
+            for (IpmiUserAccount account : users) {
+                assertTrue("用户 ID 应为正数", account.getUserId() > 0);
+                assertNotNull("用户名不应为 null", account.getName());
+                if ("ADMIN".equalsIgnoreCase(account.getName())) {
+                    hasAdmin = true;
+                }
+            }
+            if (isLocalSimulatorHost()) {
+                assertTrue("模拟器应包含 ADMIN 用户", hasAdmin);
+            }
+            List<IpmiUserRow> rows = IpmiUserRow.from(users);
+            assertEquals("用户行数应与账号数一致", users.size(), rows.size());
+            assertFalse("用户行不应为空", rows.isEmpty());
+            assertNotNull("用户行权限文本不应为空", rows.get(0).getPrivilege());
+
+            // DCMI：模拟器返回 0xC1 应降级为 null/空列表；真机支持时校验基本结构
+            IpmiDcmiCapabilities capabilities = client.dcmiCapabilities();
+            if (isLocalSimulatorHost()) {
+                assertNull("模拟器未实现 DCMI 应返回 null", capabilities);
+                assertNull("模拟器未实现 DCMI 功耗应返回 null", client.dcmiPowerReading());
+                assertTrue("模拟器未实现 DCMI 温度应返回空列表",
+                        client.dcmiTemperatureReadings(0x40).isEmpty());
+            } else if (capabilities != null) {
+                assertFalse("DCMI 版本文本不应为空", capabilities.getVersionText().isBlank());
+                IpmiDcmiPowerReading power = client.dcmiPowerReading();
+                if (power != null) {
+                    assertTrue("当前功耗不应为负数", power.getCurrentPower() >= 0);
+                }
+                assertNotNull("DCMI 温度列表不应为 null", client.dcmiTemperatureReadings(0x40));
+            }
+
+            // 局域网发现：以当前端点所在主机为扫描目标，应能发现支持 IPMI 2.0 的 BMC
+            List<IpmiDiscoveredDevice> devices = IpmiLanDiscovery.discover(host(), port(), 1200);
+            if (isLocalSimulatorHost()) {
+                assertEquals("本机模拟器应被发现", 1, devices.size());
+                IpmiDiscoveredDevice device = devices.get(0);
+                assertNotNull("设备主机地址不应为 null", device.getHost());
+                assertEquals("设备端口应与探测端口一致", port(), device.getPort());
+                assertEquals("设备通道号应为 1", 1, device.getChannel());
+                assertTrue("模拟器应宣告 IPMI 2.0", device.isIpmiV20());
+                assertFalse("认证方式不应为空", device.getAuthText().isBlank());
+                assertFalse("认证方式不应为占位符", "-".equals(device.getAuthText()));
+                assertTrue("探测耗时应为非负数", device.getElapsedMs() >= 0);
+                assertEquals("IPMI 2.0", device.getVersionText());
+            } else {
+                assertNotNull("发现结果列表不应为 null", devices);
+            }
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * 多主机批量服务：对当前端点执行批量刷新与开机，校验结果模型与摘要；
+     * 空连接直接返回失败结果而不抛异常。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void batchRefreshAndPower() throws Throwable {
+        ShellConnect connect = newShellConnect();
+        IpmiBatchResult refresh = IpmiBatchService.execute(connect, IpmiBatchAction.REFRESH_STATUS, 5000);
+        assertTrue("批量刷新状态应成功: " + refresh.getMessage(), refresh.isSuccess());
+        assertEquals("结果名称应为连接名称", connect.getName(), refresh.getName());
+        assertNull("连接 ID 未设置时应为 null", refresh.getConnectId());
+        assertEquals(IpmiBatchAction.REFRESH_STATUS, refresh.getAction());
+        assertTrue("刷新摘要应包含 power=，实际: " + refresh.getMessage(),
+                refresh.getMessage().contains("power="));
+        assertTrue("刷新摘要应包含 sensors=，实际: " + refresh.getMessage(),
+                refresh.getMessage().contains("sensors="));
+        assertTrue("刷新摘要应包含 abnormal=，实际: " + refresh.getMessage(),
+                refresh.getMessage().contains("abnormal="));
+        assertTrue("刷新摘要应包含 firmware=，实际: " + refresh.getMessage(),
+                refresh.getMessage().contains("firmware="));
+        assertTrue("批量刷新耗时应为非负数", refresh.getElapsedMs() >= 0);
+
+        IpmiBatchResult powerOn = IpmiBatchService.execute(connect, IpmiBatchAction.POWER_ON, 5000);
+        assertTrue("批量开机应成功: " + powerOn.getMessage(), powerOn.isSuccess());
+        assertEquals("PowerUp", powerOn.getMessage());
+        assertEquals(IpmiBatchAction.POWER_ON, powerOn.getAction());
+
+        IpmiBatchResult failed = IpmiBatchService.execute(null, IpmiBatchAction.POWER_ON, 100);
+        assertFalse("空连接应返回失败结果", failed.isSuccess());
+        assertNotNull("失败结果消息不应为空", failed.getMessage());
+    }
+
     private static boolean isLocalSimulatorHost() {
         String h = host();
         return "127.0.0.1".equals(h) || "localhost".equalsIgnoreCase(h) || "::1".equals(h);
@@ -877,38 +1006,56 @@ public class IpmiTest {
     }
 
     /**
-     * 取 SEL 中最大记录 ID（空日志返回 0）。
+     * 计算 SEL 事件集合签名：ipmi_sim 重启后自动记录 ID 会重新从 1 计数（可能与旧事件 ID 重复），
+     * 因此用「ID + 描述 + 时间戳」整体标识事件，而不是只比较 ID 大小。
      *
      * @param entries SEL 列表
-     * @return 最大记录 ID
+     * @return 事件签名集合
      */
-    private static int maxSelId(List<SelEntry> entries) {
-        int max = 0;
+    private static Set<String> selSignatures(List<SelEntry> entries) {
+        Set<String> signatures = new HashSet<>();
         if (entries != null) {
             for (SelEntry entry : entries) {
-                if (entry.id() > max) {
-                    max = entry.id();
+                if (entry != null) {
+                    signatures.add(selSignature(entry));
                 }
             }
         }
-        return max;
+        return signatures;
     }
 
     /**
-     * 轮询等待 ID 大于基线且描述包含关键字的新 SEL 事件（模拟器 chassis 脚本异步写日志）。
+     * 单条 SEL 事件签名
+     *
+     * @param entry SEL 事件
+     * @return 签名
+     */
+    private static String selSignature(SelEntry entry) {
+        long timestamp = -1L;
+        if (entry.timestamp() != null) {
+            timestamp = entry.timestamp().map(Instant::getEpochSecond).orElse(-1L);
+        }
+        return entry.id() + "|" + entry.description() + "|" + timestamp;
+    }
+
+    /**
+     * 轮询等待基线之外且描述包含关键字的新 SEL 事件（模拟器 chassis 脚本异步写日志）。
+     *
+     * <p>不按记录 ID 大小比较：{@code ipmi_sim} 重启后自动记录 ID 会重新从 1 开始，
+     * 新事件 ID 可能小于重启前的旧事件最大 ID。</p>
      *
      * @param client    IPMI 客户端
-     * @param baseId    基线 SEL 记录 ID
+     * @param baseline  操作前 SEL 事件签名集合
      * @param keyword   事件描述关键字（小写匹配）
      * @param timeoutMs 超时毫秒
      * @return 新事件，超时或异常返回 null
      */
-    private static SelEntry waitNewSelEvent(IpmiClient client, int baseId, String keyword, long timeoutMs) {
+    private static SelEntry waitNewSelEvent(IpmiClient client, Set<String> baseline, String keyword, long timeoutMs) {
         long deadline = System.currentTimeMillis() + timeoutMs;
         do {
             try {
                 for (SelEntry entry : client.sel().execute()) {
-                    if (entry.id() > baseId) {
+                    if (entry != null && !baseline.contains(selSignature(entry))) {
                         String description = entry.description();
                         if (description != null && description.toLowerCase().contains(keyword)) {
                             return entry;

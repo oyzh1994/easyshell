@@ -11,10 +11,20 @@ import cn.oyzh.common.util.StringUtil;
 import org.junit.Assert;
 import org.junit.Test;
 
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * 协议驱动清单与版本一致性测试。
@@ -365,6 +375,120 @@ public class ShellProtocolDriverTest {
         // 驱动类同名、能连的服务端却不同，范围是唯一能说明这件事的地方
         Assert.assertEquals("3.5+", zookeeper.target("3.10.0").serverRange());
         Assert.assertEquals("<3.5", zookeeper.target("3.4.14").serverRange());
+    }
+
+    /**
+     * 工具箱入口可用性判断：未装驱动时非严格模式允许构建类路径兜底，严格模式下不可用；
+     * 类路径上本就没有入口类的协议始终不可用。
+     */
+    @Test
+    public void protocolAvailabilityReflectsDriverAndClasspath() throws Exception {
+        Path dir = Files.createTempDirectory("easyshell-driver-avail-");
+        try {
+            ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(dir);
+            Assert.assertTrue(ShellProtocolDriverGuard.isProtocolAvailable(registry, "zookeeper"));
+            Assert.assertTrue(ShellProtocolDriverGuard.isProtocolAvailable(registry, "telnet"));
+            Assert.assertTrue(ShellProtocolDriverGuard.isProtocolAvailable(registry, "ipmi"));
+            Assert.assertFalse(ShellProtocolDriverGuard.isProtocolAvailable(registry, "ssh"));
+            String property = "easyshell.driver.strict";
+            String previous = System.getProperty(property);
+            try {
+                System.setProperty(property, "true");
+                Assert.assertFalse(ShellProtocolDriverGuard.isProtocolAvailable(registry, "zookeeper"));
+                Assert.assertFalse(ShellProtocolDriverGuard.isProtocolAvailable(registry, "telnet"));
+                Assert.assertFalse(ShellProtocolDriverGuard.isProtocolAvailable(registry, "ipmi"));
+                Assert.assertFalse(ShellProtocolDriverGuard.isProtocolAvailable(registry, "zk"));
+            } finally {
+                if (previous == null) {
+                    System.clearProperty(property);
+                } else {
+                    System.setProperty(property, previous);
+                }
+            }
+        } finally {
+            Files.deleteIfExists(dir);
+        }
+    }
+
+    /**
+     * 「已安装但本进程不可加载」告警判定：入口类不在应用类路径但驱动 jar 可加载入口类时
+     * 不应告警（IPMI 模块隔离场景）；jar 缺失或入口类加载不到才需要告警。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void unloadableWarningSkipsDriverJarsThatCanLoadEntryClass() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-driver-warn-");
+        try {
+            JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+            Assert.assertNotNull("需要 JDK 编译器生成测试驱动类", compiler);
+            Path source = drivers.resolve("src/cn/oyzh/probe/ProbeDriver.java");
+            Files.createDirectories(source.getParent());
+            Files.writeString(source, "package cn.oyzh.probe;\npublic class ProbeDriver {}\n",
+                    StandardCharsets.UTF_8);
+            Path classes = drivers.resolve("classes");
+            Files.createDirectories(classes);
+            int exit = compiler.run(null, null, null, "-d", classes.toString(), source.toString());
+            Assert.assertEquals("测试驱动类应编译成功", 0, exit);
+            // 驱动 jar 放在临时驱动目录的共享类库池中，不进入应用类路径
+            Path jar = drivers.resolve("lib/probe-driver-1.0.0.jar");
+            Files.createDirectories(jar.getParent());
+            try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(jar))) {
+                zip.putNextEntry(new ZipEntry("cn/oyzh/probe/ProbeDriver.class"));
+                zip.write(Files.readAllBytes(classes.resolve("cn/oyzh/probe/ProbeDriver.class")));
+                zip.closeEntry();
+            }
+            Path versionDir = drivers.resolve("probe-remote-1.0.0");
+            Files.createDirectories(versionDir);
+            Files.writeString(versionDir.resolve("meta.json"),
+                    "{\"id\":\"probe\",\"protocols\":[\"probe\"],\"version\":\"1.0.0\",\"files\":["
+                            + "{\"coordinate\":\"probe:probe:1.0.0\",\"path\":\"lib/probe-driver-1.0.0.jar\"}]}",
+                    StandardCharsets.UTF_8);
+            ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+            DriverPackage probe = new DriverPackage();
+            probe.setId("probe");
+            probe.setProtocols(List.of("probe"));
+            probe.setVersion("1.0.0");
+            probe.setDriverClass("cn.oyzh.probe.ProbeDriver");
+            Assert.assertFalse("探针类不应在应用类路径上", ShellProtocolDriverGuard.classpathAvailable(probe));
+            Assert.assertTrue("驱动 jar 应能加载入口类",
+                    ShellProtocolDriverGuard.driverJarsLoadable(registry, probe));
+            Assert.assertFalse("入口类不在应用类路径但驱动 jar 可加载时不应告警",
+                    ShellProtocolDriverGuard.shouldWarnUnloadable(registry, probe));
+
+            DriverPackage broken = new DriverPackage();
+            broken.setId("probe");
+            broken.setProtocols(List.of("probe"));
+            broken.setVersion("1.0.0");
+            broken.setDriverClass("cn.oyzh.probe.MissingDriver");
+            Assert.assertTrue("驱动 jar 加载不到入口类时应告警",
+                    ShellProtocolDriverGuard.shouldWarnUnloadable(registry, broken));
+            Assert.assertTrue("空驱动应告警",
+                    ShellProtocolDriverGuard.shouldWarnUnloadable(registry, null));
+
+            // IPMI：入口类在应用类路径时不应告警
+            DriverPackage ipmi = registry.findByProtocol("ipmi");
+            Assert.assertNotNull(ipmi);
+            Assert.assertFalse("IPMI 不应被误报不可加载",
+                    ShellProtocolDriverGuard.shouldWarnUnloadable(registry, ipmi));
+        } finally {
+            deleteRecursively(drivers);
+        }
+    }
+
+    /**
+     * 递归删除临时目录
+     *
+     * @param root 根目录
+     * @throws IOException 异常
+     */
+    private static void deleteRecursively(Path root) throws IOException {
+        try (Stream<Path> stream = Files.walk(root)) {
+            for (Path path : stream.sorted(Comparator.reverseOrder()).toList()) {
+                Files.deleteIfExists(path);
+            }
+        }
     }
 
     /**

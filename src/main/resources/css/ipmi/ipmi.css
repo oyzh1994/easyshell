@@ -339,3 +339,57 @@
 .ipmi-maint-pane .axis {
     -fx-tick-label-fill: -color-fg-muted;
 }
+
+/* 批量操作窗口 */
+.ipmi-batch-scroll {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+}
+
+.ipmi-batch-scroll .viewport {
+    -fx-background-color: transparent;
+}
+
+/* DCMI 功耗趋势图 */
+.ipmi-maint-pane .chart-series-line {
+    -fx-stroke-width: 2px;
+}
+
+/* 批量操作窗口表单控件 */
+.ipmi-batch-pane .combo-box {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+    -fx-font-size: 12px;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-max-height: 30;
+}
+
+.ipmi-batch-pane .combo-box:focused {
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.ipmi-batch-pane .combo-box > .list-cell {
+    -fx-padding: 3 8 3 8;
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: transparent;
+    -fx-font-size: 12px;
+}
+
+.ipmi-batch-pane .combo-box .arrow {
+    -fx-background-color: -color-fg-muted;
+}
+
+.ipmi-batch-pane .ipmi-kv-title {
+    -fx-font-size: 12px;
+}
+
+.ipmi-batch-pane .check-box {
+    -fx-font-size: 12px;
+}
