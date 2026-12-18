@@ -143,12 +143,41 @@ public final class ShellJdbcHelper {
     }
 
     /**
+     * 驱动标签：标准驱动（原生级别支持）。
+     * <p>
+     * 表示清单里的该驱动是数据库官方/专属的标准 JDBC 驱动（如 MySQL、PostgreSQL、Oracle）。
+     * 每个驱动要么标准、要么兼容，标签只会是 {@link #TAG_STANDARD} 或 {@link #TAG_COMPAT}
+     * 其中之一，不存在其他情况。
+     */
+    public static final String TAG_STANDARD = "standard";
+
+    /**
      * 驱动标签：兼容驱动。
      * <p>
      * 这只是驱动声明上的一个标签，表示清单里的该驱动用于通用 JDBC 兼容模式；
-     * 后续升级为标准（专属）驱动时去掉该标签即可。标签展示由 i18n 负责，不写死文案。
+     * 后续升级为标准（专属）驱动时改为标准标签即可。标签展示由 i18n 负责，不写死文案。
      */
     public static final String TAG_COMPAT = "compat";
+
+    /**
+     * 规范化驱动标签：每个驱动要么是标准、要么是兼容，结果恒为单个标签。
+     * <p>
+     * 标签只认驱动清单 {@code drivers.json} 里的声明，不依赖客户端本地元数据：
+     * 声明了兼容则为兼容，其余（声明标准或旧数据未声明）一律为标准（原生级别支持）。
+     *
+     * @param declared 清单声明的原始标签
+     * @return 单个标签组成的列表：{@link #TAG_STANDARD} 或 {@link #TAG_COMPAT}
+     */
+    public static List<String> driverTags(List<String> declared) {
+        if (declared != null) {
+            for (String tag : declared) {
+                if (tag != null && TAG_COMPAT.equalsIgnoreCase(tag.trim())) {
+                    return List.of(TAG_COMPAT);
+                }
+            }
+        }
+        return List.of(TAG_STANDARD);
+    }
 
     /**
      * 获取通用 JDBC 兼容驱动模板。

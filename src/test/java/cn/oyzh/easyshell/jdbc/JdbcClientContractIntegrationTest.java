@@ -440,12 +440,15 @@ public class JdbcClientContractIntegrationTest {
                 ShellDriverItem.ofJdbcGroup(List.of(kingbase)).getTagIds());
         assertEquals(List.of("jdbc", ShellI18nHelper.driverTag(ShellJdbcHelper.TAG_COMPAT)),
                 ShellDriverItem.ofJdbcGroup(List.of(kingbase)).getTags());
-        // 标准驱动不带附加标签，只剩 jdbc
+        // 标准驱动带 standard 标签，显示为 jdbc + 标准
         JdbcDriver mysqlLine = ShellJdbcDriverContext.MANAGER.list().stream()
                 .filter(driver -> "mysql-6-or-later".equals(driver.getId())).findFirst().orElse(null);
         assertNotNull(mysqlLine);
-        assertTrue(mysqlLine.getTags().isEmpty());
-        assertEquals(List.of("jdbc"), ShellDriverItem.ofJdbcGroup(List.of(mysqlLine)).getTags());
+        assertEquals(List.of(ShellJdbcHelper.TAG_STANDARD), mysqlLine.getTags());
+        assertEquals(List.of("jdbc", ShellJdbcHelper.TAG_STANDARD),
+                ShellDriverItem.ofJdbcGroup(List.of(mysqlLine)).getTagIds());
+        assertEquals(List.of("jdbc", ShellI18nHelper.driverTag(ShellJdbcHelper.TAG_STANDARD)),
+                ShellDriverItem.ofJdbcGroup(List.of(mysqlLine)).getTags());
         // 兼容标签是数据而非类型：type 已经是数据库自身类型，去掉标签即标准驱动
         assertEquals("KINGBASE", kingbase.getType());
     }

@@ -5,6 +5,7 @@
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverTagTableColumn?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilterComboBox?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverTagFilterComboBox?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilterComboBox?>
 <?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.DownloadSVGGlyph?>
@@ -43,7 +44,7 @@
         </FXHBox>
         <FXHBox styleClass="driver-toolbar" alignment="CENTER_LEFT" spacing="9">
             <ClearableTextField fx:id="searchField" focusTraversable="false"
-                                realHeight="32" prefWidth="360"
+                                realHeight="32" prefWidth="250"
                                 styleClass="driver-search"
                                 tipText="%shell.driver.searchTip"/>
             <ShellDriverTypeFilterComboBox fx:id="typeFilter" initIndex="0"
@@ -52,6 +53,9 @@
             <ShellDriverStatusFilterComboBox fx:id="statusFilter" initIndex="0"
                                              realHeight="32" prefWidth="126"
                                              styleClass="driver-filter"/>
+            <ShellDriverTagFilterComboBox fx:id="tagFilter" initIndex="0"
+                                          realHeight="32" prefWidth="126"
+                                          styleClass="driver-filter"/>
             <FXPane HBox.hgrow="ALWAYS"/>
             <FXButton fx:id="importButton" text="%shell.driver.import" onAction="#importJar" styleClass="driver-button">
                 <graphic>
@@ -88,17 +92,18 @@
                            prefHeight="10"/>
         </FXVBox>
         <!-- 列宽合计要装得进内容区（realWidth 1140 - 左右内边距 44 - 表格边框与竖向滚动条约 18 ≈ 1078）：
-             固定列合计 875，名称列用 flexWidth 吃掉剩余宽度（表格宽 1096 - 895 = 201），
+             固定列合计 920，名称列用 flexWidth 吃掉剩余宽度（表格宽 1096 - 940 = 156），
              合计 1076，既不撑出横向滚动条，也不在右侧留下大片空白。改动列宽时同步看
              ShellDriverFxmlTest。名称放第一列，一眼能认出驱动，但清单里最长的名称也就
-             「MySQL 6 or later」，不需要那么宽；已安装版本一列要逗号拼多个版本
+             「MySQL 6 or later」，不需要那么宽；协议列 150 要放得下协议标签和标准/兼容标签，
+             不能截断；已安装版本一列要逗号拼多个版本
              （如 5.17.0, 4.11.5, 4.7.2），给它留足宽度。服务端范围不在这一页显示，
              由版本列表页逐版本给出；驱动类只参与搜索。操作列 170 放得下「安装/升级」
              与「列表」两个按钮；批量「一键升级」在顶部工具栏。 -->
         <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320" flexWidth="100% - 44">
             <columns>
-                <FXTableColumn flexWidth="100% - 895" valueName="name" text="%shell.driver.name"/>
-                <ShellDriverTagTableColumn prefWidth="105" text="%shell.driver.protocol.protocols"/>
+                <FXTableColumn flexWidth="100% - 940" valueName="name" text="%shell.driver.name"/>
+                <ShellDriverTagTableColumn prefWidth="150" text="%shell.driver.protocol.protocols"/>
                 <FXTableColumn prefWidth="200" valueName="installedText" text="%shell.driver.installedVersion"/>
                 <FXTableColumn prefWidth="100" valueName="requiredText" text="%shell.driver.requiredVersion"/>
                 <FXTableColumn prefWidth="100" valueName="defaultVersionText" text="%shell.driver.defaultVersion"/>

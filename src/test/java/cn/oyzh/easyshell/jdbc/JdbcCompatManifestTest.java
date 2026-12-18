@@ -1,6 +1,9 @@
 package cn.oyzh.easyshell.jdbc;
 
+import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import org.junit.Test;
 
@@ -62,6 +65,68 @@ public class JdbcCompatManifestTest {
         assertEquals("io.trino.jdbc.TrinoDriver", template("trino-jdbc").getDriverClass());
         assertEquals("com.taosdata.jdbc.ws.WebSocketDriver", template("taos-jdbcdriver").getDriverClass());
         assertEquals("org.apache.derby.iapi.jdbc.AutoloadedDriver", template("derby-jdbc").getDriverClass());
+    }
+
+    /**
+     * 每个驱动的标签只有一个：要么标准、要么兼容，不存在其他情况；旧数据未声明时按标准处理。
+     */
+    @Test
+    public void everyDriverDeclaresSingleStandardOrCompatTag() {
+        int jdbcCount = 0;
+        for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
+            if (driver == null || driver.getProtocols() == null
+                    || !driver.getProtocols().contains(JdbcDriver.PROTOCOL_JDBC)) {
+                continue;
+            }
+            jdbcCount++;
+            assertEquals("驱动标签只能有一个: " + driver.getId(), 1, driver.getTags().size());
+            String tag = driver.getTags().getFirst();
+            assertTrue("驱动标签只能是标准或兼容: " + driver.getId() + " -> " + tag,
+                    ShellJdbcHelper.TAG_STANDARD.equals(tag) || ShellJdbcHelper.TAG_COMPAT.equals(tag));
+        }
+        assertTrue("未读取到任何 JDBC 驱动", jdbcCount > 0);
+        JdbcDriver mysql = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "mysql-6-or-later".equals(driver.getId()))
+                .findFirst().orElse(null);
+        assertNotNull(mysql);
+        assertTrue(mysql.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertTrue(!mysql.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        JdbcDriver clickhouse = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "clickhouse-jdbc".equals(driver.getId()))
+                .findFirst().orElse(null);
+        assertNotNull(clickhouse);
+        assertTrue(clickhouse.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertTrue(!clickhouse.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        // 非 JDBC 外置驱动（协议驱动）同样带标准标签，且不依赖本地元数据
+        for (String id : List.of("mongodb", "redis", "valkey", "serial", "smb", "s3", "http",
+                "webdav", "telnet", "rsh", "rlogin", "ftp", "mosh", "zookeeper", "llm")) {
+            DriverPackage driverPackage = ShellProtocolDriverRegistry.INSTANCE.findById(id);
+            assertNotNull("缺少协议驱动: " + id, driverPackage);
+            assertTrue("协议驱动缺少 standard 标签: " + id, driverPackage.hasTag(ShellJdbcHelper.TAG_STANDARD));
+            assertTrue("协议驱动不应带 compat 标签: " + id, !driverPackage.hasTag(ShellJdbcHelper.TAG_COMPAT));
+            ShellDriverItem item = ShellDriverItem.of(driverPackage, null, List.of(), "remote");
+            assertTrue("协议驱动过滤标签缺少 standard: " + id,
+                    item.getTagIds().contains(ShellJdbcHelper.TAG_STANDARD));
+        }
+        // 旧数据未声明标签时按标准处理；结果恒为单个标签且只可能是标准或兼容
+        assertEquals(List.of(ShellJdbcHelper.TAG_STANDARD), ShellJdbcHelper.driverTags(null));
+        assertEquals(List.of(ShellJdbcHelper.TAG_STANDARD), ShellJdbcHelper.driverTags(List.of()));
+        assertEquals(List.of(ShellJdbcHelper.TAG_COMPAT),
+                ShellJdbcHelper.driverTags(List.of(ShellJdbcHelper.TAG_COMPAT)));
+        assertEquals(List.of(ShellJdbcHelper.TAG_COMPAT),
+                ShellJdbcHelper.driverTags(List.of(ShellJdbcHelper.TAG_STANDARD, ShellJdbcHelper.TAG_COMPAT)));
+        assertEquals(List.of(ShellJdbcHelper.TAG_STANDARD),
+                ShellJdbcHelper.driverTags(List.of(ShellJdbcHelper.TAG_STANDARD)));
+        // 原生标准驱动全部补上标准标签
+        for (String id : List.of("mysql-6-or-later", "mysql-5.x", "mariadb-latest", "mariadb-3.x",
+                "postgresql-42", "h2-2-to-2.4", "h2-2.5-or-later", "h2-1.x", "sqlite-3",
+                "oracle-23", "sqlserver-13", "db2-jcc", "dm-8-jre11")) {
+            JdbcDriver driver = ShellJdbcDriverContext.MANAGER.list().stream()
+                    .filter(item -> id.equals(item.getId()))
+                    .findFirst().orElse(null);
+            assertNotNull("缺少标准驱动: " + id, driver);
+            assertTrue("标准驱动缺少 standard 标签: " + id, driver.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        }
     }
 
     /**
