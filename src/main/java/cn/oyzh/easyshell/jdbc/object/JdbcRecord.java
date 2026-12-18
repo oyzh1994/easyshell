@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.jdbc.object;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcDefaultValueUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
@@ -101,7 +102,7 @@ public class JdbcRecord extends DBObject implements DBRecord, ObjectCopier<JdbcR
     public JdbcRecordProperty putValue(String column, Object value) {
         DBColumn dbColumn = this.columns == null ? null : this.columns.column(column);
         if (dbColumn == null) {
-            dbColumn = new cn.oyzh.fx.db.column.DBColumnBase(cn.oyzh.fx.db.DBDialect.JDBC);
+            dbColumn = new JdbcColumn();
             dbColumn.setName(column);
         }
         return this.putValue(dbColumn, value);
@@ -151,7 +152,8 @@ public class JdbcRecord extends DBObject implements DBRecord, ObjectCopier<JdbcR
                 continue;
             }
             Object value = property.get();
-            if (column.isAutoIncrement() && value == null) {
+            if (value == null && (column.isAutoIncrement()
+                    || ShellJdbcDefaultValueUtil.isNextval(column.getDefaultValue()))) {
                 continue;
             }
             if (ShellRecordUtil.isUnresolvedDefaultExpression(column, value)) {

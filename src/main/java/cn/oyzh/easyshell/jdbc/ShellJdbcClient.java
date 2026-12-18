@@ -11,18 +11,19 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.jdbc.object.JdbcColumn;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcDefaultValueUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -52,6 +53,7 @@ import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.table.DBTable;
@@ -1081,7 +1083,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             Set<String> primaryKeys = new HashSet<>(this.selectPrimaryKeys(catalog, schema, tableName));
             try (ResultSet resultSet = metaData.getColumns(catalog, schema, tableName, "%")) {
                 while (resultSet.next()) {
-                    DBColumnBase column = new DBColumnBase(DBDialect.JDBC);
+                    JdbcColumn column = new JdbcColumn();
                     String columnName = getString(resultSet, "COLUMN_NAME");
                     String typeName = getString(resultSet, "TYPE_NAME");
                     Integer dataType = getInt(resultSet, "DATA_TYPE");
@@ -1091,7 +1093,8 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     column.setName(columnName);
                     column.setType(ShellJdbcColumnUtil.normalizeType(typeName));
                     if (dataType != null) {
-                        column.setTypeCode(String.valueOf(dataType));
+                        // 字段能力按 JDBC 标准类型码动态推导，不再按方言枚举类型名
+                        column.setJdbcType(dataType);
                     }
                     Integer size = ShellJdbcColumnUtil.parseSize(typeName);
                     if (size == null) {
@@ -1111,6 +1114,9 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                         column.setDbName(catalog);
                     }
                     column.setSchema(getString(resultSet, "TABLE_SCHEM"));
+                    if (StringUtil.isBlank(column.getSchema())) {
+                        column.setSchema(schema);
+                    }
                     column.setTableName(getString(resultSet, "TABLE_NAME"));
                     if (StringUtil.isBlank(column.getTableName())) {
                         column.setTableName(tableName);
@@ -2498,6 +2504,69 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return values;
     }
 
+    /**
+     * 判断待插入字段值中是否包含指定字段。
+     *
+     * @param values 字段值列表
+     * @param column 字段名称
+     * @return 包含返回 true
+     */
+    private boolean hasColumnValue(List<JdbcColumnValue> values, String column) {
+        if (CollectionUtil.isEmpty(values) || StringUtil.isBlank(column)) {
+            return false;
+        }
+        for (JdbcColumnValue item : values) {
+            if (StringUtil.equalsIgnoreCase(item.column(), column)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 回读序列默认值刚生成的当前值。
+     * <p>
+     * 字段默认值为 {@code nextval(...)} 时，插入语句省略该字段，主键由数据库序列生成；
+     * 部分 JDBC 驱动（如 KingbaseES）既不支持 {@code RETURN_GENERATED_KEYS}
+     * 也会破坏更新计数，但支持在同一连接上用 {@code currval(...)} 取回本会话刚分配的值。
+     * 这里沿用元数据中的参数原文执行 {@code currval}，失败时再用同一会话的
+     * {@code lastval()} 兜底，均失败则返回 null，不影响已成功插入的数据。
+     *
+     * @param connection 当前连接
+     * @param column     主键字段（携带默认值定义）
+     * @return 生成的当前序列值，无法取得时返回 null
+     */
+    private Object selectSequenceCurrentValue(Connection connection, DBColumn column) {
+        if (connection == null || column == null) {
+            return null;
+        }
+        String argument = ShellJdbcDefaultValueUtil.nextvalArgument(column.getDefaultValue());
+        if (StringUtil.isBlank(argument)) {
+            return null;
+        }
+        String sql = "SELECT currval(" + argument + ")";
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            if (resultSet.next()) {
+                Object value = resultSet.getObject(1);
+                if (value != null) {
+                    return value;
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC currval failed for {}: {}", column.getName(), ex.getMessage());
+        }
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery("SELECT lastval()")) {
+            if (resultSet.next()) {
+                return resultSet.getObject(1);
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC lastval failed for {}: {}", column.getName(), ex.getMessage());
+        }
+        return null;
+    }
+
     @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || CollectionUtil.isEmpty(param.getRecord())) {
@@ -2517,14 +2586,41 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
             this.printSql(sql);
             Connection connection = this.connection(param.getDbName(), param.getSchema());
-            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            DBRecordPrimaryKey<?> primaryKey = param.getPrimaryKey();
+            DBColumn primaryKeyColumn = primaryKey == null ? null : primaryKey.getColumn();
+            String primaryKeyName = primaryKey == null ? null : primaryKey.getColumnName();
+            // 主键字段未出现在 INSERT 字段里且尚无主键值时，需要回读数据库生成的主键
+            boolean keyOmitted = primaryKey != null && StringUtil.isNotBlank(primaryKeyName)
+                    && !this.hasColumnValue(values, primaryKeyName);
+            boolean needKey = keyOmitted && primaryKey.data() == null;
+            boolean sequenceDefault = needKey && primaryKeyColumn != null
+                    && ShellJdbcDefaultValueUtil.isNextval(primaryKeyColumn.getDefaultValue());
+            // 序列默认值不使用 RETURN_GENERATED_KEYS：部分驱动带该标记执行插入会返回错误的更新计数，
+            // 且 getGeneratedKeys 不可用；改由插入后在同一连接上回读 currval。
+            boolean returnGeneratedKeys = needKey && !sequenceDefault;
+            try (PreparedStatement statement = returnGeneratedKeys
+                    ? connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
+                    : connection.prepareStatement(sql)) {
                 int index = 1;
                 for (JdbcColumnValue value : values) {
                     statement.setObject(index++, value.value());
                 }
                 int count = statement.executeUpdate();
-                if (param.getPrimaryKey() != null && param.getPrimaryKey().shouldReturnData()) {
-                    param.getPrimaryKey().setReturnData(this.getGeneratedKeys(statement));
+                if (needKey) {
+                    Object newId = null;
+                    if (sequenceDefault) {
+                        newId = this.selectSequenceCurrentValue(connection, primaryKeyColumn);
+                    } else {
+                        try {
+                            newId = this.getGeneratedKeys(statement);
+                        } catch (Exception ex) {
+                            // 生成键读取失败不能影响已成功插入的数据，后续按主键刷新失败时仅保留原值。
+                            JulLog.debug("JDBC getGeneratedKeys failed: {}", ex.getMessage());
+                        }
+                    }
+                    if (newId != null) {
+                        primaryKey.setReturnData(newId);
+                    }
                 }
                 return count;
             }

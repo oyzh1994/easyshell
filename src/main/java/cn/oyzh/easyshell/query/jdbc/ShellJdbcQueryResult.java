@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.query.jdbc;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.jdbc.object.JdbcColumn;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQuerySource;
@@ -43,19 +43,19 @@ public abstract class ShellJdbcQueryResult extends DBExecuteResult<DBColumn, Jdb
         DBColumns<DBColumn> columns = new DBColumns<>();
         ResultSetMetaData metaData = resultSet.getMetaData();
         for (int index = 1; index <= metaData.getColumnCount(); index++) {
-            DBColumnBase column = new DBColumnBase(DBDialect.JDBC);
+            int jdbcType = metaData.getColumnType(index);
+            JdbcColumn column = new JdbcColumn();
             String label = metaData.getColumnLabel(index);
             if (StringUtil.isBlank(label)) {
                 label = metaData.getColumnName(index);
             }
             String typeName = metaData.getColumnTypeName(index);
-            int jdbcType = metaData.getColumnType(index);
             column.setName(label);
             if (StringUtil.isBlank(typeName)) {
                 typeName = ShellJdbcColumnUtil.normalizeJdbcType(jdbcType);
             }
             column.setType(ShellJdbcColumnUtil.normalizeType(typeName));
-            column.setTypeCode(String.valueOf(jdbcType));
+            column.setJdbcType(jdbcType);
             Integer size = ShellJdbcColumnUtil.parseSize(typeName);
             if (size == null && metaData.getPrecision(index) > 0) {
                 size = metaData.getPrecision(index);

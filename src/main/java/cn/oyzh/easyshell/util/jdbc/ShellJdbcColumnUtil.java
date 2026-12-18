@@ -37,9 +37,12 @@ public final class ShellJdbcColumnUtil {
     private static boolean initialized;
 
     /**
-     * 注册通用 JDBC 的标准类型能力，供记录网格选择编辑控件与配色。
+     * 注册通用 JDBC 的标准类型能力。
      * <p>
-     * 只覆盖 JDBC 标准类型名（驱动 TYPE_NAME 规整后的名字），不做方言语义扩展。
+     * 记录网格里实际列的字段能力由 {@link cn.oyzh.easyshell.jdbc.object.JdbcColumn} 按
+     * JDBC 标准类型码（{@link java.sql.Types}）动态推导；这里只登记 JDBC 规范定义的
+     * 标准类型名，供表设计类型候选和缺少类型码的列做回退定义，不枚举任何数据库的专有类型。
+     * 各类型只声明自身真正支持的特性（数值类型不再挂文本/字符串能力）。
      */
     public static synchronized void init() {
         if (initialized) {
@@ -59,14 +62,10 @@ public final class ShellJdbcColumnUtil {
         DBColumnField real = decimalType("REAL");
         real.alias = "DOUBLE";
 
-        DBColumnField varchar = textType("VARCHAR");
-        varchar.supportSize = true;
-        DBColumnField nvarchar = textType("NVARCHAR");
-        nvarchar.supportSize = true;
-        DBColumnField charType = textType("CHAR");
-        charType.supportSize = true;
-        DBColumnField nchar = textType("NCHAR");
-        nchar.supportSize = true;
+        DBColumnField varchar = stringType("VARCHAR");
+        DBColumnField nvarchar = stringType("NVARCHAR");
+        DBColumnField charType = stringType("CHAR");
+        DBColumnField nchar = stringType("NCHAR");
         DBColumnField textType = textType("TEXT");
         textType.alias = "CLOB";
         DBColumnField longvarchar = textType("LONGVARCHAR");
@@ -75,31 +74,19 @@ public final class ShellJdbcColumnUtil {
         DBColumnField bool = new DBColumnField("BOOLEAN");
         bool.alias = "BOOL";
         bool.supportBoolean = true;
-        bool.supportText = true;
-        bool.supportString = true;
         bool.supportDefaultValue = true;
 
         DBColumnField bit = new DBColumnField("BIT");
         bit.supportBit = true;
-        bit.supportText = true;
-        bit.supportString = true;
         bit.supportDefaultValue = true;
 
         DBColumnField date = new DBColumnField("DATE");
-        date.supportTimestamp = true;
-        date.supportText = true;
-        date.supportString = true;
         date.supportDefaultValue = true;
         DBColumnField time = new DBColumnField("TIME");
-        time.supportTimestamp = true;
-        time.supportText = true;
-        time.supportString = true;
         time.supportDefaultValue = true;
         DBColumnField timestamp = new DBColumnField("TIMESTAMP");
         timestamp.alias = "DATETIME";
         timestamp.supportTimestamp = true;
-        timestamp.supportText = true;
-        timestamp.supportString = true;
         timestamp.supportDefaultValue = true;
 
         DBColumnField binary = binaryType("BINARY");
@@ -109,8 +96,6 @@ public final class ShellJdbcColumnUtil {
 
         DBColumnField json = new DBColumnField("JSON");
         json.supportJson = true;
-        json.supportText = true;
-        json.supportString = true;
         json.supportDefaultValue = true;
 
         DBColumnFieldManager.putFiled(DBDialect.JDBC, integer);
@@ -140,8 +125,6 @@ public final class ShellJdbcColumnUtil {
     private static DBColumnField integerType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportInteger = true;
-        field.supportText = true;
-        field.supportString = true;
         field.supportDefaultValue = true;
         return field;
     }
@@ -149,8 +132,14 @@ public final class ShellJdbcColumnUtil {
     private static DBColumnField decimalType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportDigits = true;
-        field.supportText = true;
+        field.supportDefaultValue = true;
+        return field;
+    }
+
+    private static DBColumnField stringType(String name) {
+        DBColumnField field = new DBColumnField(name);
         field.supportString = true;
+        field.supportSize = true;
         field.supportDefaultValue = true;
         return field;
     }
