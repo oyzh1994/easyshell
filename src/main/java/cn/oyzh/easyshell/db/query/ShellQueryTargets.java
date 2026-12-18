@@ -796,7 +796,7 @@ public final class ShellQueryTargets {
             @SuppressWarnings("unchecked")
             ShellDBTreeItem<?, ShellJdbcClient> item = (ShellDBTreeItem<?, ShellJdbcClient>) rawItem;
             String scope = rawItem instanceof ShellDBScopeItem scopeNode ? scopeNode.scopeName() : scopeItem.dbName();
-            return builder(item, DBDialect.JDBC, item.connectName(), scope)
+            return builder(item, item.client().getDialect(), item.connectName(), scope)
                     .editor(ShellJdbcQueryEditor::new)
                     .executor(sql -> scopeItem.client().executeSql(scopeItem.dbName(), scopeItem.schema(), sql))
                     .explainer(sql -> scopeItem.client().explainSql(scopeItem.dbName(), scopeItem.schema(), sql))
@@ -1473,7 +1473,7 @@ public final class ShellQueryTargets {
         public String scope(DBQueryResult result) {
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
-                    || this.dialect == DBDialect.JDBC
+                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();
         }
 

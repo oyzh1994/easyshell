@@ -192,7 +192,7 @@ public final class ShellRecordTargets {
             case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
-            case JDBC -> new JdbcRecord(columns(columns));
+            case JDBC, ACCESS -> new JdbcRecord(columns(columns));
             default -> null;
         };
     }
@@ -213,7 +213,7 @@ public final class ShellRecordTargets {
             case SQLSERVER -> new SqlServerRecordFilter();
             case H2 -> new H2RecordFilter();
             case SQLITE -> new SQLiteRecordFilter();
-            case JDBC -> new JdbcRecordFilter();
+            case JDBC, ACCESS -> new JdbcRecordFilter();
             default -> null;
         };
     }

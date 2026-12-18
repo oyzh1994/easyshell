@@ -6161,4 +6161,48 @@ public class ShellI18nHelper {
         return text("shell.iconColor.colorful");
     }
 
+    /**
+     * 获取国际化文本：shell.access.openFileTitle
+     *
+     * @return 文本
+     */
+    public static String shellAccessOpenFileTitle() {
+        return I18nResourceBundle.i18nString("shell.access.openFileTitle");
+    }
+
+    /**
+     * 获取国际化文本：shell.access.selectFile
+     *
+     * @return 文本
+     */
+    public static String shellAccessSelectFile() {
+        return I18nResourceBundle.i18nString("shell.access.selectFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.access.fileNotExist
+     *
+     * @return 文本
+     */
+    public static String shellAccessFileNotExist() {
+        return I18nResourceBundle.i18nString("shell.access.fileNotExist");
+    }
+
+    /**
+     * 获取国际化文本：shell.access.pathNotFile
+     *
+     * @return 文本
+     */
+    public static String shellAccessPathNotFile() {
+        return I18nResourceBundle.i18nString("shell.access.pathNotFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.access.invalidExtension
+     *
+     * @return 文本
+     */
+    public static String shellAccessInvalidExtension() {
+        return I18nResourceBundle.i18nString("shell.access.invalidExtension");
+    }
 }

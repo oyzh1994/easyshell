@@ -139,6 +139,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadMariadbType();
         } else if (ShellPrototype.SQLITE.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadSqliteType();
+        } else if (ShellPrototype.ACCESS.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadAccessType();
         } else if (ShellPrototype.JDBC.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadJdbcType();
         } else if (ShellPrototype.H2.equalsIgnoreCase(this.filterMode)) {

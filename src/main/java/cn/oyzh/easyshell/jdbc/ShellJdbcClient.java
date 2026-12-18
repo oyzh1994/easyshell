@@ -123,7 +123,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
 
     private final ShellConnect shellConnect;
 
-    private ShellJdbcConnManager connManager;
+    protected ShellJdbcConnManager connManager;
 
     private Map<String, Object> properties;
 
@@ -262,10 +262,28 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     @Override
     public ShellJdbcConnManager getConnManager() {
         if (this.connManager == null) {
-            this.connManager = new ShellJdbcConnManager();
-            this.connManager.setConfig(ShellJdbcHelper.connConfig(this.shellConnect));
+            this.connManager = this.newConnManager();
+            this.connManager.setConfig(this.connConfig());
         }
         return this.connManager;
+    }
+
+    /**
+     * 创建连接管理器；子类（如 Access 专属客户端）可覆写返回专用实现。
+     *
+     * @return 连接管理器
+     */
+    protected ShellJdbcConnManager newConnManager() {
+        return new ShellJdbcConnManager();
+    }
+
+    /**
+     * 创建连接配置；子类可覆写为专用配置。
+     *
+     * @return 连接配置
+     */
+    protected ShellJdbcConnConfig connConfig() {
+        return ShellJdbcHelper.connConfig(this.shellConnect);
     }
 
     @Override
@@ -481,7 +499,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return catalog
      */
-    private String scopeCatalog(cn.oyzh.fx.db.DBScope param) {
+    protected String scopeCatalog(cn.oyzh.fx.db.DBScope param) {
         if (param != null && StringUtil.isNotBlank(param.getDbName())) {
             return param.getDbName();
         }
@@ -494,7 +512,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return schema
      */
-    private String scopeSchema(cn.oyzh.fx.db.DBScope param) {
+    protected String scopeSchema(cn.oyzh.fx.db.DBScope param) {
         if (param != null && StringUtil.isNotBlank(param.getSchema())) {
             return param.getSchema();
         }
@@ -2299,7 +2317,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 限定名
      */
-    private String tableQualified(String dbName, String schema, String tableName) {
+    protected String tableQualified(String dbName, String schema, String tableName) {
         String db = StringUtil.isBlank(dbName) ? this.currentCatalog() : dbName;
         String sc = StringUtil.isBlank(schema) ? null : schema;
         // 标准 JDBC 作用域：库=连接目标（catalog），模式=对象限定前缀；
@@ -2523,7 +2541,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     statement.setObject(index++, value.value());
                 }
                 int count = statement.executeUpdate();
-                if (param.getPrimaryKey() != null && param.getPrimaryKey().shouldReturnData()) {
+                if (this.shouldReturnGeneratedKeys(param)) {
                     param.getPrimaryKey().setReturnData(this.getGeneratedKeys(statement));
                 }
                 return count;
@@ -2531,6 +2549,17 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 插入后是否需要读取并回填生成键
+     *
+     * @param param 插入参数
+     * @return 需要回填返回 true
+     */
+    protected boolean shouldReturnGeneratedKeys(DBRecordInsertParam<?> param) {
+        return param != null && param.getPrimaryKey() != null
+                && param.getPrimaryKey().shouldReturnData();
     }
 
     @Override

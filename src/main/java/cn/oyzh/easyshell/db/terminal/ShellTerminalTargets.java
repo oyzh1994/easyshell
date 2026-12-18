@@ -177,8 +177,8 @@ public final class ShellTerminalTargets {
                     pane.init((ShellH2Client) client, scope);
                     return finish(pane);
                 }
-                // 通用 JDBC：数据库终端
-                if (item.getDialect() == DBDialect.JDBC) {
+                // 通用 JDBC / Access：数据库终端
+                if (item.getDialect() == DBDialect.JDBC || item.getDialect() == DBDialect.ACCESS) {
                     ShellJdbcTerminalPane pane = new ShellJdbcTerminalPane();
                     pane.init((ShellJdbcClient) client, item.dbName(), item.schema());
                     return finish(pane);

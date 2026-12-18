@@ -404,6 +404,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellMysqlTab.of(connect);
             } else if (connect.isSqliteType()) {
                 tab = ShellSqliteTab.of(connect);
+            } else if (connect.isAccessType()) {
+                tab = ShellJdbcTab.of(connect);
             } else if (connect.isJdbcType()) {
                 tab = ShellJdbcTab.of(connect);
             } else if (connect.isH2Type()) {

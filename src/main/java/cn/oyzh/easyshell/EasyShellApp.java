@@ -252,6 +252,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             DBColumnFieldManager.registerInitializer(DBDialect.SQLSERVER, ShellSqlServerColumnUtil::init);
             DBColumnFieldManager.registerInitializer(DBDialect.DB2, ShellDb2ColumnUtil::init);
             DBColumnFieldManager.registerInitializer(DBDialect.JDBC, ShellJdbcColumnUtil::init);
+            DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellJdbcColumnUtil::initAccess);
             // 正式环境
             if (SystemUtil.isProd()) {
                 // 开启定期gc

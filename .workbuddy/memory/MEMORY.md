@@ -47,3 +47,9 @@
 - TDengine 3.6.0：WebSocket 驱动 `com.taosdata.jdbc.ws.WebSocketDriver` 只接受 `jdbc:TAOS-WS://`（非 TAOS-WebSocket），dist 用 classifier `@dist`；CLI stdin 管道导入逐字符解析致 USE 失效，须 `taos -s` 逐条全限定执行，时序表首列必须 TIMESTAMP。容器坑：镜像 fqdn 写死 buildkitsandbox（FQDN 错删 /var/lib/taos/* 重建），磁盘 >95% 触发 `minimalDataDirGB=2.0` 拒建表（taos.cfg 调 minimalDataDirGB 0.1 + diskUsageThreshold 0.99 后 restart）。
 - Derby 10.17：SPI 驱动类 `org.apache.derby.iapi.jdbc.AutoloadedDriver`（EmbeddedDriver 已移出主 jar），`StandardException` 拆到 derbyshared（meta.json depFiles 必带 derbyshared jar）；别名列名默认大写需 `AS "c"`；嵌入式无容器 `jdbc:derby:memory:xxx;create=true`。
 - 国内 Docker 镜像源 `docker.m.daocloud.io` 可拉 trino/tdengine/influxdb/opengauss/oceanbase/kingbase/clickhouse 等；Firebird/CockroachDB/CrateDB/Doris/Presto 在该源 manifest FAIL。
+
+## Microsoft Access（UCanAccess 5.1.3）
+- 已完成接入：`cn.oyzh.easyshell.access`（`ShellAccessClient/ConnManager/ConnConfig/Helper`）+ `DBDialect.ACCESS`/`SqlDatabase.ACCESS`/`AccessSqlDialect`；单文件单连接、无 schema/catalog；只读由客户端强制（驱动忽略 `readOnly`）；视图只读；树仅表/视图/查询/终端 4 分组；无表/索引/视图/函数设计器与数据工作流入口。
+- 坑：`IS_AUTOINCREMENT` 恒 NO → 用 `ShellJdbcClient.shouldReturnGeneratedKeys(param)` 钩子由 Access 覆写（主键无数据即回填）；底层会话关闭后 `isValid()==true` → `ShellAccessConnManager.isValid` 需 `getMetaData().getTables(... "__easyshell_access_probe__" ...)` 探针；`COLUMN_DEF` 数值默认值可回显；`EXPLAIN PLAN FOR`；`DBForeignKeyBase.isInvalid()` 要求 referencedDatabase 不能用于单文件外键；`tableSize` 返回表数量。
+- 测试 32 用例（`AccessClientIntegrationTest` 21 + `ShellAccessArchitectureTest` 11），文档 `docs/access/`；运行需 `fx-plus` 在官方 `javafx-fxml` 之前，JUnitCore 不退出可用 `RunAll` 包装 `System.exit`。
+- 项目 `SVGLoader` 只解析 `<path d>` 的 `fill/stroke/opacity/stroke-width` 属性（忽略渐变、`<defs>`、`<rect>`、`style`），`SVGGlyph` 单色模式会以主题前景色覆写 fill+stroke；图标须为纯 `<path>` 路径（镂空用反向绕向负形），`access.svg` 为 1024 网格圆角方块+镂空 A；改 fx-plus 资源后须 `mvn -o -pl fx-plus -am -DskipTests install`。

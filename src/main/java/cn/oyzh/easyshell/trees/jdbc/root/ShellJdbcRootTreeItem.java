@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.jdbc.root;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -34,6 +35,7 @@ import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -67,7 +69,8 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
     public ShellJdbcRootTreeItem(ShellJdbcTreeView treeView) {
         super(treeView);
         super.setSortable(false);
-        this.setValue(new ShellDBRootTreeItemValue(() -> ShellJdbcHelper.displayDatabase(this.dbName()), DatabaseSVGGlyph::new));
+        this.setValue(new ShellDBRootTreeItemValue(() -> ShellJdbcHelper.displayDatabase(this.dbName()),
+                () -> this.client() instanceof ShellAccessClient ? new AccessSVGGlyph() : new DatabaseSVGGlyph()));
     }
 
     @Override
@@ -159,10 +162,13 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
         List<TreeItem<?>> items = new ArrayList<>();
         items.add(new ShellJdbcTablesTreeItem(this.getTreeView()));
         items.add(new ShellJdbcViewsTreeItem(this.getTreeView()));
-        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBFunctionsTreeItem<ShellJdbcClient>(this.getTreeView()));
-        items.add(new ShellDBProceduresTreeItem<ShellJdbcClient>(this.getTreeView()));
+        // Access 不支持索引/触发器/函数/过程对象的设计与管理入口，仅展示已支持分组
+        if (!(this.client() instanceof ShellAccessClient)) {
+            items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+            items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+            items.add(new ShellDBFunctionsTreeItem<ShellJdbcClient>(this.getTreeView()));
+            items.add(new ShellDBProceduresTreeItem<ShellJdbcClient>(this.getTreeView()));
+        }
         items.add(new ShellDBQueriesTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellJdbcTerminalTreeItem(this.getTreeView()));
         return items;
