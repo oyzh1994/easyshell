@@ -112,6 +112,11 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
      * 打开函数，默认进入设计
      */
     public void open() {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item != null && !item.supportObjectEdit() && this.infoSupported()) {
+            this.showInfo();
+            return;
+        }
         this.design();
     }
 
@@ -246,16 +251,19 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.designFunction(this::design));
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item == null || item.supportFunctionRename()) {
+        boolean editable = item == null || item.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.designFunction(this::design));
+        }
+        if (editable && (item == null || item.supportFunctionRename())) {
             items.add(MenuItemHelper.renameFunction(this::rename));
         }
-        if (item == null || item.supportFunctionDrop()) {
+        if (editable && (item == null || item.supportFunctionDrop())) {
             items.add(MenuItemHelper.deleteFunction(this::delete));
             items.add(MenuItemHelper.separator());
         }
-        if (item == null || item.supportFunctionClone()) {
+        if (editable && (item == null || item.supportFunctionClone())) {
             items.add(MenuItemHelper.cloneFunction(this::cloneObject));
         }
         if (this.infoSupported()) {

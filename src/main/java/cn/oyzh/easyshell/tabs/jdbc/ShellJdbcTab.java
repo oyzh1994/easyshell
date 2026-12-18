@@ -1,0 +1,86 @@
+package cn.oyzh.easyshell.tabs.jdbc;
+
+import cn.oyzh.common.util.UUIDUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.tabs.ShellConnectTab;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import javafx.scene.Cursor;
+
+import java.util.Locale;
+
+/**
+ * 通用 JDBC 连接标签页。
+ *
+ * @author oyzh
+ * @since 2026-12-16
+ */
+public class ShellJdbcTab extends ShellConnectTab {
+
+    private final String tabId = UUIDUtil.uuidSimple();
+
+    @Override
+    public String getTabTitle() {
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
+    }
+
+    @Override
+    public void flushGraphic() {
+        SVGGlyph graphic = (SVGGlyph) this.getGraphic();
+        if (graphic == null) {
+            graphic = ShellOsTypeComboBox.getGlyph(this.shellConnect().getOsType());
+            graphic.setCursor(Cursor.DEFAULT);
+            this.setGraphic(graphic);
+        }
+    }
+
+    @Override
+    protected String url() {
+        return "/tabs/jdbc/shellJdbcTab.fxml";
+    }
+
+    @Override
+    protected ShellJdbcTabController controller() {
+        return (ShellJdbcTabController) super.controller();
+    }
+
+    @Override
+    public void init(ShellConnect connect) {
+        try {
+            this.controller().init(connect);
+            super.init(connect);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 获取客户端
+     *
+     * @return 客户端
+     */
+    public ShellJdbcClient client() {
+        return this.controller().getClient();
+    }
+
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    /**
+     * 创建通用 JDBC 标签页
+     *
+     * @param connect 连接
+     * @return 标签页
+     */
+    public static ShellJdbcTab of(ShellConnect connect) {
+        ShellJdbcTab tab = new ShellJdbcTab();
+        tab.init(connect);
+        return tab;
+    }
+}

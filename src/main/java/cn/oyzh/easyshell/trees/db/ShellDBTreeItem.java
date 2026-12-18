@@ -531,6 +531,18 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     /**
+     * 是否支持对象编辑（设计、新增、重命名、删除、克隆）
+     * <p>
+     * 只读兼容模式（如通用 JDBC 兼容协议）覆写为 false，对象节点与分组节点据此
+     * 裁剪编辑类菜单，只保留信息查看、复制与刷新。
+     *
+     * @return 结果
+     */
+    public boolean supportObjectEdit() {
+        return true;
+    }
+
+    /**
      * 函数节点是否支持重命名
      * <p>
      * 不支持持久化函数的方言（如 SQLite 的内置函数）覆写为 false，公共菜单据此裁剪。

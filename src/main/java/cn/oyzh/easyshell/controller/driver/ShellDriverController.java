@@ -324,6 +324,7 @@ public class ShellDriverController extends StageController {
                 || contains(item.getDriverClass(), lower)
                 || contains(item.getMaven(), lower)
                 || item.getTags().stream().anyMatch(tag -> contains(tag, lower))
+                || item.getTagIds().stream().anyMatch(tag -> contains(tag, lower))
                 || item.getVendors().stream().anyMatch(vendor -> contains(vendor, lower))
                 || item.getAliases().stream().anyMatch(alias -> contains(alias, lower));
     }

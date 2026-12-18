@@ -1,0 +1,39 @@
+name: easyshell-kingbase
+
+services:
+  kingbase:
+    # 人大金仓 KingbaseES V9（KingbaseES V009R004C019，openEuler 21.03）
+    # 社区镜像 tensafe/kingbase，国内可经 docker.1ms.run 拉取并重打标签，见 docker.txt
+    image: tensafe/kingbase:v009r004c019b0004_single_x86
+    container_name: easyshell-kingbase
+    hostname: kingbase
+    # 入口脚本通过 sudo 启动 sys_ctl，需要特权模式
+    privileged: true
+    environment:
+      # 超级用户与密码（initdb -U / -x）
+      DB_USER: system
+      DB_PASSWORD: Kingbase@2026
+      # 兼容模式：该社区镜像为 SQL Server 兼容版 KingbaseES V9，仅支持 sqlserver
+      DB_MODE: sqlserver
+      # 大小写敏感控制：no 不区分大小写，yes 区分大小写
+      ENABLE_CI: "no"
+      ENCODING: UTF-8
+      # yes 启动数据库；no 仅初始化后保持容器运行
+      NEED_START: "yes"
+    ports:
+      # 容器内默认端口 54321，宿主机映射到 15433 避免冲突
+      - "15433:54321"
+    volumes:
+      # 数据目录 /home/kingbase/userdata/data 与配置目录 /home/kingbase/userdata/etc 都在该卷下
+      - easyshell-kingbase-data:/home/kingbase/userdata
+    healthcheck:
+      test: ["CMD-SHELL", "bash -lc \"export PATH=/home/kingbase/install/kingbase/bin:$$PATH LD_LIBRARY_PATH=/home/kingbase/install/kingbase/lib; ksql -U system -d kingbase -p 54321 -tAc 'SELECT 1' >/dev/null 2>&1\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  easyshell-kingbase-data:
+    name: easyshell-kingbase-data

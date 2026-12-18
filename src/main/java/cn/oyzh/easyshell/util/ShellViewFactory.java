@@ -52,6 +52,8 @@ import cn.oyzh.easyshell.controller.connect.sftp.ShellUpdateSFTPConnectControlle
 import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.controller.connect.ssh.ShellAddSSHConnectController;
 import cn.oyzh.easyshell.controller.connect.ssh.ShellUpdateSSHConnectController;
+import cn.oyzh.easyshell.controller.connect.jdbc.ShellAddJdbcConnectController;
+import cn.oyzh.easyshell.controller.connect.jdbc.ShellUpdateJdbcConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
@@ -470,6 +472,22 @@ public class ShellViewFactory {
     public static void addMysqlConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddMysqlConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增Jdbc连接
+     *
+     * @param group 分组
+     */
+    public static void addJdbcConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddJdbcConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -932,6 +950,22 @@ public class ShellViewFactory {
     public static void updateMysqlConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateMysqlConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改Jdbc连接
+     *
+     * @param connect 连接
+     */
+    public static void updateJdbcConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateJdbcConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.group;
 
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTriggersTreeItemValue;
 import cn.oyzh.common.thread.Task;
@@ -69,7 +70,10 @@ public class ShellDBTriggersTreeItem extends RichTreeItem<ShellDBTriggersTreeIte
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.addTrigger(this::add));
+        boolean editable = !(this.target instanceof ShellDBTreeItem<?, ?> targetItem) || targetItem.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.addTrigger(this::add));
+        }
         items.add(MenuItemHelper.refreshData(this::reloadChild));
         return items;
     }

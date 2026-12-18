@@ -112,6 +112,11 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      * 打开过程，默认进入设计
      */
     public void open() {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item != null && !item.supportObjectEdit() && this.infoSupported()) {
+            this.showInfo();
+            return;
+        }
         this.design();
     }
 
@@ -240,11 +245,15 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.designProcedure(this::design));
-        items.add(MenuItemHelper.renameProcedure(this::rename));
-        items.add(MenuItemHelper.deleteProcedure(this::delete));
-        items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.cloneProcedure(this::cloneObject));
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        boolean editable = item == null || item.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.designProcedure(this::design));
+            items.add(MenuItemHelper.renameProcedure(this::rename));
+            items.add(MenuItemHelper.deleteProcedure(this::delete));
+            items.add(MenuItemHelper.separator());
+            items.add(MenuItemHelper.cloneProcedure(this::cloneObject));
+        }
         if (this.infoSupported()) {
             items.add(MenuItemHelper.procedureInfo(this::showInfo));
         }

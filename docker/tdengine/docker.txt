@@ -1,0 +1,87 @@
+# TDengine Docker 环境
+
+以下命令在 `docker/tdengine` 目录执行。TDengine 是国产时序数据库，JDBC 通过 taosAdapter 的 WebSocket 端点（6041）访问，无需本地客户端库。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.m.daocloud.io/tdengine/tdengine:3.3.3.0
+docker tag docker.m.daocloud.io/tdengine/tdengine:3.3.3.0 tdengine/tdengine:3.3.3.0
+```
+
+- 镜像为 TDengine 官方 `tdengine/tdengine:3.3.3.0`，单节点内同时运行 `taosd` + `taosAdapter`。
+- 端口映射：6030（原生）→ 16030，6041（REST/WebSocket）→ 16041。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+- 不挂载任何本地文件，数据/日志分别持久化到命名卷 `easyshell-tdengine-data`、`easyshell-tdengine-log`。
+- 容器首次启动约 30 秒。
+
+## 3. 容器内前置配置（重要）
+
+官方镜像的默认 `taos.cfg` 有两个坑，需进入容器修正（`docker exec`，不挂载文件）：
+
+```bash
+docker exec -it easyshell-tdengine sh
+# 在容器内：
+# 1) 镜像把 fqdn 写死成构建机的 buildkitsandbox，若与 /etc/hosts 不一致会报 "Unable to resolve FQDN"。
+#    若启动后 taos -s 'show databases' 报 FQDN 错误，删除旧数据让 taosd 用当前 host 重新初始化：
+#       pkill -f taosd; sleep 2; rm -rf /var/lib/taos/*
+#    然后 docker restart easyshell-tdengine。
+# 2) 宿主机磁盘占用较高时，TDengine 默认 minimalDataDirGB=2.0 会拒绝建表（"No enough disk space"）。
+#    在 /etc/taos/taos.cfg 末尾追加：
+#       diskUsageThreshold 0.99
+#       minimalDataDirGB 0.1
+#       minimalLogDirGB 0.1
+#       minimalTmpDirGB 0.1
+#    然后 docker restart easyshell-tdengine。
+```
+
+> 注意：`/etc/taos/taos.cfg` 不在命名卷内，容器重建（`down` 后 `up`）会丢失以上改动，需要重新执行。仅 `docker restart` 会保留。
+
+## 4. 初始化测试对象（不挂载文件）
+
+TDengine 的 CLI 通过 stdin 管道导入会逐字符解析导致 `USE` 失效，需用 `taos -s` 逐条执行：
+
+```bash
+docker exec easyshell-tdengine taos -s "DROP DATABASE IF EXISTS demo"
+docker exec easyshell-tdengine taos -s "CREATE DATABASE demo"
+docker exec easyshell-tdengine taos -s "CREATE TABLE demo.object_test (ts TIMESTAMP, id INT, name VARCHAR(100), amount DOUBLE, remark VARCHAR(200))"
+docker exec easyshell-tdengine taos -s "INSERT INTO demo.object_test VALUES ('2026-01-01 09:00:00',1,'alpha',10.5,'first') ('2026-01-02 09:00:00',2,'beta',20.0,NULL) ('2026-01-03 09:00:00',3,'gamma',30.25,'third') ('2026-01-04 09:00:00',4,'delta',40.0,NULL) ('2026-01-05 09:00:00',5,'epsilon',50.75,'fifth') ('2026-01-06 09:00:00',6,'zeta',60.0,NULL)"
+docker exec easyshell-tdengine taos -s "CREATE TABLE demo.complex_types (ts TIMESTAMP, id INT, payload VARCHAR(500))"
+docker exec easyshell-tdengine taos -s "INSERT INTO demo.complex_types VALUES ('2026-01-01 09:00:00',1,'{\"k\":\"v\",\"n\":7}')"
+```
+
+`init.sql` 保留为脚本参考，但因 CLI 的 stdin 解析限制，实际以以上逐条命令为准。时序表首列必须是 `TIMESTAMP`。
+
+## 5. 连接
+
+```text
+主机：127.0.0.1
+端口：16041（taosAdapter WebSocket）
+数据库：demo
+用户：root
+密码：taosdata
+JDBC URL：jdbc:TAOS-WS://127.0.0.1:16041/demo
+驱动：com.taosdata.jdbc:taos-jdbcdriver:3.6.0:dist（com.taosdata.jdbc.ws.WebSocketDriver）
+
+> 注意：3.6.0 驱动的 WebSocket 前缀是 `jdbc:TAOS-WS://`（不是 `TAOS-WebSocket`，也不是原生 `TAOS://`）；`TSDBDriver` 只接受 `TAOS://`，`RestfulDriver` 只接受 `TAOS-RS://`，本清单用 `WebSocketDriver` + `TAOS-WS`。
+```
+
+## 6. 验证
+
+```bash
+docker exec easyshell-tdengine taos -s "SELECT count(*) AS c FROM demo.object_test"
+```
+
+预期返回 6。
+
+## 7. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

@@ -4122,6 +4122,31 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取通用 JDBC 默认库展示名称
+     *
+     * @return 结果字符串
+     */
+    public static String jdbcDefaultDatabase() {
+        return text("shell.jdbc.defaultDatabase");
+    }
+
+    /**
+     * 获取驱动标签文案
+     *
+     * @param tag 标签（如 compat）
+     * @return 结果字符串
+     */
+    public static String driverTag(String tag) {
+        if (StringUtil.isBlank(tag)) {
+            return "";
+        }
+        return switch (tag.toLowerCase(Locale.ROOT)) {
+            case "compat" -> text("shell.driver.tag.compat");
+            default -> tag;
+        };
+    }
+
+    /**
      * 获取驱动状态过滤文案
      *
      * @param status 过滤状态（all / installed / missing / upgrade）

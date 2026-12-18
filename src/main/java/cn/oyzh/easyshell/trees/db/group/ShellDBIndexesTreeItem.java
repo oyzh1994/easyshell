@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.group;
 
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBIndexesTreeItemValue;
 import cn.oyzh.common.thread.Task;
@@ -69,7 +70,10 @@ public class ShellDBIndexesTreeItem extends RichTreeItem<ShellDBIndexesTreeItemV
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.addIndex(this::add));
+        boolean editable = !(this.target instanceof ShellDBTreeItem<?, ?> targetItem) || targetItem.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.addIndex(this::add));
+        }
         items.add(MenuItemHelper.refreshData(this::reloadChild));
         return items;
     }

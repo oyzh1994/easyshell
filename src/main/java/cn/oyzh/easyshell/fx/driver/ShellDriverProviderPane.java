@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
+import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.db.driver.JdbcDriver;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * 数据库连接表单中的 JDBC Provider 选择控件。
@@ -46,6 +48,16 @@ public class ShellDriverProviderPane extends FXVBox {
      * 扩展协议模式：只保留「自动」一项，版本由驱动注册表统一解析。
      */
     private boolean protocolMode;
+
+    /**
+     * 驱动选择变化回调，仅在用户切换驱动时触发。
+     */
+    private Consumer<ProviderSelection> selectionChangedHandler;
+
+    /**
+     * 是否正在程序化选中（回显/刷新），避免把回显误当成用户切换。
+     */
+    private boolean selecting;
 
     /**
      * FXML 里用 {@code protocol="..."} 指定协议，设置后进入扩展协议模式。
@@ -90,6 +102,10 @@ public class ShellDriverProviderPane extends FXVBox {
                     return "";
                 }
                 if (selection.isAuto()) {
+                    // 通用 JDBC 兼容模式不绑定具体驱动，由 URL 运行期解析驱动
+                    if (ShellPrototype.JDBC.equalsIgnoreCase(ShellDriverProviderPane.this.type)) {
+                        return ShellI18nHelper.driverAuto();
+                    }
                     String version = ShellDriverProviderPane.this.protocolMode
                             ? ShellDriverProviderPane.this.protocolAutoVersion()
                             : ShellDriverProviderPane.this.autoVersion();
@@ -132,6 +148,12 @@ public class ShellDriverProviderPane extends FXVBox {
 
         this.getChildren().addAll(title, this.combo, this.emptyLabel, actions);
         this.combo.setDisable(true);
+        this.combo.selectedItemChanged((observable, oldValue, newValue) -> {
+            if (this.selecting || newValue == null || this.selectionChangedHandler == null) {
+                return;
+            }
+            this.selectionChangedHandler.accept(newValue);
+        });
         // FXML 的 protocol 属性走 JavaFX 属性赋值，不经过 setProtocol 方法
         this.protocol.addListener((observable, oldValue, value) -> this.enterProtocolMode(value));
     }
@@ -186,6 +208,25 @@ public class ShellDriverProviderPane extends FXVBox {
     }
 
     /**
+     * 设置驱动选择变化回调：用户切换驱动时触发，程序化回显不会触发。
+     *
+     * @param handler 回调
+     */
+    public void setOnSelectionChanged(Consumer<ProviderSelection> handler) {
+        this.selectionChangedHandler = handler;
+    }
+
+    /**
+     * 当前选中的驱动，自动选择时为 null。
+     *
+     * @return 驱动
+     */
+    public JdbcDriver selectedDriver() {
+        ProviderSelection selection = this.combo.value();
+        return selection == null || selection.isAuto() ? null : selection.driver();
+    }
+
+    /**
      * 查询
      *
      * @param driverId driver标识
@@ -202,18 +243,23 @@ public class ShellDriverProviderPane extends FXVBox {
             this.selectAuto();
             return;
         }
-        for (ProviderSelection selection : this.combo.getItems()) {
-            if (selection.isAuto()) {
-                continue;
+        this.selecting = true;
+        try {
+            for (ProviderSelection selection : this.combo.getItems()) {
+                if (selection.isAuto()) {
+                    continue;
+                }
+                if (driverId.equals(selection.driver().getId())
+                        && (StringUtil.isBlank(version)
+                        || version.equals(selection.version().getVersion()))
+                        && (StringUtil.isBlank(source)
+                        || source.equals(selection.version().getSource()))) {
+                    this.combo.value(selection);
+                    return;
+                }
             }
-            if (driverId.equals(selection.driver().getId())
-                    && (StringUtil.isBlank(version)
-                    || version.equals(selection.version().getVersion()))
-                    && (StringUtil.isBlank(source)
-                    || source.equals(selection.version().getSource()))) {
-                this.combo.value(selection);
-                return;
-            }
+        } finally {
+            this.selecting = false;
         }
         this.selectAuto();
     }
@@ -222,11 +268,16 @@ public class ShellDriverProviderPane extends FXVBox {
      * 选中自动选择。
      */
     private void selectAuto() {
-        for (ProviderSelection selection : this.combo.getItems()) {
-            if (selection.isAuto()) {
-                this.combo.value(selection);
-                return;
+        this.selecting = true;
+        try {
+            for (ProviderSelection selection : this.combo.getItems()) {
+                if (selection.isAuto()) {
+                    this.combo.value(selection);
+                    return;
+                }
             }
+        } finally {
+            this.selecting = false;
         }
     }
 
@@ -306,8 +357,11 @@ public class ShellDriverProviderPane extends FXVBox {
         List<ProviderSelection> items = new ArrayList<>();
         items.add(ProviderSelection.AUTO);
         if (!this.protocolMode && StringUtil.isNotBlank(this.type)) {
+            // 通用 JDBC 模式不绑定具体数据库类型：任意已安装的 JDBC 驱动（含 JDBC 模板驱动）
+            // 都可以用来建立连接，列表里全部展示，由用户按 URL 选择
+            boolean genericJdbc = ShellPrototype.JDBC.equalsIgnoreCase(this.type);
             for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
-                if (!this.type.equalsIgnoreCase(driver.getType())) {
+                if (!genericJdbc && !this.type.equalsIgnoreCase(driver.getType())) {
                     continue;
                 }
                 for (JdbcDriverVersion version : driver.getVersions()) {

@@ -1,0 +1,64 @@
+# ClickHouse Docker 环境
+
+以下命令在 `docker/clickhouse` 目录执行。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.m.daocloud.io/clickhouse/clickhouse-server:latest
+docker tag docker.m.daocloud.io/clickhouse/clickhouse-server:latest clickhouse/clickhouse-server:latest
+```
+
+说明：
+
+- 镜像来自 ClickHouse 官方 `clickhouse/clickhouse-server`（当前最新 26.11，约 800MB）；`docker.m.daocloud.io` 可直接拉取，`docker.1ms.run` 也可尝试。
+- 仅 `linux/amd64` / `linux/arm64` 多架构清单，JDBC 驱动使用 HTTP 端口 8123。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 不挂载任何本地文件，数据与日志分别持久化到命名卷 `easyshell-clickhouse-data`、`easyshell-clickhouse-logs`。
+- 首次启动按环境变量创建用户 `easyshell`（密码 `ClickHouse@2026`）、数据库 `demo`，并移除默认无密码用户；已有数据卷时不会重复初始化用户，需 `down -v` 后重建。
+- 健康检查执行 `SELECT 1`，变为 `healthy` 后即可连接。
+
+## 3. 初始化测试对象（不挂载文件）
+
+```bash
+docker exec -i easyshell-clickhouse \
+  clickhouse-client --user easyshell --password 'ClickHouse@2026' --multiquery < init.sql
+```
+
+- 脚本可重复执行（先 `DROP` 再重建）；修改脚本后重新执行即可，无需重建容器。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：18123（HTTP，JDBC 默认端口；原生 TCP 映射到 19000）
+数据库：demo
+用户：easyshell
+密码：ClickHouse@2026
+JDBC URL：jdbc:clickhouse://127.0.0.1:18123/demo?compress=0
+驱动：com.clickhouse:clickhouse-jdbc:0.11.3@all（com.clickhouse.jdbc.ClickHouseDriver）
+```
+
+- URL 默认带 `compress=0`：`all` 包内置的 zstd-jni 本地库只含 Linux 版本，Windows 上开启压缩会因缺少 DLL 报 `UnsatisfiedLinkError`；关闭压缩在 Windows/Linux 均可稳定使用。
+
+## 5. 验证
+
+```bash
+docker exec -it easyshell-clickhouse \
+  clickhouse-client --user easyshell --password 'ClickHouse@2026' \
+  -q "SELECT count(*) FROM demo.object_test"
+```
+
+## 6. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

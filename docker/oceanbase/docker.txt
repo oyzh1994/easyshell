@@ -1,0 +1,85 @@
+# OceanBase Docker 环境
+
+以下命令在 `docker/oceanbase` 目录执行。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.1ms.run/oceanbase/oceanbase-ce:4.3.5-lts
+docker tag docker.1ms.run/oceanbase/oceanbase-ce:4.3.5-lts oceanbase/oceanbase-ce:4.3.5-lts
+```
+
+说明：
+
+- 镜像来自 OceanBase 官方社区版单机镜像 `oceanbase/oceanbase-ce`，仅用于测试/开发，不支持 Kubernetes 与生产部署。
+- 4.3.5-lts 约 1.55GB；国内加速前缀还可尝试 `docker.m.daocloud.io`、`hub.rat.dev` 等。
+- 该镜像在 macOS 及 Docker 引擎高于 4.9.0 的 Intel 芯片环境有已知问题，详见官方 docker-images 仓库说明。
+
+## 2. 启动（带测试对象）
+
+前置条件：Docker 不少于 2 核 CPU、8GB 内存（compose 已按 8G 机器调小为 `MODE=MINI` + 4G/1G/2G/3G，其中日志盘不得小于 2G）。
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 首次启动需要 5~15 分钟完成集群部署、租户创建与时区数据导入（低配机器导入 `__all_tenant_time_zone_transition` 较慢，属正常现象），日志末尾出现 `boot success!` 表示成功：
+
+```bash
+docker logs -f easyshell-oceanbase | tail -1
+```
+
+- 启动流程：部署单副本集群 `obcluster` → 创建业务租户 `test`（`obd cluster tenant create`，含时区数据导入）→ 按 `OB_DATABASE` 创建数据库 `demo` → 设置租户 `root@test` 密码为 `OB_TENANT_PASSWORD`。若建租户阶段失败且容器重启，会因 `config.yaml` 已存在而跳过建租户，务必 `docker compose down -v` 清卷后重试。
+- **不挂载本地文件**，`init.sql` 不在启动时自动执行，待日志出现 `boot success!` 后经标准输入手动导入：
+
+```bash
+docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo < init.sql
+```
+
+- 资源说明：compose 使用 `MODE=MINI`，并按本机（Docker 内存约 8G、磁盘可用约 11G）调整为 `OB_MEMORY_LIMIT=6G`、`OB_SYSTEM_MEMORY=1G`、`OB_DATAFILE_SIZE=2G`、`OB_LOG_DISK_SIZE=4G`、`OB_TENANT_MEMORY_SIZE=2G`、`OB_TENANT_LOG_DISK_SIZE=2G`：
+  - 系统租户 `sys_unit_config` 固定占用 2G 内存、2G 日志盘；`__min_full_resource_pool_memory=2G`，业务租户内存单元不得小于 2G，故 `memory_limit - system_memory - 2G ≥ 2G`，`OB_MEMORY_LIMIT` 至少 5G（4G 会报 `unit MEMORY_SIZE less than __min_full_resource_pool_memory not supported`）。
+  - 但 5G 刚好够分完租户单元、没有 observer 运行余量，DDL/后台任务会持续报 `ERROR 4013 No memory or reach tenant memory limit`；因此取 6G。已有卷且最初按 5G 启动时，可在 `boot success!` 后执行下列命令原地扩容租户（重启会丢掉运行期 ALTER，需持久化到 compose）：
+    ```bash
+    docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@sys -D oceanbase <<'SQL'
+    ALTER RESOURCE UNIT test_unit MEMORY_SIZE = '3G';
+    SQL
+    ```
+  - 日志盘需 `log_disk_size - 2G ≥ 2G`，1G/3G 会报 `not enough log_disk` 或 bootstrap 阶段 `OB_MACHINE_RESOURCE_NOT_ENOUGH`。
+  - `datafile_size + log_disk_size + 4G ≤ 可用磁盘`，否则 OBD 报 `not enough disk space`（如 3G+5G 在 11G 可用磁盘下需要 12G 而失败）。
+  - OBD 启动前会检查宿主机可用内存，其他容器占用较多内存时可能报 `OBD-2000 not enough memory`；可先 `docker stop` 部分容器释放内存后再启动。
+- `MODE=MINI`（默认资源参数 6G/1G/5G/5G）；`MODE=NORMAL` 使用容器全部资源；`MODE=SLIM` 为快速启动模式（在 Windows Docker Desktop 的 overlayfs 上因 aio 失败触发 `OB_DISK_HUNG`，不建议使用）。
+- 已有持久化数据（volume `easyshell-oceanbase-ob`、`easyshell-oceanbase-obd`）时跳过初始化与建租户，需 `down -v` 后重新初始化。
+- `root@sys` 为系统租户，默认空密码；业务连接使用 `root@test`。
+- 系统租户 `root@sys` 只用于管理，普通建库建表请使用业务租户 `test`。
+
+## 3. 连接
+
+```text
+主机：127.0.0.1
+端口：2881
+数据库：demo
+用户：root@test
+密码：OceanBase@2026
+```
+
+JDBC URL 建议加 `socketTimeout=60000`（Windows overlayfs 下 DDL 偶发慢于驱动默认 10 秒 socket 超时）：
+
+```text
+jdbc:oceanbase://127.0.0.1:2881/demo?socketTimeout=60000
+```
+
+## 4. 验证
+
+```bash
+docker exec -it easyshell-oceanbase \
+  obclient -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo \
+  -e "SELECT count(*) FROM object_test;"
+```
+
+## 5. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

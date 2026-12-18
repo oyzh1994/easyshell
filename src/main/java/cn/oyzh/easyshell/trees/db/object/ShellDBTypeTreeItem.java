@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTypeTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
@@ -104,11 +105,14 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.designType(this::design));
-        items.add(MenuItemHelper.renameType(this::rename));
-        items.add(MenuItemHelper.deleteType(this::delete));
-        items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.cloneType(this::cloneType));
+        boolean editable = !(this.target instanceof ShellDBTreeItem<?, ?> targetItem) || targetItem.supportObjectEdit();
+        if (editable) {
+            items.add(MenuItemHelper.designType(this::design));
+            items.add(MenuItemHelper.renameType(this::rename));
+            items.add(MenuItemHelper.deleteType(this::delete));
+            items.add(MenuItemHelper.separator());
+            items.add(MenuItemHelper.cloneType(this::cloneType));
+        }
         items.add(MenuItemHelper.typeInfo(this::showInfo));
         String name = this.typeName();
         ShellDBCopyHelper.appendCopyMenu(items, name, ShellDBCopyHelper.qualifiedName(

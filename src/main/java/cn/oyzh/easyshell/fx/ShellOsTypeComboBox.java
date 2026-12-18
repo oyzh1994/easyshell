@@ -31,6 +31,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.protocol.TelnetSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.VNCSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.WebdavSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.JdbcSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.protol.ValkeySVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -94,6 +95,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.MYSQL);
         this.addItem(ShellPrototype.MARIADB);
         this.addItem(ShellPrototype.SQLITE);
+        this.addItem(ShellPrototype.JDBC);
         this.addItem(ShellPrototype.H2);
         this.addItem(ShellPrototype.MONGO);
         this.addItem(ShellPrototype.MOSH);
@@ -172,6 +174,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.MARIADB);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.SQLITE)) {
             super.select(ShellPrototype.SQLITE);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.JDBC)) {
+            super.select(ShellPrototype.JDBC);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.H2)) {
             super.select(ShellPrototype.H2);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MONGO)) {
@@ -239,6 +243,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "mysql" -> new MysqlSVGGlyph();
             case "mariadb" -> new MariadbSVGGlyph();
             case "sqlite" -> new SqliteSVGGlyph();
+            case "jdbc", "generic-jdbc" -> new JdbcSVGGlyph();
             case "h2" -> new H2SVGGlyph();
             case "mongodb" -> new MongodbSVGGlyph();
             case "mosh" -> new MoshSVGGlyph();

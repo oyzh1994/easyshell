@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.db.query;
 
+import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
+import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -70,6 +74,10 @@ import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
+import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
+import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
+import cn.oyzh.easyshell.trees.jdbc.root.ShellJdbcRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
@@ -88,6 +96,7 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 
+import javafx.scene.control.TreeItem;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -783,6 +792,97 @@ public final class ShellQueryTargets {
             // 根节点新建查询时同样写成 (库,null)；已改为统一走库+模式维度，原文关键行注释保留待清理。
             return h2Target(item, item, item.dbName(), item.schema());
         }
+        if (source instanceof ShellJdbcScopeTreeItem scopeItem && source instanceof ShellDBTreeItem<?, ?> rawItem) {
+            @SuppressWarnings("unchecked")
+            ShellDBTreeItem<?, ShellJdbcClient> item = (ShellDBTreeItem<?, ShellJdbcClient>) rawItem;
+            String scope = rawItem instanceof ShellDBScopeItem scopeNode ? scopeNode.scopeName() : scopeItem.dbName();
+            return builder(item, DBDialect.JDBC, item.connectName(), scope)
+                    .editor(ShellJdbcQueryEditor::new)
+                    .executor(sql -> scopeItem.client().executeSql(scopeItem.dbName(), scopeItem.schema(), sql))
+                    .explainer(sql -> scopeItem.client().explainSql(scopeItem.dbName(), scopeItem.schema(), sql))
+                    .singleExecutor(sql -> scopeItem.client().executeSingleSql(scopeItem.dbName(), scopeItem.schema(), sql))
+                    .infoId(() -> item.connect().getId())
+                    .save(query -> {
+                        query.setDbName(scopeItem.dbName());
+                        query.setSchema(scopeItem.schema());
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                ShellDBQueriesTreeItem<ShellJdbcClient> group = jdbcQueryGroup(item, query);
+                                if (group != null) {
+                                    group.addQuery(query);
+                                }
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        JdbcRecord r = (JdbcRecord) record;
+                        JdbcRecordPrimaryKey key = (JdbcRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<JdbcRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), result.schema());
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        JdbcRecord r = (JdbcRecord) record;
+                        JdbcRecordPrimaryKey key = (JdbcRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<JdbcRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), result.schema());
+                        param.setDbName(result.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setRecord(r.getOriginalRecordData());
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        JdbcRecord r = (JdbcRecord) record;
+                        JdbcRecordPrimaryKey key = (JdbcRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<JdbcRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), result.schema());
+                        param.setDbName(result.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.client().deleteRecord(param) == 1;
+                    });
+        }
         if (source instanceof ShellSqliteRootTreeItem item) {
             return builder(item, DBDialect.SQLITE, item.connectName(), item.dbName())
                     .editor(ShellSqliteQueryEditor::new)
@@ -1373,6 +1473,7 @@ public final class ShellQueryTargets {
         public String scope(DBQueryResult result) {
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
+                    || this.dialect == DBDialect.JDBC
                     ? result.dbName() : result.schema();
         }
 
@@ -1471,5 +1572,47 @@ public final class ShellQueryTargets {
                 this.exportOp.accept(result, name);
             }
         }
+    }
+
+    /**
+     * 获取 JDBC 作用域节点下的查询分组（分层树根节点未直接挂分组时按库/模式递归查找）
+     *
+     * @param item  作用域节点
+     * @param query 查询
+     * @return 查询分组
+     */
+    @SuppressWarnings("unchecked")
+    private static ShellDBQueriesTreeItem<ShellJdbcClient> jdbcQueryGroup(ShellDBTreeItem<?, ShellJdbcClient> item, ShellQuery query) {
+        ShellDBQueriesTreeItem<ShellJdbcClient> group = item.getQueryTypeChild();
+        if (group != null) {
+            return group;
+        }
+        return findJdbcQueryGroup(item, query.getDbName(), query.getSchema());
+    }
+
+    /**
+     * 递归查找指定作用域的查询分组
+     *
+     * @param node   当前节点
+     * @param dbName 库名称
+     * @param schema 模式名称
+     * @return 查询分组
+     */
+    @SuppressWarnings("unchecked")
+    private static ShellDBQueriesTreeItem<ShellJdbcClient> findJdbcQueryGroup(TreeItem<?> node, String dbName, String schema) {
+        if (node instanceof ShellDBQueriesTreeItem<?> group) {
+            if (group.getParent() instanceof ShellDBTreeItem<?, ?> parent
+                    && cn.oyzh.common.util.StringUtil.equals(parent.dbName(), dbName)
+                    && cn.oyzh.common.util.StringUtil.equals(parent.schema(), schema)) {
+                return (ShellDBQueriesTreeItem<ShellJdbcClient>) group;
+            }
+        }
+        for (TreeItem<?> child : node.getChildren()) {
+            ShellDBQueriesTreeItem<ShellJdbcClient> found = findJdbcQueryGroup(child, dbName, schema);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 }

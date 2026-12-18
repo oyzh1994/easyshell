@@ -49,6 +49,7 @@ import cn.oyzh.easyshell.tabs.sftp.ShellSFTPTab;
 // SMB 标签页改由模块加载器创建，避免共享类在启动期加载并钉住 SMB 模块类
 //import cn.oyzh.easyshell.tabs.smb.ShellSMBTab;
 import cn.oyzh.easyshell.tabs.split.ShellSplitTab;
+import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.h2.ShellH2Tab;
 import cn.oyzh.easyshell.tabs.ssh.ShellSSHTab;
@@ -403,6 +404,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellMysqlTab.of(connect);
             } else if (connect.isSqliteType()) {
                 tab = ShellSqliteTab.of(connect);
+            } else if (connect.isJdbcType()) {
+                tab = ShellJdbcTab.of(connect);
             } else if (connect.isH2Type()) {
                 tab = ShellH2Tab.of(connect);
             } else if (connect.isMariadbType()) {

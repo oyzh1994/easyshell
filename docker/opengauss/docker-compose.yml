@@ -1,0 +1,32 @@
+name: easyshell-opengauss
+
+services:
+  opengauss:
+    # openGauss 5.1.0 Lite 版（Enmotech）：Windows/macOS 的 Docker Desktop 必须用 Lite 版；Linux 可换回企业版 enmotech/opengauss:5.0.0，见 docker.txt
+    image: enmotech/opengauss-lite:5.1.0
+    container_name: easyshell-opengauss
+    hostname: opengauss
+    privileged: true
+    environment:
+      # 必填：omm 与 gaussdb 用户密码（要求包含大小写字母、数字和特殊字符，长度 8 位以上）
+      GS_PASSWORD: OpenGauss@2026
+      # 非 postgres 库名：入口脚本会创建该数据库，并同时创建同名业务用户 gaussdb（密码同 GS_PASSWORD）
+      # 注意不要额外设置 GS_USERNAME=gaussdb，否则入口脚本会重复创建同名角色导致初始化中途报错退出
+      GS_DB: gaussdb
+      GS_PORT: 5432
+      GS_NODENAME: gaussdb
+    ports:
+      - "15434:5432"
+    volumes:
+      - easyshell-opengauss-data:/var/lib/opengauss/data
+    healthcheck:
+      test: ["CMD-SHELL", "export GAUSSHOME=/usr/local/opengauss LD_LIBRARY_PATH=/usr/local/opengauss/lib:/usr/local/opengauss/lib64; $$GAUSSHOME/bin/gsql -h 127.0.0.1 -p 5432 -U gaussdb -W OpenGauss@2026 -d gaussdb -tAc 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  easyshell-opengauss-data:
+    name: easyshell-opengauss-data

@@ -14,6 +14,8 @@ import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
@@ -46,9 +48,13 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
 import cn.oyzh.fx.db.query.DBSqlQueryToken;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
 import cn.oyzh.fx.terminal.complete.TerminalCompleteHandler;
@@ -277,6 +283,18 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellSqliteQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellSqliteQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellSqliteQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "jdbc" -> {
+                // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取当前作用域的库/表/视图
+                if (terminal.getClient() instanceof ShellJdbcClient jdbc) {
+                    String catalog = jdbc.currentCatalog();
+                    String schema = jdbc.currentSchema();
+                    yield combine(
+                            names(jdbc.selectDatabases(), JdbcDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                            names(jdbc.selectTables(new DBTableSelectParam(catalog, schema)), DBTable::getName, DBSqlQueryPromptCategory.TABLE),
+                            names(jdbc.selectViews(new DBViewSelectParam(catalog, schema, null)), DBView::getName, DBSqlQueryPromptCategory.VIEW));
+                }
+                yield List.of();
+            }
             default -> List.of();
         };
     }

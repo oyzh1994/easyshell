@@ -1,0 +1,67 @@
+# 人大金仓 KingbaseES Docker 环境
+
+以下命令在 `docker/kingbase` 目录执行。
+
+## 1. 拉取镜像（国内源）
+
+```bash
+docker pull docker.1ms.run/tensafe/kingbase:v009r004c019b0004_single_x86
+docker tag docker.1ms.run/tensafe/kingbase:v009r004c019b0004_single_x86 \
+  tensafe/kingbase:v009r004c019b0004_single_x86
+```
+
+说明：
+
+- 镜像来自社区 `tensafe/kingbase`（与 `docker/dameng` 使用的 `tensafe/dm8` 同一发布者），内容为 KingbaseES V9（`KingbaseES V009R004C019`），openEuler 21.03 x86_64，约 800MB。
+- 镜像内置开发授权 `license.dat`，无需额外准备授权文件；仅 `linux/amd64`。
+- 其他可用标签：`pg`、`mysql`、`oracle`、`sqlserver`（标签只表示镜像版本线，兼容模式由环境变量 `DB_MODE` 决定）。
+- 国内加速前缀还可尝试 `docker.m.daocloud.io`、`hub.rat.dev` 等。
+
+## 2. 启动（带测试对象）
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 首次启动入口脚本会执行 `initdb` 初始化数据目录；数据与配置持久化在命名卷 `easyshell-kingbase-data`（容器内 `/home/kingbase/userdata/{data,etc}`）。
+- 入口脚本会执行 `chown -R kingbase /home/kingbase`，在 Windows Docker Desktop 的命名卷上首次启动可能需要 1~3 分钟，请等待健康检查变为 `healthy`。
+- 入口脚本不会自动执行 `init.sql`，也不会挂载本地文件；容器 `healthy` 后经标准输入手动导入：
+
+```bash
+docker exec -i easyshell-kingbase bash -lc \
+  "export PATH=/home/kingbase/install/kingbase/bin:\$PATH LD_LIBRARY_PATH=/home/kingbase/install/kingbase/lib; ksql -U system -d kingbase -p 54321 -v ON_ERROR_STOP=1" < init.sql
+```
+
+- 兼容模式通过 `DB_MODE` 指定：`sqlserver`（compose 默认，本社区镜像仅支持该模式，`initdb -m pg/mysql/oracle` 会报 `Selected mode is not support in the current release version`）；切换数据目录需清空数据卷后重建：
+
+```bash
+docker compose -f docker-compose.yml down -v
+```
+
+- sqlserver 兼容模式下列的 `TIMESTAMP` 是 rowversion 类型（不可设默认值），脚本中时间列统一用 `DATETIME DEFAULT CURRENT_TIMESTAMP`。
+- `ENABLE_CI` 控制大小写不敏感（`yes`/`no`），`sqlserver` 模式下该值被忽略。
+
+## 3. 连接
+
+```text
+主机：127.0.0.1
+端口：15433
+数据库：kingbase
+用户：system
+密码：Kingbase@2026
+```
+
+## 4. 验证
+
+```bash
+docker exec -it easyshell-kingbase bash -lc \
+  "ksql -U system -d kingbase -p 54321 -c 'SELECT count(*) FROM demo.object_test;'"
+```
+
+## 5. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

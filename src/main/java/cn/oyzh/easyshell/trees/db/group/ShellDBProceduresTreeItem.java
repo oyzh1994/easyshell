@@ -215,7 +215,8 @@ public class ShellDBProceduresTreeItem<C extends ShellBaseClient & DBClient>
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        MenuItem add = this.createAddMenuItem();
+        ShellDBTreeItem<?, C> parent = this.parent();
+        MenuItem add = parent == null || parent.supportObjectEdit() ? this.createAddMenuItem() : null;
         if (add != null) {
             items.add(add);
         }

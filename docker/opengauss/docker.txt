@@ -1,0 +1,73 @@
+# openGauss Docker 环境
+
+以下命令在 `docker/opengauss` 目录执行。
+
+## 1. 拉取镜像（国内源）
+
+Lite 版（Windows/macOS 的 Docker Desktop 必须使用 Lite 版，compose 默认）：
+
+```bash
+docker pull docker.1ms.run/enmotech/opengauss-lite:5.1.0
+docker tag docker.1ms.run/enmotech/opengauss-lite:5.1.0 enmotech/opengauss-lite:5.1.0
+```
+
+企业版（仅 Linux 推荐；体积更小、版本 5.0.0，也可在 DaoCloud 加速源直接拉取）：
+
+```bash
+docker pull docker.m.daocloud.io/enmotech/opengauss:5.0.0
+docker tag docker.m.daocloud.io/enmotech/opengauss:5.0.0 enmotech/opengauss:5.0.0
+```
+
+说明：
+
+- 镜像由 Enmotech 维护，支持 `linux/amd64` 与 `linux/arm64`；`enmotech/opengauss:5.0.0` 约 465MB，`enmotech/opengauss-lite:5.1.0` 约 305MB。
+- 5.0 及以上区分企业版 `enmotech/opengauss` 与 Lite 版 `enmotech/opengauss-lite`（Lite 标签：`5.0.1`、`5.0.2`、`5.0.3`、`5.1.0`、`latest`），两者环境变量一致。企业版在 Windows/macOS 的 Docker Desktop 上初始化后会反复退出重启（日志提示 `waitpid ... failed`），必须改用 Lite 版。
+- 国内加速前缀还可尝试 `docker.1ms.run`、`hub.rat.dev` 等；DaoCloud 加速源未收录 `opengauss-lite`。
+
+## 2. 启动（带测试对象）
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 首次启动会自动初始化数据目录 `/var/lib/opengauss/data`（持久化到命名卷 `easyshell-opengauss-data`）。**不挂载本地文件**，`init.sql` 不自动执行，容器 `healthy` 后经标准输入手动导入：
+
+```bash
+docker exec -i easyshell-opengauss sh -c \
+  'export GAUSSHOME=/usr/local/opengauss LD_LIBRARY_PATH=/usr/local/opengauss/lib:/usr/local/opengauss/lib64; $GAUSSHOME/bin/gsql -h 127.0.0.1 -p 5432 -U gaussdb -W OpenGauss@2026 -d gaussdb' < init.sql
+```
+
+  脚本可重复执行，修改脚本后重新执行即可，无需重建容器。
+- 默认创建超级用户 `omm`（密码为 `GS_PASSWORD`）；`GS_DB` 不是 `postgres` 时会同时创建同名数据库与同名业务用户 `gaussdb`（密码同 `GS_PASSWORD`）。**不要**再额外设置 `GS_USERNAME=gaussdb`，否则入口脚本会重复执行 `create user gaussdb` 报 `role "gaussdb" already exists` 并中断初始化。
+- `GS_PASSWORD` 必填，需满足复杂度（长度 8 位以上，同时包含大写字母、小写字母、数字、特殊字符）。
+- Windows 的 Docker 命名卷首次初始化较慢（initdb 约 2~4 分钟），可等待健康检查变为 `healthy` 或日志出现 `Database is ready`。
+- Linux 上想切回企业版时，把 `docker-compose.yml` 的 `image` 改为 `enmotech/opengauss:5.0.0` 并 `down -v` 后重启即可。
+
+## 3. 连接
+
+```text
+主机：127.0.0.1
+端口：15434
+数据库：gaussdb
+用户：gaussdb
+密码：OpenGauss@2026
+```
+
+也可以使用超级用户 `omm` / `OpenGauss@2026` 连接 `postgres` 或 `gaussdb` 库。
+
+## 4. 验证
+
+```bash
+docker exec -it easyshell-opengauss sh -c \
+  'export GAUSSHOME=/usr/local/opengauss LD_LIBRARY_PATH=/usr/local/opengauss/lib:/usr/local/opengauss/lib64; \
+   $GAUSSHOME/bin/gsql -h 127.0.0.1 -p 5432 -U gaussdb -W OpenGauss@2026 -d gaussdb \
+   -c "SELECT count(*) FROM demo.object_test;"'
+```
+
+## 5. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```
