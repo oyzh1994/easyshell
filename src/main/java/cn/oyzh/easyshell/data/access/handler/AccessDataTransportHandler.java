@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.access.handler;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.access.AccessSqlUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.access.object.AccessColumn;
 import cn.oyzh.easyshell.access.object.AccessView;
@@ -150,11 +151,29 @@ public class AccessDataTransportHandler extends DBDataTransportHandler<String> {
      */
     private void transportView(String viewName) throws Exception {
         AccessView source = this.sourceClient.selectView(this.sourceClient.viewParam(null, null, viewName));
-        if (source == null || StringUtil.isBlank(source.getDefinition())) {
+        String definition = null;
+        if (source != null) {
+            definition = source.getDefinition();
+            if (StringUtil.isBlank(definition) && StringUtil.isNotBlank(source.getCreateDefinition())) {
+                // 与转储视图保持一致：仅提供 CREATE VIEW 定义时提取 SELECT 主体
+                AccessSqlUtil.CreateViewStatement createView =
+                        AccessSqlUtil.parseCreateView(source.getCreateDefinition());
+                if (createView != null) {
+                    definition = createView.definition();
+                } else if (source.getCreateDefinition().trim().toUpperCase(java.util.Locale.ROOT)
+                        .startsWith("SELECT ")) {
+                    definition = source.getCreateDefinition();
+                }
+            }
+        }
+        if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("Source Access view does not exist: " + viewName);
         }
+        AccessView view = new AccessView();
+        view.setName(source.getName());
+        view.setDefinition(definition);
         this.targetClient.dropViewIfExists(this.targetClient.view(null, null, viewName));
-        this.targetClient.createView(new DBViewCreateParam<>(source));
+        this.targetClient.createView(new DBViewCreateParam<>(view));
     }
 
     /**

@@ -139,8 +139,15 @@ public class AccessDataDumpHandler extends DBDataDumpHandler {
             throw new IllegalArgumentException("Access table does not exist: " + tableName);
         }
         this.fileWriter.writeLine("-- Table structure for " + tableName);
+        List<String> dependentViews = List.of();
         if (writeDependencies) {
-            // 单表转储：目标库可能已存在同名表，先删除再重建
+            dependentViews = this.client.dependentViewNames(tableName);
+            // 单表转储：目标库可能已存在同名表，先删除依赖该表的视图（否则表被视图引用无法删除），
+            // 再删除同名表；按依赖层级自顶向下输出 DROP VIEW
+            for (int index = dependentViews.size() - 1; index >= 0; index--) {
+                this.fileWriter.writeLine("DROP VIEW IF EXISTS "
+                        + AccessDdlUtil.quote(dependentViews.get(index)) + ";");
+            }
             this.fileWriter.writeLine("DROP TABLE IF EXISTS " + AccessDdlUtil.quote(tableName) + ";");
         }
         this.fileWriter.writeLine(AccessSqlUtil.normalizeStatement(
@@ -151,6 +158,11 @@ public class AccessDataDumpHandler extends DBDataDumpHandler {
         }
         if (writeDependencies) {
             this.dumpTableIndexes(tableName);
+            // 表结构与数据恢复后按依赖层级自底向上重建被摘除的视图
+            for (String viewName : dependentViews) {
+                this.checkInterrupt();
+                this.dumpView(viewName);
+            }
         }
     }
 

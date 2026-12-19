@@ -235,10 +235,12 @@ Tests run: 32, Failures: 0
 
 ## 5. 已知限制与后续建议
 
+> 本节记录收尾阶段（2026-12-20 基线 `7cfcdd2f3`）的真实限制；剩余待完善项按优先级登记在 `docs/access/cleanup-checklist.md`。
+
 1. **父类元数据对象方言**：`ShellJdbcClient.selectTables/selectColumns/selectIndexes/selectForeignKeys` 等构造的元数据对象仍可能带 `DBDialect.JDBC`（父类通用实现）；Access 路径的 DDL/SQL 生成由 `ShellAccessClient` 自身方言与引号处理，但若后续界面直接用对象自身方言格式化元数据 SQL，需要统一回填 `DBDialect.ACCESS`。
 2. **复制连接**：连接树复制沿用通用连接复制逻辑，未针对 Access 单独定制提示/校验；复制出的连接类型仍为 Access，可正常打开与编辑。
-3. **视图只读**：UCanAccess 无创建/修改保存查询的公开 API，视图（含 SELECT/UNION/CROSSTAB 保存查询）仅支持浏览数据与定义；设计/删除/重命名/克隆菜单与分组不提供。
-4. **不支持对象**：索引仅支持只读展示与客户端 API 创建/查定义；触发器/函数/过程/序列/事件/类型/表注释/默认值完整编辑/DDL 修改列/删除列/删除索引均无 UI 或明确抛不支持；表设计器、视图设计器、函数设计器、数据导入导出/dump/运行 SQL 文件/传输原不提供（表/视图设计器已由「功能对齐」章节、数据工作流已由「数据工作流接入」章节补齐）。
+3. **视图能力边界**：视图（Jet 保存查询）已通过 Jackcess 写回 `MSysObjects/MSysQueries` 支持设计/删除/重命名/克隆；简单单表查询视图原生可更新并可编辑记录，聚合/连接/计算列/子查询/DISTINCT/TOP 等复杂查询保持只读；UNION/CROSSTAB/参数查询仅支持浏览数据与定义，不做可更新解析。
+4. **不支持对象与特性**：CHECK 约束恒不支持（UCanAccess 只存内存镜像不写回文件，`isSupportFeature(CHECK)=false`、设计页隐藏检查页签、`createTable/alertTable` 明确拒绝）；触发器/函数/过程/序列/事件/独立类型不存在（查询返回空、写入抛不支持异常）；受密码保护的 `.mdb/.accdb` 暂不支持；其余遗留改进项见 `docs/access/cleanup-checklist.md`。
 5. **驱动环境**：本地驱动夹具必须位于 `~/.easyshell_dev/drivers/ucanaccess-remote-5.4.0/`（uber jar + `meta.json`）；缺失时测试应显式失败而非静默跳过。
 6. **既有失败（非本次引入）**：`mvn -o test-compile` 全量编译失败于 `ShellJdbcDriverCoreTest` 引用不存在的 `JdbcDriverClassLoaderPool/ManagedDriverClassLoader`；本地已安装 `base-i18n-1.0.5.jar` 快照缺部分较新键，均已通过定向编译与测试包装规避，待对应上游模块修复/重新发布后可按常规 `mvn test` 运行。
 7. **未做（范围外）**：Access 97 及更早格式、链接表、宏/模块/报表/窗体、加密安全边界、并发写隔离（Jackcess 直写、多连接互不感知隔离）；`ALTER TABLE ... ALTER COLUMN id COUNTER(n,n)` 等自增重置语法未在 UI 暴露。
@@ -377,3 +379,16 @@ cn.oyzh.easyshell.access.ShellAccessArchitectureTest
 - `restoreAutoCommit`：会话因前序 SQL 失败关闭后经代理抛出的 `UndeclaredThrowableException` 降为 debug 日志，不再输出 `Restore Access auto commit failed` 警告；原始 SQL 错误保持不变。
 - 验证：新增 `AccessDataWorkflowIntegrationTest#dumpSqlFileCanBeRerunOnExistingDatabase`（含外键/视图的库转储，先恢复并篡改数据，再重复恢复覆盖为源库数据且零异常）、`AccessClientIntegrationTest#detachTableRelationshipsRemovesChildForeignKeyRelation`。反向验证：临时关闭 `DROP TABLE IF EXISTS` 改写 → 二次恢复精确失败 `object name already exists: RR_PARENT`；临时跳过关系行匹配 → 精确失败 `应移除 rd_child 的外键关系行 expected:<1> but was:<0>`。定向 4 个测试类 `36+8+12+5=61` 全绿。
 - 对真实 `/Users/oyzh/Desktop/测试/access/test.mdb` 的副本生成新转储并实测：运行到全新库与运行到原库副本均仅 `Run SQL File Starting` / `Run SQL File Finished`，零异常；恢复后计数 `dept_lookup=2`、`object_test=4`、`complex_types=3`、`v1=3`、`v1_clone_f97ce=3`。桌面旧 `test.mdb_full.sql`（01:21 生成）尚无 DROP 语句，需重新转储或改在空库运行。
+
+## 收尾健壮性修复（2026-12-20）
+
+> 对应 `docs/access/cleanup-checklist.md` B1–B5、C2。
+
+- **删表关系清理（B1）**：`executeSql` 的 `DROP TABLE IF EXISTS` 清理重构为 `ShellAccessClient#detachTableRelationshipsBeforeDrop`；因实测普通 `DROP TABLE` 已由 UCanAccess 清理关系行、且提前清理在删表失败时会破坏元数据，`dropTable` 保持直接执行仅补注释。新增 `AccessClientIntegrationTest#dropTableClearsJetRelationshipsBeforeDroppingParent`。
+- **单表转储依赖视图（B2）**：`ShellAccessClient#dependentViewNames` 供单表转储与整表重建共用；`AccessDataDumpHandler.dumpTable` 先逆序 `DROP VIEW IF EXISTS` 依赖视图（含间接），恢复后正序重建。新增 `AccessDataWorkflowIntegrationTest#singleTableDumpDropsAndRestoresDependentViews`，反向验证精确失败。
+- **损坏/复杂视图导航（B3）**：`ShellAccessTabPane.openViewRecord` 列元数据读取异常时降级 `openViewDesign`。新增 `ui/access/ShellAccessBrokenViewNavigationTest`，反向验证 `expected:<broken_view> but was:<null>`。
+- **传输视图 `createDefinition` 回退（B4）**：`AccessDataTransportHandler.transportView` 复用 `AccessSqlUtil.parseCreateView` 提取 SELECT 主体。新增 `AccessDataWorkflowIntegrationTest#transportViewAcceptsCreateDefinitionOnlyFallback`，反向验证精确失败。
+- **密码保护文件（B5）**：确认范围外，不改连接表单；§3.2 与 §5 已明确列出。
+- **文档口径（C2）**：`requirements-and-design.md` §3.2 与 §5 第 7 条对齐（已实现的设计器/视图 CRUD 划出非目标），§13.2 补「复杂视图解析边界」。
+- **主页信息补充（C1）**：`shellAccessHomeTab.fxml` 新增文件格式/文件大小/修改时间（`ShellAccessHelper.fileFormat`、`NumberUtil.formatSize`、`DateHelper.formatDateTime`），8 语言资源包新增 `shell.access.fileFormat/fileSize/modifiedTime`。新增 `ui/access/ShellAccessHomeTabInfoTest` 与 `ShellAccessArchitectureTest#testHomeTabInfoFields`；反向验证置空格式精确失败 `expected:<[ACE (.accdb)]> but was:<[]>`。
+- **验证**：定向 7 类 `37+10+13+5+6+1+1=73` 全绿（`AccessClientIntegrationTest`、`AccessDataWorkflowIntegrationTest`、`ShellAccessArchitectureTest`、`ShellDataExportWrapSelectedTest`、`DataAdapterDefaultScopeTest`、`ShellAccessBrokenViewNavigationTest`、`ShellAccessHomeTabInfoTest`）。

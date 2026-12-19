@@ -64,8 +64,8 @@ import java.util.function.Consumer;
 /**
  * Access 标签页容器。
  * <p>
- * 只承载原生支持的页面：主页、查询、表/视图记录与终端；
- * 不支持的表/视图设计、索引、触发器、函数、过程等页面不提供。
+ * 承载原生支持的页面：主页、查询、表/视图设计、索引设计、表/视图记录与终端；
+ * 触发器、函数、过程、序列、独立类型、事件等 Access 不支持的对象页面不提供。
  *
  * @author oyzh
  * @since 2026-12-19
@@ -385,6 +385,12 @@ public class ShellAccessTabPane extends RichTabPane implements FXEventListener, 
             try {
                 item.columns();
             } catch (Exception ex) {
+                // 复杂或损坏视图读取列元数据失败时降级打开视图设计页，避免点击无任何反馈
+                if (scopeItem instanceof ShellAccessRootTreeItem root) {
+                    this.openViewDesign(viewName, root);
+                } else {
+                    this.openViewDesign(viewName);
+                }
                 return;
             }
             tab = new ShellDBRecordTab();

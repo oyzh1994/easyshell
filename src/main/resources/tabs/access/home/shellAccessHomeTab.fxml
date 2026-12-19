@@ -37,6 +37,36 @@
             <Insets left="30" top="5"/>
         </VBox.margin>
     </FXLabel>
+    <InfoLabel text="%shell.access.fileFormat">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel fx:id="fileFormat" realHeight="30">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.access.fileSize">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel fx:id="fileSize" realHeight="30">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.access.modifiedTime">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel fx:id="modifiedTime" realHeight="30">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXLabel>
     <InfoLabel text="%shell.access.readOnly">
         <VBox.margin>
             <Insets left="30" top="10"/>

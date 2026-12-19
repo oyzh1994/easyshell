@@ -6,6 +6,8 @@
 
 Access 是**文件型桌面数据库**，与 SQLite 同属单文件单连接模型，但其 SQL 方言、对象模型和驱动能力与 SQLite/MySQL 差异很大。设计以 `docs/sqlite/requirements-and-design.md` 与通用 JDBC 兼容模式（`docs/jdbc-driver-extension-backlog.md`、`cn.oyzh.easyshell.jdbc`）为参照，**只展示完整支持的能力，不完整支持的设计器/管理入口一律隐藏**。
 
+> 阅读提示：§2/§4.5 记录的是 UCanAccess JDBC 公开 API 的初步实测结论，§5 表格部分行为说明也源自该阶段；Access 自 §12 起改为独立原生协议，§13 起表/视图/索引设计器与数据工作流已对齐 H2/SQLite，冲突之处以 §13 为准（例如「视图只读」「无设计器」等早期结论已不成立）。遗留改进项与收尾清单见 `docs/access/cleanup-checklist.md`。
+
 ## 2. 能力调研（UCanAccess 5.4.0 实测）
 
 调研驱动：`io.github.spannm:ucanaccess:5.4.0`（`ucanaccess-5.4.0-uber.jar`，内置 shaded Jackcess 5.2.0 与 HSQLDB 2.7.4，纯 Java）。
@@ -94,11 +96,11 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 | 空串与 NULL | 文本列插入空串按 Access 语义存储，读取可能为 `NULL`（Access 文本空串与 NULL 不区分）；矩阵未将空串作为强约束，按驱动实际往返值断言 |
 | 约束错误信息 | `UcanaccessSQLException: UCAExc:::5.4.0 integrity constraint violation: ...`，被包装为 `ShellException` 保留原消息 |
 
-### 2.6 视图 / 保存查询（只读）
+### 2.6 视图 / 保存查询（UCanAccess JDBC 能力，实现现状见 §13.2）
 
 - Access 的“查询”对象中 `SELECT` / `UNION` / `CROSSTAB` 类型会被 UCanAccess 加载为 HSQLDB 视图，可通过 `SELECT * FROM [查询名]` 读取；动作查询（追加/更新/删除/生成表）加载为过程，不可作为视图查询。
 - UCanAccess 与 Jackcess 均**不提供创建/修改/删除保存查询的公开 API**（`CREATE VIEW` 报不支持，Jackcess 只有 `getQueries()` 读取）。
-- 因此 Access **视图只支持浏览**：列表（`DatabaseMetaData.getTables` 的 `VIEW` 类型）、字段、定义（`VIEW_DEFINITION`，失败则留空）与只读数据页；**不支持新建/设计/删除/重命名/克隆视图**，对应菜单和设计页全部不展示。
+- 仅就 UCanAccess JDBC API 而言视图只能浏览：列表（`DatabaseMetaData.getTables` 的 `VIEW` 类型）、字段、定义（`VIEW_DEFINITION`，失败则留空）与只读数据页。EasyShell 现状已改为经 Jackcess 直接读写 Jet 系统表 `MSysObjects/MSysQueries` 实现视图创建/设计/删除/重命名/克隆（见 §13.2），简单单表查询视图可更新、复杂查询只读。
 
 ### 2.7 元数据 API 实测
 
@@ -123,12 +125,12 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 | 表浏览、字段、主键、索引、外键、表 DDL 查看 | 完整 | 表注释不可用；数值默认值可回显；自增属性元数据不报告 |
 | 记录增删改查、分页、条件过滤、生成主键 | 完整 | 空串/NULL Access 语义需按真值断言 |
 | 一般 SQL 记录编辑（`executeSql` DDL/DML） | 完整（受 SQL 方言限制） | DDL 走 Statement；只读拦截写入 |
-| 表 DDL（CREATE/DROP/RENAME/ADD COLUMN/CREATE INDEX） | 有限支持（客户端 API 提供） | 支持复合主键、外键与索引后建；不支持 CHECK（不落库，设计页页签隐藏）；ALTER COLUMN/DROP COLUMN/DROP INDEX 不支持；不提供表设计器 UI |
-| 视图 / 保存查询 | 只读浏览 | 不能新建/修改/删除 |
-| 索引 | 只读展示（可在客户端 `createTable` 建表参数中随表创建） | 无单独改/删入口；不提供索引设计器 |
-| 触发器 / 函数 / 过程 / 序列 / 事件 / 类型 / 注释 | 不支持 | 一律返回空、隐藏相关 UI |
+| 表 DDL（CREATE/DROP/RENAME/ADD COLUMN/CREATE INDEX） | 完整（设计器对齐，见 §13.3） | 支持复合主键、外键与索引后建；不支持 CHECK（不落库，设计页页签隐藏）；改/删列、主键/外键/唯一约束与索引变更经整表重建实现，重建前校验外键目标唯一性 |
+| 视图 / 保存查询 | 设计/CRUD 可用，见 §13.2 | 经 Jackcess 写 `MSysObjects/MSysQueries`；简单单表查询可更新，复杂查询只读 |
+| 索引 | 完整（独立索引设计器，见 §13.3） | 支持建/改/删与克隆；唯一索引以表级 UNIQUE 约束建表以支持外键引用 |
+| 触发器 / 函数 / 过程 / 序列 / 事件 / 类型 / 注释 | 不支持（表说明除外） | 一律返回空、隐藏相关 UI；表说明（Jet 表属性 `Description`）已支持，见 §13.4 |
 | 导入/导出/dump/运行 SQL 文件/传输 | 提供 | `AccessDataAdapter` + 专用处理器（见 §13.6）；查询结果导出经 `ShellQueryTargets` 的 `.export(...)` 绑定 |
-| 表设计器 / 视图设计器 / 函数设计器 | 不提供 | 相关菜单、分组、页签隐藏 |
+| 表设计器 / 视图设计器 / 函数设计器 | 表/视图设计器与索引设计器提供，函数设计器隐藏 | 见 §13.4；Access 无函数/过程对象 |
 | 终端 | 提供 | 原生 `ShellAccessTerminalPane`：`show tables` / `show databases` / `use` / `help` / `clear` + SQL，单文件库 |
 
 ## 3. 目标与非目标
@@ -143,12 +145,13 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 
 ### 3.2 明确不在本期范围
 
-- 表设计器、视图设计器、函数设计器、索引/触发器设计器。
+- ~~表设计器、视图设计器、函数设计器、索引/触发器设计器~~（表/视图/索引设计器已于 §13.3/§13.4 实现；函数与触发器设计器不提供，Access 无对应对象）。
 - ~~数据导入/导出/dump/运行 SQL 文件/连接间传输~~（已于 §13.6 实现数据工作流适配器与处理器，不在非目标范围）。
-- Access 密码/加密管理（UCanAccess 对加密库的校验不严，不能作为安全边界）。
+- ~~动作查询创建与执行管理（Access 保存查询的增删改）~~（保存查询中的 SELECT/UNION/CROSSTAB 视图已由 §13.2 支持增删改；动作查询（追加/更新/删除/生成表）仍不支持）。
+- Access 密码/加密管理（UCanAccess 对加密库的校验不严，不能作为安全边界；受密码保护的 `.mdb/.accdb` 暂不支持自动解密，与施工报告 §5 第 7 条一致）。
 - 链接表（Linked Table）、宏、模块、报表、窗体。
 - Access 97 及更早格式（UCanAccess 仅支持 Access 2000+；Access 97 只读且支持有限）。
-- 动作查询创建与执行管理（Access 保存查询的增删改）。
+- 并发写隔离（Jackcess 直写、多连接互不感知隔离，与施工报告 §5 第 7 条一致）。
 
 ## 4. 总体架构
 
@@ -251,16 +254,16 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 | 树分组：索引、触发器、函数、过程（以及类型/事件） | 隐藏 | 无对应对象或只读不支持设计 |
 | 表右键：打开数据、表信息、复制 | 显示 | 支持 |
 | 表右键：设计、清空、截断、删除、重命名、克隆、导出、dump、导入、传输 | 显示 | 见 §13.4/§13.6，已对齐 H2/SQLite |
-| 视图右键：打开数据、视图信息、复制 | 显示 | 视图只读浏览 |
-| 视图右键：设计、删除、重命名、克隆、导出等 | 显示（记录只读） | 见 §13.4，视图支持设计/CRUD/导出 |
-| 记录页：分页、过滤、新增、修改、删除、提交/丢弃 | 显示（只读连接时由只读状态禁止编辑） | 表记录 CRUD 完整支持；视图只读 |
+| 视图右键：打开数据、视图信息、复制 | 显示 | 支持浏览与定义查看 |
+| 视图右键：设计、删除、重命名、克隆、导出等 | 显示（记录页按可更新性决定是否只读） | 见 §13.4，视图支持设计/CRUD/导出 |
+| 记录页：分页、过滤、新增、修改、删除、提交/丢弃 | 显示（只读连接时由只读状态禁止编辑） | 表记录 CRUD 完整支持；简单单表查询视图可编辑，复杂查询视图只读 |
 | 查询页：编辑、执行、格式化、解释、结果、保存查询 | 显示（解释结果依驱动实际情况） | SQL 能力 |
 | 终端页 | 显示 | 支持 show/use/help/clear + SQL |
 | 主页：信息（产品/版本/文件路径/只读）、打开查询、打开终端 | 显示；数据工作流入口显示（适配器已注册） | 与 SQLite 主页一致 |
 | 表设计器 / 视图设计器 / 函数设计器页签 | 表/视图设计器显示，函数设计器隐藏 | 见 §13 |
 | 数据导入/导出/dump/运行 SQL 文件/传输菜单 | 显示（`ShellDataAdapters.of(client)` 返回 `AccessDataAdapter`） | 见 §13.6 |
 
-> 实现方式：Access 使用独立原生栈 `tabs/access`、`trees/access`、`terminal/access`、`query/access`；`ShellAccessRootTreeItem.createFlatChildNodes()` 创建表/视图/索引/查询/终端 5 个分组；`ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 使用父类完整菜单（视图记录只读）；`ShellDataAdapters` 为 ACCESS 注册 `AccessDataAdapter`，`ShellDataCapabilitiesRegistry` 注册 `TABLE_OBJECTS` + SQL 导出/导入格式，`prototypeOf(ACCESS)=ShellPrototype.ACCESS` 用于连接过滤。
+> 实现方式：Access 使用独立原生栈 `tabs/access`、`trees/access`、`terminal/access`、`query/access`；`ShellAccessRootTreeItem.createFlatChildNodes()` 创建表/视图/索引/查询/终端 5 个分组；`ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 使用父类完整菜单（视图记录页按 `ShellAccessViewUtil.updatableTable` 判定是否只读）；`ShellDataAdapters` 为 ACCESS 注册 `AccessDataAdapter`，`ShellDataCapabilitiesRegistry` 注册 `TABLE_OBJECTS` + SQL 导出/导入格式，`prototypeOf(ACCESS)=ShellPrototype.ACCESS` 用于连接过滤。
 
 ## 6. 驱动注册
 
@@ -421,6 +424,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 - 写入前 `releaseForJetWrite()` 关闭当前 UCanAccess 连接（否则驱动关闭时用内存镜像覆盖外部写入），写入后 `invalidateRegistry()` 清除 `DBReferenceSingleton.dbRegistry` 中该文件路径的缓存项，新连接才能看到视图元数据变更。
 - `selectViews` 除 JDBC `getTables(VIEW)` 外合并 Jet 查询对象名，保证视图在树中可见；`selectView(full)` 优先用 Jet 原始定义填充 `definition/createDefinition`。
 - 实测：创建的视图可被 UCanAccess `SELECT * FROM [视图名]` 真实查询；改名/克隆/删除后重启连接均可见。
+- 已知限制（复杂视图解析边界）：`parseSelectRows` 面向单表/简单连接查询，UNION/CROSSTAB/参数查询不做结构化解析（仅按原始定义浏览数据）；嵌套子查询与多 JOIN 场景仅取首个 `joinIndex` 作为关联元数据；`ShellAccessViewUtil.updatableTable` 仅对简单单表查询判定可更新，其余视图记录页按只读处理（见施工报告 §5 第 3 条）。
 
 ### 13.3 表结构变更：整表重建
 
@@ -464,3 +468,12 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
   - 回归：`AccessDataWorkflowIntegrationTest` 新增 `runLegacyDumpFileWithLongConstraintQuotedColumnAndView`、`dumpNormalizesLegacyNamesAndRestoresViews`；`AccessClientIntegrationTest` 新增 `executeSqlSupportsCreateAndDropView`。反向验证（临时关闭各规整/分流点）均精确失败于对应原始异常，恢复后 Access 定向 4 个测试类 58 项全绿。
   - 偶发连接为空（2026-12-20）：`getConnManager()` 非同步且先发布后 `setConfig`，并发时可见 `config==null` 的管理器，`DBConnManager.connection()` 返回 null 致 `selectColumns` NPE。`connManager` 改 volatile、`getConnManager/releaseForJetWrite` 同步、先配置后发布（受保护工厂 `createConnManager()`），`connection(database,schema)` 空连接抛明确异常；新增 `concurrentGetConnManagerWaitsForConfiguration` 回归（反向验证精确失败），定向 4 类 59 项全绿。
   - 转储可重复运行（2026-12-20）：`AccessDataDumpHandler` 完整库转储先输出 `DROP VIEW IF EXISTS`（全部视图）与按外键逆序 `DROP TABLE IF EXISTS`，单表转储建表前同样输出 `DROP TABLE IF EXISTS`。`ShellAccessClient.executeSql` 将存在的 `DROP TABLE IF EXISTS` 改写为普通 `DROP TABLE`（UCanAccess 的 IF EXISTS 只删 HSQLDB 镜像不留 Jet 表清单，同连接重建同名表报已存在），表不存在时空操作；执行前经 `ShellAccessJetHelper.detachTableRelationships` 删除待删表自身在 `MSysRelationships` 的关系行（避免 UCanAccess 删表遗留悬空关系致被引用表 `Reference to missing table`），仅对 `DROP TABLE IF EXISTS` 生效、不影响整表重建的普通 `DROP TABLE`。`restoreAutoCommit` 对代理包装的 `UndeclaredThrowableException` 仅记 debug。新增 `dumpSqlFileCanBeRerunOnExistingDatabase`、`detachTableRelationshipsRemovesChildForeignKeyRelation` 回归；定向 4 类 61 项全绿。
+
+### 13.7 收尾健壮性修复（2026-12-20，对应 `cleanup-checklist.md` B1–B4）
+
+- **B1 删表与 Jet 关系**：`ShellAccessClient.executeSql` 原有 `DROP TABLE IF EXISTS` 清理抽为私有 `detachTableRelationshipsBeforeDrop(Collection<String>)`；复测确认 UCanAccess 5.4.0 普通 `DROP TABLE`（Persist2Jet.dropTable）已同步清理 `MSysRelationships` 中 `szObject/szReferencedObject` 行，且「先清理再删表」在删表失败（依赖视图/约束）时会提前破坏关系元数据，因此 `dropTable` 保持直接执行并补充注释，仅显式 `DROP TABLE IF EXISTS` 路径保留删除前清理。真库用例 `AccessClientIntegrationTest#dropTableClearsJetRelationshipsBeforeDroppingParent` 覆盖 `dropTable`/`dropTableIfExists` 两组外键表删子再删父、重开无残留表与 `detachTableRelationships` 空结果。
+- **B2 单表转储依赖视图**：`ShellAccessClient` 新增公开 `dependentViewNames(tableName)`（`ShellAccessJetHelper.readViews + dependentViewNames` 名称引用传递闭包，顺序为直接依赖在前、上层在后），`runWithDetachedDependentViews` 复用；`AccessDataDumpHandler.dumpTable(tableName, true)` 在 `DROP TABLE IF EXISTS` 前按逆序输出依赖视图的 `DROP VIEW IF EXISTS`，表结构/数据/索引恢复后按正序 `dumpView` 重建这些视图，保证脚本在已有同名对象的库上可重复执行且不误删无关视图。用例 `AccessDataWorkflowIntegrationTest#singleTableDumpDropsAndRestoresDependentViews`（两级间接依赖 + 无关视图隔离 + 目标库预建后恢复）。
+- **B3 损坏/复杂视图导航**：`ShellAccessTabPane.openViewRecord` 捕获 `item.columns()` 异常时不再静默 `return`，改为 `openViewDesign(viewName[, root])` 降级打开视图设计页（对齐 SQLite 约定）。UI 真库用例 `ui/access/ShellAccessBrokenViewNavigationTest` 覆盖 `broken_view`（引用不存在表）打开后进入设计页且不创建记录页。
+- **B4 传输视图兼容**：`AccessDataTransportHandler.transportView` 与转储一致，在 `definition` 为空且 `createDefinition` 非空时经 `AccessSqlUtil.parseCreateView` 提取 SELECT 主体（或以 `SELECT ` 开头的原文），构造仅含名称/定义的 `AccessView` 创建到目标。用例 `AccessDataWorkflowIntegrationTest#transportViewAcceptsCreateDefinitionOnlyFallback`。
+- **C1 主页信息补充**：`shellAccessHomeTab.fxml` 在文件路径后新增文件格式（`ShellAccessHelper.fileFormat`：`.accdb`→`ACE (.accdb)`、`.mdb`→`Jet (.mdb)`）、文件大小（`NumberUtil.formatSize`）、修改时间（`DateHelper.formatDateTime`）3 项，文件缺失时留空；新增 `shell.access.fileFormat/fileSize/modifiedTime` 并同步 8 语言资源包。用例 `ui/access/ShellAccessHomeTabInfoTest` 与 `ShellAccessArchitectureTest#testHomeTabInfoFields`。
+- 验证：B2/B3/B4/C1 均做精确反向验证（依赖列表置空 → `单表转储应输出间接依赖视图删除...`；关闭降级 → `expected:<broken_view> but was:<null>`；注释回退 → `仅 createDefinition 的视图应可传输`；置空 fileFormat → `expected:<[ACE (.accdb)]> but was:<[]>`），恢复后定向 7 类 73 项全绿（`37+10+13+5+6+1+1`）。

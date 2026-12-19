@@ -110,6 +110,7 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -131,8 +132,8 @@ import java.util.stream.Collectors;
  *     <li>单文件单连接：忽略库/模式作用域，始终访问连接对应的 {@code .accdb}/{@code .mdb}；</li>
  *     <li>标识符固定使用反引号（UCanAccess 不把双引号当标识符）；</li>
  *     <li>只读在客户端层强制（驱动不支持只读 URL 属性）；</li>
- *     <li>视图只读浏览；触发器、函数、过程、类型、序列、事件不存在，查询返回空、写入抛不支持异常；</li>
- *     <li>DDL 仅支持建表、加列、重命名表、删除表、清空表与建索引；列修改/删除、索引删除不支持；</li>
+ *     <li>视图为 Jet 保存查询：经 Jackcess 写回 {@code MSysObjects/MSysQueries} 支持创建、设计、删除、重命名与克隆；简单单表查询可更新，复杂查询只读；触发器、函数、过程、类型、序列、事件不存在，查询返回空、写入抛不支持异常；</li>
+ *     <li>DDL 支持建表、加列、重命名、删除/清空表，以及改/删列、主键/外键/唯一约束变更与建/改/删索引（列与索引变更走整表重建）；CHECK 不持久化恒不支持；</li>
  *     <li>连接失效后由 {@link ShellAccessConnManager} 在下次取连接时重建。</li>
  * </ul>
  *
@@ -2600,13 +2601,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             }
         }
         if (!this.isReadonly() && !dropTableNames.isEmpty()) {
-            ClassLoader loader = this.releaseForJetWrite();
-            Path path = this.accessFilePath();
-            try {
-                ShellAccessJetHelper.detachTableRelationships(path, loader, dropTableNames);
-            } finally {
-                ShellAccessJetHelper.invalidateRegistry(loader, path);
-            }
+            this.detachTableRelationshipsBeforeDrop(dropTableNames);
         }
         DBQueryResults<AccessExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
@@ -3839,7 +3834,32 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         if (object == null || StringUtil.isBlank(object.getName())) {
             return;
         }
+        // 实测 UCanAccess 5.4.0 的普通 DROP TABLE 已同步清理 MSysRelationships（含 szObject/szReferencedObject），
+        // 且先清理再删表会在删表失败（如依赖视图/约束）时破坏关系元数据，因此仅显式 DROP TABLE IF EXISTS
+        // 路径保留删除前清理（见 executeSql），普通 dropTable 直接执行
         this.executeSqlSimple(null, null, "DROP TABLE " + this.quote(object.getName()));
+    }
+
+    /**
+     * 删除 Access 表前清理 Jet 系统表中该表持有的外键关系行
+     * <p>
+     * UCanAccess 删表后不会同步清理 MSysRelationships 行，残留关系会导致随后删除
+     * 被引用表报 {@code Reference to missing table}。清理前必须释放并关闭 JDBC 连接，
+     * 由 Jackcess 外部写入，写入后清理驱动对象缓存使后续连接重新读取文件。
+     *
+     * @param tableNames 待删除的表名集合
+     */
+    private void detachTableRelationshipsBeforeDrop(Collection<String> tableNames) {
+        if (this.isReadonly() || tableNames == null || tableNames.isEmpty()) {
+            return;
+        }
+        ClassLoader loader = this.releaseForJetWrite();
+        Path path = this.accessFilePath();
+        try {
+            ShellAccessJetHelper.detachTableRelationships(path, loader, tableNames);
+        } finally {
+            ShellAccessJetHelper.invalidateRegistry(loader, path);
+        }
     }
 
     @Override
@@ -4325,6 +4345,29 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 获取依赖指定表（含间接依赖）的 Access 保存查询名称
+     * <p>
+     * 返回顺序按依赖层级从底向上（直接引用表的查询在前，引用这些查询的其他查询在后），
+     * 供单表转储先删视图、整表重建临时摘除查询复用。
+     *
+     * @param tableName 表名称
+     * @return 依赖该表的查询名称列表
+     */
+    public List<String> dependentViewNames(String tableName) {
+        if (StringUtil.isBlank(tableName)) {
+            return List.of();
+        }
+        try {
+            List<ShellAccessJetHelper.ViewEntry> views =
+                    ShellAccessJetHelper.readViews(this.accessFilePath(), this.currentDriverLoader());
+            return ShellAccessJetHelper.dependentViewNames(views, tableName);
+        } catch (Exception ex) {
+            JulLog.debug("Read Access dependent views failed: {}", ex.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
      * 在整表重建期间临时摘除依赖该表的 Access 查询（视图），重建完成后按原始行恢复
      * <p>
      * UCanAccess/HSQLDB 在 DROP TABLE 时会校验依赖对象，表被任何保存查询引用时整表重建
@@ -4336,14 +4379,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
      */
     private void runWithDetachedDependentViews(String tableName, Runnable action) {
         Path path = this.accessFilePath();
-        List<ShellAccessJetHelper.ViewEntry> views;
-        try {
-            views = ShellAccessJetHelper.readViews(path, this.currentDriverLoader());
-        } catch (Exception ex) {
-            JulLog.debug("Read Access views before table rebuild failed: {}", ex.getMessage());
-            views = List.of();
-        }
-        List<String> dependentViews = ShellAccessJetHelper.dependentViewNames(views, tableName);
+        List<String> dependentViews = this.dependentViewNames(tableName);
         if (dependentViews.isEmpty()) {
             action.run();
             return;

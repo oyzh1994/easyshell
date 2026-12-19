@@ -107,6 +107,26 @@ public final class ShellAccessHelper {
     }
 
     /**
+     * 按文件扩展名返回 Access 文件格式描述（Jet/ACE）
+     *
+     * @param path 文件路径
+     * @return 格式描述，非 Access 文件返回空串
+     */
+    public static String fileFormat(String path) {
+        if (StringUtil.isBlank(path)) {
+            return "";
+        }
+        String lower = path.trim().toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".accdb")) {
+            return "ACE (.accdb)";
+        }
+        if (lower.endsWith(".mdb")) {
+            return "Jet (.mdb)";
+        }
+        return "";
+    }
+
+    /**
      * 构建基础 JDBC URL（不含参数）
      *
      * @param path 文件路径

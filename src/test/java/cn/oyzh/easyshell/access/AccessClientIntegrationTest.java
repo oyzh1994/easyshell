@@ -203,6 +203,42 @@ public class AccessClientIntegrationTest {
     }
 
     @Test
+    public void dropTableClearsJetRelationshipsBeforeDroppingParent() throws Throwable {
+        Path file = workDirectory.resolve("drop-relationship.accdb");
+        ClassLoader loader;
+        try (ShellAccessClient client = open(file)) {
+            client.executeSqlSimple(null, null, "CREATE TABLE dr_parent (id COUNTER PRIMARY KEY)");
+            client.executeSqlSimple(null, null,
+                    "CREATE TABLE dr_child (id COUNTER PRIMARY KEY, parent_id LONG, "
+                            + "CONSTRAINT dr_child_fk FOREIGN KEY (parent_id) REFERENCES dr_parent (id))");
+            client.executeSqlSimple(null, null, "CREATE TABLE dr2_parent (id COUNTER PRIMARY KEY)");
+            client.executeSqlSimple(null, null,
+                    "CREATE TABLE dr2_child (id COUNTER PRIMARY KEY, parent_id LONG, "
+                            + "CONSTRAINT dr2_child_fk FOREIGN KEY (parent_id) REFERENCES dr2_parent (id))");
+            assertEquals(1, client.selectForeignKeys(new DBForeignKeySelectParam(null, null, "dr_child")).size());
+            assertEquals(1, client.selectForeignKeys(new DBForeignKeySelectParam(null, null, "dr2_child")).size());
+            // 树右键删表（dropTable）：先删子表再删父表，不应因 Jet 残留关系报 Reference to missing table
+            client.dropTable(client.table(null, null, "dr_child"));
+            client.dropTable(client.table(null, null, "dr_parent"));
+            // 数据传输路径（dropTableIfExists → dropTable）同样清理关系行
+            client.dropTableIfExists(client.table(null, null, "dr2_child"));
+            client.dropTableIfExists(client.table(null, null, "dr2_parent"));
+            assertTrue("删表后不应残留测试表",
+                    client.selectTables(new DBTableSelectParam(null, null)).stream()
+                            .noneMatch(table -> table.getName().toLowerCase(Locale.ROOT).startsWith("dr")));
+            loader = ShellAccessJetHelper.driverClassLoader(client.connection(null, null));
+        }
+        try (ShellAccessClient reopened = open(file)) {
+            assertTrue("重开文件后不应残留测试表",
+                    reopened.selectTables(new DBTableSelectParam(null, null)).stream()
+                            .noneMatch(table -> table.getName().toLowerCase(Locale.ROOT).startsWith("dr")));
+        }
+        assertEquals("删表后不应残留 Jet 关系行", 0,
+                ShellAccessJetHelper.detachTableRelationships(file, loader,
+                        List.of("dr_child", "dr_parent", "dr2_child", "dr2_parent")));
+    }
+
+    @Test
     public void concurrentGetConnManagerWaitsForConfiguration() throws Throwable {
         Path file = workDirectory.resolve("concurrent-conn.accdb");
         CountDownLatch configuring = new CountDownLatch(1);

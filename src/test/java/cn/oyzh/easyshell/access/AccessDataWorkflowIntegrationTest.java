@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.access;
 
 import cn.oyzh.easyshell.access.object.AccessView;
 import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
+import cn.oyzh.easyshell.data.access.handler.AccessDataTransportHandler;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
@@ -22,8 +23,10 @@ import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -382,6 +385,44 @@ public class AccessDataWorkflowIntegrationTest {
     }
 
     /**
+     * 传输视图兼容仅提供 createDefinition 的来源，与转储视图逻辑一致
+     */
+    @Test
+    public void transportViewAcceptsCreateDefinitionOnlyFallback() throws Throwable {
+        Path sourceFile = workDirectory.resolve("transport-create-source.accdb");
+        Path targetFile = workDirectory.resolve("transport-create-target.accdb");
+        ShellAccessClient source = new ShellAccessClient(connect(sourceFile)) {
+            @SuppressWarnings("unchecked")
+            @Override
+            public <T extends DBView> T selectView(DBViewSelectParam param) {
+                if (param != null && "tc_view".equalsIgnoreCase(param.getViewName())) {
+                    AccessView view = new AccessView();
+                    view.setName("tc_view");
+                    view.setCreateDefinition("CREATE VIEW `tc_view` AS SELECT id, name FROM tc_t");
+                    return (T) view;
+                }
+                return super.selectView(param);
+            }
+        };
+        try (source; ShellAccessClient target = open(targetFile)) {
+            source.start(15000);
+            target.executeSqlSimple(null, null,
+                    "CREATE TABLE tc_t (id LONG NOT NULL PRIMARY KEY, name TEXT(20))");
+            target.executeSqlSimple(null, null, "INSERT INTO tc_t (id, name) VALUES (1, 'x')");
+            AccessDataTransportHandler handler = new AccessDataTransportHandler();
+            handler.setSourceClient(source);
+            handler.setTargetClient(target);
+            handler.setViews(List.of(transportObject("tc_view")));
+            List<String> messages = new ArrayList<>();
+            handler.setMessageHandler(messages::add);
+            handler.doAction();
+            assertNotNull("仅 createDefinition 的视图应可传输",
+                    target.selectView(target.viewParam(null, null, "tc_view")));
+            assertEquals(1L, scalar(target, "SELECT COUNT(*) FROM tc_view"));
+        }
+    }
+
+    /**
      * 运行历史转储文件：超长外键约束名、带单引号的列名与 CREATE VIEW 都应成功恢复。
      */
     @Test
@@ -518,6 +559,67 @@ public class AccessDataWorkflowIntegrationTest {
                     target.selectViewsSimple(null, null).stream()
                             .anyMatch(view -> "dl_view".equalsIgnoreCase(view.getName())));
             assertEquals(2L, scalar(target, "SELECT COUNT(*) FROM `dl_view`"));
+        }
+    }
+
+    /**
+     * 单表转储脚本应处理依赖该表的保存查询：重复执行时先删依赖视图再删表，恢复后重建视图
+     */
+    @Test
+    public void singleTableDumpDropsAndRestoresDependentViews() throws Throwable {
+        Path sourceFile = workDirectory.resolve("single-dump-source.accdb");
+        Path dumpFile = workDirectory.resolve("single-dump.sql");
+        ShellDataAdapter adapter;
+        try (ShellAccessClient source = open(sourceFile)) {
+            source.executeSqlSimple(null, null,
+                    "CREATE TABLE sd_t (id COUNTER PRIMARY KEY, name TEXT(20))");
+            source.executeSqlSimple(null, null, "CREATE TABLE sd_other (id COUNTER PRIMARY KEY)");
+            source.executeSqlSimple(null, null, "INSERT INTO sd_t (name) VALUES ('a')");
+            source.executeSqlSimple(null, null, "INSERT INTO sd_t (name) VALUES ('b')");
+            createView(source, "sd_view", "SELECT id, name FROM sd_t");
+            createView(source, "sd_view2", "SELECT id FROM sd_view");
+            createView(source, "sd_other_view", "SELECT id FROM sd_other");
+            adapter = ShellDataAdapters.of(source);
+            DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(
+                    source, adapter.defaultScope(source));
+            dumpHandler.dumpFile(dumpFile.toFile()).setTableName("sd_t")
+                    .setDumpType((byte) 2).setDataType((byte) 0);
+            dumpHandler.setMessageHandler(message -> {
+            });
+            dumpHandler.doAction();
+        }
+        String content = Files.readString(dumpFile, StandardCharsets.UTF_8);
+        assertTrue("单表转储应输出间接依赖视图删除: " + content,
+                content.contains("DROP VIEW IF EXISTS `sd_view2`;"));
+        assertTrue("单表转储应输出直接依赖视图删除: " + content,
+                content.contains("DROP VIEW IF EXISTS `sd_view`;"));
+        assertFalse("单表转储不应删除无关视图: " + content,
+                content.contains("DROP VIEW IF EXISTS `sd_other_view`;"));
+        int dropView2 = content.indexOf("DROP VIEW IF EXISTS `sd_view2`;");
+        int dropView = content.indexOf("DROP VIEW IF EXISTS `sd_view`;");
+        int dropTable = content.indexOf("DROP TABLE IF EXISTS `sd_t`;");
+        assertTrue("删视图顺序应先删上层视图再删下层: " + content,
+                dropView2 >= 0 && dropView2 < dropView);
+        assertTrue("应先删依赖视图再删表: " + content, dropView < dropTable);
+        assertTrue("表恢复后应重建依赖视图: " + content, content.contains("CREATE VIEW `sd_view`"));
+        assertTrue("表恢复后应重建间接依赖视图: " + content, content.contains("CREATE VIEW `sd_view2`"));
+
+        Path targetFile = workDirectory.resolve("single-dump-target.accdb");
+        try (ShellAccessClient target = open(targetFile)) {
+            target.executeSqlSimple(null, null,
+                    "CREATE TABLE sd_t (id COUNTER PRIMARY KEY, name TEXT(20))");
+            target.executeSqlSimple(null, null, "CREATE TABLE sd_other (id COUNTER PRIMARY KEY)");
+            target.executeSqlSimple(null, null, "INSERT INTO sd_t (name) VALUES ('old')");
+            createView(target, "sd_view", "SELECT id, name FROM sd_t");
+            createView(target, "sd_view2", "SELECT id FROM sd_view");
+            createView(target, "sd_other_view", "SELECT id FROM sd_other");
+            runDumpSqlFile(adapter, target, dumpFile, "单表恢复");
+            assertEquals(2L, scalar(target, "SELECT COUNT(*) FROM `sd_t`"));
+            assertEquals(2L, scalar(target, "SELECT COUNT(*) FROM `sd_view`"));
+            assertEquals(2L, scalar(target, "SELECT COUNT(*) FROM `sd_view2`"));
+            assertTrue("无关视图不应被删除",
+                    target.selectViewsSimple(null, null).stream()
+                            .anyMatch(view -> "sd_other_view".equalsIgnoreCase(view.getName())));
         }
     }
 

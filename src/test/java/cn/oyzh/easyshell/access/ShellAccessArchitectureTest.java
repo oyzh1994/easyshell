@@ -125,7 +125,9 @@ public class ShellAccessArchitectureTest {
             "shell.access.file", "shell.access.fileTip", "shell.access.openFileTitle",
             "shell.access.selectFile", "shell.access.fileNotExist", "shell.access.pathNotFile",
             "shell.access.invalidExtension", "shell.access.createIfMissing",
-            "shell.access.connectTimeout", "shell.access.readOnly", "shell.access.tableDescription");
+            "shell.access.connectTimeout", "shell.access.readOnly",
+            "shell.access.fileFormat", "shell.access.fileSize", "shell.access.modifiedTime",
+            "shell.access.tableDescription");
 
     @BeforeClass
     public static void setUpClass() {
@@ -252,6 +254,24 @@ public class ShellAccessArchitectureTest {
                 .noneMatch(item -> "ucanaccess".equals(item.getId())));
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:ucanaccess:///tmp/a.accdb").stream()
                 .anyMatch(item -> "ucanaccess".equals(item.getId())));
+    }
+
+    /**
+     * 主页信息字段：文件格式/大小/修改时间齐全且格式判定正确
+     */
+    @Test
+    public void testHomeTabInfoFields() throws Exception {
+        String homeFxml = this.resourceText("/tabs/access/home/shellAccessHomeTab.fxml");
+        for (String id : List.of("type", "version", "filePath", "fileFormat", "fileSize", "modifiedTime", "readOnly")) {
+            assertTrue("Access 主页缺少字段: " + id, homeFxml.contains("fx:id=\"" + id + "\""));
+        }
+        assertTrue(homeFxml.contains("%shell.access.fileFormat"));
+        assertTrue(homeFxml.contains("%shell.access.fileSize"));
+        assertTrue(homeFxml.contains("%shell.access.modifiedTime"));
+        assertEquals("ACE (.accdb)", ShellAccessHelper.fileFormat("/tmp/demo.accdb"));
+        assertEquals("Jet (.mdb)", ShellAccessHelper.fileFormat("/tmp/demo.mdb"));
+        assertEquals("", ShellAccessHelper.fileFormat("/tmp/demo.db"));
+        assertEquals("", ShellAccessHelper.fileFormat(""));
     }
 
     /**

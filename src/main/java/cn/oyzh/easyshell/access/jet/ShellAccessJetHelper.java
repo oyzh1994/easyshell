@@ -418,7 +418,7 @@ public final class ShellAccessJetHelper {
     /**
      * 移除表自身持有的关系记录（外键指向其他表）
      * <p>
-     * UCanAccess 删除带外键的表后，Jet 的 MSysRelationships 行不会被清理；随后删除被引用表
+     * UCanAccess 删除带外键的表后，Jet 的 MSysRelationships 行可能不会被清理；随后删除被引用表
      * 会因悬空关系报 {@code Reference to missing table}。删除表前先移除该表作为从表的
      * 关系行，表本身即将删除，不影响其他表的外键约束。
      *
