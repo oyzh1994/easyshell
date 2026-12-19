@@ -121,6 +121,100 @@ public class TriggerFullDefinitionLiveTest {
     }
 
     /**
+     * PostgreSQL：带引号的自定义函数名触发器在禁用状态下编辑，需保持禁用并按真实函数名清理旧函数
+     */
+    @Test
+    public void postgresqlQuotedCustomFunctionDisabledEditKeepsDisabledAndCleansFunction() throws Throwable {
+        Endpoint ep = endpoint("PG", "127.0.0.1", 15432, "postgres", "postgres");
+        Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_trg_quoted_live";
+        String table = "base_trg";
+        String audit = "audit_trg";
+        String trigger = "TrgCase";
+        String customFunction = "CaseFn";
+        String canonicalFunction = table + "_" + trigger + "_fn";
+        ShellPostgresqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.POSTGRESQL, ShellPostgresqlClient::new);
+            client.executeSqlSimple(ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+            client.executeSqlSimple(ep.database, null, "CREATE SCHEMA \"" + schema + "\"");
+            client.executeSqlSimple(ep.database, null, "CREATE TABLE \"" + schema + "\".\"" + table + "\" (id int)");
+            client.executeSqlSimple(ep.database, null, "CREATE TABLE \"" + schema + "\".\"" + audit + "\" (v text)");
+            client.executeSqlSimple(ep.database, null,
+                    "CREATE FUNCTION \"" + schema + "\".\"" + customFunction + "\"() RETURNS trigger LANGUAGE plpgsql AS $$ "
+                            + "BEGIN INSERT INTO \"" + schema + "\".\"" + audit + "\" (v) VALUES ('x'); RETURN NEW; END; $$");
+            client.executeSqlSimple(ep.database, null,
+                    "CREATE TRIGGER \"" + trigger + "\" AFTER INSERT ON \"" + schema + "\".\"" + table
+                            + "\" FOR EACH ROW EXECUTE FUNCTION \"" + schema + "\".\"" + customFunction + "\"()");
+
+            DBTrigger loaded = load(client, ep.database, schema, table, trigger);
+            assertNotNull("带引号自定义函数触发器应可回读", loaded);
+            String full = ShellTriggerHelper.fullDefinition(loaded);
+            assertTrue("完整定义应保留带引号真实函数名: " + full,
+                    full.contains("\"" + customFunction + "\""));
+
+            // 先禁用
+            DBTrigger disableModel = cn.oyzh.easyshell.db.ShellDBModelUtil.copyAny(loaded);
+            cn.oyzh.easyshell.db.trigger.ShellDBTrigger disableShell =
+                    (cn.oyzh.easyshell.db.trigger.ShellDBTrigger) disableModel;
+            disableShell.setEnabled(false);
+            disableModel.setChangedFlag("enabled", disableShell.isEnabledChanged());
+            client.alertTable(alertParam(ep.database, schema, table, disableModel));
+            DBTrigger disabled = load(client, ep.database, schema, table, trigger);
+            assertNotNull("禁用后触发器应存在", disabled);
+            assertEquals("禁用后应回读未启用", false,
+                    ((cn.oyzh.easyshell.db.trigger.ShellDBTrigger) disabled).isEnabled());
+
+            // 禁用状态下编辑：重建后保持禁用并清理旧带引号自定义函数
+            DBTrigger editModel = cn.oyzh.easyshell.db.ShellDBModelUtil.copyAny(disabled);
+            assertTrue("编辑前应为禁用", !((cn.oyzh.easyshell.db.trigger.ShellDBTrigger) editModel).isEnabled());
+            String newDef = editModel.getDefinition().replace("'x'", "'y'");
+            assertTrue("测试定义应包含可替换标记", !newDef.equals(editModel.getDefinition()));
+            editModel.setDefinition(newDef);
+            client.alertTable(alertParam(ep.database, schema, table, editModel));
+            DBTrigger edited = load(client, ep.database, schema, table, trigger);
+            assertNotNull("编辑后触发器应存在", edited);
+            assertEquals("编辑后应保持未启用", false,
+                    ((cn.oyzh.easyshell.db.trigger.ShellDBTrigger) edited).isEnabled());
+            assertTrue("编辑后应使用新定义", edited.getDefinition() != null
+                    && edited.getDefinition().contains("'y'"));
+            assertEquals("编辑后不应残留旧带引号自定义函数", 0,
+                    functionCount(client, schema, customFunction, audit));
+            assertEquals("编辑后应创建约定函数", 1,
+                    functionCount(client, schema, canonicalFunction, audit));
+
+            // 禁用状态下编辑后不执行
+            SimpleLiveDbDriver driver = new SimpleLiveDbDriver("postgresql", DBDialect.POSTGRESQL, client,
+                    ep.database, schema, "\"");
+            driver.execute("INSERT INTO \"" + schema + "\".\"" + table + "\" (id) VALUES (1)");
+            long disabledCount = ((Number) scalar(driver, "SELECT COUNT(*) AS \"V\" FROM \""
+                    + schema + "\".\"" + audit + "\"")).longValue();
+            assertEquals("禁用状态下编辑后不应执行", 0, disabledCount);
+
+            // 重新启用后执行新定义
+            DBTrigger enableModel = cn.oyzh.easyshell.db.ShellDBModelUtil.copyAny(edited);
+            cn.oyzh.easyshell.db.trigger.ShellDBTrigger enableShell =
+                    (cn.oyzh.easyshell.db.trigger.ShellDBTrigger) enableModel;
+            enableShell.setEnabled(true);
+            enableModel.setChangedFlag("enabled", enableShell.isEnabledChanged());
+            client.alertTable(alertParam(ep.database, schema, table, enableModel));
+            driver.execute("INSERT INTO \"" + schema + "\".\"" + table + "\" (id) VALUES (2)");
+            long yCount = ((Number) scalar(driver, "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\""
+                    + audit + "\" WHERE v = 'y'")).longValue();
+            assertEquals("重新启用后应执行新定义", 1, yCount);
+        } finally {
+            if (client != null) {
+                try {
+                    client.executeSqlSimple(ep.database, null,
+                            "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+                } catch (Exception ignored) {
+                }
+                closeQuietly(client);
+            }
+        }
+    }
+
+    /**
      * PostgreSQL：多个触发器共用同一个自定义函数时，编辑/删除其中一个不得误删共享函数
      */
     @Test
