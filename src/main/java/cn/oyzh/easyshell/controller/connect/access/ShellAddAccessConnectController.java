@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.access;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -91,9 +92,16 @@ public class ShellAddAccessConnectController extends StageController {
      */
     @FXML
     private void testConnect() {
-        ShellConnect connect = this.buildConnect();
-        if (connect != null) {
-            ShellConnectUtil.testConnect(this.stage, connect, connect.connectTimeOutMs());
+        try {
+            ShellConnect connect = this.buildConnect();
+            if (connect != null) {
+                ShellConnectUtil.testConnect(this.stage, connect, connect.connectTimeOutMs());
+            }
+        } catch (Throwable ex) {
+            // 测试连接是 FXML onAction 回调，异常若逃逸会被包装成 InvocationTargetException
+            // 由全局处理器吞掉，表现为「点击测试无反应」；这里显式捕获并弹出可读错误。
+            JulLog.error("Access testConnect error", ex);
+            MessageBox.exception(ex, this.getWindow());
         }
     }
 
