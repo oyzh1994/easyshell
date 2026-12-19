@@ -1348,6 +1348,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         V.VIEW_NAME,
+                        V.READ_ONLY,
                         %s,
                         %s,
                         C.COMMENTS AS TABLE_COMMENT,
@@ -1389,7 +1390,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setSecurityType(resultSet.getString("SECURITY_TYPE"));
-                view.setUpdatable(true);
+                String readOnly = resultSet.getString("READ_ONLY");
+                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -1445,6 +1447,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             StringBuilder sql = new StringBuilder("""
                     SELECT
                         V.VIEW_NAME,
+                        V.READ_ONLY,
                         %s,
                         %s,
                         C.COMMENTS AS TABLE_COMMENT,
@@ -1487,7 +1490,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setSecurityType(resultSet.getString("SECURITY_TYPE"));
-                view.setUpdatable(true);
+                String readOnly = resultSet.getString("READ_ONLY");
+                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
                 list.add(view);
             }
             // 关闭连接和释放资源

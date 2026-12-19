@@ -13,10 +13,15 @@ import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,6 +42,7 @@ public final class ShellAccessJetHelper {
     private static final String MSYS_OBJECTS = "MSysObjects";
     private static final String MSYS_QUERIES = "MSysQueries";
     private static final String DATABASE_BUILDER = "shaded.io.github.spannm.jackcess.DatabaseBuilder";
+    private static final String TABLE_DESCRIPTION_PROP = "Description";
     private static final Pattern SELECT_PATTERN = Pattern.compile("(?is)^SELECT\\s+(.*?)\\s+FROM\\s+(.*)$");
     private static final Pattern ALIAS_PATTERN = Pattern.compile("(?is)^(.+)\\s+AS\\s+([^\\s]+)$");
     private static final Pattern CREATE_VIEW_PATTERN = Pattern.compile("(?is)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?VIEW\\s+[^\\s]+\\s+AS\\s+(.*)$");
@@ -137,6 +143,328 @@ public final class ShellAccessJetHelper {
             closeDatabase(database);
         }
         return entries;
+    }
+
+    /**
+     * 查询原始行快照
+     * <p>
+     * 保存 MSysObjects 查询行与对应 MSysQueries 行的原始列值，用于临时摘除依赖查询
+     * 后原样恢复，避免重新解析 SQL 造成定义细节丢失。
+     *
+     * @param objectRow  MSysObjects 查询行
+     * @param queryRows  MSysQueries 行列表
+     */
+    public record QuerySnapshot(Map<String, Object> objectRow, List<Map<String, Object>> queryRows) {
+    }
+
+    /**
+     * 列出依赖指定表的查询名称（含依赖这些查询的其他查询）
+     * <p>
+     * 仅基于只读读取到的 SELECT 查询定义做名称引用判断，返回按依赖层级从底向上的顺序
+     * （直接引用表的查询在前，引用这些查询的视图在后）。
+     *
+     * @param views     全部 SELECT 查询
+     * @param tableName 表名称
+     * @return 依赖该表的查询名称列表
+     */
+    public static List<String> dependentViewNames(List<ViewEntry> views, String tableName) {
+        if (views == null || views.isEmpty() || StringUtil.isBlank(tableName)) {
+            return List.of();
+        }
+        Set<String> targets = new HashSet<>();
+        targets.add(tableName.toLowerCase(Locale.ROOT));
+        List<String> result = new ArrayList<>();
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (ViewEntry view : views) {
+                if (view == null || StringUtil.isBlank(view.name()) || StringUtil.isBlank(view.definition())) {
+                    continue;
+                }
+                if (containsIgnoreCase(result, view.name())) {
+                    continue;
+                }
+                if (referencesAny(view.definition(), targets)) {
+                    result.add(view.name());
+                    targets.add(view.name().toLowerCase(Locale.ROOT));
+                    changed = true;
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean containsIgnoreCase(Collection<String> values, String target) {
+        for (String value : values) {
+            if (StringUtil.equalsIgnoreCase(value, target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean referencesAny(String definition, Collection<String> names) {
+        for (String name : names) {
+            if (StringUtil.isBlank(name)) {
+                continue;
+            }
+            String quoted = Pattern.quote(name);
+            if (Pattern.compile("(?i)(?<![A-Za-z0-9_$])" + quoted + "(?![A-Za-z0-9_$])")
+                    .matcher(definition).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 临时摘除指定查询并返回原始行快照
+     *
+     * @param path   文件路径
+     * @param loader 驱动类加载器
+     * @param names  查询名称
+     * @return 原始行快照
+     */
+    public static List<QuerySnapshot> detachQueries(Path path, ClassLoader loader, Collection<String> names) {
+        List<QuerySnapshot> snapshots = new ArrayList<>();
+        if (names == null || names.isEmpty()) {
+            return snapshots;
+        }
+        Object database = null;
+        try {
+            database = openDatabase(loader, path, false);
+            Object objects = systemTable(database, MSYS_OBJECTS);
+            Object queries = systemTable(database, MSYS_QUERIES);
+            List<Object> matchedRows = new ArrayList<>();
+            for (String name : names) {
+                if (StringUtil.isBlank(name)) {
+                    continue;
+                }
+                Object row = findQueryRow(objects, name);
+                if (row == null) {
+                    continue;
+                }
+                Object idValue = mapValue(row, "Id");
+                if (!(idValue instanceof Number number)) {
+                    continue;
+                }
+                int id = number.intValue();
+                List<Map<String, Object>> queryRows = new ArrayList<>();
+                for (Object queryRow : rows(queries)) {
+                    Object objectId = mapValue(queryRow, "ObjectId");
+                    if (objectId instanceof Number value && value.intValue() == id) {
+                        queryRows.add(copyRow(queryRow));
+                    }
+                }
+                snapshots.add(new QuerySnapshot(copyRow(row), queryRows));
+                matchedRows.add(row);
+            }
+            for (Object row : matchedRows) {
+                Object idValue = mapValue(row, "Id");
+                if (idValue instanceof Number number) {
+                    deleteQueryRows(queries, number.intValue());
+                }
+                deleteRow(objects, row);
+            }
+            flush(database);
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (Throwable ex) {
+            throw new ShellException("Detach Access views failed: " + ex.getMessage(), ex);
+        } finally {
+            closeDatabase(database);
+        }
+        return snapshots;
+    }
+
+    /**
+     * 按原始行快照恢复查询
+     *
+     * @param path      文件路径
+     * @param loader    驱动类加载器
+     * @param snapshots 原始行快照
+     */
+    public static void attachQueries(Path path, ClassLoader loader, List<QuerySnapshot> snapshots) {
+        if (snapshots == null || snapshots.isEmpty()) {
+            return;
+        }
+        Object database = null;
+        try {
+            database = openDatabase(loader, path, false);
+            Object objects = systemTable(database, MSYS_OBJECTS);
+            Object queries = systemTable(database, MSYS_QUERIES);
+            for (QuerySnapshot snapshot : snapshots) {
+                if (snapshot == null || snapshot.objectRow() == null) {
+                    continue;
+                }
+                Object idValue = snapshot.objectRow().get("Id");
+                if (!(idValue instanceof Number number)) {
+                    continue;
+                }
+                int id = number.intValue();
+                // 恢复时沿用原 Id，保证 MSysQueries.ObjectId 等内部引用不变
+                if (findQueryRow(objects, String.valueOf(snapshot.objectRow().get("Name"))) != null) {
+                    continue;
+                }
+                addRow(objects, new HashMap<>(snapshot.objectRow()));
+                if (snapshot.queryRows() != null) {
+                    insertQueryRows(queries, id, snapshot.queryRows(), null);
+                }
+            }
+            flush(database);
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (Throwable ex) {
+            throw new ShellException("Attach Access views failed: " + ex.getMessage(), ex);
+        } finally {
+            closeDatabase(database);
+        }
+    }
+
+    private static Map<String, Object> copyRow(Object row) {
+        Map<String, Object> copy = new LinkedHashMap<>();
+        if (row instanceof Map<?, ?> map) {
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                if (entry.getKey() != null) {
+                    copy.put(String.valueOf(entry.getKey()), entry.getValue());
+                }
+            }
+        }
+        return copy;
+    }
+
+    /**
+     * 读取表的说明属性
+     * <p>
+     * UCanAccess 不读取也不写回 Access 表属性 Description，这里直接通过 Jackcess
+     * 读取 Jet 表属性；只读打开，可与当前连接并存。
+     *
+     * @param path       文件路径
+     * @param loader     驱动类加载器
+     * @param tableNames 表名称集合
+     * @return 表名称到说明的映射（无说明的表不在结果中）
+     */
+    public static Map<String, String> readTableDescriptions(Path path, ClassLoader loader,
+                                                            Collection<String> tableNames) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (loader == null || path == null || tableNames == null || tableNames.isEmpty()) {
+            return result;
+        }
+        Object database = null;
+        try {
+            database = openDatabase(loader, path, true);
+            for (String tableName : tableNames) {
+                if (StringUtil.isBlank(tableName)) {
+                    continue;
+                }
+                try {
+                    Object table = invoke(database, "getTable", tableName);
+                    Object properties = invoke(table, "getProperties");
+                    Object value = invoke(properties, "getValue", TABLE_DESCRIPTION_PROP);
+                    if (value != null && StringUtil.isNotBlank(String.valueOf(value))) {
+                        result.put(tableName, String.valueOf(value));
+                    }
+                } catch (Throwable ex) {
+                    JulLog.debug("Read Access table description failed: table={}, {}", tableName, ex.getMessage());
+                }
+            }
+        } catch (Throwable ex) {
+            JulLog.debug("Read Access table descriptions failed: {}", ex.getMessage());
+        } finally {
+            closeDatabase(database);
+        }
+        return result;
+    }
+
+    /**
+     * 写入表的说明属性
+     * <p>
+     * 说明为空时移除 Description 属性；仅操作 Description（MEMO 类型）属性，
+     * 实测 ValidationRule 等 DDL 类型属性会导致 UCanAccess 后续写行报 FIXME，不能触碰。
+     *
+     * @param path        文件路径
+     * @param loader      驱动类加载器
+     * @param tableName   表名称
+     * @param description 表说明（为空表示清除）
+     */
+    public static void writeTableDescription(Path path, ClassLoader loader, String tableName,
+                                             String description) {
+        AccessDdlUtil.requireName(tableName);
+        Object database = null;
+        try {
+            database = openDatabase(loader, path, false);
+            Object table = invoke(database, "getTable", tableName);
+            Object properties = invoke(table, "getProperties");
+            if (StringUtil.isBlank(description)) {
+                try {
+                    invoke(properties, "remove", TABLE_DESCRIPTION_PROP);
+                } catch (Throwable ignored) {
+                    // 属性不存在时忽略
+                }
+            } else {
+                invoke(properties, "put", TABLE_DESCRIPTION_PROP, description.trim());
+            }
+            invoke(properties, "save");
+            flush(database);
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (Throwable ex) {
+            throw new ShellException("Write Access table description failed: " + ex.getMessage(), ex);
+        } finally {
+            closeDatabase(database);
+        }
+    }
+
+    /**
+     * 移除表自身持有的关系记录（外键指向其他表）
+     * <p>
+     * UCanAccess 删除带外键的表后，Jet 的 MSysRelationships 行不会被清理；随后删除被引用表
+     * 会因悬空关系报 {@code Reference to missing table}。删除表前先移除该表作为从表的
+     * 关系行，表本身即将删除，不影响其他表的外键约束。
+     *
+     * @param path       文件路径
+     * @param loader     驱动类加载器
+     * @param tableNames 待删除的表名集合
+     * @return 移除的关系行数量
+     */
+    public static int detachTableRelationships(Path path, ClassLoader loader, Collection<String> tableNames) {
+        if (tableNames == null || tableNames.isEmpty()) {
+            return 0;
+        }
+        Set<String> targets = new HashSet<>();
+        for (String tableName : tableNames) {
+            if (StringUtil.isNotBlank(tableName)) {
+                targets.add(tableName.toLowerCase(Locale.ROOT));
+            }
+        }
+        if (targets.isEmpty()) {
+            return 0;
+        }
+        Object database = null;
+        try {
+            database = openDatabase(loader, path, false);
+            Object relationships = systemTable(database, "MSysRelationships");
+            List<Object> matched = new ArrayList<>();
+            for (Object row : rows(relationships)) {
+                Object object = mapValue(row, "szObject");
+                if (object != null && targets.contains(String.valueOf(object).toLowerCase(Locale.ROOT))) {
+                    matched.add(row);
+                }
+            }
+            for (Object row : matched) {
+                deleteRow(relationships, row);
+            }
+            if (!matched.isEmpty()) {
+                flush(database);
+            }
+            return matched.size();
+        } catch (ShellException ex) {
+            throw ex;
+        } catch (Throwable ex) {
+            throw new ShellException("Detach Access table relationships failed: " + ex.getMessage(), ex);
+        } finally {
+            closeDatabase(database);
+        }
     }
 
     /**
@@ -321,10 +649,13 @@ public final class ShellAccessJetHelper {
             if (!(registry instanceof Map<?, ?> map)) {
                 return;
             }
-            String target = normalizeKey(path.toAbsolutePath().normalize().toString());
+            // 5.4.0 起 registry 键为 File.getCanonicalPath()，macOS 临时目录存在
+            // /var -> /private/var 符号链接，必须同样按规范路径比较才能命中
+            String target = canonicalKey(path.toFile());
             List<Object> matched = new ArrayList<>();
             for (Object key : new ArrayList<>(map.keySet())) {
-                if (key != null && normalizeKey(String.valueOf(key)).equalsIgnoreCase(target)) {
+                if (key != null && canonicalKey(new java.io.File(String.valueOf(key)))
+                        .equalsIgnoreCase(target)) {
                     matched.add(key);
                 }
             }
@@ -333,6 +664,14 @@ public final class ShellAccessJetHelper {
             }
         } catch (Throwable ex) {
             JulLog.debug("Invalidate UCanAccess registry failed: {}", ex.getMessage());
+        }
+    }
+
+    private static String canonicalKey(java.io.File file) {
+        try {
+            return normalizeKey(file.getCanonicalPath());
+        } catch (Exception ex) {
+            return normalizeKey(file.toPath().toAbsolutePath().normalize().toString());
         }
     }
 
@@ -483,8 +822,67 @@ public final class ShellAccessJetHelper {
     }
 
     private static Object invoke(Object target, String name, Object... args) throws Exception {
-        Method method = method(target.getClass(), name, args.length);
+        Method method = methodForArgs(target.getClass(), name, args);
         return method.invoke(target, args);
+    }
+
+    /**
+     * 按名称与参数类型选择重载方法，避免仅按参数个数误选同参数个数的重载
+     * （如 Jackcess {@code getTable(String)} 与 {@code getTable(int)}）。
+     */
+    private static Method methodForArgs(Class<?> type, String name, Object[] args) throws NoSuchMethodException {
+        for (Method method : type.getMethods()) {
+            if (method.getName().equals(name) && method.getParameterCount() == args.length
+                    && argsMatch(method.getParameterTypes(), args)) {
+                method.setAccessible(true);
+                return method;
+            }
+        }
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                if (method.getName().equals(name) && method.getParameterCount() == args.length
+                        && argsMatch(method.getParameterTypes(), args)) {
+                    method.setAccessible(true);
+                    return method;
+                }
+            }
+        }
+        throw new NoSuchMethodException(type.getName() + "#" + name + "/" + args.length);
+    }
+
+    /**
+     * 判断实参是否可赋给目标参数类型（支持基本类型装箱匹配）
+     */
+    private static boolean argsMatch(Class<?>[] types, Object[] args) {
+        for (int i = 0; i < types.length; i++) {
+            Object arg = args[i];
+            Class<?> type = types[i];
+            if (arg == null) {
+                if (type.isPrimitive()) {
+                    return false;
+                }
+                continue;
+            }
+            if (type.isPrimitive()) {
+                Class<?> boxed = switch (type.getName()) {
+                    case "int" -> Integer.class;
+                    case "long" -> Long.class;
+                    case "short" -> Short.class;
+                    case "byte" -> Byte.class;
+                    case "boolean" -> Boolean.class;
+                    case "char" -> Character.class;
+                    case "float" -> Float.class;
+                    case "double" -> Double.class;
+                    default -> type;
+                };
+                if (!boxed.isInstance(arg)) {
+                    return false;
+                }
+            } else if (!type.isInstance(arg)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Method method(Class<?> type, String name, int parameterCount) throws NoSuchMethodException {

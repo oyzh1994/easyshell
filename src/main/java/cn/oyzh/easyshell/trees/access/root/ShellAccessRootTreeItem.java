@@ -71,8 +71,8 @@ public class ShellAccessRootTreeItem extends ShellAccessTreeItem<ShellDBRootTree
 
     @Override
     public String dbName() {
-        String name = this.connectName();
-        return StringUtil.isBlank(name) ? "access" : name;
+        ShellAccessClient client = this.client();
+        return client == null ? ShellAccessClient.DEFAULT_DB_NAME : client.scopeName();
     }
 
     @Override

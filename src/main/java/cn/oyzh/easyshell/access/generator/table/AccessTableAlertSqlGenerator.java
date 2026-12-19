@@ -58,7 +58,25 @@ public class AccessTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         List<DBColumn> retainedColumns = AccessDdlUtil.effectiveColumns(param.getColumns());
         List<? extends DBCheck> checks = param.hasCheck() ? param.getChecks() : null;
         List<? extends DBForeignKey> foreignKeys = param.hasForeignKey() ? param.getForeignKeys() : null;
-        script.append(AccessTableCreateSqlGenerator.createTable(temporaryName, retainedColumns, checks, foreignKeys))
+        List<DBIndex> uniqueIndexes = new ArrayList<>();
+        List<DBIndex> plainIndexes = new ArrayList<>();
+        if (param.hasIndex() && param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index == null || index.isDeleted()) {
+                    continue;
+                }
+                if (AccessDdlUtil.isUniqueConstraintIndex(index)) {
+                    AccessIndex copy = new AccessIndex();
+                    copy.copyIndex(index);
+                    copy.setTableName(temporaryName);
+                    uniqueIndexes.add(copy);
+                } else {
+                    plainIndexes.add(index);
+                }
+            }
+        }
+        script.append(AccessTableCreateSqlGenerator.createTable(temporaryName, retainedColumns, checks,
+                        foreignKeys, uniqueIndexes))
                 .append(";\n");
         List<String> targetColumns = new ArrayList<>();
         List<String> sourceColumns = new ArrayList<>();
@@ -78,18 +96,13 @@ public class AccessTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         script.append("DROP TABLE ").append(AccessDdlUtil.quote(originalName)).append(";\n");
         script.append("ALTER TABLE ").append(AccessDdlUtil.quote(temporaryName))
                 .append(" RENAME TO ").append(AccessDdlUtil.quote(tableName)).append(";\n");
-        if (param.hasIndex() && param.getIndexes() != null) {
-            for (DBIndex index : param.getIndexes()) {
-                if (index == null || index.isDeleted()) {
-                    continue;
-                }
-                AccessIndex copy = new AccessIndex();
-                copy.copy((AccessIndex) index);
-                copy.setTableName(tableName);
-                String definition = AccessDdlUtil.indexDefinition(copy, tableName);
-                if (StringUtil.isNotBlank(definition)) {
-                    script.append(definition).append(";\n");
-                }
+        for (DBIndex index : plainIndexes) {
+            AccessIndex copy = new AccessIndex();
+            copy.copyIndex(index);
+            copy.setTableName(tableName);
+            String definition = AccessDdlUtil.indexDefinition(copy, tableName);
+            if (StringUtil.isNotBlank(definition)) {
+                script.append(definition).append(";\n");
             }
         }
         this.sqlBuilder.append(script.toString().trim());

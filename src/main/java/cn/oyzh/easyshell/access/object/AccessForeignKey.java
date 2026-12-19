@@ -12,9 +12,6 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyUpdatePolicyComboBox;
 import javafx.scene.control.ComboBox;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
  * Microsoft Access 外键。
  *
@@ -64,28 +61,8 @@ public class AccessForeignKey extends ShellDBForeignKeyBase implements DBForeign
      * @return 约束 SQL
      */
     public String toConstraintSql() {
-        StringBuilder sql = new StringBuilder();
-        if (StringUtil.isNotBlank(this.getName())) {
-            sql.append("CONSTRAINT ").append(AccessDdlUtil.quote(this.getName())).append(' ');
-        }
-        List<String> columns = this.getColumns();
-        sql.append("FOREIGN KEY (");
-        if (CollectionUtil.isNotEmpty(columns)) {
-            sql.append(columns.stream().map(AccessDdlUtil::quote).collect(Collectors.joining(", ")));
-        }
-        sql.append(") REFERENCES ").append(AccessDdlUtil.quote(this.getReferencedTable()));
-        List<String> referencedColumns = this.getReferencedColumns();
-        if (CollectionUtil.isNotEmpty(referencedColumns)) {
-            sql.append(" (").append(referencedColumns.stream().map(AccessDdlUtil::quote)
-                    .collect(Collectors.joining(", "))).append(')');
-        }
-        if (StringUtil.isNotBlank(this.getDeletePolicy())) {
-            sql.append(" ON DELETE ").append(this.getDeletePolicy());
-        }
-        if (StringUtil.isNotBlank(this.getUpdatePolicy())) {
-            sql.append(" ON UPDATE ").append(this.getUpdatePolicy());
-        }
-        return sql.toString();
+        // 统一走 AccessDdlUtil，确保外键动作策略与建表/重建 DDL 保持一致（Access 仅输出 CASCADE）
+        return AccessDdlUtil.foreignKeyDefinition(this);
     }
 
     @Override

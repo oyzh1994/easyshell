@@ -81,4 +81,26 @@ public class ShellDataExportWrapSelectedTest {
         assertTrue("Mongo 导出包装后应保留选中状态", wrapped.isSelected());
         assertEquals("query_result", wrapped.getName());
     }
+
+    /**
+     * Access 查询导出包装后保留选中状态与导出配置
+     */
+    @Test
+    public void accessWrapKeepsSelected() {
+        cn.oyzh.easyshell.data.access.dto.AccessDataExportTable origin =
+                new cn.oyzh.easyshell.data.access.dto.AccessDataExportTable();
+        origin.setName("query_result");
+        origin.setFilePath("query_result.csv");
+        cn.oyzh.easyshell.access.object.AccessColumn column =
+                new cn.oyzh.easyshell.access.object.AccessColumn("id");
+        origin.columns(List.of(column));
+        origin.setSelected(true);
+        ShellDataExportTable wrapped = new cn.oyzh.easyshell.db.data.adapter.AccessDataAdapter()
+                .wrapExportTable(origin);
+        assertTrue("Access 查询导出包装后应保留选中状态", wrapped.isSelected());
+        assertEquals("query_result", wrapped.getName());
+        assertEquals("query_result.csv", wrapped.getFilePath());
+        assertEquals(1, wrapped.getColumns().size());
+        assertEquals(1, wrapped.getColumnSelected().size());
+    }
 }

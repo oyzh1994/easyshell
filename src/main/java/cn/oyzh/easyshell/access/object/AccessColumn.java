@@ -83,7 +83,8 @@ public class AccessColumn extends ShellDBColumnBase implements DBColumn, ObjectC
                 || type.equals("BLOB") || type.equals("LONGVARBINARY")) {
             return false;
         }
-        return super.supportText() || type.equals("COUNTER") || type.equals("MEMO");
+        // COUNTER 是整数自增主键，不是文本；MEMO 属于长文本
+        return super.supportText() || type.equals("MEMO");
     }
 
     @Override
@@ -93,7 +94,8 @@ public class AccessColumn extends ShellDBColumnBase implements DBColumn, ObjectC
                 || type.equals("BLOB") || type.equals("LONGVARBINARY")) {
             return false;
         }
-        return super.supportString() || type.equals("COUNTER") || type.equals("MEMO");
+        // COUNTER 是整数自增主键，不是字符串；MEMO 属于长文本
+        return super.supportString() || type.equals("MEMO");
     }
 
     @Override

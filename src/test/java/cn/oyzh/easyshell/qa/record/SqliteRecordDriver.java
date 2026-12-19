@@ -118,6 +118,16 @@ public class SqliteRecordDriver implements RecordDriver {
         return "\"" + name + "\"";
     }
 
+    /**
+     * SQLite 视图原生不支持直接写入，需 INSTEAD OF 触发器才可写，矩阵按只读视图验证。
+     *
+     * @return 固定返回 false
+     */
+    @Override
+    public boolean supportsUpdatableView() {
+        return false;
+    }
+
     @Override
     public String autoIncrementColumnDdl() {
         return "\"ID\" INTEGER PRIMARY KEY AUTOINCREMENT";

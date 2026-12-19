@@ -20,6 +20,7 @@ import cn.oyzh.easyshell.fx.access.AccessDatabaseFileField;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
+import cn.oyzh.easyshell.access.object.AccessColumn;
 import cn.oyzh.easyshell.access.object.AccessRecord;
 import cn.oyzh.easyshell.access.object.AccessRecordFilter;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
@@ -52,6 +53,7 @@ import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBDataUtil;
+import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.view.DBViewBase;
 import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph;
@@ -123,7 +125,7 @@ public class ShellAccessArchitectureTest {
             "shell.access.file", "shell.access.fileTip", "shell.access.openFileTitle",
             "shell.access.selectFile", "shell.access.fileNotExist", "shell.access.pathNotFile",
             "shell.access.invalidExtension", "shell.access.createIfMissing",
-            "shell.access.connectTimeout", "shell.access.readOnly");
+            "shell.access.connectTimeout", "shell.access.readOnly", "shell.access.tableDescription");
 
     @BeforeClass
     public static void setUpClass() {
@@ -131,7 +133,7 @@ public class ShellAccessArchitectureTest {
     }
 
     /**
-     * 客户端按连接类型正确分派，数据适配器显式不提供
+     * 客户端按连接类型正确分派，数据工作流适配器已注册
      */
     @Test
     public void testClientTypeRoutingAndDataAdapters() {
@@ -141,7 +143,17 @@ public class ShellAccessArchitectureTest {
         assertTrue(connect.isAccessType());
         assertFalse(connect.isJdbcType());
         assertTrue(ShellClientUtil.newClient(connect) instanceof ShellAccessClient);
-        assertNull(ShellDataAdapters.of(DBDialect.ACCESS));
+        cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter adapter = ShellDataAdapters.of(DBDialect.ACCESS);
+        assertNotNull("Access 数据工作流适配器必须注册", adapter);
+        assertEquals(DBDialect.ACCESS, adapter.getDialect());
+        assertNotNull("Access 数据能力必须注册", adapter.capabilities());
+        assertTrue(adapter.capabilities().supportExportFormat("sql"));
+        assertTrue(adapter.capabilities().supportExportFormat("csv"));
+        assertTrue(adapter.capabilities().supportImportFormat("csv"));
+        // 导出页第一步按能力隐藏不支持的格式，Access 不得出现 MongoDB 的 js 格式
+        assertFalse("Access 导出格式不应包含 js", adapter.capabilities().supportExportFormat("js"));
+        assertEquals("sql", adapter.capabilities().defaultExportFormat());
+        assertTrue(adapter.capabilities().exportFormats().stream().noneMatch("js"::equalsIgnoreCase));
         assertEquals(ShellPrototype.ACCESS, ShellDataAdapters.prototypeOf(DBDialect.ACCESS));
     }
 
@@ -215,9 +227,9 @@ public class ShellAccessArchitectureTest {
         assertEquals("Microsoft Access (UCanAccess)", access.getString("name"));
         assertEquals("ACCESS", access.getString("type"));
         assertEquals(List.of("jdbc"), access.getJSONArray("protocols").toJavaList(String.class));
-        assertEquals("io.github.spannm:ucanaccess:5.1.3@uber", access.getString("maven"));
-        assertEquals("5.1.3", access.getString("latestVersion"));
-        assertEquals("ucanaccess-5.1.3-uber.jar", access.getString("jarFile"));
+        assertEquals("io.github.spannm:ucanaccess:5.4.0@uber", access.getString("maven"));
+        assertEquals("5.4.0", access.getString("latestVersion"));
+        assertEquals("ucanaccess-5.4.0-uber.jar", access.getString("jarFile"));
         assertEquals("net.ucanaccess.jdbc.UcanaccessDriver", access.getString("driverClass"));
         assertEquals("declared", access.getString("dependencyMode"));
         assertTrue(access.getBooleanValue("autoDownload"));
@@ -507,6 +519,10 @@ public class ShellAccessArchitectureTest {
                 };
                 queryResult.setColumns(DBColumns.of(List.of(scopeColumn)));
                 assertEquals("SCOPE_DB", queryTarget.scope(queryResult));
+                // 查询结果页导出必须绑定导出操作，否则点击导出无任何反应
+                java.lang.reflect.Field exportOp = queryTarget.getClass().getDeclaredField("exportOp");
+                exportOp.setAccessible(true);
+                assertNotNull("Access 查询目标必须绑定导出操作", exportOp.get(queryTarget));
 
                 // 终端目标按 Access 原生分支创建 Access 终端
                 ShellTerminalTarget terminalTarget = ShellTerminalTargets.of(root);
@@ -551,6 +567,64 @@ public class ShellAccessArchitectureTest {
         String app = this.sourceText("cn/oyzh/easyshell/EasyShellApp.java");
         assertTrue(app.contains("DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init)"));
         ShellAccessColumnUtil.init();
+    }
+
+    /**
+     * 列类型能力按强类型登记：数值/布尔/日期不得退化为文本或字符串样式
+     */
+    @Test
+    public void testColumnTypeCapabilitiesMatchRealType() {
+        ShellAccessColumnUtil.init();
+        // 整数
+        AccessColumn integer = new AccessColumn();
+        integer.setType("INTEGER");
+        assertTrue(integer.supportInteger());
+        assertFalse(integer.supportText());
+        assertFalse(integer.supportString());
+        assertEquals(Color.valueOf("#D7EED0"), DBNodeUtil.getNodeBackground(integer));
+        // 小数
+        AccessColumn decimal = new AccessColumn();
+        decimal.setType("DECIMAL");
+        assertTrue(decimal.supportDigits());
+        assertFalse(decimal.supportText());
+        assertFalse(decimal.supportString());
+        assertEquals(Color.valueOf("#CDECFA"), DBNodeUtil.getNodeBackground(decimal));
+        // 布尔
+        AccessColumn bool = new AccessColumn();
+        bool.setType("BOOLEAN");
+        assertTrue(bool.supportBoolean());
+        assertFalse(bool.supportText());
+        assertFalse(bool.supportString());
+        assertEquals(Color.valueOf("#FAE1E4"), DBNodeUtil.getNodeBackground(bool));
+        // 日期时间
+        AccessColumn timestamp = new AccessColumn();
+        timestamp.setType("TIMESTAMP");
+        assertTrue(timestamp.supportTimestamp());
+        assertFalse(timestamp.supportText());
+        assertEquals(Color.valueOf("#F1E1F5"), DBNodeUtil.getNodeBackground(timestamp));
+        AccessColumn date = new AccessColumn();
+        date.setType("DATE");
+        assertFalse(date.supportText());
+        assertTrue(date.isDateType());
+        AccessColumn time = new AccessColumn();
+        time.setType("TIME");
+        assertFalse(time.supportText());
+        assertTrue(time.isTimeType());
+        // 文本类保持文本样式
+        AccessColumn varchar = new AccessColumn();
+        varchar.setType("VARCHAR");
+        assertTrue(varchar.supportText());
+        assertTrue(varchar.supportString());
+        assertEquals(Color.valueOf("#A1C9D1"), DBNodeUtil.getNodeBackground(varchar));
+        AccessColumn memo = new AccessColumn();
+        memo.setType("LONGVARCHAR");
+        assertTrue(memo.supportText());
+        assertEquals(Color.valueOf("#A1C9D1"), DBNodeUtil.getNodeBackground(memo));
+        // COUNTER 是整数自增主键，不能按文本处理
+        AccessColumn counter = new AccessColumn();
+        counter.setType("COUNTER");
+        assertFalse(counter.supportText());
+        assertFalse(counter.supportString());
     }
 
     /**

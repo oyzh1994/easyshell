@@ -1,0 +1,88 @@
+# Microsoft Access 测试环境（UCanAccess）
+
+Microsoft Access 是单文件数据库，通过 UCanAccess 纯 Java 驱动访问，**无需 Docker 容器、无需挂载文件**。
+一个 `.accdb` / `.mdb` 文件即一个库，单文件单连接、无 catalog/schema。本目录保留基准对象脚本供参考。
+
+## 1. 驱动
+
+```text
+Maven：io.github.spannm:ucanaccess:5.4.0@uber
+驱动类：net.ucanaccess.jdbc.UcanaccessDriver
+协议：jdbc
+URL 前缀：jdbc:ucanaccess://
+```
+
+EasyShell 中该驱动以 seed provider id `ucanaccess`、版本 `5.4.0`、来源 `remote` 注册，
+jar 放到 `~/.easyshell_dev/drivers/ucanaccess-remote-5.4.0/`（含 `ucanaccess-5.4.0-uber.jar` 与 `meta.json`）。
+
+## 2. 连接（EasyShell）
+
+添加连接 → 数据库 → Microsoft Access：
+
+```text
+数据库文件：/绝对路径/demo.accdb     （不存在时自动创建）
+用户：留空
+密码：留空（若库加密，在连接密码中填写）
+```
+
+连接环境（每行 `key=value`）：
+
+```properties
+createIfMissing=true
+```
+
+- 新建版本按扩展名自动选择：`.accdb` → `V2010`，`.mdb` → `V2003`；也可显式写 `newDatabaseVersion=V2010`。
+- 加密库可写 `password=xxx`；自定义 Jackcess 打开器可写 `jackcessOpener=全限定类名`。
+- `createIfMissing` 与 `readOnly` 是应用层控制项，不写入驱动 URL；其余参数以 `;key=value` 追加到 URL。
+
+生成的 JDBC URL 形如：
+
+```text
+jdbc:ucanaccess:///绝对路径/demo.accdb
+```
+
+## 3. 初始化测试对象
+
+1. 新建一个**不存在**的 `.accdb` 路径并建立连接（首次连接会创建空库文件）；
+2. 用「运行 SQL 文件」执行 `init.sql`；
+3. 刷新表节点。
+
+`init.sql` 创建三张表：
+
+- `dept_lookup`：部门字典，提供非自引用外键目标（主键、`code` 唯一）。
+- `object_test`：外键 `dept_id` → `dept_lookup.id`（`ON DELETE CASCADE`）、两条 CHECK（`status` 枚举、`amount >= 0`）、`code` 唯一键与两条普通索引；3 行样例数据。
+- `complex_types`：覆盖 SMALLINT / LONG / DOUBLE / DECIMAL / CURRENCY / TEXT / MEMO / YESNO / DATE / DATETIME / BINARY / VARBINARY / OLE，含中文、emoji、单引号、斜杠等特殊字符，以及空串与 NULL 样例；3 行数据。
+
+> 重复初始化：UCanAccess 5.4.0 的 `DROP TABLE IF EXISTS` 对已存在的表清理不彻底（留幽灵元数据，随后同名 CREATE 失败）。
+> 因此重跑前请**删除 `.accdb` 文件重新建库**，或在 EasyShell 表节点上先删除相关表再执行脚本（客户端删除走元数据检测，可正确清理）。
+
+## 4. 能力说明与方言坑
+
+Access 能力有限，以下对象在本项目中经 Jackcess 反射对齐或按能力省略：
+
+- **视图**：以保存的 SELECT 查询表达，需经 EasyShell 视图设计页写入（Jackcess 操作 `MSysQueries`）；UCanAccess 的 SQL **不支持** `CREATE VIEW` / `DROP VIEW`，故脚本不含视图。
+- **触发器 / 函数 / 过程 / 序列 / 事件 / 独立类型**：不支持，脚本省略。
+- **布尔**：用 `YESNO`；`BIT` 列插入 `TRUE/FALSE` 在 UCanAccess 5.4.0 会报 `General error`，不要使用。
+- **时间**：用 `DATETIME`；`TIME` 列插入 `#09:30:00#` 会触发类型转换异常。
+- **外键**：使用普通两表引用；UCanAccess 对自引用外键 + `ON DELETE CASCADE` 建表后首次写入会损坏连接，脚本不采用。
+- **SQL 执行**：驱动不支持一次 `Statement.execute` 执行多语句，EasyShell 客户端按分号拆分逐条执行（本脚本即按此方式组织）。
+- **二进制**：`BINARY(n)` / `VARBINARY(n)` 可用 `X'DEADBEEF'` 字面量写入；`OLE` 建议用参数化 `setBytes`。
+- **只读取决于客户端**：驱动忽略 `readOnly`，由客户端强制拦截写操作。
+
+## 5. 验证
+
+在 EasyShell 中连接后执行：
+
+```sql
+SELECT COUNT(*) FROM object_test;   -- 3
+SELECT COUNT(*) FROM complex_types; -- 3
+SELECT c_text, c_bool, c_datetime FROM complex_types WHERE id = 1;
+```
+
+## 6. 清理
+
+直接删除文件即可：
+
+```bash
+rm -f demo.accdb
+```

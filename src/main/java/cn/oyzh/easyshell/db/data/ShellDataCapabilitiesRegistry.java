@@ -117,6 +117,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, H2_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.SQLITE, new ShellDataCapabilities(DBDialect.SQLITE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.ACCESS, new ShellDataCapabilities(DBDialect.ACCESS,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,
                 "base.collectionName", MONGO_EXPORT_FORMATS, MONGO_IMPORT_FORMATS, MONGO_OBJECTS, "js", "js", true));
         return map;

@@ -27,6 +27,7 @@ import cn.oyzh.easyshell.access.object.AccessView;
 import cn.oyzh.easyshell.access.query.AccessExecuteResult;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.access.ShellAccessDataUtil;
+import cn.oyzh.easyshell.util.access.ShellAccessViewUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBSchema;
@@ -119,7 +120,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -158,7 +158,15 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
 
     private final ShellConnect shellConnect;
 
-    protected ShellAccessConnManager connManager;
+    protected volatile ShellAccessConnManager connManager;
+
+    /**
+     * 驱动隔离类加载器缓存
+     * <p>
+     * releaseForJetWrite 会关闭并置空 connManager，之后若连续进行 Jackcess 写入，
+     * 仍需要原驱动类加载器来加载 shaded Jackcess，不能退回上下文类加载器。
+     */
+    private ClassLoader jetDriverLoader;
 
     private Map<String, Object> properties;
 
@@ -212,16 +220,34 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
      */
     @Override
     public Connection connection(String database, String schema) throws Exception {
-        return this.connection();
+        Connection connection = this.connection();
+        if (connection == null) {
+            throw new ShellException("Access connection is unavailable");
+        }
+        return connection;
     }
 
     @Override
-    public ShellAccessConnManager getConnManager() {
-        if (this.connManager == null) {
-            this.connManager = new ShellAccessConnManager();
-            this.connManager.setConfig(ShellAccessHelper.connConfig(this.shellConnect));
+    public synchronized ShellAccessConnManager getConnManager() {
+        ShellAccessConnManager manager = this.connManager;
+        if (manager == null) {
+            manager = this.createConnManager();
+            manager.setConfig(ShellAccessHelper.connConfig(this.shellConnect));
+            // 配置完成后再发布到字段，避免并发线程看到未配置（config == null）的管理器：
+            // DBConnManager.connection() 在 config == null 时返回 null，曾导致
+            // selectColumns 偶发 "connection is null" 空指针。
+            this.connManager = manager;
         }
-        return this.connManager;
+        return manager;
+    }
+
+    /**
+     * 创建 Access 连接管理器
+     *
+     * @return 连接管理器
+     */
+    protected ShellAccessConnManager createConnManager() {
+        return new ShellAccessConnManager();
     }
 
     @Override
@@ -375,12 +401,31 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 默认作用域名称（连接名为空时使用，与 Access 树根节点 dbName 保持一致）
+     */
+    public static final String DEFAULT_DB_NAME = "access";
+
+    /**
      * 获取当前连接的 catalog
      *
      * @return catalog
      */
     public String currentCatalog() {
         return null;
+    }
+
+    /**
+     * 获取 Access 作用域名称
+     * <p>
+     * Access 为单文件库，没有库/模式层级，作用域取连接名；记录页按
+     * 「作用域:表名」注册监听器，字段元数据必须回填同一作用域名称，
+     * 否则单元格改完「应用」按钮一直是禁用状态。
+     *
+     * @return 作用域名称
+     */
+    public String scopeName() {
+        String name = this.connectName();
+        return StringUtil.isBlank(name) ? DEFAULT_DB_NAME : name;
     }
 
     /**
@@ -504,6 +549,21 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                     tables.add((T) table);
                 }
             }
+            // 表说明保存在 Jet 表属性 Description 中，UCanAccess 元数据不读取；
+            // 表设计页/克隆按表名读取或全量读取时补充回显，普通列表查询不额外打开文件
+            if (!tables.isEmpty() && (param.isFull() || StringUtil.isNotBlank(param.getTableName()))) {
+                List<String> tableNames = new ArrayList<>();
+                for (T table : tables) {
+                    tableNames.add(table.getName());
+                }
+                Map<String, String> descriptions = ShellAccessJetHelper.readTableDescriptions(
+                        this.accessFilePath(), ShellAccessJetHelper.driverClassLoader(connection), tableNames);
+                for (T table : tables) {
+                    if (table instanceof AccessTable accessTable) {
+                        accessTable.setDescription(descriptions.get(table.getName()));
+                    }
+                }
+            }
             // 等元数据结果集关闭后再补充 DDL，避免部分驱动不允许同一连接多结果集并存
             if (param.isFull()) {
                 for (T table : tables) {
@@ -576,6 +636,18 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                     view.setDefinition(entry.getValue());
                     view.setCreateDefinition(AccessViewCreateSqlGenerator.createView(entry.getKey(), entry.getValue()));
                     views.add((T) view);
+                }
+            }
+            // 简单单表查询视图可经 UCanAccess 直接写入，复杂查询保持只读。
+            for (T view : views) {
+                if (view instanceof AccessView accessView) {
+                    String definition = accessView.getDefinition();
+                    if (StringUtil.isBlank(definition)) {
+                        definition = jetDefinitions.get(accessView.getName() == null ? ""
+                                : accessView.getName().toLowerCase(Locale.ROOT));
+                    }
+                    accessView.setUpdatable(StringUtil.isNotBlank(definition)
+                            && StringUtil.isNotBlank(ShellAccessViewUtil.updatableTable(definition)));
                 }
             }
             if (param.isFull()) {
@@ -842,12 +914,14 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(definition)) {
                 view.setDefinition(definition);
                 view.setCreateDefinition(AccessViewCreateSqlGenerator.createView(view.getName(), definition));
+                view.setUpdatable(StringUtil.isNotBlank(ShellAccessViewUtil.updatableTable(definition)));
                 return;
             }
             definition = this.viewSelectDefinition(connection, catalog, schema, view.getName());
             if (StringUtil.isNotBlank(definition)) {
                 view.setDefinition(definition);
                 view.setCreateDefinition(AccessViewCreateSqlGenerator.createViewPreview(view.getName(), definition));
+                view.setUpdatable(StringUtil.isNotBlank(ShellAccessViewUtil.updatableTable(definition)));
             }
         } catch (Exception ex) {
             JulLog.debug("Access view DDL unavailable for {}: {}", view.getName(), ex.getMessage());
@@ -1048,6 +1122,11 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isBlank(column.getDbName())) {
                         column.setDbName(catalog);
                     }
+                    if (StringUtil.isBlank(column.getDbName())) {
+                        // UCanAccess 的 TABLE_CAT 恒为 null，且 applyScope 会清空参数里的作用域；
+                        // 记录页按「作用域:表名」查找变更监听器，这里统一回填连接作用域名。
+                        column.setDbName(this.scopeName());
+                    }
                     column.setSchema(getString(resultSet, "TABLE_SCHEM"));
                     column.setTableName(getString(resultSet, "TABLE_NAME"));
                     if (StringUtil.isBlank(column.getTableName())) {
@@ -1082,7 +1161,146 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
-        return this.selectColumns(param);
+//        return this.selectColumnsWithQueryFallback(param);
+        List<DBColumn> columns = this.selectColumnsWithQueryFallback(param);
+        this.applyViewUpdateKeyColumns(param, columns);
+        return columns;
+    }
+
+    /**
+     * 为可更新视图回填基础表的主键/自增标记
+     * <p>
+     * UCanAccess 的查询结果集元数据不包含主键信息，可更新视图需要借助基础表元数据
+     * 还原主键列，记录页才能按主键更新、删除并回填新增生成键。
+     *
+     * @param param   字段查询参数
+     * @param columns 视图字段
+     */
+    private void applyViewUpdateKeyColumns(DBColumnSelectParam param, List<DBColumn> columns) {
+        if (CollectionUtil.isEmpty(columns) || StringUtil.isBlank(param.getTableName())) {
+            return;
+        }
+        try {
+            String definition = this.accessViewDefinition(param.getTableName());
+            String tableName = ShellAccessViewUtil.updatableTable(definition);
+            if (StringUtil.isBlank(tableName)) {
+                return;
+            }
+            List<DBColumn> baseColumns = this.selectColumns(new DBColumnSelectParam(null, null, tableName));
+            for (DBColumn column : columns) {
+                for (DBColumn baseColumn : baseColumns) {
+                    if (StringUtil.equalsIgnoreCase(column.getName(), baseColumn.getName())) {
+                        if (baseColumn.isPrimaryKey()) {
+                            column.setPrimaryKey(true);
+                        }
+                        if (baseColumn.isAutoIncrement()) {
+                            column.setAutoIncrement(true);
+                        }
+                        break;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Apply Access view key columns failed: {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * 读取视图定义文本
+     *
+     * @param viewName 视图名称
+     * @return 视图定义，读取失败时返回 null
+     */
+    private String accessViewDefinition(String viewName) {
+        if (StringUtil.isBlank(viewName)) {
+            return null;
+        }
+        try {
+            Connection connection = this.connection(null, null);
+            Map<String, String> definitions = this.jetViewDefinitions(connection);
+            return definitions.get(viewName.toLowerCase(Locale.ROOT));
+        } catch (Exception ex) {
+            JulLog.debug("Read Access view definition failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 查询字段，JDBC 元数据未返回时回退到查询语句的列元数据
+     * <p>
+     * UCanAccess 的 {@link DatabaseMetaData#getColumns} 不会暴露 Jet 查询对象（视图）的列，
+     * 而 Access 视图记录页需要字段列表才能渲染表头与行数据，因此元数据为空时通过
+     * {@code SELECT * FROM <view> WHERE 1 = 0} 的 {@link ResultSetMetaData} 反推列定义。
+     *
+     * @param param 字段查询参数
+     * @return 字段列表
+     */
+    private List<DBColumn> selectColumnsWithQueryFallback(DBColumnSelectParam param) {
+        List<DBColumn> columns = this.selectColumns(param);
+        if (!columns.isEmpty()) {
+            return columns;
+        }
+        return this.selectColumnsByQuery(param);
+    }
+
+    /**
+     * 通过查询结果集元数据反推列定义
+     *
+     * @param param 字段查询参数
+     * @return 字段列表
+     */
+    private List<DBColumn> selectColumnsByQuery(DBColumnSelectParam param) {
+        List<DBColumn> columns = new ArrayList<>();
+        String tableName = param.getTableName();
+        if (StringUtil.isBlank(tableName)) {
+            return columns;
+        }
+        try {
+            String catalog = this.scopeCatalog(param);
+            String schema = this.scopeSchema(param);
+            Connection connection = this.connection(catalog, schema);
+            String sql = "SELECT * FROM " + this.tableQualified(catalog, schema, tableName) + " WHERE 1 = 0";
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                ResultSetMetaData metaData = resultSet.getMetaData();
+                for (int i = 1; i <= metaData.getColumnCount(); i++) {
+                    String name = metaData.getColumnLabel(i);
+                    if (StringUtil.isBlank(name)) {
+                        name = metaData.getColumnName(i);
+                    }
+                    String typeName = metaData.getColumnTypeName(i);
+                    int typeCode = metaData.getColumnType(i);
+                    if (StringUtil.isBlank(typeName)) {
+                        typeName = ShellAccessColumnUtil.normalizeJdbcType(typeCode);
+                    }
+                    AccessColumn column = new AccessColumn();
+                    column.setName(name);
+                    column.setType(ShellAccessColumnUtil.normalizeType(typeName));
+                    column.setTypeCode(String.valueOf(typeCode));
+                    int precision = metaData.getPrecision(i);
+                    if (precision > 0) {
+                        column.setSize(precision);
+                    }
+                    int scale = metaData.getScale(i);
+                    if (scale > 0) {
+                        column.setDigits(scale);
+                    }
+                    column.setPosition(i);
+                    column.setDbName(this.scopeName());
+                    column.setSchema(schema);
+                    column.setTableName(tableName);
+                    column.setNullable(metaData.isNullable(i) != ResultSetMetaData.columnNoNulls);
+                    try {
+                        column.setAutoIncrement(metaData.isAutoIncrement(i));
+                    } catch (Exception ignored) {
+                    }
+                    columns.add(column);
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        return columns;
     }
 
     /**
@@ -1217,6 +1435,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             }
             for (String tableName : tables) {
                 List<String> primaryKeys = this.selectPrimaryKeys(catalog, schema, tableName);
+                Set<String> foreignKeyIndexNames = this.foreignKeyIndexNames(metaData, catalog, schema, tableName);
                 Map<String, AccessIndexData> indexMap = new LinkedHashMap<>();
                 try (ResultSet resultSet = metaData.getIndexInfo(catalog, schema, tableName, false, false)) {
                     while (resultSet.next()) {
@@ -1255,6 +1474,11 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isBlank(indexNameFilter) && sameColumnsOrdered(primaryKeys, columnNames)) {
                         continue;
                     }
+                    // 外键自动索引随外键约束维护，不归入普通索引分组（指定索引名查询时保留）
+                    if (StringUtil.isBlank(indexNameFilter)
+                            && foreignKeyIndexNames.contains(indexName.toLowerCase(Locale.ROOT))) {
+                        continue;
+                    }
                     AccessIndex index = new AccessIndex();
                     index.setName(indexName);
                     index.setDbName(catalog);
@@ -1282,6 +1506,53 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         return indexes;
+    }
+
+    /**
+     * 收集表由外键约束自动创建的索引名集合
+     * <p>
+     * Access/Jet 会为每个外键自动创建与外键同名的索引，UCanAccess 将其作为普通索引返回；
+     * 这些索引由外键约束生命周期维护，不能当作普通索引展示、重建或删除。
+     *
+     * @param metaData  元数据
+     * @param catalog   库
+     * @param schema    模式
+     * @param tableName 表名
+     * @return 外键索引名集合（小写）
+     */
+    private Set<String> foreignKeyIndexNames(DatabaseMetaData metaData, String catalog, String schema,
+                                             String tableName) {
+        Set<String> names = new HashSet<>();
+        try (ResultSet resultSet = metaData.getImportedKeys(catalog, schema, tableName)) {
+            while (resultSet.next()) {
+                String fkName = getString(resultSet, "FK_NAME");
+                if (StringUtil.isNotBlank(fkName)) {
+                    names.add(fkName.toLowerCase(Locale.ROOT));
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Access foreign key index metadata unavailable: {}", ex.getMessage());
+        }
+        return names;
+    }
+
+    /**
+     * 判断索引是否由某个外键约束自动创建
+     *
+     * @param index       索引
+     * @param foreignKeys 外键集合
+     * @return 外键自动索引返回 true
+     */
+    private static boolean isForeignKeyIndex(DBIndex index, List<? extends DBForeignKey> foreignKeys) {
+        if (index == null || foreignKeys == null || StringUtil.isBlank(index.getName())) {
+            return false;
+        }
+        for (DBForeignKey foreignKey : foreignKeys) {
+            if (foreignKey != null && StringUtil.equalsIgnoreCase(index.getName(), foreignKey.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -1342,7 +1613,8 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     private static String foreignKeyRule(short rule) {
         return switch (rule) {
             case DatabaseMetaData.importedKeyCascade -> "CASCADE";
-            case DatabaseMetaData.importedKeyRestrict -> "RESTRICT";
+            // Access/Jet 关系只有级联标记，RESTRICT 与 NO ACTION 语义一致，统一回显为 NO ACTION
+            case DatabaseMetaData.importedKeyRestrict -> "NO ACTION";
             case DatabaseMetaData.importedKeySetNull -> "SET NULL";
             case DatabaseMetaData.importedKeySetDefault -> "SET DEFAULT";
             case DatabaseMetaData.importedKeyNoAction -> "NO ACTION";
@@ -1439,84 +1711,88 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     /**
      * 查询检查约束
      * <p>
-     * UCanAccess 将 Access 表级 CHECK 约束保存在内部 HSQLDB 的
-     * {@code INFORMATION_SCHEMA.CHECK_CONSTRAINTS/TABLE_CONSTRAINTS}，
-     * 校验条件带有 {@code 模式.表.} 限定前缀，返回给设计页前按表名剥离。
+     * UCanAccess 将 CHECK 约束仅保存在内部 HSQLDB 内存镜像中，不会持久化到 Access 文件，
+     * 关闭连接重新打开文件后约束即丢失，因此 Access 不支持 CHECK，恒返回空集合。
      */
     @Override
     public <T extends DBCheck> List<T> selectChecks(DBCheckSelectParam param) {
-        List<T> checks = new ArrayList<>();
-        try {
-            Connection connection = this.connection();
-            String sql = "SELECT TC.CONSTRAINT_NAME AS CONSTRAINT_NAME, TC.TABLE_NAME AS TABLE_NAME, "
-                    + "TC.TABLE_SCHEMA AS TABLE_SCHEMA, CC.CHECK_CLAUSE AS CHECK_CLAUSE "
-                    + "FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS TC, INFORMATION_SCHEMA.CHECK_CONSTRAINTS CC "
-                    + "WHERE TC.CONSTRAINT_NAME = CC.CONSTRAINT_NAME "
-                    + "AND TC.CONSTRAINT_SCHEMA = CC.CONSTRAINT_SCHEMA "
-                    + "AND TC.CONSTRAINT_TYPE = 'CHECK'";
-            try (PreparedStatement statement = connection.prepareStatement(sql);
-                 ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String constraintName = getString(resultSet, "CONSTRAINT_NAME");
-                    String tableName = getString(resultSet, "TABLE_NAME");
-                    String tableSchema = getString(resultSet, "TABLE_SCHEMA");
-                    String clause = getString(resultSet, "CHECK_CLAUSE");
-                    if (StringUtil.isBlank(constraintName) || StringUtil.isBlank(tableName)
-                            || StringUtil.isBlank(clause)) {
-                        continue;
-                    }
-                    String upperSchema = tableSchema == null ? "" : tableSchema.toUpperCase(Locale.ROOT);
-                    if (upperSchema.startsWith("SYSTEM") || upperSchema.equals("UCA_METADATA")
-                            || constraintName.toUpperCase(Locale.ROOT).startsWith("SYS_CT")
-                            || tableName.toUpperCase(Locale.ROOT).startsWith("SYSTEM_")) {
-                        continue;
-                    }
-                    if (param != null) {
-                        if (StringUtil.isNotBlank(param.getTableName())
-                                && !StringUtil.equalsIgnoreCase(param.getTableName(), tableName)) {
-                            continue;
-                        }
-                        if (StringUtil.isNotBlank(param.getCheckName())
-                                && !StringUtil.equalsIgnoreCase(param.getCheckName(), constraintName)) {
-                            continue;
-                        }
-                    }
-                    AccessCheck check = new AccessCheck();
-                    check.setName(constraintName);
-                    check.setTableName(tableName);
-                    check.setSchema(tableSchema);
-                    check.setClause(this.normalizeCheckClause(clause, tableSchema, tableName));
-                    checks.add((T) check);
-                }
-            }
-        } catch (Exception ex) {
-            JulLog.debug("Access check constraint metadata unavailable: {}", ex.getMessage());
-        }
-        return checks;
+        return List.of();
+        // 原实现从内存 HSQLDB 的 INFORMATION_SCHEMA.CHECK_CONSTRAINTS 读取，
+        // 只能读到当前 JVM 会话内的临时约束，回显与落库不一致，故整段注释保留：
+        // List<T> checks = new ArrayList<>();
+        // try {
+        //     Connection connection = this.connection();
+        //     String sql = "SELECT TC.CONSTRAINT_NAME AS CONSTRAINT_NAME, TC.TABLE_NAME AS TABLE_NAME, "
+        //             + "TC.TABLE_SCHEMA AS TABLE_SCHEMA, CC.CHECK_CLAUSE AS CHECK_CLAUSE "
+        //             + "FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS TC, INFORMATION_SCHEMA.CHECK_CONSTRAINTS CC "
+        //             + "WHERE TC.CONSTRAINT_NAME = CC.CONSTRAINT_NAME "
+        //             + "AND TC.CONSTRAINT_SCHEMA = CC.CONSTRAINT_SCHEMA "
+        //             + "AND TC.CONSTRAINT_TYPE = 'CHECK'";
+        //     try (PreparedStatement statement = connection.prepareStatement(sql);
+        //          ResultSet resultSet = statement.executeQuery()) {
+        //         while (resultSet.next()) {
+        //             String constraintName = getString(resultSet, "CONSTRAINT_NAME");
+        //             String tableName = getString(resultSet, "TABLE_NAME");
+        //             String tableSchema = getString(resultSet, "TABLE_SCHEMA");
+        //             String clause = getString(resultSet, "CHECK_CLAUSE");
+        //             if (StringUtil.isBlank(constraintName) || StringUtil.isBlank(tableName)
+        //                     || StringUtil.isBlank(clause)) {
+        //                 continue;
+        //             }
+        //             String upperSchema = tableSchema == null ? "" : tableSchema.toUpperCase(Locale.ROOT);
+        //             if (upperSchema.startsWith("SYSTEM") || upperSchema.equals("UCA_METADATA")
+        //                     || constraintName.toUpperCase(Locale.ROOT).startsWith("SYS_CT")
+        //                     || tableName.toUpperCase(Locale.ROOT).startsWith("SYSTEM_")) {
+        //                 continue;
+        //             }
+        //             if (param != null) {
+        //                 if (StringUtil.isNotBlank(param.getTableName())
+        //                         && !StringUtil.equalsIgnoreCase(param.getTableName(), tableName)) {
+        //                     continue;
+        //                 }
+        //                 if (StringUtil.isNotBlank(param.getCheckName())
+        //                         && !StringUtil.equalsIgnoreCase(param.getCheckName(), constraintName)) {
+        //                     continue;
+        //                 }
+        //             }
+        //             AccessCheck check = new AccessCheck();
+        //             check.setName(constraintName);
+        //             check.setTableName(tableName);
+        //             check.setSchema(tableSchema);
+        //             check.setClause(this.normalizeCheckClause(clause, tableSchema, tableName));
+        //             checks.add((T) check);
+        //         }
+        //     }
+        // } catch (Exception ex) {
+        //     JulLog.debug("Access check constraint metadata unavailable: {}", ex.getMessage());
+        // }
+        // return checks;
     }
 
     /**
      * 剥离检查条件中的模式与表限定前缀
+     * <p>
+     * Access 不支持 CHECK，原回显归一化逻辑整段注释保留。
      *
      * @param clause     原始条件
      * @param schema     模式
      * @param tableName  表名称
      * @return 归一化条件
      */
-    private String normalizeCheckClause(String clause, String schema, String tableName) {
-        String value = StringUtil.blankToDefault(clause, "").trim();
-        if (value.isEmpty()) {
-            return value;
-        }
-        String quotedTable = Pattern.quote(tableName);
-        if (StringUtil.isNotBlank(schema)) {
-            value = value.replaceAll("(?i)(?<![A-Za-z0-9_`\"\\[\\]])"
-                    + Pattern.quote(schema) + "\\s*\\.\\s*" + quotedTable + "\\s*\\.\\s*", "");
-        }
-        value = value.replaceAll("(?i)(?<![A-Za-z0-9_`\"\\[\\]])"
-                + quotedTable + "\\s*\\.\\s*", "");
-        return value.trim();
-    }
+    // private String normalizeCheckClause(String clause, String schema, String tableName) {
+    //     String value = StringUtil.blankToDefault(clause, "").trim();
+    //     if (value.isEmpty()) {
+    //         return value;
+    //     }
+    //     String quotedTable = Pattern.quote(tableName);
+    //     if (StringUtil.isNotBlank(schema)) {
+    //         value = value.replaceAll("(?i)(?<![A-Za-z0-9_`\"\\[\\]])"
+    //                 + Pattern.quote(schema) + "\\s*\\.\\s*" + quotedTable + "\\s*\\.\\s*", "");
+    //     }
+    //     value = value.replaceAll("(?i)(?<![A-Za-z0-9_`\"\\[\\]])"
+    //             + quotedTable + "\\s*\\.\\s*", "");
+    //     return value.trim();
+    // }
 
     // ===== 例程（函数、过程） =====
 
@@ -1956,7 +2232,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         List<DBColumn> columns = param.columns();
         if (CollectionUtil.isEmpty(columns)) {
             DBColumnSelectParam columnParam = new DBColumnSelectParam(param.getDbName(), param.getSchema(), param.getTableName());
-            columns = this.selectColumns(columnParam);
+            columns = this.selectColumnsWithQueryFallback(columnParam);
             param.columns(columns);
         }
         List<AccessRecord> records = new ArrayList<>();
@@ -2012,7 +2288,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         List<DBColumn> columns = param.columns();
         if (CollectionUtil.isEmpty(columns)) {
             DBColumnSelectParam columnParam = new DBColumnSelectParam(param.getDbName(), param.getSchema(), param.getTableName());
-            columns = this.selectColumns(columnParam);
+            columns = this.selectColumnsWithQueryFallback(columnParam);
             param.columns(columns);
         }
         try {
@@ -2292,14 +2568,44 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
 
     @Override
     public DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
+        List<String> rawSqlList = DBSqlParser.parseSql(sql, this.getDialect());
         if (this.isReadonly()) {
-            List<String> readonlySqlList = DBSqlParser.parseSql(sql, this.getDialect());
-            for (String item : readonlySqlList) {
+            for (String item : rawSqlList) {
                 if (StringUtil.isNotBlank(item) && !SqlAnalyzer.isQuery(item, SqlDatabase.ACCESS)) {
                     DBQueryResults<AccessExecuteResult> readonlyResults = new DBQueryResults<>();
                     readonlyResults.setErrMsg("Access connection is read-only: " + item.trim());
                     return readonlyResults;
                 }
+            }
+        }
+        // 规整 UCanAccess 无法直接解析的历史对象名/含单引号标识符
+        List<String> sqlList = new ArrayList<>(rawSqlList.size());
+        for (String item : rawSqlList) {
+            sqlList.add(AccessSqlUtil.normalizeStatement(item));
+        }
+        this.printSql(sql);
+        // CREATE VIEW/DROP VIEW 无法经 UCanAccess JDBC 执行，单独走 Jackcess 视图写入路径
+        if (!this.isReadonly() && sqlList.stream().anyMatch(AccessSqlUtil::isViewStatement)) {
+            return this.executeSqlWithViews(database, schema, sqlList);
+        }
+        // UCanAccess 删表后不会清理 Jet MSysRelationships 中该表的外键关系行，
+        // 随后删除被引用表会报 Reference to missing table；删表前先释放连接并移除待删表的关系行
+        List<String> dropTableNames = new ArrayList<>();
+        for (String item : sqlList) {
+            AccessSqlUtil.DropTableStatement dropTable = AccessSqlUtil.parseDropTable(item);
+            // 仅处理显式 DROP TABLE IF EXISTS（转储脚本），普通 DROP TABLE 保持原执行路径，
+            // 避免整表重建/删除时在语句间关闭连接影响 UCanAccess 内部的临时表状态
+            if (dropTable != null && dropTable.ifExists()) {
+                dropTableNames.add(dropTable.name());
+            }
+        }
+        if (!this.isReadonly() && !dropTableNames.isEmpty()) {
+            ClassLoader loader = this.releaseForJetWrite();
+            Path path = this.accessFilePath();
+            try {
+                ShellAccessJetHelper.detachTableRelationships(path, loader, dropTableNames);
+            } finally {
+                ShellAccessJetHelper.invalidateRegistry(loader, path);
             }
         }
         DBQueryResults<AccessExecuteResult> results = new DBQueryResults<>();
@@ -2310,8 +2616,6 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         boolean failed = false;
         String failedSql = null;
         try {
-            this.printSql(sql);
-            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
             connection = this.connection(database, schema);
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
@@ -2320,22 +2624,37 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 transactional = this.beginTransaction(connection);
             }
             statement = connection.createStatement();
-            for (String execSql : sqlList) {
-                failedSql = execSql;
+            for (String item : sqlList) {
+                String execSql = item;
+                failedSql = item;
                 AccessExecuteResult result = new AccessExecuteResult();
-                result.setContent(execSql);
+                result.setContent(item);
                 long startTime = System.nanoTime();
                 try {
-                    boolean hasResult = statement.execute(execSql);
-                    if (hasResult) {
-                        try (ResultSet resultSet = statement.getResultSet()) {
-                            result.parseResult(resultSet, connection, this.isReadonly());
-                            result.setFullColumn(new DBBaseSqlParser(execSql, this.getDialect()).isFullColumn(execSql));
-                        }
+                    AccessSqlUtil.DropTableStatement dropTable = AccessSqlUtil.parseDropTable(item);
+                    if (dropTable != null && dropTable.ifExists()
+                            && !accessTableExists(connection, dropTable.name())) {
+                        // 表不存在时 DROP TABLE IF EXISTS 直接按成功空操作处理
+                        result.setUpdateCount(0);
+                        result.setSuccess(true);
                     } else {
-                        result.setUpdateCount(Math.max(0, statement.getUpdateCount()));
+                        if (dropTable != null && dropTable.ifExists()) {
+                            // UCanAccess 的 DROP TABLE IF EXISTS 只移除 HSQLDB 镜像，不更新底层 Jet 表清单，
+                            // 同连接内随后重建同名表会报 object name already exists；表存在时改写为普通 DROP TABLE
+                            execSql = "DROP TABLE " + AccessDdlUtil.quote(dropTable.name());
+                            failedSql = execSql;
+                        }
+                        boolean hasResult = statement.execute(execSql);
+                        if (hasResult) {
+                            try (ResultSet resultSet = statement.getResultSet()) {
+                                result.parseResult(resultSet, connection, this.isReadonly());
+                                result.setFullColumn(new DBBaseSqlParser(execSql, this.getDialect()).isFullColumn(execSql));
+                            }
+                        } else {
+                            result.setUpdateCount(Math.max(0, statement.getUpdateCount()));
+                        }
+                        result.setSuccess(true);
                     }
-                    result.setSuccess(true);
                 } finally {
                     result.setUsed(System.nanoTime() - startTime);
                 }
@@ -2369,6 +2688,79 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 this.restoreAutoCommit(connection, true);
             } else if (transactional) {
                 this.restoreAutoCommit(connection, oldAutoCommit);
+            }
+        }
+        return results;
+    }
+
+    /**
+     * 执行包含视图 DDL 的语句列表。
+     * <p>
+     * Access 视图为 Jet 保存查询对象，UCanAccess 的 JDBC 不支持 CREATE VIEW/DROP VIEW，
+     * 必须释放 JDBC 连接后通过 Jackcess 写入系统表；其余语句逐条交回常规执行路径，
+     * 确保视图写入前后 UCanAccess 镜像与文件状态一致。
+     *
+     * @param database 库名称（忽略）
+     * @param schema   模式名称（忽略）
+     * @param sqlList  已规整的语句列表
+     * @return 执行结果
+     */
+    private DBQueryResults<AccessExecuteResult> executeSqlWithViews(String database, String schema,
+                                                                    List<String> sqlList) {
+        DBQueryResults<AccessExecuteResult> results = new DBQueryResults<>();
+        for (String statement : sqlList) {
+            if (StringUtil.isBlank(statement)) {
+                continue;
+            }
+            long startTime = System.nanoTime();
+            try {
+                AccessSqlUtil.CreateViewStatement createView = AccessSqlUtil.parseCreateView(statement);
+                AccessSqlUtil.DropViewStatement dropView = createView == null
+                        ? AccessSqlUtil.parseDropView(statement) : null;
+                AccessExecuteResult result = new AccessExecuteResult();
+                result.setContent(statement);
+                if (createView != null) {
+                    if (createView.replace() && this.clientSelectView(createView.name()) != null) {
+                        AccessView existing = new AccessView();
+                        existing.setName(createView.name());
+                        this.dropView(existing);
+                    }
+                    AccessView view = new AccessView();
+                    view.setName(createView.name());
+                    view.setDefinition(createView.definition());
+                    this.createView(new DBViewCreateParam<>(view));
+                } else if (dropView != null) {
+                    AccessView view = new AccessView();
+                    view.setName(dropView.name());
+                    if (dropView.ifExists()) {
+                        this.dropViewIfExists(view);
+                    } else {
+                        this.dropView(view);
+                    }
+                } else {
+                    DBQueryResults<AccessExecuteResult> subResults =
+                            (DBQueryResults<AccessExecuteResult>) this.executeSql(database, schema, statement);
+                    if (!subResults.isSuccess()) {
+                        results.setErrMsg(subResults.getErrMsg());
+                        return results;
+                    }
+                    if (subResults.getResults() != null) {
+                        for (AccessExecuteResult sub : subResults.getResults()) {
+                            results.addResult(sub);
+                        }
+                    }
+                    continue;
+                }
+                result.setUsed(System.nanoTime() - startTime);
+                result.setSuccess(true);
+                results.addResult(result);
+            } catch (Exception ex) {
+                String message = ex.getMessage();
+                if (StringUtil.isBlank(message)) {
+                    message = ex.getClass().getSimpleName();
+                }
+                results.parseError(new RuntimeException(message + " [SQL: " + statement + "]", ex));
+                return results;
             }
         }
         return results;
@@ -2497,6 +2889,26 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 判断 Access 数据库中是否存在指定表
+     *
+     * @param connection 连接
+     * @param tableName  表名
+     * @return 存在返回 true
+     * @throws SQLException 异常
+     */
+    private static boolean accessTableExists(Connection connection, String tableName) throws SQLException {
+        try (ResultSet resultSet = connection.getMetaData().getTables(null, null, "%", new String[]{"TABLE"})) {
+            while (resultSet.next()) {
+                String name = getString(resultSet, "TABLE_NAME");
+                if (tableName.equalsIgnoreCase(name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * 恢复自动提交属性
      *
      * @param connection 连接
@@ -2509,7 +2921,13 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             if (!isAutoCommitUnsupported(ex)) {
-                JulLog.warn("Restore Access auto commit failed", ex);
+                if (ex instanceof UndeclaredThrowableException) {
+                    // UCanAccess 会话因前序 SQL 失败被关闭后，恢复自动提交会经代理抛出
+                    // UndeclaredThrowableException（message/cause 均为空）；原始错误已上报，这里仅记调试日志
+                    JulLog.debug("Restore Access auto commit failed: {}", ex.getMessage());
+                } else {
+                    JulLog.warn("Restore Access auto commit failed", ex);
+                }
             }
         }
     }
@@ -2553,7 +2971,9 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
 
     @Override
     public boolean isSupportFeature(cn.oyzh.fx.db.DBFeature feature) {
-        return feature == cn.oyzh.fx.db.DBFeature.CHECK;
+        // UCanAccess 仅在内存 HSQLDB 镜像中保存 CHECK 约束，不会写回 .accdb 文件，
+        // 关闭连接重新打开后检查约束会丢失，因此 Access 不声明支持 CHECK（设计页隐藏检查页签）
+        return false;
     }
 
     @Override
@@ -2583,7 +3003,27 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 }
             }
         }
-        DBClient.super.executeSqlList(database, schema, sqlList);
+        if (CollectionUtil.isEmpty(sqlList)) {
+            return;
+        }
+        List<String> normalized = new ArrayList<>(sqlList.size());
+        for (String item : sqlList) {
+            normalized.add(AccessSqlUtil.normalizeStatement(item));
+        }
+        // 视图 DDL 必须退出 JDBC 事务改走 Jackcess 写入，不能混在普通批量执行中
+        if (normalized.stream().anyMatch(AccessSqlUtil::isViewStatement)) {
+            for (String item : normalized) {
+                if (StringUtil.isBlank(item)) {
+                    continue;
+                }
+                DBQueryResults<? extends DBQueryResult> results = this.executeSql(database, schema, item);
+                if (!results.isSuccess()) {
+                    throw new cn.oyzh.fx.db.DBException(new ShellException(results.getErrMsg()));
+                }
+            }
+            return;
+        }
+        DBClient.super.executeSqlList(database, schema, normalized);
     }
 
     @Override
@@ -2632,20 +3072,37 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             }
         }
         List<? extends DBCheck> checks = param.hasCheck() ? param.getChecks() : null;
+        this.rejectUnsupportedChecks(checks);
         List<? extends DBForeignKey> foreignKeys = param.hasForeignKey() ? param.getForeignKeys() : null;
-        String sql = AccessTableCreateSqlGenerator.createTable(tableName, columns, checks, foreignKeys);
-        this.executeSqlSimple(null, null, sql);
-        // 索引需在建表后单独创建
+        this.validateForeignKeyTargets(foreignKeys, tableName, null, columns,
+                param.hasIndex() ? param.getIndexes() : null);
+        List<DBIndex> uniqueIndexes = new ArrayList<>();
+        List<DBIndex> plainIndexes = new ArrayList<>();
         if (param.hasIndex()) {
             for (DBIndex index : param.getIndexes()) {
                 if (index == null || index.isDeleted()) {
                     continue;
                 }
-                String indexSql = AccessDdlUtil.indexDefinition(index, tableName);
-                if (StringUtil.isNotBlank(indexSql)) {
-                    this.executeSqlSimple(null, null, indexSql);
+                if (AccessDdlUtil.isUniqueConstraintIndex(index)) {
+                    uniqueIndexes.add(index);
+                } else {
+                    plainIndexes.add(index);
                 }
             }
+        }
+        String sql = AccessTableCreateSqlGenerator.createTable(tableName, columns, checks, foreignKeys, uniqueIndexes);
+        this.executeSqlSimple(null, null, sql);
+        // 索引需在建表后单独创建（唯一索引已作为 UNIQUE 约束内联）
+        for (DBIndex index : plainIndexes) {
+            String indexSql = AccessDdlUtil.indexDefinition(index, tableName);
+            if (StringUtil.isNotBlank(indexSql)) {
+                this.executeSqlSimple(null, null, indexSql);
+            }
+        }
+        // 新建表的说明写入 Jet 表属性 Description
+        String description = this.tableDescription(param.getTable());
+        if (description != null) {
+            this.updateTableDescription(tableName, description);
         }
     }
 
@@ -2668,13 +3125,22 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 }
             }
         }
+        if (param.hasCheck()) {
+            this.rejectUnsupportedChecks(param.getChecks());
+        }
         boolean renamed = StringUtil.isNotBlank(newName) && !StringUtil.equalsIgnoreCase(newName, originalName);
+        boolean updateDescription = this.shouldUpdateTableDescription(table);
+        String existingDescription = this.readTableDescription(originalName);
+        String desiredDescription = updateDescription ? this.tableDescription(table) : existingDescription;
         if (param.getColumns() == null) {
             // 仅索引/约束变更（无列变更）时，补齐现有列后走整表重建，保证变更真正落库。
             boolean structureChanged = this.hasStructureChange(param);
             if (!structureChanged) {
                 if (renamed) {
                     this.renameTable(new DBRenameParam(null, null, originalName, newName));
+                }
+                if (updateDescription || (renamed && desiredDescription != null)) {
+                    this.updateTableDescription(renamed ? newName : originalName, desiredDescription);
                 }
                 return;
             }
@@ -2695,6 +3161,10 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         }
         // 仅新增普通列走 ALTER ADD COLUMN；其余结构变更（删列/改列/主键自增/索引/约束/重命名）整表重建。
         if (AccessDdlUtil.rebuildRequired(param)) {
+            if (param.hasForeignKey()) {
+                this.validateForeignKeyTargets(param.getForeignKeys(), newName, originalName,
+                        retainedColumns, param.hasIndex() ? param.getIndexes() : null);
+            }
             List<DBColumn> createdColumns = retainedColumns.stream().filter(DBColumn::isCreated).toList();
             if (!createdColumns.isEmpty()) {
                 long rowCount = this.selectRecordCount(new DBRecordSelectParam<>(null, null, originalName));
@@ -2706,6 +3176,9 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 }
             }
             this.rebuildTable(param, originalName, newName, retainedColumns);
+            if (updateDescription || desiredDescription != null) {
+                this.updateTableDescription(newName, desiredDescription);
+            }
             return;
         }
         List<DBColumn> addColumns = retainedColumns.stream().filter(DBColumn::isCreated).toList();
@@ -2723,16 +3196,325 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 this.executeSqlSimple(null, null, sql);
             }
         }
+        if (updateDescription || (!addColumns.isEmpty() && desiredDescription != null)) {
+            this.updateTableDescription(newName, desiredDescription);
+        }
     }
 
     /**
-     * 为整表重建复制 CHECK 约束并换成不与旧表冲突的临时名称。
+     * 读取表模型中的表说明（空白归一为 null）
      *
-     * @param source  原始约束
-     * @param prefix  临时表前缀
+     * @param table 表对象
+     * @return 表说明
+     */
+    private String tableDescription(DBTable table) {
+        if (table instanceof AccessTable accessTable) {
+            return normalizeDescription(accessTable.getDescription());
+        }
+        return null;
+    }
+
+    /**
+     * 归一表说明：空白视为清除
+     *
+     * @param description 原始说明
+     * @return 归一说明
+     */
+    private static String normalizeDescription(String description) {
+        return StringUtil.isBlank(description) ? null : description.trim();
+    }
+
+    /**
+     * 本次保存是否需要更新表说明
+     * <p>
+     * 从库中读出的表已建立原始快照，按快照比较；直接构造的 API 对象无快照，
+     * 只要带非空说明就写入。
+     *
+     * @param table 表对象
+     * @return 是否更新
+     */
+    private boolean shouldUpdateTableDescription(DBTable table) {
+        if (!(table instanceof AccessTable accessTable)) {
+            return false;
+        }
+        String desired = normalizeDescription(accessTable.getDescription());
+        if (accessTable.hasOriginalData("description")) {
+            return !java.util.Objects.equals(desired,
+                    normalizeDescription(accessTable.getOriginalDataString("description")));
+        }
+        return desired != null;
+    }
+
+    /**
+     * 读取指定表当前的表说明（Jet 表属性 Description）
+     *
+     * @param tableName 表名称
+     * @return 表说明
+     */
+    private String readTableDescription(String tableName) {
+        if (StringUtil.isBlank(tableName)) {
+            return null;
+        }
+        try {
+            Connection connection = this.connection();
+            Map<String, String> descriptions = ShellAccessJetHelper.readTableDescriptions(
+                    this.accessFilePath(), ShellAccessJetHelper.driverClassLoader(connection), List.of(tableName));
+            return normalizeDescription(descriptions.get(tableName));
+        } catch (Exception ex) {
+            JulLog.debug("Read Access table description failed: table={}, {}", tableName, ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 写入表说明（Jet 表属性 Description）
+     *
+     * @param tableName   表名称
+     * @param description 表说明（为空表示清除）
+     */
+    private void updateTableDescription(String tableName, String description) {
+        Path path = this.accessFilePath();
+        ClassLoader loader = this.releaseForJetWrite();
+        try {
+            ShellAccessJetHelper.writeTableDescription(path, loader, tableName, description);
+        } finally {
+            ShellAccessJetHelper.invalidateRegistry(loader, path);
+        }
+    }
+
+    /**
+     * 拒绝 CHECK 约束变更
+     * <p>
+     * UCanAccess 仅把 CHECK 约束保存在内存 HSQLDB 镜像中，不会写回 Access 文件，
+     * 关闭连接重新打开后会丢失，因此明确报不支持而不是静默丢失。
+     *
+     * @param checks 检查约束集合
+     */
+    private void rejectUnsupportedChecks(List<? extends DBCheck> checks) {
+        if (checks == null) {
+            return;
+        }
+        for (DBCheck check : checks) {
+            if (check != null && !check.isDeleted() && StringUtil.isNotBlank(check.getClause())) {
+                throw this.unsupported("CHECK");
+            }
+        }
+    }
+
+    /**
+     * 校验外键引用目标列是否具备主键或唯一约束。
+     * <p>
+     * Access/Jet（UCanAccess/HSQLDB）要求外键引用的列必须是目标表的主键或唯一索引/唯一约束列，
+     * 否则创建或重建表时抛出 {@code a UNIQUE constraint does not exist on referenced columns}；
+     * 这里提前校验并给出可读提示。
+     *
+     * @param foreignKeys      外键集合
+     * @param selfTableName    本次建表/修改后的表名（用于识别自引用外键）
+     * @param selfOriginalName 修改前的原表名（新建表时可为空）
+     * @param columns          本次目标列
+     * @param indexes          本次目标索引
+     */
+    private void validateForeignKeyTargets(List<? extends DBForeignKey> foreignKeys,
+                                           String selfTableName, String selfOriginalName,
+                                           List<? extends DBColumn> columns,
+                                           List<? extends DBIndex> indexes) {
+        if (foreignKeys == null) {
+            return;
+        }
+        for (DBForeignKey foreignKey : foreignKeys) {
+            if (foreignKey == null || foreignKey.isDeleted() || !AccessDdlUtil.isValidForeignKey(foreignKey)) {
+                continue;
+            }
+            String referencedTable = foreignKey.getReferencedTable();
+            List<String> referencedColumns = foreignKey.getReferencedColumns();
+            boolean selfReference = StringUtil.equalsIgnoreCase(referencedTable, selfTableName)
+                    || (StringUtil.isNotBlank(selfOriginalName)
+                    && StringUtil.equalsIgnoreCase(referencedTable, selfOriginalName));
+            List<List<String>> uniqueSets = selfReference ? ShellAccessClient.selfUniqueColumnSets(columns, indexes)
+                    : this.tableUniqueColumnSets(referencedTable);
+            if (uniqueSets == null) {
+                throw new ShellException("Access foreign key '" + foreignKey.getName()
+                        + "' references missing table: " + referencedTable);
+            }
+            if (!ShellAccessClient.hasUniqueColumnSet(referencedColumns, uniqueSets)) {
+                throw new ShellException("Access foreign key '" + foreignKey.getName()
+                        + "' referenced columns " + referencedTable + "("
+                        + String.join(", ", referencedColumns)
+                        + ") must be a primary key or unique constraint");
+            }
+        }
+    }
+
+    /**
+     * 查询表可用于外键引用的唯一列集合（主键 + UNIQUE 约束）。
+     * <p>
+     * UCanAccess（HSQLDB 后端）只把主键与 UNIQUE 约束作为外键引用目标；
+     * 仅由 {@code CREATE UNIQUE INDEX} 建出的普通唯一索引不会被当作唯一约束，
+     * 因此这里直接读取 TABLE_CONSTRAINTS/KEY_COLUMN_USAGE 中的 UNIQUE 约束。
+     *
+     * @param tableName 表名
+     * @return 唯一列集合列表；表不存在返回 null
+     */
+    private List<List<String>> tableUniqueColumnSets(String tableName) {
+        if (this.selectTable(this.tableParam(null, null, tableName)) == null) {
+            return null;
+        }
+        List<List<String>> sets = new ArrayList<>();
+        List<String> primaryKeys = this.selectPrimaryKeys(null, null, tableName);
+        if (!primaryKeys.isEmpty()) {
+            sets.add(primaryKeys);
+        }
+        sets.addAll(this.tableUniqueConstraintColumnSets(tableName));
+        return sets;
+    }
+
+    /**
+     * 查询表上 UNIQUE 约束的列集合
+     *
+     * @param tableName 表名
+     * @return UNIQUE 约束列集合列表
+     */
+    private List<List<String>> tableUniqueConstraintColumnSets(String tableName) {
+        List<List<String>> sets = new ArrayList<>();
+        String sql = "SELECT TC.CONSTRAINT_NAME AS CONSTRAINT_NAME, KCU.TABLE_NAME AS TABLE_NAME, "
+                + "KCU.COLUMN_NAME AS COLUMN_NAME, KCU.ORDINAL_POSITION AS ORDINAL_POSITION "
+                + "FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS TC, INFORMATION_SCHEMA.KEY_COLUMN_USAGE KCU "
+                + "WHERE TC.CONSTRAINT_NAME = KCU.CONSTRAINT_NAME "
+                + "AND TC.CONSTRAINT_SCHEMA = KCU.CONSTRAINT_SCHEMA "
+                + "AND TC.CONSTRAINT_TYPE = 'UNIQUE'";
+        try {
+            Connection connection = this.connection();
+            Map<String, List<Map.Entry<Integer, String>>> grouped = new LinkedHashMap<>();
+            try (PreparedStatement statement = connection.prepareStatement(sql);
+                 ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String constraintName = getString(resultSet, "CONSTRAINT_NAME");
+                    String rowTable = getString(resultSet, "TABLE_NAME");
+                    String columnName = getString(resultSet, "COLUMN_NAME");
+                    if (StringUtil.isBlank(constraintName) || StringUtil.isBlank(rowTable)
+                            || StringUtil.isBlank(columnName)
+                            || !StringUtil.equalsIgnoreCase(tableName, rowTable)) {
+                        continue;
+                    }
+                    Integer position = getInt(resultSet, "ORDINAL_POSITION");
+                    grouped.computeIfAbsent(constraintName, key -> new ArrayList<>())
+                            .add(Map.entry(position == null ? 0 : position, columnName));
+                }
+            }
+            for (List<Map.Entry<Integer, String>> entries : grouped.values()) {
+                entries.sort(Map.Entry.comparingByKey());
+                sets.add(entries.stream().map(Map.Entry::getValue).toList());
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Access unique constraint metadata unavailable: {}", ex.getMessage());
+        }
+        return sets;
+    }
+
+    /**
+     * 按本次编辑的目标结构计算自引用外键可用的唯一列集合。
+     *
+     * @param columns 目标列
+     * @param indexes 目标索引
+     * @return 唯一列集合列表
+     */
+    private static List<List<String>> selfUniqueColumnSets(List<? extends DBColumn> columns,
+                                                           List<? extends DBIndex> indexes) {
+        List<List<String>> sets = new ArrayList<>();
+        List<String> primaryKeys = new ArrayList<>();
+        if (columns != null) {
+            for (DBColumn column : columns) {
+                if (column != null && !column.isDeleted() && column.isPrimaryKey()
+                        && StringUtil.isNotBlank(column.getName())) {
+                    primaryKeys.add(column.getName());
+                }
+            }
+        }
+        if (!primaryKeys.isEmpty()) {
+            sets.add(primaryKeys);
+        }
+        if (indexes != null) {
+            for (DBIndex index : indexes) {
+                if (index != null && !index.isDeleted() && index.isUnique()) {
+                    List<String> columnNames = ShellAccessClient.indexColumnNames(index);
+                    if (!columnNames.isEmpty()) {
+                        sets.add(columnNames);
+                    }
+                }
+            }
+        }
+        return sets;
+    }
+
+    /**
+     * 取索引列名集合。
+     *
+     * @param index 索引
+     * @return 列名列表
+     */
+    private static List<String> indexColumnNames(DBIndex index) {
+        List<String> names = new ArrayList<>();
+        if (index.getColumns() != null) {
+            for (DBIndexColumn column : index.getColumns()) {
+                if (column != null && StringUtil.isNotBlank(column.getColumnName())) {
+                    names.add(column.getColumnName());
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
+     * 判断引用列是否与任一唯一列集合相等（无序、忽略大小写）。
+     *
+     * @param referencedColumns 引用列
+     * @param uniqueSets        唯一列集合列表
+     * @return 匹配返回 true
+     */
+    private static boolean hasUniqueColumnSet(List<String> referencedColumns, List<List<String>> uniqueSets) {
+        if (referencedColumns == null || referencedColumns.isEmpty()) {
+            return false;
+        }
+        for (List<String> unique : uniqueSets) {
+            if (ShellAccessClient.sameColumnSet(unique, referencedColumns)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 比较两个列集合是否相等（忽略顺序与大小写）。
+     *
+     * @param left  列集合
+     * @param right 列集合
+     * @return 相等返回 true
+     */
+    private static boolean sameColumnSet(List<String> left, List<String> right) {
+        if (left == null || right == null || left.size() != right.size()) {
+            return false;
+        }
+        List<String> a = new ArrayList<>();
+        for (String value : left) {
+            a.add(StringUtil.blankToDefault(value, "").toUpperCase(Locale.ROOT));
+        }
+        List<String> b = new ArrayList<>();
+        for (String value : right) {
+            b.add(StringUtil.blankToDefault(value, "").toUpperCase(Locale.ROOT));
+        }
+        Collections.sort(a);
+        Collections.sort(b);
+        return a.equals(b);
+    }
+
+    /**
+     * 为整表重建复制 CHECK 约束，名称由共享分配器统一生成。
+     *
+     * @param source 原始约束
+     * @param names  临时约束名分配器
      * @return 重建用约束列表
      */
-    private List<DBCheck> copyChecksForRebuild(List<? extends DBCheck> source, String prefix) {
+    private List<DBCheck> copyChecksForRebuild(List<? extends DBCheck> source, RebuildConstraintNames names) {
         List<DBCheck> result = new ArrayList<>();
         if (source == null) {
             return result;
@@ -2749,11 +3531,152 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 copy.setTableName(check.getTableName());
                 copy.setClause(check.getClause());
             }
-            copy.setTableName(prefix);
-            copy.setName(ShellAccessClient.scopedName(prefix, check.getName()));
+            copy.setTableName(names.tableName());
+            copy.setName(names.next(check.getName()));
             result.add(copy);
         }
         return result;
+    }
+
+    /**
+     * 为整表重建复制外键，名称由共享分配器统一生成。
+     * <p>
+     * Access/Jet 的外键约束名与 CHECK/UNIQUE 约束名一样在库内全局唯一，旧表 DROP 之前其约束仍占用原名；
+     * 直接以原名创建临时表会报 {@code object name already exists}。
+     *
+     * @param source 原始外键
+     * @param names  临时约束名分配器
+     * @return 重建用外键列表
+     */
+    private List<DBForeignKey> copyForeignKeysForRebuild(List<? extends DBForeignKey> source, RebuildConstraintNames names) {
+        List<DBForeignKey> result = new ArrayList<>();
+        if (source == null) {
+            return result;
+        }
+        for (DBForeignKey foreignKey : source) {
+            if (foreignKey == null || foreignKey.isDeleted()) {
+                continue;
+            }
+            AccessForeignKey copy = new AccessForeignKey();
+            copy.copyForeignKey(foreignKey);
+            copy.setTableName(names.tableName());
+            copy.setName(names.next(foreignKey.getName()));
+            result.add(copy);
+        }
+        return result;
+    }
+
+    /**
+     * 重建临时约束名分配器（CHECK/外键/UNIQUE 约束共用同一序号，确保同表内绝不重名）。
+     * <p>
+     * Access 标识符上限 64 字符，约束名库内全局唯一且旧表 DROP 前原名仍被占用，
+     * 因此以短随机前缀 + 全局递增序号 + 原名（剥离上次重建前缀并截断）构造可用且不冲突的临时名。
+     * 共享序号可避免不同类别的约束在剥离残留临时前缀后得到相同基础名时生成同名约束。
+     */
+    private static final class RebuildConstraintNames {
+
+        /**
+         * 临时表名
+         */
+        private final String tableName;
+
+        /**
+         * 目标表名（用于剥离历史残留的表名前缀）
+         */
+        private final String originalTableName;
+
+        /**
+         * 临时名随机短标记
+         */
+        private final String token;
+
+        /**
+         * 已使用名称（大写）
+         */
+        private final Set<String> used = new HashSet<>();
+
+        /**
+         * 同一重建流程的全局约束序号
+         */
+        private int sequence;
+
+        /**
+         * 构造分配器
+         *
+         * @param temporaryTableName 临时表名
+         * @param originalTableName  目标表名
+         */
+        private RebuildConstraintNames(String temporaryTableName, String originalTableName) {
+            this.tableName = temporaryTableName;
+            this.originalTableName = originalTableName;
+            String value = StringUtil.blankToDefault(temporaryTableName, "");
+            int marker = value.lastIndexOf('_');
+            if (marker >= 0 && marker + 1 < value.length()) {
+                value = value.substring(marker + 1);
+            }
+            if (value.length() > 12) {
+                value = value.substring(value.length() - 12);
+            }
+            this.token = value;
+        }
+
+        /**
+         * 临时表名
+         *
+         * @return 临时表名
+         */
+        private String tableName() {
+            return this.tableName;
+        }
+
+        /**
+         * 分配下一个不与同表约束冲突的临时约束名
+         *
+         * @param name 原约束名
+         * @return 临时约束名
+         */
+        private String next(String name) {
+            String original = StringUtil.blankToDefault(name, "constraint");
+            String base = ShellAccessClient.constraintBaseName(original);
+            // 仅当名称确实包含历史 __easyshell_new_ 临时标记时才顺带去掉残留表名前缀，避免误伤正常的用户命名
+            if (original.matches("(?is).*_*z?__easyshell_new_[0-9a-f]+.*")) {
+                String stripped = AccessDdlUtil.stripTablePrefix(this.originalTableName, base);
+                if (!stripped.isEmpty()) {
+                    base = stripped;
+                }
+            }
+            while (true) {
+                String head = "__es_" + this.token + "_" + (this.sequence++) + "_";
+                int maxLength = Math.max(1, 60 - head.length());
+                String trimmed = base.length() > maxLength ? base.substring(0, maxLength) : base;
+                String candidate = head + trimmed;
+                if (this.used.add(candidate.toUpperCase(Locale.ROOT))) {
+                    return candidate;
+                }
+            }
+        }
+    }
+
+    /**
+     * 剥离约束名上残留的历次重建临时前缀。
+     *
+     * @param name 约束名
+     * @return 基础名
+     */
+    private static String constraintBaseName(String name) {
+        String base = StringUtil.blankToDefault(name, "constraint");
+        String previous;
+        do {
+            previous = base;
+            base = base.replaceFirst("(?i)^z?__es_[0-9a-f]+_\\d+_", "");
+            base = base.replaceFirst("(?i)^z?__easyshell_new_[0-9a-f]+_", "");
+            base = base.replaceAll("(?i)_*z?__easyshell_new_[0-9a-f]+", "");
+        } while (!base.equals(previous));
+        base = base.replaceFirst("^_+", "").replaceFirst("_+$", "");
+        if (base.isEmpty()) {
+            base = "constraint";
+        }
+        return base;
     }
 
     /**
@@ -2802,48 +3725,81 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                               List<DBColumn> retainedColumns) {
         List<? extends DBCheck> sourceChecks = param.hasCheck() ? param.getChecks()
                 : this.selectChecks(new DBCheckSelectParam(null, null, originalName));
-        List<? extends DBForeignKey> foreignKeys = param.hasForeignKey() ? param.getForeignKeys()
+        List<? extends DBForeignKey> sourceForeignKeys = param.hasForeignKey() ? param.getForeignKeys()
                 : this.selectForeignKeys(new DBForeignKeySelectParam(null, null, originalName));
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
-        // UCanAccess 的 CHECK 约束名全局唯一，DROP TABLE 不会释放旧名；重建时必须换成临时名避免撞名
-        List<DBCheck> checks = this.copyChecksForRebuild(sourceChecks, temporaryName);
-        String createSql = AccessTableCreateSqlGenerator.createTable(temporaryName,
-                retainedColumns, checks, foreignKeys);
-        this.executeSqlSimple(null, null, createSql);
-        List<String> targetColumns = new ArrayList<>();
-        List<String> sourceColumns = new ArrayList<>();
-        for (DBColumn column : retainedColumns) {
-            if (column.isCreated()) {
-                continue;
-            }
-            String sourceName = StringUtil.blankToDefault(column.originalName(), column.getName());
-            targetColumns.add(this.quote(column.getName()));
-            sourceColumns.add(this.quote(sourceName));
-        }
-        if (!targetColumns.isEmpty()) {
-            String insertSql = "INSERT INTO " + this.quote(temporaryName)
-                    + " (" + String.join(", ", targetColumns) + ") SELECT "
-                    + String.join(", ", sourceColumns) + " FROM " + this.quote(originalName);
-            this.executeSqlSimple(null, null, insertSql);
-        }
-        this.executeSqlSimple(null, null, "DROP TABLE " + this.quote(originalName));
-        this.executeSqlSimple(null, null, "ALTER TABLE " + this.quote(temporaryName)
-                + " RENAME TO " + this.quote(targetName));
+        // UCanAccess 的 CHECK/外键/UNIQUE 约束名全局唯一，DROP TABLE 不会释放旧名；
+        // 重建时必须换成临时名并统一分配序号，避免不同类别约束重名
+        RebuildConstraintNames names = new RebuildConstraintNames(temporaryName, targetName);
+        List<DBCheck> checks = this.copyChecksForRebuild(sourceChecks, names);
+        List<DBForeignKey> foreignKeys = this.copyForeignKeysForRebuild(sourceForeignKeys, names);
         List<DBIndex> indexes;
         if (param.hasIndex()) {
             indexes = new ArrayList<>(param.getIndexes());
         } else {
             indexes = new ArrayList<>(this.selectIndexes(this.indexesParam(null, null, originalName)));
         }
+        List<DBIndex> uniqueIndexes = new ArrayList<>();
+        List<DBIndex> plainIndexes = new ArrayList<>();
         for (DBIndex index : indexes) {
             if (index == null || index.isDeleted()) {
                 continue;
             }
-            index.setTableName(targetName);
-            String definition = AccessDdlUtil.indexDefinition(index, targetName);
-            if (StringUtil.isNotBlank(definition)) {
-                this.executeSqlSimple(null, null, definition);
+            // 外键自动索引随外键约束重建，不当作普通索引重放（设计页可能携带旧外键同名索引）
+            if (ShellAccessClient.isForeignKeyIndex(index, sourceForeignKeys)) {
+                continue;
             }
+            if (AccessDdlUtil.isUniqueConstraintIndex(index)) {
+                AccessIndex copy = new AccessIndex();
+                copy.copyIndex(index);
+                copy.setName(names.next(index.getName()));
+                copy.setDeleted(false);
+                uniqueIndexes.add(copy);
+            } else {
+                plainIndexes.add(index);
+            }
+        }
+        String createSql = AccessTableCreateSqlGenerator.createTable(temporaryName,
+                retainedColumns, checks, foreignKeys, uniqueIndexes);
+        Runnable rebuildAction = () -> {
+            try {
+                this.executeSqlSimple(null, null, createSql);
+                List<String> targetColumns = new ArrayList<>();
+                List<String> sourceColumns = new ArrayList<>();
+                for (DBColumn column : retainedColumns) {
+                    if (column.isCreated()) {
+                        continue;
+                    }
+                    String sourceName = StringUtil.blankToDefault(column.originalName(), column.getName());
+                    targetColumns.add(this.quote(column.getName()));
+                    sourceColumns.add(this.quote(sourceName));
+                }
+                if (!targetColumns.isEmpty()) {
+                    String insertSql = "INSERT INTO " + this.quote(temporaryName)
+                            + " (" + String.join(", ", targetColumns) + ") SELECT "
+                            + String.join(", ", sourceColumns) + " FROM " + this.quote(originalName);
+                    this.executeSqlSimple(null, null, insertSql);
+                }
+                this.executeSqlSimple(null, null, "DROP TABLE " + this.quote(originalName));
+                this.executeSqlSimple(null, null, "ALTER TABLE " + this.quote(temporaryName)
+                        + " RENAME TO " + this.quote(targetName));
+                for (DBIndex index : plainIndexes) {
+                    index.setTableName(targetName);
+                    String definition = AccessDdlUtil.indexDefinition(index, targetName);
+                    if (StringUtil.isNotBlank(definition)) {
+                        this.executeSqlSimple(null, null, definition);
+                    }
+                }
+            } catch (RuntimeException | Error ex) {
+                this.dropTemporaryTableQuietly(temporaryName);
+                throw ex;
+            }
+        };
+        // 同表名重建时临时摘除依赖视图并原样恢复；改名场景视图仍引用旧表名，保持原有行为
+        if (StringUtil.equalsIgnoreCase(originalName, targetName)) {
+            this.runWithDetachedDependentViews(originalName, rebuildAction);
+        } else {
+            rebuildAction.run();
         }
     }
 
@@ -2907,7 +3863,8 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             throw new ShellException("Access table does not exist: " + tableName);
         }
         List<? extends DBCheck> sourceChecks = this.selectChecks(new DBCheckSelectParam(null, null, tableName));
-        List<? extends DBForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(null, null, tableName));
+        String tableDescription = this.readTableDescription(tableName);
+        List<? extends DBForeignKey> sourceForeignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(null, null, tableName));
         List<DBIndex> remaining = new ArrayList<>();
         for (DBIndex item : this.selectIndexes(this.indexesParam(null, null, tableName))) {
             if (item != null && !StringUtil.equalsIgnoreCase(item.getName(), target.getName())) {
@@ -2915,27 +3872,57 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             }
         }
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
-        List<DBCheck> checks = this.copyChecksForRebuild(sourceChecks, temporaryName);
-        String createSql = AccessTableCreateSqlGenerator.createTable(temporaryName, columns, checks, foreignKeys);
-        this.executeSqlSimple(null, null, createSql);
-        List<String> copied = columns.stream()
-                .filter(column -> StringUtil.isNotBlank(column.getName()))
-                .map(column -> this.quote(column.getName()))
-                .toList();
-        if (!copied.isEmpty()) {
-            String columnSql = String.join(", ", copied);
-            this.executeSqlSimple(null, null, "INSERT INTO " + this.quote(temporaryName)
-                    + " (" + columnSql + ") SELECT " + columnSql + " FROM " + this.quote(tableName));
-        }
-        this.executeSqlSimple(null, null, "DROP TABLE " + this.quote(tableName));
-        this.executeSqlSimple(null, null, "ALTER TABLE " + this.quote(temporaryName)
-                + " RENAME TO " + this.quote(tableName));
+        RebuildConstraintNames names = new RebuildConstraintNames(temporaryName, tableName);
+        List<DBCheck> checks = this.copyChecksForRebuild(sourceChecks, names);
+        List<DBForeignKey> foreignKeys = this.copyForeignKeysForRebuild(sourceForeignKeys, names);
+        List<DBIndex> uniqueIndexes = new ArrayList<>();
+        List<DBIndex> plainIndexes = new ArrayList<>();
         for (DBIndex item : remaining) {
-            item.setTableName(tableName);
-            String definition = AccessDdlUtil.indexDefinition(item, tableName);
-            if (StringUtil.isNotBlank(definition)) {
-                this.executeSqlSimple(null, null, definition);
+            if (ShellAccessClient.isForeignKeyIndex(item, sourceForeignKeys)) {
+                continue;
             }
+            if (AccessDdlUtil.isUniqueConstraintIndex(item)) {
+                AccessIndex copy = new AccessIndex();
+                copy.copyIndex(item);
+                copy.setName(names.next(item.getName()));
+                copy.setDeleted(false);
+                uniqueIndexes.add(copy);
+            } else {
+                plainIndexes.add(item);
+            }
+        }
+        String createSql = AccessTableCreateSqlGenerator.createTable(temporaryName, columns, checks,
+                foreignKeys, uniqueIndexes);
+        this.runWithDetachedDependentViews(tableName, () -> {
+            try {
+                this.executeSqlSimple(null, null, createSql);
+                List<String> copied = columns.stream()
+                        .filter(column -> StringUtil.isNotBlank(column.getName()))
+                        .map(column -> this.quote(column.getName()))
+                        .toList();
+                if (!copied.isEmpty()) {
+                    String columnSql = String.join(", ", copied);
+                    this.executeSqlSimple(null, null, "INSERT INTO " + this.quote(temporaryName)
+                            + " (" + columnSql + ") SELECT " + columnSql + " FROM " + this.quote(tableName));
+                }
+                this.executeSqlSimple(null, null, "DROP TABLE " + this.quote(tableName));
+                this.executeSqlSimple(null, null, "ALTER TABLE " + this.quote(temporaryName)
+                        + " RENAME TO " + this.quote(tableName));
+                for (DBIndex item : plainIndexes) {
+                    item.setTableName(tableName);
+                    String definition = AccessDdlUtil.indexDefinition(item, tableName);
+                    if (StringUtil.isNotBlank(definition)) {
+                        this.executeSqlSimple(null, null, definition);
+                    }
+                }
+            } catch (RuntimeException | Error ex) {
+                this.dropTemporaryTableQuietly(temporaryName);
+                throw ex;
+            }
+        });
+        // 整表重建会丢失 Jet 表属性，重建完成后恢复表说明
+        if (tableDescription != null) {
+            this.updateTableDescription(tableName, tableDescription);
         }
     }
 
@@ -2998,6 +3985,8 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 || this.clientSelectView(targetName) != null) {
             throw new ShellException("Access object already exists: " + targetName);
         }
+        // 克隆时一并复制源表说明（Jet 表属性 Description）
+        String sourceDescription = this.tableDescription(this.selectTable(this.tableParam(null, null, sourceName)));
         List<DBColumn> cloneColumns = new ArrayList<>();
         for (DBColumn column : sourceColumns) {
             AccessColumn copy = new AccessColumn();
@@ -3022,8 +4011,25 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             copy.setTableName(targetName);
             cloneForeignKeys.add(copy);
         }
+        List<DBIndex> cloneUniqueIndexes = new ArrayList<>();
+        List<DBIndex> clonePlainIndexes = new ArrayList<>();
+        for (DBIndex index : this.selectIndexes(this.indexesParam(null, null, sourceName))) {
+            if (index == null || index.isDeleted() || StringUtil.isBlank(index.getName())) {
+                continue;
+            }
+            AccessIndex copy = new AccessIndex();
+            copy.copyIndex(index);
+            copy.setName(ShellAccessClient.scopedName(targetName, index.getName()));
+            copy.setTableName(targetName);
+            copy.setDeleted(false);
+            if (AccessDdlUtil.isUniqueConstraintIndex(copy)) {
+                cloneUniqueIndexes.add(copy);
+            } else {
+                clonePlainIndexes.add(copy);
+            }
+        }
         String createSql = AccessTableCreateSqlGenerator.createTable(targetName, cloneColumns,
-                cloneChecks, cloneForeignKeys);
+                cloneChecks, cloneForeignKeys, cloneUniqueIndexes);
         this.executeSqlSimple(null, null, createSql);
         if (param.isIncludeRecord()) {
             List<String> columnNames = cloneColumns.stream()
@@ -3036,18 +4042,14 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                         + " (" + columnSql + ") SELECT " + columnSql + " FROM " + this.quote(sourceName));
             }
         }
-        for (DBIndex index : this.selectIndexes(this.indexesParam(null, null, sourceName))) {
-            if (index == null || index.isDeleted() || StringUtil.isBlank(index.getName())) {
-                continue;
-            }
-            AccessIndex copy = new AccessIndex();
-            copy.copy((AccessIndex) index);
-            copy.setName(ShellAccessClient.scopedName(targetName, index.getName()));
-            copy.setTableName(targetName);
-            String definition = AccessDdlUtil.indexDefinition(copy, targetName);
+        for (DBIndex index : clonePlainIndexes) {
+            String definition = AccessDdlUtil.indexDefinition(index, targetName);
             if (StringUtil.isNotBlank(definition)) {
                 this.executeSqlSimple(null, null, definition);
             }
+        }
+        if (sourceDescription != null) {
+            this.updateTableDescription(targetName, sourceDescription);
         }
         return targetName;
     }
@@ -3181,43 +4183,45 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 && StringUtil.isNotBlank(foreignKey.getReferencedTable());
     }
 
-    private String foreignKeyDefinition(DBForeignKey foreignKey) {
-        List<String> columns = foreignKey.getColumns();
-        String referencedTable = foreignKey.getReferencedTable();
-        if (CollectionUtil.isEmpty(columns) || StringUtil.isBlank(referencedTable)) {
-            return null;
-        }
-        StringBuilder builder = new StringBuilder();
-        if (StringUtil.isNotBlank(foreignKey.getName())) {
-            builder.append("CONSTRAINT ").append(this.quote(foreignKey.getName())).append(' ');
-        }
-        builder.append("FOREIGN KEY (")
-                .append(columns.stream().map(this::quote).collect(Collectors.joining(", ")))
-                .append(") REFERENCES ").append(this.quote(referencedTable));
-        List<String> referencedColumns = foreignKey.getReferencedColumns();
-        if (CollectionUtil.isNotEmpty(referencedColumns)) {
-            builder.append(" (")
-                    .append(referencedColumns.stream().map(this::quote).collect(Collectors.joining(", ")))
-                    .append(')');
-        }
-        this.appendPolicy(builder, "ON DELETE", foreignKey.getDeletePolicy());
-        this.appendPolicy(builder, "ON UPDATE", foreignKey.getUpdatePolicy());
-        return builder.toString();
-    }
-
-    private void appendPolicy(StringBuilder builder, String prefix, String policy) {
-        if (StringUtil.isBlank(policy)) {
-            return;
-        }
-        String value = policy.trim().toUpperCase(Locale.ROOT);
-        switch (value) {
-            case "CASCADE", "SET NULL", "SET DEFAULT" ->
-                    builder.append(' ').append(prefix).append(' ').append(value);
-            default -> {
-                // NO ACTION / RESTRICT 为默认语义，Access DDL 不输出
-            }
-        }
-    }
+    // 已废弃：外键定义统一走 AccessDdlUtil.foreignKeyDefinition（Access 仅输出 CASCADE，
+    // 其余策略按 NO ACTION 省略子句），此处保留旧实现仅作对照，避免两份规则漂移。
+    //private String foreignKeyDefinition(DBForeignKey foreignKey) {
+    //    List<String> columns = foreignKey.getColumns();
+    //    String referencedTable = foreignKey.getReferencedTable();
+    //    if (CollectionUtil.isEmpty(columns) || StringUtil.isBlank(referencedTable)) {
+    //        return null;
+    //    }
+    //    StringBuilder builder = new StringBuilder();
+    //    if (StringUtil.isNotBlank(foreignKey.getName())) {
+    //        builder.append("CONSTRAINT ").append(this.quote(foreignKey.getName())).append(' ');
+    //    }
+    //    builder.append("FOREIGN KEY (")
+    //            .append(columns.stream().map(this::quote).collect(Collectors.joining(", ")))
+    //            .append(") REFERENCES ").append(this.quote(referencedTable));
+    //    List<String> referencedColumns = foreignKey.getReferencedColumns();
+    //    if (CollectionUtil.isNotEmpty(referencedColumns)) {
+    //        builder.append(" (")
+    //                .append(referencedColumns.stream().map(this::quote).collect(Collectors.joining(", ")))
+    //                .append(')');
+    //    }
+    //    this.appendPolicy(builder, "ON DELETE", foreignKey.getDeletePolicy());
+    //    this.appendPolicy(builder, "ON UPDATE", foreignKey.getUpdatePolicy());
+    //    return builder.toString();
+    //}
+    //
+    //private void appendPolicy(StringBuilder builder, String prefix, String policy) {
+    //    if (StringUtil.isBlank(policy)) {
+    //        return;
+    //    }
+    //    String value = policy.trim().toUpperCase(Locale.ROOT);
+    //    switch (value) {
+    //        case "CASCADE", "SET NULL", "SET DEFAULT" ->
+    //                builder.append(' ').append(prefix).append(' ').append(value);
+    //        default -> {
+    //            // NO ACTION / RESTRICT 为默认语义，Access DDL 不输出
+    //        }
+    //    }
+    //}
 
     private String indexDefinition(DBIndex index, String defaultTableName) {
         if (index == null || StringUtil.isBlank(index.getName())) {
@@ -3270,15 +4274,8 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
      *
      * @return 驱动类加载器
      */
-    private ClassLoader releaseForJetWrite() {
-        ClassLoader loader = null;
-        try {
-            if (this.connManager != null) {
-                Connection connection = this.connManager.connection();
-                loader = ShellAccessJetHelper.driverClassLoader(connection);
-            }
-        } catch (Exception ignored) {
-        }
+    private synchronized ClassLoader releaseForJetWrite() {
+        ClassLoader loader = this.currentDriverLoader();
         if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
         }
@@ -3290,6 +4287,111 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             this.connManager = null;
         }
         return loader;
+    }
+
+    /**
+     * 获取当前连接（或上次缓存）对应的驱动隔离类加载器
+     *
+     * @return 驱动类加载器，尚未建立过连接时返回 null
+     */
+    private ClassLoader currentDriverLoader() {
+        if (this.connManager != null) {
+            try {
+                Connection connection = this.connManager.connection();
+                ClassLoader loader = ShellAccessJetHelper.driverClassLoader(connection);
+                if (loader != null) {
+                    this.jetDriverLoader = loader;
+                    return loader;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return this.jetDriverLoader;
+    }
+
+    /**
+     * 重建失败时尽力清理临时表，避免留下孤儿表
+     *
+     * @param temporaryName 临时表名称
+     */
+    private void dropTemporaryTableQuietly(String temporaryName) {
+        if (StringUtil.isBlank(temporaryName)) {
+            return;
+        }
+        try {
+            this.executeSqlSimple(null, null, "DROP TABLE " + this.quote(temporaryName));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * 在整表重建期间临时摘除依赖该表的 Access 查询（视图），重建完成后按原始行恢复
+     * <p>
+     * UCanAccess/HSQLDB 在 DROP TABLE 时会校验依赖对象，表被任何保存查询引用时整表重建
+     * 会失败；这里在关闭连接前通过 Jackcess 摘除依赖查询（含依赖这些查询的其他查询），
+     * 重建完成后原样写回，避免视图定义重新解析带来的细节丢失。
+     *
+     * @param tableName 正在重建的表名称
+     * @param action    重建动作
+     */
+    private void runWithDetachedDependentViews(String tableName, Runnable action) {
+        Path path = this.accessFilePath();
+        List<ShellAccessJetHelper.ViewEntry> views;
+        try {
+            views = ShellAccessJetHelper.readViews(path, this.currentDriverLoader());
+        } catch (Exception ex) {
+            JulLog.debug("Read Access views before table rebuild failed: {}", ex.getMessage());
+            views = List.of();
+        }
+        List<String> dependentViews = ShellAccessJetHelper.dependentViewNames(views, tableName);
+        if (dependentViews.isEmpty()) {
+            action.run();
+            return;
+        }
+        List<String> detachOrder = new ArrayList<>(dependentViews);
+        Collections.reverse(detachOrder);
+        List<ShellAccessJetHelper.QuerySnapshot> snapshots;
+        ClassLoader loader = this.releaseForJetWrite();
+        try {
+            snapshots = ShellAccessJetHelper.detachQueries(path, loader, detachOrder);
+        } finally {
+            ShellAccessJetHelper.invalidateRegistry(loader, path);
+        }
+        Throwable failure = null;
+        try {
+            action.run();
+        } catch (Throwable ex) {
+            failure = ex;
+        }
+        try {
+            List<ShellAccessJetHelper.QuerySnapshot> restoreOrder = new ArrayList<>(snapshots);
+            Collections.reverse(restoreOrder);
+            ClassLoader restoreLoader = this.releaseForJetWrite();
+            try {
+                ShellAccessJetHelper.attachQueries(path, restoreLoader, restoreOrder);
+            } finally {
+                ShellAccessJetHelper.invalidateRegistry(restoreLoader, path);
+            }
+        } catch (Throwable restoreEx) {
+            if (failure != null) {
+                failure.addSuppressed(restoreEx);
+            } else if (restoreEx instanceof RuntimeException runtime) {
+                throw runtime;
+            } else if (restoreEx instanceof Error error) {
+                throw error;
+            } else {
+                throw new ShellException("Restore Access views failed: " + restoreEx.getMessage(), restoreEx);
+            }
+        }
+        if (failure != null) {
+            if (failure instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            if (failure instanceof Error error) {
+                throw error;
+            }
+            throw new ShellException(failure.getMessage(), failure);
+        }
     }
 
     // ===== 视图 =====

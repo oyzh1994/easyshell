@@ -15,6 +15,8 @@ import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
+import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
@@ -1066,6 +1068,20 @@ public final class ShellQueryTargets {
                         param.setPrimaryKey(key);
                         param.setRecord(r.getOriginalRecordData());
                         return item.client().deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        AccessDataExportTable exportTable = new AccessDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName("query_result");
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(result.getRecords().stream().map(record -> {
+                            Map<String, Object> values = new LinkedHashMap<>();
+                            for (DBColumn column : result.getColumns()) {
+                                values.put(column.getName(), record.getValue(column));
+                            }
+                            return values;
+                        }).toList());
+                        ShellAccessViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
         return null;

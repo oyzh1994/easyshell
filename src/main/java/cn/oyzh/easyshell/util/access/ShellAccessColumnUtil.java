@@ -37,7 +37,7 @@ public final class ShellAccessColumnUtil {
     private static boolean initialized;
 
     /**
-     * 注册 Access 方言的标准类型能力（与通用 JDBC 标准类型一致，由 Access 客户端使用）。
+     * 注册 Access 方言的标准类型能力
      */
     public static synchronized void init() {
         if (initialized) {
@@ -49,6 +49,11 @@ public final class ShellAccessColumnUtil {
 
     /**
      * 注册 Access 方言的标准类型能力
+     * <p>
+     * Access 是强类型数据库，类型能力必须按真实类型登记：
+     * 数值、布尔、日期时间等类型不能标记 supportText/supportString，
+     * 否则记录页会优先按「文本/字符串」渲染（全部退化成文本节点与文本背景色），
+     * 列样式与编辑器都会与真实类型不符。
      *
      * @param dialect 方言
      */
@@ -59,6 +64,7 @@ public final class ShellAccessColumnUtil {
         DBColumnField smallint = integerType("SMALLINT");
         DBColumnField tinyint = integerType("TINYINT");
         DBColumnField bigint = integerType("BIGINT");
+        bigint.supportBigInteger = true;
 
         DBColumnField decimal = decimalType("DECIMAL");
         decimal.alias = "NUMERIC";
@@ -82,32 +88,16 @@ public final class ShellAccessColumnUtil {
         DBColumnField bool = new DBColumnField("BOOLEAN");
         bool.alias = "BOOL";
         bool.supportBoolean = true;
-        bool.supportText = true;
-        bool.supportString = true;
         bool.supportDefaultValue = true;
 
         DBColumnField bit = new DBColumnField("BIT");
         bit.supportBit = true;
-        bit.supportText = true;
-        bit.supportString = true;
         bit.supportDefaultValue = true;
 
-        DBColumnField date = new DBColumnField("DATE");
-        date.supportTimestamp = true;
-        date.supportText = true;
-        date.supportString = true;
-        date.supportDefaultValue = true;
-        DBColumnField time = new DBColumnField("TIME");
-        time.supportTimestamp = true;
-        time.supportText = true;
-        time.supportString = true;
-        time.supportDefaultValue = true;
-        DBColumnField timestamp = new DBColumnField("TIMESTAMP");
+        DBColumnField date = temporalType("DATE", false);
+        DBColumnField time = temporalType("TIME", false);
+        DBColumnField timestamp = temporalType("TIMESTAMP", true);
         timestamp.alias = "DATETIME";
-        timestamp.supportTimestamp = true;
-        timestamp.supportText = true;
-        timestamp.supportString = true;
-        timestamp.supportDefaultValue = true;
 
         DBColumnField binary = binaryType("BINARY");
         DBColumnField varbinary = binaryType("VARBINARY");
@@ -116,8 +106,6 @@ public final class ShellAccessColumnUtil {
 
         DBColumnField json = new DBColumnField("JSON");
         json.supportJson = true;
-        json.supportText = true;
-        json.supportString = true;
         json.supportDefaultValue = true;
 
         DBColumnFieldManager.putFiled(dialect, integer);
@@ -147,8 +135,6 @@ public final class ShellAccessColumnUtil {
     private static DBColumnField integerType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportInteger = true;
-        field.supportText = true;
-        field.supportString = true;
         field.supportDefaultValue = true;
         return field;
     }
@@ -156,8 +142,6 @@ public final class ShellAccessColumnUtil {
     private static DBColumnField decimalType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportDigits = true;
-        field.supportText = true;
-        field.supportString = true;
         field.supportDefaultValue = true;
         return field;
     }
@@ -173,6 +157,13 @@ public final class ShellAccessColumnUtil {
     private static DBColumnField binaryType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportBinary = true;
+        field.supportDefaultValue = true;
+        return field;
+    }
+
+    private static DBColumnField temporalType(String name, boolean dateTime) {
+        DBColumnField field = new DBColumnField(name);
+        field.supportTimestamp = dateTime;
         field.supportDefaultValue = true;
         return field;
     }

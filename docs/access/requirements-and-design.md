@@ -6,9 +6,9 @@
 
 Access 是**文件型桌面数据库**，与 SQLite 同属单文件单连接模型，但其 SQL 方言、对象模型和驱动能力与 SQLite/MySQL 差异很大。设计以 `docs/sqlite/requirements-and-design.md` 与通用 JDBC 兼容模式（`docs/jdbc-driver-extension-backlog.md`、`cn.oyzh.easyshell.jdbc`）为参照，**只展示完整支持的能力，不完整支持的设计器/管理入口一律隐藏**。
 
-## 2. 能力调研（UCanAccess 5.1.3 实测）
+## 2. 能力调研（UCanAccess 5.4.0 实测）
 
-调研驱动：`io.github.spannm:ucanaccess:5.1.3`（`ucanaccess-5.1.3-uber.jar`，内置 shaded Jackcess 5.1.0 与 HSQLDB 2.7.4，纯 Java）。
+调研驱动：`io.github.spannm:ucanaccess:5.4.0`（`ucanaccess-5.4.0-uber.jar`，内置 shaded Jackcess 5.2.0 与 HSQLDB 2.7.4，纯 Java）。
 调研方式：真实创建 `.accdb` / `.mdb` 文件，经 JDBC 逐项执行 DDL/DML/元数据/事务/错误场景探针（探针不入库）。
 
 ### 2.1 连接与文件
@@ -22,7 +22,7 @@ Access 是**文件型桌面数据库**，与 SQLite 同属单文件单连接模�
 | 并发 | 同一文件可被多个连接同时打开；写操作互不感知隔离（Jackcess 直写） |
 | 加密/密码 | 创建支持 `;password=xxx`；**但无密码也能打开加密库**（驱动/Jackcess 语义限制），不作为安全能力承诺；连接表单不提供密码字段，环境参数可手写 `password=xxx` |
 | 只读 | 驱动不识别 `readOnly=true`（告警 `Unknown driver property readOnly`，仍可写）；**只读由客户端层强制**：拦截 DDL/DML，记录页与查询页写入报只读错误 |
-| 锁/错误后状态 | 某些不可恢复错误（如外键关系悬空、同表多个 AutoNumber 等驱动内部异常）发生后 UCanAccess 会关闭底层连接；此时包装连接仍可能报告 `isClosed()=false`、`isValid()=true`，但后续元数据/查询报 `UCAExc:::5.1.3 connection exception: closed`。因此 `ShellAccessConnManager.isValid` 除 `isClosed/isValid` 外还执行一次轻量元数据探针（`getMetaData().getTables(null, null, "__easyshell_access_probe__", ["TABLE"])`）捕获异常返回 false，由 `DBConnManager` 重建连接 |
+| 锁/错误后状态 | 某些不可恢复错误（如外键关系悬空、同表多个 AutoNumber 等驱动内部异常）发生后 UCanAccess 会关闭底层连接；此时包装连接仍可能报告 `isClosed()=false`、`isValid()=true`，但后续元数据/查询报 `UCAExc:::5.4.0 connection exception: closed`。因此 `ShellAccessConnManager.isValid` 除 `isClosed/isValid` 外还执行一次轻量元数据探针（`getMetaData().getTables(null, null, "__easyshell_access_probe__", ["TABLE"])`）捕获异常返回 false，由 `DBConnManager` 重建连接 |
 
 ### 2.2 标识符与 SQL 方言
 
@@ -66,7 +66,7 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 
 | 语句 | 结果 | 备注 |
 | --- | --- | --- |
-| `CREATE TABLE ... (col TYPE ... , [CONSTRAINT name] PRIMARY KEY/UNIQUE/FOREIGN KEY/CHECK ...)` | 支持 | `COUNTER PRIMARY KEY`、复合主键（表级 `PRIMARY KEY (a, b)`）、`DEFAULT`、`NOT NULL`、`CHECK (val > 0)`、单列 `UNIQUE`、`FOREIGN KEY (col) REFERENCES t(col)` 全部生效并在写入时强制校验 |
+| `CREATE TABLE ... (col TYPE ... , [CONSTRAINT name] PRIMARY KEY/UNIQUE/FOREIGN KEY/CHECK ...)` | 支持（CHECK 除外） | `COUNTER PRIMARY KEY`、复合主键（表级 `PRIMARY KEY (a, b)`）、`DEFAULT`、`NOT NULL`、单列 `UNIQUE`、`FOREIGN KEY (col) REFERENCES t(col)` 生效并在写入时强制校验；**CHECK 约束仅存在于当前 JVM 的内存 HSQLDB 镜像，不会写回 `.accdb`/`.mdb` 文件，关闭重开后丢失，因此 Access 不支持 CHECK（设计页隐藏检查页签，`createTable/alertTable` 明确拒绝）** |
 | `CREATE TABLE ... AS SELECT ...` | 支持 | 驱动支持（CREATE_TABLE_AS_SELECT） |
 | `ALTER TABLE t ADD [COLUMN] c TYPE [DEFAULT ...]` | 支持 | 表已有数据时新增 NOT NULL 列必须带 DEFAULT，否则驱动/客户端报错；空表允许无默认的 NOT NULL 列 |
 | `ALTER TABLE t RENAME TO t2` | 支持 | 可用新名继续访问 |
@@ -92,7 +92,7 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 | 批量 | `addBatch`/`executeBatch` 返回正常更新计数；`ShellAccessClient.insertBatch` 只读拦截 |
 | 事务 | `setAutoCommit(false)` + `commit`/`rollback` 对 DML 生效；**DDL 隐式提交不可回滚**（事务内 `CREATE TABLE` 回滚后表仍存在） |
 | 空串与 NULL | 文本列插入空串按 Access 语义存储，读取可能为 `NULL`（Access 文本空串与 NULL 不区分）；矩阵未将空串作为强约束，按驱动实际往返值断言 |
-| 约束错误信息 | `UcanaccessSQLException: UCAExc:::5.1.3 integrity constraint violation: ...`，被包装为 `ShellException` 保留原消息 |
+| 约束错误信息 | `UcanaccessSQLException: UCAExc:::5.4.0 integrity constraint violation: ...`，被包装为 `ShellException` 保留原消息 |
 
 ### 2.6 视图 / 保存查询（只读）
 
@@ -123,11 +123,11 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 | 表浏览、字段、主键、索引、外键、表 DDL 查看 | 完整 | 表注释不可用；数值默认值可回显；自增属性元数据不报告 |
 | 记录增删改查、分页、条件过滤、生成主键 | 完整 | 空串/NULL Access 语义需按真值断言 |
 | 一般 SQL 记录编辑（`executeSql` DDL/DML） | 完整（受 SQL 方言限制） | DDL 走 Statement；只读拦截写入 |
-| 表 DDL（CREATE/DROP/RENAME/ADD COLUMN/CREATE INDEX） | 有限支持（客户端 API 提供） | 支持复合主键、CHECK、外键与索引后建；ALTER COLUMN/DROP COLUMN/DROP INDEX 不支持；不提供表设计器 UI |
+| 表 DDL（CREATE/DROP/RENAME/ADD COLUMN/CREATE INDEX） | 有限支持（客户端 API 提供） | 支持复合主键、外键与索引后建；不支持 CHECK（不落库，设计页页签隐藏）；ALTER COLUMN/DROP COLUMN/DROP INDEX 不支持；不提供表设计器 UI |
 | 视图 / 保存查询 | 只读浏览 | 不能新建/修改/删除 |
 | 索引 | 只读展示（可在客户端 `createTable` 建表参数中随表创建） | 无单独改/删入口；不提供索引设计器 |
 | 触发器 / 函数 / 过程 / 序列 / 事件 / 类型 / 注释 | 不支持 | 一律返回空、隐藏相关 UI |
-| 导入/导出/dump/运行 SQL 文件/传输 | 不提供 | 数据工作流适配器为 null，入口隐藏 |
+| 导入/导出/dump/运行 SQL 文件/传输 | 提供 | `AccessDataAdapter` + 专用处理器（见 §13.6）；查询结果导出经 `ShellQueryTargets` 的 `.export(...)` 绑定 |
 | 表设计器 / 视图设计器 / 函数设计器 | 不提供 | 相关菜单、分组、页签隐藏 |
 | 终端 | 提供 | 原生 `ShellAccessTerminalPane`：`show tables` / `show databases` / `use` / `help` / `clear` + SQL，单文件库 |
 
@@ -137,14 +137,14 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 
 - 新建/编辑/测试/打开/关闭 Access 连接，支持 `.accdb`/`.mdb` 文件选择、按需创建（按扩展名选择 `V2010`/`V2003`）、只读打开（客户端强制）。
 - 通过 `ShellAccessClient` 提供 `DBClient` 契约：表/视图/字段/主键/索引/外键元数据、SQL 执行、记录 CRUD、有限 DDL。
-- 建立与 H2/SQLite 平级的独立原生协议 UI 栈（`tabs/access`、`trees/access`、`terminal/access`、`query/access`、`access/object`、`access/query`、`util/access`），不继承/不复用 `ShellJdbc*` 类；按 Access 能力**隐藏**不支持的组件（索引/触发器/函数/过程分组、设计器入口、数据工作流入口、视图编辑菜单）。
+- 建立与 H2/SQLite 平级的独立原生协议 UI 栈（`tabs/access`、`trees/access`、`terminal/access`、`query/access`、`access/object`、`access/query`、`util/access`），不继承/不复用 `ShellJdbc*` 类；按 Access 能力**隐藏**不支持的组件（触发器/函数/过程分组、视图编辑菜单等；数据工作流已于 §13.6 接入）。
 - 驱动注册到 `drivers.json`、驱动类型清单与安装界面。
 - 完整矩阵测试：客户端契约真库集成测试、DDL/元数据/记录/错误恢复/只读/并发/文件创建矩阵、架构与 UI 显隐断言、驱动清单测试。
 
 ### 3.2 明确不在本期范围
 
 - 表设计器、视图设计器、函数设计器、索引/触发器设计器。
-- 数据导入/导出/dump/运行 SQL 文件/连接间传输（Access 原生栈不提供数据适配器）。
+- ~~数据导入/导出/dump/运行 SQL 文件/连接间传输~~（已于 §13.6 实现数据工作流适配器与处理器，不在非目标范围）。
 - Access 密码/加密管理（UCanAccess 对加密库的校验不严，不能作为安全边界）。
 - 链接表（Linked Table）、宏、模块、报表、窗体。
 - Access 97 及更早格式（UCanAccess 仅支持 Access 2000+；Access 97 只读且支持有限）。
@@ -219,7 +219,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 ### 4.5 有限 DDL（客户端 API）
 
 基于 UCanAccess 实测支持集合实现（全部入口先 `checkWritable()`）：
-- `createTable(DBTableCreateParam)`：由表设计参数生成 `CREATE TABLE`（列、类型、非空、默认值、单列/复合主键；Access 不支持表/列注释，忽略）。支持 `CHECK`、`UNIQUE`、外键（`CONSTRAINT ... FOREIGN KEY (...) REFERENCES ... [(...)]` + `ON DELETE/UPDATE CASCADE|SET NULL|SET DEFAULT`）与索引后建（`CREATE [UNIQUE] INDEX ... ON ...`，主键/唯一索引后建）。外键有效性使用专用 `isValidForeignKey`（校验名称、列、引用表、引用列），不复用要求 `referencedDatabase` 非空的 `DBForeignKeyBase.isInvalid()`，避免单文件外键被静默丢弃。
+- `createTable(DBTableCreateParam)`：由表设计参数生成 `CREATE TABLE`（列、类型、非空、默认值、单列/复合主键；Access 不支持表/列注释，忽略）。支持 `UNIQUE`、外键（`CONSTRAINT ... FOREIGN KEY (...) REFERENCES ... [(...)]` + `ON DELETE/UPDATE CASCADE|SET NULL|SET DEFAULT`）与索引后建（`CREATE [UNIQUE] INDEX ... ON ...`，主键/唯一索引后建）；**不支持 `CHECK`**（UCanAccess 仅保存在内存 HSQLDB 镜像，不会写回 Access 文件，关闭重开后丢失，存在非删除检查约束时抛 `Access does not support: CHECK`）。外键有效性使用专用 `isValidForeignKey`（校验名称、列、引用表、引用列），不复用要求 `referencedDatabase` 非空的 `DBForeignKeyBase.isInvalid()`，避免单文件外键被静默丢弃。
 - `alertTable(DBTableAlertParam)`：
   - 新增列：`ALTER TABLE ... ADD COLUMN ...`，拒绝主键/自增列（`"Access does not support: ALTER PRIMARY KEY ..."`）；表非空且新列 `NOT NULL` 无默认值时报 `"Access requires a DEFAULT value when adding NOT NULL column <name> to a non-empty table"`（空表允许无默认）。
   - 重命名：`ALTER TABLE \`old\` RENAME TO \`new\``。
@@ -235,8 +235,8 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 ### 4.6 元数据与显示
 
 - `selectTables` / `selectTable` / `selectViews` / `selectView` / `selectColumns` / `selectPrimaryKeys` / `selectIndexes` / `selectForeignKeys` 复用父类标准 JDBC 元数据实现（已实测兼容 UCanAccess）。
-- `selectFunctions` / `selectProcedures` / `selectTriggers` / `selectTypes` / `selectSequences` 一律返回空列表（拒绝暴露 HSQLDB 内建例程与类型）。
-- `isSupportFeature(DBFeature)` 恒 false（CHECK/EVENT 均无设计器）。
+- `selectFunctions` / `selectProcedures` / `selectTriggers` / `selectTypes` / `selectSequences` / `selectChecks` 一律返回空列表（拒绝暴露 HSQLDB 内建例程与类型；CHECK 无法持久化，不提供）。
+- `isSupportFeature(DBFeature)` 恒 false（CHECK/EVENT 均不支持；CHECK 页签随 `supportCheck()` 隐藏）。
 - `selectProduct()` 返回驱动产品名（含 UCanAccess），`selectVersion()` 返回 Access 版本串（如 `V2010 [VERSION_14]`）。
 - `identifierQuote()` 使用反引号 `` ` ``（元数据返回，覆盖以防驱动差异）。
 
@@ -250,17 +250,17 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 | 树分组：表、视图、查询、终端 | 显示 | 支持浏览与 SQL |
 | 树分组：索引、触发器、函数、过程（以及类型/事件） | 隐藏 | 无对应对象或只读不支持设计 |
 | 表右键：打开数据、表信息、复制 | 显示 | 支持 |
-| 表右键：设计、清空、截断、删除、重命名、克隆、导出、dump、导入、传输 | 隐藏 | 无表设计器/数据工作流 |
+| 表右键：设计、清空、截断、删除、重命名、克隆、导出、dump、导入、传输 | 显示 | 见 §13.4/§13.6，已对齐 H2/SQLite |
 | 视图右键：打开数据、视图信息、复制 | 显示 | 视图只读浏览 |
-| 视图右键：设计、删除、重命名、克隆、导出等 | 隐藏 | 视图不可写 |
+| 视图右键：设计、删除、重命名、克隆、导出等 | 显示（记录只读） | 见 §13.4，视图支持设计/CRUD/导出 |
 | 记录页：分页、过滤、新增、修改、删除、提交/丢弃 | 显示（只读连接时由只读状态禁止编辑） | 表记录 CRUD 完整支持；视图只读 |
 | 查询页：编辑、执行、格式化、解释、结果、保存查询 | 显示（解释结果依驱动实际情况） | SQL 能力 |
 | 终端页 | 显示 | 支持 show/use/help/clear + SQL |
-| 主页：信息（产品/版本/文件路径/只读）、打开查询、打开终端 | 显示；数据工作流入口不出现（适配器为 null） | 与 SQLite 主页一致 |
-| 表设计器 / 视图设计器 / 函数设计器页签 | 不存在/隐藏 | 不完整支持 |
-| 数据导入/导出/dump/运行 SQL 文件/传输菜单 | 隐藏（`ShellDataAdapters.of(client)==null`） | 未提供数据适配器 |
+| 主页：信息（产品/版本/文件路径/只读）、打开查询、打开终端 | 显示；数据工作流入口显示（适配器已注册） | 与 SQLite 主页一致 |
+| 表设计器 / 视图设计器 / 函数设计器页签 | 表/视图设计器显示，函数设计器隐藏 | 见 §13 |
+| 数据导入/导出/dump/运行 SQL 文件/传输菜单 | 显示（`ShellDataAdapters.of(client)` 返回 `AccessDataAdapter`） | 见 §13.6 |
 
-> 实现方式：Access 使用独立原生栈 `tabs/access`、`trees/access`、`terminal/access`、`query/access`；`ShellAccessRootTreeItem.createFlatChildNodes()` 仅创建表/视图/查询/终端 4 个分组；`ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 菜单仅为打开、信息与复制（视图只读）；`ShellDataAdapters` 不为 ACCESS 注册适配器（数据工作流菜单不出现），对应 `prototypeOf(ACCESS)=ShellPrototype.ACCESS` 用于连接过滤。
+> 实现方式：Access 使用独立原生栈 `tabs/access`、`trees/access`、`terminal/access`、`query/access`；`ShellAccessRootTreeItem.createFlatChildNodes()` 创建表/视图/索引/查询/终端 5 个分组；`ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 使用父类完整菜单（视图记录只读）；`ShellDataAdapters` 为 ACCESS 注册 `AccessDataAdapter`，`ShellDataCapabilitiesRegistry` 注册 `TABLE_OBJECTS` + SQL 导出/导入格式，`prototypeOf(ACCESS)=ShellPrototype.ACCESS` 用于连接过滤。
 
 ## 6. 驱动注册
 
@@ -273,10 +273,10 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
   "type": "ACCESS",
   "protocols": ["jdbc"],
   "aliases": ["access", "ucanaccess", "mdb", "accdb", "msaccess"],
-  "maven": "io.github.spannm:ucanaccess:5.1.3@uber",
-  "latestVersion": "5.1.3",
+  "maven": "io.github.spannm:ucanaccess:5.4.0@uber",
+  "latestVersion": "5.4.0",
   "minVersion": "5.1.0",
-  "jarFile": "ucanaccess-5.1.3-uber.jar",
+  "jarFile": "ucanaccess-5.4.0-uber.jar",
   "driverClass": "net.ucanaccess.jdbc.UcanaccessDriver",
   "urlPatterns": ["jdbc:ucanaccess://{path}"],
   "defaultPort": null,
@@ -290,7 +290,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 - 使用 `@uber` classifier 的单 jar（内嵌 Jackcess/HSQLDB），`dependencyMode=declared` 且 `artifacts=[]`，下载安装只需一个文件，避免依赖解析失败。
 - 不加 `compat` 标签：Access 为专属驱动，不出现在通用 JDBC 模板列表。
 - `ShellJdbcDriverContext.SUPPORTED_TYPES` 增加 `"ACCESS"`；`ShellDriverInstallGroup.TYPE_LABELS` 增加 `ACCESS → Microsoft Access`。
-- 测试环境驱动目录：`~/.easyshell_dev/drivers/ucanaccess-remote-5.1.3/`（`ucanaccess-5.1.3-uber.jar` + `meta.json`），测试 `ShellDBProviderConfig.select(connect, "ucanaccess", "5.1.3", "remote")`。
+- 测试环境驱动目录：`~/.easyshell_dev/drivers/ucanaccess-remote-5.4.0/`（`ucanaccess-5.4.0-uber.jar` + `meta.json`），测试 `ShellDBProviderConfig.select(connect, "ucanaccess", "5.4.0", "remote")`。
 
 ## 7. 数据结构与模块
 
@@ -343,10 +343,10 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 
 1. **连接与文件矩阵**：新建 `.accdb`（V2010）/`.mdb`（V2003）、打开已有、缺失不创建报错、父目录自动创建、只读标志、路径扩展名校验、重复 start/close、连接失效后的自动恢复。
 2. **元数据矩阵**：selectProduct/selectVersion、selectTables(full)、selectTable、selectColumns（类型/长度/小数位/非空/自增/位置）、selectPrimaryKeys（单列/复合）、selectIndexes（主键 + 普通 + 唯一）、selectForeignKeys（导入/导出、更新/删除规则）、showCreateTable、注释恒空、selectFunctions/Procedures/Triggers/Types 为空、数据库/模式列表为空。
-3. **DDL 矩阵**：CREATE TABLE（含 PK/UNIQUE/CHECK/DEFAULT/NOT NULL/FK）、ALTER ADD COLUMN、ALTER RENAME、CREATE INDEX/UNIQUE INDEX、DROP TABLE、clearTable（DELETE）、只读与不支持操作（ALTER COLUMN/DROP COLUMN/DROP INDEX → 明确错误）。
+3. **DDL 矩阵**：CREATE TABLE（含 PK/UNIQUE/DEFAULT/NOT NULL/FK；CHECK 明确拒绝）、ALTER ADD COLUMN、ALTER RENAME、CREATE INDEX/UNIQUE INDEX、DROP TABLE、clearTable（DELETE）、只读与不支持操作（ALTER COLUMN/DROP COLUMN/DROP INDEX → 明确错误）。
 4. **记录矩阵**：insertRecord（含生成主键回填）、selectRecord（主键/条件过滤）、selectRecords（分页/过滤/空表）、selectRecordCount、updateRecord、deleteRecord、批量、LONGTEXT(>8K 含 emoji)/BINARY(>8K)/DECIMAL/DATE/BOOLEAN 往返。
 5. **SQL 执行矩阵**：多语句 SELECT/INSERT/UPDATE/DELETE/DDL、失败语句错误信息、参数化、事务提交/回滚（DML 回滚生效、DDL 隐式提交）、只读拦截、executeSingleSql、insertBatch。
-6. **错误与恢复矩阵**：违反 CHECK/UNIQUE/FK 约束后的错误消息、后续合法操作自动恢复（或连接重建后成功）。
+6. **错误与恢复矩阵**：违反 UNIQUE/FK 约束后的错误消息、后续合法操作自动恢复（或连接重建后成功）；CHECK 变更明确报不支持。
 7. **界面/架构矩阵**（静态 + 轻量 JavaFX）：类型分派（`ShellClientUtil.newClient`、`ShellTabPane`、查询/记录/终端目标）、连接表单字段与 FXML 加载、树分组（Access 仅表/视图/查询/终端）、菜单项（表/视图无设计/删除/克隆等）、视图只读标志、数据适配器为 null、驱动清单（id/type/urlPatterns/driverClass/classifier/依赖声明、`SUPPORTED_TYPES`、`TYPE_LABELS`）、i18n 键 8 语言存在、base 方言解析、`DBUtil.wrap` 反引号、`DBColumnUtil` 类型判断、列能力初始化注册。
 8. **反向验证**：临时破坏只读拦截、树分组隐藏、生成键钩子、`SUPPORTED_TYPES`、连接有效性探针 5 处关键断言，必须精确失败，恢复后全绿。
 
@@ -412,7 +412,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 
 - 新增 `access/object/`：`AccessTable/AccessColumn/AccessIndex/AccessForeignKey/AccessCheck/AccessTrigger/AccessView`，均实现 `ObjectCopier`/`ObjectComparator`，供表设计页 `ShellDBModelUtil.copyList` 反射复制与控件属性绑定。
 - 新增 `access/generator/`：`AccessDdlUtil`（反引号标识符、Jet 类型映射 `COUNTER/LONG/TEXT/MEMO/DATETIME/...`、默认值字面量、约束/索引定义、重建判定）、`AccessTableCreateSqlGenerator`、`AccessTableAlertSqlGenerator`、`AccessViewCreateSqlGenerator`、`AccessViewAlertSqlGenerator`；公共 `ShellTableTarget`/`ShellViewTarget` 的 `case ACCESS` 分派到这些生成器。
-- `ShellDBTreeItem` 的 `newTable/newColumn/newIndex/newForeignKey/newTrigger/newCheck` 与 `tableOptionsFxml/tableColumnExtraFxml` 增加 `case ACCESS`，加载 `tabs/access/table/shellAccessTableOptions.fxml`（无表级选项）与 `shellAccessTableColumnExtra.fxml`（仅自增/默认值，CHECK 走表级约束页签）。
+- `ShellDBTreeItem` 的 `newTable/newColumn/newIndex/newForeignKey/newTrigger/newCheck` 与 `tableOptionsFxml/tableColumnExtraFxml` 增加 `case ACCESS`，加载 `tabs/access/table/shellAccessTableOptions.fxml`（表说明）与 `shellAccessTableColumnExtra.fxml`（仅自增/默认值，CHECK 走表级约束页签）。
 
 ### 13.2 视图 CRUD：Jackcess 反射 + 同 JVM 缓存刷新
 
@@ -425,9 +425,10 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 ### 13.3 表结构变更：整表重建
 
 - UCanAccess 不支持 `ALTER COLUMN/DROP COLUMN/DROP CONSTRAINT/DROP INDEX`，`ShellAccessClient.alertTable` 通过 `AccessDdlUtil.rebuildRequired` 判定：纯新增普通列走 `ALTER TABLE ADD COLUMN`（非空表加 NOT NULL 无默认值抛明确异常），其余（删列/改列/主键自增/索引/约束/重命名）走临时表重建：`CREATE TABLE tmp` → `INSERT INTO tmp SELECT ... FROM old` → `DROP TABLE old` → `ALTER TABLE tmp RENAME TO target` → 重建索引。
-- 仅索引/约束变更（无列参数）时补齐现有列后同样走重建，使索引/CHECK 变更真正落库。
-- UCanAccess CHECK 约束名全局唯一且 `DROP TABLE` 不释放旧名，重建时 `copyChecksForRebuild` 给 CHECK 换临时名避免撞名。
-- `dropIndex/dropIndexIfExists` 通过重建表删除指定索引；`cloneTable` 建目标表 + `INSERT ... SELECT` 复制数据 + 索引/约束改名复制；`selectChecks` 从 `INFORMATION_SCHEMA.TABLE_CONSTRAINTS/CHECK_CONSTRAINTS` 读取并剥掉 `schema.table.` 前缀，`isSupportFeature(CHECK)=true` 使表设计页 CHECK 页签可见。
+- 仅索引/外键/唯一约束变更（无列参数）时补齐现有列后同样走重建，使变更真正落库；`CHECK` 不参与（UCanAccess 仅内存镜像，不落库，`selectChecks` 恒空、`isSupportFeature(CHECK)=false`，设计页隐藏检查页签，`createTable/alertTable` 明确拒绝非删除 CHECK）。
+- UCanAccess 外键/UNIQUE 约束名全局唯一且 `DROP TABLE` 不释放旧名，重建时 `copyForeignKeysForRebuild` 与唯一索引复制共用 `RebuildConstraintNames` 分配临时名避免撞名（`copyChecksForRebuild` 保留但输入恒空）。
+- `dropIndex/dropIndexIfExists` 通过重建表删除指定索引；`cloneTable` 建目标表 + `INSERT ... SELECT` 复制数据 + 索引/约束改名复制；`selectChecks` 恒返回空列表（原读写内存 HSQLDB `INFORMATION_SCHEMA.CHECK_CONSTRAINTS` 的实现已整段注释保留）。
+- 整表重建依赖视图处理：表被托管查询（视图）引用时 HSQLDB `DROP TABLE` 报 `dependent objects exist`（索引改名「先建后删」的删除旧索引走重建，失败会遗留新索引并导致重试报 `object name already exists`）。`ShellAccessClient.runWithDetachedDependentViews` 在重建前通过 `ShellAccessJetHelper.readViews/dependentViewNames`（按名称引用传递闭包）找出依赖视图，`detachQueries` 关闭连接后经 Jackcess 摘除其 MSysObjects/MSysQueries 原始行并快照，重建完成后 `attachQueries` 原样恢复（不重新解析 SQL，定义不丢）；重建失败也恢复视图并尽力 `DROP` 临时表避免孤儿表。仅同表名重建自动摘除视图，改名重建保持原有行为。`releaseForJetWrite` 缓存驱动隔离类加载器，保证连续 Jackcess 写入（视图摘除/恢复、连续 createView/写说明）可用。另：Jet 写入清缓存重连后 `getIndexInfo` 返回的索引名可能为 `表名_ + Jet索引名`，相关断言需容忍该前缀；`ShellDdlHelper.maxIdentifierLength(ACCESS)=60` 防止超长克隆名。
 
 ### 13.4 UI 与页签对齐
 
@@ -435,9 +436,31 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 - `ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 删除受限菜单覆写，改用父类完整菜单（打开/设计/重命名/清空/截断/删除/转储/导出/克隆/信息），表/视图节点均支持设计页。
 - `ShellAccessTabPane` 增加 `openTableDesign/openViewDesign`、`onTableDesign/onViewDesign/onIndexDesign` 事件、`getTableDesignTab/getViewDesignTab`，删除/重命名事件同步关闭或原地刷新设计页。
 - `ShellTableTarget.supportTrigger()` 对 ACCESS 返回 false，表设计页 `initColumnVisibility` 移除 triggerTab；`supportTableComment()/showColumnComment()/showForeignKeyDatabase()` 对 ACCESS 关闭。
+- 表设计页「选项」页签改为「表说明」（`FXTextArea`，i18n `shell.access.tableDescription`），对应 `AccessTable.description` 与 Jet 表属性 `Description`（MEMO 类型，UCanAccess 不读不写、不影响写行）；`ShellAccessJetHelper.readTableDescriptions` 只读打开文件批量读取，`writeTableDescription` 需先 `releaseForJetWrite` 并在 `finally invalidateRegistry`；`selectTables(full/指定表)/createTable/alertTable/dropIndex/cloneTable` 均读写或保留该说明，清空时移除属性。`ValidationRule/ValidationText` 属 DDL 属性，会让 UCanAccess 写行报 `FIXME`，不开放。
 
-### 13.5 测试矩阵（34 用例全绿）
+### 13.5 测试矩阵（45 用例全绿）
 
-- `ShellAccessArchitectureTest`（11）：断言根实现 `ShellIndexTarget/ShellTableTarget`、5 分组、表/视图完整菜单、设计 FXML 存在、TabPane 设计页方法。
-- `AccessClientIntegrationTest`（23）：在原 21 用例基础上新增视图 CRUD（含缓存刷新与真实可执行）、克隆表（含数据/索引）、dropIndex、CHECK 元数据；原「ALTER/DROP 不支持」「视图只读」断言改为新行为。
-- 定向运行：`org.junit.runner.JUnitCore cn.oyzh.easyshell.access.AccessClientIntegrationTest cn.oyzh.easyshell.access.ShellAccessArchitectureTest` → `OK (34 tests)`。
+- `ShellAccessArchitectureTest`（12）：断言根实现 `ShellIndexTarget/ShellTableTarget`、5 分组、表/视图完整菜单、设计 FXML 存在、TabPane 设计页方法、8 语言 i18n 键（含 `shell.access.tableDescription`）。
+- `AccessClientIntegrationTest`（33）：在原 21 用例基础上新增视图 CRUD（含缓存刷新与真实可执行）、克隆表（含数据/索引）、dropIndex、CHECK 不支持（`isSupportFeature=false`、`selectChecks` 为空、`createTable/alertTable` 拒绝）、表说明（`tableDescriptionPersistsAcrossJetPropertyAndRebuild`，覆盖读写、加列/重建/删索引/克隆保留、清空后仍可写行）、依赖视图的表重建（`tableRebuildWithDependentViewsPreservesViews`，覆盖索引改名、`alertTable` 重建、`dropIndex` 均保留两级依赖视图定义与数据且重开持久化）等；原「ALTER/DROP 不支持」「视图只读」断言改为新行为。
+- 定向运行：`JavaFX` 启动后跑 `cn.oyzh.easyshell.access.AccessClientIntegrationTest cn.oyzh.easyshell.access.ShellAccessArchitectureTest` → `Tests run: 45, Failures: 0`。
+
+### 13.6 数据工作流接入（2026-12-19）
+
+> 背景：用户反馈 Access 查询结果页点击「导出」无反应。根因是 `ShellDataAdapters.of(ACCESS)==null`（数据适配器未注册、能力未注册），且 `ShellQueryTargets` 的 Access 查询目标未绑定 `.export(...)`，`exportOp` 为 null 时 `exportData` 静默无操作。
+
+- 适配器注册：`db/data/adapter/AccessDataAdapter` 实现 `ShellDataAdapter`；`ShellDataAdapters` 的 `of(client)`/`of(DBDialect.ACCESS)` 返回该适配器；`ShellDataCapabilitiesRegistry` 为 `ACCESS` 注册 `TABLE_OBJECTS`（表 + 视图）、SQL 导出/导入格式（`sql,json,xml,csv,html,xls,xlsx,txt` / `json,xml,csv,txt,excel`）、默认格式 `sql`。作用域固定为连接作用域 `ShellAccessClient.scopeName()`（`scopes` 返回单元素列表、`defaultScope` 返回同值），所有元数据查询忽略 scope（Access 无库/模式）。
+- 元数据差异：`objects` 表走 `selectTables(tableParam(..., false))`、视图走 `viewParam`；`exportObjects` 合并表与简单视图；`columns` 先走 `selectColumns`，视图字段为空时回退 `viewColumns`（查询结果集元数据）；`createObjectComboBox` 填表名列表。
+- 查询结果导出：`ShellQueryTargets` Access 分支补 `.export(...)`，构造 `AccessDataExportTable`（name=`query_result`、selected=true、columns=`result.columnList()`、records 由 `DBQueryResult.getRecords()` 逐列映射），调用 `ShellAccessViewFactory.exportData(client, null, 1, exportTable)`。包装经 `wrapExportTable` 保留选中状态与记录，`convertTables` 先设扩展名再回填页面选定路径。
+- 导出：`AccessDataFileWriter`（sql 用 Access 反引号 INSERT 与字面量；csv/txt/json/xml/html/xls/xlsx 复用通用写入器，字节转十六进制、日期按格式输出）+ `AccessDataExportHandler`（查询结果直接写出；表/视图按 `DBRecordSelectParam` 分页读取 `AccessRecord`）；`AccessDataSqlUtil` 提供字面量/类型规范化/插入 SQL。
+- 导入：`AccessDataImportHandler` 复用公共 `DBDataCsvTypeFileReader`/`ShellDataJsonTypeFileReader`/`DBDataXmlTypeFileReader`/`DBDataExcelTypeFileReader`/`DBDataTxtTypeFileReader`，按目标表字段类型规范化后生成 Access INSERT 并 `insertBatch`。
+- 转储 / 运行 SQL 文件 / 传输：`AccessDataDumpHandler` 按外键依赖排序输出表结构（`AccessTableCreateSqlGenerator`：主键/外键/唯一约束）、记录（分页）、普通索引与视图；`AccessDataRunSqlFileHandler` 用 `DBSqlParser.parseSql(content, DBDialect.ACCESS)` 拆分并按顺序执行，INSERT 批量提交；`AccessDataTransportHandler` 支持两个 Access 文件之间的表结构/数据/索引/视图传输（源目标同文件报错）。
+- 回归测试：新增 `AccessDataWorkflowIntegrationTest`（5 用例：适配器与元数据、查询结果 CSV/SQL/JSON 导出、表分页导出与 CSV 导入、表转储→运行 SQL 文件恢复、表/索引/视图传输）与 `ShellDataExportWrapSelectedTest.accessWrapKeepsSelected`；`ShellAccessArchitectureTest` 更新为断言适配器/能力已注册，并反射断言 Access 查询目标 `exportOp` 非空（反向验证：移除 `.export(...)` 后精确失败 `Access 查询目标必须绑定导出操作`）。共 55 项测试全绿（Access 集成 33 + 架构 12 + 数据工作流 5 + 导出包装 5）。
+
+- 运行 SQL 文件兼容性修复（2026-12-20）：历史 dump 含超长约束名（`<base>__easyshell_new_<hex>`，>64 字符触发 UCanAccess `index name is longer than max length of 64`）、反引号内带单引号标识符（如 `` `'ACTIVE'` `` → HSQLDB 报 `unexpected token: [`）与 `CREATE VIEW`/`DROP VIEW`（UCanAccess JDBC 不支持）。
+  - `AccessSqlUtil.normalizeStatement` 按语句类型规整反引号标识符：`sanitizeIdentifier` 去除首尾成对单引号并将内部 `'` 替换为 `_`；`CREATE TABLE` 的 `CONSTRAINT` 名与 `CREATE INDEX` 索引名仅当长度 >64 时用 `AccessDdlUtil.normalizeConstraintName`/`normalizeIndexName`（剥离 `__easyshell_new_<hex>` 历史标记并截断加短哈希，≤64 保持原样）。
+  - `ShellAccessClient.executeSql` 统一规整拆分出的语句；含视图语句时走 `executeSqlWithViews` 逐条分派（`CREATE VIEW` 支持 `OR REPLACE` 时先删旧视图，`DROP VIEW [IF EXISTS]` 存在性判断），其余语句复用原执行路径；`executeSqlList` 同样规整（覆盖批量 INSERT 中的带引号标识符）。
+  - `ShellAccessClient.executeSqlWithViews` 同时修复了「含视图语句」非只读 SQL 无法执行的问题，并修复 `ShellAccessJetHelper.invalidateRegistry` 以 canonical path 清除 `DBReferenceSingleton.dbRegistry` 缓存（UCanAccess 5.4.0 以 `File.getCanonicalPath()` 为键，macOS `/var` 符号链接导致未命中）。
+  - `AccessDataDumpHandler` 输出表结构、索引、视图与 INSERT 前均过 `normalizeStatement`，新转储不再产生超长约束名或含单引号标识符。
+  - 回归：`AccessDataWorkflowIntegrationTest` 新增 `runLegacyDumpFileWithLongConstraintQuotedColumnAndView`、`dumpNormalizesLegacyNamesAndRestoresViews`；`AccessClientIntegrationTest` 新增 `executeSqlSupportsCreateAndDropView`。反向验证（临时关闭各规整/分流点）均精确失败于对应原始异常，恢复后 Access 定向 4 个测试类 58 项全绿。
+  - 偶发连接为空（2026-12-20）：`getConnManager()` 非同步且先发布后 `setConfig`，并发时可见 `config==null` 的管理器，`DBConnManager.connection()` 返回 null 致 `selectColumns` NPE。`connManager` 改 volatile、`getConnManager/releaseForJetWrite` 同步、先配置后发布（受保护工厂 `createConnManager()`），`connection(database,schema)` 空连接抛明确异常；新增 `concurrentGetConnManagerWaitsForConfiguration` 回归（反向验证精确失败），定向 4 类 59 项全绿。
+  - 转储可重复运行（2026-12-20）：`AccessDataDumpHandler` 完整库转储先输出 `DROP VIEW IF EXISTS`（全部视图）与按外键逆序 `DROP TABLE IF EXISTS`，单表转储建表前同样输出 `DROP TABLE IF EXISTS`。`ShellAccessClient.executeSql` 将存在的 `DROP TABLE IF EXISTS` 改写为普通 `DROP TABLE`（UCanAccess 的 IF EXISTS 只删 HSQLDB 镜像不留 Jet 表清单，同连接重建同名表报已存在），表不存在时空操作；执行前经 `ShellAccessJetHelper.detachTableRelationships` 删除待删表自身在 `MSysRelationships` 的关系行（避免 UCanAccess 删表遗留悬空关系致被引用表 `Reference to missing table`），仅对 `DROP TABLE IF EXISTS` 生效、不影响整表重建的普通 `DROP TABLE`。`restoreAutoCommit` 对代理包装的 `UndeclaredThrowableException` 仅记 debug。新增 `dumpSqlFileCanBeRerunOnExistingDatabase`、`detachTableRelationshipsRemovesChildForeignKeyRelation` 回归；定向 4 类 61 项全绿。

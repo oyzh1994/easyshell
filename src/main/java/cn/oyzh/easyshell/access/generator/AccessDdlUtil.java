@@ -272,7 +272,7 @@ public final class AccessDdlUtil {
         List<String> columns = foreignKey.getColumns();
         StringBuilder builder = new StringBuilder();
         if (StringUtil.isNotBlank(foreignKey.getName())) {
-            builder.append("CONSTRAINT ").append(quote(foreignKey.getName())).append(' ');
+            builder.append("CONSTRAINT ").append(quote(normalizeConstraintName(foreignKey.getName()))).append(' ');
         }
         builder.append("FOREIGN KEY (")
                 .append(columns.stream().map(AccessDdlUtil::quote).collect(Collectors.joining(", ")))
@@ -314,13 +314,131 @@ public final class AccessDdlUtil {
             return;
         }
         String value = policy.trim().toUpperCase(Locale.ROOT);
-        switch (value) {
-            case "CASCADE", "SET NULL", "SET DEFAULT" ->
-                    builder.append(' ').append(prefix).append(' ').append(value);
-            default -> {
-                // NO ACTION / RESTRICT 为默认语义，Access DDL 不输出
+        // Access/Jet 关系只持久化级联标记（CASCADE）；RESTRICT/SET NULL/SET DEFAULT
+        // UCanAccess 镜像虽可接受，但写回 Access 文件后重连都会退化为 NO ACTION，
+        // 因此这里只输出 CASCADE，其余动作按 NO ACTION（不输出子句）处理，避免回显不一致。
+        if ("CASCADE".equals(value)) {
+            builder.append(' ').append(prefix).append(" CASCADE");
+        }
+    }
+
+    /**
+     * 剥离名称开头重复出现的表名前缀（忽略大小写）。
+     * <p>
+     * 历史版本整表重建时会反复给索引/约束名追加 {@code 表名_} 前缀，
+     * 多次保存后名称超出 Access 标识符 64 字符上限并导致重建失败。
+     *
+     * @param tableName 表名
+     * @param name      名称
+     * @return 去除重复表前缀后的名称
+     */
+    public static String stripTablePrefix(String tableName, String name) {
+        String value = StringUtil.blankToDefault(name, "");
+        if (StringUtil.isBlank(tableName)) {
+            return value;
+        }
+        String prefix = tableName + "_";
+        while (value.length() > prefix.length()
+                && value.regionMatches(true, 0, prefix, 0, prefix.length())) {
+            value = value.substring(prefix.length());
+        }
+        return value;
+    }
+
+    /**
+     * 规整索引名：剥离重复表名前缀并限制在 Access 标识符长度上限内。
+     *
+     * @param tableName 索引所属表名
+     * @param name      索引名
+     * @return 规整后的索引名
+     */
+    public static String normalizeIndexName(String tableName, String name) {
+        String original = StringUtil.blankToDefault(name, "");
+        String value = original;
+        int prefixCount = 0;
+        if (StringUtil.isNotBlank(tableName)) {
+            String prefix = tableName + "_";
+            while (value.length() > prefix.length()
+                    && value.regionMatches(true, 0, prefix, 0, prefix.length())) {
+                value = value.substring(prefix.length());
+                prefixCount++;
             }
         }
+        // 仅清除历史版本反复叠加的重复表前缀（2 次及以上）；单次前缀可能是克隆表等场景刻意生成的全局唯一名
+        if (prefixCount < 2) {
+            value = original;
+        }
+        // Access/Jet 与 UCanAccess 标识符上限 64 字符，留出余量截断到 60
+        if (value.length() > 60) {
+            value = value.substring(0, 60);
+        }
+        return value.isEmpty() ? original : value;
+    }
+
+    /**
+     * 规整约束名：剥离历史重建残留的临时标记并限制在 Access 标识符长度上限内。
+     * <p>
+     * 历史版本整表重建会把 {@code __easyshell_new_<hex>} 临时标记写进外键/唯一约束名，
+     * 多次叠加后超过 64 字符，UCanAccess 建表时会报
+     * {@code index name is longer than max length of 64}。这里只剥离该历史标记，
+     * 保留当前重建使用的 {@code __es_<token>_<seq>_} 短前缀（避免破坏重建期重名防护）。
+     *
+     * @param name 约束名
+     * @return 规整后的约束名
+     */
+    public static String normalizeConstraintName(String name) {
+        String original = StringUtil.blankToDefault(name, "");
+        String value = original.replaceAll("(?i)_*z?__easyshell_new_[0-9a-f]+", "");
+        if (value.isEmpty()) {
+            value = original;
+        }
+        if (value.length() > 60) {
+            String hash = Integer.toHexString(original.toLowerCase(Locale.ROOT).hashCode());
+            int keep = Math.max(1, 60 - 1 - hash.length());
+            String trimmed = value.substring(0, Math.min(keep, value.length()));
+            value = trimmed + "_" + hash;
+            if (value.length() > 60) {
+                value = value.substring(0, 60);
+            }
+        }
+        return value;
+    }
+
+    /**
+     * 判断唯一索引是否可输出为表级 UNIQUE 约束。
+     * <p>
+     * UCanAccess（HSQLDB 后端）要求外键引用列必须是主键或 UNIQUE 约束；
+     * 仅用 {@code CREATE UNIQUE INDEX} 建出的普通唯一索引不能作为外键引用目标。
+     * Access 本身把唯一约束与唯一索引统一为唯一索引，因此带列定义的唯一索引统一输出为
+     * 表级 UNIQUE 约束，使其在 Access 文件与驱动镜像中都可被外键引用。
+     *
+     * @param index 索引
+     * @return 可输出为 UNIQUE 约束返回 true
+     */
+    public static boolean isUniqueConstraintIndex(DBIndex index) {
+        return index != null && !index.isDeleted() && index.isUnique()
+                && StringUtil.isNotBlank(index.getName())
+                && CollectionUtil.isNotEmpty(index.getColumns());
+    }
+
+    /**
+     * 生成唯一索引对应的表级 UNIQUE 约束定义
+     *
+     * @param index 索引
+     * @return 约束 SQL，无效时返回 null
+     */
+    public static String uniqueConstraintDefinition(DBIndex index) {
+        if (!isUniqueConstraintIndex(index)) {
+            return null;
+        }
+        List<DBIndexColumn> columns = index.getColumns();
+        return "CONSTRAINT " + quote(normalizeConstraintName(
+                normalizeIndexName(index.getTableName(), index.getName()))) + " UNIQUE ("
+                + columns.stream()
+                .map(DBIndexColumn::getColumnName)
+                .map(name -> name != null && name.matches("[A-Za-z_][A-Za-z0-9_$]*") ? quote(name) : name)
+                .collect(Collectors.joining(", "))
+                + ")";
     }
 
     /**
@@ -345,7 +463,7 @@ public final class AccessDdlUtil {
         if (index.isUnique()) {
             builder.append("UNIQUE ");
         }
-        builder.append("INDEX ").append(quote(index.getName()))
+        builder.append("INDEX ").append(quote(normalizeIndexName(tableName, index.getName())))
                 .append(" ON ").append(quote(tableName)).append(" (")
                 .append(columns.stream()
                         .map(DBIndexColumn::getColumnName)

@@ -27,6 +27,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - Trino：`trino/docker.txt`（Compose：`trino/docker-compose.yml`，JDBC/HTTP 端口 18080，内置 memory/tpch catalog，初始化脚本：`trino/init.sql`）
 - TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`；需容器前置配置，见说明）
 - Apache Derby：`derby/docker.txt`（纯 Java 嵌入式，无容器，内存库 `jdbc:derby:memory:compat_it;create=true`，初始化脚本：`derby/init.sql`）
+- Microsoft Access：`access/access.txt`（UCanAccess 纯 Java 驱动、单文件库、无容器，初始化脚本：`access/init.sql`）
 - SQLite：`sqlite/sqlite.txt`（初始化脚本：`sqlite/init.sql`）
 - MongoDB：`mongo/docker.txt`（复杂 BSON 初始化脚本：`mongo/complex-init.js`）
 - Valkey：`valkey/README.md`（单节点、ACL、主从/哨兵、集群、TLS）
@@ -35,8 +36,12 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 各SQL初始化脚本均包含 `COMPLEX_TYPES` 复杂类型测试表（覆盖数值/字符/二进制/日期时间/JSON/XML 等字段，
 以及虚拟列/生成列），并附带特殊字符、空串与 NULL 样例数据；同时提供表/函数/视图/触发器/过程/索引/序列/类型等示例对象。
 方言不支持的对象按能力省略（如 SQLite 无过程/序列/事件/独立类型，MySQL/MariaDB 无原生序列/独立类型，
-Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
+Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。Microsoft Access 为单文件库，无 catalog/schema，其视图为保存的 SELECT 查询
+（经 EasyShell 视图设计页写入 MSysQueries，UCanAccess 不支持 SQL `CREATE VIEW`），触发器/函数/过程/序列/事件/独立类型均省略；
+`init.sql` 面向新建空库执行，重复初始化需删除 `.accdb` 文件或先删表（UCanAccess 的 `DROP TABLE IF EXISTS` 对已存在表清理不彻底）。
+已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
 KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。Apache Derby 为嵌入式引擎，无容器。
 
 所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、SQL Server、DB2、Oracle 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。
+Microsoft Access 例外：`init.sql` 面向新建空库一次性初始化，重复执行需删除 `.accdb` 文件重建或先删表（见 `access/access.txt`）。

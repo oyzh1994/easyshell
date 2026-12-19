@@ -18,7 +18,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * Access 视图节点。
  * <p>
  * 视图通过 Jackcess 直接读写 Jet 查询对象，支持设计、重命名、删除、克隆与导出；
- * 记录写入走 UCanAccess，可能受视图可更新性限制，因此记录页保持只读。
+ * 简单单表查询视图可随基础表编辑；聚合、连接、计算列等不可更新查询记录页保持只读。
  *
  * @author oyzh
  * @since 2026-12-19
@@ -49,7 +49,9 @@ public class ShellAccessViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTree
 
     @Override
     protected boolean recordReadonly() {
-        return true;
+//        return true;
+        // 简单单表查询视图可更新，复杂查询（聚合/连接/计算列等）保持只读
+        return !this.isUpdatable();
     }
 
     @Override

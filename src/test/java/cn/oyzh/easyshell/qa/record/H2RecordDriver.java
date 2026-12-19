@@ -98,7 +98,10 @@ public class H2RecordDriver implements RecordDriver {
             ShellDBViewsTreeItem<ShellH2Client> views =
                     new ShellDBViewsTreeItem<>(treeView);
             schemaItem.addChild(views);
-            H2View view = new H2View(viewName);
+            H2View view = db.client().selectView(db.client().viewParam(null, db.schema(), viewName));
+            if (view == null) {
+                throw new IllegalStateException("H2 视图不存在: " + viewName);
+            }
             ShellH2ViewTreeItem item = new ShellH2ViewTreeItem(view, treeView);
             views.addChild(item);
             return RecordFx.toTarget(item);

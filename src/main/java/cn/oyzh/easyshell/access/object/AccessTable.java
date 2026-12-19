@@ -63,6 +63,35 @@ public class AccessTable extends DBObject implements DBTable, ObjectCopier<Acces
     }
 
     /**
+     * 获取表说明
+     * <p>
+     * 对应 Access 表属性中的 Description，通过 Jet 表属性持久化。
+     *
+     * @return 表说明
+     */
+    public String getDescription() {
+        return this.getDataString("description");
+    }
+
+    /**
+     * 设置表说明
+     *
+     * @param description 表说明
+     */
+    public void setDescription(String description) {
+        this.putData("description", description);
+    }
+
+    /**
+     * 表说明是否变更
+     *
+     * @return 结果
+     */
+    public boolean isDescriptionChanged() {
+        return this.checkOriginalData("description", this.getDescription());
+    }
+
+    /**
      * 获取字段列表
      *
      * @return 字段列表
@@ -136,6 +165,7 @@ public class AccessTable extends DBObject implements DBTable, ObjectCopier<Acces
         }
         this.copyTable(table);
         this.setType(table.getType());
+        this.setDescription(table.getDescription());
         DBColumns<AccessColumn> columns = table.getColumns();
         this.setColumns(columns == null ? null : new DBColumns<>(new ArrayList<>(columns)));
     }
@@ -143,6 +173,7 @@ public class AccessTable extends DBObject implements DBTable, ObjectCopier<Acces
     @Override
     public boolean compare(AccessTable table) {
         return table != null && Objects.equals(table.getName(), this.getName())
-                && Objects.equals(table.getDefinition(), this.getDefinition());
+                && Objects.equals(table.getDefinition(), this.getDefinition())
+                && Objects.equals(table.getDescription(), this.getDescription());
     }
 }

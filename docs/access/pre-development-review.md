@@ -7,7 +7,7 @@
 
 ## 1. 完整性检查
 
-- 已基于 UCanAccess 5.1.3 真库探针逐项记录连接、URL 参数、类型系统、DDL/DML、事务、元数据 API、错误后连接状态、只读、视图只读、标识符与 SQL 方言差异。
+- 已基于 UCanAccess 5.4.0 真库探针逐项记录连接、URL 参数、类型系统、DDL/DML、事务、元数据 API、错误后连接状态、只读、视图只读、标识符与 SQL 方言差异。
 - 已明确能力边界：表/视图/字段/主键/索引/外键/记录 CRUD/有限 DDL 支持；视图只读；触发器/函数/过程/序列/事件/类型/注释不支持；表/视图设计器与数据工作流不提供。
 - 已列出 UI 显隐清单与驱动注册清单，并给出真库矩阵测试计划与反向验证要求。
 
@@ -71,7 +71,7 @@
 | 空串在 Access 文本列可能读回 NULL | 断言不稳定 | 矩阵按驱动实际语义断言，并记录在文档 |
 | 新建库缺少 `newDatabaseVersion` 导致打不开 | 新建连接失败 | 缺失且开启创建时 `.accdb` 默认 `V2010`、`.mdb` 默认 `V2003`；环境显式值优先 |
 | uber jar 依赖 POM 解析可能引入额外制品 | 离线/镜像下载失败 | 驱动清单用 `@uber` classifier + `declared` + `artifacts=[]`，只下载单 jar |
-| 测试依赖本地驱动目录 | 环境差异 | 测试按 seed provider id 放 `~/.easyshell_dev/drivers/ucanaccess-remote-5.1.3/`；缺失时测试明确失败而非静默跳过 |
+| 测试依赖本地驱动目录 | 环境差异 | 测试按 seed provider id 放 `~/.easyshell_dev/drivers/ucanaccess-remote-5.4.0/`；缺失时测试明确失败而非静默跳过 |
 | `ShellQueryTargets` 的 JDBC 作用域分支硬编码 `DBDialect.JDBC` | Access 查询页方言错误（语法解析/格式化） | 改为取客户端方言（Access 为 `DBDialect.ACCESS`） |
 | Access 无库/模式层级，`tableQualified` 使用 currentCatalog 会生成非法三段名 | 记录/DDL SQL 失败 | 客户端 `currentCatalog/currentSchema` 返回 null；`connection(db,schema)` 忽略作用域 |
 
@@ -96,7 +96,7 @@
 真库实施与测试阶段发现以下偏差，已在 `requirements-and-design.md` 与 `implementation-and-test-report.md` 中修正/记录：
 
 - 列能力初始化注册入口实际为 `ShellJdbcColumnUtil::initAccess`（`ShellJdbcColumnUtil` 按方言 `register`），非 `ShellAccessColumnUtil::init`。
-- UCanAccess 5.1.3 列元数据 `IS_AUTOINCREMENT` 恒 `NO`，不能按元数据判定自增；改为 `ShellAccessClient` 覆写 `shouldReturnGeneratedKeys`（主键无数据即回填生成键），`getGeneratedKeys` 实测可用。
+- UCanAccess 5.4.0 列元数据 `IS_AUTOINCREMENT` 恒 `NO`，不能按元数据判定自增；改为 `ShellAccessClient` 覆写 `shouldReturnGeneratedKeys`（主键无数据即回填生成键），`getGeneratedKeys` 实测可用。
 - `COLUMN_DEF` 并非恒 null：数值默认值（如 `LONG DEFAULT 0`）可回显 `0`。
 - `isValid` 对底层已关闭会话可能误报 true，`ShellAccessConnManager.isValid` 增加元数据访问探针。
 - 外键有效性不能复用要求 `referencedDatabase` 非空的 `DBForeignKeyBase.isInvalid()`，`ShellAccessClient` 使用专用 `isValidForeignKey`。
@@ -124,6 +124,6 @@
 评审中「视图只读、无设计器、索引只读、数据工作流不提供、dropIndex 不支持」等结论对 **UCanAccess JDBC API** 成立，但用户要求与 H2/SQLite 功能对齐后，已通过 **Jackcess 反射直接读写 Jet 文件** 与**整表重建策略**突破，正文相应结论以 `requirements-and-design.md` 第 13 节为准：
 
 - 视图：通过 `ShellAccessJetHelper` 写 MSysObjects/MSysQueries 实现 create/alter/rename/clone/drop，写入前后关连接并清 `DBReferenceSingleton.dbRegistry`，视图实测可执行；`selectViews` 合并 Jet 查询对象名。
-- DDL：`alertTable` 按重建判定完成删列/改列/主键/索引/约束变更；`dropIndex`/`cloneTable` 走临时表重建；CHECK 元数据可读；`isSupportFeature(CHECK)=true`。
+- DDL：`alertTable` 按重建判定完成删列/改列/主键/索引/约束变更；`dropIndex`/`cloneTable` 走临时表重建；**CHECK 不支持**（UCanAccess 仅存内存 HSQLDB 镜像，不写回 Access 文件，`selectChecks` 恒空，`isSupportFeature(CHECK)=false`，设计页检查页签隐藏，`createTable/alertTable` 明确拒绝）。
 - UI：root 实现 `ShellIndexTarget`（5 分组），表/视图节点复用父类完整菜单，`ShellAccessTabPane` 接通表/视图/索引设计页与事件，新增数据工作流 `ShellAccessViewFactory`，表设计页移除 triggerTab。
 - 测试：34 用例全绿（`OK (34 tests)`），新增视图 CRUD、克隆表、dropIndex、CHECK 元数据用例；关键 bug 均经真实失败→修复→全绿验证。

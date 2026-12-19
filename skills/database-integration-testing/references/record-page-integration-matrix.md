@@ -26,6 +26,11 @@ ShellRecordTargets.of(tableItem | viewItem)  (TargetBuilder)
 
 - 表记录和视图记录**共用同一个 controller 与 target 接口**，差异只有 `view()` /
   `editable()` / `primaryKey()`。视图是否可编辑由 `ShellDBViewTreeItem.isUpdatable()` 决定。
+- 视图可编辑性是矩阵固定要求：简单单表视图原生可更新，除 SQLite 等原生只读方言外
+  `supportsUpdatableView()` 默认为 `true`，矩阵必须验证 `editable()=true` 且经视图
+  UPDATE/INSERT/DELETE 全部落到基表；仅原生不支持的方言可显式覆写为 `false` 并记 SKIP。
+- 驱动 `viewTarget()` 必须走 `selectViewsSimple`/`selectView` 读取真实视图对象，
+  与 UI 树加载路径一致（含 `updatable` 标记），禁止手工 new 视图对象绕过可更新判定。
 - 自增主键：`insert` 走 `RETURN_GENERATED_KEYS`，`DBRecordPrimaryKey.shouldReturnData()`
   为真时把生成键写回 `returnData`；`insertRecord` 之后 controller 用
   `select(key)` 回查并 `copyValues` 刷新整行（含自增 ID）。
@@ -109,8 +114,9 @@ ShellRecordTargets.of(tableItem | viewItem)  (TargetBuilder)
 
 | 场景 | 断言 |
 | --- | --- |
-| 只读视图 | `editable()=false`；UI 隐藏增删改按钮；不产生写操作 |
-| 可更新视图（方言支持时） | 通过视图更新落到基表；回读一致 |
+| 只读视图（原生只读方言） | 仅 SQLite 等原生不支持视图写入的方言：`editable()=false`；UI 隐藏增删改按钮；写入记显式 SKIP |
+| 简单单表视图（默认要求） | 除原生只读方言外默认 `editable()=true`；经视图更新/新增/删除均落到基表并回读一致 |
+| 视图目标加载 | `viewTarget()` 经真实 `selectViewsSimple`/`selectView` 装载视图，`updatable` 标记与 UI 树一致 |
 | 视图过滤/分页 | 与表记录走同一路径，结果正确 |
 
 ### 3.7 字段列表元数据 (Column Metadata)
@@ -135,7 +141,9 @@ ShellRecordTargets.of(tableItem | viewItem)  (TargetBuilder)
 
 ## 4. 能力开关（显式 SKIP，禁止静默跳过）
 
-- `supportsUpdatableView()`：方言是否支持可更新视图（H2 简单视图可更新，SQLite 视图只读）。
+- `supportsUpdatableView()`：方言是否原生支持可更新视图。**默认 `true`**（H2/PG/MySQL/
+  MariaDB/SQLServer/DB2/达梦/Oracle/Access 简单单表视图均可写）；仅原生只读的 SQLite
+  （及通用 JDBC 兼容分支）覆写为 `false` 并写明理由，其余方言不得随意回退为只读。
 - `supportsUpdatePrimaryKey()`：方言是否允许直接改主键值。
 - `supportsJsonType()` / `supportsUuidType()`：特殊字面量类型。
 - `caseSensitiveLike()`：LIKE 大小写行为差异。
@@ -198,11 +206,12 @@ L1 矩阵 `RecordMatrixTest` 注册 16 个场景（H2 × SQLite）：
 | `filter-record` | 等值、LIKE、NULL/NOT NULL、AND、disabled、过滤+分页 |
 | `advanced-filter` | BETWEEN、IN、OR、OR/AND 优先级、空连接符默认 AND、过滤 count 一致性 |
 | `paging-record` | 首页/跳页/末页、无重复无遗漏、limit 边界、空表 |
-| `view-record` | 视图 target/列数、分页、过滤、只读/可更新写入 |
+| `view-record` | 视图 target/列数、分页、过滤、只读判定、可更新视图经视图更新/新增/删除落基表 |
 | `composite-record` | 批量新增→多删→编辑→过滤分页→数据指纹→失败更新原子性 |
 
-当前基线：**121 PASS / 0 FAIL / 3 SKIP**。SKIP 分别为 SQLite 只读视图写入、
-H2 纯 SQL 触发器 lane、非 SQLite 的 VIRTUAL 生成列 lane，均写明理由。
+当前基线：**121 PASS / 0 FAIL / 3 SKIP**（H2 视图可编辑写入 PASS；仅 SQLite 视图写入
+显式 SKIP）。SKIP 分别为 SQLite 只读视图写入、H2 纯 SQL 触发器 lane、非 SQLite 的
+VIRTUAL 生成列 lane，均写明理由。
 
 L2 `H2RecordUiSmokeTest`（4/4）真实加载 `shellDBRecordTab.fxml`，注入真实 target 后：
 - 表格加载真实行、apply 初始禁用、有主键表不误报缺失主键；
@@ -214,8 +223,8 @@ L2 `H2RecordUiSmokeTest`（4/4）真实加载 `shellDBRecordTab.fxml`，注入�
 虚拟标记与字段信息标签；`RecordFilterValueTest` 覆盖 9 方言过滤器取值语义，均通过。
 
 PG 真库 lane `PostgresqlRecordLiveTest`（独立 schema `easyshell_pg_record_live`）
-复用 14 个可移植场景 + 视图分页/过滤，当前 **56 PASS / 0 FAIL / 1 SKIP**。
-`DeleteScenario` 因使用 PG 不支持的 `GROUP_CONCAT` 未纳入；视图写入分支由 H2 lane 覆盖。
+复用 15 个可移植场景（含 `ViewScenario`），当前 **59 PASS / 0 FAIL / 1 SKIP**。
+`DeleteScenario` 因使用 PG 不支持的 `GROUP_CONCAT` 未纳入。
 
 ## 8. 真库发现的真实缺陷与修复
 
@@ -291,15 +300,15 @@ NOT NULL 要求），再逐方言跑真库。当前基线（2026-12-12）：
 
 | 真库 lane | 结果 |
 | --- | --- |
-| `PostgresqlRecordLiveTest` | **56 PASS / 0 FAIL / 1 SKIP** |
-| `MysqlFamilyRecordLiveTest` / MySQL | **58 PASS / 0 FAIL / 3 SKIP** |
-| `MysqlFamilyRecordLiveTest` / MariaDB | **58 PASS / 0 FAIL / 3 SKIP** |
-| `MultiDialectRecordLiveTest` / SQLServer | **58 PASS / 0 FAIL / 4 SKIP** |
-| `MultiDialectRecordLiveTest` / DB2 | **58 PASS / 0 FAIL / 4 SKIP** |
-| `MultiDialectRecordLiveTest` / 达梦 | **58 PASS / 0 FAIL / 4 SKIP** |
-| `MultiDialectRecordLiveTest` / Oracle | **59 PASS / 0 FAIL / 3 SKIP** |
+| `PostgresqlRecordLiveTest` | **59 PASS / 0 FAIL / 1 SKIP** |
+| `MysqlFamilyRecordLiveTest` / MySQL | **59 PASS / 0 FAIL / 2 SKIP** |
+| `MysqlFamilyRecordLiveTest` / MariaDB | **59 PASS / 0 FAIL / 2 SKIP** |
+| `MultiDialectRecordLiveTest` / SQLServer | **59 PASS / 0 FAIL / 3 SKIP** |
+| `MultiDialectRecordLiveTest` / DB2 | **59 PASS / 0 FAIL / 3 SKIP** |
+| `MultiDialectRecordLiveTest` / 达梦 | **59 PASS / 0 FAIL / 3 SKIP** |
+| `MultiDialectRecordLiveTest` / Oracle | **60 PASS / 0 FAIL / 2 SKIP** |
 
-合计 **405 PASS / 0 FAIL / 22 SKIP**；本地 H2+SQLite 仍为 **121 PASS / 0 FAIL / 3 SKIP**。
+合计 **414 PASS / 0 FAIL / 16 SKIP**；本地 H2+SQLite 仍为 **121 PASS / 0 FAIL / 3 SKIP**。
 SKIP 均写明方言能力理由（视图写入、纯 SQL 触发器、VIRTUAL 生成列、显式 identity 等），
 没有静默跳过。
 
@@ -322,3 +331,21 @@ Java 主线程栈停在 DB2 JCC 的 `statement.execute`，CLI 执行同一条 CR
 5. **测试助手修正**：`RecordOps.insert()` 统一用 `primaryKey.data()` 返回主键，
    覆盖“只写 returnData”与“回写时同步设置 data”两种方言实现；
    `SimpleLiveDbDriver.execute()` 失败时带出数据库错误码和语句，禁止静默失败。
+
+
+## 11. 视图可编辑性纳入矩阵默认要求 (2026-12-19)
+
+- `RecordDriver.supportsUpdatableView()` 默认改为 `true`，仅 SQLite 原生只读覆写为
+  `false`；`ViewScenario` 对支持方言要求 `target.editable()=true` 并经视图执行
+  UPDATE（改 NAME 落到基表）、INSERT（新增 ID=4 落到基表）、DELETE（删除落基表）。
+- 各测试驱动 `viewTarget()` 改为走 `selectViewsSimple`/`selectView` 加载真实视图对象
+  （与 UI `ShellDBViewsTreeItem.selectViewsSimple` 同路径），避免手工 new 视图对象时
+  `updatable` 恒为 false 只测到只读分支；视图不存在时显式抛错。
+- 修复 Oracle `selectView`/`selectViews`：完整与简略加载（full=false，树节点列表路径）
+  原先无条件 `view.setUpdatable(true)`，现统一读取 `ALL_VIEWS.READ_ONLY` 判定，避免
+  `WITH READ ONLY` 视图被误判可编辑。
+- 真库验证（2026-12-19）：H2/SQLite 本地矩阵 121 PASS/3 SKIP；PG 59/1；MySQL 59/2；
+  MariaDB 59/2；SQLServer 59/3；DB2 59/3；达梦 59/3；Oracle 60/2，全部 0 FAIL；
+  各支持方言 `view-record` 5/5 PASS（含 `view-insert-delete`），仅 SQLite 的
+  `view-insert-delete` 显式 SKIP。Access 简单查询视图可写由
+  `AccessClientIntegrationTest#viewRecordColumnsAndRows` 覆盖。

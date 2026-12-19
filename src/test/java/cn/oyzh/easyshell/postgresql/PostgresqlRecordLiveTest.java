@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.qa.record.RecordOps;
 import cn.oyzh.easyshell.qa.record.RecordScenario;
 import cn.oyzh.easyshell.qa.record.TriggerEffectScenario;
 import cn.oyzh.easyshell.qa.record.UpdateScenario;
+import cn.oyzh.easyshell.qa.record.ViewScenario;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -44,8 +45,8 @@ import static org.junit.Assert.assertTrue;
 /**
  * PostgreSQL 真库记录页 lane：真实连接 + 真实树节点 target，跑记录页核心场景。
  *
- * <p>不复用 H2/SQLite 的 DeleteScenario（其回读用 GROUP_CONCAT，PG 不支持），
- * 也不复用 ViewScenario 的可更新视图写入分支；视图查询/过滤在本类用 PG 合法 SQL 单独覆盖。</p>
+ * <p>不复用 H2/SQLite 的 DeleteScenario（其回读用 GROUP_CONCAT，PG 不支持）；
+ * 简单视图原生可更新，复用 {@link ViewScenario} 验证视图记录页编辑链路。</p>
  *
  * @author oyzh
  * @since 2026-12-12
@@ -113,43 +114,14 @@ public class PostgresqlRecordLiveTest {
                 new FilterScenario(),
                 new AdvancedFilterScenario(),
                 new PagingScenario(),
+                new ViewScenario(),
                 new CompositeRecordScenario());
         for (RecordScenario scenario : scenarios) {
             runScenario(scenario, driver, matrix);
         }
-        viewQueryAndFilter(driver, matrix);
         String report = matrix.render();
         System.out.println(report);
         assertFalse("存在失败的测试单元格:" + matrix.failureSummary(), matrix.hasFailure());
-    }
-
-    /**
-     * 视图记录查询与过滤（PG 合法 SQL，避免依赖可更新视图写入）。
-     */
-    private static void viewQueryAndFilter(PostgresqlRecordDriver driver, CoverageMatrix matrix) {
-        String base = "QA_LIVE_VIEW_BASE";
-        String view = "QA_LIVE_VIEW";
-        driver.dropView(view);
-        driver.dropTable(base);
-        driver.createTable(base, "\"ID\" INT PRIMARY KEY, \"NAME\" VARCHAR(64)");
-        driver.exec("INSERT INTO " + driver.qualified(base)
-                + " VALUES (1,'a'),(2,'b')");
-        driver.createView(view, "SELECT \"ID\", \"NAME\" FROM " + driver.qualified(base));
-        try {
-            var target = driver.viewTarget(view);
-            Paging<DBRecord> all = RecordOps.page(target, 0, 10, List.of());
-            record(matrix, driver, "view-live", "view-page", () ->
-                    org.junit.Assert.assertEquals(2L, all.count()));
-            DBColumn name = RecordOps.column(target, "NAME");
-            DBRecordFilter filter = driver.newFilter(name,
-                    DBEqCondition.of(driver.db().dialect()), "b");
-            Paging<DBRecord> filtered = RecordOps.page(target, 0, 10, List.of(filter));
-            record(matrix, driver, "view-live", "view-filter", () ->
-                    org.junit.Assert.assertEquals(1L, filtered.count()));
-        } finally {
-            driver.dropView(view);
-            driver.dropTable(base);
-        }
     }
 
     private static void runScenario(RecordScenario scenario, PostgresqlRecordDriver driver,
