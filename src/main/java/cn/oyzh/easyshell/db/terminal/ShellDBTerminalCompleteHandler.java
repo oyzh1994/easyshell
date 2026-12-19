@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
+import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
@@ -284,19 +285,41 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellSqliteQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellSqliteQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "jdbc" -> {
-                // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取当前作用域的库/表/视图
+                // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取终端当前作用域的库/模式/表/视图
                 if (terminal.getClient() instanceof ShellJdbcClient jdbc) {
-                    String catalog = jdbc.currentCatalog();
-                    String schema = jdbc.currentSchema();
-                    yield combine(
-                            names(jdbc.selectDatabases(), JdbcDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
-                            names(jdbc.selectTables(new DBTableSelectParam(catalog, schema)), DBTable::getName, DBSqlQueryPromptCategory.TABLE),
-                            names(jdbc.selectViews(new DBViewSelectParam(catalog, schema, null)), DBView::getName, DBSqlQueryPromptCategory.VIEW));
+                    yield jdbcObjects(jdbc, terminal.getDbName(), terminal.getSchema());
                 }
                 yield List.of();
             }
             default -> List.of();
         };
+    }
+
+    /**
+     * 读取通用 JDBC 终端当前作用域的补全候选。
+     * <p>
+     * 终端打开在某个模式节点时，终端自身的库/模式与客户端基础连接的默认会话模式可能不同
+     * （例如 PostgreSQL 服务端默认模式是 public，而终端打开在 demo 模式）；
+     * 必须以终端作用域为准，仅在终端未指定时回退客户端当前库/模式。
+     *
+     * @param jdbc     通用 JDBC 客户端
+     * @param database 终端当前库名称
+     * @param schema   终端当前模式名称
+     * @return 候选列表（库、模式、表、视图）
+     */
+    static List<ShellDBTerminalCompletion.Candidate> jdbcObjects(ShellJdbcClient jdbc,
+                                                                  String database,
+                                                                  String schema) {
+        String catalog = StringUtil.isNotBlank(database) ? database : jdbc.currentCatalog();
+        String scope = StringUtil.isNotBlank(schema) ? schema : jdbc.currentSchema();
+        List<ShellDBTerminalCompletion.Candidate> result = new ArrayList<>();
+        result.addAll(names(jdbc.selectDatabases(), JdbcDatabase::getName, DBSqlQueryPromptCategory.DATABASE));
+        if (jdbc.supportSchemas()) {
+            result.addAll(names(jdbc.selectSchemas(catalog), JdbcSchema::getName, DBSqlQueryPromptCategory.DATABASE));
+        }
+        result.addAll(names(jdbc.selectTables(new DBTableSelectParam(catalog, scope)), DBTable::getName, DBSqlQueryPromptCategory.TABLE));
+        result.addAll(names(jdbc.selectViews(new DBViewSelectParam(catalog, scope, null)), DBView::getName, DBSqlQueryPromptCategory.VIEW));
+        return result;
     }
 
     /**

@@ -77,6 +77,7 @@ import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
+import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryUtil;
 import cn.oyzh.easyshell.trees.jdbc.root.ShellJdbcRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
@@ -796,12 +797,18 @@ public final class ShellQueryTargets {
             @SuppressWarnings("unchecked")
             ShellDBTreeItem<?, ShellJdbcClient> item = (ShellDBTreeItem<?, ShellJdbcClient>) rawItem;
             String scope = rawItem instanceof ShellDBScopeItem scopeNode ? scopeNode.scopeName() : scopeItem.dbName();
+            // 补全索引按「库+模式」作用域隔离，与查询页显示范围分开保存
+            String indexScope = ShellJdbcQueryUtil.scopeName(scopeItem.dbName(), scopeItem.schema());
             return builder(item, DBDialect.JDBC, item.connectName(), scope)
+                    .indexScope(indexScope)
                     .editor(ShellJdbcQueryEditor::new)
                     .executor(sql -> scopeItem.client().executeSql(scopeItem.dbName(), scopeItem.schema(), sql))
                     .explainer(sql -> scopeItem.client().explainSql(scopeItem.dbName(), scopeItem.schema(), sql))
                     .singleExecutor(sql -> scopeItem.client().executeSingleSql(scopeItem.dbName(), scopeItem.schema(), sql))
                     .infoId(() -> item.connect().getId())
+                    .index(() -> ShellJdbcQueryUtil.activateIndex(scopeItem.client(), indexScope))
+                    .indexReady(() -> ShellJdbcQueryUtil.isIndexReady(scopeItem.client(), indexScope))
+                    .refreshIndex(() -> ShellJdbcQueryUtil.refreshIndex(scopeItem.client(), indexScope))
                     .save(query -> {
                         query.setDbName(scopeItem.dbName());
                         query.setSchema(scopeItem.schema());
@@ -823,18 +830,20 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         JdbcRecord r = (JdbcRecord) record;
                         JdbcRecordPrimaryKey key = (JdbcRecordPrimaryKey) primaryKey(result, r);
-                        DBRecordInsertParam<JdbcRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), result.schema());
+                        String dbName = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : scopeItem.dbName();
+                        String schema = StringUtil.isNotBlank(result.schema()) ? result.schema() : scopeItem.schema();
+                        DBRecordInsertParam<JdbcRecordPrimaryKey> param = new DBRecordInsertParam<>(dbName, schema);
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
-                        param.setDbName(result.dbName());
-                        param.setSchema(result.schema());
+                        param.setDbName(dbName);
+                        param.setSchema(schema);
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), result.schema());
+                            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(dbName, schema);
                             selectParam.setPrimaryKey(key);
-                            selectParam.setDbName(result.dbName());
-                            selectParam.setSchema(result.schema());
+                            selectParam.setDbName(dbName);
+                            selectParam.setSchema(schema);
                             selectParam.setTableName(result.tableName());
                             selectParam.setColumns(result.columnList());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
@@ -843,9 +852,11 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         JdbcRecord r = (JdbcRecord) record;
                         JdbcRecordPrimaryKey key = (JdbcRecordPrimaryKey) primaryKey(result, r);
-                        DBRecordUpdateParam<JdbcRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), result.schema());
-                        param.setDbName(result.dbName());
-                        param.setSchema(result.schema());
+                        String dbName = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : scopeItem.dbName();
+                        String schema = StringUtil.isNotBlank(result.schema()) ? result.schema() : scopeItem.schema();
+                        DBRecordUpdateParam<JdbcRecordPrimaryKey> param = new DBRecordUpdateParam<>(dbName, schema);
+                        param.setDbName(dbName);
+                        param.setSchema(schema);
                         param.setTableName(result.tableName());
                         if (key != null) {
                             DBRecordData recordData = r.getChangedRecordData();
@@ -858,10 +869,10 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), result.schema());
+                            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(dbName, schema);
                             selectParam.setPrimaryKey(key);
-                            selectParam.setDbName(result.dbName());
-                            selectParam.setSchema(result.schema());
+                            selectParam.setDbName(dbName);
+                            selectParam.setSchema(schema);
                             selectParam.setTableName(result.tableName());
                             selectParam.setColumns(result.columnList());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
@@ -874,9 +885,11 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         JdbcRecord r = (JdbcRecord) record;
                         JdbcRecordPrimaryKey key = (JdbcRecordPrimaryKey) primaryKey(result, r);
-                        DBRecordDeleteParam<JdbcRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), result.schema());
-                        param.setDbName(result.dbName());
-                        param.setSchema(result.schema());
+                        String dbName = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : scopeItem.dbName();
+                        String schema = StringUtil.isNotBlank(result.schema()) ? result.schema() : scopeItem.schema();
+                        DBRecordDeleteParam<JdbcRecordPrimaryKey> param = new DBRecordDeleteParam<>(dbName, schema);
+                        param.setDbName(dbName);
+                        param.setSchema(schema);
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
                         param.setRecord(r.getOriginalRecordData());
@@ -1471,9 +1484,14 @@ public final class ShellQueryTargets {
 
         @Override
         public String scope(DBQueryResult result) {
+            // 通用 JDBC 可能是「库+模式」结构（PostgreSQL/Kingbase 等）：记录属性按
+            // column.schema（空则 column.dbName）拼「作用域:表名」通知变更，这里必须
+            // 保持同一规则；否则查询结果页修改单元格后 apply 按钮不会启用。
+            if (this.dialect == DBDialect.JDBC) {
+                return StringUtil.isNotBlank(result.schema()) ? result.schema() : result.dbName();
+            }
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
-                    || this.dialect == DBDialect.JDBC
                     ? result.dbName() : result.schema();
         }
 

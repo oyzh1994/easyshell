@@ -18,14 +18,17 @@ import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.gui.text.field.TimeTextField;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.sql.Types;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -186,6 +189,25 @@ public class JdbcColumnTypeTest {
             assertFalse(unknown.supportInteger());
             assertTrue(DBNodeUtil.getNode("x", unknown) instanceof FXTextField);
             assertFalse(DBNodeUtil.getNode("x", unknown) instanceof LimitTextField);
+        });
+    }
+
+    @Test
+    public void jsonColumnToleratesInvalidJsonText() throws Throwable {
+        runOnFx(() -> {
+            JdbcColumn jsonb = column("JSONB", Types.OTHER);
+            for (String text : List.of("{a,b,中文}", "{1,2,3}", "{x}", "}")) {
+                Node node = DBNodeUtil.getNode(text, jsonb);
+                assertTrue("JSON 列应使用 JSON 输入框: " + text, node instanceof JsonTextFiled);
+                JsonTextFiled field = (JsonTextFiled) node;
+                assertEquals("非法 JSON 渲染应保留原文", text, field.getText());
+                assertEquals("非法 JSON 读取应回退原文", text, field.getValue());
+            }
+            // 合法 JSON 仍能被解析为对象，静态格式化保持美化输出
+            assertTrue("合法 JSON 应美化输出", JsonTextFiled.format("{\"a\":1}").contains("\n"));
+            JsonTextFiled valid = (JsonTextFiled) DBNodeUtil.getNode("{\"a\":1}", jsonb);
+            assertEquals("{\"a\":1}", valid.getText());
+            assertFalse("合法 JSON 读取应解析为对象", valid.getValue() instanceof String);
         });
     }
 
