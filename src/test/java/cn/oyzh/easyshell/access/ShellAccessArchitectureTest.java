@@ -20,28 +20,28 @@ import cn.oyzh.easyshell.fx.access.AccessDatabaseFileField;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
-import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
-import cn.oyzh.easyshell.jdbc.object.JdbcRecordFilter;
-import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
+import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.access.object.AccessRecordFilter;
+import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
-import cn.oyzh.easyshell.terminal.jdbc.ShellJdbcTerminalPane;
+import cn.oyzh.easyshell.terminal.access.ShellAccessTerminalPane;
 import cn.oyzh.easyshell.trees.connect.ShellConnectTreeItem;
+import cn.oyzh.easyshell.trees.access.ShellAccessTreeView;
+import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
+import cn.oyzh.easyshell.trees.access.table.ShellAccessTableTreeItem;
+import cn.oyzh.easyshell.trees.access.terminal.ShellAccessTerminalTreeItem;
+import cn.oyzh.easyshell.trees.access.view.ShellAccessViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.ShellJdbcTreeView;
-import cn.oyzh.easyshell.trees.jdbc.root.ShellJdbcRootTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.table.ShellJdbcTableTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.table.ShellJdbcTablesTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.terminal.ShellJdbcTerminalTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewsTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
+import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBScopeLevel;
@@ -156,8 +156,10 @@ public class ShellAccessArchitectureTest {
         ShellAccessClient client = new ShellAccessClient(connect);
         assertTrue(client.getConnManager() instanceof ShellAccessConnManager);
         assertTrue(((ShellAccessConnManager) client.getConnManager()).getConfig() instanceof ShellAccessConnConfig);
-        assertTrue(client.newConnManager() instanceof ShellAccessConnManager);
-        assertTrue(client.connConfig() instanceof ShellAccessConnConfig);
+        // 原生协议：不继承通用 JDBC 客户端及其连接配置/管理器
+        assertFalse(cn.oyzh.easyshell.jdbc.ShellJdbcClient.class.isInstance(client));
+        assertFalse(cn.oyzh.easyshell.jdbc.ShellJdbcConnManager.class.isAssignableFrom(ShellAccessConnManager.class));
+        assertFalse(cn.oyzh.easyshell.jdbc.ShellJdbcConnConfig.class.isAssignableFrom(ShellAccessConnConfig.class));
     }
 
     /**
@@ -413,7 +415,8 @@ public class ShellAccessArchitectureTest {
     }
 
     /**
-     * Access 树只展示表/视图/查询/终端四组，菜单隐藏不支持的设计入口
+     * Access 树功能对齐：表/视图/索引/查询/终端五组，表与视图具备完整设计入口，
+     * 触发器/函数/过程分组依旧隐藏。
      */
     @Test
     public void testAccessTreeGroupsAndHiddenMenus() throws Throwable {
@@ -432,59 +435,63 @@ public class ShellAccessArchitectureTest {
         try {
             client.executeSqlSimple(null, null, "CREATE TABLE arch_tbl (id COUNTER PRIMARY KEY, v TEXT(20))");
             this.runFx(() -> {
-                ShellJdbcTreeView treeView = new ShellJdbcTreeView();
+                ShellAccessTreeView treeView = new ShellAccessTreeView();
                 treeView.setClient(client);
-                ShellJdbcRootTreeItem root = treeView.root();
+                ShellAccessRootTreeItem root = treeView.root();
                 assertTrue(root.getValue().graphic() instanceof AccessSVGGlyph);
                 root.loadChild();
-                assertEquals(4, root.getChildren().size());
-                assertTrue(root.getChildren().get(0) instanceof ShellJdbcTablesTreeItem);
-                assertTrue(root.getChildren().get(1) instanceof ShellJdbcViewsTreeItem);
-                assertTrue(root.getChildren().get(2) instanceof ShellDBQueriesTreeItem);
-                assertTrue(root.getChildren().get(3) instanceof ShellJdbcTerminalTreeItem);
+                assertTrue(root instanceof cn.oyzh.easyshell.db.index.ShellIndexTarget);
+                assertTrue(root instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?>);
+                assertEquals(5, root.getChildren().size());
+                assertTrue(root.getChildren().get(0) instanceof ShellDBTablesTreeItem);
+                assertTrue(root.getChildren().get(1) instanceof ShellDBViewsTreeItem);
+                assertTrue(root.getChildren().get(2) instanceof ShellDBIndexesTreeItem);
+                assertTrue(root.getChildren().get(3) instanceof ShellDBQueriesTreeItem);
+                assertTrue(root.getChildren().get(4) instanceof ShellAccessTerminalTreeItem);
                 for (var child : root.getChildren()) {
-                    assertFalse(child instanceof ShellDBIndexesTreeItem);
                     assertFalse(child instanceof ShellDBTriggersTreeItem);
                     assertFalse(child instanceof ShellDBFunctionsTreeItem);
                     assertFalse(child instanceof ShellDBProceduresTreeItem);
                 }
 
-                // 表分组加载后表节点只有打开、信息与复制菜单
-                ShellJdbcTablesTreeItem tableGroup =
-                        (ShellJdbcTablesTreeItem) root.getChildren().get(0);
+                // 表节点复用公共完整菜单（打开/设计/重命名/清空/截断/删除/转储/导出/克隆/信息）
+                ShellDBTablesTreeItem<?> tableGroup =
+                        (ShellDBTablesTreeItem<?>) root.getChildren().get(0);
                 tableGroup.loadChildSync();
                 assertEquals(1, tableGroup.unfilteredChildrenSize());
-                ShellJdbcTableTreeItem tableItem = (ShellJdbcTableTreeItem) tableGroup.unfilteredChildren().getFirst();
+                ShellAccessTableTreeItem tableItem = (ShellAccessTableTreeItem) tableGroup.unfilteredChildren().getFirst();
                 assertTrue(tableItem.tableName().equalsIgnoreCase("arch_tbl"));
                 List<MenuItem> tableMenu = tableItem.getMenuItems();
-                assertEquals(4, tableMenu.size());
-                assertTrue(tableMenu.get(2) instanceof SeparatorMenuItem);
-                assertTrue(tableMenu.get(3) instanceof Menu);
-                assertEquals(2, ((Menu) tableMenu.get(3)).getItems().size());
+                assertTrue(tableMenu.size() >= 10);
                 String tableSource = this.sourceText(
-                        "cn/oyzh/easyshell/trees/jdbc/table/ShellJdbcTableTreeItem.java");
-                assertFalse(tableSource.contains("designTable"));
-                assertFalse(tableSource.contains("dropTable"));
-                assertFalse(tableSource.contains("truncateTable"));
-                assertFalse(tableSource.contains("renameTable"));
-                assertFalse(tableSource.contains("cloneTable"));
+                        "cn/oyzh/easyshell/trees/access/table/ShellAccessTableTreeItem.java");
+                assertFalse(tableSource.contains("public List<MenuItem> getMenuItems"));
+                assertTrue(tableSource.contains("loadTableInfo"));
 
-                // 视图节点菜单同样只保留基础能力且记录只读
-                DBViewBase view = new DBViewBase(DBDialect.ACCESS);
-                view.setName("v1");
-                ShellJdbcViewTreeItem viewItem = new ShellJdbcViewTreeItem(view, treeView);
+                // 视图节点复用公共完整菜单（打开/设计/重命名/删除/导出/克隆/信息），记录只读
+                cn.oyzh.easyshell.access.object.AccessView accessView =
+                        new cn.oyzh.easyshell.access.object.AccessView();
+                accessView.setName("v1");
+                ShellAccessViewTreeItem viewItem = new ShellAccessViewTreeItem(accessView, treeView);
                 List<MenuItem> viewMenu = viewItem.getMenuItems();
-                assertEquals(4, viewMenu.size());
-                assertTrue(viewMenu.get(2) instanceof SeparatorMenuItem);
-                assertTrue(viewMenu.get(3) instanceof Menu);
-                Method readonly = ShellJdbcViewTreeItem.class.getDeclaredMethod("recordReadonly");
+                assertTrue(viewMenu.size() >= 7);
+                Method readonly = ShellAccessViewTreeItem.class.getDeclaredMethod("recordReadonly");
                 readonly.setAccessible(true);
                 assertEquals(Boolean.TRUE, readonly.invoke(viewItem));
                 String viewSource = this.sourceText(
-                        "cn/oyzh/easyshell/trees/jdbc/view/ShellJdbcViewTreeItem.java");
-                assertFalse(viewSource.contains("designView"));
-                assertFalse(viewSource.contains("dropView"));
-                assertFalse(viewSource.contains("renameView"));
+                        "cn/oyzh/easyshell/trees/access/view/ShellAccessViewTreeItem.java");
+                assertFalse(viewSource.contains("public List<MenuItem> getMenuItems"));
+                assertTrue(viewSource.contains("renameObject"));
+                assertTrue(viewSource.contains("dropObject"));
+
+                // 设计页与选项面板资源存在
+                assertNotNull(this.getClass().getResource("/tabs/access/table/shellAccessTableOptions.fxml"));
+                assertNotNull(this.getClass().getResource("/tabs/access/table/shellAccessTableColumnExtra.fxml"));
+                String tabPaneSource = this.sourceText("cn/oyzh/easyshell/tabs/access/ShellAccessTabPane.java");
+                assertTrue(tabPaneSource.contains("openTableDesign"));
+                assertTrue(tabPaneSource.contains("openViewDesign"));
+                assertTrue(tabPaneSource.contains("onTableDesign"));
+                assertTrue(tabPaneSource.contains("onViewDesign"));
 
                 // 查询目标使用 Access 方言，结果作用域取库名
                 ShellQueryTarget queryTarget = ShellQueryTargets.of(root);
@@ -501,13 +508,13 @@ public class ShellAccessArchitectureTest {
                 queryResult.setColumns(DBColumns.of(List.of(scopeColumn)));
                 assertEquals("SCOPE_DB", queryTarget.scope(queryResult));
 
-                // 终端目标按 Access 分支创建通用 JDBC 终端
+                // 终端目标按 Access 原生分支创建 Access 终端
                 ShellTerminalTarget terminalTarget = ShellTerminalTargets.of(root);
                 assertNotNull(terminalTarget);
                 assertEquals(DBDialect.ACCESS, terminalTarget.getDialect());
                 DBTerminalPane pane = terminalTarget.newTerminalPane();
-                assertTrue(pane instanceof ShellJdbcTerminalPane);
-                assertSame(client, ((ShellJdbcTerminalPane) pane).getClient());
+                assertTrue(pane instanceof ShellAccessTerminalPane);
+                assertSame(client, ((ShellAccessTerminalPane) pane).getClient());
             });
         } finally {
             client.close();
@@ -517,7 +524,7 @@ public class ShellAccessArchitectureTest {
     }
 
     /**
-     * 记录目标对 Access 使用通用 JDBC 记录实现
+     * 记录目标对 Access 使用原生 Access 记录实现
      */
     @Test
     public void testRecordTargetsUseJdbcObjects() throws Exception {
@@ -527,12 +534,12 @@ public class ShellAccessArchitectureTest {
         DBColumnBase name = new DBColumnBase(DBDialect.ACCESS);
         name.setName("name");
         var record = ShellRecordTargets.createRecord(DBDialect.ACCESS, List.of(id, name));
-        assertTrue(record instanceof JdbcRecord);
+        assertTrue(record instanceof AccessRecord);
         Object key = ShellRecordTargets.createKey(id, record);
-        assertTrue(key instanceof JdbcRecordPrimaryKey);
+        assertTrue(key instanceof AccessRecordPrimaryKey);
         Method createFilter = ShellRecordTargets.class.getDeclaredMethod("createFilter", DBDialect.class);
         createFilter.setAccessible(true);
-        assertTrue(createFilter.invoke(null, DBDialect.ACCESS) instanceof JdbcRecordFilter);
+        assertTrue(createFilter.invoke(null, DBDialect.ACCESS) instanceof AccessRecordFilter);
         assertNull(createFilter.invoke(null, DBDialect.MONGODB));
     }
 
@@ -542,8 +549,8 @@ public class ShellAccessArchitectureTest {
     @Test
     public void testColumnInitializerRegistered() throws Exception {
         String app = this.sourceText("cn/oyzh/easyshell/EasyShellApp.java");
-        assertTrue(app.contains("DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellJdbcColumnUtil::initAccess)"));
-        ShellJdbcColumnUtil.initAccess();
+        assertTrue(app.contains("DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init)"));
+        ShellAccessColumnUtil.init();
     }
 
     /**

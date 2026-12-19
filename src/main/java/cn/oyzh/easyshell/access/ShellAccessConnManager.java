@@ -1,8 +1,7 @@
 package cn.oyzh.easyshell.access;
 
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.jdbc.ShellJdbcConnConfig;
-import cn.oyzh.easyshell.jdbc.ShellJdbcConnManager;
+import cn.oyzh.fx.db.conn.DBConnManager;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,13 +13,13 @@ import java.util.Properties;
 /**
  * Microsoft Access 连接管理器。
  * <p>
- * 单文件连接：首次打开时校验路径、按需创建父目录与库文件并打开 UCanAccess 连接；
+ * 独立于通用 JDBC 兼容模式：单文件连接，首次打开时校验路径、按需创建父目录并打开 UCanAccess 连接；
  * 连接失效后由父类 {@code DBConnManager} 检测并回调本类重建连接。
  *
  * @author oyzh
  * @since 2026-12-18
  */
-public class ShellAccessConnManager extends ShellJdbcConnManager {
+public class ShellAccessConnManager extends DBConnManager {
 
     @Override
     public Connection initConnection(String name, String user, String password) throws Exception {
@@ -60,8 +59,7 @@ public class ShellAccessConnManager extends ShellJdbcConnManager {
      * @return 连接配置
      */
     public ShellAccessConnConfig accessConfig() {
-        ShellJdbcConnConfig config = this.jdbcConfig();
-        if (!(config instanceof ShellAccessConnConfig accessConfig)) {
+        if (!(this.config instanceof ShellAccessConnConfig accessConfig)) {
             throw new IllegalStateException("Access connection config is not initialized");
         }
         return accessConfig;
@@ -69,7 +67,7 @@ public class ShellAccessConnManager extends ShellJdbcConnManager {
 
     @Override
     public String getConnectionString() {
-        return this.jdbcConfig().getUrl();
+        return this.accessConfig().getUrl();
     }
 
     /**

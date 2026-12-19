@@ -5,8 +5,8 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
-import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
+import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -129,9 +129,17 @@ public class AccessClientIntegrationTest {
         return table;
     }
 
-    private static DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult> exec(
+    private static DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult> exec(
             ShellAccessClient client, String sql) {
-        return (DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult>) client.executeSql(null, null, sql);
+        return (DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult>) client.executeSql(null, null, sql);
+    }
+
+    private static cn.oyzh.easyshell.access.object.AccessView findView(ShellAccessClient client, String name) {
+        try {
+            return client.selectView(client.viewParam(null, null, name));
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     private static long scalar(ShellAccessClient client, String sql) {
@@ -295,7 +303,7 @@ public class AccessClientIntegrationTest {
             assertTrue(client.selectProcedures(new cn.oyzh.fx.db.param.DBProcedureSelectParam(null, null, null)).isEmpty());
             assertTrue(client.selectTypes(new DBTypeSelectParam(null, null, null)).isEmpty());
             assertTrue(client.selectSequences(new cn.oyzh.fx.db.param.DBSequenceSelectParam(null, null, null)).isEmpty());
-            assertFalse(client.isSupportFeature(cn.oyzh.fx.db.DBFeature.CHECK));
+            assertTrue(client.isSupportFeature(cn.oyzh.fx.db.DBFeature.CHECK));
             assertFalse(client.isSupportFeature(cn.oyzh.fx.db.DBFeature.EVENT));
         }
     }
@@ -405,22 +413,35 @@ public class AccessClientIntegrationTest {
             assertNotNull(client.selectTable(tableParam("alt_renamed")));
             assertNull(client.selectTable(tableParam("alt_t")));
 
-            // 不支持：删除列
+            // 删除列：整表重建完成，note 移除，其余列与数据保留
+            DBColumnBase keepId = column("id", "COUNTER", null, null, false, true, true);
+            DBColumnBase keepLevel = column("level", "INTEGER", null, null, false, false, false);
+            keepLevel.setDefaultValue(7);
             DBColumnBase drop = column("note", "TEXT", 40, null, true, false, false);
+            drop.initStatus();
             drop.setDeleted(true);
             DBTableAlertParam<DBTableBase> dropParam = new DBTableAlertParam<>(table("alt_renamed"));
-            dropParam.setColumns(DBColumns.of(List.of(drop)));
-            ShellException dropError = assertThrows(ShellException.class, () -> client.alertTable(dropParam));
-            assertTrue(dropError.getMessage(), dropError.getMessage().contains("Access does not support"));
+            dropParam.setColumns(DBColumns.of(List.of(keepId, keepLevel, drop)));
+            client.alertTable(dropParam);
+            List<DBColumn> afterDrop = client.selectColumns(new DBColumnSelectParam(null, null, "alt_renamed"));
+            assertTrue(afterDrop.stream().noneMatch(c -> "note".equalsIgnoreCase(c.getName())));
+            assertTrue(afterDrop.stream().anyMatch(c -> "level".equalsIgnoreCase(c.getName())));
+            assertEquals(7L, scalar(client, "SELECT level FROM alt_renamed"));
 
-            // 不支持：修改列
-            DBColumnBase modify = column("note", "TEXT", 60, null, true, false, false);
+            // 修改列：整表重建完成，level 由 NOT NULL 改为可空，数据与其余列保留
+            DBColumnBase keepId2 = column("id", "COUNTER", null, null, false, true, true);
+            DBColumnBase modify = column("level", "INTEGER", null, null, false, false, false);
+            modify.setDefaultValue(7);
             modify.initStatus();
-            modify.setSize(80);
+            modify.setNullable(true);
             DBTableAlertParam<DBTableBase> modParam = new DBTableAlertParam<>(table("alt_renamed"));
-            modParam.setColumns(DBColumns.of(List.of(modify)));
-            ShellException modError = assertThrows(ShellException.class, () -> client.alertTable(modParam));
-            assertTrue(modError.getMessage(), modError.getMessage().contains("ALTER COLUMN"));
+            modParam.setColumns(DBColumns.of(List.of(keepId2, modify)));
+            client.alertTable(modParam);
+            List<DBColumn> afterModify = client.selectColumns(new DBColumnSelectParam(null, null, "alt_renamed"));
+            DBColumn levelAfter = afterModify.stream()
+                    .filter(c -> "level".equalsIgnoreCase(c.getName())).findFirst().orElseThrow();
+            assertTrue(levelAfter.isNullable());
+            assertEquals(7L, scalar(client, "SELECT level FROM alt_renamed"));
         }
     }
 
@@ -471,16 +492,16 @@ public class AccessClientIntegrationTest {
             java.math.BigDecimal amount = new java.math.BigDecimal("12345.67");
             java.sql.Timestamp created = java.sql.Timestamp.valueOf("2026-12-18 10:20:30");
 
-            JdbcRecord record = new JdbcRecord(columns);
+            AccessRecord record = new AccessRecord(columns);
             record.putValue(nameCol, "alice");
             record.putValue(memoCol, large);
             record.putValue(amountCol, amount);
             record.putValue(activeCol, true);
             record.putValue(createdCol, created);
             record.putValue(payloadCol, binary);
-            JdbcRecordPrimaryKey pk = new JdbcRecordPrimaryKey();
+            AccessRecordPrimaryKey pk = new AccessRecordPrimaryKey();
             pk.init(idCol, record);
-            DBRecordInsertParam<JdbcRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, null);
+            DBRecordInsertParam<AccessRecordPrimaryKey> insert = new DBRecordInsertParam<>(null, null);
             insert.setTableName("rec_t");
             insert.setRecord(record.getRecordData());
             insert.setPrimaryKey(pk);
@@ -490,9 +511,9 @@ public class AccessClientIntegrationTest {
             long id = ((Number) pk.getReturnData()).longValue();
             pk.setData(id);
 
-            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> select = new DBRecordSelectParam<>(null, null, "rec_t");
+            DBRecordSelectParam<DBColumn, AccessRecordPrimaryKey> select = new DBRecordSelectParam<>(null, null, "rec_t");
             select.setPrimaryKey(pk);
-            JdbcRecord loaded = client.selectRecord(select);
+            AccessRecord loaded = client.selectRecord(select);
             assertNotNull(loaded);
             assertEquals("alice", loaded.getValue("name"));
             assertEquals(large, loaded.getValue("memo"));
@@ -505,27 +526,27 @@ public class AccessClientIntegrationTest {
             for (int i = 0; i < 4; i++) {
                 client.executeSqlSimple(null, null, "INSERT INTO rec_t (name, amount) VALUES ('u" + i + "', " + i + ")");
             }
-            DBRecordSelectParam<DBColumn, JdbcRecordPrimaryKey> page = new DBRecordSelectParam<>(null, null, "rec_t");
+            DBRecordSelectParam<DBColumn, AccessRecordPrimaryKey> page = new DBRecordSelectParam<>(null, null, "rec_t");
             page.setStart(1L);
             page.setLimit(2L);
-            List<JdbcRecord> rows = client.selectRecords(page);
+            List<AccessRecord> rows = client.selectRecords(page);
             assertEquals(2, rows.size());
             assertEquals(5L, client.selectRecordCount(new DBRecordSelectParam<>(null, null, "rec_t")));
 
             // 更新
-            DBRecordUpdateParam<JdbcRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, null);
+            DBRecordUpdateParam<AccessRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, null);
             update.setTableName("rec_t");
             update.setPrimaryKey(pk);
-            JdbcRecord change = new JdbcRecord(columns);
+            AccessRecord change = new AccessRecord(columns);
             change.putValue(nameCol, "alice-updated");
             change.putValue(amountCol, new java.math.BigDecimal("99.99"));
             update.setUpdateRecord(change.getRecordData());
             assertEquals(1, client.updateRecord(update));
-            JdbcRecord updated = client.selectRecord(select);
+            AccessRecord updated = client.selectRecord(select);
             assertEquals("alice-updated", updated.getValue("name"));
 
             // 删除
-            DBRecordDeleteParam<JdbcRecordPrimaryKey> delete = new DBRecordDeleteParam<>(null, null);
+            DBRecordDeleteParam<AccessRecordPrimaryKey> delete = new DBRecordDeleteParam<>(null, null);
             delete.setTableName("rec_t");
             delete.setPrimaryKey(pk);
             assertEquals(1, client.deleteRecord(delete));
@@ -551,7 +572,7 @@ public class AccessClientIntegrationTest {
                     .getRecords().getFirst().getValue("code"));
 
             // 约束错误与后续恢复
-            DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult> bad =
+            DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult> bad =
                     exec(client, "INSERT INTO no_such_table (x) VALUES (1)");
             assertFalse(bad.isSuccess());
             assertNotNull(bad.getErrMsg());
@@ -603,7 +624,7 @@ public class AccessClientIntegrationTest {
         try (ShellAccessClient client = open(file, true, false)) {
             assertTrue(client.isReadonly());
             assertTrue(exec(client, "SELECT * FROM ro_t").isSuccess());
-            DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult> blocked =
+            DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult> blocked =
                     exec(client, "INSERT INTO ro_t (v) VALUES ('y')");
             assertFalse(blocked.isSuccess());
             assertTrue(blocked.getErrMsg(), blocked.getErrMsg().contains("read-only"));
@@ -616,7 +637,7 @@ public class AccessClientIntegrationTest {
             assertThrows(Exception.class, () -> client.dropTable(client.table(null, null, "ro_t")));
             assertThrows(Exception.class, () -> client.createView(null));
             assertThrows(Exception.class, () -> {
-                DBRecordInsertParam<JdbcRecordPrimaryKey> param = new DBRecordInsertParam<>(null, null);
+                DBRecordInsertParam<AccessRecordPrimaryKey> param = new DBRecordInsertParam<>(null, null);
                 param.setTableName("ro_t");
                 client.insertRecord(param);
             });
@@ -657,8 +678,10 @@ public class AccessClientIntegrationTest {
             DBIndexBase index = new DBIndexBase(DBDialect.ACCESS);
             index.setName("x");
             index.setTableName("recov_t");
-            assertThrows(Exception.class, () -> client.dropIndex(index));
-            assertThrows(Exception.class, () -> client.dropIndexIfExists(index));
+            ShellException indexError = assertThrows(ShellException.class, () -> client.dropIndex(index));
+            assertTrue(indexError.getMessage(), indexError.getMessage().contains("does not exist"));
+            // dropIndexIfExists 对不存在的索引吞掉异常（与公共契约一致）
+            client.dropIndexIfExists(index);
         }
     }
 
@@ -739,16 +762,17 @@ public class AccessClientIntegrationTest {
             client.alertTable(param2);
             assertEquals(9L, scalar(client, "SELECT req2 FROM empty_t"));
 
-            // 索引/主键/检查约束变更明确不支持
+            // 新增索引：整表重建落库，索引生效
             DBIndexBase newIndex = new DBIndexBase(DBDialect.ACCESS);
-            newIndex.setName("idx_unsupported");
+            newIndex.setName("idx_created");
             newIndex.setTableName("empty_t");
             newIndex.setColumns(List.of(new DBIndexColumn("req")));
             newIndex.setCreated(true);
             DBTableAlertParam<DBTableBase> idxParam = new DBTableAlertParam<>(table("empty_t"));
             idxParam.setIndexes(DBIndexs.of(List.of(newIndex)));
-            ShellException ie = assertThrows(ShellException.class, () -> client.alertTable(idxParam));
-            assertTrue(ie.getMessage(), ie.getMessage().contains("ALTER INDEX"));
+            client.alertTable(idxParam);
+            assertTrue(client.selectIndexes(indexParam("empty_t")).stream()
+                    .anyMatch(i -> "idx_created".equalsIgnoreCase(i.getName())));
         }
     }
 
@@ -881,18 +905,18 @@ public class AccessClientIntegrationTest {
             assertThrows(Exception.class, () -> client.executeSqlList(null, null,
                     List.of("SELECT * FROM ro2_t", "DELETE FROM ro2_t")));
             assertThrows(Exception.class, () -> {
-                DBRecordUpdateParam<JdbcRecordPrimaryKey> p = new DBRecordUpdateParam<>(null, null);
+                DBRecordUpdateParam<AccessRecordPrimaryKey> p = new DBRecordUpdateParam<>(null, null);
                 p.setTableName("ro2_t");
-                JdbcRecordPrimaryKey key = new JdbcRecordPrimaryKey();
+                AccessRecordPrimaryKey key = new AccessRecordPrimaryKey();
                 key.setColumnName("id");
                 key.setData(1);
                 p.setPrimaryKey(key);
                 client.updateRecord(p);
             });
             assertThrows(Exception.class, () -> {
-                DBRecordDeleteParam<JdbcRecordPrimaryKey> p = new DBRecordDeleteParam<>(null, null);
+                DBRecordDeleteParam<AccessRecordPrimaryKey> p = new DBRecordDeleteParam<>(null, null);
                 p.setTableName("ro2_t");
-                JdbcRecordPrimaryKey key = new JdbcRecordPrimaryKey();
+                AccessRecordPrimaryKey key = new AccessRecordPrimaryKey();
                 key.setColumnName("id");
                 key.setData(1);
                 p.setPrimaryKey(key);
@@ -915,6 +939,117 @@ public class AccessClientIntegrationTest {
         try (ShellAccessClient reopened = open(file, false, false)) {
             assertTrue(reopened.selectTablesSimple(null, null).stream()
                     .anyMatch(t -> "life_t".equalsIgnoreCase(t.getName())));
+        }
+    }
+
+    // ===== 功能对齐矩阵：视图 CRUD / 克隆 / 索引 / CHECK =====
+
+    /**
+     * 通过 Jackcess 直接读写 Jet 查询对象完成视图 CRUD，并在同 JVM 缓存刷新后可见。
+     */
+    @Test
+    public void viewCrudViaJetWithCacheInvalidation() throws Throwable {
+        Path file = workDirectory.resolve("view-crud.accdb");
+        try (ShellAccessClient client = open(file)) {
+            client.executeSqlSimple(null, null, "CREATE TABLE vc_src (id COUNTER PRIMARY KEY, name TEXT(20), age LONG)");
+            client.executeSqlSimple(null, null, "INSERT INTO vc_src (name, age) VALUES ('a', 20)");
+
+            // 创建视图
+            cn.oyzh.easyshell.access.object.AccessView view =
+                    new cn.oyzh.easyshell.access.object.AccessView();
+            view.setName("vc_v1");
+            view.setDefinition("SELECT id, name FROM vc_src WHERE age >= 18");
+            cn.oyzh.fx.db.param.DBViewCreateParam<cn.oyzh.easyshell.access.object.AccessView> createParam =
+                    new cn.oyzh.fx.db.param.DBViewCreateParam<>(view);
+            client.createView(createParam);
+
+            // 新连接应能看到刚写入的视图，且定义来自 Jet 查询对象
+            assertTrue(client.selectViews(client.viewParam(null, null, null)).stream()
+                    .anyMatch(v -> "vc_v1".equalsIgnoreCase(v.getName())));
+            cn.oyzh.easyshell.access.object.AccessView loaded =
+                    client.selectView(client.viewParam(null, null, "vc_v1"));
+            assertNotNull(loaded);
+            assertNotNull(loaded.getDefinition());
+            assertTrue(loaded.getDefinition().toLowerCase(Locale.ROOT).contains("select"));
+            String show = client.showCreateView(loaded);
+            assertNotNull(show);
+            assertFalse(show.isBlank());
+            // 视图对象可被 UCanAccess 实际查询
+            assertTrue("view query failed", exec(client, "SELECT * FROM vc_v1").isSuccess());
+
+            // 修改视图（改名 + 改定义）
+            loaded.setName("vc_v2");
+            loaded.setDefinition("SELECT id FROM vc_src WHERE age > 10");
+            loaded.initStatus();
+            cn.oyzh.fx.db.param.DBViewAlertParam<cn.oyzh.easyshell.access.object.AccessView> alertParam =
+                    new cn.oyzh.fx.db.param.DBViewAlertParam<>(loaded);
+            client.alertView(alertParam);
+            assertTrue(client.selectViews(client.viewParam(null, null, null)).stream()
+                    .anyMatch(v -> "vc_v2".equalsIgnoreCase(v.getName())));
+            assertNull(findView(client, "vc_v1"));
+
+            // 重命名
+            client.renameView(new DBRenameParam(null, null, "vc_v2", "vc_v3"));
+            assertNotNull(findView(client, "vc_v3"));
+
+            // 克隆（仅结构：复制定义）
+            client.cloneView(new cn.oyzh.fx.db.param.DBCloneParam(null, null, "vc_v3", "vc_v4", false));
+            assertNotNull(findView(client, "vc_v4"));
+
+            // 删除
+            client.dropView(client.view(null, null, "vc_v3"));
+            assertNull(findView(client, "vc_v3"));
+            // 幂等删除
+            client.dropViewIfExists(client.view(null, null, "vc_v3"));
+        }
+    }
+
+    /**
+     * 克隆表（含数据/索引）、删除索引与 CHECK 约束元数据读取。
+     */
+    @Test
+    public void cloneDropIndexAndCheckMetadata() throws Throwable {
+        Path file = workDirectory.resolve("clone-check.accdb");
+        try (ShellAccessClient client = open(file)) {
+            // 建表含 CHECK 与索引
+            DBTableBase src = table("cc_src");
+            DBColumnBase id = column("id", "COUNTER", null, null, false, true, true);
+            DBColumnBase name = column("name", "TEXT", 30, null, false, false, false);
+            DBColumnBase age = column("age", "LONG", null, null, true, false, false);
+            DBTableCreateParam<DBTableBase> create = new DBTableCreateParam<>(src);
+            create.setColumns(DBColumns.of(List.of(id, name, age)));
+            cn.oyzh.fx.db.check.DBCheckBase check = new cn.oyzh.fx.db.check.DBCheckBase(DBDialect.ACCESS);
+            check.setName("ck_age");
+            check.setClause("age >= 0");
+            create.setChecks(cn.oyzh.fx.db.check.DBChecks.of(List.of(check)));
+            DBIndexBase idx = new DBIndexBase(DBDialect.ACCESS);
+            idx.setName("idx_cc_name");
+            idx.setTableName("cc_src");
+            idx.setColumns(List.of(new DBIndexColumn("name")));
+            create.setIndexes(DBIndexs.of(List.of(idx)));
+            client.createTable(create);
+            client.executeSqlSimple(null, null, "INSERT INTO cc_src (name, age) VALUES ('a', 1)");
+
+            // CHECK 元数据可读，且 clause 去掉 schema.table 前缀
+            var checks = client.selectChecks(new cn.oyzh.fx.db.param.DBCheckSelectParam(null, null, "cc_src"));
+            assertTrue(checks.stream().anyMatch(c -> "ck_age".equalsIgnoreCase(c.getName())));
+            assertTrue(checks.stream().anyMatch(c -> c.getClause() != null
+                    && c.getClause().toLowerCase(Locale.ROOT).contains("age")));
+
+            // 克隆（含数据 + 索引改名）
+            client.cloneTable(new cn.oyzh.fx.db.param.DBCloneParam(null, null, "cc_src", "cc_clone", true));
+            assertEquals(1L, scalar(client, "SELECT COUNT(*) FROM cc_clone"));
+            assertTrue(client.selectIndexes(indexParam("cc_clone")).stream()
+                    .anyMatch(i -> i.getName().toLowerCase(Locale.ROOT).startsWith("cc_clone_")));
+
+            // 删除索引：通过整表重建完成，其他索引与数据保留
+            DBIndex target = client.selectIndexes(indexParam("cc_clone")).stream()
+                    .filter(i -> i.getName().toLowerCase(Locale.ROOT).startsWith("cc_clone_"))
+                    .findFirst().orElseThrow();
+            client.dropIndex(target);
+            assertTrue(client.selectIndexes(indexParam("cc_clone")).stream()
+                    .noneMatch(i -> i.getName().equalsIgnoreCase(target.getName())));
+            assertEquals(1L, scalar(client, "SELECT COUNT(*) FROM cc_clone"));
         }
     }
 }

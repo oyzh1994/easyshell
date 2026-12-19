@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.terminal;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
@@ -39,6 +40,7 @@ import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
+import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -230,6 +232,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
             }
             case "h2" -> ShellH2QueryUtil.updateIndex((ShellH2Client) client);
             case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
+            case "access" -> ShellAccessQueryUtil.updateIndex((ShellAccessClient) client);
             default -> {
             }
         }
@@ -283,6 +286,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellSqliteQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellSqliteQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellSqliteQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "access" -> combine(
+                    names(ShellAccessQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellAccessQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellAccessQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "jdbc" -> {
                 // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取当前作用域的库/表/视图
                 if (terminal.getClient() instanceof ShellJdbcClient jdbc) {

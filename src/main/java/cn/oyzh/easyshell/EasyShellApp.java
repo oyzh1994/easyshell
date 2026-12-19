@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.util.ShellVersionChecker;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
@@ -252,7 +253,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             DBColumnFieldManager.registerInitializer(DBDialect.SQLSERVER, ShellSqlServerColumnUtil::init);
             DBColumnFieldManager.registerInitializer(DBDialect.DB2, ShellDb2ColumnUtil::init);
             DBColumnFieldManager.registerInitializer(DBDialect.JDBC, ShellJdbcColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellJdbcColumnUtil::initAccess);
+            DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init);
             // 正式环境
             if (SystemUtil.isProd()) {
                 // 开启定期gc

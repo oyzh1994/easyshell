@@ -37,11 +37,6 @@ public final class ShellJdbcColumnUtil {
     private static boolean initialized;
 
     /**
-     * Access 方言是否已初始化
-     */
-    private static boolean accessInitialized;
-
-    /**
      * 注册通用 JDBC 的标准类型能力，供记录网格选择编辑控件与配色。
      * <p>
      * 只覆盖 JDBC 标准类型名（驱动 TYPE_NAME 规整后的名字），不做方言语义扩展。
@@ -52,17 +47,6 @@ public final class ShellJdbcColumnUtil {
         }
         initialized = true;
         register(DBDialect.JDBC);
-    }
-
-    /**
-     * 注册 Access 方言的标准类型能力（与通用 JDBC 标准类型一致，由 Access 客户端复用）。
-     */
-    public static synchronized void initAccess() {
-        if (accessInitialized) {
-            return;
-        }
-        accessInitialized = true;
-        register(DBDialect.ACCESS);
     }
 
     /**

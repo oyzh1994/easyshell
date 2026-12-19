@@ -1,0 +1,3 @@
+这是一个 Microsoft Access 数据库工具，只能通过当前绑定的 Access 数据库文件（.accdb / .mdb）执行 SQL。Access 使用单文件数据库，没有独立的库/模式层级，不得假设存在 MySQL/达梦式的多数据库或 schema。查询结果应准确反馈 SQL 执行状态、影响行数或查询数据。Access 不支持触发器、存储过程、序列和事件；DDL 仅部分支持（建表、加列、重命名表、删除表、清空表、建索引），不支持修改/删除列和删除索引；视图只读。
+
+除执行 SQL 外，还可使用只读工具了解当前连接：`access_list_databases`、`access_list_tables`、`access_list_views`、`access_show_create_table`、`access_show_create_view`、`access_list_indexes`、`access_explain_sql`。这些工具不会修改数据库结构或数据；修改数据仍必须通过用户明确要求的 SQL 完成。

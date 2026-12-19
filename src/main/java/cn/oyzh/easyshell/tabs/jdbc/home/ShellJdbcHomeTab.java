@@ -1,9 +1,5 @@
 package cn.oyzh.easyshell.tabs.jdbc.home;
 
-import cn.oyzh.easyshell.access.ShellAccessClient;
-import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
-import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTabPane;
-import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -38,8 +34,7 @@ public class ShellJdbcHomeTab extends RichTab {
     public void flushGraphic() {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
-            ShellJdbcClient client = this.getTabPane() instanceof ShellJdbcTabPane pane ? pane.getClient() : null;
-            graphic = client instanceof ShellAccessClient ? new AccessSVGGlyph() : new DatabaseSVGGlyph();
+            graphic = new DatabaseSVGGlyph();
             graphic.setCursor(Cursor.DEFAULT);
             this.setGraphic(graphic);
         }

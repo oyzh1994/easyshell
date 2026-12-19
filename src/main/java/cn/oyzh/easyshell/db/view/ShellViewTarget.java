@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.view;
 
+import cn.oyzh.easyshell.access.generator.view.AccessViewAlertSqlGenerator;
+import cn.oyzh.easyshell.access.generator.view.AccessViewCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
@@ -16,6 +18,7 @@ import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
+import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
@@ -165,6 +168,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case DAMENG -> new ShellDamengQueryEditor();
             case H2 -> new ShellH2QueryEditor();
             case SQLITE -> new ShellSqliteQueryEditor();
+            case ACCESS -> new ShellAccessQueryEditor();
             default -> null;
         };
     }
@@ -200,7 +204,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, H2, SQLITE -> false;
+            case MYSQL, MARIADB, H2, SQLITE, ACCESS -> false;
             default -> true;
         };
     }
@@ -240,6 +244,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             // case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewCreateSqlGenerator.createViewPreview(param);
             case SQLITE -> DBViewCreateSqlGenerator.generateSqlSingle(param, SQLiteViewCreateSqlGenerator.class);
+            case ACCESS -> DBViewCreateSqlGenerator.generateSqlSingle(param, AccessViewCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
     }
@@ -263,6 +268,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             // case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewAlertSqlGenerator.alertViewPreview(param);
             case SQLITE -> DBViewAlertSqlGenerator.generateSqlSingle(param, SQLiteViewAlertSqlGenerator.class);
+            case ACCESS -> DBViewAlertSqlGenerator.generateSqlSingle(param, AccessViewAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };
     }

@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.tabs.jdbc;
 
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
@@ -39,13 +38,10 @@ import cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
-import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
-import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ListChangeListener;
-import javafx.scene.Cursor;
 import javafx.scene.control.Tab;
 
 import java.util.function.Consumer;
@@ -87,11 +83,6 @@ public class ShellJdbcTabPane extends RichTabPane implements FXEventListener, DB
      */
     public void setClient(ShellJdbcClient client) {
         this.clientProperty().set(client);
-        if (client instanceof ShellAccessClient && this.getHomeTab() != null) {
-            SVGGlyph glyph = new AccessSVGGlyph();
-            glyph.setCursor(Cursor.DEFAULT);
-            this.getHomeTab().setGraphic(glyph);
-        }
     }
 
     /**

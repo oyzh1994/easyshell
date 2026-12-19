@@ -1,18 +1,23 @@
 package cn.oyzh.easyshell.access;
 
-import cn.oyzh.easyshell.jdbc.ShellJdbcConnConfig;
+import cn.oyzh.fx.db.conn.DBConnConfig;
 
 /**
  * Microsoft Access 连接配置。
  * <p>
- * Access 为单文件数据库：{@code filePath} 保存规范化后的绝对路径，
- * URL 由 {@link ShellAccessConnConfig#getUrl()} 承载（含附加参数），
+ * 独立于通用 JDBC 兼容模式：Access 为单文件数据库，{@code filePath} 保存规范化后的绝对路径，
+ * 这里自行承载 URL（含附加参数）以及按需创建、只读等 Access 专有连接选项，
  * 只读与按需创建由客户端/连接管理器在执行层控制。
  *
  * @author oyzh
  * @since 2026-12-18
  */
-public class ShellAccessConnConfig extends ShellJdbcConnConfig {
+public class ShellAccessConnConfig extends DBConnConfig {
+
+    /**
+     * JDBC URL
+     */
+    private String url;
 
     /**
      * 数据库文件绝对路径
@@ -28,6 +33,24 @@ public class ShellAccessConnConfig extends ShellJdbcConnConfig {
      * 是否只读
      */
     private boolean readOnly;
+
+    /**
+     * 获取 JDBC URL
+     *
+     * @return JDBC URL
+     */
+    public String getUrl() {
+        return this.url;
+    }
+
+    /**
+     * 设置 JDBC URL
+     *
+     * @param url JDBC URL
+     */
+    public void setUrl(String url) {
+        this.url = url;
+    }
 
     /**
      * 获取数据库文件绝对路径

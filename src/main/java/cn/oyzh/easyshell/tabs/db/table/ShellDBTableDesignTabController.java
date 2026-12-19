@@ -290,6 +290,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         if (!this.target.supportCheck()) {
             this.tabPane.removeTab("checkTab");
         }
+        if (!this.target.supportTrigger()) {
+            this.tabPane.removeTab(this.triggerTab);
+        }
     }
 
     /**

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.table;
 
+import cn.oyzh.easyshell.access.generator.table.AccessTableAlertSqlGenerator;
+import cn.oyzh.easyshell.access.generator.table.AccessTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
@@ -134,7 +136,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default String defaultColumnType() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.H2 || dialect == DBDialect.SQLITE ? "TEXT" : null;
+        return dialect == DBDialect.H2 || dialect == DBDialect.SQLITE || dialect == DBDialect.ACCESS ? "TEXT" : null;
     }
 
     /**
@@ -272,6 +274,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case DAMENG -> DBTableCreateSqlGenerator.generateSqlSingle(param, DamengTableCreateSqlGenerator.class);
             case H2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
             case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
+            case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -293,6 +296,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case DAMENG -> DBTableAlertSqlGenerator.generateSqlSingle(param, DamengTableAlertSqlGenerator.class);
             case H2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
+            case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -314,7 +318,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean showColumnComment() {
         // 原实现所有方言都展示字段注释列（SQLite 底层不生成也不回读注释，编辑后保存不生效）
         // return true;
-        return this.getDialect() != DBDialect.SQLITE;
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
     }
 
     /**
@@ -326,7 +331,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportTableComment() {
-        return this.getDialect() != DBDialect.SQLITE;
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
     }
 
     /**
@@ -392,7 +398,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showForeignKeyDatabase() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE;
+        return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
     }
 
     /**
@@ -402,5 +408,16 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportCheck() {
         return this.isSupportCheckFeature();
+    }
+
+    /**
+     * 是否支持触发器页签。
+     * <p>
+     * Access/Jet 不提供触发器对象，表设计页应移除触发器页签，避免编辑后无法保存。
+     *
+     * @return 是否支持
+     */
+    default boolean supportTrigger() {
+        return this.getDialect() != DBDialect.ACCESS;
     }
 }
