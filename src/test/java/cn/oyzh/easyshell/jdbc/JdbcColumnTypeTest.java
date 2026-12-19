@@ -16,6 +16,7 @@ import cn.oyzh.fx.gui.text.field.DecimalTextField;
 import cn.oyzh.fx.gui.text.field.LimitTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.gui.text.field.TimeTextField;
+import cn.oyzh.fx.gui.text.field.YearTextField;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import javafx.application.Platform;
 import javafx.scene.Node;
@@ -159,6 +160,32 @@ public class JdbcColumnTypeTest {
             JdbcColumn binary = column("VARBINARY", Types.VARBINARY);
             assertTrue(binary.supportBinary());
             assertTrue(DBNodeUtil.getNode(new byte[]{1}, binary) instanceof BinaryTextFiled);
+        });
+    }
+
+    @Test
+    public void yearColumnUsesYearControl() throws Throwable {
+        runOnFx(() -> {
+            // MySQL/MariaDB 的 YEAR：驱动报 Types.DATE，但字段类型真实为 YEAR，不能当日期列处理
+            JdbcColumn year = column("YEAR", Types.DATE);
+            assertTrue(year.isYearType());
+            assertFalse(year.isDateType());
+            assertFalse(year.isDateTimeType());
+            assertFalse(year.isTimeType());
+            assertFalse(year.supportInteger());
+            assertFalse(year.supportString());
+
+            // 驱动读取值为 java.sql.Date（2026-01-01），必须按年份回显
+            Node node = DBNodeUtil.getNode(java.sql.Date.valueOf("2026-01-01"), year);
+            assertTrue("YEAR 列应使用年份输入框", node instanceof YearTextField);
+            YearTextField field = (YearTextField) node;
+            assertEquals("2026", field.getText());
+            assertEquals("2026", String.valueOf(field.getValue()));
+
+            // 带长度的声明与其它类型名归类相同
+            JdbcColumn year4 = column("YEAR(4)", Types.DATE);
+            assertTrue(year4.isYearType());
+            assertTrue(DBNodeUtil.getNode("1999", year4) instanceof YearTextField);
         });
     }
 

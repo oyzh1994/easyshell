@@ -1,14 +1,19 @@
 package cn.oyzh.easyshell.jdbc;
 
+import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.easyshell.jdbc.object.JdbcColumn;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcValueUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import org.junit.Test;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.nio.charset.StandardCharsets;
 import java.sql.Types;
 
 import static org.junit.Assert.assertEquals;
@@ -108,6 +113,35 @@ public class JdbcValueUtilTest {
     }
 
     /**
+     * 年份列：编辑文本/日期对象/数值统一规整为整数年份，避免 MySQL 报 Data truncated。
+     */
+    @Test
+    public void normalizeYear() {
+        DBColumn year = column("YEAR", Types.DATE);
+        assertTrue(ShellJdbcValueUtil.isYearColumn(year));
+        assertTrue(year.isYearType());
+        assertEquals(2026, ShellJdbcValueUtil.normalizeValue(year, "2026"));
+        assertEquals(2026, ShellJdbcValueUtil.normalizeValue(year, " 2026 "));
+        // 旧展示/日期形式兼容
+        assertEquals(2026, ShellJdbcValueUtil.normalizeValue(year, "2026-01-01"));
+        assertEquals(1999, ShellJdbcValueUtil.normalizeValue(year, java.sql.Date.valueOf("1999-01-01")));
+        assertEquals(2025, ShellJdbcValueUtil.normalizeValue(year, BigInteger.valueOf(2025)));
+        assertEquals(2024, ShellJdbcValueUtil.normalizeValue(year, 2024L));
+        assertNull(ShellJdbcValueUtil.normalizeValue(year, "  "));
+        assertEquals("abc", ShellJdbcValueUtil.normalizeValue(year, "abc"));
+        // 无类型码时按类型名也能识别
+        JdbcColumn noCode = new JdbcColumn();
+        noCode.setType("YEAR");
+        assertTrue(ShellJdbcValueUtil.isYearColumn(noCode));
+        assertEquals(2030, ShellJdbcValueUtil.normalizeValue(noCode, "2030"));
+        // 展示文本只保留年份
+        assertEquals("2026", cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil
+                .formatValue(java.sql.Date.valueOf("2026-01-01"), year));
+        assertEquals("2026", cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil
+                .formatValue("2026-01-01", year));
+    }
+
+    /**
      * 钱币类型不能按 numeric/double 绑定，统一转为纯数字文本交由数据库解析。
      */
     @Test
@@ -125,6 +159,34 @@ public class JdbcValueUtilTest {
 
         DBColumn smallMoney = column("SMALLMONEY", Types.DOUBLE);
         assertEquals("5.5", ShellJdbcValueUtil.normalizeValue(smallMoney, 5.5f));
+    }
+
+    /**
+     * JSON 列：编辑控件返回的 JSONObject/JSONArray 转为 JSON 文本，空白归 null。
+     */
+    @Test
+    public void normalizeJson() {
+        DBColumn json = column("JSON", Types.LONGVARCHAR);
+        assertTrue(json.supportJson());
+
+        JSONObject object = JSONUtil.parseObject("{\"a\":2,\"b\":\"中文\"}");
+        Object normalized = ShellJdbcValueUtil.normalizeValue(json, object);
+        assertTrue("JSONObject 应转为文本", normalized instanceof String);
+        assertEquals("中文", JSONUtil.parseObject((String) normalized).getString("b"));
+        assertEquals(2, JSONUtil.parseObject((String) normalized).getIntValue("a"));
+
+        JSONArray array = JSONUtil.parseArray("[1,2,3]");
+        Object normalizedArray = ShellJdbcValueUtil.normalizeValue(json, array);
+        assertTrue("JSONArray 应转为文本", normalizedArray instanceof String);
+        assertEquals(3, JSONUtil.parseArray((String) normalizedArray).size());
+
+        // 文本原样保留，空白归一为 null（空串不是合法 JSON）
+        assertSame("{\"a\":1}", ShellJdbcValueUtil.normalizeValue(json, "{\"a\":1}"));
+        assertNull(ShellJdbcValueUtil.normalizeValue(json, "   "));
+        // 二进制按 UTF-8 解码为文本
+        assertEquals("{\"x\":1}", ShellJdbcValueUtil.normalizeValue(json,
+                "{\"x\":1}".getBytes(StandardCharsets.UTF_8)));
+        assertNull(ShellJdbcValueUtil.normalizeValue(json, null));
     }
 
     /**

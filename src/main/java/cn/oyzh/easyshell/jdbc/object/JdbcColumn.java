@@ -108,6 +108,11 @@ public class JdbcColumn extends DBColumnBase {
         if (normalized.contains("JSON")) {
             return Kind.JSON;
         }
+        // 年份列按类型名优先识别：MySQL/MariaDB 的 YEAR 驱动返回 Types.DATE，
+        // 不区分会导致记录页显示为日期（2026-01-01），写回时数据库报 Data truncated
+        if ("YEAR".equals(normalized)) {
+            return Kind.YEAR;
+        }
         Integer type = this.getJdbcType();
         if (type == null) {
             return classifyByName(normalized);
@@ -255,7 +260,7 @@ public class JdbcColumn extends DBColumnBase {
 
     @Override
     public boolean isYearType() {
-        return false;
+        return this.kind() == Kind.YEAR;
     }
 
     /**
@@ -302,6 +307,10 @@ public class JdbcColumn extends DBColumnBase {
          * 日期
          */
         DATE,
+        /**
+         * 年份
+         */
+        YEAR,
         /**
          * 时间
          */
