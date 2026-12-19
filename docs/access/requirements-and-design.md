@@ -127,9 +127,9 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 | 视图 / 保存查询 | 只读浏览 | 不能新建/修改/删除 |
 | 索引 | 只读展示（可在客户端 `createTable` 建表参数中随表创建） | 无单独改/删入口；不提供索引设计器 |
 | 触发器 / 函数 / 过程 / 序列 / 事件 / 类型 / 注释 | 不支持 | 一律返回空、隐藏相关 UI |
-| 导入/导出/dump/运行 SQL 文件/传输 | 不提供（沿用通用 JDBC 兼容模式） | 数据工作流适配器为 null，入口隐藏 |
+| 导入/导出/dump/运行 SQL 文件/传输 | 不提供 | 数据工作流适配器为 null，入口隐藏 |
 | 表设计器 / 视图设计器 / 函数设计器 | 不提供 | 相关菜单、分组、页签隐藏 |
-| 终端 | 提供 | `show tables` / `show databases` / `use` / `help` / `clear` + SQL，语义与通用 JDBC 终端一致但单库 |
+| 终端 | 提供 | 原生 `ShellAccessTerminalPane`：`show tables` / `show databases` / `use` / `help` / `clear` + SQL，单文件库 |
 
 ## 3. 目标与非目标
 
@@ -137,14 +137,14 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 
 - 新建/编辑/测试/打开/关闭 Access 连接，支持 `.accdb`/`.mdb` 文件选择、按需创建（按扩展名选择 `V2010`/`V2003`）、只读打开（客户端强制）。
 - 通过 `ShellAccessClient` 提供 `DBClient` 契约：表/视图/字段/主键/索引/外键元数据、SQL 执行、记录 CRUD、有限 DDL。
-- 复用通用 JDBC 兼容模式的标签页、树、记录页、查询页、终端页与主页，按 Access 能力**隐藏**不支持的组件（索引/触发器/函数/过程分组、设计器入口、数据工作流入口、视图编辑菜单）。
+- 建立与 H2/SQLite 平级的独立原生协议 UI 栈（`tabs/access`、`trees/access`、`terminal/access`、`query/access`、`access/object`、`access/query`、`util/access`），不继承/不复用 `ShellJdbc*` 类；按 Access 能力**隐藏**不支持的组件（索引/触发器/函数/过程分组、设计器入口、数据工作流入口、视图编辑菜单）。
 - 驱动注册到 `drivers.json`、驱动类型清单与安装界面。
 - 完整矩阵测试：客户端契约真库集成测试、DDL/元数据/记录/错误恢复/只读/并发/文件创建矩阵、架构与 UI 显隐断言、驱动清单测试。
 
 ### 3.2 明确不在本期范围
 
 - 表设计器、视图设计器、函数设计器、索引/触发器设计器。
-- 数据导入/导出/dump/运行 SQL 文件/连接间传输（通用 JDBC 兼容模式同样未提供数据适配器）。
+- 数据导入/导出/dump/运行 SQL 文件/连接间传输（Access 原生栈不提供数据适配器）。
 - Access 密码/加密管理（UCanAccess 对加密库的校验不严，不能作为安全边界）。
 - 链接表（Linked Table）、宏、模块、报表、窗体。
 - Access 97 及更早格式（UCanAccess 仅支持 Access 2000+；Access 97 只读且支持有限）。
@@ -153,24 +153,32 @@ DDL 中不可用的类型名：`OLEOBJECT`、`LONGCHAR`、`LONGBINARY`、`IDENTI
 ## 4. 总体架构
 
 ```
-UI 层（复用 JDBC 兼容栈）
-  ShellAddAccessConnectController / ShellUpdateAccessConnectController / FXML
-  ShellJdbcTab / ShellJdbcTabController / ShellJdbcTabPane / ShellJdbcTreeView / ShellJdbcRootTreeItem
-  ShellJdbcTableTreeItem / ShellJdbcViewTreeItem / ShellJdbcHomeTab / ShellJdbcTerminalPane
-  ShellDBRecordTab / ShellDBQueryMainTab（经 ShellRecordTargets / ShellQueryTargets / ShellTerminalTargets 分派）
+UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
+  连接表单: ShellAddAccessConnectController / ShellUpdateAccessConnectController / FXML
+  标签页:   tabs/access: ShellAccessTab / ShellAccessTabController / ShellAccessTabPane / ShellAccessHomeTab(+Controller)
+  树:       trees/access: ShellAccessTreeView / ShellAccessTreeItem / ShellAccessRootTreeItem
+            ShellAccessTableTreeItem / ShellAccessViewTreeItem / ShellAccessTerminalTreeItem
+  终端:     terminal/access: ShellAccessTerminalPane / ShellAccessTerminalManager
+  查询:     query/access: ShellAccessQueryEditor / Prompt* / Token* / ShellAccessQueryUtil
+  LLM:      access/ShellAccessLLMTools + resources/llm/access_tool.txt
+  公共页:   ShellDBRecordTab / ShellDBQueryMainTab（经 ShellRecordTargets / ShellQueryTargets / ShellTerminalTargets 分派到 Access 原生实现）
         │
-客户端层（cn.oyzh.easyshell.access）
-  ShellAccessClient extends ShellJdbcClient implements DBClient
+客户端层（cn.oyzh.easyshell.access，独立原生协议）
+  ShellAccessClient implements ShellBaseClient, DBClient（不继承 ShellJdbcClient）
     ├─ getDialect() = DBDialect.ACCESS
     ├─ getConnManager() = ShellAccessConnManager
     ├─ supportCatalogs()/supportSchemas() = false
-    ├─ selectFunctions/selectProcedures/selectTriggers/selectTypes → 空
-    ├─ 只读拦截（DDL/DML/记录写操作）
-    ├─ 连接失效重连（供 executeSql / 记录方法统一取连接）
+    ├─ 自实现元数据/表/视图/列/索引/外键/记录 CRUD/SQL 执行/事务/只读校验
+    ├─ selectFunctions/selectProcedures/selectTriggers/selectTypes/selectSequences → 空
+    ├─ 连接失效重连（经 DBConnManager#connection 统一取连接）
     └─ 有限 DDL（createTable 含索引后建/alertTable/dropTable/renameTable/clearTable）
-  ShellAccessConnManager extends ShellJdbcConnManager
-  ShellAccessConnConfig extends ShellJdbcConnConfig
+  ShellAccessConnManager extends DBConnManager（不继承 ShellJdbcConnManager）
+  ShellAccessConnConfig extends DBConnConfig（自持 url/filePath/createIfMissing/readOnly）
   ShellAccessHelper（连接配置构建、URL/路径校验、环境解析）
+  access/object: AccessRecord / AccessRecordProperty / AccessRecordPrimaryKey / AccessRecordFilter
+  access/query:  AccessQueryResult / AccessExecuteResult
+  util/access:   ShellAccessColumnUtil / ShellAccessConditionUtil / ShellAccessDataUtil /
+                 ShellAccessNodeUtil / ShellAccessRecordUtil
         │
 基础层
   fx-db: DBDialect.ACCESS、DBUtil/DBColumnUtil/DBBaseSqlParser 方言分支
@@ -190,24 +198,23 @@ UI 层（复用 JDBC 兼容栈）
 2. 用户选择已有文件或输入新路径；`createIfMissing` 默认开启；`readOnly` 默认关闭；路径必须以 `.accdb`/`.mdb`（不区分大小写）结尾；否则提示。
 3. 构建 `ShellConnect`：`type=ShellPrototype.ACCESS`、`host=规范化绝对路径`、`environment` 默认 `createIfMissing=true`、`osType=ACCESS`、`connectTimeOut`、驱动来源经 `ShellDriverProviderPane` 写入 extras（`jdbc.driver.id/version/source`）。
 4. `ShellAccessHelper.connConfig(connect)` 生成 `ShellAccessConnConfig`：
-   - `filePath = host`；`url = jdbc:ucanaccess://<path with '/' >`
-   - `createIfMissing = env(createIfMissing, true)`；`readOnly = connect.isReadonly()`
+   - `filePath = host`；`url = jdbc:ucanaccess://<path with '/' >`；`createIfMissing/readOnly` 由 `ShellAccessConnConfig` 自持（不继承 `ShellJdbcConnConfig`）
    - 环境 `key=value` 行解析为附加 URL 参数（如 `password=xxx`、`jackcessOpener=...`、`newDatabaseVersion=V2010`）。
 5. `ShellAccessConnManager.initConnection`：若文件不存在且允许创建 → 校验父目录并打开带 `;newDatabaseVersion=...` 的 URL 完成创建；存在则校验为普通文件后打开；不存在且不允许创建 → 抛可读异常。
-6. `ShellAccessClient.start` → 父类流程（连接有效性、标识符引号预热、状态转为 CONNECTED、注册 `ShellClientChecker`）。
-7. 标签页分派 `ShellTabPane.connectionOpened` → `ShellJdbcTab.of(connect)`（标题后缀 `(ACCESS)`），树根不显示库/模式层级，直接挂表/视图/查询/终端分组。
+6. `ShellAccessClient.start` → 客户端自有流程（连接有效性、标识符引号预热、状态转为 CONNECTED、注册 `ShellClientChecker`）；`ShellAccessClient` 直接实现 `ShellBaseClient, DBClient`，不继承 `ShellJdbcClient`。
+7. 标签页分派 `ShellTabPane.connectionOpened` → `ShellAccessTab.of(connect)`（标题后缀 `(ACCESS)`），使用 `ShellAccessTreeView`/`ShellAccessRootTreeItem`/`ShellAccessTabPane`/`ShellAccessHomeTab`，树根不显示库/模式层级，直接挂表/视图/查询/终端分组。
 
 ### 4.3 只读策略
 
 - 驱动不支持只读 URL 属性，因此只读在客户端层强制：
   - `executeSql` / `executeSingleSql` / `explainSql`：SQL 拆分后逐条判断，若为只读连接且语句非查询（`SqlAnalyzer` 的查询识别按 `SqlDatabase.ACCESS`，另含 `SELECT/SHOW/EXPLAIN` 等）→ 不执行，返回失败结果（消息含 `read-only`）。
   - `createTable/alertTable/dropTable/renameTable/clearTable/truncateTable/insertRecord/updateRecord/deleteRecord/insertBatch` 直接抛 `ShellException("Access connection is read-only")`。
-  - 只读标志来自 `ShellAccessConnConfig` / `ShellConnect.isReadonly()`，界面只读展示由 JDBC 主页现有 `readOnly` 字段展示。
+  - 只读标志来自 `ShellAccessConnConfig` / `ShellConnect.isReadonly()`，界面只读展示由 Access 主页 `ShellAccessHomeTabController` 的 `readOnly` 字段展示。
 
 ### 4.4 连接失效与重连
 
 - UCanAccess 在部分不可恢复错误后会关闭内部 HSQLDB 会话（后续报 `connection exception: closed`），但包装连接仍可能报告 `isClosed()=false`、`isValid()=true`。因此 `ShellAccessConnManager.isValid(Connection)` 依次检查 `isClosed()`、`isValid(timeout)`，并执行一次轻量元数据探针 `getMetaData().getTables(null, null, "__easyshell_access_probe__", ["TABLE"])`，捕获任意异常返回 `false`。
-- 连接重建由父类 `DBConnManager.connection()` 在 `isValid` 返回 false 时自动触发一次；不建议在每条 SQL 失败后盲目重连（会掩盖真实错误），SQL 本身失败返回常规错误结果，下一次访问入口检测到连接失效后自动恢复。
+- 连接重建由基类 `DBConnManager.connection()` 在 `isValid` 返回 false 时自动触发一次；不建议在每条 SQL 失败后盲目重连（会掩盖真实错误），SQL 本身失败返回常规错误结果，下一次访问入口检测到连接失效后自动恢复。
 
 ### 4.5 有限 DDL（客户端 API）
 
@@ -249,11 +256,11 @@ UI 层（复用 JDBC 兼容栈）
 | 记录页：分页、过滤、新增、修改、删除、提交/丢弃 | 显示（只读连接时由只读状态禁止编辑） | 表记录 CRUD 完整支持；视图只读 |
 | 查询页：编辑、执行、格式化、解释、结果、保存查询 | 显示（解释结果依驱动实际情况） | SQL 能力 |
 | 终端页 | 显示 | 支持 show/use/help/clear + SQL |
-| 主页：信息、打开查询、打开终端、运行 SQL 文件 | 显示；数据工作流入口不出现（适配器为 null） | 与 JDBC 兼容模式一致 |
+| 主页：信息（产品/版本/文件路径/只读）、打开查询、打开终端 | 显示；数据工作流入口不出现（适配器为 null） | 与 SQLite 主页一致 |
 | 表设计器 / 视图设计器 / 函数设计器页签 | 不存在/隐藏 | 不完整支持 |
 | 数据导入/导出/dump/运行 SQL 文件/传输菜单 | 隐藏（`ShellDataAdapters.of(client)==null`） | 未提供数据适配器 |
 
-> 实现方式：Access 复用 `ShellJdbcTab`/`ShellJdbcTreeView` 栈；在 `ShellJdbcRootTreeItem.createGroupNodes()` 中对 `ShellAccessClient` 仅创建表/视图/查询/终端分组；`ShellJdbcTableTreeItem`/`ShellJdbcViewTreeItem` 现有菜单本就是最小集合（无设计/删除等），无需额外增加；`ShellDataAdapters` 不为 ACCESS 注册适配器（数据工作流菜单不出现），对应 `prototypeOf(ACCESS)=ShellPrototype.ACCESS` 用于连接过滤。
+> 实现方式：Access 使用独立原生栈 `tabs/access`、`trees/access`、`terminal/access`、`query/access`；`ShellAccessRootTreeItem.createFlatChildNodes()` 仅创建表/视图/查询/终端 4 个分组；`ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 菜单仅为打开、信息与复制（视图只读）；`ShellDataAdapters` 不为 ACCESS 注册适配器（数据工作流菜单不出现），对应 `prototypeOf(ACCESS)=ShellPrototype.ACCESS` 用于连接过滤。
 
 ## 6. 驱动注册
 
@@ -291,14 +298,14 @@ UI 层（复用 JDBC 兼容栈）
 | --- | --- |
 | `cn.oyzh.fx.db`（fx-db） | `DBDialect.ACCESS`；`DBBaseSqlParser`→`SqlDatabase.ACCESS`；`DBUtil.wrap` 反引号、`isSqlDialect`、`unwrapData`；`DBColumnUtil` 日期/时间/布尔类型分支；`DBDataUtil.escapeQuotes` |
 | `cn.oyzh.common.db`（base-common） | `SqlDatabase.ACCESS`、`SqlLexicalProfile.ACCESS`（方括号/反引号标识符）、`AccessSqlDialect`、`SqlDialects.parse("ACCESS"/"UCANACCESS"/"MSACCESS")` |
-| `cn.oyzh.easyshell.access` | `ShellAccessClient`、`ShellAccessConnManager`、`ShellAccessConnConfig`、`ShellAccessHelper` |
+| `cn.oyzh.easyshell.access` | `ShellAccessClient`、`ShellAccessConnManager`、`ShellAccessConnConfig`、`ShellAccessHelper`、`ShellAccessLLMTools`；`object/`（`AccessRecord`/`AccessRecordProperty`/`AccessRecordPrimaryKey`/`AccessRecordFilter`）；`query/`（`AccessQueryResult`/`AccessExecuteResult`） |
+| `cn.oyzh.easyshell.util.access` | `ShellAccessColumnUtil`（`init()` 注册 ACCESS 列类型能力）、`ShellAccessConditionUtil`、`ShellAccessDataUtil`、`ShellAccessNodeUtil`、`ShellAccessRecordUtil` |
+| `cn.oyzh.easyshell.tabs.access` / `trees.access` / `terminal.access` / `query.access` | 原生 Access 标签页/主页/树/终端/查询编辑器与补全 |
 | `cn.oyzh.easyshell.fx.access` | `AccessDatabaseFileField`（文件选择，过滤 `*.accdb;*.mdb`） |
 | `cn.oyzh.easyshell.controller.connect.access` | `ShellAddAccessConnectController`、`ShellUpdateAccessConnectController` |
 | `resources/fxml/connect/access` | `shellAddAccessConnect.fxml`、`shellUpdateAccessConnect.fxml` |
 | `resources/fxml/connect/shellAddConnectGuid.fxml` | Access 连接卡片 |
-| `cn.oyzh.easyshell.util` | `ShellViewFactory`（`addAccessConnect`/`updateAccessConnect`）、`ShellClientUtil`、`ShellI18nHelper`（5 个 `shellAccessXxx` 方法）、`ShellJdbcColumnUtil`（`initAccess`/按方言 `register`） |
-| `cn.oyzh.easyshell.jdbc` | `ShellJdbcClient`：新增 `shouldReturnGeneratedKeys(DBRecordInsertParam<?>)` 钩子；`connManager`、`newConnManager/connConfig/scopeCatalog/scopeSchema/tableQualified` 调整为 `protected` 供 Access 子类覆写 |
-| `cn.oyzh.easyshell.trees.jdbc.root` | `ShellJdbcRootTreeItem.createGroupNodes()` 对 `ShellAccessClient` 仅创建表/视图/查询/终端 4 组 |
+| `cn.oyzh.easyshell.util` | `ShellViewFactory`（`addAccessConnect`/`updateAccessConnect`）、`ShellClientUtil`（`isAccessType -> new ShellAccessClient`）、`ShellI18nHelper`（5 个 `shellAccessXxx` 方法） |
 | `cn.oyzh.easyshell.trees.connect` | `ShellConnectTreeItem.isAccessType()`、编辑连接分派、节点附加色 `#A4373A` |
 
 ## 8. 接口设计（`ShellAccessClient`）
@@ -309,8 +316,8 @@ UI 层（复用 JDBC 兼容栈）
 - `identifierQuote()` → `` ` ``
 - `currentCatalog()` / `currentSchema()` → `null`
 - `connection(database, schema)` → 始终返回 `this.connection()`（忽略作用域，单文件）；`scopeCatalog/scopeSchema` 返回 `null`，`tableQualified` 仅引用表名，`applyScope` 清空作用域
-- `connection()`（继承）→ 经 `ShellAccessConnManager.isValid` 元数据探针发现连接失效后由 `DBConnManager` 重建
-- `executeSql(db, schema, sql)`：只读连接先解析多语句并用 `SqlAnalyzer.isQuery(item, SqlDatabase.ACCESS)` 逐句拦截非查询语句（返回失败结果含 `read-only`）；可写时委托父类事务内执行；DDL 用 `Statement`；失败返回 `DBQueryResults` 错误
+- `connection()`（自实现/基类默认委托）→ 经 `ShellAccessConnManager.isValid` 元数据探针发现连接失效后由 `DBConnManager` 重建
+- `executeSql(db, schema, sql)`：只读连接先解析多语句并用 `SqlAnalyzer.isQuery(item, SqlDatabase.ACCESS)` 逐句拦截非查询语句（返回失败结果含 `read-only`）；可写时自行管理事务（`beginTransaction/commit/rollback` 恢复 autoCommit）并逐条执行；DDL 用 `Statement`；失败返回 `DBQueryResults` 错误
 - `executeSqlList`：只读时逐句校验并抛 `ShellException`；可写委托父类
 - `explainSql`：统一生成 `EXPLAIN PLAN FOR <sql>`（已带 `EXPLAIN PLAN` 前缀则原样执行），结果 `content` 回填原语句；只读连接下允许
 - `insertRecord`：先 `checkWritable`；覆写 `shouldReturnGeneratedKeys(param)` 为 `pk.shouldReturnData() || pk.data()==null`，由驱动 `getGeneratedKeys` 回填自增主键（`updateRecord`/`deleteRecord`/`insertBatch` 同样只读拦截）
@@ -361,3 +368,76 @@ UI 层（复用 JDBC 兼容栈）
 7. 树根分组隐藏（`ShellJdbcRootTreeItem` 对 `ShellAccessClient` 仅创建支持分组）。
 8. 测试：单元/清单测试、真库客户端契约矩阵、架构与 UI 显隐测试；反向验证；`git diff --check`。
 9. 报告：`docs/access/implementation-and-test-report.md`（已完成）、记忆文件更新。
+
+
+## 12. 架构纠正：Access 作为独立原生协议（2026-12-19）
+
+> 背景：初版接入把 Access 做成「通用 JDBC 兼容模式（`DBDialect.JDBC` / `ShellJdbcClient`）的一部分」，与用户「JDBC 是单纯的 JDBC 兼容协议，Access 要做成与 H2/SQLite 平级的原生协议」的要求不符。本节记录纠正后的架构，以此为准，覆盖上文涉及 `ShellJdbc*` 复用/继承的旧描述。
+
+### 12.1 独立客户端与配置
+
+- `ShellAccessClient implements ShellBaseClient, DBClient`：不继承 `ShellJdbcClient`，不再依赖其 `newConnManager()/connConfig()` 钩子；元数据/表/视图/列/索引/外键/记录 CRUD/SQL 执行/事务/只读校验/有限 DDL 均为自身实现。
+- `ShellAccessConnConfig extends DBConnConfig`：自持 `url/filePath/createIfMissing/readOnly`。
+- `ShellAccessConnManager extends DBConnManager`：文件路径校验、父目录创建、按需建库、`isValid` 元数据探针。
+- 独立对象与查询结果：`access/object/AccessRecord|AccessRecordProperty|AccessRecordPrimaryKey|AccessRecordFilter`、`access/query/AccessQueryResult|AccessExecuteResult`。
+- 独立工具：`util/access/ShellAccessColumnUtil|ShellAccessConditionUtil|ShellAccessDataUtil|ShellAccessNodeUtil|ShellAccessRecordUtil`；`EasyShellApp` 注册 `DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init)`。
+
+### 12.2 独立 UI 栈
+
+- 标签页：`ShellAccessTab` / `ShellAccessTabController` / `ShellAccessTabPane` / `ShellAccessHomeTab`(+`Controller`) + `resources/tabs/access/shellAccessTab.fxml`、`resources/tabs/access/home/shellAccessHomeTab.fxml`（主页展示产品、版本、文件路径、只读，复用已有 i18n 键）。
+- 树：`ShellAccessTreeView`、`ShellAccessTreeItem`、`ShellAccessRootTreeItem`（实现 `ShellDBScopeItem, ShellViewTarget<ShellAccessClient>`，FLAT 四分组，菜单仅刷新与复制）、`ShellAccessTableTreeItem`、`ShellAccessViewTreeItem`（只读）、`ShellAccessTerminalTreeItem`。
+- 终端：`ShellAccessTerminalPane`（`TERMINAL_NAME="access"`）、`ShellAccessTerminalManager`。
+- 查询：`ShellAccessQueryEditor`、`ShellAccessQueryPromptItem`、`ShellAccessQueryPromptListView`、`ShellAccessQueryPromptPopup`、`ShellAccessQueryToken`、`ShellAccessQueryTokenAnalyzer`、`ShellAccessQueryUtil`。
+- LLM：`ShellAccessLLMTools`（`access_*` 工具）+ `resources/llm/access_tool.txt`。
+
+### 12.3 通用分派点
+
+- `ShellTabPane.connectionOpened`：`connect.isAccessType() -> ShellAccessTab.of(connect)`。
+- `ShellClientUtil.newClient`：`isAccessType() -> new ShellAccessClient(connect)`。
+- `ShellQueryTargets.of`：新增 `ShellAccessRootTreeItem` 分支（`DBDialect.ACCESS`、`ShellAccessQueryEditor`、`scope=item.dbName()=连接名`、查询保存 `(dbName, null)`、`ShellAccessQueryUtil` 索引、`AccessRecord` 链）。
+- `ShellRecordTargets`：`createRecord(ACCESS) -> AccessRecord`、`createFilter(ACCESS) -> AccessRecordFilter`、`createKey(AccessRecord) -> AccessRecordPrimaryKey`；`JDBC` 仅保留 `JdbcRecord*`。
+- `ShellTerminalTargets`：`JDBC -> ShellJdbcTerminalPane`；新增 `ACCESS -> ShellAccessTerminalPane`。
+- `ShellDBTerminalCompleteHandler`：新增 `case "access"` 激活/候选（`ShellAccessQueryUtil`）。
+
+### 12.4 JDBC 兼容模式去污染
+
+- `tabs/jdbc`、`trees/jdbc`、`ShellJdbcClient`、`ShellJdbcColumnUtil`、`EasyShellApp` 中的 `ShellAccessClient/AccessSVGGlyph/initAccess` 分支与三元条件全部移除；`ShellJdbcTabPane`/`ShellJdbcHomeTab`/`ShellJdbcRootTreeItem` 恢复为纯净的通用 JDBC 兼容实现。
+- 测试同步：`ShellAccessArchitectureTest` 改为断言原生类与「不继承 `ShellJdbc*`」；`AccessClientIntegrationTest` 改用 `AccessRecord/AccessRecordPrimaryKey/AccessExecuteResult`；`Tests run: 32, Failures: 0`。
+
+## 13. 功能对齐：原生级表/视图/索引设计器（2026-12-19）
+
+> 背景：12 节的原生协议接入只保留了浏览与有限 DDL，用户指出「表设计、新增视图等功能统统没有」。本节记录按 H2/SQLite 标准对齐后的实现，覆盖上文 2.6/2.8/5 节中「视图只读、无设计器、索引只读、数据工作流不提供」的旧结论——这些结论对 **UCanAccess JDBC API** 仍成立，但通过 **Jackcess 直接读写 Jet 文件** 已突破。
+
+### 13.1 方言模型与 SQL 生成器
+
+- 新增 `access/object/`：`AccessTable/AccessColumn/AccessIndex/AccessForeignKey/AccessCheck/AccessTrigger/AccessView`，均实现 `ObjectCopier`/`ObjectComparator`，供表设计页 `ShellDBModelUtil.copyList` 反射复制与控件属性绑定。
+- 新增 `access/generator/`：`AccessDdlUtil`（反引号标识符、Jet 类型映射 `COUNTER/LONG/TEXT/MEMO/DATETIME/...`、默认值字面量、约束/索引定义、重建判定）、`AccessTableCreateSqlGenerator`、`AccessTableAlertSqlGenerator`、`AccessViewCreateSqlGenerator`、`AccessViewAlertSqlGenerator`；公共 `ShellTableTarget`/`ShellViewTarget` 的 `case ACCESS` 分派到这些生成器。
+- `ShellDBTreeItem` 的 `newTable/newColumn/newIndex/newForeignKey/newTrigger/newCheck` 与 `tableOptionsFxml/tableColumnExtraFxml` 增加 `case ACCESS`，加载 `tabs/access/table/shellAccessTableOptions.fxml`（无表级选项）与 `shellAccessTableColumnExtra.fxml`（仅自增/默认值，CHECK 走表级约束页签）。
+
+### 13.2 视图 CRUD：Jackcess 反射 + 同 JVM 缓存刷新
+
+- `access/jet/ShellAccessJetHelper`：通过 `driverClassLoader(Connection)` 从 `JdbcDriverConnectionProxy` 的 InvocationHandler 取真实 `UcanaccessConnection` 的隔离 ClassLoader，反射调用 shaded Jackcess（`shaded.io.github.spannm.jackcess.DatabaseBuilder`）。
+- 创建/修改/重命名/删除视图按 MSysObjects（Type=5 查询行）+ MSysQueries（Attribute 0/3/5/6/7/8/9/10/11/-1）结构直接落盘，`parseSelectRows` 解析 SELECT 的 DISTINCT/TOP/FROM/JOIN/列别名/WHERE/GROUP BY/HAVING/ORDER BY；`Query.toSQLString()` 回读原始定义。
+- 写入前 `releaseForJetWrite()` 关闭当前 UCanAccess 连接（否则驱动关闭时用内存镜像覆盖外部写入），写入后 `invalidateRegistry()` 清除 `DBReferenceSingleton.dbRegistry` 中该文件路径的缓存项，新连接才能看到视图元数据变更。
+- `selectViews` 除 JDBC `getTables(VIEW)` 外合并 Jet 查询对象名，保证视图在树中可见；`selectView(full)` 优先用 Jet 原始定义填充 `definition/createDefinition`。
+- 实测：创建的视图可被 UCanAccess `SELECT * FROM [视图名]` 真实查询；改名/克隆/删除后重启连接均可见。
+
+### 13.3 表结构变更：整表重建
+
+- UCanAccess 不支持 `ALTER COLUMN/DROP COLUMN/DROP CONSTRAINT/DROP INDEX`，`ShellAccessClient.alertTable` 通过 `AccessDdlUtil.rebuildRequired` 判定：纯新增普通列走 `ALTER TABLE ADD COLUMN`（非空表加 NOT NULL 无默认值抛明确异常），其余（删列/改列/主键自增/索引/约束/重命名）走临时表重建：`CREATE TABLE tmp` → `INSERT INTO tmp SELECT ... FROM old` → `DROP TABLE old` → `ALTER TABLE tmp RENAME TO target` → 重建索引。
+- 仅索引/约束变更（无列参数）时补齐现有列后同样走重建，使索引/CHECK 变更真正落库。
+- UCanAccess CHECK 约束名全局唯一且 `DROP TABLE` 不释放旧名，重建时 `copyChecksForRebuild` 给 CHECK 换临时名避免撞名。
+- `dropIndex/dropIndexIfExists` 通过重建表删除指定索引；`cloneTable` 建目标表 + `INSERT ... SELECT` 复制数据 + 索引/约束改名复制；`selectChecks` 从 `INFORMATION_SCHEMA.TABLE_CONSTRAINTS/CHECK_CONSTRAINTS` 读取并剥掉 `schema.table.` 前缀，`isSupportFeature(CHECK)=true` 使表设计页 CHECK 页签可见。
+
+### 13.4 UI 与页签对齐
+
+- `ShellAccessRootTreeItem` 实现 `ShellIndexTarget`，FLAT 分组由 4 组扩为 5 组（表/视图/索引/查询/终端），补数据导入/导出/转储/运行 SQL/传输菜单（`ShellAccessViewFactory`）；触发器/函数/过程分组仍隐藏。
+- `ShellAccessTableTreeItem`/`ShellAccessViewTreeItem` 删除受限菜单覆写，改用父类完整菜单（打开/设计/重命名/清空/截断/删除/转储/导出/克隆/信息），表/视图节点均支持设计页。
+- `ShellAccessTabPane` 增加 `openTableDesign/openViewDesign`、`onTableDesign/onViewDesign/onIndexDesign` 事件、`getTableDesignTab/getViewDesignTab`，删除/重命名事件同步关闭或原地刷新设计页。
+- `ShellTableTarget.supportTrigger()` 对 ACCESS 返回 false，表设计页 `initColumnVisibility` 移除 triggerTab；`supportTableComment()/showColumnComment()/showForeignKeyDatabase()` 对 ACCESS 关闭。
+
+### 13.5 测试矩阵（34 用例全绿）
+
+- `ShellAccessArchitectureTest`（11）：断言根实现 `ShellIndexTarget/ShellTableTarget`、5 分组、表/视图完整菜单、设计 FXML 存在、TabPane 设计页方法。
+- `AccessClientIntegrationTest`（23）：在原 21 用例基础上新增视图 CRUD（含缓存刷新与真实可执行）、克隆表（含数据/索引）、dropIndex、CHECK 元数据；原「ALTER/DROP 不支持」「视图只读」断言改为新行为。
+- 定向运行：`org.junit.runner.JUnitCore cn.oyzh.easyshell.access.AccessClientIntegrationTest cn.oyzh.easyshell.access.ShellAccessArchitectureTest` → `OK (34 tests)`。

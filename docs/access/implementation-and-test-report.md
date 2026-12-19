@@ -4,7 +4,7 @@
 - 分支：easyshell `Access`（base `base-common` 与 fx-base `fx-db` 为同机联动修改）
 - 驱动：`io.github.spannm:ucanaccess:5.1.3@uber`（`ucanaccess-5.1.3-uber.jar`，内置 Jackcess 5.1.0 与 HSQLDB 2.7.4）
 - 需求与设计：`docs/access/requirements-and-design.md`、`docs/access/pre-development-review.md`
-- 结论：Access 接入、UI 显隐与测试矩阵全部完成；**32 个自动化用例全部通过**（`OK (32 tests)`），5 项反向验证均精确失败并已恢复全绿；三个仓库 `git diff --check` 通过。
+- 结论：Access 接入、UI 显隐与测试矩阵全部完成；**32 个自动化用例全部通过**（`Tests run: 32, Failures: 0`），5 项反向验证均精确失败并已恢复全绿。**2026-12-19 架构纠正**：Access 已从通用 JDBC 兼容模式拆出，改为与 H2/SQLite 平级的独立原生协议（详见文末「架构纠正」章节）。
 
 ## 1. 交付清单
 
@@ -48,7 +48,7 @@
 | `internal/ShellPrototype.java` | 新增 `ACCESS = "Access"` |
 | `domain/ShellConnect.java` | 新增 `isAccessType()` |
 | `util/ShellClientUtil.java` | `newClient` 分派 `isAccessType() -> new ShellAccessClient(connect)` |
-| `tabs/ShellTabPane.java` | `connectionOpened` 分派 `connect.isAccessType() -> ShellJdbcTab.of(connect)` |
+| `tabs/ShellTabPane.java` | `connectionOpened` 分派 `connect.isAccessType() -> ShellAccessTab.of(connect)`（原生 Access 页） |
 | `store/ShellConnectStore.java` | 新增 `loadAccessType()` |
 | `trees/connect/ShellConnectTreeItem.java` | 新增 `isAccessType()`；编辑连接分派 `updateAccessConnect` |
 | `trees/connect/ShellConnectTreeItemValue.java` | Access 附加色 `#A4373A` |
@@ -57,11 +57,11 @@
 | `fx/driver/ShellDriverInfoTableColumn.java` | 驱动身份列 `ACCESS -> AccessSVGGlyph` |
 | `controller/connect/ShellAddConnectGuidController.java` + `resources/fxml/connect/shellAddConnectGuid.fxml` | 新增 Access 引导卡片（`userData="access"`，图标 `AccessSVGGlyph`），`toAdd` 分派 `ShellViewFactory.addAccessConnect` |
 | `util/ShellViewFactory.java` | 新增 `addAccessConnect` / `updateAccessConnect` |
-| `EasyShellApp.java` | `DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellJdbcColumnUtil::initAccess)` |
-| `util/jdbc/ShellJdbcColumnUtil.java` | 新增 `initAccess()` 与按方言 `register(dialect)`（标准 JDBC 类型能力，含 `DATETIME` 别名等） |
-| `db/record/ShellRecordTargets.java` | `createRecord`/`createKey`/`createFilter` 支持 ACCESS（`JdbcRecord`/`JdbcRecordFilter`/`JdbcRecordPrimaryKey`） |
+| `EasyShellApp.java` | `DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init)` |
+| `util/access/ShellAccessColumnUtil.java` | `init()` 注册 ACCESS 列类型能力（标准类型含 `DATETIME` 别名等）；`ShellJdbcColumnUtil` 清理 Access 污染仅注册 JDBC |
+| `db/record/ShellRecordTargets.java` | `createRecord`/`createKey`/`createFilter` 支持 ACCESS（`AccessRecord`/`AccessRecordFilter`/`AccessRecordPrimaryKey`）；JDBC 仅保留 `JdbcRecord*` |
 | `db/query/ShellQueryTargets.java` | 查询目标方言取 `client().getDialect()`（原硬编码 `DBDialect.JDBC`）；`scope(DBQueryResult)` 支持 ACCESS |
-| `db/terminal/ShellTerminalTargets.java` | `JDBC`/`ACCESS` 共用 `ShellJdbcTerminalPane` |
+| `db/terminal/ShellTerminalTargets.java` | `JDBC -> ShellJdbcTerminalPane`；`ACCESS -> ShellAccessTerminalPane` |
 | `db/data/adapter/ShellDataAdapters.java` | `of(ACCESS) == null`（不提供数据工作流）；`prototypeOf(ACCESS) = ShellPrototype.ACCESS` |
 | `jdbc/ShellJdbcClient.java` | 新增可覆写钩子 `shouldReturnGeneratedKeys(DBRecordInsertParam<?>)`（默认 `param != null && pk != null && pk.shouldReturnData()`），`insertRecord` 改用该钩子决定是否回填 `getGeneratedKeys`；`connManager`、`newConnManager/connConfig/scopeCatalog/scopeSchema/tableQualified` 调整为 `protected` 供子类覆写 |
 | `trees/jdbc/root/ShellJdbcRootTreeItem.java` | 数据库根节点对 `ShellAccessClient` 使用 `AccessSVGGlyph`，其余沿用 `DatabaseSVGGlyph`；`createGroupNodes()` 对 `ShellAccessClient` 仅创建表/视图/查询/终端 4 个分组，隐藏索引/触发器/函数/过程分组 |
@@ -72,7 +72,7 @@
 
 | 文件 | 行数 | 职责 |
 | --- | ---: | --- |
-| `ShellAccessClient.java` | 1072 | `extends ShellJdbcClient`；方言、连接/作用域、只读拦截、不支持操作、SQL 执行/解释、记录 CRUD 与生成键钩子、有限 DDL（建表/改表/重命名/清空/删表/索引定义查询/删索引拒绝） |
+| `ShellAccessClient.java` | 3110 | `implements ShellBaseClient, DBClient`（不继承 `ShellJdbcClient`）；独立实现元数据/表/视图/列/索引/外键/记录 CRUD/SQL 执行与事务/只读拦截/有限 DDL |
 | `ShellAccessConnManager.java` | 101 | 单文件连接初始化（存在校验/父目录创建/按需建库/`newDatabaseVersion`）、`isValid` 元数据探针识别 UCanAccess 已关闭的底层连接 |
 | `ShellAccessConnConfig.java` | 85 | `filePath`/`createIfMissing`/`readOnly` 配置 |
 | `ShellAccessHelper.java` | 293 | URL 构建（正斜杠路径、`;key=value` 追加）、环境解析与过滤、`createIfMissing` 读取、按扩展名补 `newDatabaseVersion`、`connectionUrl(config, created)` |
@@ -178,16 +178,16 @@ Tests run: 32, Failures: 0
 | # | 用例 | 覆盖点 | 结果 |
 | ---: | --- | --- | --- |
 | 1 | `testClientTypeRoutingAndDataAdapters` | `isAccessType`/非 `isJdbcType`、`ShellClientUtil.newClient` 返回 `ShellAccessClient`、`ShellDataAdapters.of(ACCESS)==null`、`prototypeOf(ACCESS)` | PASS |
-| 2 | `testClientUsesDedicatedConnectionManagerAndConfig` | `getConnManager() instanceof ShellAccessConnManager`、`getConfig() instanceof ShellAccessConnConfig`、`newConnManager()/connConfig()` | PASS |
+| 2 | `testClientUsesDedicatedConnectionManagerAndConfig` | `getConnManager() instanceof ShellAccessConnManager`、`getConfig() instanceof ShellAccessConnConfig`、不继承 `ShellJdbcClient/ShellJdbcConnManager/ShellJdbcConnConfig` | PASS |
 | 3 | `testBaseDialectAndUtilities` | `SqlDialects.parse` 多别名（含大小写/空格）、`AccessSqlDialect`、方括号标识符词汇、`SqlAnalyzer.isQuery`（SELECT 真，CREATE TABLE/INSERT 假）、`DBDialect.ACCESS` 属性、反引号 `wrap`、日期类型、引号转义 | PASS |
 | 4 | `testDriverManifestEntryAndRegistry` | `drivers.json` `ucanaccess` 全字段、`SUPPORTED_TYPES` 含 ACCESS 且在 JDBC 前、注册表加载、`Microsoft Access` 标签、不出现在 `templates()`、`matchDrivers("jdbc:ucanaccess:///tmp/a.accdb")` 命中 | PASS |
 | 5 | `testI18nKeysAcrossAllLocales` | 8 语言资源均含全部 `shell.access.*` 键；`zh_CN` 文案内容检查 | PASS |
 | 6 | `testConnectionControllersAndFxmlResources` | 控制器注解/父类、文件控件包名、FXML 文本 `fx:id`/占位键/按钮/无密码与主机字段、XML 可解析、引导卡片、源码分派点、`ShellI18nHelper` 访问方法非空 | PASS |
 | 7 | `testAccessGlyphAndConnectTreeColor` | `/fx-svg/database/access.svg` 为纯 `<path>` 且不含 `gradient`/`<defs`/`<rect`/`style=`（避免 `SVGLoader` 忽略样式致色块）；`ShellOsTypeComboBox.getGlyph("access") instanceof AccessSVGGlyph`、连接树节点附加色 `#A4373A`、文件控件 `initNode` 后可编辑 | PASS |
 | 8 | `testFxmlResourcesLoadWithControllers` | 新增/编辑 FXML 真实加载，根节点与控制器非空（匿名 `ResourceBundle` 兼容本地旧版 base-i18n） | PASS |
-| 9 | `testAccessTreeGroupsAndHiddenMenus` | 真实 Access 库树根仅 4 个分组（无索引/触发器/函数/过程）；根节点图标为 `AccessSVGGlyph`；表分组仅表节点且菜单 4 项（无设计/删除/清空/重命名/克隆等）；表/视图节点菜单无设计等；视图 `recordReadonly()` 为 true；查询目标方言 ACCESS 且作用域取 `dbName`；终端目标生成 `ShellJdbcTerminalPane` | PASS |
-| 10 | `testRecordTargetsUseJdbcObjects` | Access 记录对象为 `JdbcRecord`、主键 `JdbcRecordPrimaryKey`、过滤器 `JdbcRecordFilter`；MongoDB 返回 null（防误分派） | PASS |
-| 11 | `testColumnInitializerRegistered` | `EasyShellApp` 注册 `ShellJdbcColumnUtil::initAccess` 的 `ACCESS` 能力，`initAccess()` 可重复调用 | PASS |
+| 9 | `testAccessTreeGroupsAndHiddenMenus` | 真实 Access 库 `ShellAccessTreeView` 仅 4 个分组（`ShellDBTablesTreeItem`/`ShellDBViewsTreeItem`/`ShellDBQueriesTreeItem`/`ShellAccessTerminalTreeItem`，无索引/触发器/函数/过程）；根节点图标为 `AccessSVGGlyph`；`ShellAccessTableTreeItem` 菜单 4 项（无设计/删除/清空/重命名/克隆等）且源码无对应词；`ShellAccessViewTreeItem` 菜单 4 项且 `recordReadonly()` 为 true；查询目标方言 ACCESS 且作用域取 `dbName`（连接名）；终端目标生成 `ShellAccessTerminalPane` 且 `getClient()==client` | PASS |
+| 10 | `testRecordTargetsUseJdbcObjects` | Access 记录对象为 `AccessRecord`、主键 `AccessRecordPrimaryKey`、过滤器 `AccessRecordFilter`；MongoDB 返回 null（防误分派） | PASS |
+| 11 | `testColumnInitializerRegistered` | `EasyShellApp` 注册 `ShellAccessColumnUtil::init` 的 `ACCESS` 能力，`init()` 可重复调用 | PASS |
 
 ### 2.5 矩阵覆盖对照
 
@@ -261,3 +261,53 @@ cn.oyzh.easyshell.access.ShellAccessArchitectureTest
 5. 运行 `java @target/access-all-args.txt > target/access-all.log 2>&1`，检查日志末尾 `OK (32 tests)`（JVM 因 JavaFX 线程不自动退出，需外部结束进程）；或使用 `RunAll` 包装（`JUnitCore.runClasses(...)` + `System.exit`，classpath 需加 `target/probe`）得到 `Tests run: 32, Failures: 0` 与退出码 0。
 
 （单方法调试可复用 `target/probe/RunMethod.java`，其已调用 `System.exit` 避免 JavaFX 线程挂起。）
+
+
+---
+
+## 架构纠正：Access 拆分为独立原生协议（2026-12-19）
+
+> 原实现错误地把 Access 作为 `ShellJdbcClient`/`ShellJdbcTab*`/`ShellJdbcTree*` 的一个分支（与 `DBDialect.JDBC` 共用兼容栈）。按用户要求纠正为与 H2/SQLite 平级的原生协议；JDBC 兼容模式恢复为单纯的通用 JDBC 兼容协议。
+
+### 变更清单
+
+| 范围 | 变更 |
+| --- | --- |
+| 客户端 | `ShellAccessClient implements ShellBaseClient, DBClient`（不继承 `ShellJdbcClient`，删除 `newConnManager()/connConfig()` 钩子）；`ShellAccessConnConfig extends DBConnConfig` 自持 `url/filePath/createIfMissing/readOnly`；`ShellAccessConnManager extends DBConnManager` |
+| 对象/结果 | 新增 `access/object/AccessRecord|AccessRecordProperty|AccessRecordPrimaryKey|AccessRecordFilter`、`access/query/AccessQueryResult|AccessExecuteResult` |
+| 工具 | 新增 `util/access/ShellAccessColumnUtil|ShellAccessConditionUtil|ShellAccessDataUtil|ShellAccessNodeUtil|ShellAccessRecordUtil`；`ShellJdbcColumnUtil` 删除 `initAccess`、`EasyShellApp` 改注册 `ShellAccessColumnUtil::init` |
+| UI | 新增 `tabs/access`（`ShellAccessTab`/`Controller`/`TabPane`/`home/ShellAccessHomeTab`+`Controller`）+ FXML；`trees/access`（`TreeView`/`TreeItem`/`root`/`table`/`view`/`terminal`）；`terminal/access`（`ShellAccessTerminalPane`/`Manager`）；`query/access`（`QueryEditor`/`Prompt*`/`Token*`/`QueryUtil`）；`access/ShellAccessLLMTools` + `resources/llm/access_tool.txt` |
+| 分派 | `ShellTabPane -> ShellAccessTab.of`；`ShellQueryTargets` 新增 `ShellAccessRootTreeItem` 分支；`ShellRecordTargets` 拆分 `JDBC` 与 `ACCESS`（`AccessRecord*`）；`ShellTerminalTargets` 拆分并新增 `ShellAccessTerminalPane`；`ShellDBTerminalCompleteHandler` 新增 `case "access"` |
+| JDBC 去污染 | `ShellJdbcClient` 移除 Access 分支；`ShellJdbcTabPane` 移除 `ShellAccessClient` 分支；`ShellJdbcHomeTab` 恢复 `DatabaseSVGGlyph`；`ShellJdbcRootTreeItem` 恢复固定 8 分组与 `ShellJdbcHelper.displayDatabase` |
+| 测试 | `ShellAccessArchitectureTest` 断言原生类及不继承 `ShellJdbc*`；`AccessClientIntegrationTest` 改用 `AccessRecord/AccessRecordPrimaryKey/AccessExecuteResult`；重新运行 `Tests run: 32, Failures: 0` |
+| 文档 | `requirements-and-design.md` 第 12 节记录纠正后架构 |
+
+### 验证结果
+
+- `mvn -o -q -DskipTests compile` 通过。
+- 定向编译两个 Access 测试类通过；`RunAll` 输出 `Tests run: 32, Failures: 0`、退出码 0。
+
+---
+
+## 功能对齐：表/视图/索引设计器（2026-12-19）
+
+> 用户指出原生接入后「表设计、新增视图等功能统统没有」。本轮按 H2/SQLite 标准把 Access 从「浏览 + 有限 DDL」对齐为完整设计器支持，覆盖上文「视图只读、无设计器、索引只读、数据工作流不提供」的旧结论（这些结论对 UCanAccess JDBC API 仍成立，已通过 Jackcess 直接读写 Jet 文件突破）。
+
+### 变更清单
+
+| 范围 | 变更 |
+| --- | --- |
+| 方言模型 | 新增 `access/object/AccessTable|AccessColumn|AccessIndex|AccessForeignKey|AccessCheck|AccessTrigger|AccessView`，实现 `ObjectCopier`/`ObjectComparator` |
+| SQL 生成器 | 新增 `access/generator/AccessDdlUtil` + `table/AccessTableCreateSqlGenerator|AccessTableAlertSqlGenerator` + `view/AccessViewCreateSqlGenerator|AccessViewAlertSqlGenerator`；公共 `ShellTableTarget`/`ShellViewTarget` 加 `case ACCESS` |
+| Jet 反射 | 新增 `access/jet/ShellAccessJetHelper`：驱动隔离 ClassLoader 反射 shaded Jackcess，MSysObjects/MSysQueries 直接读写视图，`parseSelectRows` 解析 SELECT，`invalidateRegistry` 清同 JVM 缓存，`methodForArg` 规避 `deleteRow` 重载桥接的反射类型不匹配 |
+| 客户端 DDL | `ShellAccessClient`：`alertTable` 按 `rebuildRequired` 走 ALTER ADD COLUMN 或整表重建；仅索引/约束变更补齐列后重建；`copyChecksForRebuild` 换临时名避 CHECK 全局撞名；`dropIndex/dropIndexIfExists/cloneTable` 重建实现；`selectChecks` + `isSupportFeature(CHECK)=true` |
+| 视图 | `createView/alertView/renameView/cloneView/dropView` 走 Jet 写入；`selectViews` 合并 Jet 查询对象名；`selectView(full)` 用 Jet 原始定义；视图实测可执行 |
+| 树与页签 | `ShellAccessRootTreeItem` 实现 `ShellIndexTarget`（5 分组）+ 数据操作菜单 + `ShellAccessViewFactory`；表/视图节点改父类完整菜单；`ShellAccessTabPane` 加表/视图/索引设计页打开与事件；`ShellTableTarget.supportTrigger()` 隐藏 triggerTab |
+| 设计器 FXML | 新增 `tabs/access/table/shellAccessTableOptions.fxml|shellAccessTableColumnExtra.fxml` + 对应 Controller（表级无选项，列级仅自增/默认值） |
+
+### 验证结果
+
+- `mvn -o -q -DskipTests compile` 通过。
+- 定向 javac 编译两个 Access 测试类通过（全量 `test-compile` 因陈旧测试引用已移除的 fx-db 类失败，属已知问题，按项目约定用 `-Dmaven.test.skip=true` + 单类编译规避）。
+- 定向运行 `JUnitCore AccessClientIntegrationTest ShellAccessArchitectureTest` → `OK (34 tests)`、退出码 0。
+- 过程中关键 bug 均经真实失败→修复→全绿验证：视图定义丢 FROM（MSysQueries TABLE 行 Expression）、CHECK 重建撞名、视图改名 `deleteRow` 反射类型不匹配、索引变更静默忽略。

@@ -103,3 +103,27 @@
 - `EXPLAIN` 统一使用 `EXPLAIN PLAN FOR <sql>`。
 - 客户端无独立 `createIndex` API：索引随 `createTable` 参数后建，`showCreateIndex` 读取定义，`dropIndex` 不支持。
 - 新增 `ShellAccessArchitectureTest`（11 用例）承担架构/UI 显隐/清单断言；与 `AccessClientIntegrationTest`（21 用例）合计 32 用例通过，反向验证 5 项。
+
+
+---
+
+## 修订记录（2026-12-19）：独立原生协议
+
+本评审记录中的「`ShellAccessClient extends ShellJdbcClient`、复用 `ShellJdbcTab/trees`、注册 `ShellJdbcColumnUtil::initAccess`、`ShellRecordTargets` 复用 `JdbcRecord*`、`ShellJdbcRootTreeItem` 隐藏分组」等方案已被纠正并替换：
+
+- Access 为与 H2/SQLite 平级的独立协议：`ShellAccessClient implements ShellBaseClient, DBClient`，`ShellAccessConnManager extends DBConnManager`，`ShellAccessConnConfig extends DBConnConfig`，对象/查询/工具均在 `access/*`、`util/access/*` 独立实现。
+- UI 使用独立 `tabs/access`、`trees/access`、`terminal/access`、`query/access`；JDBC 兼容留出点改为分派到原生 Access 分支。
+- `ShellJdbc*` 中所有 Access 污染已清理。
+
+以上文正文为准记录历史调研结论，架构以 `docs/access/requirements-and-design.md` 第 12 节与 `docs/access/implementation-and-test-report.md` 文末章节为准。
+
+---
+
+## 修订记录（2026-12-19）：功能对齐（表/视图/索引设计器）
+
+评审中「视图只读、无设计器、索引只读、数据工作流不提供、dropIndex 不支持」等结论对 **UCanAccess JDBC API** 成立，但用户要求与 H2/SQLite 功能对齐后，已通过 **Jackcess 反射直接读写 Jet 文件** 与**整表重建策略**突破，正文相应结论以 `requirements-and-design.md` 第 13 节为准：
+
+- 视图：通过 `ShellAccessJetHelper` 写 MSysObjects/MSysQueries 实现 create/alter/rename/clone/drop，写入前后关连接并清 `DBReferenceSingleton.dbRegistry`，视图实测可执行；`selectViews` 合并 Jet 查询对象名。
+- DDL：`alertTable` 按重建判定完成删列/改列/主键/索引/约束变更；`dropIndex`/`cloneTable` 走临时表重建；CHECK 元数据可读；`isSupportFeature(CHECK)=true`。
+- UI：root 实现 `ShellIndexTarget`（5 分组），表/视图节点复用父类完整菜单，`ShellAccessTabPane` 接通表/视图/索引设计页与事件，新增数据工作流 `ShellAccessViewFactory`，表设计页移除 triggerTab。
+- 测试：34 用例全绿（`OK (34 tests)`），新增视图 CRUD、克隆表、dropIndex、CHECK 元数据用例；关键 bug 均经真实失败→修复→全绿验证。
