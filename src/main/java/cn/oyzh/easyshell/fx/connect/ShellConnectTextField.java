@@ -91,6 +91,7 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
      * postgresql postgresql连接
      * oracle oracle连接
      * sqlite sqlite
+     * ipmi ipmi连接
      * all 全部连接
      */
     private String filterMode = "ssh";
@@ -155,6 +156,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadOracleType();
         } else if (ShellPrototype.DB2.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadDb2Type();
+        } else if (ShellPrototype.IPMI.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadIpmiType();
         } else {
             this.connects = store.load();
         }

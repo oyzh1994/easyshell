@@ -1315,6 +1315,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否IPMI类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isIpmiType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.IPMI);
+    }
+
+    /**
      * 是否Mysql类型
      *
      * @return 结果
@@ -1606,7 +1616,7 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     @JSONField(serialize = false, deserialize = false)
     public boolean isTermType() {
         return this.isSSHType() || this.isLocalType() || this.isTelnetType() || this.isSerialType()
-                || this.isRloginType() || this.isRshType() || this.isMoshType();
+                || this.isRloginType() || this.isRshType() || this.isMoshType() || this.isIpmiType();
     }
 
     /**

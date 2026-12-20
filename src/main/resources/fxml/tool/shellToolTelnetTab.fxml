@@ -47,7 +47,7 @@
             </NumberTextField>
             <FXLabel text="%base.second">
                 <HBox.margin>
-                    <Insets left="10" top="9"/>
+                    <Insets left="10" top="10"/>
                 </HBox.margin>
             </FXLabel>
         </FXHBox>

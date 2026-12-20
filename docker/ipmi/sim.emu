@@ -1,0 +1,28 @@
+# ipmi_sim 仿真命令脚本（参见 /usr/share/doc/openipmi/examples/sim.emu）
+mc_setbmc 0x20
+# persist_sdr 必须指定，否则 ipmi_sim 启动时清空 SDR 仓库且不会加载 sdr.20.main
+mc_add 0x20 0 no-device-sdrs 0x23 9 8 0x9f 0x1291 0xf02 persist_sdr
+# 系统板 FRU（fru.bin，256 字节）：板卡/机箱/产品信息区，供 FRU 信息页与 ipmitool fru 展示
+mc_add_fru_data 0x20 0 256 file 0 "/etc/ipmi/fru.bin"
+sel_enable 0x20 1000 0x0a
+# 预置事件日志由 /etc/ipmi/sel_seed.sh 在启动后用 Add SEL Entry(0x0A 0x44) 注入：
+# sim.emu 的 sel_add 命令会用模拟器当前时钟覆盖时间戳，无法保留可见日期。
+# 传感器 0：事件型看门狗（sdr type 3）
+sensor_add 0x20 0 0 35 0x6f event-only
+sensor_set_event_support 0x20 0 0 enable scanning per-state \
+	000000000001111 000000000000000 \
+	000000000001111 000000000000000
+# 传感器 1：主板温度，poll 才会置位 data_ready，否则 Get Sensor Reading 返回 0xCE
+sensor_add 0x20 0 1 0x01 0x01 poll 1000 file "/etc/ipmi/mbtemp"
+sensor_set_value 0x20 0 1 0x60 0
+sensor_set_threshold 0x20 0 1 settable 111000 0xa0 0x90 0x70 00 00 00
+sensor_set_event_support 0x20 0 1 enable scanning per-state \
+	000111111000000 000111111000000 \
+	000111111000000 000111111000000
+# 传感器 2：内存模块在位事件（sdr type 2）
+sensor_add 0x20 0 2 37 0x6f
+sensor_set_bit_clr_rest 0x20 0 2 1 1
+sensor_set_event_support 0x20 0 2 enable scanning per-state \
+	000000000000011 000000000000011 \
+	000000000000011 000000000000011
+mc_enable 0x20

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<FXTabPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTabController"
+           rotateGraphic="true" side="RIGHT">
+    <!-- 服务器（设备/状态/维护）在前，SOL 终端在后 -->
+    <fx:include fx:id="deviceTab" source="shellIpmiDeviceTab.fxml"/>
+    <fx:include fx:id="termTab" source="shellIpmiTermTab.fxml"/>
+</FXTabPane>

@@ -465,6 +465,23 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增IPMI连接
+     *
+     * @param group 分组
+     */
+    public static void addIpmiConnect(ShellGroup group) {
+        try {
+            // IPMI 连接编辑窗口由模块加载器打开，共享类不直接引用模块窗口控制器类
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.IPMI,
+                    "cn.oyzh.easyshell.controller.connect.ipmi.ShellAddIpmiConnectController",
+                    StageManager.getPrimaryStage(), "group", group);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增mysql连接
      *
      * @param group 分组
@@ -935,6 +952,23 @@ public class ShellViewFactory {
             //adapter.display();
             ShellProtocolModules.displayConnectStage(ShellProtocolModules.WEBDAV,
                     "cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController",
+                    StageManager.getPrimaryStage(), "shellConnect", connect);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改IPMI连接
+     *
+     * @param connect 连接
+     */
+    public static void updateIpmiConnect(ShellConnect connect) {
+        try {
+            // IPMI 连接编辑窗口由模块加载器打开，共享类不直接引用模块窗口控制器类
+            ShellProtocolModules.displayConnectStage(ShellProtocolModules.IPMI,
+                    "cn.oyzh.easyshell.controller.connect.ipmi.ShellUpdateIpmiConnectController",
                     StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
             ex.printStackTrace();

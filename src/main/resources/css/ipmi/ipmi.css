@@ -1,0 +1,395 @@
+/*
+ * IPMI 协议标签页样式
+ * 统一使用应用主题颜色变量，保证浅色、深色与自定义主题下的层级和交互状态一致。
+ */
+
+.ipmi-term-root,
+.ipmi-device-root {
+    -fx-background-color: -color-bg-default;
+}
+
+/* 终端页 */
+.ipmi-sol-tip {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: transparent transparent -color-warning-muted transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-font-size: 12px;
+    -fx-padding: 4 8 4 8;
+}
+
+.ipmi-term-toolbar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.ipmi-term-size {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+/* 设备页工具条 */
+.ipmi-toolbar {
+    -fx-padding: 0;
+}
+
+.ipmi-cards {
+    -fx-padding: 0 10 4 10;
+}
+
+.ipmi-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 8 10 8 10;
+    -fx-spacing: 4;
+}
+
+.ipmi-card:hover {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-default;
+}
+
+.ipmi-card-title {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.ipmi-card-value {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+/* 机箱状态面板 */
+.ipmi-panel {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 9 12 9 12;
+}
+
+.ipmi-panel-title {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.ipmi-kv-title {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.ipmi-kv-value {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* 状态徽标 */
+.ipmi-badge {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-padding: 2 9 2 9;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.ipmi-badge-on,
+.ipmi-badge-ok {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+    -fx-border-color: -color-success-muted;
+}
+
+.ipmi-badge-off,
+.ipmi-badge-muted {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-border-muted;
+}
+
+.ipmi-badge-error {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.ipmi-badge-warn {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+}
+
+/* 按钮 */
+.ipmi-actions {
+    -fx-padding: 2 0 0 0;
+}
+
+.ipmi-btn {
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+    -fx-padding: 3 11 3 11;
+    -fx-graphic-text-gap: 6;
+    -fx-background-color: -color-bg-default;
+    -fx-text-fill: -color-fg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.ipmi-btn:hover {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-default;
+}
+
+.ipmi-btn .svg-glyph {
+    -fx-background-color: -color-fg-muted;
+}
+
+.ipmi-btn-primary {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: transparent;
+}
+
+.ipmi-btn-primary:hover {
+    -fx-background-color: -color-accent-6;
+}
+
+.ipmi-btn-primary .svg-glyph {
+    -fx-background-color: -color-fg-emphasis;
+}
+
+.ipmi-btn-danger {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.ipmi-btn-danger .svg-glyph {
+    -fx-background-color: -color-danger-fg;
+}
+
+.ipmi-btn-warning {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+}
+
+.ipmi-btn-warning .svg-glyph {
+    -fx-background-color: -color-warning-fg;
+}
+
+.ipmi-btn:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* 传感器 / FRU / SEL 表格 */
+.ipmi-table {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 0;
+}
+
+.ipmi-table .column-header-background {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.ipmi-table .column-header,
+.ipmi-table .column-header .label {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.ipmi-table .table-row-cell {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-subtle transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 28;
+}
+
+.ipmi-table .table-row-cell:odd {
+    -fx-background-color: -color-cell-bg-odd;
+}
+
+.ipmi-table .table-row-cell:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.ipmi-table .table-row-cell:selected {
+    -fx-background-color: -color-cell-bg-selected;
+}
+
+.ipmi-table .table-row-cell .table-cell {
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8 0 8;
+}
+
+.ipmi-table .table-row-cell.ipmi-row-warning .table-cell {
+    -fx-text-fill: -color-warning-fg;
+}
+
+.ipmi-table .table-row-cell.ipmi-row-critical .table-cell {
+    -fx-text-fill: -color-danger-fg;
+    -fx-font-weight: bold;
+}
+
+.ipmi-table .table-row-cell.ipmi-row-muted .table-cell {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+/* 原始命令 */
+.ipmi-raw-pane {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: -color-bg-default;
+}
+
+.ipmi-raw-result {
+    -fx-font-family: "Consolas", "Menlo", "Monospaced";
+    -fx-font-size: 12px;
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+}
+
+.ipmi-raw-result .content {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 6;
+}
+
+/* 详情子页工具条与维护页 */
+.ipmi-sub-toolbar {
+    -fx-padding: 4 10 4 10;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.ipmi-maint-pane {
+    -fx-padding: 10 12 10 12;
+    -fx-background-color: -color-bg-default;
+}
+
+.ipmi-sub-toolbar .combo-box,
+.ipmi-raw-pane .combo-box,
+.ipmi-maint-pane .combo-box {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+    -fx-font-size: 12px;
+}
+
+.ipmi-sub-toolbar .combo-box .list-cell,
+.ipmi-raw-pane .combo-box .list-cell,
+.ipmi-maint-pane .combo-box .list-cell {
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: transparent;
+}
+
+.ipmi-sub-toolbar .combo-box .arrow,
+.ipmi-raw-pane .combo-box .arrow,
+.ipmi-maint-pane .combo-box .arrow {
+    -fx-background-color: -color-fg-muted;
+}
+
+/* 传感器趋势图 */
+.ipmi-maint-pane .chart {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6;
+}
+
+.ipmi-maint-pane .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.ipmi-maint-pane .chart-vertical-grid-lines,
+.ipmi-maint-pane .chart-horizontal-grid-lines {
+    -fx-stroke: -color-border-muted;
+}
+
+.ipmi-maint-pane .axis {
+    -fx-tick-label-fill: -color-fg-muted;
+}
+
+/* 批量操作窗口 */
+.ipmi-batch-scroll {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+}
+
+.ipmi-batch-scroll .viewport {
+    -fx-background-color: transparent;
+}
+
+/* DCMI 功耗趋势图 */
+.ipmi-maint-pane .chart-series-line {
+    -fx-stroke-width: 2px;
+}
+
+/* 批量操作窗口表单控件 */
+.ipmi-batch-pane .combo-box {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+    -fx-font-size: 12px;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-max-height: 30;
+}
+
+.ipmi-batch-pane .combo-box:focused {
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.ipmi-batch-pane .combo-box > .list-cell {
+    -fx-padding: 3 8 3 8;
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: transparent;
+    -fx-font-size: 12px;
+}
+
+.ipmi-batch-pane .combo-box .arrow {
+    -fx-background-color: -color-fg-muted;
+}
+
+.ipmi-batch-pane .ipmi-kv-title {
+    -fx-font-size: 12px;
+}
+
+.ipmi-batch-pane .check-box {
+    -fx-font-size: 12px;
+}

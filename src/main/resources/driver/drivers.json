@@ -861,6 +861,17 @@
 			"dependencyMode": "pom"
 		},
 		{
+			"id": "ipmi",
+			"name": "IPMI",
+			"protocols": [
+				"ipmi"
+			],
+			"version": "2.3.00",
+			"maven": "org.metricshub:ipmi-java:{version}",
+			"driverClass": "org.metricshub.ipmi.client.IpmiClient",
+			"dependencyMode": "pom"
+		},
+		{
 			"id": "telnet",
 			"name": "Telnet",
 			"protocols": [

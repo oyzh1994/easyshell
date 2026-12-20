@@ -64,6 +64,19 @@ public class ShellProtocolModulesTest {
     }
 
     /**
+     * IPMI 客户端由模块加载器定义，关闭连接归还租约并回收加载器。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void ipmiClientIsCreatedByModuleLoaderAndUnloadedAfterClose() throws Exception {
+        WeakReference<ClassLoader> ref = createAndCloseClient(ShellProtocolModules.IPMI,
+                "cn.oyzh.easyshell.ipmi.ShellIpmiClient");
+        awaitCleared(ref);
+        assertNull("IPMI 模块加载器应可被 GC 回收", ref.get());
+    }
+
+    /**
      * 在独立方法栈帧中创建并关闭指定协议客户端。
      *
      * @param protocol  协议标识
@@ -112,6 +125,26 @@ public class ShellProtocolModulesTest {
         assertModuleClass(ShellProtocolModules.WEBDAV,
                 "cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab",
                 "cn.oyzh.easyshell.tabs.webdav.ShellWebdavTabController");
+        assertModuleClass(ShellProtocolModules.IPMI,
+                "cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTab",
+                "cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTabController");
+        // IPMI 连接新增/修改控制器归模块加载器定义
+        ModuleLease lease = ShellProtocolModules.acquire(ShellProtocolModules.IPMI);
+        try {
+            Class<?> addController = Class.forName(
+                    "cn.oyzh.easyshell.controller.connect.ipmi.ShellAddIpmiConnectController",
+                    false, lease.loader());
+            Class<?> updateController = Class.forName(
+                    "cn.oyzh.easyshell.controller.connect.ipmi.ShellUpdateIpmiConnectController",
+                    false, lease.loader());
+            assertSame("IPMI 新增连接控制器应由模块加载器定义",
+                    lease.loader(), addController.getClassLoader());
+            assertSame("IPMI 修改连接控制器应由模块加载器定义",
+                    lease.loader(), updateController.getClassLoader());
+        } finally {
+            lease.close();
+            ShellProtocolModules.pool().retire(ShellProtocolModules.IPMI);
+        }
     }
 
     /**

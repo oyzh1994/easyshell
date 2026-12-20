@@ -31,6 +31,7 @@
 <?import cn.oyzh.fx.gui.svg.glyph.database.H2SVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.database.SqlServerSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.protol.HttpSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.protol.IpmiSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.protol.RshSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.protol.ValkeySVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph?>
@@ -200,6 +201,18 @@
                                                 <TerminalSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="%base.localTerminal" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.terminal" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="ipmi" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <IpmiSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="IPMI" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.terminal" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

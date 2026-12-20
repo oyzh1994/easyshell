@@ -123,6 +123,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isWebdavType()) {
             return Color.valueOf("#3B82F6");
         }
+        if (this.item().isIpmiType()) {
+            return Color.valueOf("#0D9488");
+        }
         if (this.item().isVNCType()) {
             return Color.valueOf("#C2410C");
         }

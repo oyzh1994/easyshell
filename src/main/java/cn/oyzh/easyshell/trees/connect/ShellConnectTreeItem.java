@@ -378,6 +378,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否IPMI类型
+     *
+     * @return 结果
+     */
+    public boolean isIpmiType() {
+        return value.isIpmiType();
+    }
+
+    /**
      * 是否Redis类型
      *
      * @return 结果
@@ -572,6 +581,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateRDPConnect(this.value);
         } else if (this.isWebdavType()) {
             ShellViewFactory.updateWebdavConnect(this.value);
+        } else if (this.isIpmiType()) {
+            ShellViewFactory.updateIpmiConnect(this.value);
         } else if (this.isMysqlType()) {
             ShellViewFactory.updateMysqlConnect(this.value);
         } else if (this.isSqliteType()) {

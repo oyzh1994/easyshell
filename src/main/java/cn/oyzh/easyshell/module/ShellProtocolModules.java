@@ -54,6 +54,11 @@ public final class ShellProtocolModules {
     public static final String WEBDAV = "webdav";
 
     /**
+     * IPMI 协议模块标识。
+     */
+    public static final String IPMI = "ipmi";
+
+    /**
      * 连接编辑窗口持有的租约属性键。
      */
     private static final String LEASE_PROPERTY = "easyshell.module.lease";
@@ -70,7 +75,8 @@ public final class ShellProtocolModules {
                             .owned("cn.oyzh.easyshell.controller.connect.smb")
                             .build(),
                     "cn.oyzh.easyshell.smb.ShellSMBClient",
-                    "cn.oyzh.easyshell.tabs.smb.ShellSMBTab"),
+                    "cn.oyzh.easyshell.tabs.smb.ShellSMBTab",
+                    null),
             FTP, new ModuleDefinition(
                     ModuleSpec.builder(FTP)
                             .owned("cn.oyzh.easyshell.ftp")
@@ -79,7 +85,8 @@ public final class ShellProtocolModules {
                             .owned("cn.oyzh.easyshell.controller.connect.ftp")
                             .build(),
                     "cn.oyzh.easyshell.ftp.ShellFTPClient",
-                    "cn.oyzh.easyshell.tabs.ftp.ShellFTPTab"),
+                    "cn.oyzh.easyshell.tabs.ftp.ShellFTPTab",
+                    null),
             WEBDAV, new ModuleDefinition(
                     ModuleSpec.builder(WEBDAV)
                             .owned("cn.oyzh.easyshell.webdav")
@@ -88,7 +95,17 @@ public final class ShellProtocolModules {
                             .owned("cn.oyzh.easyshell.controller.connect.webdav")
                             .build(),
                     "cn.oyzh.easyshell.webdav.ShellWebdavClient",
-                    "cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab"));
+                    "cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab",
+                    null),
+            IPMI, new ModuleDefinition(
+                    ModuleSpec.builder(IPMI)
+                            .owned("cn.oyzh.easyshell.ipmi")
+                            .owned("cn.oyzh.easyshell.tabs.ipmi")
+                            .owned("cn.oyzh.easyshell.controller.connect.ipmi")
+                            .build(),
+                    "cn.oyzh.easyshell.ipmi.ShellIpmiClient",
+                    "cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTab",
+                    "cn.oyzh.easyshell.tabs.ipmi.ShellIpmiBatchToolTab"));
 
     /**
      * 模块加载器池。
@@ -208,6 +225,41 @@ public final class ShellProtocolModules {
             throw propagate(ex.getCause());
         } catch (ReflectiveOperationException ex) {
             throw new IllegalStateException("create protocol tab failed: " + definition.id, ex);
+        } finally {
+            restoreContextClassLoader(lease.loader(), previous);
+            if (!bound) {
+                lease.close();
+            }
+        }
+    }
+
+    /**
+     * 通过模块加载器创建工具窗口标签页。
+     *
+     * @param protocol 协议标识
+     * @return 标签页
+     */
+    public static FXTab newToolTab(String protocol) {
+        ModuleDefinition definition = definition(protocol);
+        if (definition.toolTabClass == null) {
+            throw new IllegalArgumentException("protocol module has no tool tab: " + protocol);
+        }
+        ModuleLease lease = acquire(protocol);
+        boolean bound = false;
+        ClassLoader previous = swapContextClassLoader(lease.loader());
+        try {
+            // 模块实现类由隔离加载器定义，共享层不能直接引用其类型，只能按注册类名反射创建标签页
+            Class<?> tabClass = Class.forName(definition.toolTabClass, true, lease.loader());
+            Object tab = tabClass.getMethod("of").invoke(null);
+            if (!(tab instanceof FXTab fxTab)) {
+                throw new IllegalStateException("not a FXTab: " + definition.toolTabClass);
+            }
+            bound = bindLease(fxTab, lease);
+            return fxTab;
+        } catch (InvocationTargetException ex) {
+            throw propagate(ex.getCause());
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("create protocol tool tab failed: " + definition.id, ex);
         } finally {
             restoreContextClassLoader(lease.loader(), previous);
             if (!bound) {
@@ -417,17 +469,24 @@ public final class ShellProtocolModules {
         private final String tabClass;
 
         /**
+         * 工具窗口标签页类全限定名（无则 null）。
+         */
+        private final String toolTabClass;
+
+        /**
          * 构造ModuleDefinition实例
          *
-         * @param spec        加载规格
-         * @param clientClass 客户端类全限定名
-         * @param tabClass    标签页类全限定名
+         * @param spec         加载规格
+         * @param clientClass  客户端类全限定名
+         * @param tabClass     标签页类全限定名
+         * @param toolTabClass 工具窗口标签页类全限定名
          */
-        private ModuleDefinition(ModuleSpec spec, String clientClass, String tabClass) {
+        private ModuleDefinition(ModuleSpec spec, String clientClass, String tabClass, String toolTabClass) {
             this.id = spec.id();
             this.spec = spec;
             this.clientClass = clientClass;
             this.tabClass = tabClass;
+            this.toolTabClass = toolTabClass;
         }
     }
 }

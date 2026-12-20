@@ -329,6 +329,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addRDPConnect(group);
             } else if (ShellPrototype.WEBDAV.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addWebdavConnect(group);
+            } else if (ShellPrototype.IPMI.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addIpmiConnect(group);
             } else if (ShellPrototype.MYSQL.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addMysqlConnect(group);
             } else if (ShellPrototype.MARIADB.equalsIgnoreCase(userData)) {

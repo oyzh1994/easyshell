@@ -79,6 +79,11 @@ public class ShellPrototype {
    public static final String WEBDAV = "Webdav";
 
     /**
+     * IPMI 连接类型
+     */
+    public static final String IPMI = "Ipmi";
+
+    /**
      * 串口连接类型
      */
    public static final String SERIAL = "Serial";

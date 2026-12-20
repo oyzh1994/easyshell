@@ -400,6 +400,9 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 // 旧实现直接调用 ShellWebdavTab.of，会触发 Webdav 模块类在共享加载器定义
                 //tab = ShellWebdavTab.of(connect);
                 tab = ShellProtocolModules.newConnectTab(ShellProtocolModules.WEBDAV, connect);
+            } else if (connect.isIpmiType()) {
+                // IPMI 标签页由模块加载器创建，共享类常量池不直接引用模块类
+                tab = ShellProtocolModules.newConnectTab(ShellProtocolModules.IPMI, connect);
             } else if (connect.isMysqlType()) {
                 tab = ShellMysqlTab.of(connect);
             } else if (connect.isSqliteType()) {

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.ipmi.ShellIpmiTermWidget?>
+<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.ExportSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.SnippetSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.text.FXText?>
+<?import javafx.geometry.Insets?>
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
+          xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTermTabController"
+          text="%base.terminal">
+    <graphic>
+        <TerminalSVGGlyph/>
+    </graphic>
+    <FXVBox fx:id="termRoot" flexWidth="100%" flexHeight="100%" styleClass="ipmi-term-root">
+        <FXLabel fx:id="solTip" styleClass="ipmi-sol-tip" wrapText="true" maxWidth="Infinity"
+                 visible="false" managed="false">
+            <FXVBox.margin>
+                <Insets left="8" right="8" top="6" bottom="6"/>
+            </FXVBox.margin>
+        </FXLabel>
+        <ShellIpmiTermWidget fx:id="widget" flexWidth="100%" flexHeight="100%">
+        </ShellIpmiTermWidget>
+        <FXHBox flexWidth="100%" realHeight="34" styleClass="ipmi-term-toolbar">
+            <FXText fx:id="termSize" styleClass="ipmi-term-size">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </FXText>
+            <RefreshSVGGlyph tipText="%base.refresh" onMousePrimaryClicked="#refresh">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </RefreshSVGGlyph>
+            <SnippetSVGGlyph tipText="%base.snippet" onMousePrimaryClicked="#snippet">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </SnippetSVGGlyph>
+            <ClearSVGGlyph fx:id="clearButton" tipText="%shell.ipmi.terminalClear" onMousePrimaryClicked="#clearScreen">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </ClearSVGGlyph>
+            <ExportSVGGlyph fx:id="exportLogButton" tipText="%shell.ipmi.terminalExport" onMousePrimaryClicked="#exportLog">
+                <FXHBox.margin>
+                    <Insets left="8" top="8"/>
+                </FXHBox.margin>
+            </ExportSVGGlyph>
+        </FXHBox>
+    </FXVBox>
+</FixedTab>

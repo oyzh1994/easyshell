@@ -47,6 +47,7 @@ import cn.oyzh.fx.gui.svg.glyph.database.SqliteSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.H2SVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.SqlServerSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.protol.HttpSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.protol.IpmiSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.protol.RshSVGGlyph;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -89,6 +90,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.RLOGIN);
         this.addItem(ShellPrototype.RSH);
         this.addItem(ShellPrototype.WEBDAV);
+        this.addItem(ShellPrototype.IPMI);
         this.addItem(ShellPrototype.TELNET);
         this.addItem(ShellPrototype.ZOOKEEPER);
         this.addItem(ShellPrototype.SERIAL);
@@ -168,6 +170,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.RDP);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.WEBDAV)) {
             super.select(ShellPrototype.WEBDAV);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.IPMI)) {
+            super.select(ShellPrototype.IPMI);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MYSQL)) {
             super.select(ShellPrototype.MYSQL);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MARIADB)) {
@@ -240,6 +244,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "zk", "zookeeper" -> new ZookeeperSVGGlyph();
             case "rdp" -> new RDPSVGGlyph();
             case "webdav" -> new WebdavSVGGlyph();
+            case "ipmi" -> new IpmiSVGGlyph();
             case "mysql" -> new MysqlSVGGlyph();
             case "mariadb" -> new MariadbSVGGlyph();
             case "sqlite" -> new SqliteSVGGlyph();

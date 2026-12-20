@@ -1,0 +1,10 @@
+services:
+  ipmi:
+    build: .
+    image: easyshell/ipmi:latest
+    container_name: easyshell-ipmi
+    ports:
+      # SOL（Serial over LAN）会话由 BMC 按 623/UDP 发起，必须把主机 623 直接映射到容器 623；
+      # 改成 2623 等其它主机端口时，普通管理命令可用但 SOL 控制台会超时。
+      - "623:623/udp"
+    restart: unless-stopped
