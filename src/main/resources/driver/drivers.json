@@ -689,6 +689,34 @@
 			"autoDownload": true,
 			"dependencyMode": "declared",
 			"artifacts": []
+		},
+		{
+			"id": "ucanaccess",
+			"name": "Microsoft Access (UCanAccess)",
+			"type": "ACCESS",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"access",
+				"ucanaccess",
+				"mdb",
+				"accdb",
+				"msaccess"
+			],
+			"maven": "io.github.spannm:ucanaccess:5.4.0@uber",
+			"latestVersion": "5.4.0",
+			"minVersion": "5.1.0",
+			"jarFile": "ucanaccess-5.4.0-uber.jar",
+			"driverClass": "net.ucanaccess.jdbc.UcanaccessDriver",
+			"urlPatterns": [
+				"jdbc:ucanaccess://{path}"
+			],
+			"defaultPort": null,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
 		}
 	],
 	"protocols": [

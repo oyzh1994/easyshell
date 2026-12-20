@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.H2SVGGlyph;
@@ -109,6 +110,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             case "POSTGRESQL" -> new PostgreSQLSVGGlyph();
             case "SQLSERVER" -> new SqlServerSVGGlyph();
             case "SQLITE" -> new SqliteSVGGlyph();
+            case "ACCESS" -> new AccessSVGGlyph();
             case "H2" -> new H2SVGGlyph();
             default -> new DatabaseSVGGlyph();
         };

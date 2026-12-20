@@ -121,13 +121,15 @@ public class ReflectiveRecordDriver extends AbstractSqlRecordDriver {
                 @SuppressWarnings("rawtypes")
                 ShellDBViewsTreeItem views = new ShellDBViewsTreeItem(treeView);
                 scopeItem.addChild(views);
-                Object object = object("View").getDeclaredConstructor().newInstance();
-                set(object, "DbName", this.database);
-                if (this.hasDatabaseLevel) {
-                    set(object, "Schema", this.schema);
+                java.util.List<? extends cn.oyzh.fx.db.view.DBView> loaded =
+                        this.client.<cn.oyzh.fx.db.view.DBView>selectViewsSimple(this.database, this.schema);
+                cn.oyzh.fx.db.view.DBView loadedView = loaded.stream()
+                        .filter(v -> v.getName() != null && v.getName().equalsIgnoreCase(viewName))
+                        .findFirst().orElse(null);
+                if (loadedView == null) {
+                    throw new IllegalStateException(this.id + " 视图不存在: " + viewName);
                 }
-                set(object, "Name", viewName);
-                RichTreeItem<?> item = treeItem("view", object("View"), object);
+                RichTreeItem<?> item = treeItem("view", loadedView.getClass(), loadedView);
                 views.addChild(item);
                 return this.target(item);
             } catch (ReflectiveOperationException ex) {

@@ -1,11 +1,13 @@
 package cn.oyzh.easyshell.db.data;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db.data.adapter.AccessDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.DamengDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.Db2DataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.MariadbDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.MysqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.OracleDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.SqliteDataAdapter;
 import cn.oyzh.easyshell.db.data.ui.ShellDataDBComboBox;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -23,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -115,6 +118,48 @@ public class DataAdapterDefaultScopeTest {
             combo.init(adapter, null, adapter.defaultScope(null));
             assertEquals("方言默认作用域不在候选中时仍应选中它", "PROXY_USER", combo.getSelectedItem());
             assertTrue(combo.getItems().contains("PROXY_USER"));
+            return null;
+        });
+    }
+
+    @Test
+    public void comboSingleCandidateDefaultsToFirstWhenScopeMissing() throws Throwable {
+        SqliteDataAdapter sqliteAdapter = new SqliteDataAdapter() {
+            @Override
+            public List<String> scopes(Object client) {
+                return List.of("main");
+            }
+        };
+        AccessDataAdapter accessAdapter = new AccessDataAdapter() {
+            @Override
+            public List<String> scopes(Object client) {
+                return List.of("test.mdb");
+            }
+        };
+        runOnFx(() -> {
+            ShellDataDBComboBox sqliteCombo = new ShellDataDBComboBox();
+            sqliteCombo.init(sqliteAdapter, null, null);
+            assertEquals("SQLite单库运行SQL时未指定作用域应默认选中main", "main", sqliteCombo.getSelectedItem());
+
+            ShellDataDBComboBox accessCombo = new ShellDataDBComboBox();
+            accessCombo.init(accessAdapter, null, null);
+            assertEquals("Access单库运行SQL时未指定作用域应默认选中唯一库", "test.mdb", accessCombo.getSelectedItem());
+            return null;
+        });
+    }
+
+    @Test
+    public void comboKeepsEmptySelectionWhenMultipleCandidatesAndScopeMissing() throws Throwable {
+        OracleDataAdapter adapter = new OracleDataAdapter() {
+            @Override
+            public List<String> scopes(Object client) {
+                return List.of("ANONYMOUS", "DEMO");
+            }
+        };
+        runOnFx(() -> {
+            ShellDataDBComboBox combo = new ShellDataDBComboBox();
+            combo.init(adapter, null, null);
+            assertNull("多候选且未指定默认作用域时应保持未选中，由用户显式选择", combo.getSelectedItem());
             return null;
         });
     }

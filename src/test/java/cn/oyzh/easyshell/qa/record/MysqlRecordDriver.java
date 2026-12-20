@@ -104,9 +104,10 @@ public class MysqlRecordDriver implements RecordDriver {
         return RecordFx.onFx(() -> {
             ShellDBViewsTreeItem<ShellMysqlClient> views = new ShellDBViewsTreeItem<>(treeView);
             databaseItem.addChild(views);
-            MysqlView view = new MysqlView();
-            view.setDbName(database);
-            view.setName(viewName);
+            MysqlView view = client.<MysqlView>selectViewsSimple(database, null).stream()
+                    .filter(v -> v.getName() != null && v.getName().equalsIgnoreCase(viewName))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("MySQL 视图不存在: " + viewName));
             ShellMysqlViewTreeItem item = new ShellMysqlViewTreeItem(view, treeView);
             views.addChild(item);
             return RecordFx.toTarget(item);
@@ -154,6 +155,13 @@ public class MysqlRecordDriver implements RecordDriver {
         return name + " " + type + " GENERATED ALWAYS AS (" + expression + ") STORED";
     }
 
-    // MySQL 客户端不把普通视图标记为可更新（view.setUpdatable 被注释），
-    // 记录页按只读视图 lane 验证查询/过滤/分页，写入分支显式交由 H2/PG lane 覆盖。
+    /**
+     * MySQL 简单单表视图原生可更新，矩阵要求按可编辑视图验证写入。
+     *
+     * @return 支持返回 true
+     */
+    @Override
+    public boolean supportsUpdatableView() {
+        return true;
+    }
 }

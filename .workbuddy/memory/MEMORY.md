@@ -1,37 +1,28 @@
 # easyshell 项目长期记忆
 
-> 详细场景、夹具、基线、反向验证见 `skills/database-integration-testing/SKILL.md` 与 `references/object-lifecycle-integration-matrix.md`；当天细节见 `.workbuddy/memory/YYYY-MM-DD.md`。本文件只保留硬性规则和最高频坑。
+> 细节见 `skills/database-integration-testing/SKILL.md`、矩阵 `references/object-lifecycle-integration-matrix.md`、`docs/access/`；当天见 `.workbuddy/memory/YYYY-MM-DD.md`。
 
-## 协作与验证（硬性）
-- 禁全量 `mvn test`；只跑定向 `mvn -o -Dtest=A,B,C test`。未经明确指令禁止 commit/push；授权只对应一次提交，提交前汇报范围。
-- 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。旧页原目录全文注释。
-- 改 `base-common/base-i18n/base-zookeeper/fx-db` 后在 base 仓库 `mvn -o -pl <模块> -am -DskipTests install`；改 `fx-base` 后 `mvn -o -pl fx-plus -am -DskipTests install`；easyshell 依赖改动后必须装本地再验。
-- `-Dtest=` 仍编译全部测试源码；陈旧测试用 `-Dmaven.test.skip=true` + javac/JUnitCore 单跑。真库按 seed provider id 取驱动，缺失放 jar+meta.json 到 `~/.easyshell_dev/drivers/<id>-remote-<version>/`；独立 live 测试调 `qa.JavaFxToolkitSupport.ensureStarted()`。
-- IDEA JPS 与 Maven 争用 `target/classes` 会造成 class 缺失/损坏或测试假绿；源码改完串行 clean/compile，勿强杀 IDEA。反向验证必须让关键断言精确 expected/actual 失败，恢复后全绿。
+## 硬性规则
+- 禁全量 `mvn test`；只跑定向 `mvn -o -Dtest=A,B test`。未经明确指令禁 commit/push；授权仅限一次提交且提交前汇报范围。
+- 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
+- 改 base 模块 → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。
+- IDEA JPS 与 Maven 争 `target/classes`；源码改完串行 compile；反向验证须精确 expected/actual 失败后恢复全绿。
 
 ## 架构与 UI
-- 9 个 JDBC 方言迁 `cn.oyzh.easyshell.<feature>/<layer>`；DBClient 按方法名+形参精确覆写；SQLServer 无会话级 schema；关库/模式走 `ShellDBScopeTabUtil.scopeTabs()`；DDL 成功后刷新 queryArea/target。
-- 公共设计页：`ShellDBTableDesignTab`、公共视图页、公共函数/过程页、公共序列页。H2 序列/函数/过程现已统一到公共页；H2 例程共用节点按分组类型分派菜单/信息页，DDL 走 `H2RoutineSqlGenerator`；高级面板由 `ShellDBTreeItem#functionAdvancedFxml/procedureAdvancedFxml` 提供，保存前经 `ShellDBRoutineAdvanced.validate` 校验。
-- 右键菜单：每次右键新建独立 `FXContextMenu`，隐藏旧菜单后只 `setContextMenu(null)`，禁调 `clearContextMenu()`；菜单项由节点持有，需 `setDestroyItemsOnHide(false)`；右键按事件命中单元格取节点（`contextMenuTargetItem`），发现空事件目标用行号兜底；filter 整段 `try/finally{e.consume();}`。详见矩阵 §47.1/§47.2。
-- 右键回归必须用 `javafx.scene.robot.Robot` 发真实鼠标事件；手工构造 `ContextMenuEvent` 会绕过平台 pick 链路导致「测试绿、实测错」。真实事件目标是单元格内部节点，须上溯到 TreeCell；窗口稳定后再取 `localToScreen` 坐标，多 Stage 用例单独运行。
-- JavaFX 同类的多个用例各建 Stage 时后续 `Platform.runLater` 可能不执行；合并为单 FX runnable。`StageManager.showMask` callback 在后台线程，设计页读写控件须 `FXUtil.runWait(...)`。
-- 重命名 tree/tab 一致性：tab 加 `reloadRenamed(newName)`，controller 先 setName（表=tableName/originalName，H2 例程/序列=originalName，事件=event）+`newData=false` 再 `initInfo()`，禁 closeTab。
-- 可搜索+可选择输入框统一用 `SelectTextFiled<T>`；覆写 `onTextChanged`（containsIgnoreCase）并用 `selectedItemChanged(Consumer<T>)` 回调；后台初始化候选须 FXUtil.runWait。
+- 9 个 JDBC 方言在 `cn.oyzh.easyshell.<feature>/<layer>`；DBClient 按方法名+形参精确覆写；关库/模式走 `ShellDBScopeTabUtil.scopeTabs()`。
+- 公共设计页 `ShellDBTableDesignTab`/视图/函数过程/序列页；重命名用 `reloadRenamed(newName)`+`newData=false`+`initInfo()`。
+- 右键菜单每右键新建 `FXContextMenu`，隐藏后只 `setContextMenu(null)`（禁 `clearContextMenu()`）；项 `setDestroyItemsOnHide(false)`；回归用 FX Robot 真实鼠标事件。
+- 同类多用例各建 Stage 时后续 `Platform.runLater` 可能不执行 → 合并单 FX runnable；`showMask` callback 后台线程用 `FXUtil.runWait`。
+- 可搜索下拉统一 `SelectTextFiled<T>`；数据工作流库/模式下拉 `ShellDataDBComboBox` 单候选（SQLite/Access）自动选中首项。
 - IPMI 看门狗：`setWatchdog` 启动须置 Timer Running 位 0x40（`IpmiWatchdog.USE_FLAG_RUNNING`），停止不置；`ipmi_sim 1.0.13` 只接受 action=0 且 pre=0 的 Set Watchdog（其余 0xCC，属模拟器限制），默认硬复位在模拟器上必失败。`verifyBeforeConnect` 的 "not loadable" 警告同样要用 `classpathAvailable || driverJarsLoadable` 判定（IPMI provided 不在应用类路径，模块加载器从 drivers/lib 加载）。
 - 工具窗口协议驱动页（telnet/zk/IPMI）统一走 `ShellToolController.initDriverToolTabs()` 的 `initDriverToolTab(index, protocol, fxml)`，按顺序插在缓存页前；IPMI 传 fxml=null 走模块加载器。`ShellProtocolDriverGuard.isProtocolAvailable` 对已安装驱动需用 `classpathAvailable || driverJarsLoadable`（IPMI provided 不在真实应用类路径，但驱动 jar 在 drivers/lib）。\n- 工具窗口 zk/telnet 标签页禁止静态 `fx:include`（依赖协议类库，缺驱动导致整个窗口打不开）：`ShellToolController.initDriverToolTabs()` 用 `ShellProtocolDriverGuard.isProtocolAvailable(protocol)` 决定动态加载/隐藏；驱动可用性=已安装可加载或非严格模式开发类路径兜底。
 - 多选下拉复选参考 `ShellConnectMultiSelectTextField`（`ChooseTextField`→`PopupManager.parsePopup(ShellConnectMultiSelectPopupController)`，`FXCheckBox` 列表+全选，FXML 用 `prefHeight` 不能用 `realHeight`）；工具窗口标签页经 `ShellProtocolModules.newToolTab(protocol)` 反射创建并挂 `ModuleManaged` 租约，禁在共享 FXML 写 `fx:include`（违反模块隔离）。IPMI 批量入口在工具窗口（无分组，`ShellConnectStore.loadIpmiType()`），设备页 `batchButton`/`openBatch` 仍注释保留。
 
-## SQL 生成与方言坑
-- H2/SQLite 所有有效 `*SqlGenerator` 必须继承 `DBSqlGenerator`，静态入口只构造实例；H2 例程用 `H2RoutineSqlGenerator` + function/procedure 的 Create/Alert 子类。
-- 序列原对象必须随 `DBSequenceAlertParam.originalSequence` 经 `DBClient.alertSequence` 传入；H2 client 禁止私有回读 fallback。
-- H2 单库多模式：`client.schema()` 固定 PUBLIC，业务对象常在 DEMO。外键引用 schema 回退链为 显式→schema→dbName→连接默认 schema；视图创建/修改必须在视图所属 schema 下执行；查询分组挂在模式节点，保存/回读/upsert 统一 `(dbName=库名, schema=模式名)`；补全索引遍历所有用户 schema，`indexScope=null`，qualifier 禁用 SQLite 的 `main`。
-- 表变更判定用 `isXxxChanged()` 非 `hasXxx()`；空注释归一 null；DBFiledTypeComboBox 忽略大小写。纯库级外键 dbName 填库名，库+模式填 schema，且 `selectColumns/selectTablesSimple` 的 dbName 留空。
-- DB2：DROP/类型/长度/精度/生成变更触发 REORG PENDING，REORG 在列变更后索引前；`ADMIN_CMD` 用 execute()；主键/唯一键 NOT NULL；catalog 回退 null 且关闭前提交；索引只普通+CLUSTER；RESTRICT≠NO ACTION；标量函数返回值在 SYSCAT.ROUTINEPARMS 是 ORDINAL=0/ROWTYPE='C'；LUW 11.5.8 例程不支持 AUTHID/SQL SECURITY。
-- 达梦：DDL 隐式提交不可回滚，约束变更必须「先建后删」的反向防护（检查临时名、触发器 CREATE OR REPLACE、索引 CREATE OR REPLACE INDEX、外键临时名 ADD→校验→必要时 DROP/RENAME）。位图内部表 `BM$_` 从 selectTables/selectTriggers 源头过滤（普通表也 IOT_TYPE='IOT'，不能按 IOT 过滤）；自引用 FK 内部触发器 `SREF_CON_TRIG..._AS` 须在数据落盘/运行文件全程 DISABLE→ENABLE，不能按批次；系统索引 `INDEX<数字>` 不能当普通索引导出；转储外键表排序传 `(null, schema)`；dumpSequence 走 normalizeSequenceCreateDdl。
-- SQLite 删列重建过滤 isDeleted()；CHECK/FK 走 table.constraints，索引/触发器走 definition；DDL 参与事务且自动提交连接不能 commit。PG 失败语句致事务 aborted 故唯一表名不预 DROP；money setString；序列 SELECT LAST_VALUE 无 ORDER。SQLServer DROP VIEW 不带库名、中文列 NVARCHAR、双连接 READ_UNCOMMITTED、truncate 先查 isAutoIncrement 再 RESEED。
-- 转储→运行SQL：模式级方言 `selectForeignKeyTables(database, schema)` 必须传 `(null, schema)`；运行文件异常只进 messageHandler，矩阵须收集消息断言零异常。
-- `connectByDatabase()=true` 仅 SQLServer/MySQL/MariaDB；只有 SQLServer 是「按库连接 + SCHEMA 作用域」错位。凡按对象 dbName 建连接读/改对象，selectXxx 与 helper 必须对称回填或传入 `setDbName(param.getDbName())`+schema；契约测试不能用 `setDatabase(目标库)` 掩盖 bug。外键「被引用模式」getter 只回退 显式→schema，禁止回退 dbName。
-- 记录过滤器 `value()` 的 valueBox==null 必须返回 `setValue()`；`executeSql()` 保存并恢复 autoCommit，执行期自动提交；方言差异收在 DialectProfile/RecordDriver，别散落 driver.id()；query-timeout 探针用元数据 getDatabaseProductName。
+## 方言坑
+- H2 单库多模式、SQLite 删列重建、PG 事务 aborted、SQLServer 按库连接+SCHEMA、DB2 REORG/例程、达梦先建后删/`BM$_`/`SREF_CON_TRIG`、Oracle 例程状态、Trino autocommit、ClickHouse setAutoCommit 假绿、OceanBase socketTimeout、TDengine WebSocket、Derby AutoloadedDriver——详见矩阵/日志。
+- 判定用 `isXxxChanged()`；空注释归一 null；`executeSql()` 保存恢复 autoCommit；query-timeout 按元数据产品名。
+- i18n：easyshell ascii+`\uXXXX`+LF+`%s`，base-i18n latin-1+CRLF+`{0}`，8 语言同步。
+- SVGLoader 只解析 `<path d>` 的 fill/stroke/opacity，图标须纯 path。
 
 ## 数据与 QA harness
 - 查询：doRun/explain 用 `hasQueryResult(isSuccess&&!columnList().isEmpty())` 开结果 tab；补全索引用 CAS `tryBeginLoad/endLoad` 防按键堆积，refreshIndex 强制刷新不走 CAS。H2 schema 前缀补全仍未支持。
@@ -70,3 +61,7 @@
 
 - IPMI 收尾（2026-12-18 21:00）：设备页 BMC completion code 失败走 `ipmiFailureMessage` 友好提示（0xCC→看门狗动作提示），非 completion code 仍异常弹窗；批量工具页 `closed` 标志 + `IpmiBatchService.executeBatch` 取消后停剩余主机/不再动 UI；`loadTargets` 用 `retainExistingSelected` 清已删除已选；`ShellProtocolDriverGuard.shouldWarnUnloadable(registry,pkg)` 同时接受 `classpathAvailable || driverJarsLoadable`，`verifyBeforeConnect` 用传入 registry 的 active 驱动判定；`shell.ipmi.toolTitle` 删除（`batchRun` 仍供旧批量 FXML）。测试边界：`ShellIpmiP2FxmlTest` 9（弹窗交互/已选失效/错误提示）、`IpmiP2SupportTest` 9、`IpmiP1SupportTest` 7、`ShellProtocolDriverTest` 19。
 - IPMI P2 收尾（2026-12-18）：批量窗口 `groupCombo` 按分组筛选（`IpmiBatchService.filterTargets` + `GROUP_UNGROUPED`，分组复用 ShellGroupStore/ShellConnect.groupId）；`ShellIpmiClient.lanConfig()/users()` 先 `Get Channel Info 0x06/0x42 0x0E` 经 `IpmiLanConfig.resolveChannel` 取实际通道（回退 1）；网络子页采集条件 `isSelected && (!silent || !networkLoaded)`；发现窗口端口默认 623、超时 200-5000ms。刻意不做：用户/网络写操作、KVM/虚拟媒体/固件升级。
+## 数据 / QA
+- 查询 doRun/explain 用 `hasQueryResult(isSuccess&&!columnList().isEmpty())`；补全索引 CAS `tryBeginLoad/endLoad`。
+- 矩阵无静默跳过；非 SQL 数据流转 `NoSqlDataFlowMatrixTest`；跳板/子用户矩阵；`DBQueryResults.isSuccess()` 不含单语句失败须逐 result。
+- Access（UCanAccess 5.4.0）：独立原生协议 `ShellAccessClient`，单文件无 schema、只读客户端强制；视图/表说明经 `ShellAccessJetHelper` 反射 Jackcess 写 `MSysObjects/MSysQueries`；CHECK 恒不支持；整表重建临时名+摘除依赖视图；约束/索引名上限 64；`executeSql/executeSqlList` 分流 CREATE/DROP VIEW；`invalidateRegistry` 按 canonical path 清 `DBReferenceSingleton.dbRegistry`。详见 `docs/access/`。

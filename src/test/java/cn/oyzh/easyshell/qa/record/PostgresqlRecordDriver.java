@@ -116,10 +116,10 @@ public class PostgresqlRecordDriver implements RecordDriver {
             ShellDBViewsTreeItem<ShellPostgresqlClient> views =
                     new ShellDBViewsTreeItem<>(treeView);
             schemaItem.addChild(views);
-            PostgresqlView view = new PostgresqlView();
-            view.setDbName(database);
-            view.setSchema(schema);
-            view.setName(viewName);
+            PostgresqlView view = client.<PostgresqlView>selectViewsSimple(database, schema).stream()
+                    .filter(v -> v.getName() != null && v.getName().equalsIgnoreCase(viewName))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("PostgreSQL 视图不存在: " + viewName));
             ShellPostgresqlViewTreeItem item = new ShellPostgresqlViewTreeItem(view, treeView);
             views.addChild(item);
             return RecordFx.toTarget(item);

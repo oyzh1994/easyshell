@@ -68,7 +68,8 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
     public ShellJdbcRootTreeItem(ShellJdbcTreeView treeView) {
         super(treeView);
         super.setSortable(false);
-        this.setValue(new ShellDBRootTreeItemValue(() -> ShellJdbcHelper.displayDatabase(this.dbName()), DatabaseSVGGlyph::new));
+        this.setValue(new ShellDBRootTreeItemValue(() -> ShellJdbcHelper.displayDatabase(this.dbName()),
+                DatabaseSVGGlyph::new));
     }
 
     @Override

@@ -32,7 +32,7 @@ public final class ShellJdbcColumnUtil {
     }
 
     /**
-     * 是否已初始化
+     * 通用 JDBC 是否已初始化
      */
     private static boolean initialized;
 
@@ -49,6 +49,15 @@ public final class ShellJdbcColumnUtil {
             return;
         }
         initialized = true;
+        register(DBDialect.JDBC);
+    }
+
+    /**
+     * 按方言注册标准 JDBC 类型能力
+     *
+     * @param dialect 方言
+     */
+    private static void register(DBDialect dialect) {
 
         DBColumnField integer = integerType("INTEGER");
         integer.alias = "INT";
@@ -98,28 +107,28 @@ public final class ShellJdbcColumnUtil {
         json.supportJson = true;
         json.supportDefaultValue = true;
 
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, integer);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, smallint);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, tinyint);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, bigint);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, decimal);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, floatType);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, real);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, varchar);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, nvarchar);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, charType);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, nchar);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, textType);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, longvarchar);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, bool);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, bit);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, date);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, time);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, timestamp);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, binary);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, varbinary);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, blob);
-        DBColumnFieldManager.putFiled(DBDialect.JDBC, json);
+        DBColumnFieldManager.putFiled(dialect, integer);
+        DBColumnFieldManager.putFiled(dialect, smallint);
+        DBColumnFieldManager.putFiled(dialect, tinyint);
+        DBColumnFieldManager.putFiled(dialect, bigint);
+        DBColumnFieldManager.putFiled(dialect, decimal);
+        DBColumnFieldManager.putFiled(dialect, floatType);
+        DBColumnFieldManager.putFiled(dialect, real);
+        DBColumnFieldManager.putFiled(dialect, varchar);
+        DBColumnFieldManager.putFiled(dialect, nvarchar);
+        DBColumnFieldManager.putFiled(dialect, charType);
+        DBColumnFieldManager.putFiled(dialect, nchar);
+        DBColumnFieldManager.putFiled(dialect, textType);
+        DBColumnFieldManager.putFiled(dialect, longvarchar);
+        DBColumnFieldManager.putFiled(dialect, bool);
+        DBColumnFieldManager.putFiled(dialect, bit);
+        DBColumnFieldManager.putFiled(dialect, date);
+        DBColumnFieldManager.putFiled(dialect, time);
+        DBColumnFieldManager.putFiled(dialect, timestamp);
+        DBColumnFieldManager.putFiled(dialect, binary);
+        DBColumnFieldManager.putFiled(dialect, varbinary);
+        DBColumnFieldManager.putFiled(dialect, blob);
+        DBColumnFieldManager.putFiled(dialect, json);
     }
 
     private static DBColumnField integerType(String name) {

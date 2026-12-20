@@ -138,12 +138,15 @@ public interface RecordDriver {
     }
 
     /**
-     * 该方言是否支持可更新视图。
+     * 该方言是否原生支持简单视图写入。
+     * <p>
+     * 除 SQLite 等原生只读视图的方言外，简单单表视图默认应可直接新增、编辑、删除；
+     * 矩阵按此默认能力要求视图记录页可编辑，仅原生不支持的方言显式覆写为 false。</p>
      *
      * @return 支持返回 true
      */
     default boolean supportsUpdatableView() {
-        return false;
+        return true;
     }
 
     /**

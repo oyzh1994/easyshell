@@ -146,6 +146,11 @@ public class ShellPrototype {
     public static final String JDBC = "JDBC";
 
     /**
+     * Microsoft Access 连接类型（单文件数据库，经 UCanAccess 驱动访问）
+     */
+    public static final String ACCESS = "Access";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

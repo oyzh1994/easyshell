@@ -432,6 +432,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否 Microsoft Access 类型
+     *
+     * @return 结果
+     */
+    public boolean isAccessType() {
+        return value.isAccessType();
+    }
+
+    /**
      * 是否H2类型
      *
      * @return 结果
@@ -587,6 +596,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateMysqlConnect(this.value);
         } else if (this.isSqliteType()) {
             ShellViewFactory.updateSqliteConnect(this.value);
+        } else if (this.isAccessType()) {
+            ShellViewFactory.updateAccessConnect(this.value);
         } else if (this.isJdbcType()) {
             ShellViewFactory.updateJdbcConnect(this.value);
         } else if (this.isH2Type()) {

@@ -11,10 +11,14 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
+import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
@@ -56,6 +60,8 @@ import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
+import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
+import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
@@ -81,6 +87,7 @@ import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryUtil;
 import cn.oyzh.easyshell.trees.jdbc.root.ShellJdbcRootTreeItem;
+import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
@@ -801,7 +808,7 @@ public final class ShellQueryTargets {
             String scope = rawItem instanceof ShellDBScopeItem scopeNode ? scopeNode.scopeName() : scopeItem.dbName();
             // 补全索引按「库+模式」作用域隔离，与查询页显示范围分开保存
             String indexScope = ShellJdbcQueryUtil.scopeName(scopeItem.dbName(), scopeItem.schema());
-            return builder(item, DBDialect.JDBC, item.connectName(), scope)
+            return builder(item, item.client().getDialect(), item.connectName(), scope)
                     .indexScope(indexScope)
                     .editor(ShellJdbcQueryEditor::new)
                     .executor(sql -> scopeItem.client().executeSql(scopeItem.dbName(), scopeItem.schema(), sql))
@@ -1004,6 +1011,103 @@ public final class ShellQueryTargets {
                             return values;
                         }).toList());
                         ShellSqliteViewFactory.exportData(item.client(), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellAccessRootTreeItem item) {
+            return builder(item, DBDialect.ACCESS, item.connectName(), item.dbName())
+                    .editor(ShellAccessQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellAccessQueryUtil.index(item.connect().getId()), null))
+                    .index(() -> ShellAccessQueryUtil.activateIndex(item.client()))
+                    .refreshIndex(() -> ShellAccessQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.upsertQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        AccessRecord r = (AccessRecord) record;
+                        AccessRecordPrimaryKey key = (AccessRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<AccessRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<DBColumn, AccessRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        AccessRecord r = (AccessRecord) record;
+                        AccessRecordPrimaryKey key = (AccessRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<AccessRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<DBColumn, AccessRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setRecord(r.getOriginalRecordData());
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        AccessRecord r = (AccessRecord) record;
+                        AccessRecordPrimaryKey key = (AccessRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<AccessRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.client().deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        AccessDataExportTable exportTable = new AccessDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName("query_result");
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(result.getRecords().stream().map(record -> {
+                            Map<String, Object> values = new LinkedHashMap<>();
+                            for (DBColumn column : result.getColumns()) {
+                                values.put(column.getName(), record.getValue(column));
+                            }
+                            return values;
+                        }).toList());
+                        ShellAccessViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
         return null;
@@ -1509,6 +1613,7 @@ public final class ShellQueryTargets {
             }
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
+                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();
         }
 

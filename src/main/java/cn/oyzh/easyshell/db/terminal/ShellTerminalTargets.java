@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.terminal;
 
+import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -12,6 +13,7 @@ import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.terminal.access.ShellAccessTerminalPane;
 import cn.oyzh.easyshell.terminal.db2.Db2TerminalPane;
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
@@ -181,6 +183,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.JDBC) {
                     ShellJdbcTerminalPane pane = new ShellJdbcTerminalPane();
                     pane.init((ShellJdbcClient) client, item.dbName(), item.schema());
+                    return finish(pane);
+                }
+                // Access：数据库终端
+                if (item.getDialect() == DBDialect.ACCESS) {
+                    ShellAccessTerminalPane pane = new ShellAccessTerminalPane();
+                    pane.init((ShellAccessClient) client, scope);
                     return finish(pane);
                 }
                 // SQLite：数据库终端

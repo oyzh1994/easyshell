@@ -1212,3 +1212,15 @@ Do not use a full regression suite for routine iterations unless the user asks f
   - H2 支持对象级 GRANT 与用户级拒绝（TCP 模式，`sa` 建表授权即可），错误为 `90096 Not enough rights for object ...`；错误密码为 `Wrong user name or password [28000]`。
   - `DBQueryResults.isSuccess()` 只看顶层 errMsg，单条语句失败保存在各 `DBQueryResult.msg/isSuccess`；矩阵断言必须同时检查每个 result。
   - 权限错误断言按方言白名单匹配「权限/对象不可见」类错误，禁止把 NPE / ClassCast / 超时 / 协议 EOF 当作合理错误。
+
+## 视图可编辑性纳入记录矩阵默认要求 (2026-12-19)
+
+- 记录矩阵 `RecordDriver.supportsUpdatableView()` 默认 `true`，仅 SQLite 原生只读视图覆写
+  `false`；`ViewScenario` 对支持方言必须验证 `target.editable()=true` 且经视图
+  UPDATE/INSERT/DELETE 落到基表并回读一致。9 方言真库（含 Access 独立用例）全部覆盖。
+- 驱动 `viewTarget()` 必须经 `selectViewsSimple`/`selectView` 加载真实视图，禁止手工
+  new 视图对象绕过 `updatable` 标记；视图不存在直接抛错。
+- Oracle 修复：`selectView`/`selectViews` 在 full=false（树节点列表路径）原先无条件
+  `setUpdatable(true)`，改读 `ALL_VIEWS.READ_ONLY` 判定，防止只读视图误显可编辑。
+- 基线：本地 H2+SQLite 121 PASS/3 SKIP；PG 59/1；MySQL 59/2；MariaDB 59/2；
+  SQLServer 59/3；DB2 59/3；达梦 59/3；Oracle 60/2，均 0 FAIL。

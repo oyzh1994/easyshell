@@ -6,6 +6,9 @@ import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
+import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.access.object.AccessRecordFilter;
+import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.object.Db2Record;
 import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
@@ -193,6 +196,7 @@ public final class ShellRecordTargets {
             case H2 -> new H2Record(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
             case JDBC -> new JdbcRecord(columns(columns));
+            case ACCESS -> new AccessRecord(columns(columns));
             default -> null;
         };
     }
@@ -214,6 +218,7 @@ public final class ShellRecordTargets {
             case H2 -> new H2RecordFilter();
             case SQLITE -> new SQLiteRecordFilter();
             case JDBC -> new JdbcRecordFilter();
+            case ACCESS -> new AccessRecordFilter();
             default -> null;
         };
     }
@@ -317,6 +322,11 @@ public final class ShellRecordTargets {
         }
         if (record instanceof JdbcRecord r) {
             JdbcRecordPrimaryKey key = new JdbcRecordPrimaryKey();
+            key.init(column, r);
+            return key;
+        }
+        if (record instanceof AccessRecord r) {
+            AccessRecordPrimaryKey key = new AccessRecordPrimaryKey();
             key.init(column, r);
             return key;
         }

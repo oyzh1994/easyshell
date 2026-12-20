@@ -1425,6 +1425,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 Microsoft Access 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isAccessType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.ACCESS);
+    }
+
+    /**
      * 是否 HTTP 工作区类型
      *
      * @return 结果

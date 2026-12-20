@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.trees.db;
 
+import cn.oyzh.easyshell.access.object.AccessCheck;
+import cn.oyzh.easyshell.access.object.AccessColumn;
+import cn.oyzh.easyshell.access.object.AccessForeignKey;
+import cn.oyzh.easyshell.access.object.AccessIndex;
+import cn.oyzh.easyshell.access.object.AccessTable;
+import cn.oyzh.easyshell.access.object.AccessTrigger;
+import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.event.ShellEventTarget;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
@@ -963,6 +970,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> "/tabs/dameng/table/shellDamengTableOptions.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
+            case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -979,6 +987,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> "/tabs/dameng/table/shellDamengTableColumnExtra.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
+            case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1003,6 +1012,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengTable();
             case H2 -> new H2Table();
             case SQLITE -> new SQLiteTable();
+            case ACCESS -> new AccessTable();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1019,6 +1029,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengColumn();
             case H2 -> new H2Column();
             case SQLITE -> new SQLiteColumn();
+            case ACCESS -> new AccessColumn();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1035,6 +1046,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengIndex();
             case H2 -> new H2Index();
             case SQLITE -> new SQLiteIndex();
+            case ACCESS -> new AccessIndex();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1051,6 +1063,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengForeignKey();
             case H2 -> new H2ForeignKey();
             case SQLITE -> new SQLiteForeignKey();
+            case ACCESS -> new AccessForeignKey();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1067,6 +1080,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengTrigger();
             case H2 -> new H2Trigger();
             case SQLITE -> new SQLiteTrigger();
+            case ACCESS -> new AccessTrigger();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1083,6 +1097,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengCheck();
             case H2 -> new H2Check();
             case SQLITE -> new SQLiteCheck();
+            case ACCESS -> new AccessCheck();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1170,6 +1185,11 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 SQLiteForeignKey item = (SQLiteForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((ShellSqliteClient) this.client());
+            }
+            case ACCESS -> {
+                AccessForeignKey item = (AccessForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((ShellAccessClient) this.client());
             }
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         }

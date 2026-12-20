@@ -104,9 +104,10 @@ public class MariadbRecordDriver implements RecordDriver {
         return RecordFx.onFx(() -> {
             ShellDBViewsTreeItem<ShellMariadbClient> views = new ShellDBViewsTreeItem<>(treeView);
             databaseItem.addChild(views);
-            MariadbView view = new MariadbView();
-            view.setDbName(database);
-            view.setName(viewName);
+            MariadbView view = client.<MariadbView>selectViewsSimple(database, null).stream()
+                    .filter(v -> v.getName() != null && v.getName().equalsIgnoreCase(viewName))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("MariaDB 视图不存在: " + viewName));
             ShellMariadbViewTreeItem item = new ShellMariadbViewTreeItem(view, treeView);
             views.addChild(item);
             return RecordFx.toTarget(item);
@@ -154,5 +155,13 @@ public class MariadbRecordDriver implements RecordDriver {
         return name + " " + type + " GENERATED ALWAYS AS (" + expression + ") STORED";
     }
 
-    // MariaDB 视图同样按只读 lane 验证，避免把未识别的可更新性误判为产品缺陷。
+    /**
+     * MariaDB 简单单表视图原生可更新，矩阵要求按可编辑视图验证写入。
+     *
+     * @return 支持返回 true
+     */
+    @Override
+    public boolean supportsUpdatableView() {
+        return true;
+    }
 }

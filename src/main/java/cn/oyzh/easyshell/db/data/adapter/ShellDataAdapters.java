@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -45,6 +46,8 @@ public final class ShellDataAdapters {
 
     private static final ShellDataAdapter JDBC = new JdbcDataAdapter();
 
+    private static final ShellDataAdapter ACCESS = new AccessDataAdapter();
+
     /**
      * 构造ShellDataAdapters实例
      */
@@ -88,8 +91,11 @@ public final class ShellDataAdapters {
         if (client instanceof ShellMongoClient) {
             return MONGO;
         }
-        if (client instanceof cn.oyzh.easyshell.jdbc.ShellJdbcClient) {
+        if (client instanceof ShellJdbcClient) {
             return JDBC;
+        }
+        if (client instanceof ShellAccessClient) {
+            return ACCESS;
         }
         return null;
     }
@@ -149,7 +155,7 @@ public final class ShellDataAdapters {
         //     case SQLITE -> SQLITE;
         //     case SQLSERVER -> SQLSERVER;
         //     case MONGODB -> MONGO;
-        //     // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
+        case ACCESS -> ACCESS;//     // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
         //     case JDBC -> null;
         // };
     }
@@ -198,6 +204,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.JDBC) {
             return ShellPrototype.JDBC;
+        }
+        if (dialect == DBDialect.ACCESS) {
+            return ShellPrototype.ACCESS;
         }
         return null;
         // return switch (dialect) {

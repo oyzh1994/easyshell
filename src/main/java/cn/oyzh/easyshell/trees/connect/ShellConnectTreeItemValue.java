@@ -150,6 +150,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isSqliteType()) {
             return Color.valueOf("#2563EB");
         }
+        if (this.item().isAccessType()) {
+            return Color.valueOf("#A4373A");
+        }
         if (this.item().isJdbcType()) {
             return Color.valueOf("#0E7490");
         }

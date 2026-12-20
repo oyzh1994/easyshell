@@ -83,7 +83,8 @@ public final class ShellDriverInstallGroup {
             Map.entry("HSQLDB", "HSQLDB"),
             Map.entry("TRINO", "Trino"),
             Map.entry("TDENGINE", "TDengine"),
-            Map.entry("DERBY", "Apache Derby")
+            Map.entry("DERBY", "Apache Derby"),
+            Map.entry("ACCESS", "Microsoft Access")
     );
 
     /**
