@@ -449,6 +449,13 @@ public class LLMView extends FXSplitPane {
                 event.consume();
                 return;
             }
+            // 富文本编辑器的输入映射只注册了无修饰键的 Enter，Shift+Enter 不会触发换行，需要手动插入换行
+            if (event.getCode() == KeyCode.ENTER && event.isShiftDown()
+                    && !event.isControlDown() && !event.isAltDown() && !event.isMetaDown()) {
+                this.inputArea.insertLineBreak();
+                event.consume();
+                return;
+            }
             if (event.getCode() != KeyCode.ENTER
                     || event.isShiftDown() || event.isControlDown()
                     || event.isAltDown() || event.isMetaDown()) {

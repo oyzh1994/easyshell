@@ -34,7 +34,27 @@ public class LLMModelTextField extends SelectTextFiled<String> {
      * @param models model names
      */
     public void setModels(List<String> models) {
-        this.setModels(models, this.getSelectedModel());
+        String current = this.getSelectedModel();
+        this.setModels(models, current != null && this.containsModel(models, current) ? current : null);
+    }
+
+    /**
+     * 判断模型列表中是否包含指定模型
+     *
+     * @param models 模型列表
+     * @param model  模型
+     * @return 是否包含
+     */
+    private boolean containsModel(List<String> models, String model) {
+        if (models == null || StringUtil.isBlank(model)) {
+            return false;
+        }
+        for (String item : models) {
+            if (item != null && item.trim().equals(model.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -54,7 +74,8 @@ public class LLMModelTextField extends SelectTextFiled<String> {
         }
         this.models = List.copyOf(uniqueModels);
         this.setItemList(this.models);
-        String text = StringUtil.isNotBlank(selectedModel) && this.models.contains(selectedModel.trim())
+        // 手动输入的模型不在列表中也必须保留，避免编辑供应商时默认模型被清空或替换成首个模型
+        String text = StringUtil.isNotBlank(selectedModel)
                 ? selectedModel.trim()
                 : this.models.isEmpty() ? "" : this.models.getFirst();
         if (!Objects.equals(this.getText(), text)) {
@@ -83,13 +104,28 @@ public class LLMModelTextField extends SelectTextFiled<String> {
     }
 
     /**
-     * Returns the selected model when it belongs to the loaded list, otherwise the first model.
+     * 获取待保存的模型列表：已加载模型列表加上手动输入的模型
+     *
+     * @return 模型列表
+     */
+    public List<String> getModelsForSave() {
+        String selected = this.getSelectedModel();
+        if (selected == null || this.models.contains(selected)) {
+            return this.models;
+        }
+        List<String> merged = new ArrayList<>(this.models);
+        merged.add(selected);
+        return List.copyOf(merged);
+    }
+
+    /**
+     * Returns the effective default model: manually entered or selected model first, otherwise the first loaded model.
      *
      * @return effective default model, or {@code null}
      */
     public String getEffectiveDefaultModel() {
         String selected = this.getSelectedModel();
-        if (selected != null && this.models.contains(selected)) {
+        if (selected != null) {
             return selected;
         }
         return this.models.isEmpty() ? null : this.models.getFirst();

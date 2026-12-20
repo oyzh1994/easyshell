@@ -63,6 +63,57 @@ public class LLMModelTextFieldTest {
     }
 
     /**
+     * 手动输入的模型应被保留、合并进模型列表并作为默认模型
+     */
+    @Test
+    public void manuallyEnteredModelIsSavedAndRestored() {
+        startToolkit();
+        AtomicReference<TestContext> contextRef = new AtomicReference<>();
+        runFxAndWait(() -> {
+            LLMModelTextField field = new LLMModelTextField();
+            Stage stage = new Stage();
+            stage.setScene(new Scene(field, 420, 60));
+            stage.show();
+            field.applyCss();
+            field.requestFocus();
+            contextRef.set(new TestContext(stage, field));
+        });
+        try {
+            Thread.sleep(100);
+            runFxAndWait(() -> {
+                TestContext context = contextRef.get();
+                LLMModelTextField field = context.field();
+                // 无候选列表时手动输入
+                field.setText("deepseek-chat");
+                assertEquals("deepseek-chat", field.getEffectiveDefaultModel());
+                assertEquals(List.of("deepseek-chat"), field.getModelsForSave());
+
+                // 有候选列表时手动输入不在列表中的模型
+                field.setModels(List.of("deepseek-reasoner", "deepseek-v3"));
+                assertEquals("deepseek-reasoner", field.getTextTrim());
+                field.setText("deepseek-chat");
+                assertEquals("deepseek-chat", field.getEffectiveDefaultModel());
+                assertEquals(List.of("deepseek-reasoner", "deepseek-v3", "deepseek-chat"),
+                        field.getModelsForSave());
+
+                // 重新打开编辑时手动保存的默认模型必须回显，且不被首个候选模型覆盖
+                field.setModels(List.of("deepseek-reasoner", "deepseek-v3"), "deepseek-chat");
+                assertEquals("deepseek-chat", field.getTextTrim());
+                assertEquals("deepseek-chat", field.getEffectiveDefaultModel());
+                assertEquals("deepseek-chat", field.getSelectedModel());
+            });
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(ex);
+        } finally {
+            TestContext context = contextRef.get();
+            if (context != null) {
+                runFxAndWait(context.stage()::close);
+            }
+        }
+    }
+
+    /**
      * 启动Toolkit
      */
     private static void startToolkit() {

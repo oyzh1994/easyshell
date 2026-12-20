@@ -136,7 +136,7 @@ public class ShellLLMUpdateProviderController extends StageController {
             String name = this.name.getTextTrim();
             String baseUrl = this.baseUrl.getTextTrim();
             String sk = this.sk.getPassword();
-            List<String> models = this.model.getModels();
+            List<String> models = this.model.getModelsForSave();
             this.provider.setName(name);
             this.provider.setBaseUrl(baseUrl);
             this.provider.setSk(sk);
