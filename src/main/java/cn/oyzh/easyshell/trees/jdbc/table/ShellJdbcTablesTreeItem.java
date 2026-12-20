@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 通用 JDBC 表分组节点。
  * <p>
- * 兼容模式不提供表设计/导入导出等高级功能，因此移除新增表与导入导出菜单，只保留刷新。
+ * 兼容模式不提供表设计（新增表）能力，保留刷新与数据导入/导出菜单。
  *
  * @author oyzh
  * @since 2026-12-16
@@ -34,6 +34,7 @@ public class ShellJdbcTablesTreeItem extends ShellDBTablesTreeItem<ShellJdbcClie
 
     @Override
     protected void appendMenuItems(List<MenuItem> items) {
-        // 兼容模式不支持数据导入/导出
+        // 通用 JDBC 已提供通用数据导入/导出，复用基类菜单
+        super.appendMenuItems(items);
     }
 }

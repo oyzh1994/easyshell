@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.util.jdbc.ShellJdbcRoutineDdlUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcValueUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -65,6 +66,7 @@ import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.view.DBViewBase;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -296,7 +298,9 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                 return false;
             }
             Connection connection = this.connManager.connection();
-            return connection != null && !connection.isClosed() && connection.isValid(1);
+            // 走连接管理器校验：openGauss/Kingbase 驱动 isValid 存在 killTimerTask 互锁挂起风险，
+            // ShellJdbcConnManager 已对这些 URL 降级为 isClosed 判断，这里不能直接调驱动 isValid
+            return connection != null && this.connManager.isValid(connection);
         } catch (Throwable ex) {
             return false;
         }
@@ -311,8 +315,9 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         this.state.set(ShellConnState.CONNECTING);
         try {
             this.getConnManager().setConnectTimeout(Math.max(1, timeout / 1000));
+            // 同上：openGauss/Kingbase 不能直接调驱动 isValid，改走连接管理器的降级校验
             Connection connection = this.connection();
-            if (connection == null || !connection.isValid(Math.max(1, timeout / 1000))) {
+            if (connection == null || !this.getConnManager().isValid(connection)) {
                 throw new ShellException("JDBC connection is invalid");
             }
             // 预热元数据（顺带校验驱动可用）
@@ -2936,6 +2941,21 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return this.quote(tableName);
     }
 
+    /**
+     * 获取表的限定引用名称（SQL 中使用）
+     * <p>
+     * 作用域为库或「库.模式」：有模式时只输出「模式.表」，无模式时输出「库.表」，
+     * 标识符引号取自当前连接的驱动元数据，供数据导出、导入等生成通用 SQL 复用。
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 限定引用名称
+     */
+    public String qualifiedTableName(String database, String schema, String tableName) {
+        return this.tableQualified(database, schema, tableName);
+    }
+
     @Override
     public List<JdbcRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
         List<DBColumn> columns = param.columns();
@@ -2959,6 +2979,11 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             long limit = param.hasPageControl() && param.getLimit() != null ? param.getLimit() : -1L;
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
+                // 已分页时限制驱动最多返回 start+limit 行，避免大表深分页从结果集头部全量遍历
+                long maxRows = limit > 0 ? start + limit : -1;
+                if (maxRows > 0 && maxRows <= Integer.MAX_VALUE) {
+                    statement.setMaxRows((int) maxRows);
+                }
                 long index = 0;
                 while (resultSet.next()) {
                     if (index < start) {
@@ -3297,6 +3322,81 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 按字段值映射插入单行数据（数据导入用）。
+     * <p>
+     * 与记录页保存复用同一套类型化参数绑定（{@link ShellJdbcValueUtil#bind}）与占位符规则，
+     * 不拼接字符串字面量，避免导入文本在日期、JSON、二进制、货币等列上因字面量格式
+     * 与底层数据库方言不一致而失败；生成列与未提供值的自增/序列列自动跳过。
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param columns   目标表字段元数据
+     * @param values    字段值映射（键为字段名称，忽略大小写匹配）
+     * @return 影响行数
+     * @throws Exception 异常
+     */
+    public long insertRow(String database, String schema, String tableName,
+                          List<? extends DBColumn> columns, Map<String, Object> values) throws Exception {
+        List<JdbcColumnValue> items = new ArrayList<>();
+        if (CollectionUtil.isNotEmpty(columns)) {
+            for (DBColumn column : columns) {
+                if (column == null || column.isGenerated()) {
+                    continue;
+                }
+                Object value = getIgnoreCase(values, column.getName());
+                if (value == null && (column.isAutoIncrement()
+                        || ShellJdbcDefaultValueUtil.isNextval(column.getDefaultValue()))) {
+                    continue;
+                }
+                items.add(new JdbcColumnValue(column.getName(), value, column));
+            }
+        }
+        Connection connection = this.connection(database, schema);
+        String table = this.tableQualified(database, schema, tableName);
+        String sql;
+        if (items.isEmpty()) {
+            sql = "INSERT INTO " + table + " DEFAULT VALUES";
+        } else {
+            String names = items.stream().map(item -> this.quote(item.column()))
+                    .collect(Collectors.joining(", "));
+            String placeholders = items.stream().map(item -> this.valuePlaceholder(connection, item))
+                    .collect(Collectors.joining(", "));
+            sql = "INSERT INTO " + table + " (" + names + ") VALUES (" + placeholders + ")";
+        }
+        this.printSql(sql);
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            int index = 1;
+            for (JdbcColumnValue item : items) {
+                ShellJdbcValueUtil.bind(statement, item.field(), item.value(), index++);
+            }
+            return statement.executeUpdate();
+        }
+    }
+
+    /**
+     * 忽略大小写从映射中取值
+     *
+     * @param values 映射
+     * @param key    键
+     * @return 值，未找到返回 null
+     */
+    private static Object getIgnoreCase(Map<String, Object> values, String key) {
+        if (values == null || StringUtil.isBlank(key)) {
+            return null;
+        }
+        if (values.containsKey(key)) {
+            return values.get(key);
+        }
+        for (Map.Entry<String, Object> entry : values.entrySet()) {
+            if (StringUtil.equalsIgnoreCase(entry.getKey(), key)) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
     @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
         if (param == null || CollectionUtil.isEmpty(param.getUpdateRecord())) {
@@ -3556,6 +3656,68 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                 || value.startsWith("RELEASE") || value.startsWith("SET AUTOCOMMIT");
     }
 
+    /**
+     * 执行原始 SQL（单作用域入口）
+     * <p>
+     * 通用 JDBC 的作用域约定为「库」或「库.模式」，按当前驱动元数据能力解析后执行。
+     *
+     * @param name 作用域名称，可为空
+     * @param sql  SQL
+     * @return 原始结果集
+     * @throws Exception 异常
+     */
+    @Override
+    public DBRawQueryResults executeSqlRaw(String name, String sql) throws Exception {
+        String[] parts = ShellJdbcHelper.scopeParts(this, name);
+        return this.executeSqlRaw(parts[0], parts[1], sql);
+    }
+
+    /**
+     * 执行原始 SQL（库 + 模式作用域）
+     * <p>
+     * 与默认实现不同，这里按 {@link #connection(String, String)} 解析目标库与模式；
+     * 不改变连接的自动提交属性，DML 仍遵循连接当前事务配置。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称，可为空
+     * @param sql      SQL
+     * @return 原始结果集
+     * @throws Exception 异常
+     */
+    public DBRawQueryResults executeSqlRaw(String database, String schema, String sql) throws Exception {
+        DBRawQueryResults results = new DBRawQueryResults();
+        try {
+            this.printSql(sql);
+            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
+            Connection connection = this.connection(database, schema);
+            for (String execSql : sqlList) {
+                Statement statement = connection.createStatement();
+                try {
+                    boolean hasResult = statement.execute(execSql);
+                    while (true) {
+                        if (hasResult) {
+                            results.add(statement, statement.getResultSet());
+                        }
+                        if (!statement.getMoreResults(Statement.KEEP_CURRENT_RESULT) && statement.getUpdateCount() == -1) {
+                            break;
+                        }
+                        hasResult = statement.getResultSet() != null;
+                    }
+                } catch (Exception ex) {
+                    try {
+                        statement.close();
+                    } catch (Exception ignored) {
+                    }
+                    throw ex;
+                }
+            }
+            return results;
+        } catch (Exception ex) {
+            results.close();
+            throw ex;
+        }
+    }
+
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {
         DBQueryResults<? extends DBQueryResult> results = this.executeSql(database, schema, sql);
@@ -3568,12 +3730,23 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     public DBQueryResults<ShellJdbcExecuteResult> explainSql(String dbName, String schema, String sql) {
         DBQueryResults<ShellJdbcExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
+        boolean prefixResolved = false;
+        String prefix = null;
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
                 continue;
             }
+            if (!prefixResolved) {
+                prefix = this.explainSqlPrefix(dbName, schema);
+                prefixResolved = true;
+            }
+            // SQL Server / Oracle / DB2 等不支持统一 EXPLAIN 前缀，直接给出明确提示而不是发送错误 SQL
+            if (prefix == null) {
+                results.setErrMsg(I18nHelper.operationNotSupport());
+                return results;
+            }
             String explain = statement.trim().toUpperCase(Locale.ROOT).startsWith("EXPLAIN")
-                    ? statement : "EXPLAIN " + statement;
+                    ? statement : prefix + statement;
             DBQueryResults<ShellJdbcExecuteResult> one =
                     (DBQueryResults<ShellJdbcExecuteResult>) this.executeSql(dbName, schema, explain);
             if (one.getResults() != null) {
@@ -3588,6 +3761,31 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
         }
         return results;
+    }
+
+    /**
+     * 获取执行计划前缀。
+     * <p>
+     * 大多数数据库支持 {@code EXPLAIN <sql>}；SQLite 用 {@code EXPLAIN QUERY PLAN}；
+     * SQL Server / Oracle / DB2 没有可直接返回结果集的统一 EXPLAIN 语法，返回 null 由调用方提示不支持。
+     *
+     * @param dbName 库名
+     * @param schema 模式名
+     * @return 执行计划前缀；不支持返回 null
+     */
+    private String explainSqlPrefix(String dbName, String schema) {
+        try {
+            String product = productName(this.connection(dbName, schema));
+            if (product.contains("sql server") || product.contains("oracle") || product.contains("db2")) {
+                return null;
+            }
+            if (product.contains("sqlite")) {
+                return "EXPLAIN QUERY PLAN ";
+            }
+            return "EXPLAIN ";
+        } catch (Exception ignored) {
+            return "EXPLAIN ";
+        }
     }
 
     /**

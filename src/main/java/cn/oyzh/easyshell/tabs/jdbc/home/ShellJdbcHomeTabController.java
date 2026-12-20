@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.jdbc.home;
 
-import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
@@ -89,8 +88,8 @@ public class ShellJdbcHomeTabController extends RichTabController implements Ini
             this.product.text(client.selectProduct());
             this.version.text(client.selectVersion());
             this.url.text(ShellJdbcHelper.url(connect));
-            Object driverId = connect.getExtra(ShellDBProviderConfig.EXTRA_DRIVER_ID);
-            this.driver.text(driverId == null ? null : driverId.toString());
+            // 显式未指定驱动时展示按 URL 实际解析到的驱动线与活跃版本
+            this.driver.text(ShellJdbcHelper.resolvedDriver(connect));
             String database = client.currentCatalog();
             if (database == null) {
                 database = client.currentSchema();

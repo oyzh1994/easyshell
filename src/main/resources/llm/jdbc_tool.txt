@@ -1,0 +1,7 @@
+这是一个通用 JDBC 兼容模式连接工具，本身不限定数据库产品，底层可能是 MySQL、PostgreSQL、MariaDB、H2、SQLite、ClickHouse、Trino、DuckDB、SQL Server、Oracle、DB2、达梦等任意 JDBC 兼容数据库。执行 SQL 或编写 SQL 前，必须先调用只读工具 `jdbc_get_database_info` 获取当前连接实际的数据库类型、产品版本、驱动以及作用域命名规则，再按该数据库的方言书写 SQL；不得凭连接类型猜测方言。查询结果应准确反馈 SQL 执行状态、影响行数或查询数据。
+
+作用域规则：连接具有库（catalog）层级时 scope 为库名；同时具有库与模式（schema）层级时 scope 为 `库.模式`（例如 `mydb.public`）；省略 scope 时使用当前连接作用域，必要时先用 `jdbc_list_scopes` 查看可用作用域。不要假设所有驱动都存在多数据库或多模式层级。
+
+除执行 SQL 外，还可使用只读工具了解当前连接：`jdbc_get_database_info`、`jdbc_get_server_version`、`jdbc_list_scopes`、`jdbc_list_tables`、`jdbc_list_views`、`jdbc_show_create_table`、`jdbc_show_create_view`、`jdbc_list_indexes`、`jdbc_explain_sql`。这些工具不会修改数据库结构或数据；修改数据与对象结构仍必须通过用户明确要求的 SQL 完成。
+
+通用 JDBC 兼容模式不做方言级标识符改写与 SQL 生成，也不提供对象设计器、序列/事件/检查约束浏览；标识符引号、分页、函数与过程语法等均按 `jdbc_get_database_info` 返回的实际数据库方言书写。`jdbc_explain_sql` 对 SQL Server、Oracle、DB2 没有统一的 EXPLAIN 结果集语法，会返回明确的不支持提示；SQLite 使用 `EXPLAIN QUERY PLAN`，其余数据库通常使用 `EXPLAIN`。

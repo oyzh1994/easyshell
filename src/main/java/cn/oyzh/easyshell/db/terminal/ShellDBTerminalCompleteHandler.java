@@ -53,6 +53,8 @@ import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
 import cn.oyzh.fx.db.query.DBSqlQueryToken;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.db.view.DBView;
@@ -305,7 +307,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      * @param jdbc     通用 JDBC 客户端
      * @param database 终端当前库名称
      * @param schema   终端当前模式名称
-     * @return 候选列表（库、模式、表、视图）
+     * @return 候选列表（库、模式、表、视图、函数、过程）
      */
     static List<ShellDBTerminalCompletion.Candidate> jdbcObjects(ShellJdbcClient jdbc,
                                                                   String database,
@@ -319,6 +321,9 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
         }
         result.addAll(names(jdbc.selectTables(new DBTableSelectParam(catalog, scope)), DBTable::getName, DBSqlQueryPromptCategory.TABLE));
         result.addAll(names(jdbc.selectViews(new DBViewSelectParam(catalog, scope, null)), DBView::getName, DBSqlQueryPromptCategory.VIEW));
+        // 与查询补全对齐：补充当前作用域的函数与过程候选
+        result.addAll(names(jdbc.selectFunctionsSimple(catalog, scope), DBFunction::getName, DBSqlQueryPromptCategory.FUNCTION));
+        result.addAll(names(jdbc.selectProceduresSimple(catalog, scope), DBProcedure::getName, DBSqlQueryPromptCategory.PROCEDURE));
         return result;
     }
 

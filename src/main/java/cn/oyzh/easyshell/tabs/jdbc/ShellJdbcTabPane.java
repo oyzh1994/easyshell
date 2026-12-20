@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -49,8 +50,8 @@ import java.util.function.Consumer;
 /**
  * 通用 JDBC 标签页容器。
  * <p>
- * 只承载兼容模式支持的基础页面：主页、查询、表/视图记录与终端；
- * 表设计、视图设计、索引/触发器/函数等高级页面不提供。
+ * 承载通用 JDBC 兼容模式页面：主页、查询、表/视图记录与终端；
+ * 表设计、视图设计等对象编辑页面不提供，索引/触发器/例程/类型仅提供只读信息展示。
  *
  * @author oyzh
  * @since 2026-12-16
@@ -713,8 +714,10 @@ public class ShellJdbcTabPane extends RichTabPane implements FXEventListener, DB
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBRecordTab recordTab
                     && recordTab.target() != null
-                    && StringUtil.equals(recordTab.target().objectName(), objectName)
-                    && (scopeItem == null || StringUtil.equals(recordTab.target().scope(), scopeItem.scopeName()))) {
+                    && (scopeItem == null
+                    ? StringUtil.equals(recordTab.target().objectName(), objectName)
+                    // 去重按连接+库+模式+对象名+表/视图类型比对，避免跨库同名模式复用错记录页
+                    : ShellDBTabIdentity.sameRecordSource(recordTab.target(), scopeItem, objectName))) {
                 return recordTab;
             }
         }

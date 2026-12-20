@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
@@ -141,6 +142,8 @@ public class ShellJdbcDatabaseTreeItem extends ShellJdbcScopeItemTreeItem<ShellD
         items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
         items.add(new ShellDBFunctionsTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellDBProceduresTreeItem<ShellJdbcClient>(this.getTreeView()));
+        // 无模式层级的驱动（如 MySQL/SQLite）在库/根节点同样提供类型分组
+        items.add(new ShellDBTypesTreeItem(this.getTreeView(), this));
         items.add(new ShellDBQueriesTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellJdbcTerminalTreeItem(this.getTreeView()));
         return items;
@@ -192,6 +195,8 @@ public class ShellJdbcDatabaseTreeItem extends ShellJdbcScopeItemTreeItem<ShellD
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.refreshData(this::reloadChild));
         items.add(MenuItemHelper.separator());
+        items.add(MenuItemHelper.runSqlFile(() -> cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory.runSqlFile(
+                this.client(), this.scopeName())));
         ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
                 this.getDialect(), this.dbName()));
         return items;

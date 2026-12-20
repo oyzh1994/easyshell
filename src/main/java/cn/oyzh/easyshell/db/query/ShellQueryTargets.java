@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -894,6 +896,17 @@ public final class ShellQueryTargets {
                         param.setPrimaryKey(key);
                         param.setRecord(r.getOriginalRecordData());
                         return item.client().deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        String dbName = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : scopeItem.dbName();
+                        String schema = StringUtil.isNotBlank(result.schema()) ? result.schema() : scopeItem.schema();
+                        ShellJdbcViewFactory.exportData(item.client(),
+                                ShellJdbcHelper.scopeName(dbName, schema), 1, exportTable);
                     });
         }
         if (source instanceof ShellSqliteRootTreeItem item) {
@@ -1273,6 +1286,7 @@ public final class ShellQueryTargets {
         private BiConsumer<DBRecord, DBQueryResult> updateOp;
         private BiPredicate<DBRecord, DBQueryResult> deleteOp;
         private BiConsumer<DBQueryResult, String> exportOp;
+        private final boolean exportable;
         /**
          * 绑定的查询对象（H2等方言使用）
          */
@@ -1292,6 +1306,9 @@ public final class ShellQueryTargets {
             this.connectName = connectName;
             this.scope = scope;
             this.indexScope = scope;
+            // 旧实现：通用 JDBC 兼容模式没有导出适配器，按方言硬编码隐藏结果页导出按钮
+            // this.exportable = dialect != DBDialect.JDBC;
+            this.exportable = true;
         }
 
         /**
@@ -1582,6 +1599,11 @@ public final class ShellQueryTargets {
         @Override
         public boolean deleteRecord(DBRecord record, DBQueryResult result) {
             return this.deleteOp != null && this.deleteOp.test(record, result);
+        }
+
+        @Override
+        public boolean exportable() {
+            return this.exportable;
         }
 
         @Override

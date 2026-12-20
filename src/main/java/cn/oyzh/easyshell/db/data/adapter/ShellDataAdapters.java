@@ -43,6 +43,8 @@ public final class ShellDataAdapters {
 
     private static final ShellDataAdapter MONGO = new MongoDataAdapter();
 
+    private static final ShellDataAdapter JDBC = new JdbcDataAdapter();
+
     /**
      * 构造ShellDataAdapters实例
      */
@@ -86,6 +88,9 @@ public final class ShellDataAdapters {
         if (client instanceof ShellMongoClient) {
             return MONGO;
         }
+        if (client instanceof cn.oyzh.easyshell.jdbc.ShellJdbcClient) {
+            return JDBC;
+        }
         return null;
     }
 
@@ -128,6 +133,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.MONGODB) {
             return MONGO;
+        }
+        if (dialect == DBDialect.JDBC) {
+            return JDBC;
         }
         return null;
         // return switch (dialect) {

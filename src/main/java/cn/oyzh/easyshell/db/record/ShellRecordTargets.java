@@ -432,6 +432,7 @@ public final class ShellRecordTargets {
         private final String objectName;
         private final boolean view;
         private final boolean editable;
+        private final boolean importExport;
         private final Object client;
         private Supplier<List<? extends DBColumn>> columnSupplier;
         private Supplier<DBColumn> primaryKeySupplier;
@@ -463,6 +464,9 @@ public final class ShellRecordTargets {
             this.objectName = objectName;
             this.view = view;
             this.editable = editable;
+            // 旧实现：通用 JDBC 兼容模式没有数据适配器，按方言硬编码隐藏记录页导入/导出入口
+            // this.importExport = dialect != DBDialect.JDBC;
+            this.importExport = true;
             this.client = client;
         }
 
@@ -587,6 +591,11 @@ public final class ShellRecordTargets {
         @Override
         public boolean editable() {
             return this.editable;
+        }
+
+        @Override
+        public boolean importExport() {
+            return this.importExport;
         }
 
         @Override

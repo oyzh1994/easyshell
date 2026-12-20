@@ -73,6 +73,18 @@ public interface ShellRecordTarget {
     boolean editable();
 
     /**
+     * 是否提供数据导入/导出入口。
+     * <p>
+     * 通用 JDBC 兼容模式已提供通用导入/导出适配器，默认均提供；
+     * 若某方言暂不支持导入/导出，可覆写返回 false 以隐藏记录页导入导出按钮组。
+     *
+     * @return 支持返回 true
+     */
+    default boolean importExport() {
+        return true;
+    }
+
+    /**
      * 获取字段列表。
      *
      * @return 字段列表

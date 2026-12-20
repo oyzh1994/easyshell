@@ -4,6 +4,7 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -99,6 +100,22 @@ public class ShellJdbcSchemaTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBS
     }
 
     /**
+     * 数据工作流作用域：分层驱动返回「库.模式」，仅模式驱动的驱动返回模式名。
+     *
+     * @return 作用域名称
+     */
+    @Override
+    public String dataScope() {
+        ShellJdbcClient client = this.client();
+        if (client == null) {
+            return this.schema();
+        }
+        return ShellJdbcHelper.scopeName(
+                client.supportCatalogs() ? this.dbName() : null,
+                client.supportSchemas() ? this.schema() : null);
+    }
+
+    /**
      * 创建分组子节点
      *
      * @return 分组节点列表
@@ -154,6 +171,8 @@ public class ShellJdbcSchemaTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBS
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.refreshData(this::reloadChild));
         items.add(MenuItemHelper.separator());
+        items.add(MenuItemHelper.runSqlFile(() -> cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory.runSqlFile(
+                this.client(), cn.oyzh.easyshell.jdbc.ShellJdbcHelper.scopeName(this.dbName(), this.schema()))));
         ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
                 this.getDialect(), this.dbName(), this.schema()));
         return items;

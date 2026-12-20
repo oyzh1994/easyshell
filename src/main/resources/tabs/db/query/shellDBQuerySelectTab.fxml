@@ -44,7 +44,7 @@
                 <Insets left="10" top="10"/>
             </HBox.margin>
         </RefreshSVGGlyph>
-        <ExportSVGGlyph groupId="action2" onMousePrimaryClicked="#exportRecord">
+        <ExportSVGGlyph groupId="action2" fx:id="export" onMousePrimaryClicked="#exportRecord">
             <HBox.margin>
                 <Insets left="10" top="10"/>
             </HBox.margin>
