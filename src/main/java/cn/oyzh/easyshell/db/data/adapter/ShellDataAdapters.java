@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -155,7 +156,7 @@ public final class ShellDataAdapters {
         //     case SQLITE -> SQLITE;
         //     case SQLSERVER -> SQLSERVER;
         //     case MONGODB -> MONGO;
-        case ACCESS -> ACCESS;//     // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
+        // case ACCESS -> ACCESS;//     // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
         //     case JDBC -> null;
         // };
     }
