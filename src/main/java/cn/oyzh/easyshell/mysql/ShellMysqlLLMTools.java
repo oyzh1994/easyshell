@@ -25,11 +25,20 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
     }
 
     /**
+     * mysql_get_current_scope
+     */
+    @Tool(name = "mysql_get_current_scope",
+            value = "Get the current database and scope used by the bound MySQL connection; omitted database arguments use this scope")
+    public String getCurrentScope() {
+        return this.toolCurrentScope();
+    }
+
+    /**
      * mysql_execute_sql
      */
     @Tool(name = "mysql_execute_sql", value = "Execute SQL on the bound MySQL connection")
     public String executeSql(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "sql", value = "SQL statement") String sql) {
         return toolExecuteSql(database, sql);
     }
@@ -48,7 +57,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_execute_sql_raw", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
     public String executeSqlRaw(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "sql", value = "SQL statement") String sql) {
         return toolExecuteSqlRaw(database, sql);
     }
@@ -77,7 +86,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_list_tables", value = "List tables in a MySQL database")
     public String listTables(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive table name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListTables(database, filter, maxResults);
@@ -88,7 +97,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_list_views", value = "List views in a MySQL database")
     public String listViews(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive view name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListViews(database, filter, maxResults);
@@ -99,7 +108,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_show_create_table", value = "Get the CREATE TABLE statement for a MySQL table")
     public String showCreateTable(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolShowCreateTable(database, table);
     }
@@ -109,7 +118,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_show_create_view", value = "Get the CREATE VIEW statement for a MySQL view")
     public String showCreateView(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "view", value = "View name") String view) {
         return toolShowCreateView(database, view);
     }
@@ -119,7 +128,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_list_indexes", value = "List indexes for a MySQL table")
     public String listIndexes(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolListIndexes(database, table);
     }
@@ -129,7 +138,7 @@ public class ShellMysqlLLMTools extends AbstractJdbcLLMTools<ShellMysqlClient> {
      */
     @Tool(name = "mysql_explain_sql", value = "Explain a MySQL SQL statement without executing its data changes")
     public String explainSql(
-            @P(name = "database", value = "MySQL database name") String database,
+            @P(name = "database", value = "Optional MySQL database name; omit to use the current database") String database,
             @P(name = "sql", value = "SQL statement to explain") String sql) {
         return toolExplainSql(database, sql);
     }

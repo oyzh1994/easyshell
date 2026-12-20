@@ -20,6 +20,7 @@
 
 ## LLM
 - 供应商新增/编辑（`ShellLLMAdd/UpdateProviderController`）：`LLMModelTextField.getModelsForSave()` 把手动输入模型合并进 `models`，`getEffectiveDefaultModel()` 存为 `defaultModel`；`setModels(models, selected)` 保留列表外默认模型回显，`setModels(models)` 仅当当前文本仍在新列表中才保留选中。
+- 数据库 LLM 工具当前作用域：`fx-base` `DBConnManager` 记录最近一次作用域（`recordScope/currentDatabase/currentSchema/currentScope`，记录优先→连接实际→配置库，不主动建连），`DBClient.currentDatabase/currentSchema/currentScope` 按方言层级过滤，`connection(database,schema)` 自动记录；`AbstractJdbcLLMTools` 省略 scope 回退当前作用域、`systemMessage` 注入 `Current connection scope:`，11 个方言工具均有 `<prefix>_get_current_scope`。新增测试 `CurrentScopeExposureTest`。
 
 ## 数据库方言与驱动坑
 - 方言坑（H2 多模式、SQLite 删列重建、PG 事务 aborted、SQLServer 按库连接、DB2 REORG、达梦、Oracle 例程、OceanBase、TDengine、Derby 等）详见每日日志与集成矩阵。

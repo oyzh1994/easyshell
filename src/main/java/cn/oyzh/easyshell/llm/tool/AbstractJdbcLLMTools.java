@@ -114,7 +114,171 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
      */
     protected Scope scope(String raw) {
         String value = trimToNull(raw);
+        if (value == null) {
+            String database = this.currentDatabase();
+            return new Scope(database, null, StringUtil.isNotBlank(database) ? database : this.currentSchema());
+        }
         return new Scope(value, null, value);
+    }
+
+    /**
+     * 记录最近一次使用的作用域
+     *
+     * @param scope 作用域
+     */
+    protected void recordScope(Scope scope) {
+        if (this.client == null || scope == null) {
+            return;
+        }
+        try {
+            this.client.getConnManager().recordScope(scope.database(), scope.schema());
+        } catch (Exception ignored) {
+            // 客户端未初始化连接管理器时忽略
+        }
+    }
+
+    /**
+     * 方言是否具有库（database/catalog）层级
+     *
+     * @return 是否支持库层级
+     */
+    protected boolean supportsDatabaseScope() {
+        return this.client != null && this.client.getDialect() != null
+                && this.client.getDialect().supportDatabase();
+    }
+
+    /**
+     * 方言是否具有模式（schema）层级
+     *
+     * @return 是否支持模式层级
+     */
+    protected boolean supportsSchemaScope() {
+        return this.client != null && this.client.getDialect() != null
+                && this.client.getDialect().supportSchema();
+    }
+
+    /**
+     * 获取当前数据库名称
+     *
+     * @return 数据库名称，无法确定时返回 null
+     */
+    protected String currentDatabase() {
+        if (this.client == null || !this.supportsDatabaseScope()) {
+            return null;
+        }
+        try {
+            return this.client.currentDatabase();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 获取当前模式名称
+     *
+     * @return 模式名称，无法确定时返回 null
+     */
+    protected String currentSchema() {
+        if (this.client == null || !this.supportsSchemaScope()) {
+            return null;
+        }
+        try {
+            return this.client.currentSchema();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 获取当前作用域参数值（可直接作为工具 scope 参数传入）
+     *
+     * @return 当前作用域参数值，无法确定时返回 null
+     */
+    protected String currentScopeParameter() {
+        if (this.client == null) {
+            return null;
+        }
+        Scope scope = this.scope(null);
+        if (this.scopeEmpty(scope)) {
+            return null;
+        }
+        if (StringUtil.isNotBlank(scope.display())) {
+            return scope.display();
+        }
+        if (StringUtil.isNotBlank(scope.schema())) {
+            return scope.schema();
+        }
+        return scope.database();
+    }
+
+    /**
+     * 判断作用域是否为空（库与模式均未指定）
+     *
+     * @param scope 作用域
+     * @return 是否为空
+     */
+    protected boolean scopeEmpty(Scope scope) {
+        return scope == null
+                || (StringUtil.isBlank(scope.database()) && StringUtil.isBlank(scope.schema()));
+    }
+
+    /**
+     * 当前作用域信息（库 / 模式 / scope 参数值），统一暴露给大模型
+     *
+     * @return 作用域信息文本
+     */
+    protected String scopeInfo() {
+        boolean databaseSupported = this.supportsDatabaseScope();
+        boolean schemaSupported = this.supportsSchemaScope();
+        String database = databaseSupported ? this.currentDatabase() : null;
+        String schema = schemaSupported ? this.currentSchema() : null;
+        String scope = this.currentScopeParameter();
+        StringBuilder builder = new StringBuilder();
+        if (databaseSupported) {
+            builder.append("database: ")
+                    .append(StringUtil.isBlank(database) ? "(none)" : database).append('\n');
+        }
+        if (schemaSupported) {
+            builder.append("schema: ")
+                    .append(StringUtil.isBlank(schema) ? "(none)" : schema).append('\n');
+        }
+        if (!builder.isEmpty()) {
+            builder.append("scope: ");
+        }
+        builder.append(StringUtil.isBlank(scope) ? "(none)" : scope);
+        return builder.toString();
+    }
+
+    /**
+     * 获取当前作用域工具结果
+     *
+     * @return 结果字符串
+     */
+    protected String toolCurrentScope() {
+        if (this.client == null) {
+            return UNAVAILABLE;
+        }
+        try {
+            return this.scopeInfo();
+        } catch (Exception ex) {
+            return failure(ex);
+        }
+    }
+
+    /**
+     * 系统提示中的当前作用域上下文
+     *
+     * @return 上下文文本，无内容返回 null
+     */
+    protected String connectionScopePrompt() {
+        if (this.client == null) {
+            return null;
+        }
+        try {
+            return "Current connection scope:\n" + this.scopeInfo();
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     /**
@@ -144,7 +308,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
      * @return 查询结果
      */
     protected DBQueryResults<?> execSqlWithoutScope(String sql) {
-        return this.client.executeSql(sql);
+        return this.execSqlInScope(this.scope(null), sql);
     }
 
     /**
@@ -167,7 +331,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
      * @throws Exception 执行异常
      */
     protected DBRawQueryResults execSqlRawWithoutScope(String sql) throws Exception {
-        return this.client.executeSqlRaw(sql);
+        return this.execSqlRawInScope(this.scope(null), sql);
     }
 
     /**
@@ -291,7 +455,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
      * @return 查询结果
      */
     protected DBQueryResults<?> explainWithoutScope(String sql) {
-        return this.client.explainSql(null, null, sql);
+        return this.explainInScope(this.scope(null), sql);
     }
 
     // ====== 公共模板方法，供子类 @Tool 方法委托 ======
@@ -323,14 +487,16 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        if (this.scopeRequired() && StringUtil.isBlank(rawScope)) {
+        Scope scope = this.scope(rawScope);
+        if (this.scopeRequired() && this.scopeEmpty(scope)) {
             return this.scopeLabelDisplay() + " is required.";
         }
         if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
+        this.recordScope(scope);
         try {
-            return LLMDBToolsUtil.format(this.execSqlInScope(this.scope(rawScope), sql));
+            return LLMDBToolsUtil.format(this.execSqlInScope(scope, sql));
         } catch (Exception ex) {
             return failure(ex);
         }
@@ -367,11 +533,14 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "SQL", rawScope, sql, true);
+        Scope scope = this.scope(rawScope);
+        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "SQL",
+                this.effectiveScopeValue(scope), sql, true);
         if (missing != null) {
             return missing;
         }
-        try (DBRawQueryResults results = this.execSqlRawInScope(this.scope(rawScope), sql)) {
+        this.recordScope(scope);
+        try (DBRawQueryResults results = this.execSqlRawInScope(scope, sql)) {
             return LLMDBToolsUtil.formatRaw(results);
         } catch (Exception ex) {
             return failure(ex);
@@ -428,12 +597,14 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        if (this.scopeRequired() && StringUtil.isBlank(rawScope)) {
+        Scope scope = this.scope(rawScope);
+        if (this.scopeRequired() && this.scopeEmpty(scope)) {
             return this.scopeLabelDisplay() + " is required.";
         }
         try {
+            this.recordScope(scope);
             List<String> names = new ArrayList<>();
-            for (var table : this.selectTables(this.scope(rawScope))) {
+            for (var table : this.selectTables(scope)) {
                 names.add(table.getName());
             }
             return LLMDBToolsUtil.formatList("table", names, filter, maxResults);
@@ -454,12 +625,14 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        if (this.scopeRequired() && StringUtil.isBlank(rawScope)) {
+        Scope scope = this.scope(rawScope);
+        if (this.scopeRequired() && this.scopeEmpty(scope)) {
             return this.scopeLabelDisplay() + " is required.";
         }
         try {
+            this.recordScope(scope);
             List<String> names = new ArrayList<>();
-            for (var view : this.selectViews(this.scope(rawScope))) {
+            for (var view : this.selectViews(scope)) {
                 names.add(view.getName());
             }
             return LLMDBToolsUtil.formatList("view", names, filter, maxResults);
@@ -479,12 +652,14 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "table", rawScope, name, true);
+        Scope scope = this.scope(rawScope);
+        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "table",
+                this.effectiveScopeValue(scope), name, true);
         if (missing != null) {
             return missing;
         }
         try {
-            Scope scope = this.scope(rawScope);
+            this.recordScope(scope);
             String result = this.client.showCreateTable(this.tableTarget(scope, name));
             if (StringUtil.isBlank(result)) {
                 return "Not found: " + (scope.display() == null ? name : scope.display() + "." + name);
@@ -506,12 +681,14 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "view", rawScope, name, true);
+        Scope scope = this.scope(rawScope);
+        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "view",
+                this.effectiveScopeValue(scope), name, true);
         if (missing != null) {
             return missing;
         }
         try {
-            Scope scope = this.scope(rawScope);
+            this.recordScope(scope);
             String result = this.client.showCreateView(this.viewTarget(scope, name));
             if (StringUtil.isBlank(result)) {
                 return "Not found: " + (scope.display() == null ? name : scope.display() + "." + name);
@@ -533,13 +710,16 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "table", rawScope, table, true);
+        Scope scope = this.scope(rawScope);
+        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "table",
+                this.effectiveScopeValue(scope), table, true);
         if (missing != null) {
             return missing;
         }
         try {
+            this.recordScope(scope);
             List<String> indexes = new ArrayList<>();
-            for (var index : this.selectIndexes(this.scope(rawScope), table)) {
+            for (var index : this.selectIndexes(scope, table)) {
                 indexes.add(this.formatIndex(index));
             }
             return LLMDBToolsUtil.formatList("index", indexes, null, 500);
@@ -559,12 +739,15 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         if (this.client == null) {
             return UNAVAILABLE;
         }
-        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "SQL", rawScope, sql, true);
+        Scope scope = this.scope(rawScope);
+        String missing = this.missing(this.scopeRequired() ? this.scopeLabelDisplay() : null, "SQL",
+                this.effectiveScopeValue(scope), sql, true);
         if (missing != null) {
             return missing;
         }
         try {
-            return LLMDBToolsUtil.format(this.explainInScope(this.scope(rawScope), sql));
+            this.recordScope(scope);
+            return LLMDBToolsUtil.format(this.explainInScope(scope, sql));
         } catch (Exception ex) {
             return failure(ex);
         }
@@ -588,6 +771,19 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         } catch (Exception ex) {
             return failure(ex);
         }
+    }
+
+    /**
+     * 校验用的有效作用域值：必填作用域且解析结果为空时返回 null，否则返回展示名
+     *
+     * @param scope 作用域
+     * @return 有效作用域值
+     */
+    private String effectiveScopeValue(Scope scope) {
+        if (!this.scopeRequired() || this.scopeEmpty(scope)) {
+            return null;
+        }
+        return StringUtil.blankToDefault(scope.display(), "scope");
     }
 
     /**
@@ -652,8 +848,14 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
     @Override
     public String systemMessage(LLMExecutionMode executionMode) {
         String base = LLMUtil.readLlmText(this.toolText());
+        String scopeContext = this.connectionScopePrompt();
         String languageRule = LLMUtil.languageSystemMessage();
         String executionModeText = LLMUtil.executionSystemMessage(executionMode);
-        return base + "\n\n" + languageRule + "\n\n" + executionModeText;
+        StringBuilder message = new StringBuilder(base == null ? "" : base);
+        if (StringUtil.isNotBlank(scopeContext)) {
+            message.append("\n\n").append(scopeContext);
+        }
+        message.append("\n\n").append(languageRule).append("\n\n").append(executionModeText);
+        return message.toString();
     }
 }

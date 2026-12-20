@@ -62,7 +62,13 @@ public class ShellJdbcLLMTools extends AbstractJdbcLLMTools<ShellJdbcClient> {
             }
             builder.append("supportsCatalogs: ").append(this.client.supportCatalogs()).append('\n');
             builder.append("supportsSchemas: ").append(this.client.supportSchemas()).append('\n');
+            String currentDatabase = this.client.supportCatalogs() ? this.client.currentDatabase() : null;
+            String currentSchema = this.client.supportSchemas() ? this.client.currentSchema() : null;
             String currentScope = ShellJdbcHelper.currentScope(this.client);
+            builder.append("currentDatabase: ")
+                    .append(StringUtil.isBlank(currentDatabase) ? "(none)" : currentDatabase).append('\n');
+            builder.append("currentSchema: ")
+                    .append(StringUtil.isBlank(currentSchema) ? "(none)" : currentSchema).append('\n');
             builder.append("currentScope: ")
                     .append(StringUtil.isBlank(currentScope) ? "(none)" : currentScope).append('\n');
             builder.append("scopeFormat: ").append(this.scopeHint());
@@ -79,6 +85,15 @@ public class ShellJdbcLLMTools extends AbstractJdbcLLMTools<ShellJdbcClient> {
             value = "Get the actual database product name and server version of the bound generic JDBC connection")
     public String getServerVersion() {
         return this.toolGetServerVersion();
+    }
+
+    /**
+     * jdbc_get_current_scope
+     */
+    @Tool(name = "jdbc_get_current_scope",
+            value = "Get the current database, schema and scope used by the bound generic JDBC connection; omitted scope arguments use this scope")
+    public String getCurrentScope() {
+        return this.toolCurrentScope();
     }
 
     /**
@@ -212,13 +227,30 @@ public class ShellJdbcLLMTools extends AbstractJdbcLLMTools<ShellJdbcClient> {
         String value = trimToNull(raw);
         if (value == null) {
             String database = this.client != null && this.client.supportCatalogs()
-                    ? this.client.currentCatalog() : null;
+                    ? this.client.currentDatabase() : null;
             String schema = this.client != null && this.client.supportSchemas()
                     ? this.client.currentSchema() : null;
             return new Scope(database, schema, ShellJdbcHelper.scopeName(database, schema));
         }
         String[] parts = ShellJdbcHelper.scopeParts(this.client, value);
         return new Scope(parts[0], parts[1], ShellJdbcHelper.scopeName(parts[0], parts[1]));
+    }
+
+    @Override
+    protected boolean supportsDatabaseScope() {
+        return this.client != null && this.client.supportCatalogs();
+    }
+
+    @Override
+    protected boolean supportsSchemaScope() {
+        return this.client != null && this.client.supportSchemas();
+    }
+
+    @Override
+    protected String connectionScopePrompt() {
+        // 通用 JDBC 的 systemMessage 已在 connectionContext 中附带实际数据库类型与作用域提示，
+        // 且未连接时不应触发驱动探测连接。
+        return null;
     }
 
     @Override
@@ -356,6 +388,10 @@ public class ShellJdbcLLMTools extends AbstractJdbcLLMTools<ShellJdbcClient> {
                     String version = metaData.getDatabaseProductVersion();
                     if (StringUtil.isNotBlank(version)) {
                         builder.append("; productVersion=").append(version);
+                    }
+                    String currentScope = ShellJdbcHelper.currentScope(this.client);
+                    if (StringUtil.isNotBlank(currentScope)) {
+                        builder.append("; currentScope=").append(currentScope);
                     }
                 }
             }

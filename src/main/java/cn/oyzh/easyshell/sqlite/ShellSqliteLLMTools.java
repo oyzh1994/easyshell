@@ -27,6 +27,15 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
     }
 
     /**
+     * sqlite_get_current_scope
+     */
+    @Tool(name = "sqlite_get_current_scope",
+            value = "Get the current database and scope used by the bound SQLite connection (usually main)")
+    public String getCurrentScope() {
+        return this.toolCurrentScope();
+    }
+
+    /**
      * sqlite_execute_sql
      */
     @Tool(name = "sqlite_execute_sql", value = "Execute SQL on the bound SQLite database file")
@@ -57,7 +66,7 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
      */
     @Tool(name = "sqlite_list_tables", value = "List tables in a SQLite database")
     public String listTables(
-            @P(name = "database", value = "SQLite database name, usually main") String database,
+            @P(name = "database", value = "Optional SQLite database name, usually main; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive table name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListTables(database, filter, maxResults);
@@ -68,7 +77,7 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
      */
     @Tool(name = "sqlite_list_views", value = "List views in a SQLite database")
     public String listViews(
-            @P(name = "database", value = "SQLite database name, usually main") String database,
+            @P(name = "database", value = "Optional SQLite database name, usually main; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive view name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListViews(database, filter, maxResults);
@@ -79,7 +88,7 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
      */
     @Tool(name = "sqlite_show_create_table", value = "Get the CREATE TABLE statement for a SQLite table")
     public String showCreateTable(
-            @P(name = "database", value = "SQLite database name, usually main") String database,
+            @P(name = "database", value = "Optional SQLite database name, usually main; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolShowCreateTable(database, table);
     }
@@ -89,7 +98,7 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
      */
     @Tool(name = "sqlite_show_create_view", value = "Get the CREATE VIEW statement for a SQLite view")
     public String showCreateView(
-            @P(name = "database", value = "SQLite database name, usually main") String database,
+            @P(name = "database", value = "Optional SQLite database name, usually main; omit to use the current database") String database,
             @P(name = "view", value = "View name") String view) {
         return toolShowCreateView(database, view);
     }
@@ -99,7 +108,7 @@ public class ShellSqliteLLMTools extends AbstractJdbcLLMTools<ShellSqliteClient>
      */
     @Tool(name = "sqlite_list_indexes", value = "List indexes for a SQLite table")
     public String listIndexes(
-            @P(name = "database", value = "SQLite database name, usually main") String database,
+            @P(name = "database", value = "Optional SQLite database name, usually main; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolListIndexes(database, table);
     }

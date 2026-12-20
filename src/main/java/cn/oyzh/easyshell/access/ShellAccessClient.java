@@ -225,6 +225,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         if (connection == null) {
             throw new ShellException("Access connection is unavailable");
         }
+        this.getConnManager().recordScope(database, schema);
         return connection;
     }
 

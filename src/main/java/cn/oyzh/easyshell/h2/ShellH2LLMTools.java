@@ -27,6 +27,15 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
     }
 
     /**
+     * h2_get_current_scope
+     */
+    @Tool(name = "h2_get_current_scope",
+            value = "Get the current schema and scope used by the bound H2 connection; omitted schema arguments use this scope")
+    public String getCurrentScope() {
+        return this.toolCurrentScope();
+    }
+
+    /**
      * h2_execute_sql
      */
     @Tool(name = "h2_execute_sql", value = "Execute SQL on the bound H2 database file")
@@ -57,7 +66,7 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
      */
     @Tool(name = "h2_list_tables", value = "List tables in a H2 database")
     public String listTables(
-            @P(name = "database", value = "H2 database name, usually the default database name") String database,
+            @P(name = "database", value = "Optional H2 schema name; omit to use the current schema") String database,
             @P(name = "filter", value = "Optional case-insensitive table name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListTables(database, filter, maxResults);
@@ -68,7 +77,7 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
      */
     @Tool(name = "h2_list_views", value = "List views in a H2 database")
     public String listViews(
-            @P(name = "database", value = "H2 database name, usually the default database name") String database,
+            @P(name = "database", value = "Optional H2 schema name; omit to use the current schema") String database,
             @P(name = "filter", value = "Optional case-insensitive view name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListViews(database, filter, maxResults);
@@ -79,7 +88,7 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
      */
     @Tool(name = "h2_show_create_table", value = "Get the CREATE TABLE statement for a H2 table")
     public String showCreateTable(
-            @P(name = "database", value = "H2 database name, usually the default database name") String database,
+            @P(name = "database", value = "Optional H2 schema name; omit to use the current schema") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolShowCreateTable(database, table);
     }
@@ -89,7 +98,7 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
      */
     @Tool(name = "h2_show_create_view", value = "Get the CREATE VIEW statement for a H2 view")
     public String showCreateView(
-            @P(name = "database", value = "H2 database name, usually the default database name") String database,
+            @P(name = "database", value = "Optional H2 schema name; omit to use the current schema") String database,
             @P(name = "view", value = "View name") String view) {
         return toolShowCreateView(database, view);
     }
@@ -99,7 +108,7 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
      */
     @Tool(name = "h2_list_indexes", value = "List indexes for a H2 table")
     public String listIndexes(
-            @P(name = "database", value = "H2 database name, usually the default database name") String database,
+            @P(name = "database", value = "Optional H2 schema name; omit to use the current schema") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolListIndexes(database, table);
     }
@@ -128,18 +137,32 @@ public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
     }
 
     @Override
+    protected String currentSchema() {
+        String schema = super.currentSchema();
+        if (StringUtil.isNotBlank(schema)) {
+            return schema;
+        }
+        return this.client == null ? null : this.client.schema();
+    }
+
+    @Override
     protected Scope scope(String raw) {
-        String dbName = StringUtil.isBlank(raw) ? this.client.defaultDatabaseName() : raw.trim();
-        return new Scope(dbName, dbName, null);
+        String value = trimToNull(raw);
+        if (value == null) {
+            value = StringUtil.blankToDefault(this.currentSchema(), this.client.schema());
+        }
+        return new Scope(null, value, value);
     }
 
     @Override
     protected DBQueryResults<?> execSqlWithoutScope(String sql) {
-        return this.client.executeSql(null, this.client.schema(), sql);
+        String schema = StringUtil.blankToDefault(this.currentSchema(), this.client.schema());
+        return this.client.executeSql(null, schema, sql);
     }
 
     @Override
     protected DBQueryResults<?> explainWithoutScope(String sql) {
-        return this.client.explainSql(null, null, sql);
+        String schema = this.currentSchema();
+        return this.client.explainSql(null, schema, sql);
     }
 }

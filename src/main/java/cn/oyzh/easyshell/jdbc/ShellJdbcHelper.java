@@ -274,7 +274,7 @@ public final class ShellJdbcHelper {
         if (client == null) {
             return null;
         }
-        String database = client.supportCatalogs() ? client.currentCatalog() : null;
+        String database = client.supportCatalogs() ? client.currentDatabase() : null;
         String schema = client.supportSchemas() ? client.currentSchema() : null;
         return scopeName(database, schema);
     }

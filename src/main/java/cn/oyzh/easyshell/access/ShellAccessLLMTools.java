@@ -28,6 +28,15 @@ public class ShellAccessLLMTools extends AbstractJdbcLLMTools<ShellAccessClient>
     }
 
     /**
+     * access_get_current_scope
+     */
+    @Tool(name = "access_get_current_scope",
+            value = "Get the current database and scope used by the bound Access connection")
+    public String getCurrentScope() {
+        return this.toolCurrentScope();
+    }
+
+    /**
      * access_execute_sql
      */
     @Tool(name = "access_execute_sql", value = "Execute SQL on the bound Access database file")
@@ -58,7 +67,7 @@ public class ShellAccessLLMTools extends AbstractJdbcLLMTools<ShellAccessClient>
      */
     @Tool(name = "access_list_tables", value = "List tables in the bound Access database")
     public String listTables(
-            @P(name = "database", value = "Database scope name, optional for Access single-file database") String database,
+            @P(name = "database", value = "Optional database scope name for Access single-file database; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive table name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListTables(database, filter, maxResults);
@@ -69,7 +78,7 @@ public class ShellAccessLLMTools extends AbstractJdbcLLMTools<ShellAccessClient>
      */
     @Tool(name = "access_list_views", value = "List views in the bound Access database")
     public String listViews(
-            @P(name = "database", value = "Database scope name, optional for Access single-file database") String database,
+            @P(name = "database", value = "Optional database scope name for Access single-file database; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive view name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
         return toolListViews(database, filter, maxResults);
@@ -80,7 +89,7 @@ public class ShellAccessLLMTools extends AbstractJdbcLLMTools<ShellAccessClient>
      */
     @Tool(name = "access_show_create_table", value = "Get the CREATE TABLE statement for an Access table")
     public String showCreateTable(
-            @P(name = "database", value = "Database scope name, optional for Access single-file database") String database,
+            @P(name = "database", value = "Optional database scope name for Access single-file database; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolShowCreateTable(database, table);
     }
@@ -90,7 +99,7 @@ public class ShellAccessLLMTools extends AbstractJdbcLLMTools<ShellAccessClient>
      */
     @Tool(name = "access_show_create_view", value = "Get the CREATE VIEW statement for an Access view")
     public String showCreateView(
-            @P(name = "database", value = "Database scope name, optional for Access single-file database") String database,
+            @P(name = "database", value = "Optional database scope name for Access single-file database; omit to use the current database") String database,
             @P(name = "view", value = "View name") String view) {
         return toolShowCreateView(database, view);
     }
@@ -100,7 +109,7 @@ public class ShellAccessLLMTools extends AbstractJdbcLLMTools<ShellAccessClient>
      */
     @Tool(name = "access_list_indexes", value = "List indexes for an Access table")
     public String listIndexes(
-            @P(name = "database", value = "Database scope name, optional for Access single-file database") String database,
+            @P(name = "database", value = "Optional database scope name for Access single-file database; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
         return toolListIndexes(database, table);
     }

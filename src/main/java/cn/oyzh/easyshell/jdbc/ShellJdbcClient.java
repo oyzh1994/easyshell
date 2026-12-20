@@ -253,15 +253,21 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             } catch (Exception ignored) {
             }
             if (!StringUtil.equalsIgnoreCase(db, currentCatalog)) {
-                return sc == null
+                Connection connection = sc == null
                         ? this.getConnManager().connection(db)
                         : this.getConnManager().connection(db, sc);
+                this.getConnManager().recordScope(db, sc);
+                return connection;
             }
         }
         if (sc != null && this.supportSchemas()) {
-            return this.getConnManager().connection(null, sc);
+            Connection connection = this.getConnManager().connection(null, sc);
+            this.getConnManager().recordScope(db, sc);
+            return connection;
         }
-        return this.connection();
+        Connection connection = this.connection();
+        this.getConnManager().recordScope(db, sc);
+        return connection;
     }
 
     @Override
@@ -478,11 +484,33 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 获取当前（最近一次使用）的数据库名称
+     *
+     * @return 数据库名称
+     */
+    @Override
+    public String currentDatabase() {
+        if (!this.supportCatalogs()) {
+            return null;
+        }
+        String recorded = this.getConnManager().recordedDatabase();
+        if (StringUtil.isNotBlank(recorded)) {
+            return recorded;
+        }
+        return this.currentCatalog();
+    }
+
+    /**
      * 获取当前连接的 schema
      *
      * @return schema，驱动不支持时返回 null
      */
+    @Override
     public String currentSchema() {
+        String recorded = this.getConnManager().recordedSchema();
+        if (StringUtil.isNotBlank(recorded)) {
+            return recorded;
+        }
         try {
             Connection connection = this.connection();
             if (connection != null) {

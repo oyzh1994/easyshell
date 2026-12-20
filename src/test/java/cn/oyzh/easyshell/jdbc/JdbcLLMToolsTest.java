@@ -34,6 +34,7 @@ public class JdbcLLMToolsTest {
         }
         List<String> expected = List.of(
                 "jdbc_get_database_info",
+                "jdbc_get_current_scope",
                 "jdbc_get_server_version",
                 "jdbc_execute_sql",
                 "jdbc_execute_sql_raw",
