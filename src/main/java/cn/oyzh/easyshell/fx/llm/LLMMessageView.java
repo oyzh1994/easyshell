@@ -186,7 +186,7 @@ public final class LLMMessageView extends LLMEditor {
         this.setMaxWidth(Double.MAX_VALUE);
         this.setFocusTraversable(true);
         this.setUseContentHeight(true);
-        this.setFormatType(EditorFormatType.LLM_CHAT);
+        this.setFormatType(EditorFormatType.MARKDOWN);
         // 消息内容会频繁流式更新，着色统一放到后台执行
         if (this.getSyntaxDecorator() instanceof EditorSyntaxDecorator decorator) {
             decorator.setSyntaxStrategy(EditorSyntaxStrategy.ASYNC);

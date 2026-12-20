@@ -608,13 +608,13 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     }
 
     /**
-     * 获取消息内容格式：用户消息和错误消息按纯文本显示，助手消息支持 Markdown/聊天语法高亮
+     * 获取消息内容格式：用户消息和错误消息按聊天语法显示，助手消息固定按 Markdown 渲染
      *
      * @param item 消息
      * @return 内容格式
      */
-    private EditorFormatType messageFormat(LLMMessage item) {
-        return item.isUser() || item.isError() ? EditorFormatType.RAW : EditorFormatType.LLM_CHAT;
+    static EditorFormatType messageFormat(LLMMessage item) {
+        return item.isUser() || item.isError() ? EditorFormatType.LLM_CHAT : EditorFormatType.MARKDOWN;
     }
 
     /**
@@ -682,10 +682,10 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         boolean foldReasoning = this.hasReasoningPrefix(item);
         this.text.setFoldStates(item.getThinkingFoldStates());
         if (immediate) {
-            this.text.setMessageNow(displayText, this.messageFormat(item),
+            this.text.setMessageNow(displayText, messageFormat(item),
                     item.isThinkingCollapsed(), foldReasoning);
         } else {
-            this.text.setMessage(displayText, this.messageFormat(item),
+            this.text.setMessage(displayText, messageFormat(item),
                     item.isThinkingCollapsed(), foldReasoning);
         }
         this.updateTextVisibility(displayText);
