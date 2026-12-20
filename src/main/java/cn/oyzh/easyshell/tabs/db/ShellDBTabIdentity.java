@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * 数据库标签页业务身份判定。
@@ -64,6 +65,13 @@ public final class ShellDBTabIdentity {
             if (!StringUtil.equals(connectName, item.connectName())
                     || !StringUtil.equals(scope, item.scopeName())
                     || !StringUtil.equals(name, target.objectName())) {
+                return false;
+            }
+            // 通用 JDBC 分层结构（库+模式）下 scope 只有模式名，必须再比对库名，
+            // 否则 db1.public.t 与 db2.public.t 会被当成同一记录页
+            if (target.getDialect() == DBDialect.JDBC
+                    && target.source() instanceof ShellDBTreeItem<?, ?> targetItem
+                    && !StringUtil.equals(targetItem.dbName(), item.dbName())) {
                 return false;
             }
             // 只有来源本身是表/视图对象节点时才能用对象类型区分；

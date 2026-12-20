@@ -15,6 +15,7 @@ import cn.oyzh.common.driver.DriverVersions;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ShellConst;
+import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
@@ -1144,6 +1145,8 @@ public final class ShellProtocolDriverRegistry {
                 if (driverPackage.getProtocols().isEmpty()) {
                     driverPackage.setProtocols(List.of(driverPackage.getId()));
                 }
+                // 标签只认清单声明：每个驱动要么标准、要么兼容，旧数据未声明标签时默认按标准处理，不读取本地元数据
+                driverPackage.setTags(ShellJdbcHelper.driverTags(driverPackage.getTags()));
                 result.add(driverPackage);
             }
             return result;

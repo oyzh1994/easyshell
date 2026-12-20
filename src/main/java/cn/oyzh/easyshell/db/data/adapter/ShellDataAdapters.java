@@ -43,6 +43,8 @@ public final class ShellDataAdapters {
 
     private static final ShellDataAdapter MONGO = new MongoDataAdapter();
 
+    private static final ShellDataAdapter JDBC = new JdbcDataAdapter();
+
     /**
      * 构造ShellDataAdapters实例
      */
@@ -86,6 +88,9 @@ public final class ShellDataAdapters {
         if (client instanceof ShellMongoClient) {
             return MONGO;
         }
+        if (client instanceof cn.oyzh.easyshell.jdbc.ShellJdbcClient) {
+            return JDBC;
+        }
         return null;
     }
 
@@ -99,20 +104,54 @@ public final class ShellDataAdapters {
         if (dialect == null) {
             return null;
         }
-        return switch (dialect) {
-            case MYSQL -> MYSQL;
-            case MARIADB -> MARIADB;
-            case DAMENG -> DAMENG;
-            case DB2 -> DB2;
-            case H2 -> H2;
-            case ORACLE -> ORACLE;
-            case POSTGRESQL -> POSTGRESQL;
-            case SQLITE -> SQLITE;
-            case SQLSERVER -> SQLSERVER;
-            case MONGODB -> MONGO;
-            // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
-            case JDBC -> null;
-        };
+        if (dialect == DBDialect.MYSQL) {
+            return MYSQL;
+        }
+        if (dialect == DBDialect.MARIADB) {
+            return MARIADB;
+        }
+        if (dialect == DBDialect.DAMENG) {
+            return DAMENG;
+        }
+        if (dialect == DBDialect.DB2) {
+            return DB2;
+        }
+        if (dialect == DBDialect.H2) {
+            return H2;
+        }
+        if (dialect == DBDialect.ORACLE) {
+            return ORACLE;
+        }
+        if (dialect == DBDialect.POSTGRESQL) {
+            return POSTGRESQL;
+        }
+        if (dialect == DBDialect.SQLITE) {
+            return SQLITE;
+        }
+        if (dialect == DBDialect.SQLSERVER) {
+            return SQLSERVER;
+        }
+        if (dialect == DBDialect.MONGODB) {
+            return MONGO;
+        }
+        if (dialect == DBDialect.JDBC) {
+            return JDBC;
+        }
+        return null;
+        // return switch (dialect) {
+        //     case MYSQL -> MYSQL;
+        //     case MARIADB -> MARIADB;
+        //     case DAMENG -> DAMENG;
+        //     case DB2 -> DB2;
+        //     case H2 -> H2;
+        //     case ORACLE -> ORACLE;
+        //     case POSTGRESQL -> POSTGRESQL;
+        //     case SQLITE -> SQLITE;
+        //     case SQLSERVER -> SQLSERVER;
+        //     case MONGODB -> MONGO;
+        //     // 通用 JDBC 兼容模式不做数据导入导出适配，后续需要时再补通用适配器
+        //     case JDBC -> null;
+        // };
     }
 
     /**
@@ -127,18 +166,52 @@ public final class ShellDataAdapters {
         if (dialect == null) {
             return null;
         }
-        return switch (dialect) {
-            case MYSQL -> ShellPrototype.MYSQL;
-            case MARIADB -> ShellPrototype.MARIADB;
-            case DAMENG -> ShellPrototype.DAMENG;
-            case DB2 -> ShellPrototype.DB2;
-            case H2 -> ShellPrototype.H2;
-            case ORACLE -> ShellPrototype.ORACLE;
-            case POSTGRESQL -> ShellPrototype.POSTGRESQL;
-            case SQLITE -> ShellPrototype.SQLITE;
-            case SQLSERVER -> ShellPrototype.SQLSERVER;
-            case MONGODB -> ShellPrototype.MONGO;
-            case JDBC -> ShellPrototype.JDBC;
-        };
+        if (dialect == DBDialect.MYSQL) {
+            return ShellPrototype.MYSQL;
+        }
+        if (dialect == DBDialect.MARIADB) {
+            return ShellPrototype.MARIADB;
+        }
+        if (dialect == DBDialect.DAMENG) {
+            return ShellPrototype.DAMENG;
+        }
+        if (dialect == DBDialect.DB2) {
+            return ShellPrototype.DB2;
+        }
+        if (dialect == DBDialect.H2) {
+            return ShellPrototype.H2;
+        }
+        if (dialect == DBDialect.ORACLE) {
+            return ShellPrototype.ORACLE;
+        }
+        if (dialect == DBDialect.POSTGRESQL) {
+            return ShellPrototype.POSTGRESQL;
+        }
+        if (dialect == DBDialect.SQLITE) {
+            return ShellPrototype.SQLITE;
+        }
+        if (dialect == DBDialect.SQLSERVER) {
+            return ShellPrototype.SQLSERVER;
+        }
+        if (dialect == DBDialect.MONGODB) {
+            return ShellPrototype.MONGO;
+        }
+        if (dialect == DBDialect.JDBC) {
+            return ShellPrototype.JDBC;
+        }
+        return null;
+        // return switch (dialect) {
+        //     case MYSQL -> ShellPrototype.MYSQL;
+        //     case MARIADB -> ShellPrototype.MARIADB;
+        //     case DAMENG -> ShellPrototype.DAMENG;
+        //     case DB2 -> ShellPrototype.DB2;
+        //     case H2 -> ShellPrototype.H2;
+        //     case ORACLE -> ShellPrototype.ORACLE;
+        //     case POSTGRESQL -> ShellPrototype.POSTGRESQL;
+        //     case SQLITE -> ShellPrototype.SQLITE;
+        //     case SQLSERVER -> ShellPrototype.SQLSERVER;
+        //     case MONGODB -> ShellPrototype.MONGO;
+        //     case JDBC -> ShellPrototype.JDBC;
+        // };
     }
 }

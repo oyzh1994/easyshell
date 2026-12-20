@@ -110,6 +110,12 @@ public class ShellDBQuerySelectTabController extends RichTabController {
     private SVGGlyph discard;
 
     /**
+     * 导出
+     */
+    @FXML
+    private SVGGlyph export;
+
+    /**
      * 记录变更监听器
      */
     private DBStatusListener changeListener;
@@ -128,6 +134,11 @@ public class ShellDBQuerySelectTabController extends RichTabController {
     public void init(DBQueryResult result, ShellQueryTarget target) {
         this.result = result;
         this.target = target;
+        // 不支持的方言隐藏结果导出入口，避免点击静默无响应（通用 JDBC 已提供导出适配器）
+        if (!target.exportable()) {
+            this.export.setVisible(false);
+            this.export.setManaged(false);
+        }
         if (result.isUpdatable()) {
             if (this.changeListener == null) {
                 this.changeListener = new DBStatusListener(target.scope(result) + ":" + result.tableName()) {

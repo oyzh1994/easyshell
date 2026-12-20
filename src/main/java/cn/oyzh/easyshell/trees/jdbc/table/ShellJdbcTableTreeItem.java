@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.jdbc.table;
 
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
@@ -17,8 +18,8 @@ import java.util.List;
 /**
  * 通用 JDBC 表节点。
  * <p>
- * 只提供打开数据页、查看信息与复制等基础能力；表设计、清空、截断、删除、重命名、
- * 克隆与导入导出等高级功能在兼容模式下不提供，因此菜单不展示这些入口。
+ * 提供打开数据页、查看信息、数据导出与复制等基础能力；表设计、清空、截断、删除、
+ * 重命名、克隆等依赖方言 DDL 语义的高级功能在兼容模式下不提供。
  *
  * @author oyzh
  * @since 2026-12-16
@@ -53,7 +54,16 @@ public class ShellJdbcTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTre
         if (this.infoSupported()) {
             items.add(MenuItemHelper.tableInfo(this::showInfo));
         }
+        items.add(MenuItemHelper.exportData(this::export));
         ShellDBCopyHelper.appendObjectMenu(items, this, this.tableName());
         return items;
+    }
+
+    /**
+     * 导出表数据
+     */
+    @Override
+    public void export() {
+        ShellDataViewFactory.exportData(this.client(), this.dataScope(), this.tableName(), 0, null, false);
     }
 }

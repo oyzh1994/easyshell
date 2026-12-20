@@ -196,6 +196,18 @@ public interface ShellQueryTarget {
     boolean deleteRecord(DBRecord record, DBQueryResult result);
 
     /**
+     * 是否支持导出查询结果。
+     * <p>
+     * 通用 JDBC 兼容模式已提供通用导出适配器，默认均支持；
+     * 若某方言暂不支持导出，可覆写返回 false 以隐藏结果页导出按钮。
+     *
+     * @return 支持返回 true
+     */
+    default boolean exportable() {
+        return true;
+    }
+
+    /**
      * 导出记录。
      *
      * @param result 执行结果

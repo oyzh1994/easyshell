@@ -7,6 +7,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
+import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
@@ -452,6 +453,11 @@ public final class LLMDBToolsUtil {
         if (result instanceof ShellSQLiteExecuteResult sqliteResult
                 && !sqliteResult.getRecords().isEmpty()) {
             return formatRows(sqliteResult.columnList(), sqliteResult.getRecords(), result);
+        }
+        if (result instanceof ShellJdbcQueryResult jdbcResult
+                && jdbcResult.getRecords() != null
+                && !jdbcResult.getRecords().isEmpty()) {
+            return formatRows(jdbcResult.columnList(), jdbcResult.getRecords(), result);
         }
         return "OK";
     }

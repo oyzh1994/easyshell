@@ -64,6 +64,9 @@
 			"protocols": [
 				"jdbc"
 			],
+			"tags": [
+				"standard"
+			],
 			"aliases": [
 				"mysql"
 			],
@@ -87,6 +90,9 @@
 			"protocols": [
 				"jdbc"
 			],
+			"tags": [
+				"standard"
+			],
 			"aliases": [
 				"mysql"
 			],
@@ -108,6 +114,9 @@
 			"type": "MARIADB",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"mariadb"
@@ -132,6 +141,9 @@
 			"protocols": [
 				"jdbc"
 			],
+			"tags": [
+				"standard"
+			],
 			"aliases": [
 				"mariadb"
 			],
@@ -153,6 +165,9 @@
 			"type": "POSTGRESQL",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"postgresql",
@@ -179,6 +194,9 @@
 			"protocols": [
 				"jdbc"
 			],
+			"tags": [
+				"standard"
+			],
 			"aliases": [
 				"h2"
 			],
@@ -201,6 +219,9 @@
 			"type": "H2",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"h2"
@@ -225,6 +246,9 @@
 			"protocols": [
 				"jdbc"
 			],
+			"tags": [
+				"standard"
+			],
 			"aliases": [
 				"h2"
 			],
@@ -246,6 +270,9 @@
 			"type": "SQLITE",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"sqlite"
@@ -269,6 +296,9 @@
 			"type": "ORACLE",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"oracle",
@@ -295,6 +325,9 @@
 			"protocols": [
 				"jdbc"
 			],
+			"tags": [
+				"standard"
+			],
 			"aliases": [
 				"sqlserver",
 				"mssql"
@@ -318,6 +351,9 @@
 			"type": "DB2",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"db2",
@@ -345,6 +381,9 @@
 			"type": "DM",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"dm",
@@ -441,7 +480,7 @@
 		},
 		{
 			"id": "tidb-jdbc",
-			"name": "TiDB (MySQL 兼容)",
+			"name": "TiDB",
 			"type": "TIDB",
 			"protocols": [
 				"jdbc"
@@ -493,7 +532,7 @@
 		},
 		{
 			"id": "questdb-jdbc",
-			"name": "QuestDB (PostgreSQL 兼容)",
+			"name": "QuestDB",
 			"type": "QUESTDB",
 			"protocols": [
 				"jdbc"
@@ -659,6 +698,9 @@
 			"protocols": [
 				"mongodb"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "4.11.5",
 			"versions": [
 				"4.7.2",
@@ -694,6 +736,9 @@
 			"protocols": [
 				"redis"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "8.1.0",
 			"maven": "redis.clients:jedis:{version}",
 			"driverClass": "redis.clients.jedis.RedisClient",
@@ -705,6 +750,9 @@
 			"protocols": [
 				"valkey"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "5.5.0",
 			"maven": "io.valkey:valkey-java:{version}",
 			"driverClass": "io.valkey.Jedis",
@@ -715,6 +763,9 @@
 			"name": "Serial port",
 			"protocols": [
 				"serial"
+			],
+			"tags": [
+				"standard"
 			],
 			"version": "2.11.4",
 			"versions": [
@@ -733,6 +784,9 @@
 			"protocols": [
 				"smb"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "0.15.0",
 			"versions": [
 				"0.15.0",
@@ -747,6 +801,9 @@
 			"name": "S3",
 			"protocols": [
 				"s3"
+			],
+			"tags": [
+				"standard"
 			],
 			"version": "9.0.4",
 			"maven": "io.minio:minio:{version}",
@@ -773,6 +830,9 @@
 			"protocols": [
 				"http"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "5.5.1",
 			"maven": "com.squareup.okhttp3:okhttp-jvm:{version}",
 			"driverClass": "okhttp3.OkHttpClient",
@@ -788,6 +848,9 @@
 			"protocols": [
 				"webdav"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "5.13",
 			"versions": [
 				"5.13",
@@ -802,6 +865,9 @@
 			"name": "Telnet",
 			"protocols": [
 				"telnet"
+			],
+			"tags": [
+				"standard"
 			],
 			"version": "3.13.0",
 			"versions": [
@@ -820,6 +886,9 @@
 			"protocols": [
 				"rsh"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "3.13.0",
 			"versions": [
 				"3.13.0",
@@ -836,6 +905,9 @@
 			"name": "RLogin",
 			"protocols": [
 				"rlogin"
+			],
+			"tags": [
+				"standard"
 			],
 			"version": "3.13.0",
 			"versions": [
@@ -854,6 +926,9 @@
 			"protocols": [
 				"ftp"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "3.13.0",
 			"versions": [
 				"3.13.0",
@@ -871,6 +946,9 @@
 			"protocols": [
 				"mosh"
 			],
+			"tags": [
+				"standard"
+			],
 			"version": "4.37.0",
 			"maven": "com.google.protobuf:protobuf-java:4.37.0",
 			"driverClass": "com.google.protobuf.ByteString",
@@ -883,6 +961,9 @@
 			"name": "ZooKeeper",
 			"protocols": [
 				"zookeeper"
+			],
+			"tags": [
+				"standard"
 			],
 			"version": "3.10.0",
 			"versions": [
@@ -917,6 +998,9 @@
 			"name": "LLM",
 			"protocols": [
 				"llm"
+			],
+			"tags": [
+				"standard"
 			],
 			"version": "1.25.0",
 			"maven": "dev.langchain4j:langchain4j:1.25.0",

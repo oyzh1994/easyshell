@@ -4141,6 +4141,7 @@ public class ShellI18nHelper {
             return "";
         }
         return switch (tag.toLowerCase(Locale.ROOT)) {
+            case "standard" -> text("shell.driver.tag.standard");
             case "compat" -> text("shell.driver.tag.compat");
             default -> tag;
         };
@@ -4154,6 +4155,16 @@ public class ShellI18nHelper {
      */
     public static String driverStatusFilter(String status) {
         return "all".equals(status) ? text("shell.driver.filter.status.all") : driverStatus(status);
+    }
+
+    /**
+     * 获取驱动标签过滤文案
+     *
+     * @param tag 过滤标签（all / compat）
+     * @return 结果字符串
+     */
+    public static String driverTagFilter(String tag) {
+        return "all".equals(tag) ? text("shell.driver.filter.tag.all") : driverTag(tag);
     }
 
     /**

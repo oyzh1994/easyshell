@@ -4,11 +4,14 @@ import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.jdbc.ShellJdbcLLMTools;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.tabs.ShellConnectTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * 通用 JDBC 连接标签页。
@@ -16,7 +19,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-12-16
  */
-public class ShellJdbcTab extends ShellConnectTab {
+public class ShellJdbcTab extends ShellConnectTab implements LLMTabCapability {
 
     private final String tabId = UUIDUtil.uuidSimple();
 
@@ -70,6 +73,15 @@ public class ShellJdbcTab extends ShellConnectTab {
 
     public String getTabName() {
         return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellJdbcLLMTools> getToolsFunc() {
+        return () -> {
+            ShellJdbcLLMTools tools = new ShellJdbcLLMTools();
+            tools.setClient(this.client());
+            return tools;
+        };
     }
 
     /**

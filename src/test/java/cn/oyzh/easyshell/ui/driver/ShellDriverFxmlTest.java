@@ -8,6 +8,8 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilter;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusTableColumn;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTagFilter;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTagFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilter;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
@@ -174,6 +176,14 @@ public class ShellDriverFxmlTest {
                 assertNotNull(statusFilter);
                 assertEquals(5, statusFilter.getItems().size());
                 assertEquals(ShellDriverStatusFilter.ALL, statusFilter.value());
+                // 标签过滤下拉：全部标签 / 标准标签 / 兼容标签
+                Field tagFilterField = ShellDriverController.class.getDeclaredField("tagFilter");
+                tagFilterField.setAccessible(true);
+                ShellDriverTagFilterComboBox tagFilter =
+                        (ShellDriverTagFilterComboBox) tagFilterField.get(result.getController());
+                assertNotNull(tagFilter);
+                assertEquals(3, tagFilter.getItems().size());
+                assertEquals(ShellDriverTagFilter.ALL, tagFilter.value());
                 Field installButton = ShellDriverController.class.getDeclaredField("installButton");
                 installButton.setAccessible(true);
                 assertNotNull(installButton.get(result.getController()));
@@ -207,6 +217,7 @@ public class ShellDriverFxmlTest {
                 assertTrue(field.isDisabled());
                 assertTrue(typeFilter.isDisabled());
                 assertTrue(statusFilter.isDisabled());
+                assertTrue(tagFilter.isDisabled());
                 assertTrue(((javafx.scene.Node) importButtonField.get(result.getController())).isDisabled());
                 assertTrue(((javafx.scene.Node) refreshButtonField.get(result.getController())).isDisabled());
                 assertTrue(tableView.isDisabled());
@@ -216,6 +227,7 @@ public class ShellDriverFxmlTest {
                 assertFalse(field.isDisabled());
                 assertFalse(typeFilter.isDisabled());
                 assertFalse(statusFilter.isDisabled());
+                assertFalse(tagFilter.isDisabled());
                 assertFalse(((javafx.scene.Node) importButtonField.get(result.getController())).isDisabled());
                 assertFalse(((javafx.scene.Node) refreshButtonField.get(result.getController())).isDisabled());
                 assertFalse(tableView.isDisabled());
@@ -602,6 +614,72 @@ public class ShellDriverFxmlTest {
                 assertEquals(jdbcUpgrade, table.getItems().getFirst());
                 search.setText("");
                 assertEquals(6, table.getItems().size());
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(30, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw new AssertionError(error.get());
+        }
+    }
+
+    /**
+     * 标签过滤：默认全部；选中「标准」只保留带 standard 标签的驱动，选中「兼容」只保留带
+     * compat 标签的驱动；每个驱动只有其中一个标签。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void tagFilterNarrowsDriverListToStandardOrCompat() throws Exception {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriver.fxml");
+                ShellDriverController controller = (ShellDriverController) result.getController();
+                JdbcDriver compatDriver = jdbcLine("h2-compat", "H2 Compat", "H2", "2.4.240", "2.4.240");
+                compatDriver.setTags(java.util.List.of("compat"));
+                JdbcDriver standardDriver = jdbcLine("mysql-standard", "MySQL", "MYSQL", "8.4.0", "8.4.0");
+                standardDriver.setTags(java.util.List.of("standard"));
+                JdbcDriver plainDriver = jdbcLine("sqlite-plain", "SQLite", "SQLITE", "3.45.0", null);
+                ShellDriverItem compatItem = ShellDriverItem.of(compatDriver);
+                ShellDriverItem standardItem = ShellDriverItem.of(standardDriver);
+                ShellDriverItem plainItem = ShellDriverItem.of(plainDriver);
+
+                Field allItemsField = ShellDriverController.class.getDeclaredField("allItems");
+                allItemsField.setAccessible(true);
+                allItemsField.set(controller, new java.util.ArrayList<>(
+                        List.of(compatItem, standardItem, plainItem)));
+                Method bindListeners = ShellDriverController.class.getDeclaredMethod("bindListeners");
+                bindListeners.setAccessible(true);
+                bindListeners.invoke(controller);
+                Method applyFilter = ShellDriverController.class.getDeclaredMethod("applyFilter");
+                applyFilter.setAccessible(true);
+                applyFilter.invoke(controller);
+
+                Field tableField = ShellDriverController.class.getDeclaredField("driverTable");
+                tableField.setAccessible(true);
+                ShellDriverUnifiedTableView table =
+                        (ShellDriverUnifiedTableView) tableField.get(controller);
+                Field tagField = ShellDriverController.class.getDeclaredField("tagFilter");
+                tagField.setAccessible(true);
+                ShellDriverTagFilterComboBox tagFilter =
+                        (ShellDriverTagFilterComboBox) tagField.get(controller);
+
+                assertEquals(3, table.getItems().size());
+                tagFilter.getSelectionModel().select(ShellDriverTagFilter.COMPAT);
+                assertEquals(1, table.getItems().size());
+                assertEquals(compatItem, table.getItems().getFirst());
+                tagFilter.getSelectionModel().select(ShellDriverTagFilter.STANDARD);
+                // 未声明标签的旧数据按标准处理，因此标准过滤同时命中显式标准与未声明驱动
+                assertEquals(2, table.getItems().size());
+                assertTrue(table.getItems().contains(standardItem));
+                assertTrue(table.getItems().contains(plainItem));
+                tagFilter.getSelectionModel().select(ShellDriverTagFilter.ALL);
+                assertEquals(3, table.getItems().size());
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

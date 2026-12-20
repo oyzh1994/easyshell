@@ -96,7 +96,15 @@ public class JdbcRecordProperty extends DBRecordProperty {
 
     @Override
     public void setChanged(boolean changed) {
-        DBStatusListener listener = DBStatusListenerManager.getListener(this.column.getDbName() + ":" + this.column.getTableName());
+        // 记录页控制器按「scope:表名」注册监听器，有独立模式节点的方言（Kingbase、PostgreSQL、
+        // DB2 等）scope 是模式名，而字段的 dbName 是库名，用它拼键会查不到监听器：单元格改完
+        // apply 与 Ctrl+S 一直是禁用状态。与 PG/SQLServer/DB2/达梦/Oracle/H2 保持一致，
+        // 优先用 schema，空值（无模式方言如 MySQL/SQLite）回退库名。
+        String scope = this.column.getSchema();
+        if (StringUtil.isBlank(scope)) {
+            scope = this.column.getDbName();
+        }
+        DBStatusListener listener = DBStatusListenerManager.getListener(scope + ":" + this.column.getTableName());
         if (listener != null) {
             listener.changed(null, null, null);
         }

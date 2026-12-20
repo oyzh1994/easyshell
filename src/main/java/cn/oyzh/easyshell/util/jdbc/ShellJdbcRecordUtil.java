@@ -49,6 +49,13 @@ public final class ShellJdbcRecordUtil {
      */
     public static Node getNode(JdbcRecordProperty property, Object value, DBColumn column) {
         value = ShellJdbcDataUtil.valueStandardization(value);
+        // 年份列统一转成纯年份文本，年份输入框对日期/数值对象不一定能正确回显
+        if (ShellJdbcValueUtil.isYearColumn(column)) {
+            Integer year = ShellJdbcValueUtil.yearValue(value);
+            if (year != null) {
+                value = year.toString();
+            }
+        }
         Node node = DBNodeUtil.getNode(value, column);
         if (node instanceof FXTextField textField) {
             if (value == null) {

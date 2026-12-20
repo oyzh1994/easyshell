@@ -153,8 +153,10 @@ public class ShellDBRecordTabController extends RichTabController {
         this.editButtons.setVisible(editable);
         this.editButtons.setManaged(editable);
         boolean view = target != null && target.view();
-        this.importExportBox.setVisible(target != null);
-        this.importExportBox.setManaged(target != null);
+        // 不支持的方言直接隐藏导入/导出入口，避免点击后抛 unsupported data provider（通用 JDBC 已提供适配器）
+        boolean importExport = target != null && target.importExport();
+        this.importExportBox.setVisible(importExport);
+        this.importExportBox.setManaged(importExport);
         // 导入仅表支持，视图仅导出
         this.importBtn.setVisible(!view);
         this.importBtn.setManaged(!view);

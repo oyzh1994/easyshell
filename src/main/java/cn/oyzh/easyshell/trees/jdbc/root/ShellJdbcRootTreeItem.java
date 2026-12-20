@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
@@ -106,7 +107,13 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
 
     @Override
     public String dataScope() {
-        return this.dbName();
+        ShellJdbcClient client = this.client();
+        if (client == null) {
+            return this.dbName();
+        }
+        return ShellJdbcHelper.scopeName(
+                client.supportCatalogs() ? this.dbName() : null,
+                client.supportSchemas() ? this.schema() : null);
     }
 
     /**
@@ -163,6 +170,8 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
         items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
         items.add(new ShellDBFunctionsTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellDBProceduresTreeItem<ShellJdbcClient>(this.getTreeView()));
+        // 无模式层级的驱动（如 SQLite）在根节点同样提供类型分组
+        items.add(new ShellDBTypesTreeItem(this.getTreeView(), this));
         items.add(new ShellDBQueriesTreeItem<ShellJdbcClient>(this.getTreeView()));
         items.add(new ShellJdbcTerminalTreeItem(this.getTreeView()));
         return items;

@@ -7,6 +7,7 @@ import cn.oyzh.common.driver.DriverVersionStatus;
 import cn.oyzh.common.driver.DriverVersions;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
+import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
@@ -478,15 +479,22 @@ public class ShellDriverItem {
     /**
      * 获取协议/标签显示文本。
      *
-     * <p>标准 JDBC 驱动只有 {@code jdbc} 协议标签；清单声明里带有标签的驱动（目前只有
-     * {@code compat} 兼容标签）会在协议标签后追加 i18n 化后的标签文案。标签只是驱动声明
-     * 上的标记，去掉后即为标准（专属）驱动。</p>
+     * <p>JDBC 驱动展示 {@code jdbc} 协议标签；协议驱动展示绑定协议标签；两者都追加
+     * 清单声明的标准或兼容标签文案。每个驱动要么是标准（{@code standard}，原生级别
+     * 支持）、要么是兼容（{@code compat}），不存在其他情况；旧数据未声明时按标准
+     * 展示。标签来自清单 {@code drivers.json}，不读取客户端本地元数据，展示文案由 i18n 负责。</p>
      *
      * @return 协议与标签列表
      */
     public List<String> getTags() {
         if (this.isProtocol()) {
-            return this.driverPackage.getProtocols();
+            List<String> tags = new ArrayList<>(this.driverPackage.getProtocols());
+            for (String tag : ShellJdbcHelper.driverTags(this.driverPackage.getTags())) {
+                if (StringUtil.isNotBlank(tag) && !containsIgnoreCase(tags, tag)) {
+                    tags.add(ShellI18nHelper.driverTag(tag));
+                }
+            }
+            return tags;
         }
         List<String> tags = new ArrayList<>();
         tags.add(JdbcDriver.PROTOCOL_JDBC);
@@ -499,24 +507,53 @@ public class ShellDriverItem {
     }
 
     /**
-     * 获取原始标签 id 列表（协议标签 + 驱动声明的标签），用于搜索匹配。
+     * 获取原始标签 id 列表（协议标签 + 驱动声明的标签），用于搜索与标签过滤匹配。
+     *
+     * <p>声明标签统一经 {@link ShellJdbcHelper#driverTags(List)} 规范化：
+     * 每个驱动要么标准、要么兼容，旧数据缺少标签时默认按标准（原生级别支持）处理。</p>
      *
      * @return 标签 id 列表
      */
     public List<String> getTagIds() {
         if (this.isProtocol()) {
-            return this.driverPackage.getProtocols();
-        }
-        List<String> tags = new ArrayList<>();
-        tags.add(JdbcDriver.PROTOCOL_JDBC);
-        if (this.driver != null) {
-            for (String tag : this.driver.getTags()) {
-                if (StringUtil.isNotBlank(tag) && !tags.contains(tag)) {
+            List<String> tags = new ArrayList<>();
+            for (String protocol : this.driverPackage.getProtocols()) {
+                if (StringUtil.isNotBlank(protocol) && !containsIgnoreCase(tags, protocol)) {
+                    tags.add(protocol);
+                }
+            }
+            for (String tag : ShellJdbcHelper.driverTags(this.driverPackage.getTags())) {
+                if (!containsIgnoreCase(tags, tag)) {
                     tags.add(tag);
                 }
             }
+            return tags;
+        }
+        List<String> tags = new ArrayList<>();
+        tags.add(JdbcDriver.PROTOCOL_JDBC);
+        List<String> declared = this.driver == null ? List.of() : this.driver.getTags();
+        for (String tag : ShellJdbcHelper.driverTags(declared)) {
+            if (!containsIgnoreCase(tags, tag)) {
+                tags.add(tag);
+            }
         }
         return tags;
+    }
+
+    /**
+     * 判断标签列表是否包含指定标签（忽略大小写）。
+     *
+     * @param tags 标签列表
+     * @param tag  标签
+     * @return 包含返回 true
+     */
+    private static boolean containsIgnoreCase(List<String> tags, String tag) {
+        for (String item : tags) {
+            if (item != null && item.equalsIgnoreCase(tag)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

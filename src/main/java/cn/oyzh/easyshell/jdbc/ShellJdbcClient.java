@@ -11,18 +11,22 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.jdbc.object.JdbcColumn;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcDefaultValueUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcRoutineDdlUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcValueUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -52,6 +56,7 @@ import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.table.DBTable;
@@ -61,6 +66,7 @@ import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.view.DBViewBase;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -76,7 +82,6 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -293,7 +298,9 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                 return false;
             }
             Connection connection = this.connManager.connection();
-            return connection != null && !connection.isClosed() && connection.isValid(1);
+            // 走连接管理器校验：openGauss/Kingbase 驱动 isValid 存在 killTimerTask 互锁挂起风险，
+            // ShellJdbcConnManager 已对这些 URL 降级为 isClosed 判断，这里不能直接调驱动 isValid
+            return connection != null && this.connManager.isValid(connection);
         } catch (Throwable ex) {
             return false;
         }
@@ -308,8 +315,9 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         this.state.set(ShellConnState.CONNECTING);
         try {
             this.getConnManager().setConnectTimeout(Math.max(1, timeout / 1000));
+            // 同上：openGauss/Kingbase 不能直接调驱动 isValid，改走连接管理器的降级校验
             Connection connection = this.connection();
-            if (connection == null || !connection.isValid(Math.max(1, timeout / 1000))) {
+            if (connection == null || !this.getConnManager().isValid(connection)) {
                 throw new ShellException("JDBC connection is invalid");
             }
             // 预热元数据（顺带校验驱动可用）
@@ -730,9 +738,10 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 执行 SHOW CREATE TABLE/VIEW 并取 DDL 列
+     * 执行 SHOW CREATE TABLE/VIEW/FUNCTION/PROCEDURE 并取 DDL 列
      * <p>
-     * MySQL 系返回第 2 列（Create Table/Create View），单列驱动（如 ClickHouse）取第 1 列。
+     * 优先匹配列标签以 {@code create } 开头的列（如 Create Table/Create View/Create Function/Create Procedure），
+     * 其次回退第 2 列（MySQL 系 Create Table/View）、第 1 列（单列驱动如 ClickHouse）。
      *
      * @param connection 连接
      * @param sql        SQL
@@ -742,18 +751,35 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         try (Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(sql)) {
             if (resultSet.next()) {
-                int count = resultSet.getMetaData().getColumnCount();
-                if (count >= 2) {
-                    String value = resultSet.getString(2);
-                    if (StringUtil.isNotBlank(value)) {
+                ResultSetMetaData metaData = resultSet.getMetaData();
+                int count = metaData.getColumnCount();
+                String second = null;
+                String first = null;
+                for (int index = 1; index <= count; index++) {
+                    String value = resultSet.getString(index);
+                    if (StringUtil.isBlank(value)) {
+                        continue;
+                    }
+                    String label = null;
+                    try {
+                        label = metaData.getColumnLabel(index);
+                    } catch (Exception ignored) {
+                    }
+                    if (StringUtil.isNotBlank(label)
+                            && label.trim().toLowerCase(Locale.ROOT).startsWith("create ")) {
                         return value;
+                    }
+                    if (index == 2) {
+                        second = value;
+                    } else if (index == 1) {
+                        first = value;
                     }
                 }
-                if (count >= 1) {
-                    String value = resultSet.getString(1);
-                    if (StringUtil.isNotBlank(value)) {
-                        return value;
-                    }
+                if (StringUtil.isNotBlank(second)) {
+                    return second;
+                }
+                if (StringUtil.isNotBlank(first)) {
+                    return first;
                 }
             }
         } catch (Exception ex) {
@@ -1081,7 +1107,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             Set<String> primaryKeys = new HashSet<>(this.selectPrimaryKeys(catalog, schema, tableName));
             try (ResultSet resultSet = metaData.getColumns(catalog, schema, tableName, "%")) {
                 while (resultSet.next()) {
-                    DBColumnBase column = new DBColumnBase(DBDialect.JDBC);
+                    JdbcColumn column = new JdbcColumn();
                     String columnName = getString(resultSet, "COLUMN_NAME");
                     String typeName = getString(resultSet, "TYPE_NAME");
                     Integer dataType = getInt(resultSet, "DATA_TYPE");
@@ -1091,7 +1117,8 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     column.setName(columnName);
                     column.setType(ShellJdbcColumnUtil.normalizeType(typeName));
                     if (dataType != null) {
-                        column.setTypeCode(String.valueOf(dataType));
+                        // 字段能力按 JDBC 标准类型码动态推导，不再按方言枚举类型名
+                        column.setJdbcType(dataType);
                     }
                     Integer size = ShellJdbcColumnUtil.parseSize(typeName);
                     if (size == null) {
@@ -1111,6 +1138,9 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                         column.setDbName(catalog);
                     }
                     column.setSchema(getString(resultSet, "TABLE_SCHEM"));
+                    if (StringUtil.isBlank(column.getSchema())) {
+                        column.setSchema(schema);
+                    }
                     column.setTableName(getString(resultSet, "TABLE_NAME"));
                     if (StringUtil.isBlank(column.getTableName())) {
                         column.setTableName(tableName);
@@ -1556,11 +1586,25 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     /**
      * 例程 SQL 元数据行
      *
-     * @param name         例程名称
-     * @param specificName 具体名称
-     * @param definition   例程定义
+     * @param name             例程名称
+     * @param specificName     具体名称
+     * @param definition       例程定义
+     * @param schema           模式或库名称
+     * @param catalog          目录名称
+     * @param dataType         返回数据类型
+     * @param dtdIdentifier    完整返回类型标识
+     * @param routineBody      例程体类型（SQL/EXTERNAL）
+     * @param externalLanguage 外部语言
+     * @param isDeterministic  是否确定性
+     * @param sqlDataAccess    SQL 数据访问特征
+     * @param securityType     安全性
+     * @param comment          注释
      */
-    private record JdbcRoutineRow(String name, String specificName, String definition) {
+    private record JdbcRoutineRow(String name, String specificName, String definition,
+                                  String schema, String catalog, String dataType,
+                                  String dtdIdentifier, String routineBody,
+                                  String externalLanguage, String isDeterministic,
+                                  String sqlDataAccess, String securityType, String comment) {
     }
 
     /**
@@ -1593,32 +1637,45 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      */
     private List<JdbcRoutineRow> selectRoutineRows(String catalog, String schema, String routineType) {
         List<JdbcRoutineRow> rows = new ArrayList<>();
+        String scope = this.routineScope(catalog, schema);
         try {
             Connection connection = this.connection(catalog, schema);
-            StringBuilder sql = new StringBuilder("""
-                    SELECT ROUTINE_NAME, SPECIFIC_NAME, ROUTINE_DEFINITION
-                    FROM INFORMATION_SCHEMA.ROUTINES
-                    WHERE ROUTINE_TYPE = ?""");
-            List<Object> args = new ArrayList<>();
-            args.add(routineType);
-            String scope = this.routineScope(catalog, schema);
-            if (StringUtil.isNotBlank(scope)) {
-                sql.append(" AND ROUTINE_SCHEMA = ?");
-                args.add(scope);
-            }
-            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
-                for (int i = 0; i < args.size(); i++) {
-                    statement.setObject(i + 1, args.get(i));
-                }
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT * FROM INFORMATION_SCHEMA.ROUTINES WHERE ROUTINE_TYPE = ?")) {
+                statement.setString(1, routineType);
+                // 标准 SQL 作用域过滤在 SQL 内完成会因个别视图缺少 ROUTINE_SCHEMA 列而整体失败，
+                // 改为在结果集上按列可用性过滤
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
                         String name = getString(resultSet, "ROUTINE_NAME");
                         if (StringUtil.isBlank(name)) {
                             continue;
                         }
+                        String rowSchema = getString(resultSet, "ROUTINE_SCHEMA");
+                        if (StringUtil.isBlank(rowSchema)) {
+                            rowSchema = getString(resultSet, "SPECIFIC_SCHEMA");
+                        }
+                        if (StringUtil.isNotBlank(scope) && StringUtil.isNotBlank(rowSchema)
+                                && !StringUtil.equalsIgnoreCase(scope, rowSchema)) {
+                            continue;
+                        }
+                        String rowCatalog = getString(resultSet, "ROUTINE_CATALOG");
+                        if (StringUtil.isBlank(rowCatalog)) {
+                            rowCatalog = getString(resultSet, "SPECIFIC_CATALOG");
+                        }
                         rows.add(new JdbcRoutineRow(name,
                                 getString(resultSet, "SPECIFIC_NAME"),
-                                getString(resultSet, "ROUTINE_DEFINITION")));
+                                getString(resultSet, "ROUTINE_DEFINITION"),
+                                rowSchema,
+                                rowCatalog,
+                                getString(resultSet, "DATA_TYPE"),
+                                getString(resultSet, "DTD_IDENTIFIER"),
+                                getString(resultSet, "ROUTINE_BODY"),
+                                getString(resultSet, "EXTERNAL_LANGUAGE"),
+                                getString(resultSet, "IS_DETERMINISTIC"),
+                                getString(resultSet, "SQL_DATA_ACCESS"),
+                                getString(resultSet, "SECURITY_TYPE"),
+                                getString(resultSet, "ROUTINE_COMMENT")));
                     }
                 }
             }
@@ -1695,6 +1752,560 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return false;
     }
 
+    /**
+     * 查找匹配的例程 SQL 元数据行
+     *
+     * @param rows         元数据行列表
+     * @param name         例程名称
+     * @param specificName 具体名称
+     * @return 匹配行，未找到返回 null
+     */
+    private static JdbcRoutineRow findRoutineRow(List<JdbcRoutineRow> rows, String name, String specificName) {
+        String key = routineKey(name, specificName);
+        for (JdbcRoutineRow row : rows) {
+            if (key.equals(routineKey(row.name(), row.specificName()))) {
+                return row;
+            }
+        }
+        if (StringUtil.isNotBlank(specificName)) {
+            for (JdbcRoutineRow row : rows) {
+                if (StringUtil.equalsIgnoreCase(row.name(), name)
+                        && StringUtil.equalsIgnoreCase(row.specificName(), specificName)) {
+                    return row;
+                }
+            }
+        } else {
+            for (JdbcRoutineRow row : rows) {
+                if (StringUtil.equalsIgnoreCase(row.name(), name)) {
+                    return row;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 例程参数元数据行
+     *
+     * @param ordinal 序号（0 表示返回值）
+     * @param mode    参数模式
+     * @param name    参数名称
+     * @param type    参数类型
+     * @param result  是否返回值
+     */
+    private record JdbcRoutineParamRow(int ordinal, String mode, String name, String type, boolean result) {
+    }
+
+    /**
+     * 补全例程创建语句（DDL）
+     * <p>
+     * 仅在完整查询（full=true，如信息页）时调用：优先使用数据库原生 DDL，
+     * 其次识别完整 CREATE 定义，最后按标准 SQL/JDBC 元数据合成。
+     *
+     * @param catalog      目标库
+     * @param schema       目标模式
+     * @param routineName  例程名称
+     * @param specificName 具体名称
+     * @param routineType  例程类型（FUNCTION/PROCEDURE）
+     * @param row          标准 SQL 元数据行（可为空）
+     * @param routine      例程对象
+     */
+    private void fillRoutineDdl(String catalog, String schema, String routineName, String specificName,
+                                String routineType, JdbcRoutineRow row, DBRoutine routine) {
+        if (routine == null || StringUtil.isBlank(routineName)
+                || StringUtil.isNotBlank(routine.getCreateDefinition())) {
+            return;
+        }
+        try {
+            String routineCatalog = StringUtil.isNotBlank(catalog) ? catalog
+                    : (row != null && StringUtil.isNotBlank(row.catalog()) ? row.catalog() : null);
+            String routineSchema = StringUtil.isNotBlank(schema) ? schema
+                    : (row != null && StringUtil.isNotBlank(row.schema()) ? row.schema() : null);
+            // MySQL 等无独立模式层级：ROUTINE_SCHEMA 即库名，与 catalog 相同，不作为独立模式处理
+            if (StringUtil.isNotBlank(routineSchema) && StringUtil.isNotBlank(routineCatalog)
+                    && StringUtil.equalsIgnoreCase(routineSchema, routineCatalog)) {
+                routineSchema = null;
+            }
+            String scope = this.routineScope(routineCatalog, routineSchema);
+            String qualifiedName = StringUtil.isNotBlank(scope)
+                    ? this.qualified(null, scope, routineName)
+                    : this.quote(routineName);
+            Connection connection = this.connection(routineCatalog, routineSchema);
+            String product = productName(connection);
+            String ddl = null;
+            // 1. 原生 DDL：MySQL 系 SHOW CREATE，PostgreSQL 系 pg_get_functiondef
+            if (ShellJdbcRoutineDdlUtil.isMysqlLikeProduct(product)) {
+                String kind = "PROCEDURE".equalsIgnoreCase(routineType) ? "PROCEDURE" : "FUNCTION";
+                ddl = this.queryShowCreate(connection, "SHOW CREATE " + kind + " " + qualifiedName);
+            } else if (ShellJdbcRoutineDdlUtil.isPostgresLikeProduct(product)) {
+                ddl = this.postgresRoutineDdl(connection, scope, routineName, specificName);
+            }
+            // 2. 标准 SQL 定义已是完整 CREATE 语句（如 SQL Server）
+            String definition = StringUtil.isNotBlank(routine.getDefinition())
+                    ? routine.getDefinition()
+                    : (row == null ? null : row.definition());
+            if (StringUtil.isBlank(ddl) && ShellJdbcRoutineDdlUtil.isCreateRoutineDdl(definition)) {
+                ddl = ShellJdbcRoutineDdlUtil.normalizeCreateRoutineDdl(definition);
+            }
+            // 3. 标准 SQL/JDBC 元数据合成
+            if (StringUtil.isBlank(ddl)) {
+                List<JdbcRoutineParamRow> paramRows = this.selectRoutineParams(connection, routineCatalog,
+                        scope, routineName, specificName, routineType);
+                List<ShellJdbcRoutineDdlUtil.RoutineParam> params = new ArrayList<>();
+                String returnType = null;
+                for (JdbcRoutineParamRow paramRow : paramRows) {
+                    if (paramRow.result()) {
+                        if (StringUtil.isBlank(returnType)) {
+                            returnType = paramRow.type();
+                        }
+                    } else if (StringUtil.isNotBlank(paramRow.type())) {
+                        params.add(new ShellJdbcRoutineDdlUtil.RoutineParam(
+                                paramRow.mode(), paramRow.name(), paramRow.type()));
+                    }
+                }
+                if (StringUtil.isBlank(returnType)) {
+                    returnType = routineReturnType(row);
+                }
+                String language = row == null ? null : row.externalLanguage();
+                String deterministic = row == null ? null : row.isDeterministic();
+                String dataAccess = row == null ? null : row.sqlDataAccess();
+                String securityType = row == null ? null : row.securityType();
+                ddl = ShellJdbcRoutineDdlUtil.buildDdl(product, qualifiedName, routineType, params,
+                        returnType, definition, language, deterministic, dataAccess, securityType);
+            }
+            if (StringUtil.isNotBlank(ddl)) {
+                routine.setCreateDefinition(ddl);
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC routine DDL unavailable for {}: {}", routineName, ex.getMessage());
+        }
+    }
+
+    /**
+     * 查询 PostgreSQL 系例程 DDL
+     *
+     * @param connection   连接
+     * @param schema       模式名称
+     * @param routineName  例程名称
+     * @param specificName 具体名称（通常为 name_oid）
+     * @return DDL，无法获取时返回 null
+     */
+    private String postgresRoutineDdl(Connection connection, String schema, String routineName, String specificName) {
+        Long oid = parseRoutineOid(specificName, routineName);
+        if (oid != null) {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT pg_get_functiondef(oid) FROM pg_proc WHERE oid = ?")) {
+                statement.setLong(1, oid);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (resultSet.next()) {
+                        String ddl = resultSet.getString(1);
+                        if (StringUtil.isNotBlank(ddl)) {
+                            return ddl;
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                JulLog.debug("JDBC pg_get_functiondef unavailable for {}: {}", routineName, ex.getMessage());
+            }
+        }
+        try {
+            StringBuilder sql = new StringBuilder(
+                    "SELECT pg_get_functiondef(p.oid) FROM pg_proc p "
+                            + "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE p.proname = ?");
+            boolean hasSchema = StringUtil.isNotBlank(schema);
+            if (hasSchema) {
+                sql.append(" AND n.nspname = ?");
+            }
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                statement.setString(1, routineName);
+                if (hasSchema) {
+                    statement.setString(2, schema);
+                }
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        String ddl = resultSet.getString(1);
+                        if (StringUtil.isNotBlank(ddl)) {
+                            return ddl;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC pg_get_functiondef unavailable for {}: {}", routineName, ex.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 从具体名称解析 PostgreSQL 系例程 OID（specificName 形如 name_oid）
+     *
+     * @param specificName 具体名称
+     * @param routineName  例程名称
+     * @return OID，无法解析返回 null
+     */
+    private static Long parseRoutineOid(String specificName, String routineName) {
+        if (StringUtil.isBlank(specificName) || StringUtil.isBlank(routineName)) {
+            return null;
+        }
+        String prefix = routineName + "_";
+        if (!specificName.regionMatches(true, 0, prefix, 0, prefix.length())
+                || specificName.length() <= prefix.length()) {
+            return null;
+        }
+        String digits = specificName.substring(prefix.length());
+        if (digits.length() > 18) {
+            return null;
+        }
+        for (int i = 0; i < digits.length(); i++) {
+            if (!Character.isDigit(digits.charAt(i))) {
+                return null;
+            }
+        }
+        try {
+            return Long.parseLong(digits);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * 查询例程参数（返回值与入参/出参）
+     * <p>
+     * 优先读取标准 SQL {@code INFORMATION_SCHEMA.PARAMETERS}，缺失时回退标准 JDBC
+     * {@code DatabaseMetaData#getFunctionColumns/getProcedureColumns}；函数缺少返回值行时
+     * 再由 JDBC 元数据补齐返回类型。
+     *
+     * @param connection   连接
+     * @param catalog      目标库
+     * @param schema       模式名称
+     * @param routineName  例程名称
+     * @param specificName 具体名称
+     * @param routineType  例程类型（FUNCTION/PROCEDURE）
+     * @return 参数行列表
+     */
+    private List<JdbcRoutineParamRow> selectRoutineParams(Connection connection, String catalog, String schema,
+                                                         String routineName, String specificName, String routineType) {
+        List<JdbcRoutineParamRow> rows = this.selectRoutineParamsFromSql(connection, schema,
+                routineName, specificName, routineType);
+        boolean function = !"PROCEDURE".equalsIgnoreCase(routineType);
+        boolean lacksReturn = function && rows.stream().noneMatch(JdbcRoutineParamRow::result);
+        if (rows.isEmpty() || lacksReturn) {
+            List<JdbcRoutineParamRow> jdbcRows = this.selectRoutineParamsFromJdbc(connection, catalog, schema,
+                    routineName, specificName, routineType);
+            if (rows.isEmpty()) {
+                rows = jdbcRows;
+            } else if (lacksReturn) {
+                for (JdbcRoutineParamRow jdbcRow : jdbcRows) {
+                    if (jdbcRow.result()) {
+                        rows.add(0, jdbcRow);
+                        break;
+                    }
+                }
+            }
+        }
+        rows.sort(Comparator.comparingInt(JdbcRoutineParamRow::ordinal));
+        return rows;
+    }
+
+    /**
+     * 通过标准 SQL {@code INFORMATION_SCHEMA.PARAMETERS} 查询例程参数
+     *
+     * @param connection   连接
+     * @param schema       模式名称
+     * @param routineName  例程名称
+     * @param specificName 具体名称
+     * @param routineType  例程类型
+     * @return 参数行列表
+     */
+    private List<JdbcRoutineParamRow> selectRoutineParamsFromSql(Connection connection, String schema,
+                                                                String routineName, String specificName,
+                                                                String routineType) {
+        List<JdbcRoutineParamRow> rows = new ArrayList<>();
+        String target = StringUtil.isNotBlank(specificName) ? specificName : routineName;
+        if (StringUtil.isBlank(target)) {
+            return rows;
+        }
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT * FROM INFORMATION_SCHEMA.PARAMETERS WHERE SPECIFIC_NAME = ?")) {
+            statement.setString(1, target);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String rowSchema = getString(resultSet, "SPECIFIC_SCHEMA");
+                    if (StringUtil.isNotBlank(schema) && StringUtil.isNotBlank(rowSchema)
+                            && !StringUtil.equalsIgnoreCase(schema, rowSchema)) {
+                        continue;
+                    }
+                    String rowType = getString(resultSet, "ROUTINE_TYPE");
+                    if (StringUtil.isNotBlank(rowType) && StringUtil.isNotBlank(routineType)
+                            && !StringUtil.equalsIgnoreCase(rowType, routineType)) {
+                        continue;
+                    }
+                    Integer ordinal = getInt(resultSet, "ORDINAL_POSITION");
+                    int order = ordinal == null ? 0 : ordinal;
+                    String mode = getString(resultSet, "PARAMETER_MODE");
+                    String name = getString(resultSet, "PARAMETER_NAME");
+                    String type = routineParameterType(resultSet);
+                    String isResult = getString(resultSet, "IS_RESULT");
+                    boolean result = "YES".equalsIgnoreCase(isResult)
+                            || (order == 0 && StringUtil.isBlank(mode) && StringUtil.isBlank(name));
+                    if (StringUtil.isBlank(type)) {
+                        continue;
+                    }
+                    rows.add(new JdbcRoutineParamRow(order, mode, name, type, result));
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC INFORMATION_SCHEMA.PARAMETERS unavailable: {}", ex.getMessage());
+        }
+        rows.sort(Comparator.comparingInt(JdbcRoutineParamRow::ordinal));
+        return rows;
+    }
+
+    /**
+     * 通过标准 JDBC 元数据查询例程参数
+     *
+     * @param connection   连接
+     * @param catalog      目标库
+     * @param schema       模式名称
+     * @param routineName  例程名称
+     * @param specificName 具体名称
+     * @param routineType  例程类型
+     * @return 参数行列表
+     */
+    private List<JdbcRoutineParamRow> selectRoutineParamsFromJdbc(Connection connection, String catalog,
+                                                                 String schema, String routineName,
+                                                                 String specificName, String routineType) {
+        List<JdbcRoutineParamRow> rows = new ArrayList<>();
+        boolean function = !"PROCEDURE".equalsIgnoreCase(routineType);
+        try {
+            DatabaseMetaData metaData = connection.getMetaData();
+            ResultSet resultSet = function
+                    ? metaData.getFunctionColumns(catalog, schema, routineName, "%")
+                    : metaData.getProcedureColumns(catalog, schema, routineName, "%");
+            if (resultSet == null) {
+                return rows;
+            }
+            try (resultSet) {
+                while (resultSet.next()) {
+                    String rowSpecific = getString(resultSet, "SPECIFIC_NAME");
+                    if (StringUtil.isNotBlank(specificName) && StringUtil.isNotBlank(rowSpecific)
+                            && !StringUtil.equalsIgnoreCase(specificName, rowSpecific)) {
+                        continue;
+                    }
+                    Integer columnTypeValue = getInt(resultSet, "COLUMN_TYPE");
+                    int columnType = columnTypeValue == null ? -1 : columnTypeValue;
+                    Integer ordinal = getInt(resultSet, "ORDINAL_POSITION");
+                    int order = ordinal == null ? 0 : ordinal;
+                    String name = getString(resultSet, "COLUMN_NAME");
+                    String type = jdbcColumnType(getString(resultSet, "TYPE_NAME"),
+                            getInt(resultSet, "DATA_TYPE"), getInt(resultSet, "PRECISION"),
+                            getInt(resultSet, "LENGTH"), getInt(resultSet, "SCALE"));
+                    if (StringUtil.isBlank(type)) {
+                        continue;
+                    }
+                    if (function) {
+                        if (columnType == DatabaseMetaData.functionReturn) {
+                            rows.add(new JdbcRoutineParamRow(0, null, name, type, true));
+                            continue;
+                        }
+                        if (columnType == DatabaseMetaData.functionColumnResult) {
+                            continue;
+                        }
+                        String mode = switch (columnType) {
+                            case DatabaseMetaData.functionColumnIn -> "IN";
+                            case DatabaseMetaData.functionColumnInOut -> "INOUT";
+                            case DatabaseMetaData.functionColumnOut -> "OUT";
+                            default -> null;
+                        };
+                        rows.add(new JdbcRoutineParamRow(order, mode, name, type, false));
+                    } else {
+                        if (columnType == DatabaseMetaData.procedureColumnReturn
+                                || columnType == DatabaseMetaData.procedureColumnResult) {
+                            continue;
+                        }
+                        String mode = switch (columnType) {
+                            case DatabaseMetaData.procedureColumnIn -> "IN";
+                            case DatabaseMetaData.procedureColumnInOut -> "INOUT";
+                            case DatabaseMetaData.procedureColumnOut -> "OUT";
+                            default -> null;
+                        };
+                        rows.add(new JdbcRoutineParamRow(order, mode, name, type, false));
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC routine parameter metadata unavailable for {}: {}", routineName, ex.getMessage());
+        }
+        rows.sort(Comparator.comparingInt(JdbcRoutineParamRow::ordinal));
+        return rows;
+    }
+
+    /**
+     * 读取标准 SQL 参数行中的类型文本
+     *
+     * @param resultSet 结果集
+     * @return 类型文本
+     */
+    private static String routineParameterType(ResultSet resultSet) {
+        String dtd = getString(resultSet, "DTD_IDENTIFIER");
+        // PostgreSQL 的 DTD_IDENTIFIER 返回的是序号（纯数字），不能当作类型
+        if (StringUtil.isNotBlank(dtd) && dtd.chars().anyMatch(Character::isLetter)) {
+            return dtd.trim();
+        }
+        String dataType = getString(resultSet, "DATA_TYPE");
+        String udt = getString(resultSet, "USER_DEFINED_TYPE_NAME");
+        if (StringUtil.isBlank(udt)) {
+            udt = getString(resultSet, "UDT_NAME");
+        }
+        String base;
+        if (StringUtil.isNotBlank(dataType) && !"USER-DEFINED".equalsIgnoreCase(dataType.trim())) {
+            base = dataType.trim();
+        } else if (StringUtil.isNotBlank(udt)) {
+            base = udt.trim();
+        } else if (StringUtil.isNotBlank(dataType)) {
+            base = dataType.trim();
+        } else {
+            return null;
+        }
+        return appendSqlTypeSize(base, resultSet);
+    }
+
+    /**
+     * 按标准 SQL 参数列补齐类型长度/精度
+     *
+     * @param base      基础类型
+     * @param resultSet 结果集
+     * @return 类型文本
+     */
+    private static String appendSqlTypeSize(String base, ResultSet resultSet) {
+        if (StringUtil.isBlank(base) || base.indexOf('(') >= 0) {
+            return base;
+        }
+        String upper = base.toUpperCase(Locale.ROOT);
+        if (upper.contains("CHAR") || upper.contains("BINARY")) {
+            Integer length = getInt(resultSet, "CHARACTER_MAXIMUM_LENGTH");
+            if (length != null && length > 0 && length < 1_000_000_000) {
+                return base + "(" + length + ")";
+            }
+        } else if (upper.equals("NUMERIC") || upper.equals("DECIMAL")
+                || upper.equals("DEC") || upper.equals("NUMBER")) {
+            Integer precision = getInt(resultSet, "NUMERIC_PRECISION");
+            Integer scale = getInt(resultSet, "NUMERIC_SCALE");
+            if (precision != null && precision > 0) {
+                return base + "(" + precision + (scale != null && scale > 0 ? ", " + scale : "") + ")";
+            }
+        }
+        return base;
+    }
+
+    /**
+     * 通过标准 JDBC 列元数据生成类型文本
+     *
+     * @param typeName  类型名称
+     * @param dataType  JDBC 类型码
+     * @param precision 精度
+     * @param length    长度
+     * @param scale     小数位
+     * @return 类型文本
+     */
+    private static String jdbcColumnType(String typeName, Integer dataType, Integer precision,
+                                         Integer length, Integer scale) {
+        String type = typeName == null ? null : typeName.trim();
+        if (StringUtil.isBlank(type)) {
+            type = jdbcTypeName(dataType);
+        }
+        if (StringUtil.isBlank(type)) {
+            return null;
+        }
+        if (type.indexOf('(') >= 0) {
+            return type;
+        }
+        String upper = type.toUpperCase(Locale.ROOT);
+        if (upper.startsWith("_")) {
+            // PostgreSQL 数组类型在 JDBC 中可能返回内部名（如 _int4）
+            String element = jdbcColumnType(type.substring(1), dataType, precision, length, scale);
+            return element == null ? type : element + "[]";
+        }
+        if ((upper.contains("CHAR") || upper.contains("BINARY"))
+                && !upper.contains("LOB") && !upper.contains("TEXT")) {
+            Integer size = length != null && length > 0 ? length : precision;
+            if (size != null && size > 0 && size < 1_000_000_000) {
+                return type + "(" + size + ")";
+            }
+        } else if (upper.equals("NUMERIC") || upper.equals("DECIMAL")
+                || upper.equals("DEC") || upper.equals("NUMBER")) {
+            if (precision != null && precision > 0) {
+                return type + "(" + precision + (scale != null && scale > 0 ? ", " + scale : "") + ")";
+            }
+        }
+        return type;
+    }
+
+    /**
+     * JDBC 类型码映射为标准类型名
+     *
+     * @param dataType JDBC 类型码
+     * @return 类型名
+     */
+    private static String jdbcTypeName(Integer dataType) {
+        if (dataType == null) {
+            return null;
+        }
+        return switch (dataType) {
+            case Types.CHAR -> "CHAR";
+            case Types.VARCHAR -> "VARCHAR";
+            case Types.LONGVARCHAR -> "LONGVARCHAR";
+            case Types.NCHAR -> "NCHAR";
+            case Types.NVARCHAR -> "NVARCHAR";
+            case Types.LONGNVARCHAR -> "LONGNVARCHAR";
+            case Types.CLOB -> "CLOB";
+            case Types.NCLOB -> "NCLOB";
+            case Types.NUMERIC -> "NUMERIC";
+            case Types.DECIMAL -> "DECIMAL";
+            case Types.INTEGER -> "INTEGER";
+            case Types.SMALLINT -> "SMALLINT";
+            case Types.TINYINT -> "TINYINT";
+            case Types.BIGINT -> "BIGINT";
+            case Types.REAL -> "REAL";
+            case Types.FLOAT -> "FLOAT";
+            case Types.DOUBLE -> "DOUBLE";
+            case Types.BOOLEAN -> "BOOLEAN";
+            case Types.BIT -> "BIT";
+            case Types.DATE -> "DATE";
+            case Types.TIME -> "TIME";
+            case Types.TIME_WITH_TIMEZONE -> "TIME WITH TIME ZONE";
+            case Types.TIMESTAMP -> "TIMESTAMP";
+            case Types.TIMESTAMP_WITH_TIMEZONE -> "TIMESTAMP WITH TIME ZONE";
+            case Types.BINARY -> "BINARY";
+            case Types.VARBINARY -> "VARBINARY";
+            case Types.LONGVARBINARY -> "LONGVARBINARY";
+            case Types.BLOB -> "BLOB";
+            case Types.ARRAY -> "ARRAY";
+            default -> null;
+        };
+    }
+
+    /**
+     * 从标准 SQL 例程行提取返回类型兜底值
+     *
+     * @param row 例程行
+     * @return 返回类型
+     */
+    private static String routineReturnType(JdbcRoutineRow row) {
+        if (row == null) {
+            return null;
+        }
+        String dtd = row.dtdIdentifier();
+        if (StringUtil.isNotBlank(dtd) && dtd.chars().anyMatch(Character::isLetter)) {
+            return dtd.trim();
+        }
+        String dataType = row.dataType();
+        if (StringUtil.isBlank(dataType) || "USER-DEFINED".equalsIgnoreCase(dataType.trim())) {
+            return null;
+        }
+        return dataType.trim();
+    }
+
     @SuppressWarnings("unchecked")
     @Override
     public <T extends DBFunction> List<T> selectFunctions(DBFunctionSelectParam param) {
@@ -1762,6 +2373,14 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(param.getSpecificName())
                     && !StringUtil.equalsIgnoreCase(param.getSpecificName(), function.getSpecificName())) {
                 continue;
+            }
+            if (param.isFull()) {
+                JdbcRoutineRow routineRow = findRoutineRow(functionRows, function.getName(),
+                        function.getSpecificName());
+                this.fillRoutineDdl(
+                        StringUtil.isNotBlank(function.getDbName()) ? function.getDbName() : catalog,
+                        StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : schema,
+                        function.getName(), function.getSpecificName(), "FUNCTION", routineRow, function);
             }
             functions.add(function);
         }
@@ -1857,6 +2476,14 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(param.getSpecificName())
                     && !StringUtil.equalsIgnoreCase(param.getSpecificName(), procedure.getSpecificName())) {
                 continue;
+            }
+            if (param.isFull()) {
+                JdbcRoutineRow routineRow = findRoutineRow(procedureRows, procedure.getName(),
+                        procedure.getSpecificName());
+                this.fillRoutineDdl(
+                        StringUtil.isNotBlank(procedure.getDbName()) ? procedure.getDbName() : catalog,
+                        StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : schema,
+                        procedure.getName(), procedure.getSpecificName(), "PROCEDURE", routineRow, procedure);
             }
             procedures.add(procedure);
         }
@@ -2314,6 +2941,21 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return this.quote(tableName);
     }
 
+    /**
+     * 获取表的限定引用名称（SQL 中使用）
+     * <p>
+     * 作用域为库或「库.模式」：有模式时只输出「模式.表」，无模式时输出「库.表」，
+     * 标识符引号取自当前连接的驱动元数据，供数据导出、导入等生成通用 SQL 复用。
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 限定引用名称
+     */
+    public String qualifiedTableName(String database, String schema, String tableName) {
+        return this.tableQualified(database, schema, tableName);
+    }
+
     @Override
     public List<JdbcRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
         List<DBColumn> columns = param.columns();
@@ -2337,6 +2979,11 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             long limit = param.hasPageControl() && param.getLimit() != null ? param.getLimit() : -1L;
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
+                // 已分页时限制驱动最多返回 start+limit 行，避免大表深分页从结果集头部全量遍历
+                long maxRows = limit > 0 ? start + limit : -1;
+                if (maxRows > 0 && maxRows <= Integer.MAX_VALUE) {
+                    statement.setMaxRows((int) maxRows);
+                }
                 long index = 0;
                 while (resultSet.next()) {
                     if (index < start) {
@@ -2400,7 +3047,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(param.getDbName(), param.getSchema());
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (useKey && keyValue != null) {
-                    statement.setObject(1, keyValue);
+                    ShellJdbcValueUtil.bind(statement, param.getPrimaryKey().getColumn(), keyValue, 1);
                 }
                 try (ResultSet resultSet = statement.executeQuery()) {
                     if (!resultSet.next()) {
@@ -2451,10 +3098,11 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     /**
      * 字段值条目
      *
-     * @param column 字段
+     * @param column 字段名称
      * @param value  值
+     * @param field  字段元数据（用于按字段能力规整参数类型），可为 null
      */
-    private record JdbcColumnValue(String column, Object value) {
+    private record JdbcColumnValue(String column, Object value, DBColumn field) {
     }
 
     /**
@@ -2483,19 +3131,132 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 常规文本类型名（这些列直接绑定字符串即可，无需 PostgreSQL 显式类型转换）
+     */
+    private static final Set<String> PLAIN_TEXT_TYPES = Set.of(
+            "CHAR", "CHARACTER", "VARCHAR", "VARCHAR2", "NVARCHAR", "NVARCHAR2", "NCHAR",
+            "CHARACTER VARYING", "NATIONAL CHARACTER", "NATIONAL CHARACTER VARYING",
+            "TEXT", "TINYTEXT", "MEDIUMTEXT", "LONGTEXT", "CLOB", "NCLOB",
+            "LONGVARCHAR", "LONGNVARCHAR", "STRING", "SYMBOL");
+
+    /**
+     * 生成字段值的参数占位符。
+     * <p>
+     * PostgreSQL 系（PostgreSQL/Kingbase/openGauss）对参数类型校验严格：以字符串绑定的参数
+     * 按 character varying 发送，写入 json/jsonb、枚举、UUID、位串等列时会报
+     * "expression is of type character varying"。这类列以及数值/日期等文本解析失败的情况
+     * 显式 CAST 到列类型，由数据库按列类型解析；常规文本列与其他数据库仍使用裸 {@code ?}。
+     *
+     * @param connection 当前连接
+     * @param item       字段值条目
+     * @return 占位符
+     */
+    private String valuePlaceholder(Connection connection, JdbcColumnValue item) {
+        if (connection == null || item == null || item.field() == null) {
+            return "?";
+        }
+        Object value = ShellJdbcValueUtil.normalizeValue(item.field(), item.value());
+        if (!(value instanceof CharSequence) || !productMatches(productName(connection),
+                "postgresql", "kingbase", "opengauss")) {
+            return "?";
+        }
+        DBColumn column = item.field();
+        String type = column.getType();
+        if (StringUtil.isBlank(type)) {
+            return "?";
+        }
+        if ((column.supportString() || column.supportText())
+                && PLAIN_TEXT_TYPES.contains(ShellJdbcColumnUtil.normalizeType(type))) {
+            return "?";
+        }
+        return "CAST(? AS " + type + ")";
+    }
+
+    /**
      * 将记录数据转换为字段值列表
      *
-     * @param recordData 记录数据
+     * @param recordData    记录数据
+     * @param skipGenerated 是否跳过生成列（写入值时不参与 INSERT/UPDATE SET；条件匹配时保留）
      * @return 字段值列表
      */
-    private List<JdbcColumnValue> recordValues(DBRecordData recordData) {
+    private List<JdbcColumnValue> recordValues(DBRecordData recordData, boolean skipGenerated) {
         List<JdbcColumnValue> values = new ArrayList<>();
         if (recordData != null) {
             for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
-                values.add(new JdbcColumnValue(entry.getKey().getName(), entry.getValue()));
+                DBColumn column = entry.getKey();
+                if (column == null) {
+                    continue;
+                }
+                if (skipGenerated && column.isGenerated()) {
+                    continue;
+                }
+                values.add(new JdbcColumnValue(column.getName(), entry.getValue(), column));
             }
         }
         return values;
+    }
+
+    /**
+     * 判断待插入字段值中是否包含指定字段。
+     *
+     * @param values 字段值列表
+     * @param column 字段名称
+     * @return 包含返回 true
+     */
+    private boolean hasColumnValue(List<JdbcColumnValue> values, String column) {
+        if (CollectionUtil.isEmpty(values) || StringUtil.isBlank(column)) {
+            return false;
+        }
+        for (JdbcColumnValue item : values) {
+            if (StringUtil.equalsIgnoreCase(item.column(), column)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 回读序列默认值刚生成的当前值。
+     * <p>
+     * 字段默认值为 {@code nextval(...)} 时，插入语句省略该字段，主键由数据库序列生成；
+     * 部分 JDBC 驱动（如 KingbaseES）既不支持 {@code RETURN_GENERATED_KEYS}
+     * 也会破坏更新计数，但支持在同一连接上用 {@code currval(...)} 取回本会话刚分配的值。
+     * 这里沿用元数据中的参数原文执行 {@code currval}，失败时再用同一会话的
+     * {@code lastval()} 兜底，均失败则返回 null，不影响已成功插入的数据。
+     *
+     * @param connection 当前连接
+     * @param column     主键字段（携带默认值定义）
+     * @return 生成的当前序列值，无法取得时返回 null
+     */
+    private Object selectSequenceCurrentValue(Connection connection, DBColumn column) {
+        if (connection == null || column == null) {
+            return null;
+        }
+        String argument = ShellJdbcDefaultValueUtil.nextvalArgument(column.getDefaultValue());
+        if (StringUtil.isBlank(argument)) {
+            return null;
+        }
+        String sql = "SELECT currval(" + argument + ")";
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            if (resultSet.next()) {
+                Object value = resultSet.getObject(1);
+                if (value != null) {
+                    return value;
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC currval failed for {}: {}", column.getName(), ex.getMessage());
+        }
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery("SELECT lastval()")) {
+            if (resultSet.next()) {
+                return resultSet.getObject(1);
+            }
+        } catch (Exception ex) {
+            JulLog.debug("JDBC lastval failed for {}: {}", column.getName(), ex.getMessage());
+        }
+        return null;
     }
 
     @Override
@@ -2504,7 +3265,8 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             return 0;
         }
         try {
-            List<JdbcColumnValue> values = this.recordValues(param.getRecord());
+            List<JdbcColumnValue> values = this.recordValues(param.getRecord(), true);
+            Connection connection = this.connection(param.getDbName(), param.getSchema());
             String table = this.tableQualified(param.getDbName(), param.getSchema(), param.getTableName());
             String sql;
             if (values.isEmpty()) {
@@ -2512,19 +3274,46 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             } else {
                 String columns = values.stream().map(item -> this.quote(item.column()))
                         .collect(Collectors.joining(", "));
-                String placeholders = String.join(", ", Collections.nCopies(values.size(), "?"));
+                String placeholders = values.stream().map(item -> this.valuePlaceholder(connection, item))
+                        .collect(Collectors.joining(", "));
                 sql = "INSERT INTO " + table + " (" + columns + ") VALUES (" + placeholders + ")";
             }
             this.printSql(sql);
-            Connection connection = this.connection(param.getDbName(), param.getSchema());
-            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            DBRecordPrimaryKey<?> primaryKey = param.getPrimaryKey();
+            DBColumn primaryKeyColumn = primaryKey == null ? null : primaryKey.getColumn();
+            String primaryKeyName = primaryKey == null ? null : primaryKey.getColumnName();
+            // 主键字段未出现在 INSERT 字段里且尚无主键值时，需要回读数据库生成的主键
+            boolean keyOmitted = primaryKey != null && StringUtil.isNotBlank(primaryKeyName)
+                    && !this.hasColumnValue(values, primaryKeyName);
+            boolean needKey = keyOmitted && primaryKey.data() == null;
+            boolean sequenceDefault = needKey && primaryKeyColumn != null
+                    && ShellJdbcDefaultValueUtil.isNextval(primaryKeyColumn.getDefaultValue());
+            // 序列默认值不使用 RETURN_GENERATED_KEYS：部分驱动带该标记执行插入会返回错误的更新计数，
+            // 且 getGeneratedKeys 不可用；改由插入后在同一连接上回读 currval。
+            boolean returnGeneratedKeys = needKey && !sequenceDefault;
+            try (PreparedStatement statement = returnGeneratedKeys
+                    ? connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
+                    : connection.prepareStatement(sql)) {
                 int index = 1;
                 for (JdbcColumnValue value : values) {
-                    statement.setObject(index++, value.value());
+                    ShellJdbcValueUtil.bind(statement, value.field(), value.value(), index++);
                 }
                 int count = statement.executeUpdate();
-                if (param.getPrimaryKey() != null && param.getPrimaryKey().shouldReturnData()) {
-                    param.getPrimaryKey().setReturnData(this.getGeneratedKeys(statement));
+                if (needKey) {
+                    Object newId = null;
+                    if (sequenceDefault) {
+                        newId = this.selectSequenceCurrentValue(connection, primaryKeyColumn);
+                    } else {
+                        try {
+                            newId = this.getGeneratedKeys(statement);
+                        } catch (Exception ex) {
+                            // 生成键读取失败不能影响已成功插入的数据，后续按主键刷新失败时仅保留原值。
+                            JulLog.debug("JDBC getGeneratedKeys failed: {}", ex.getMessage());
+                        }
+                    }
+                    if (newId != null) {
+                        primaryKey.setReturnData(newId);
+                    }
                 }
                 return count;
             }
@@ -2533,45 +3322,121 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 按字段值映射插入单行数据（数据导入用）。
+     * <p>
+     * 与记录页保存复用同一套类型化参数绑定（{@link ShellJdbcValueUtil#bind}）与占位符规则，
+     * 不拼接字符串字面量，避免导入文本在日期、JSON、二进制、货币等列上因字面量格式
+     * 与底层数据库方言不一致而失败；生成列与未提供值的自增/序列列自动跳过。
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param columns   目标表字段元数据
+     * @param values    字段值映射（键为字段名称，忽略大小写匹配）
+     * @return 影响行数
+     * @throws Exception 异常
+     */
+    public long insertRow(String database, String schema, String tableName,
+                          List<? extends DBColumn> columns, Map<String, Object> values) throws Exception {
+        List<JdbcColumnValue> items = new ArrayList<>();
+        if (CollectionUtil.isNotEmpty(columns)) {
+            for (DBColumn column : columns) {
+                if (column == null || column.isGenerated()) {
+                    continue;
+                }
+                Object value = getIgnoreCase(values, column.getName());
+                if (value == null && (column.isAutoIncrement()
+                        || ShellJdbcDefaultValueUtil.isNextval(column.getDefaultValue()))) {
+                    continue;
+                }
+                items.add(new JdbcColumnValue(column.getName(), value, column));
+            }
+        }
+        Connection connection = this.connection(database, schema);
+        String table = this.tableQualified(database, schema, tableName);
+        String sql;
+        if (items.isEmpty()) {
+            sql = "INSERT INTO " + table + " DEFAULT VALUES";
+        } else {
+            String names = items.stream().map(item -> this.quote(item.column()))
+                    .collect(Collectors.joining(", "));
+            String placeholders = items.stream().map(item -> this.valuePlaceholder(connection, item))
+                    .collect(Collectors.joining(", "));
+            sql = "INSERT INTO " + table + " (" + names + ") VALUES (" + placeholders + ")";
+        }
+        this.printSql(sql);
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            int index = 1;
+            for (JdbcColumnValue item : items) {
+                ShellJdbcValueUtil.bind(statement, item.field(), item.value(), index++);
+            }
+            return statement.executeUpdate();
+        }
+    }
+
+    /**
+     * 忽略大小写从映射中取值
+     *
+     * @param values 映射
+     * @param key    键
+     * @return 值，未找到返回 null
+     */
+    private static Object getIgnoreCase(Map<String, Object> values, String key) {
+        if (values == null || StringUtil.isBlank(key)) {
+            return null;
+        }
+        if (values.containsKey(key)) {
+            return values.get(key);
+        }
+        for (Map.Entry<String, Object> entry : values.entrySet()) {
+            if (StringUtil.equalsIgnoreCase(entry.getKey(), key)) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
     @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
         if (param == null || CollectionUtil.isEmpty(param.getUpdateRecord())) {
             return 0;
         }
-        List<JdbcColumnValue> values = this.recordValues(param.getUpdateRecord());
+        List<JdbcColumnValue> values = this.recordValues(param.getUpdateRecord(), true);
         if (values.isEmpty()) {
             return 0;
         }
         List<JdbcColumnValue> conditions = new ArrayList<>();
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
             conditions.add(new JdbcColumnValue(param.getPrimaryKey().getColumnName(),
-                    param.getPrimaryKey().originalData()));
+                    param.getPrimaryKey().originalData(), param.getPrimaryKey().getColumn()));
         } else if (param.getRecord() != null) {
-            conditions.addAll(this.recordValues(param.getRecord()));
+            conditions.addAll(this.recordValues(param.getRecord(), false));
         }
         if (conditions.isEmpty()) {
             throw new IllegalArgumentException("JDBC update condition is empty");
         }
         try {
             String table = this.tableQualified(param.getDbName(), param.getSchema(), param.getTableName());
+            Connection connection = this.connection(param.getDbName(), param.getSchema());
             StringBuilder builder = new StringBuilder("UPDATE ").append(table).append(" SET ");
-            builder.append(values.stream().map(item -> this.quote(item.column()) + " = ?")
+            builder.append(values.stream().map(item -> this.quote(item.column()) + " = "
+                            + this.valuePlaceholder(connection, item))
                     .collect(Collectors.joining(", ")));
             builder.append(" WHERE ");
             builder.append(conditions.stream().map(item -> this.quote(item.column())
-                            + (item.value() == null ? " IS NULL" : " = ?"))
+                            + (item.value() == null ? " IS NULL" : " = " + this.valuePlaceholder(connection, item)))
                     .collect(Collectors.joining(" AND ")));
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.connection(param.getDbName(), param.getSchema());
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (JdbcColumnValue value : values) {
-                    statement.setObject(index++, value.value());
+                    ShellJdbcValueUtil.bind(statement, value.field(), value.value(), index++);
                 }
                 for (JdbcColumnValue condition : conditions) {
                     if (condition.value() != null) {
-                        statement.setObject(index++, condition.value());
+                        ShellJdbcValueUtil.bind(statement, condition.field(), condition.value(), index++);
                     }
                 }
                 return statement.executeUpdate();
@@ -2589,26 +3454,26 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         List<JdbcColumnValue> conditions = new ArrayList<>();
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
             conditions.add(new JdbcColumnValue(param.getPrimaryKey().getColumnName(),
-                    param.getPrimaryKey().originalData()));
+                    param.getPrimaryKey().originalData(), param.getPrimaryKey().getColumn()));
         } else if (param.getRecord() != null) {
-            conditions.addAll(this.recordValues(param.getRecord()));
+            conditions.addAll(this.recordValues(param.getRecord(), false));
         }
         if (conditions.isEmpty()) {
             throw new IllegalArgumentException("JDBC delete condition is empty");
         }
         try {
             String table = this.tableQualified(param.getDbName(), param.getSchema(), param.getTableName());
+            Connection connection = this.connection(param.getDbName(), param.getSchema());
             String where = conditions.stream().map(item -> this.quote(item.column())
-                            + (item.value() == null ? " IS NULL" : " = ?"))
+                            + (item.value() == null ? " IS NULL" : " = " + this.valuePlaceholder(connection, item)))
                     .collect(Collectors.joining(" AND "));
             String sql = "DELETE FROM " + table + " WHERE " + where;
             this.printSql(sql);
-            Connection connection = this.connection(param.getDbName(), param.getSchema());
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (JdbcColumnValue condition : conditions) {
                     if (condition.value() != null) {
-                        statement.setObject(index++, condition.value());
+                        ShellJdbcValueUtil.bind(statement, condition.field(), condition.value(), index++);
                     }
                 }
                 return statement.executeUpdate();
@@ -2791,6 +3656,68 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                 || value.startsWith("RELEASE") || value.startsWith("SET AUTOCOMMIT");
     }
 
+    /**
+     * 执行原始 SQL（单作用域入口）
+     * <p>
+     * 通用 JDBC 的作用域约定为「库」或「库.模式」，按当前驱动元数据能力解析后执行。
+     *
+     * @param name 作用域名称，可为空
+     * @param sql  SQL
+     * @return 原始结果集
+     * @throws Exception 异常
+     */
+    @Override
+    public DBRawQueryResults executeSqlRaw(String name, String sql) throws Exception {
+        String[] parts = ShellJdbcHelper.scopeParts(this, name);
+        return this.executeSqlRaw(parts[0], parts[1], sql);
+    }
+
+    /**
+     * 执行原始 SQL（库 + 模式作用域）
+     * <p>
+     * 与默认实现不同，这里按 {@link #connection(String, String)} 解析目标库与模式；
+     * 不改变连接的自动提交属性，DML 仍遵循连接当前事务配置。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称，可为空
+     * @param sql      SQL
+     * @return 原始结果集
+     * @throws Exception 异常
+     */
+    public DBRawQueryResults executeSqlRaw(String database, String schema, String sql) throws Exception {
+        DBRawQueryResults results = new DBRawQueryResults();
+        try {
+            this.printSql(sql);
+            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
+            Connection connection = this.connection(database, schema);
+            for (String execSql : sqlList) {
+                Statement statement = connection.createStatement();
+                try {
+                    boolean hasResult = statement.execute(execSql);
+                    while (true) {
+                        if (hasResult) {
+                            results.add(statement, statement.getResultSet());
+                        }
+                        if (!statement.getMoreResults(Statement.KEEP_CURRENT_RESULT) && statement.getUpdateCount() == -1) {
+                            break;
+                        }
+                        hasResult = statement.getResultSet() != null;
+                    }
+                } catch (Exception ex) {
+                    try {
+                        statement.close();
+                    } catch (Exception ignored) {
+                    }
+                    throw ex;
+                }
+            }
+            return results;
+        } catch (Exception ex) {
+            results.close();
+            throw ex;
+        }
+    }
+
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {
         DBQueryResults<? extends DBQueryResult> results = this.executeSql(database, schema, sql);
@@ -2803,12 +3730,23 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     public DBQueryResults<ShellJdbcExecuteResult> explainSql(String dbName, String schema, String sql) {
         DBQueryResults<ShellJdbcExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
+        boolean prefixResolved = false;
+        String prefix = null;
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
                 continue;
             }
+            if (!prefixResolved) {
+                prefix = this.explainSqlPrefix(dbName, schema);
+                prefixResolved = true;
+            }
+            // SQL Server / Oracle / DB2 等不支持统一 EXPLAIN 前缀，直接给出明确提示而不是发送错误 SQL
+            if (prefix == null) {
+                results.setErrMsg(I18nHelper.operationNotSupport());
+                return results;
+            }
             String explain = statement.trim().toUpperCase(Locale.ROOT).startsWith("EXPLAIN")
-                    ? statement : "EXPLAIN " + statement;
+                    ? statement : prefix + statement;
             DBQueryResults<ShellJdbcExecuteResult> one =
                     (DBQueryResults<ShellJdbcExecuteResult>) this.executeSql(dbName, schema, explain);
             if (one.getResults() != null) {
@@ -2823,6 +3761,31 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
         }
         return results;
+    }
+
+    /**
+     * 获取执行计划前缀。
+     * <p>
+     * 大多数数据库支持 {@code EXPLAIN <sql>}；SQLite 用 {@code EXPLAIN QUERY PLAN}；
+     * SQL Server / Oracle / DB2 没有可直接返回结果集的统一 EXPLAIN 语法，返回 null 由调用方提示不支持。
+     *
+     * @param dbName 库名
+     * @param schema 模式名
+     * @return 执行计划前缀；不支持返回 null
+     */
+    private String explainSqlPrefix(String dbName, String schema) {
+        try {
+            String product = productName(this.connection(dbName, schema));
+            if (product.contains("sql server") || product.contains("oracle") || product.contains("db2")) {
+                return null;
+            }
+            if (product.contains("sqlite")) {
+                return "EXPLAIN QUERY PLAN ";
+            }
+            return "EXPLAIN ";
+        } catch (Exception ignored) {
+            return "EXPLAIN ";
+        }
     }
 
     /**

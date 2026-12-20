@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilter;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilterComboBox;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTagFilter;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTagFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilter;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeFilterComboBox;
 import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
@@ -80,6 +82,9 @@ public class ShellDriverController extends StageController {
 
     @FXML
     private ShellDriverStatusFilterComboBox statusFilter;
+
+    @FXML
+    private ShellDriverTagFilterComboBox tagFilter;
 
     @FXML
     private FXButton importButton;
@@ -215,6 +220,9 @@ public class ShellDriverController extends StageController {
         if (this.statusFilter != null) {
             this.statusFilter.selectedItemChanged((observable, oldValue, newValue) -> this.applyFilter());
         }
+        if (this.tagFilter != null) {
+            this.tagFilter.selectedItemChanged((observable, oldValue, newValue) -> this.applyFilter());
+        }
     }
 
     @Override
@@ -294,11 +302,16 @@ public class ShellDriverController extends StageController {
         if (status == null) {
             status = ShellDriverStatusFilter.ALL;
         }
+        ShellDriverTagFilter tag = this.tagFilter == null ? ShellDriverTagFilter.ALL : this.tagFilter.value();
+        if (tag == null) {
+            tag = ShellDriverTagFilter.ALL;
+        }
         ShellDriverItem selected = this.driverTable == null ? null : this.driverTable.getSelectedItem();
         ShellDriverTypeFilter finalType = type;
         ShellDriverStatusFilter finalStatus = status;
+        ShellDriverTagFilter finalTag = tag;
         List<ShellDriverItem> filtered = this.allItems.stream()
-                .filter(item -> finalType.matches(item) && finalStatus.matches(item))
+                .filter(item -> finalType.matches(item) && finalStatus.matches(item) && finalTag.matches(item))
                 .filter(item -> lower.isEmpty() || this.matchesKeyword(item, lower))
                 .toList();
         this.driverTable.setItem(filtered);
@@ -467,6 +480,9 @@ public class ShellDriverController extends StageController {
         }
         if (this.statusFilter != null) {
             this.statusFilter.setDisable(upgrading);
+        }
+        if (this.tagFilter != null) {
+            this.tagFilter.setDisable(upgrading);
         }
         if (this.importButton != null) {
             this.importButton.setDisable(upgrading);

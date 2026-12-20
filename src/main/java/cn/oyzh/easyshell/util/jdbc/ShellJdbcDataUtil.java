@@ -86,6 +86,13 @@ public final class ShellJdbcDataUtil {
         if (value == null) {
             return null;
         }
+        // 年份列：驱动返回 java.sql.Date（2026-01-01），展示为纯年份
+        if (ShellJdbcValueUtil.isYearColumn(column)) {
+            Integer year = ShellJdbcValueUtil.yearValue(value);
+            if (year != null) {
+                return year.toString();
+            }
+        }
         if (value instanceof byte[] bytes) {
             return HexFormat.of().formatHex(bytes);
         }
