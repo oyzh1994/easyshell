@@ -14,11 +14,12 @@
 <?import javafx.scene.layout.HBox?>
 <?import cn.oyzh.fx.gui.svg.label.ChatSVGLabel?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel?>
+<?import cn.oyzh.fx.gui.svg.label.ParallelSVGLabel?>
 <FXHeaderBar xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.oyzh.easyshell.controller.HeaderController"
              fx:id="root">
     <content>
         <FXHBox prefHeight="30">
-            <LayoutSVGLabel syncHeightType="TEXT" fx:id="layoutPane" onMousePrimaryClicked="#layout">
+            <LayoutSVGLabel syncHeightType="TEXT" fx:id="layout" onMousePrimaryClicked="#layout">
                 <HBox.margin>
                     <Insets left="10" top="7"/>
                 </HBox.margin>
@@ -58,6 +59,11 @@
                     <Insets left="10" top="7"/>
                 </HBox.margin>
             </AboutSVGLabel>
+            <ParallelSVGLabel text="%base.parallel" fx:id="parallel" onMousePrimaryClicked="#parallel">
+                <HBox.margin>
+                    <Insets left="10" top="7"/>
+                </HBox.margin>
+            </ParallelSVGLabel>
             <SettingSVGLabel tipText="%base.setting" onMousePrimaryClicked="#setting">
                 <HBox.margin>
                     <Insets left="10" top="7"/>

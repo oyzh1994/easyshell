@@ -8157,4 +8157,22 @@ public class ShellI18nHelper {
     public static String backgroundFillTile() {
         return I18nResourceBundle.i18nString("shell.background.fillMode.tile");
     }
+
+    /**
+     * 获取国际化文本：shell.parallel.tip.enabled
+     *
+     * @return 文本
+     */
+    public static String parallelTipEnabled() {
+        return I18nResourceBundle.i18nString("shell.parallel.tip.enabled");
+    }
+
+    /**
+     * 获取国际化文本：shell.parallel.tip.disabled
+     *
+     * @return 文本
+     */
+    public static String parallelTipDisabled() {
+        return I18nResourceBundle.i18nString("shell.parallel.tip.disabled");
+    }
 }

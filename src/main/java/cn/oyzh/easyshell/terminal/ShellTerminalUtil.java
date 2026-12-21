@@ -59,6 +59,8 @@ public class ShellTerminalUtil {
      * @param setting 设置
      */
     public static void applySetting(TtyTermWidget widget, ShellSetting setting) {
+        // 命令并行：接入终端输入监听器，打开会话时自动注册为广播目标
+        widget.setInputListener(ShellParallelCommandManager.getInstance());
         // 终端引擎：全局默认值 + 当前组件显式指定，二者都只影响之后打开的会话。
         // 启动参数 -Dfx.tty.engine=... 优先级最高，便于排查/强制切换。
         if (System.getProperty(TtyTerminalEngine.PROPERTY) == null) {

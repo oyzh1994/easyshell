@@ -6,11 +6,14 @@ import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.store.ShellSettingStore;
+import cn.oyzh.easyshell.terminal.ShellParallelCommandManager;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.gui.event.Layout1Event;
 import cn.oyzh.fx.gui.event.Layout2Event;
 import cn.oyzh.fx.gui.svg.label.LayoutSVGLabel;
+import cn.oyzh.fx.gui.svg.label.ParallelSVGLabel;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.FXHeaderBar;
 import cn.oyzh.fx.plus.font.FontManager;
@@ -22,12 +25,19 @@ import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.theme.ThemeUtil;
 import cn.oyzh.fx.plus.theme.Themes;
+import cn.oyzh.fx.plus.tooltip.TooltipUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.MenuBar;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.CornerRadii;
+import javafx.scene.paint.Color;
 import javafx.stage.WindowEvent;
 
 import java.util.Locale;
@@ -60,7 +70,13 @@ public class HeaderController extends StageController {
      * 布局组件
      */
     @FXML
-    private LayoutSVGLabel layoutPane;
+    private LayoutSVGLabel layout;
+
+    /**
+     * 并行执行
+     */
+    @FXML
+    private ParallelSVGLabel parallel;
 
     /**
      * 设置
@@ -177,7 +193,7 @@ public class HeaderController extends StageController {
      */
     @FXML
     private void layout() {
-        if (this.layoutPane.isLayout1()) {
+        if (this.layout.isLayout1()) {
             ShellEventUtil.layout2();
         } else {
             ShellEventUtil.layout1();
@@ -191,8 +207,8 @@ public class HeaderController extends StageController {
      */
     @EventSubscribe
     private void layout1(Layout1Event event) {
-        this.layoutPane.setTipText(I18nHelper.showLeftSide());
-        this.layoutPane.layout1();
+        this.layout.setTipText(I18nHelper.showLeftSide());
+        this.layout.layout1();
     }
 
     /**
@@ -202,14 +218,16 @@ public class HeaderController extends StageController {
      */
     @EventSubscribe
     private void layout2(Layout2Event event) {
-        this.layoutPane.setTipText(I18nHelper.hiddenLeftSide());
-        this.layoutPane.layout2();
+        this.layout.setTipText(I18nHelper.hiddenLeftSide());
+        this.layout.layout2();
     }
 
     @Override
     public void onWindowShowing(WindowEvent event) {
         super.onWindowShowing(event);
-        this.layoutPane.setTipText(I18nHelper.hiddenLeftSide());
+        this.layout.setTipText(I18nHelper.hiddenLeftSide());
+        // 同步命令并行按钮的提示文案与高亮状态
+        this.updateParallelState(ShellParallelCommandManager.getInstance().isEnabled());
     }
 
     @Override
@@ -310,16 +328,78 @@ public class HeaderController extends StageController {
             FXMenuItem quit = new FXMenuItem(I18nHelper.quit(), this::quit);
             help.getItems().add(quit);
 
-//            FXMenuItem restart = new FXMenuItem(I18nHelper.restart1(), ShellProcessUtil::restartApplication);
-//            help.getItems().add(restart);
+            //            FXMenuItem restart = new FXMenuItem(I18nHelper.restart1(), ShellProcessUtil::restartApplication);
+            //            help.getItems().add(restart);
 
             menuBar.setUseSystemMenuBar(true);
             this.root.setRight(menuBar);
         }
         // 全屏模式
-        if(this.setting.isLayout2()){
-            this.layoutPane.setVisible(false);
-            this.layoutPane.setManaged(false);
+        if (this.setting.isLayout2()) {
+            this.layout.setVisible(false);
+            this.layout.setManaged(false);
+        }
+        // 主题切换后重新计算命令并行按钮的半透明高亮背景
+        ThemeManager.currentThemeProperty().addListener((observable, oldValue, newValue) -> {
+            if (this.parallel != null) {
+                FXUtil.runWait(() -> this.updateParallelState(ShellParallelCommandManager.getInstance().isEnabled()));
+            }
+        });
+    }
+
+    /**
+     * 命令并行高亮背景向外扩展的内边距
+     */
+    private static final Insets PARALLEL_BACKGROUND_INSETS = new Insets(-4, -8, -4, -8);
+
+    /**
+     * 命令并行高亮背景切角半径
+     */
+    private static final double PARALLEL_BACKGROUND_CORNER_RADIUS = 7;
+
+    /**
+     * 并发命令
+     */
+    @FXML
+    private void parallel() {
+        // 旧实现：仅切换按钮自身的纯金色背景，未接入终端输入同步。
+        // if (BooleanUtil.isTrue(this.parallel.getProp("active"))) {
+        //     this.parallel.setBackground(null);
+        //     this.parallel.setProp("active", false);
+        // } else {
+        //     this.parallel.setBackground(ControlUtil.background(Color.GOLD));
+        //     this.parallel.setProp("active", true);
+        // }
+        // 取代说明：由 ShellParallelCommandManager 统一维护命令并行开关并广播终端输入，
+        // 按钮只负责展示开关状态、提示文案和主题化高亮背景。
+        boolean active = ShellParallelCommandManager.getInstance().toggle();
+        this.updateParallelState(active);
+    }
+
+    /**
+     * 同步命令并行按钮的提示文案和高亮背景
+     *
+     * @param active 是否已开启
+     */
+    private void updateParallelState(boolean active) {
+        this.parallel.setProp("active", active);
+        String tipText = active ? ShellI18nHelper.parallelTipEnabled() : ShellI18nHelper.parallelTipDisabled();
+        this.parallel.setTipText(tipText);
+        // 悬浮提示已显示时同步刷新文案，避免点击切换后仍显示旧状态
+        Tooltip tooltip = TooltipUtil.getTooltip(this.parallel);
+        if (tooltip != null) {
+            tooltip.setText(tipText);
+        }
+        if (active) {
+            // 半透明主题强调色 + 向外扩展的切角背景，避免原先贴近图标的纯金色方块
+            Color accent = ThemeManager.currentAccentColor();
+            double alpha = ThemeManager.isDarkMode() ? 0.34 : 0.18;
+            Color fill = Color.color(accent.getRed(), accent.getGreen(), accent.getBlue(), alpha);
+            BackgroundFill backgroundFill = new BackgroundFill(fill,
+                    new CornerRadii(PARALLEL_BACKGROUND_CORNER_RADIUS), PARALLEL_BACKGROUND_INSETS);
+            this.parallel.setBackground(new Background(backgroundFill));
+        } else {
+            this.parallel.setBackground(null);
         }
     }
 }
