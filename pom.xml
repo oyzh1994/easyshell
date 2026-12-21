@@ -225,22 +225,22 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-mongodb</artifactId>
         </dependency>
-        <!-- MongoDB 客户端类库由协议驱动提供，发行包排除；这里保留编译与开发态可见性 -->
-        <dependency>
-            <groupId>org.mongodb</groupId>
-            <artifactId>mongodb-driver-sync</artifactId>
-            <version>${mongodb.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.mongodb</groupId>
-            <artifactId>mongodb-driver-core</artifactId>
-            <version>${mongodb.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.mongodb</groupId>
-            <artifactId>bson</artifactId>
-            <version>${mongodb.version}</version>
-        </dependency>
+        <!-- &lt;!&ndash; MongoDB 客户端类库由协议驱动提供，发行包排除；这里保留编译与开发态可见性 &ndash;&gt; -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.mongodb</groupId> -->
+        <!--     <artifactId>mongodb-driver-sync</artifactId> -->
+        <!--     <version>${mongodb.version}</version> -->
+        <!-- </dependency> -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.mongodb</groupId> -->
+        <!--     <artifactId>mongodb-driver-core</artifactId> -->
+        <!--     <version>${mongodb.version}</version> -->
+        <!-- </dependency> -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.mongodb</groupId> -->
+        <!--     <artifactId>bson</artifactId> -->
+        <!--     <version>${mongodb.version}</version> -->
+        <!-- </dependency> -->
         <!-- mongodb结束 -->
 
         <!-- Nashorn JS 引擎 (各种终端脚本执行) -->
@@ -283,6 +283,7 @@
             <groupId>com.fazecast</groupId>
             <artifactId>jSerialComm</artifactId>
             <version>${jSerialComm.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- smb客户端开始（smb 协议驱动） -->
@@ -291,6 +292,7 @@
             <groupId>com.hierynomus</groupId>
             <artifactId>smbj</artifactId>
             <version>${smbj.version}</version>
+            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>org.bouncycastle</groupId>
@@ -368,6 +370,7 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
+            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>com.squareup.okhttp3</groupId>
@@ -380,6 +383,7 @@
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp-jvm</artifactId>
             <version>${okhttp.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- s3 v2协议结束 -->
 
@@ -401,48 +405,56 @@
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j</artifactId>
             <version>${langchain4j.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- OpenAI 兼容模型集成 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-open-ai</artifactId>
             <version>${langchain4j.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- Source: https://mvnrepository.com/artifact/dev.langchain4j/langchain4j-anthropic -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-anthropic</artifactId>
             <version>${langchain4j.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- Source: https://mvnrepository.com/artifact/dev.langchain4j/langchain4j-ollama -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-ollama</artifactId>
             <version>${langchain4j.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- Source: https://mvnrepository.com/artifact/dev.langchain4j/langchain4j-google-ai-gemini -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-google-ai-gemini</artifactId>
             <version>${langchain4j.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- Model Context Protocol 客户端与工具提供器 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-mcp</artifactId>
             <version>${langchain4j-beta.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- LangChain4j 原生 Agent Skills -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-skills</artifactId>
             <version>${langchain4j-beta.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- LangChain4j Shell Skills 实验模式 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-experimental-skills-shell</artifactId>
             <version>${langchain4j-beta.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.hierynomus/sshj -->
@@ -516,6 +528,7 @@
             <groupId>commons-net</groupId>
             <artifactId>commons-net</artifactId>
             <version>${commons-net.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- redis客户端（redis 协议驱动） -->
@@ -524,6 +537,7 @@
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
             <version>${jedis.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- valkey客户端（valkey 协议驱动） -->
@@ -532,6 +546,7 @@
             <groupId>io.valkey</groupId>
             <artifactId>valkey-java</artifactId>
             <version>${valkey.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- javax.annotation-api：生产代码和发布包无引用；仅测试链路 base-pkg -> maven-core -> sisu.inject 使用 -->
@@ -640,6 +655,7 @@
             <groupId>com.github.lookfirst</groupId>
             <artifactId>sardine</artifactId>
             <version>${sardine.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- webdav结束 -->
 
