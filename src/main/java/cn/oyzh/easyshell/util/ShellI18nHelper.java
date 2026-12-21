@@ -8175,4 +8175,40 @@ public class ShellI18nHelper {
     public static String parallelTipDisabled() {
         return I18nResourceBundle.i18nString("shell.parallel.tip.disabled");
     }
+
+    /**
+     * 获取添加登录脚本标题
+     *
+     * @return 文本
+     */
+    public static String addLoginScript() {
+        return text("shell.loginScript.add");
+    }
+
+    /**
+     * 获取修改登录脚本标题
+     *
+     * @return 文本
+     */
+    public static String updateLoginScript() {
+        return text("shell.loginScript.update");
+    }
+
+    /**
+     * 获取删除登录脚本确认文本
+     *
+     * @return 文本
+     */
+    public static String confirmDeleteLoginScript() {
+        return text("shell.loginScript.deleteConfirm");
+    }
+
+    /**
+     * 获取正则表达式无效提示
+     *
+     * @return 文本
+     */
+    public static String loginScriptInvalidRegex() {
+        return text("shell.loginScript.invalidRegex");
+    }
 }

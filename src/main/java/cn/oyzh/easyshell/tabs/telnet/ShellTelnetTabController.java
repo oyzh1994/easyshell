@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.tabs.telnet;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.tabs.ShellSnippetAdapter;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
@@ -94,6 +95,8 @@ public class ShellTelnetTabController extends ShellBaseTabController implements 
         // 设置alt修饰
         widget.setAltSendsEscape(this.shellConnect().isAltSendsEscape());
         // this.widget.setAlwaysShowThumbs(true);
+        // 登录脚本
+        ShellLoginScriptManager.getInstance().prepare(widget, this.shellConnect());
         widget.openSession(connector);
         // 初始化一次pty大小
         widget.initPtySize();

@@ -3,11 +3,13 @@ package cn.oyzh.easyshell.terminal;
 import cn.oyzh.common.util.StringUtil;
 import java.io.IOException;
 import java.io.Writer;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * 交互式终端认证工具，用于识别 telnet、rlogin 等协议返回的登录提示。
+ *
+ * <p>认证按凭据独立处理：未配置用户名时跳过用户名提示，未配置密码时跳过密码提示，
+ * 两者都未配置时完全跳过认证处理，不会消耗提示或计入尝试次数。</p>
  *
  * @author oyzh
  * @since 2026-10-26
@@ -111,8 +113,14 @@ public final class ShellTtyAuthUtil {
         if (this.completed || writer == null || length <= 0) {
             return;
         }
+        boolean hasUsername = !isBlank(username);
+        boolean hasPassword = !isBlank(password);
+        // 用户名和密码均未配置时跳过认证处理，由用户手动输入或登录脚本处理
+        if (!hasUsername && !hasPassword) {
+            return;
+        }
         this.append(buffer, offset, length);
-        AuthPrompt prompt = this.detectPrompt();
+        AuthPrompt prompt = this.detectPrompt(hasUsername, hasPassword);
         if (prompt == AuthPrompt.NONE) {
             return;
         }
@@ -120,12 +128,12 @@ public final class ShellTtyAuthUtil {
         this.tail.setLength(0);
         String credential;
         if (prompt == AuthPrompt.USERNAME) {
-            if (++this.usernameAttempts > this.maxAttempts || isBlank(username)) {
+            if (++this.usernameAttempts > this.maxAttempts) {
                 return;
             }
             credential = username;
         } else {
-            if (++this.passwordAttempts > this.maxAttempts || isBlank(password)) {
+            if (++this.passwordAttempts > this.maxAttempts) {
                 return;
             }
             credential = password;
@@ -169,22 +177,22 @@ public final class ShellTtyAuthUtil {
     }
 
     /**
-     * 获取detectPrompt
+     * 识别认证提示，仅检测已配置凭据对应的提示。
      *
+     * @param hasUsername 是否配置了用户名
+     * @param hasPassword 是否配置了密码
      * @return 处理结果
      */
-    private AuthPrompt detectPrompt() {
+    private AuthPrompt detectPrompt(boolean hasUsername, boolean hasPassword) {
         String line = this.lastLine(this.normalize(this.tail.toString()));
         if (this.passwordAttempts > 0 && SHELL_PROMPT.matcher(line).matches()) {
             this.complete();
             return AuthPrompt.NONE;
         }
-        Matcher passwordMatcher = PASSWORD_PROMPT.matcher(line);
-        if (passwordMatcher.matches()) {
+        if (hasPassword && PASSWORD_PROMPT.matcher(line).matches()) {
             return AuthPrompt.PASSWORD;
         }
-        Matcher usernameMatcher = USERNAME_PROMPT.matcher(line);
-        if (usernameMatcher.matches()) {
+        if (hasUsername && USERNAME_PROMPT.matcher(line).matches()) {
             return AuthPrompt.USERNAME;
         }
         return AuthPrompt.NONE;

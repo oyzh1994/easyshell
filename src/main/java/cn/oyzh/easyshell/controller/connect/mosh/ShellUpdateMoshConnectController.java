@@ -6,10 +6,12 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
 import cn.oyzh.easyshell.fx.term.ShellTermTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
@@ -48,6 +50,12 @@ import cn.oyzh.ssh.jsch.JSchAgentDescriptors;
         value = FXConst.FXML_PATH + "connect/mosh/shellUpdateMoshConnect.fxml"
 )
 public class ShellUpdateMoshConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
 
     /**
      * 用户名
@@ -321,6 +329,8 @@ public class ShellUpdateMoshConnectController extends StageController {
 //            // 背景配置
 //            this.shellConnect.setBackgroundImage(backgroundImage);
 //            this.shellConnect.setEnableBackground(enableBackground);
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(this.shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.replace(this.shellConnect)) {
                 ShellEventUtil.connectUpdated(this.shellConnect);
@@ -388,6 +398,7 @@ public class ShellUpdateMoshConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
+        this.loginScriptPane.setItems(ShellLoginScriptOptions.getScripts(this.shellConnect));
         this.name.setText(this.shellConnect.getName());
         this.hostIp.setText(this.shellConnect.hostIp());
         this.remark.setText(this.shellConnect.getRemark());

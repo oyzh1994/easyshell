@@ -49,6 +49,7 @@ import cn.oyzh.easyshell.controller.connect.sftp.ShellUpdateSFTPConnectControlle
 // SMB 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
 //import cn.oyzh.easyshell.controller.connect.smb.ShellAddSMBConnectController;
 //import cn.oyzh.easyshell.controller.connect.smb.ShellUpdateSMBConnectController;
+import cn.oyzh.easyshell.domain.ShellLoginScript;
 import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.controller.connect.ssh.ShellAddSSHConnectController;
 import cn.oyzh.easyshell.controller.connect.ssh.ShellUpdateSSHConnectController;
@@ -95,6 +96,8 @@ import cn.oyzh.easyshell.controller.llm.ShellLLMFileViewController;
 import cn.oyzh.easyshell.controller.jump.ShellAddHostController;
 import cn.oyzh.easyshell.controller.jump.ShellAddJumpController;
 import cn.oyzh.easyshell.controller.jump.ShellUpdateJumpController;
+import cn.oyzh.easyshell.controller.login.ShellAddLoginScriptController;
+import cn.oyzh.easyshell.controller.login.ShellUpdateLoginScriptController;
 import cn.oyzh.easyshell.controller.key.ShellAddKeyController;
 import cn.oyzh.easyshell.controller.key.ShellCopyIdKeyController;
 import cn.oyzh.easyshell.controller.key.ShellImportKeyController;
@@ -2134,6 +2137,44 @@ public class ShellViewFactory {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateJumpController.class, owner);
             adapter.setProp("config", config);
+            adapter.showAndWait();
+            return adapter;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, owner);
+        }
+        return null;
+    }
+
+    /**
+     * 添加登录脚本
+     *
+     * @param owner 父窗口
+     * @return 页面
+     */
+    public static StageAdapter addLoginScript(Window owner) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddLoginScriptController.class, owner);
+            adapter.showAndWait();
+            return adapter;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, owner);
+        }
+        return null;
+    }
+
+    /**
+     * 修改登录脚本
+     *
+     * @param script 登录脚本
+     * @param owner  父窗口
+     * @return 页面
+     */
+    public static StageAdapter updateLoginScript(ShellLoginScript script, Window owner) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateLoginScriptController.class, owner);
+            adapter.setProp("loginScript", script);
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {

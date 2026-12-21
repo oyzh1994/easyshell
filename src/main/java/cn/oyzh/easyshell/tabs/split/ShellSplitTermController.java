@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.split;
 
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -110,6 +111,8 @@ public class ShellSplitTermController extends SubTabController {
         // 设置alt修饰
         this.widget.setAltSendsEscape(this.shellConnect().isAltSendsEscape());
         // this.widget.setAlwaysShowThumbs(true);
+        // 登录脚本
+        ShellLoginScriptManager.getInstance().prepare(this.widget, this.shellConnect());
         this.widget.openSession(ttyConnector);
         this.widget.setFlexWidth("100%");
         this.widget.setFlexHeight("100%");

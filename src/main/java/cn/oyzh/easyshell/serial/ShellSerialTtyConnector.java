@@ -58,6 +58,9 @@ public class ShellSerialTtyConnector extends TtyStreamConnector {
             } else if (len != length) {
                 Arrays.fill(buf, len, length, (char) 0);
             }
+            if (len > 0) {
+                this.fireOutput(buf, 0, len);
+            }
             return len == 0 ? 1 : len;
         } catch (Exception ex) {
             ex.printStackTrace();

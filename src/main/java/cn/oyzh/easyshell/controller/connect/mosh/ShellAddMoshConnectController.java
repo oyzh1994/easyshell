@@ -7,10 +7,12 @@ import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
 import cn.oyzh.easyshell.fx.term.ShellTermTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
@@ -49,6 +51,12 @@ import cn.oyzh.ssh.jsch.JSchAgentDescriptors;
         value = FXConst.FXML_PATH + "connect/mosh/shellAddMoshConnect.fxml"
 )
 public class ShellAddMoshConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
 
     /**
      * 用户名
@@ -325,6 +333,8 @@ public class ShellAddMoshConnectController extends StageController {
             // 分组及类型
             shellConnect.setType(ShellPrototype.MOSH);
             shellConnect.setGroupId(this.group == null ? null : this.group.getGid());
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.insert(shellConnect)) {
                 ShellEventUtil.connectAdded(shellConnect);

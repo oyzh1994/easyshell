@@ -60,7 +60,9 @@ public class ShellTerminalUtil {
      */
     public static void applySetting(TtyTermWidget widget, ShellSetting setting) {
         // 命令并行：接入终端输入监听器，打开会话时自动注册为广播目标
-        widget.setInputListener(ShellParallelCommandManager.getInstance());
+        // 登录脚本：同一监听器分发给登录脚本管理器，接收终端输出并自动发送内容
+        // widget.setInputListener(ShellParallelCommandManager.getInstance());
+        widget.setInputListener(ShellTerminalListener.getInstance());
         // 终端引擎：全局默认值 + 当前组件显式指定，二者都只影响之后打开的会话。
         // 启动参数 -Dfx.tty.engine=... 优先级最高，便于排查/强制切换。
         if (System.getProperty(TtyTerminalEngine.PROPERTY) == null) {

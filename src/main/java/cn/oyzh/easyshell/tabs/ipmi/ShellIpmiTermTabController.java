@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiTermWidget;
 import cn.oyzh.easyshell.ipmi.ShellIpmiTtyConnector;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.tabs.ShellSnippetAdapter;
 import cn.oyzh.easyshell.terminal.ShellTermWidgetUtil;
 import cn.oyzh.easyshell.util.ShellClientUtil;
@@ -155,6 +156,8 @@ public class ShellIpmiTermTabController extends SubTabController implements Shel
         // widget.openSession(connector);
         // widget.requestFocus();
         if (client.isSolAvailable()) {
+            // 登录脚本
+            ShellLoginScriptManager.getInstance().prepare(widget, this.shellConnect());
             widget.openSession(connector);
             widget.requestFocus();
         }

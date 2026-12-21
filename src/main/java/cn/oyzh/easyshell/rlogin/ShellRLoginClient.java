@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
@@ -110,9 +111,9 @@ public class ShellRLoginClient implements ShellBaseClient {
                 throw ref.get();
             }
             if (this.client.isConnected()) {
-                // 执行认证
-                String user = this.shellConnect.getUser();
-                String termType = this.shellConnect.getTermType();
+                // rlogin 协议协商：未填写用户名或终端类型时以空值协商，凭据认证由 ShellTtyAuthUtil 按是否配置独立处理
+                String user = StringUtil.isBlank(this.shellConnect.getUser()) ? "" : this.shellConnect.getUser().trim();
+                String termType = StringUtil.isBlank(this.shellConnect.getTermType()) ? "" : this.shellConnect.getTermType();
                 this.client.rlogin(user, user, termType);
                 this.state.set(ShellConnState.CONNECTED);
                 // 添加到状态监听器队列
