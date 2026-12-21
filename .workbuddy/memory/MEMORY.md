@@ -6,6 +6,7 @@
 - 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；未经明确指令禁 commit/push。
 - 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
 - 改 base → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。
+- 注意 fx-plus 依赖链**不含 fx-db**：DBConnManager/DBClient 在 fx-db 模块，改了 fx-db 必须额外 `mvn -o -pl fx-db -am -DskipTests install`，否则 easyshell 编译报 recordScope/currentDatabase 等找不到符号。LLM 作用域相关改动涉及 fx-db。
 - IDEA JPS 与 Maven 争 `target/classes`，源码改完串行 compile；反向验证须精确 expected/actual 失败后恢复全绿。
 
 ## 架构与 UI

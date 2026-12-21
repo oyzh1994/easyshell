@@ -65,7 +65,7 @@ public class ShellMongoRecordUtil {
         Node node;
         if (column.supportTimestamp()) {
             DateTimeTextField textField = new DateTimeTextField();
-            textField.setDateFormat(ShellMongoUtil.DATE_FORMAT);
+            textField.setDateFormat(ShellMongoUtil.newDateFormat());
             textField.setValue(object);
             node = textField;
         } else if (column.supportCode()) {
@@ -198,7 +198,7 @@ public class ShellMongoRecordUtil {
         } else if ("regex".equalsIgnoreCase(column.getType())) {
             val = ShellMongoDataUtil.toRegexText(object);
         } else if (column.supportTimestamp()) {
-            val = ShellMongoUtil.DATE_FORMAT.format(object);
+            val = ShellMongoUtil.formatDate(object);
         } else if (column.supportBoolean()) {
             val = BooleanTextFiled.format(object);
         } else {

@@ -29,7 +29,7 @@ public class MongoScriptISODateFunction extends AbstractJSObject {
         }
         if (!args[0].toString().isEmpty()) {
             try {
-                return ShellMongoUtil.DATE_FORMAT.parse(args[0].toString());
+                return ShellMongoUtil.parseDate(args[0].toString());
             } catch (Exception ex) {
                 ex.printStackTrace();
             }

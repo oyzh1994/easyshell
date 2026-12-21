@@ -19,6 +19,7 @@ import org.bson.types.ObjectId;
 import org.bson.types.Symbol;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
@@ -40,7 +41,49 @@ public class ShellMongoUtil {
 
     public static final String SYSTEM_JS = "system.js";
 
-    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT);
+    // 原共享可变实例 public static final SimpleDateFormat DATE_FORMAT 已废弃：
+    // SimpleDateFormat 非线程安全（parse 内部持有 Calendar 状态），被 Mongo 脚本函数、
+    // 后台数据格式化等多线程入口共享时会串数据。取代方案见下方 DATE_FORMAT_PATTERN /
+    // DATE_FORMAT_HOLDER（ThreadLocal）/ formatDate / parseDate / newDateFormat，调用方改用这些静态方法。
+    private static final String DATE_FORMAT_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
+
+    private static final ThreadLocal<SimpleDateFormat> DATE_FORMAT_HOLDER =
+            ThreadLocal.withInitial(() -> new SimpleDateFormat(DATE_FORMAT_PATTERN, Locale.ROOT));
+
+    /**
+     * 线程安全地格式化日期为 Mongo ISO 日期字符串。
+     * 参数语义与原 {@link SimpleDateFormat#format(Object)} 完全一致（接受 Date 或毫秒时间戳 Number）。
+     *
+     * @param date 日期（Date 或毫秒时间戳）
+     * @return 格式化文本
+     */
+    public static String formatDate(Object date) {
+        if (date == null) {
+            return null;
+        }
+        return DATE_FORMAT_HOLDER.get().format(date);
+    }
+
+    /**
+     * 线程安全地解析 Mongo ISO 日期字符串。
+     *
+     * @param text 日期文本
+     * @return 日期，解析失败抛 {@link java.text.ParseException}
+     * @throws java.text.ParseException 解析异常
+     */
+    public static Date parseDate(String text) throws java.text.ParseException {
+        return DATE_FORMAT_HOLDER.get().parse(text);
+    }
+
+    /**
+     * 创建一个独立的日期格式化实例，供需要长期持有 {@link SimpleDateFormat} 的 UI 组件使用。
+     * 每次调用返回新实例，避免与全局线程变量或其它组件共享可变状态。
+     *
+     * @return 新的 SimpleDateFormat 实例
+     */
+    public static SimpleDateFormat newDateFormat() {
+        return new SimpleDateFormat(DATE_FORMAT_PATTERN, Locale.ROOT);
+    }
 
     /**
      * 获取值类型

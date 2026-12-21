@@ -243,7 +243,7 @@ public class ShellMongoDataUtil {
                 return "ISODate('" + s + "')";
             }
             Date date = (Date) value;
-            return "ISODate('" + ShellMongoUtil.DATE_FORMAT.format(date) + "')";
+            return "ISODate('" + ShellMongoUtil.formatDate(date) + "')";
         }
 
         if ("binary".equalsIgnoreCase(type)) {

@@ -195,7 +195,7 @@ public class MongoBucketFile implements ShellFile {
      * @return 获取到的添加时间
      */
     public String getAddTime() {
-        return ShellMongoUtil.DATE_FORMAT.format(this.uploadDate);
+        return ShellMongoUtil.formatDate(this.uploadDate);
     }
 
     /**
