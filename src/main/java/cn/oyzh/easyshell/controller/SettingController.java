@@ -10,6 +10,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.domain.ShellShortcut;
 import cn.oyzh.easyshell.event.ShellEventUtil;
+import cn.oyzh.easyshell.background.ShellBackgroundFillMode;
+import cn.oyzh.easyshell.background.ShellBackgroundFillModeComboBox;
 import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
 import cn.oyzh.easyshell.background.ShellBackgroundPathField;
 import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox;
@@ -412,6 +414,12 @@ public class SettingController extends StageController {
      */
     @FXML
     private FXSlider windowBackgroundOpacity;
+
+    /**
+     * 主窗口背景图片填充模式
+     */
+    @FXML
+    private ShellBackgroundFillModeComboBox windowBackgroundFillMode;
 
     /**
      * 是否启用背景图
@@ -838,6 +846,7 @@ public class SettingController extends StageController {
             this.termMaxLineCount.setValue(this.setting.getTermMaxLineCount());
             this.windowBackgroundImage.setValue(this.setting.getWindowBackgroundImage());
             this.windowBackgroundOpacity.setValue(this.setting.getWindowBackgroundOpacity());
+            this.windowBackgroundFillMode.selectMode(ShellBackgroundFillMode.of(this.setting.getWindowBackgroundFillMode()));
             this.enableBackgroundImage.setSelected(this.setting.isEnableBackgroundImage());
             this.windowBackgroundCarousel.setSelected(this.setting.isWindowBackgroundCarousel());
             this.windowBackgroundCarouselInterval.setValue(this.setting.getWindowBackgroundCarouselInterval());
@@ -996,6 +1005,8 @@ public class SettingController extends StageController {
             boolean oldCarousel = this.setting.isWindowBackgroundCarousel();
             this.setting.setWindowBackgroundImage(windowBackgroundImage);
             this.setting.setWindowBackgroundOpacity((int) this.windowBackgroundOpacity.getValue());
+            ShellBackgroundFillMode fillMode = this.windowBackgroundFillMode.value();
+            this.setting.setWindowBackgroundFillMode((fillMode == null ? ShellBackgroundFillMode.FIT : fillMode).id());
             this.setting.setEnableBackgroundImage(this.enableBackgroundImage.isSelected());
             // 轮播仅在背景为文件夹时生效
             boolean carousel = backgroundFolder && this.windowBackgroundCarousel.isSelected();
@@ -1474,6 +1485,14 @@ public class SettingController extends StageController {
     @FXML
     private void resetWindowBackgroundOpacity() {
         this.windowBackgroundOpacity.setValue(75);
+    }
+
+    /**
+     * 重置主窗口背景图片填充模式为适合
+     */
+    @FXML
+    private void resetWindowBackgroundFillMode() {
+        this.windowBackgroundFillMode.selectMode(ShellBackgroundFillMode.FIT);
     }
 
     /**

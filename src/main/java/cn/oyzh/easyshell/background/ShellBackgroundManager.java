@@ -21,6 +21,8 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.CacheHint;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
@@ -173,6 +175,16 @@ public final class ShellBackgroundManager {
      */
     private double renderedImageSize;
 
+    /**
+     * 处理图片对应的填充模式
+     */
+    private ShellBackgroundFillMode renderedFillMode;
+
+    /**
+     * 当前已应用的填充模式
+     */
+    private ShellBackgroundFillMode appliedFillMode;
+
     private ChangeListener<Number> resizeListener;
 
     private PauseTransition imageRenderDelay;
@@ -243,10 +255,17 @@ public final class ShellBackgroundManager {
             return;
         }
         // 相同图片只需刷新雾化层和透明规则，避免重复解码
+        ShellBackgroundFillMode fillMode = ShellBackgroundFillMode.of(setting.getWindowBackgroundFillMode());
         if (this.active && url.equals(this.appliedUrl)) {
             this.setting = setting;
             if (this.imageLayer != null) {
                 this.imageLayer.setOpacity(Math.max(0, Math.min(100, setting.getWindowBackgroundOpacity())) / 100D);
+            }
+            // 填充模式变化时需要重新渲染，无需重新解码图片
+            if (fillMode != this.appliedFillMode) {
+                this.appliedFillMode = fillMode;
+                this.resetRenderedImage();
+                this.resizeLayers();
             }
             this.updateThemeLayers();
             this.scheduleSurfaceRefresh();
@@ -259,11 +278,13 @@ public final class ShellBackgroundManager {
         }
         this.setting = setting;
         this.appliedUrl = url;
+        this.appliedFillMode = fillMode;
         this.active = true;
         this.sourceImage = image;
         this.renderedImage = null;
         this.renderedImageRatio = 0;
         this.renderedImageSize = 0;
+        this.renderedFillMode = null;
         this.ensureBaseLayer();
         this.ensureImageLayer();
         this.imageLayer.setOpacity(Math.max(0, Math.min(100, setting.getWindowBackgroundOpacity())) / 100D);
@@ -555,7 +576,9 @@ public final class ShellBackgroundManager {
                 this.renderBackgroundImage(width, height);
             } else {
                 this.imageLayer.setImage(this.renderedImage);
-                this.updateImageViewport(this.renderedImage, width, height);
+                // 新渲染结果已按窗口比例生成，并内置各填充模式的透明留白，无需再设置 viewport
+                // 旧逻辑：this.updateImageViewport(this.renderedImage, width, height);
+                this.imageLayer.setViewport(null);
             }
         }
         if (this.baseLayer != null) {
@@ -580,6 +603,7 @@ public final class ShellBackgroundManager {
             return;
         }
         double targetRatio = width / height;
+        ShellBackgroundFillMode fillMode = this.currentFillMode();
         if (this.isRenderedImageCurrent(width, height)) {
             return;
         }
@@ -587,8 +611,30 @@ public final class ShellBackgroundManager {
         int renderWidth = (int) Math.max(1, Math.round(width * renderScale));
         int renderHeight = (int) Math.max(1, Math.round(height * renderScale));
 
-        ImageView preview = new ImageView(this.sourceImage);
-        preview.setViewport(this.coverViewport(this.sourceImage, targetRatio));
+        // 按填充模式把图片绘制到窗口比例的透明画布上，再由模糊/降饱和处理生成最终背景。
+        Canvas canvas = new Canvas(renderWidth, renderHeight);
+        GraphicsContext graphics = canvas.getGraphicsContext2D();
+        graphics.setImageSmoothing(true);
+        this.drawBackgroundImage(graphics, this.sourceImage, renderWidth, renderHeight, renderScale, fillMode);
+        WritableImage canvasImage = new WritableImage(renderWidth, renderHeight);
+        try {
+            SnapshotParameters canvasParameters = new SnapshotParameters();
+            canvasParameters.setFill(Color.TRANSPARENT);
+            canvas.snapshot(canvasParameters, canvasImage);
+        } catch (RuntimeException ex) {
+            this.imageLayer.setImage(this.sourceImage);
+            this.updateImageViewport(this.sourceImage, width, height);
+            return;
+        }
+
+        // 旧实现：先按窗口比例裁剪（cover）再铺满窗口，无法体现拉伸/适合/居中/平铺的差异
+        // ImageView preview = new ImageView(this.sourceImage);
+        // preview.setViewport(this.coverViewport(this.sourceImage, targetRatio));
+        // preview.setFitWidth(renderWidth);
+        // preview.setFitHeight(renderHeight);
+        // preview.setPreserveRatio(false);
+        // preview.setSmooth(true);
+        ImageView preview = new ImageView(canvasImage);
         preview.setFitWidth(renderWidth);
         preview.setFitHeight(renderHeight);
         preview.setPreserveRatio(false);
@@ -613,9 +659,88 @@ public final class ShellBackgroundManager {
         this.renderedImage = rendered;
         this.renderedImageRatio = targetRatio;
         this.renderedImageSize = Math.max(width, height);
+        this.renderedFillMode = fillMode;
         this.imageLayer.setImage(rendered);
         this.imageLayer.setViewport(null);
         this.imageLayer.relocate(0, 0);
+    }
+
+    /**
+     * 按填充模式将背景图片绘制到渲染画布。
+     *
+     * @param graphics     画布绘图上下文
+     * @param image        背景图片
+     * @param canvasWidth  画布宽度
+     * @param canvasHeight 画布高度
+     * @param renderScale  画布相对窗口的缩放比例
+     * @param fillMode     填充模式
+     */
+    private void drawBackgroundImage(GraphicsContext graphics, Image image, double canvasWidth, double canvasHeight,
+                                     double renderScale, ShellBackgroundFillMode fillMode) {
+        double imageWidth = image.getWidth();
+        double imageHeight = image.getHeight();
+        if (imageWidth <= 0 || imageHeight <= 0 || canvasWidth <= 0 || canvasHeight <= 0) {
+            return;
+        }
+        switch (fillMode) {
+            case STRETCH:
+                // 拉伸：不保持比例，直接拉伸铺满画布
+                graphics.drawImage(image, 0, 0, imageWidth, imageHeight, 0, 0, canvasWidth, canvasHeight);
+                break;
+            case CENTER: {
+                // 居中：按原图尺寸显示，超出画布部分由快照裁剪
+                double drawWidth = imageWidth * renderScale;
+                double drawHeight = imageHeight * renderScale;
+                graphics.drawImage(image, (canvasWidth - drawWidth) / 2, (canvasHeight - drawHeight) / 2, drawWidth, drawHeight);
+                break;
+            }
+            case TILE: {
+                // 平铺：按原图尺寸重复绘制，从左上角开始覆盖整个画布
+                double tileWidth = imageWidth * renderScale;
+                double tileHeight = imageHeight * renderScale;
+                if (tileWidth > 0 && tileHeight > 0) {
+                    for (double y = 0; y < canvasHeight; y += tileHeight) {
+                        for (double x = 0; x < canvasWidth; x += tileWidth) {
+                            graphics.drawImage(image, x, y, tileWidth, tileHeight);
+                        }
+                    }
+                }
+                break;
+            }
+            case FIT:
+            default: {
+                // 适合：等比缩放完整显示并居中，多余区域保持透明
+                double scale = Math.min(canvasWidth / imageWidth, canvasHeight / imageHeight);
+                double drawWidth = imageWidth * scale;
+                double drawHeight = imageHeight * scale;
+                graphics.drawImage(image, (canvasWidth - drawWidth) / 2, (canvasHeight - drawHeight) / 2, drawWidth, drawHeight);
+                break;
+            }
+        }
+    }
+
+    /**
+     * 获取当前生效的填充模式
+     *
+     * @return 填充模式，未设置时默认适合
+     */
+    private ShellBackgroundFillMode currentFillMode() {
+        return this.setting == null
+                ? ShellBackgroundFillMode.FIT
+                : ShellBackgroundFillMode.of(this.setting.getWindowBackgroundFillMode());
+    }
+
+    /**
+     * 清空已渲染的背景图片缓存，用于填充模式变化后重新渲染
+     */
+    private void resetRenderedImage() {
+        if (this.imageRenderDelay != null) {
+            this.imageRenderDelay.stop();
+        }
+        this.renderedImage = null;
+        this.renderedImageRatio = 0;
+        this.renderedImageSize = 0;
+        this.renderedFillMode = null;
     }
 
     /**
@@ -681,7 +806,7 @@ public final class ShellBackgroundManager {
      * @return 是否满足条件
      */
     private boolean isRenderedImageCurrent(double width, double height) {
-        if (this.renderedImage == null) {
+        if (this.renderedImage == null || this.renderedFillMode != this.currentFillMode()) {
             return false;
         }
         double targetRatio = width / height;
@@ -865,6 +990,8 @@ public final class ShellBackgroundManager {
         this.renderedImage = null;
         this.renderedImageRatio = 0;
         this.renderedImageSize = 0;
+        this.renderedFillMode = null;
+        this.appliedFillMode = null;
         if (this.washLayer != null) {
             this.root.removeChild(this.washLayer);
             this.washLayer = null;

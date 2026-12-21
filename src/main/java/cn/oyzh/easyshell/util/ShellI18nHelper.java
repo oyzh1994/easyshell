@@ -8112,4 +8112,49 @@ public class ShellI18nHelper {
     public static String backgroundImageTip() {
         return I18nResourceBundle.i18nString("shell.background.imageTip");
     }
+
+    /**
+     * 获取国际化文本：shell.background.fillMode
+     *
+     * @return 文本
+     */
+    public static String backgroundFillMode() {
+        return I18nResourceBundle.i18nString("shell.background.fillMode");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.fillMode.stretch
+     *
+     * @return 文本
+     */
+    public static String backgroundFillStretch() {
+        return I18nResourceBundle.i18nString("shell.background.fillMode.stretch");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.fillMode.fit
+     *
+     * @return 文本
+     */
+    public static String backgroundFillFit() {
+        return I18nResourceBundle.i18nString("shell.background.fillMode.fit");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.fillMode.center
+     *
+     * @return 文本
+     */
+    public static String backgroundFillCenter() {
+        return I18nResourceBundle.i18nString("shell.background.fillMode.center");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.fillMode.tile
+     *
+     * @return 文本
+     */
+    public static String backgroundFillTile() {
+        return I18nResourceBundle.i18nString("shell.background.fillMode.tile");
+    }
 }

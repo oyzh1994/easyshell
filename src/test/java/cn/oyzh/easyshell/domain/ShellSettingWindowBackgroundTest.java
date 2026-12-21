@@ -153,6 +153,27 @@ public class ShellSettingWindowBackgroundTest {
     }
 
     /**
+     * 填充模式默认为适合，非法值回退适合，复制时保留
+     */
+    @Test
+    public void fillModeDefaultsToFitAndCopyKeepsValue() {
+        ShellSetting setting = new ShellSetting();
+        assertEquals("fit", setting.getWindowBackgroundFillMode());
+
+        setting.setWindowBackgroundFillMode("tile");
+        assertEquals("tile", setting.getWindowBackgroundFillMode());
+
+        setting.setWindowBackgroundFillMode("unknown");
+        assertEquals("fit", setting.getWindowBackgroundFillMode());
+
+        ShellSetting source = new ShellSetting();
+        source.setWindowBackgroundFillMode("center");
+        ShellSetting copy = new ShellSetting();
+        copy.copy(source);
+        assertEquals("center", copy.getWindowBackgroundFillMode());
+    }
+
+    /**
      * 轮播默认关闭、默认间隔 300 秒并限制在 30-86400 秒范围
      */
     @Test

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.background.ShellBackgroundFillModeComboBox?>
 <?import cn.oyzh.easyshell.background.ShellBackgroundPathField?>
 <?import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellIconColorComboBox?>
@@ -175,6 +176,25 @@
                                 <Insets left="30" top="5"/>
                             </VBox.margin>
                         </ShellBackgroundPathField>
+                        <InfoLabel text="%shell.background.fillMode">
+                            <VBox.margin>
+                                <Insets left="30" top="10"/>
+                            </VBox.margin>
+                        </InfoLabel>
+                        <FXHBox>
+                            <ShellBackgroundFillModeComboBox prefHeight="30" flexWidth="100% - 140"
+                                                             fx:id="windowBackgroundFillMode">
+                                <HBox.margin>
+                                    <Insets left="30" top="5"/>
+                                </HBox.margin>
+                            </ShellBackgroundFillModeComboBox>
+                            <UndoSVGGlyph tipText="%base.reset"
+                                          onMousePrimaryClicked="#resetWindowBackgroundFillMode">
+                                <HBox.margin>
+                                    <Insets left="10" top="10"/>
+                                </HBox.margin>
+                            </UndoSVGGlyph>
+                        </FXHBox>
                         <InfoLabel text="%shell.background.carousel">
                             <VBox.margin>
                                 <Insets left="30" top="10"/>

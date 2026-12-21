@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
 import cn.oyzh.easyshell.llm.tool.LLMToolAccessMode;
 import cn.oyzh.easyshell.llm.LLMRequestTimeout;
 import cn.oyzh.easyshell.llm.LLMThinkingLevel;
+import cn.oyzh.easyshell.background.ShellBackgroundFillMode;
 import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
 import cn.oyzh.fx.plus.domain.AppSetting;
 import cn.oyzh.fx.tty.TtyTerminalEngine;
@@ -272,6 +273,12 @@ public class ShellSetting extends AppSetting {
      */
     @Column
     private Integer windowBackgroundOpacity = 75;
+
+    /**
+     * 主窗口背景图片填充模式：stretch/fit/center/tile，默认 fit（适合）
+     */
+    @Column
+    private String windowBackgroundFillMode = ShellBackgroundFillMode.FIT.id();
 
     /**
      * 是否启用背景图
@@ -978,6 +985,7 @@ public class ShellSetting extends AppSetting {
             this.termBackgroundImage = setting.termBackgroundImage;
             this.windowBackgroundImage = setting.windowBackgroundImage;
             this.windowBackgroundOpacity = setting.windowBackgroundOpacity;
+            this.windowBackgroundFillMode = setting.windowBackgroundFillMode;
             this.enableBackgroundImage = setting.enableBackgroundImage;
             this.windowBackgroundCarousel = setting.windowBackgroundCarousel;
             this.windowBackgroundCarouselInterval = setting.windowBackgroundCarouselInterval;
@@ -1140,6 +1148,24 @@ public class ShellSetting extends AppSetting {
      */
     public void setWindowBackgroundOpacity(int windowBackgroundOpacity) {
         this.windowBackgroundOpacity = windowBackgroundOpacity;
+    }
+
+    /**
+     * 获取主窗口背景图片填充模式标识
+     *
+     * @return 填充模式标识（stretch/fit/center/tile）
+     */
+    public String getWindowBackgroundFillMode() {
+        return ShellBackgroundFillMode.of(this.windowBackgroundFillMode).id();
+    }
+
+    /**
+     * 设置主窗口背景图片填充模式标识
+     *
+     * @param windowBackgroundFillMode 填充模式标识
+     */
+    public void setWindowBackgroundFillMode(String windowBackgroundFillMode) {
+        this.windowBackgroundFillMode = ShellBackgroundFillMode.of(windowBackgroundFillMode).id();
     }
 
     /**
