@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * 表节点下的子对象叶子节点
  * <p>
- * 承载字段、索引、外键、触发器、检查约束的具体对象；双击跳转到表设计页并选中对应页签与行。
+ * 承载字段、索引、外键、触发器、检查约束的具体对象；单击跳转到表设计页并选中对应页签与行。
  *
  * @author oyzh
  * @since 2026-12-16
@@ -116,7 +116,7 @@ public class ShellDBTableSubObjectTreeItem extends RichTreeItem<ShellDBTableSubO
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         this.openDesign();
     }
 }

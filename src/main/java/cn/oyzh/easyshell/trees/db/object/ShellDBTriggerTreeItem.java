@@ -219,7 +219,7 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         this.design();
     }
 }

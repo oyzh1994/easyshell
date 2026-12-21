@@ -94,7 +94,7 @@ public class ShellMongoBucketTreeItem extends ShellMongoTreeItem<ShellMongoBucke
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openBucket = MenuItemHelper.openBucket( this::onPrimaryDoubleClick);
+        FXMenuItem openBucket = MenuItemHelper.openBucket( this::onPrimarySingleClick);
         items.add(openBucket);
         FXMenuItem clearBucket = MenuItemHelper.clearBucket( this::clearBucket);
         items.add(clearBucket);
@@ -149,7 +149,7 @@ public class ShellMongoBucketTreeItem extends ShellMongoTreeItem<ShellMongoBucke
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellMongoEventUtil.bucketOpen(this, this.dbItem());
     }
 //

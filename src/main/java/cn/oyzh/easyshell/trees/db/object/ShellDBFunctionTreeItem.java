@@ -329,7 +329,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         this.open();
     }
 

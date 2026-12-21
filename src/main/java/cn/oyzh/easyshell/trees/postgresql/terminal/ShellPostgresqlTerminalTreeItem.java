@@ -37,7 +37,7 @@ public class ShellPostgresqlTerminalTreeItem extends ShellDBTreeItem<ShellDBTerm
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

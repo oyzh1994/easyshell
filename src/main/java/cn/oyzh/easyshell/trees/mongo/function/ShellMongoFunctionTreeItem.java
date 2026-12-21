@@ -73,7 +73,7 @@ public class ShellMongoFunctionTreeItem extends ShellMongoTreeItem<ShellMongoFun
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem design = MenuItemHelper.designFunction( this::onPrimaryDoubleClick);
+        FXMenuItem design = MenuItemHelper.designFunction( this::onPrimarySingleClick);
         items.add(design);
         FXMenuItem renameFunction = MenuItemHelper.renameFunction( this::rename);
         items.add(renameFunction);
@@ -153,7 +153,7 @@ public class ShellMongoFunctionTreeItem extends ShellMongoTreeItem<ShellMongoFun
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellMongoEventUtil.designFunction(this.value, this.dbItem());
     }
 

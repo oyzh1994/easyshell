@@ -53,7 +53,7 @@ public class ShellMongoTerminalTreeItem extends RichTreeItem<ShellMongoTerminalT
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellMongoEventUtil.terminalOpen(this.client(), this.parent().dbName());
     }
 

@@ -106,7 +106,7 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem open = MenuItemHelper.openView(this::onPrimaryDoubleClick);
+        FXMenuItem open = MenuItemHelper.openView(this::onPrimarySingleClick);
         FXMenuItem design = MenuItemHelper.designView(this::design);
         FXMenuItem info = MenuItemHelper.viewInfo(this::viewInfo);
         FXMenuItem delete = MenuItemHelper.deleteView(this::delete);
@@ -121,7 +121,7 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellMongoEventUtil.viewOpen(this, this.dbItem());
     }
 

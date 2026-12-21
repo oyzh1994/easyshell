@@ -33,7 +33,7 @@ public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBTerminalTree
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

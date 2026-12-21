@@ -103,7 +103,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openCollection = MenuItemHelper.openCollection( this::onPrimaryDoubleClick);
+        FXMenuItem openCollection = MenuItemHelper.openCollection( this::onPrimarySingleClick);
         items.add(openCollection);
         FXMenuItem designCollection = new FXMenuItem(new DesignSVGGlyph(),
                 ShellI18nHelper.mongoDesignCollection(), this::designCollection);
@@ -261,7 +261,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellMongoEventUtil.collectionOpen(this, this.dbItem());
     }
 

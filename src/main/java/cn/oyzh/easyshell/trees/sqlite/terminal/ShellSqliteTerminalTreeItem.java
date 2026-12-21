@@ -42,7 +42,7 @@ public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBTerm
 //    }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

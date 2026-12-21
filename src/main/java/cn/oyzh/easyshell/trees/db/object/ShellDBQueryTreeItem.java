@@ -80,7 +80,7 @@ public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.openQuery(this::onPrimaryDoubleClick));
+        items.add(MenuItemHelper.openQuery(this::onPrimarySingleClick));
         items.add(MenuItemHelper.renameQuery(this::rename));
         items.add(MenuItemHelper.deleteQuery(this::delete));
         items.add(new FXMenuItem(new CopySVGGlyph(), ShellI18nHelper.cloneQuery(), this::cloneQuery));
@@ -157,7 +157,7 @@ public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         this.openQuery();
     }
 

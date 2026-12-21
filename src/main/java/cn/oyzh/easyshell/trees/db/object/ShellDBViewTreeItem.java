@@ -382,7 +382,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         this.open();
     }
 

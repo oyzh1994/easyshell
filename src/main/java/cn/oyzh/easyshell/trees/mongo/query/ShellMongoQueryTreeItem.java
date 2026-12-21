@@ -83,7 +83,7 @@ public class ShellMongoQueryTreeItem extends ShellMongoTreeItem<ShellMongoQueryT
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openQuery = MenuItemHelper.openQuery(this::onPrimaryDoubleClick);
+        FXMenuItem openQuery = MenuItemHelper.openQuery(this::onPrimarySingleClick);
         items.add(openQuery);
         FXMenuItem renameQuery = MenuItemHelper.renameQuery(this::rename);
         items.add(renameQuery);
@@ -171,7 +171,7 @@ public class ShellMongoQueryTreeItem extends ShellMongoTreeItem<ShellMongoQueryT
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellMongoEventUtil.queryOpen(this.value, this.dbItem());
     }
 

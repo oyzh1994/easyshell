@@ -12,20 +12,18 @@ import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerAlertedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeAddedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeAlertedEvent;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
-import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.tree.view.RichTreeCell;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.event.FXEventListener;
-import javafx.event.EventTarget;
-import javafx.scene.Node;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import javafx.animation.PauseTransition;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeView;
-import javafx.scene.input.MouseButton;
-import javafx.scene.input.MouseEvent;
 import javafx.util.Callback;
+import javafx.util.Duration;
 
 /**
  * 数据库树视图
@@ -51,30 +49,39 @@ public abstract class ShellDBTreeView<C extends ShellBaseClient & DBClient> exte
         this.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         this.setCellFactory((Callback<TreeView<?>, TreeCell<?>>) param -> new RichTreeCell<>());
         super.setRoot(this.createRoot());
-        // 表节点双击用于打开表，禁止 JavaFX 默认的双击展开/折叠行为；展开只由左侧箭头触发展开
-        this.addEventFilter(MouseEvent.MOUSE_PRESSED, this::filterTableDoubleClick);
+        // 表节点单击打开数据页，双击按 JavaFX 默认行为展开/折叠子分组
     }
 
     /**
-     * 拦截表节点双击时 JavaFX 默认的展开/折叠切换，保留左箭头单击展开
-     *
-     * @param event 鼠标事件
+     * 表节点单击打开延迟任务，用于区分单击打开表与双击展开/收缩子分组
      */
-    private void filterTableDoubleClick(MouseEvent event) {
-        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() < 2) {
-            return;
-        }
-        EventTarget target = event.getTarget();
-        if (!(target instanceof Node node)) {
-            return;
-        }
-        for (Node current = node; current != null; current = current.getParent()) {
-            if (current instanceof TreeCell<?> cell && cell.getTreeView() == this) {
-                if (cell.getTreeItem() instanceof ShellDBTableTreeItem<?, ?, ?, ?>) {
-                    event.consume();
-                }
-                return;
-            }
+    private PauseTransition tableOpenTask;
+
+    /**
+     * 延迟打开表节点
+     * <p>
+     * 首击不立即打开表，避免创建标签页与遮罩打断双击第二击；双击时由 {@link #cancelDelayOpenTable()} 取消。
+     *
+     * @param item 表节点
+     */
+    public void delayOpenTable(ShellDBTableTreeItem<?, ?, ?, ?> item) {
+        this.cancelDelayOpenTable();
+        PauseTransition task = new PauseTransition(Duration.millis(350));
+        task.setOnFinished(e -> {
+            this.tableOpenTask = null;
+            item.open();
+        });
+        this.tableOpenTask = task;
+        task.playFromStart();
+    }
+
+    /**
+     * 取消延迟打开表节点
+     */
+    public void cancelDelayOpenTable() {
+        if (this.tableOpenTask != null) {
+            this.tableOpenTask.stop();
+            this.tableOpenTask = null;
         }
     }
 

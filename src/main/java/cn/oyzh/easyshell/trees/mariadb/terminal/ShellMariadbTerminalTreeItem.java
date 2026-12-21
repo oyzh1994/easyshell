@@ -37,7 +37,7 @@ public class ShellMariadbTerminalTreeItem extends ShellDBTreeItem<ShellDBTermina
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

@@ -157,10 +157,10 @@ public class ShellDBTableSubGroupTreeItem extends RichTreeItem<ShellDBTableSubGr
 
     @Override
     public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
+        // 未加载时分组没有子节点，JavaFX 视为叶子节点不会执行默认的双击展开，这里按需加载并由 expend() 展开；
+        // 已加载后由 JavaFX 默认的双击行为对整行展开/收缩（与左侧箭头一致），此处不再重复切换
+        if (!this.isLoaded() && !this.isLoading()) {
             this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
         }
     }
 }

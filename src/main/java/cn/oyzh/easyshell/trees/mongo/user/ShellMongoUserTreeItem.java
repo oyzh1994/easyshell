@@ -139,7 +139,7 @@ public class ShellMongoUserTreeItem extends ShellMongoTreeItem<ShellMongoUserTre
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         this.viewUser();
     }
 

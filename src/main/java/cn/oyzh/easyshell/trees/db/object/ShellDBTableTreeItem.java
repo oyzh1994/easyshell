@@ -577,8 +577,17 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     }
 
     @Override
+    public void onPrimarySingleClick() {
+        // 打开表会创建标签页并显示遮罩，如果首击立即打开，双击的第二击会被遮罩/加载打断导致双击不稳定；
+        // 因此延迟到双击判定窗口之后再打开，双击时由 onPrimaryDoubleClick 取消打开，专用于展开/收缩子分组
+        // this.open();
+        this.getTreeView().delayOpenTable(this);
+    }
+
+    @Override
     public void onPrimaryDoubleClick() {
-        this.open();
+        // 双击整行由 JavaFX 默认行为切换展开/收缩子分组；取消单击挂起的打开动作，避免双击后误打开表
+        this.getTreeView().cancelDelayOpenTable();
     }
 
     @Override

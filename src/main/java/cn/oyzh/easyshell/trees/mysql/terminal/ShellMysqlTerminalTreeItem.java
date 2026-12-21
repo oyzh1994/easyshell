@@ -37,7 +37,7 @@ public class ShellMysqlTerminalTreeItem extends ShellDBTreeItem<ShellDBTerminalT
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void onPrimarySingleClick() {
         ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

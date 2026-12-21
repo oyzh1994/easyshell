@@ -168,12 +168,29 @@ public class ShellDBTableSubGroupsTest {
             });
             awaitLoaded(indexGroup);
             assertEquals("应加载到普通索引", 1, (int) indexGroup.getObjectSize());
+            assertTrue("加载完成后分组应处于展开状态", runOnFx(indexGroup::isExpanded));
             ShellDBTableSubObjectTreeItem indexLeaf = runOnFx(() ->
                     (ShellDBTableSubObjectTreeItem) indexGroup.unfilteredChildren().get(0));
             assertEquals("IDX_QA_SUB_T_NOTE", indexLeaf.itemName());
             List<MenuItem> indexMenu = runOnFx(indexLeaf::getMenuItems);
             assertSubObjectMenu(indexMenu, ShellI18nHelper.editIndex(),
                     "IDX_QA_SUB_T_NOTE", "\"QA_SUB_T\".\"IDX_QA_SUB_T_NOTE\"");
+
+            // 未加载分组双击应触发加载并展开；已加载后的展开/收缩交给 JavaFX 默认双击行为，避免重复切换
+            ShellDBTableSubGroupTreeItem triggerGroup = groups.get(3);
+            assertFalse("触发器分组初始未加载", runOnFx(triggerGroup::isLoaded));
+            runOnFx(() -> {
+                triggerGroup.onPrimaryDoubleClick();
+                return null;
+            });
+            awaitLoaded(triggerGroup);
+            assertTrue("未加载分组双击应加载并展开",
+                    runOnFx(() -> triggerGroup.isLoaded() && triggerGroup.isExpanded()));
+            runOnFx(() -> {
+                triggerGroup.onPrimaryDoubleClick();
+                return null;
+            });
+            assertTrue("已加载分组双击方法不应自行改变展开状态", runOnFx(triggerGroup::isExpanded));
 
             // 外键分组
             ShellDBTableSubGroupTreeItem fkGroup = groups.get(2);
@@ -207,10 +224,10 @@ public class ShellDBTableSubGroupsTest {
             assertSubObjectMenu(checkMenu, ShellI18nHelper.editCheck(),
                     checkLeaf.itemName(), "\"QA_SUB_T\"." + DBUtil.wrap(checkLeaf.itemName(), DBDialect.H2));
 
-            // 双击叶子节点应发布带页签与对象名的设计事件
+            // 单击叶子节点应发布带页签与对象名的设计事件
             EVENTS.clear();
             runOnFx(() -> {
-                fkLeaf.onPrimaryDoubleClick();
+                fkLeaf.onPrimarySingleClick();
                 return null;
             });
             awaitEvents(1);
