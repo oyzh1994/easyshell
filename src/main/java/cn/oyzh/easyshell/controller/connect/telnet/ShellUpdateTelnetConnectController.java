@@ -4,7 +4,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
@@ -41,6 +43,13 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/telnet/shellUpdateTelnetConnect.fxml"
 )
 public class ShellUpdateTelnetConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
+
     /**
      * 代理配置面板
      */
@@ -259,6 +268,8 @@ public class ShellUpdateTelnetConnectController extends StageController {
             // 代理配置
             this.shellConnect.setProxyConfig(this.proxyPane.getConfig(this.shellConnect));
             this.shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(this.shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.replace(this.shellConnect)) {
                 ShellEventUtil.connectUpdated(this.shellConnect);
@@ -302,6 +313,7 @@ public class ShellUpdateTelnetConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
+        this.loginScriptPane.setItems(ShellLoginScriptOptions.getScripts(this.shellConnect));
         this.name.setText(this.shellConnect.getName());
         this.hostIp.setText(this.shellConnect.hostIp());
         this.remark.setText(this.shellConnect.getRemark());

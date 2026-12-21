@@ -180,6 +180,74 @@ public class ShellTtyAuthUtilTest {
     }
 
     /**
+     * 用户名和密码都未配置时跳过所有认证处理
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void skipsAllAuthenticationWhenBothCredentialsBlank() throws Exception {
+        StringWriter writer = new StringWriter();
+        ShellTtyAuthUtil util = new ShellTtyAuthUtil();
+
+        util.authenticate("login: ".toCharArray(), 0, 7, null, null, writer, "\r\n");
+        util.authenticate("Password: ".toCharArray(), 0, 10, " ", "", writer, "\r\n");
+
+        assertEquals("", writer.toString());
+    }
+
+    /**
+     * 未配置用户名时跳过用户名提示，但不影响密码认证
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void skipsUsernamePromptWhenUsernameBlank() throws Exception {
+        StringWriter writer = new StringWriter();
+        ShellTtyAuthUtil util = new ShellTtyAuthUtil();
+
+        util.authenticate("login: ".toCharArray(), 0, 7, null, "secret", writer, "\r\n");
+        assertEquals("", writer.toString());
+
+        util.authenticate("\r\nPassword: ".toCharArray(), 0, 12, null, "secret", writer, "\r\n");
+        assertEquals("secret\r\n", writer.toString());
+    }
+
+    /**
+     * 未配置密码时跳过密码提示，但不影响用户名认证
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void skipsPasswordPromptWhenPasswordBlank() throws Exception {
+        StringWriter writer = new StringWriter();
+        ShellTtyAuthUtil util = new ShellTtyAuthUtil();
+
+        util.authenticate("login: ".toCharArray(), 0, 7, "alice", null, writer, "\r\n");
+        assertEquals("alice\r\n", writer.toString());
+
+        util.authenticate("Password: ".toCharArray(), 0, 10, "alice", null, writer, "\r\n");
+        assertEquals("alice\r\n", writer.toString());
+    }
+
+    /**
+     * 空白凭据不会消耗提示和尝试次数
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void blankCredentialDoesNotConsumeAttempts() throws Exception {
+        StringWriter writer = new StringWriter();
+        ShellTtyAuthUtil util = new ShellTtyAuthUtil(2);
+        for (int i = 0; i < 5; i++) {
+            util.authenticate("login: ".toCharArray(), 0, 7, " ", " ", writer, "\r\n");
+        }
+        assertEquals("", writer.toString());
+
+        util.authenticate("login: ".toCharArray(), 0, 7, "alice", "secret", writer, "\r\n");
+        assertEquals("alice\r\n", writer.toString());
+    }
+
+    /**
      * 执行completionStopsFurtherAuthentication处理
      *
      * @throws Exception 异常

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.gui.button.CancelButton?>
+<?import cn.oyzh.fx.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.gui.text.field.HighlightTextField?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.login.ShellUpdateLoginScriptController" realWidth="700"
+        realHeight="400">
+    <FXHeaderBar/>
+    <InfoLabel text="%shell.loginScript.pattern">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <HighlightTextField tipText="%shell.loginScript.patternTip" fx:id="pattern" maxLen="1024" realHeight="30" flexWidth="100% - 60">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </HighlightTextField>
+    <InfoLabel text="%shell.loginScript.content">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXTextArea fx:id="content" tipText="%shell.loginScript.contentTip" maxLen="4096" realHeight="120"
+                flexWidth="100% - 60" wrapText="true" prefHeight="120">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXTextArea>
+    <InfoLabel text="%base.options">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXToggleSwitch fx:id="sendEnter" selected="true" text="%shell.loginScript.sendEnter">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXToggleSwitch>
+    <FXHBox>
+        <SubmitButton onAction="#update">
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="15"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>

@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.fx.file.ShellFileLocationTextField;
 import cn.oyzh.easyshell.fx.ssh.ShellServerMonitorPane;
 import cn.oyzh.easyshell.fx.sftp.ShellSSHSFTPFileTableView;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -227,6 +228,8 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
      */
     private void openWidget(ShellSSHTermWidget widget, TtyConnector connector) {
         // 打开会话
+        // 登录脚本
+        ShellLoginScriptManager.getInstance().prepare(widget, this.shellConnect());
         widget.openSession(connector);
         // 刷新后的终端已经挂载，立即同步一次pty大小，避免首屏按默认尺寸渲染
         widget.initPtySize();

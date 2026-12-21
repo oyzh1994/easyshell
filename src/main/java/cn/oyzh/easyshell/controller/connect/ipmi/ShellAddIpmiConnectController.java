@@ -5,8 +5,10 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -40,6 +42,12 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/ipmi/shellAddIpmiConnect.fxml"
 )
 public class ShellAddIpmiConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
 
     /**
      * 代理配置面板
@@ -276,6 +284,8 @@ public class ShellAddIpmiConnectController extends StageController {
             // 高级选项（加密套件、特权级别、消息超时、重试次数）存入 extras
             ShellIpmiConnectSupport.applyOptions(shellConnect, this.cipherSuiteCombo, this.privilegeCombo,
                     this.messageTimeout, this.retries);
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.insert(shellConnect)) {
                 ShellEventUtil.connectAdded(shellConnect);

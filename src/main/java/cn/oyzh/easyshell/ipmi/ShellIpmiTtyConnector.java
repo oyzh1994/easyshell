@@ -56,6 +56,7 @@ public class ShellIpmiTtyConnector extends TtyStreamConnector {
         int read = this.reader.read(buf, offset, length);
         if (read > 0) {
             this.appendSessionLog(buf, offset, read);
+            this.fireOutput(buf, offset, read);
         }
         return read;
     }

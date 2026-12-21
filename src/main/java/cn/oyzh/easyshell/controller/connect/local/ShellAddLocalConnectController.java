@@ -5,8 +5,10 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
 import cn.oyzh.easyshell.fx.term.ShellTermTypeComboBox;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -35,6 +37,12 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/local/shellAddLocalConnect.fxml"
 )
 public class ShellAddLocalConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
 
     /**
      * tab组件
@@ -153,6 +161,8 @@ public class ShellAddLocalConnectController extends StageController {
             // 分组及类型
             shellConnect.setType("local");
             shellConnect.setGroupId(this.group == null ? null : this.group.getGid());
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.insert(shellConnect)) {
                 ShellEventUtil.connectAdded(shellConnect);

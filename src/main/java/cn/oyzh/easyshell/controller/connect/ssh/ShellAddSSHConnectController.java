@@ -11,10 +11,12 @@ import cn.oyzh.easyshell.domain.ShellX11Config;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
 import cn.oyzh.easyshell.fx.term.ShellTermTypeComboBox;
 import cn.oyzh.easyshell.fx.tunneling.ShellTunnelingTableView;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.ssh.ShellSSHUtil;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
@@ -62,6 +64,13 @@ import cn.oyzh.ssh.jsch.JSchAgentDescriptors;
         value = FXConst.FXML_PATH + "connect/ssh/shellAddSSHConnect.fxml"
 )
 public class ShellAddSSHConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
+
     /**
      * 代理配置面板
      */
@@ -474,6 +483,8 @@ public class ShellAddSSHConnectController extends StageController {
             // 分组及类型
             shellConnect.setType("ssh");
             shellConnect.setGroupId(this.group == null ? null : this.group.getGid());
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.insert(shellConnect)) {
                 ShellEventUtil.connectAdded(shellConnect);

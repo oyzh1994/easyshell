@@ -4,6 +4,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.mosh.ShellMoshClient;
 import cn.oyzh.easyshell.mosh.ShellMoshTermWidget;
 import cn.oyzh.easyshell.mosh.ShellMoshTtyConnector;
@@ -96,6 +97,8 @@ public class ShellMoshTabController extends ShellBaseTabController implements Sh
         // 设置alt修饰
         widget.setAltSendsEscape(this.shellConnect().isAltSendsEscape());
         // 打开会话
+        // 登录脚本
+        ShellLoginScriptManager.getInstance().prepare(widget, this.shellConnect());
         widget.openSession(connector);
         // 初始化一次pty大小
         widget.initPtySize();

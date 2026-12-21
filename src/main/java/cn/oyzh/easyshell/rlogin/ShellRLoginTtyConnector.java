@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.rlogin;
 
 import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.terminal.ShellTtyAuthUtil;
 import cn.oyzh.fx.tty.TtyStreamConnector;
 
@@ -70,7 +71,18 @@ public class ShellRLoginTtyConnector extends TtyStreamConnector {
 
     @Override
     protected int doRead(char[] buf, int offset, int len) throws IOException {
-        super.doRead(buf, offset, len);
+        ShellLoginScriptManager scripts = ShellLoginScriptManager.getInstance();
+        scripts.beginOutputDispatch();
+        boolean scriptWrote;
+        try {
+            super.doRead(buf, offset, len);
+        } finally {
+            scriptWrote = scripts.endOutputDispatch();
+        }
+        // 登录脚本已响应本次输出时不再重复自动认证，避免同一提示被输入两次
+        if (scriptWrote) {
+            return len;
+        }
         ShellRLoginClient current = this.client;
         if (current == null) {
             return len;

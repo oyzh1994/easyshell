@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.serial.ShellSerialBaudRateTextFiled;
 import cn.oyzh.easyshell.fx.serial.ShellSerialFlowControlComboBox;
 import cn.oyzh.easyshell.fx.serial.ShellSerialNumDataBitsComboBox;
@@ -13,6 +14,7 @@ import cn.oyzh.easyshell.fx.serial.ShellSerialParityBitsComboBox;
 import cn.oyzh.easyshell.fx.serial.ShellSerialPortNameTextFiled;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.login.ShellLoginScriptOptions;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
@@ -43,6 +45,12 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/serial/shellAddSerialConnect.fxml"
 )
 public class ShellAddSerialConnectController extends StageController {
+
+    /**
+     * 登录脚本面板
+     */
+    @FXML
+    private ShellLoginScriptProviderPane loginScriptPane;
 
     /**
      * tab组件
@@ -244,6 +252,8 @@ public class ShellAddSerialConnectController extends StageController {
             // 分组及类型
             shellConnect.setType("serial");
             shellConnect.setGroupId(this.group == null ? null : this.group.getGid());
+            // 登录脚本
+            ShellLoginScriptOptions.setScripts(shellConnect, this.loginScriptPane.getItems());
             // 保存数据
             if (this.connectStore.insert(shellConnect)) {
                 ShellEventUtil.connectAdded(shellConnect);

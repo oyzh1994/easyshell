@@ -4,6 +4,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.serial.ShellSerialClient;
 import cn.oyzh.easyshell.serial.ShellSerialTermWidget;
 import cn.oyzh.easyshell.serial.ShellSerialTtyConnector;
@@ -101,6 +102,8 @@ public class ShellSerialTabController extends ShellBaseTabController implements 
         // 设置alt修饰
         widget.setAltSendsEscape(this.shellConnect().isAltSendsEscape());
         // 打开回话
+        // 登录脚本
+        ShellLoginScriptManager.getInstance().prepare(widget, this.shellConnect());
         widget.openSession(connector);
         // 聚焦
         widget.requestFocus();
