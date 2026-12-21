@@ -147,10 +147,17 @@ public class ShellIpmiTermTabController extends SubTabController implements Shel
         widget.initBackspaceCode(this.shellConnect().getBackspaceType());
         // 设置alt修饰
         widget.setAltSendsEscape(this.shellConnect().isAltSendsEscape());
-        // 打开会话
-        widget.openSession(connector);
-        // 聚焦
-        widget.requestFocus();
+        // 取代说明：原无条件 widget.openSession(connector) 并聚焦；SOL 控制台不可用（BMC 不支持 SOL、
+        // 负载被其它会话占用且无法回收）时，JediTerm emulator 线程随后读 connector.ready() 会抛
+        // IOException("IPMI SOL console is not available")，被记录为 "Exception running terminal"。
+        // 现仅在 SOL 可用时打开会话，否则只由 updateSolTip() 显示提示并保留刷新按钮手动重试，
+        // 不启动注定崩溃的终端线程。原代码如下：
+        // widget.openSession(connector);
+        // widget.requestFocus();
+        if (client.isSolAvailable()) {
+            widget.openSession(connector);
+            widget.requestFocus();
+        }
     }
 
     /**
@@ -301,7 +308,12 @@ public class ShellIpmiTermTabController extends SubTabController implements Shel
 
     @Override
     public void runSnippet(String content) throws IOException {
-        this.widget.getTtyConnector().write(content);
+        // 取代说明：原直接 widget.getTtyConnector().write(content)；SOL 不可用时未打开会话，
+        // getTtyConnector() 为 null，直接写会 NPE。现先判空，无会话时静默跳过。
+        ShellIpmiTtyConnector connector = this.widget == null ? null : this.widget.getTtyConnector();
+        if (connector != null) {
+            connector.write(content);
+        }
     }
 
     @Override

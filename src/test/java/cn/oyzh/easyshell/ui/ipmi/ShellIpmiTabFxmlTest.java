@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.ui.ipmi;
 
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiTermWidget;
 import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiDeviceTabController;
 import cn.oyzh.easyshell.tabs.ipmi.ShellIpmiTabController;
@@ -37,6 +39,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -270,6 +273,45 @@ public class ShellIpmiTabFxmlTest {
         assertEquals("服务器", i18nValue("zh_CN", "shell.ipmi.deviceTab"));
         assertEquals("伺服器", i18nValue("zh_TW", "shell.ipmi.deviceTab"));
         assertEquals("Server", i18nValue("en", "shell.ipmi.deviceTab"));
+    }
+
+    /**
+     * SOL 不可用时终端页不应打开 JediTerm 会话（避免 emulator 线程读空输入流报 Exception running terminal），
+     * 但须显示 SOL 不可用提示且保留手动刷新重试路径。
+     */
+    @Test
+    public void solUnavailableSkipsTerminalSessionButShowsTip() throws Exception {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/ipmi/shellIpmiTermTab.fxml");
+                Object controller = result.getController();
+                assertTrue(controller instanceof ShellIpmiTermTabController);
+                ShellIpmiTermTabController termController = (ShellIpmiTermTabController) controller;
+                ShellIpmiTermWidget widget = (ShellIpmiTermWidget) assertField(termController, "widget", ShellIpmiTermWidget.class);
+                FXLabel solTip = (FXLabel) assertField(termController, "solTip", FXLabel.class);
+                // 未启动的客户端 SOL 控制台为空，isSolAvailable() 返回 false
+                ShellIpmiClient client = new ShellIpmiClient(new ShellConnect());
+                assertFalse("前置条件：未连接客户端的 SOL 应不可用", client.isSolAvailable());
+                termController.init(client);
+                // 核心断言：SOL 不可用时不应打开 JediTerm 会话（连接器未挂到 widget 上）
+                assertNull("SOL 不可用不应打开终端会话", widget.getTtyConnector());
+                assertTrue("SOL 不可用应显示提示", solTip.isVisible());
+                assertTrue("SOL 不可用提示应被托管占位", solTip.isManaged());
+                assertNotNull("SOL 不可用提示应有文本", solTip.getText());
+                // runSnippet 在无会话时不应抛空指针
+                termController.runSnippet("echo hi");
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue("SOL 不可用降级测试超时", done.await(20, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw new AssertionError("SOL 不可用降级测试失败: " + error.get(), error.get());
+        }
     }
 
     /**
