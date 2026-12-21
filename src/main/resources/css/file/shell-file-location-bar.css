@@ -1,0 +1,82 @@
+/* 文件位置栏：面包屑路径 + 可编辑输入框（ShellFileLocationTextField） */
+
+.shell-location-bar {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+    -fx-padding: 0 1 0 1;
+}
+
+.shell-location-bar.location-editing,
+.shell-location-bar.location-editing:focused {
+    -fx-border-color: -color-accent-emphasis;
+}
+
+/* 面包屑滚动容器透明化 */
+.shell-location-bar .location-crumbs,
+.shell-location-bar .location-crumbs > .viewport,
+.shell-location-bar .location-crumbs > .corner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+
+.shell-location-bar .location-crumbs {
+    -fx-border-color: transparent;
+}
+
+/* 面包屑标签 */
+.shell-location-bar .location-crumb {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+    -fx-border-width: 0;
+    -fx-padding: 1 5 1 5;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 0.92em;
+    -fx-graphic-text-gap: 3;
+    -fx-cursor: hand;
+}
+
+.shell-location-bar .location-crumb:hover,
+.shell-location-bar .location-crumb:pressed {
+    -fx-background-color: -color-bg-inset;
+}
+
+.shell-location-bar .location-crumb-current {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.shell-location-bar .location-crumb-current:hover,
+.shell-location-bar .location-crumb-current:pressed {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.shell-location-bar .location-crumb-separator {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-padding: 0 1 0 1;
+    -fx-font-size: 0.88em;
+}
+
+/* 右侧历史/收藏下拉箭头 */
+.shell-location-bar .location-arrow {
+    -fx-padding: 0 4 0 3;
+    -fx-min-width: 20;
+    -fx-pref-width: 20;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+    -fx-background-radius: 3;
+}
+
+.shell-location-bar .location-arrow:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+/* 编辑态输入框 */
+.shell-location-bar .location-edit-field {
+    -fx-font-size: 0.95em;
+    -fx-text-fill: -color-fg-default;
+}
