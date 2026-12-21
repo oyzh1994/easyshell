@@ -86,6 +86,16 @@ public final class ShellWindowBackgroundManager {
     private static final double TERMINAL_BACKGROUND_OPACITY = 0;
 
     /**
+     * 背景图解码阶段的最大边长。
+     * <p>
+     * 背景图最终只会模糊缩放到 {@link #IMAGE_RENDER_LIMIT}，无需在内存里保留
+     * 原始 4K/8K 的全尺寸像素（例如 3840x2160 的 ARGB 缓冲约 33 MB）。这里在
+     * 解码时就按最长边等比缩小，像素内存按边长平方下降，而视觉上因为后续还有
+     * 高斯模糊与裁剪，几乎无差异。属于典型的“牺牲少量画质换内存”。
+     */
+    private static final double IMAGE_DECODE_LIMIT = 2048;
+
+    /**
      * 背景图预处理的最大边长
      */
     private static final int IMAGE_RENDER_LIMIT = 768;
@@ -256,7 +266,9 @@ public final class ShellWindowBackgroundManager {
     private Image loadImage(String url) {
         try {
             boolean remote = StringUtil.startWithAnyIgnoreCase(url, "http", "https");
-            Image image = new Image(url, remote);
+            // 解码阶段就按最长边等比缩小，避免全尺寸大图长期驻留内存。
+            // preserveRatio=true 保持宽高比（coverViewport 依赖原始比例），smooth=true 缩小更平滑。
+            Image image = new Image(url, IMAGE_DECODE_LIMIT, IMAGE_DECODE_LIMIT, true, true, remote);
             if (image.isError()) {
                 return null;
             }

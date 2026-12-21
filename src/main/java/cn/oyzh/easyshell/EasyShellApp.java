@@ -400,6 +400,6 @@ public class EasyShellApp extends FXApplication implements EventListener {
      */
     @EventSubscribe
     private void onEventMsg(EventFormatter formatter) {
-        ShellMessageTabController.EVENT_MESSAGES.add(formatter);
+        ShellMessageTabController.pushEvent(formatter);
     }
 }
