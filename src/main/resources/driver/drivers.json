@@ -1083,6 +1083,38 @@
 				"org.apache.xmlbeans:xmlbeans:5.3.0",
 				"com.github.virtuald:curvesapi:1.08"
 			]
+		},
+		{
+			"id": "pty4j",
+			"name": "PTY (pty4j)",
+			"protocols": [
+				"pty4j"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "0.14.0",
+			"maven": "org.jetbrains.pty4j:pty4j:0.14.0",
+			"driverClass": "com.pty4j.PtyProcess",
+			"libraries": [
+				"org.jetbrains.pty4j:pty4j:0.14.0"
+			]
+		},
+		{
+			"id": "zxing",
+			"name": "QR Code (ZXing)",
+			"protocols": [
+				"zxing"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "3.5.4",
+			"maven": "com.google.zxing:core:3.5.4",
+			"driverClass": "com.google.zxing.MultiFormatWriter",
+			"libraries": [
+				"com.google.zxing:core:3.5.4"
+			]
 		}
 	]
 }

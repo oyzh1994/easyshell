@@ -5,6 +5,7 @@ import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.thread.ThreadLocalUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.event.connect.ShellConnectDeletedEvent;
 import cn.oyzh.easyshell.event.connect.ShellConnectEditEvent;
 import cn.oyzh.easyshell.event.connect.ShellConnectOpenedEvent;
@@ -368,6 +369,11 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
             if (connect.isSSHType()) {
                 tab = ShellSSHTab.of(connect);
             } else if (connect.isLocalType()) {
+                // 本地终端 widget 的方法签名直接引用 com.pty4j.PtyProcess，发行包未装
+                // pty4j 驱动时构造 tab 会 NoClassDefFoundError，必须在构造前拦截
+                if (!ShellProtocolDriverGuard.verifyBeforeTerminal()) {
+                    return;
+                }
                 tab = ShellLocalTab.of(connect);
             } else if (connect.isTelnetType()) {
                 tab = ShellTelnetTab.of(connect);
@@ -506,6 +512,11 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void localTerminal(ShellShowTerminalEvent event) {
+        // ShellTerminalTab 的 FXML 直接声明 ShellProcessTermWidget（方法签名引用 PtyProcess），
+        // 未装 pty4j 驱动时加载 FXML 即 NoClassDefFoundError，必须在构造前拦截
+        if (!ShellProtocolDriverGuard.verifyBeforeTerminal()) {
+            return;
+        }
         ShellTerminalTab terminalTab = new ShellTerminalTab();
         super.addTab(terminalTab);
         if (!terminalTab.isSelected()) {

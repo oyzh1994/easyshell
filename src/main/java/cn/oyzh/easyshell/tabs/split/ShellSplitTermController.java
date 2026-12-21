@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.tabs.split;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.local.ShellLocalClient;
@@ -121,6 +122,12 @@ public class ShellSplitTermController extends SubTabController {
      * @throws Exception 异常
      */
     private void init() throws Exception {
+        // 本地终端 widget 的方法签名引用 PtyProcess，未装 pty4j 驱动时构造即
+        // NoClassDefFoundError，必须在 initWidget（new widget）之前拦截
+        if (this.client instanceof ShellLocalClient
+                && !ShellProtocolDriverGuard.verifyBeforeTerminal()) {
+            return;
+        }
         // if (this.client instanceof ShellSSHClient sshClient) {
         // ChannelShell shell = sshClient.openShell();
         // this.initWidget();

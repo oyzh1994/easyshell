@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.redis.key;
 
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.thread.TaskManager;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.popups.redis.ShellRedisKeyQRCodePopupController;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisStringKeyTreeItem;
@@ -349,6 +350,10 @@ public class ShellRedisStringKeyController extends ShellRedisKeyController<Shell
     @FXML
     private void key2QRCode(MouseEvent event) {
         try {
+            // 二维码弹窗要用 ZXing，发行包未装 zxing 驱动时先弹安装页，不放行
+            if (!ShellProtocolDriverGuard.verifyBeforeQRCode()) {
+                return;
+            }
             PopupAdapter adapter = PopupManager.parsePopup(ShellRedisKeyQRCodePopupController.class);
             adapter.setProp("key", this.treeItem.value());
             adapter.setProp("keyData", this.nodeData.getTextTrim());

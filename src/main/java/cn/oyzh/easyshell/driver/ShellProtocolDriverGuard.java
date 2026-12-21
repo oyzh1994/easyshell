@@ -57,6 +57,16 @@ public final class ShellProtocolDriverGuard {
     private static final String POI_PROTOCOL = "poi";
 
     /**
+     * 本地/进程终端 PTY 运行库（pty4j）在驱动清单里的伪协议标识。
+     */
+    private static final String PTY_PROTOCOL = "pty4j";
+
+    /**
+     * 二维码显示运行库（ZXing）在驱动清单里的伪协议标识。
+     */
+    private static final String QR_PROTOCOL = "zxing";
+
+    /**
      * 本次会话已校验通过（版本一致或明确不校验）的协议，避免每次打开连接都扫驱动目录。
      */
     private static final Set<String> VERIFIED = ConcurrentHashMap.newKeySet();
@@ -507,6 +517,83 @@ public final class ShellProtocolDriverGuard {
      */
     static boolean poiInstalled(ShellProtocolDriverRegistry registry) {
         return registry.installed(POI_PROTOCOL);
+    }
+
+    /**
+     * 打开本地/进程终端前校验 PTY 运行库。
+     *
+     * <p>pty4j 类库已从发行包剪掉，按 id=pty4j 的伪协议驱动在首次打开终端时按需安装。
+     * 与 POI 不同的是，pty4j 类型直接出现在终端 widget 的方法签名里（PtyProcess），
+     * 缺少类库时反射加载 widget 或真正 new PtyProcessBuilder 都会抛 NoClassDefFoundError，
+     * 因此调用方必须在构造终端 widget / 加载其 FXML 之前调用本方法，校验不通过立即放弃。
+     * 规则与 {@link #verifyBeforeExcel()} 一致：只认驱动目录里真的装过，未装先打开安装页。</p>
+     *
+     * @return 允许继续返回 true；未装、加载不到或被阻断返回 false
+     */
+    public static boolean verifyBeforeTerminal() {
+        if (!pty4jInstalled(ShellProtocolDriverRegistry.INSTANCE)) {
+            DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(PTY_PROTOCOL);
+            FXUtil.runLater(() -> reportMissing(PTY_PROTOCOL, check));
+            return false;
+        }
+        if (!verifyBeforeConnect(PTY_PROTOCOL, null)) {
+            return false;
+        }
+        // 真正构造 PtyProcessBuilder 前确认锚点类可加载，否则拦下并引导安装
+        if (!classpathAvailable(PTY_PROTOCOL)) {
+            JulLog.warn("pty4j driver installed but not loadable in this process; terminal blocked");
+            FXUtil.runLater(() -> openInstall(PTY_PROTOCOL));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * PTY 运行库的唯一放行条件：驱动目录里确实装过 pty4j 驱动。
+     *
+     * @param registry 驱动注册表
+     * @return 已安装返回 true
+     */
+    static boolean pty4jInstalled(ShellProtocolDriverRegistry registry) {
+        return registry.installed(PTY_PROTOCOL);
+    }
+
+    /**
+     * 显示二维码前校验 ZXing 运行库。
+     *
+     * <p>ZXing 类库已从发行包剪掉，按 id=zxing 的伪协议驱动在首次显示二维码时按需安装。
+     * QRCodeUtil 对 ZXing 是惰性引用（只在 createImage 方法体里用到 MultiFormatWriter），
+     * 所以调用方在打开二维码弹窗 / 调 createImage 之前调用本方法即可，校验不通过立即放弃。
+     * 规则与 {@link #verifyBeforeExcel()} 一致：只认驱动目录里真的装过。</p>
+     *
+     * @return 允许继续返回 true；未装、加载不到或被阻断返回 false
+     */
+    public static boolean verifyBeforeQRCode() {
+        if (!zxingInstalled(ShellProtocolDriverRegistry.INSTANCE)) {
+            DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(QR_PROTOCOL);
+            FXUtil.runLater(() -> reportMissing(QR_PROTOCOL, check));
+            return false;
+        }
+        if (!verifyBeforeConnect(QR_PROTOCOL, null)) {
+            return false;
+        }
+        // 真正调用 QRCodeUtil.createImage 前确认锚点类可加载，否则拦下并引导安装
+        if (!classpathAvailable(QR_PROTOCOL)) {
+            JulLog.warn("zxing driver installed but not loadable in this process; qrcode blocked");
+            FXUtil.runLater(() -> openInstall(QR_PROTOCOL));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * ZXing 运行库的唯一放行条件：驱动目录里确实装过 zxing 驱动。
+     *
+     * @param registry 驱动注册表
+     * @return 已安装返回 true
+     */
+    static boolean zxingInstalled(ShellProtocolDriverRegistry registry) {
+        return registry.installed(QR_PROTOCOL);
     }
 
     /**

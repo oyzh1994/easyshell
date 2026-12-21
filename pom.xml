@@ -1137,6 +1137,20 @@
                             <groupId>com.github.virtuald</groupId>
                             <artifactId>curvesapi</artifactId>
                         </exclude>
+                        <!-- PTY 运行库：按 id=pty4j 的驱动声明在首次打开本地/进程终端时按需安装，
+                             开发态由 fx-tty 以 compile 传递留在构建类路径，发行包由 excludes 剪掉。
+                             kotlin-stdlib / jna / jna-platform / slf4j-api 由 okhttp、fx-rdp、
+                             jediterm 等共用，必须内置，不随 pty4j 外置。 -->
+                        <exclude>
+                            <groupId>org.jetbrains.pty4j</groupId>
+                            <artifactId>pty4j</artifactId>
+                        </exclude>
+                        <!-- 二维码运行库：按 id=zxing 的驱动声明在首次显示二维码时按需安装，
+                             与 POI 同理，开发态留在构建类路径，发行包由 excludes 剪掉。 -->
+                        <exclude>
+                            <groupId>com.google.zxing</groupId>
+                            <artifactId>core</artifactId>
+                        </exclude>
                     </excludes>
                 </configuration>
                 <executions>
