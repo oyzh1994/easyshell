@@ -1073,14 +1073,14 @@
 			"tags": [
 				"standard"
 			],
-			"version": "5.5.1",
-			"maven": "org.apache.poi:poi-ooxml:5.5.1",
+			"version": "6.0.1",
+			"maven": "org.apache.poi:poi-ooxml:6.0.1",
 			"driverClass": "org.apache.poi.ss.usermodel.Workbook",
 			"libraries": [
-				"org.apache.poi:poi:5.5.1",
-				"org.apache.poi:poi-ooxml:5.5.1",
-				"org.apache.poi:poi-ooxml-lite:5.5.1",
-				"org.apache.xmlbeans:xmlbeans:5.3.0",
+				"org.apache.poi:poi:6.0.1",
+				"org.apache.poi:poi-ooxml:6.0.1",
+				"org.apache.poi:poi-ooxml-lite:6.0.1",
+				"org.apache.xmlbeans:xmlbeans:5.4.1",
 				"com.github.virtuald:curvesapi:1.08"
 			]
 		},

@@ -23,6 +23,13 @@ import java.util.List;
 public class POIDriverDeclarationTest {
 
     /**
+     * POI 运行库版本：与父 pom 的 poi.version 及 drivers.json 声明保持一致。
+     * POI 6.0.1 依赖 xmlbeans 5.4.1（5.5.1 时为 5.3.0）。
+     */
+    private static final String POI_VERSION = "6.0.1";
+    private static final String XMLBEANS_VERSION = "5.4.1";
+
+    /**
      * id=poi 的声明必须存在，且协议维度就是自身。
      */
     @Test
@@ -31,7 +38,8 @@ public class POIDriverDeclarationTest {
         Assert.assertNotNull("missing poi driver declaration in drivers.json", driver);
         Assert.assertEquals("poi", driver.getId());
         Assert.assertEquals(List.of("poi"), driver.getProtocols());
-        Assert.assertNotNull("poi driver must declare a version", driver.getVersion());
+        Assert.assertEquals(POI_VERSION, driver.getVersion());
+        Assert.assertEquals("org.apache.poi:poi-ooxml:" + POI_VERSION, driver.getMaven());
         Assert.assertFalse("poi driver must declare libraries", driver.getLibraries().isEmpty());
     }
 
@@ -44,10 +52,10 @@ public class POIDriverDeclarationTest {
     public void poiLibrariesAreExplicit() {
         DriverPackage driver = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("poi");
         List<String> libs = driver.getLibraries();
-        Assert.assertTrue(libs.contains("org.apache.poi:poi:5.5.1"));
-        Assert.assertTrue(libs.contains("org.apache.poi:poi-ooxml:5.5.1"));
-        Assert.assertTrue(libs.contains("org.apache.poi:poi-ooxml-lite:5.5.1"));
-        Assert.assertTrue(libs.contains("org.apache.xmlbeans:xmlbeans:5.3.0"));
+        Assert.assertTrue(libs.contains("org.apache.poi:poi:" + POI_VERSION));
+        Assert.assertTrue(libs.contains("org.apache.poi:poi-ooxml:" + POI_VERSION));
+        Assert.assertTrue(libs.contains("org.apache.poi:poi-ooxml-lite:" + POI_VERSION));
+        Assert.assertTrue(libs.contains("org.apache.xmlbeans:xmlbeans:" + XMLBEANS_VERSION));
         Assert.assertTrue(libs.contains("com.github.virtuald:curvesapi:1.08"));
         Assert.assertFalse("shared libs must stay built-in, not installed by poi driver",
                 libs.stream().anyMatch(lib -> lib.contains("commons-compress")

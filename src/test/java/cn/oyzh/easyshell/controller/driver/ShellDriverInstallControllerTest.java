@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.easyshell.driver.ShellDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
@@ -8,6 +9,8 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import org.junit.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -185,6 +188,61 @@ public class ShellDriverInstallControllerTest {
         ShellDriverInstallGroup generic = ShellDriverInstallGroup.ofProtocol(redis);
         assertEquals(1, generic.variants().size());
         assertEquals(ShellI18nHelper.driverUniversal(), generic.variants().get(0).serverVersion());
+    }
+
+    /**
+     * 升级成功后把刚装的版本记为默认：程序适配的最佳版本下次开连接直接用。
+     */
+    @Test
+    public void upgradeWritesDefaultVersion() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-upgrade-default-");
+        try {
+            JdbcDriver mysql = driver("mysql8", "MYSQL", false);
+            // 升级模式：写入新版本
+            ShellDriverInstallController.applyUpgradeDefault(drivers, mysql, "8.4.0", true);
+            assertEquals("8.4.0", ShellDriverDefaults.versionOf(drivers, "mysql8"));
+        } finally {
+            deleteTree(drivers);
+        }
+    }
+
+    /**
+     * 普通安装不覆盖用户既有默认；空版本 / 空驱动同样不写。
+     */
+    @Test
+    public void plainInstallDoesNotOverrideDefault() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-install-default-");
+        try {
+            JdbcDriver mysql = driver("mysql8", "MYSQL", false);
+            ShellDriverDefaults.setVersion(drivers, "mysql8", "8.0.33");
+            // 普通安装（用户自己挑版本）：不动既有默认
+            ShellDriverInstallController.applyUpgradeDefault(drivers, mysql, "5.7.44", false);
+            assertEquals("8.0.33", ShellDriverDefaults.versionOf(drivers, "mysql8"));
+            // 升级模式但版本为空 / 驱动为空：不写
+            ShellDriverInstallController.applyUpgradeDefault(drivers, mysql, "", true);
+            ShellDriverInstallController.applyUpgradeDefault(drivers, null, "8.4.0", true);
+            assertEquals("8.0.33", ShellDriverDefaults.versionOf(drivers, "mysql8"));
+        } finally {
+            deleteTree(drivers);
+        }
+    }
+
+    /**
+     * 递归删除临时驱动目录（默认版本记录会写入子文件）。
+     */
+    private static void deleteTree(Path root) throws Exception {
+        if (root == null || !Files.exists(root)) {
+            return;
+        }
+        try (var paths = Files.walk(root)) {
+            paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
+                }
+            });
+        }
     }
 
     /**

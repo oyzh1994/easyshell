@@ -136,6 +136,13 @@
             <version>${commons-compress.version}</version>
         </dependency>
 
+        <!-- Source: https://mvnrepository.com/artifact/commons-codec/commons-codec -->
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>${commons-codec.version}</version>
+        </dependency>
+
         <!-- &lt;!&ndash; https://mvnrepository.com/artifact/org.jetbrains.jediterm/jediterm-core &ndash;&gt; -->
         <!-- <dependency> -->
         <!--     <groupId>org.jetbrains.jediterm</groupId> -->

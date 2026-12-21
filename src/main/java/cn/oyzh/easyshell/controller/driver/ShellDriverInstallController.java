@@ -6,7 +6,9 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverInstallFlow;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
@@ -672,6 +674,26 @@ public class ShellDriverInstallController extends StageController {
     }
 
     /**
+     * 升级成功后把刚装的版本记为默认版本。
+     *
+     * <p>升级装的是清单声明版本——程序适配的最佳版本，装完即设为默认，避免下次新开连接
+     * 仍按旧默认挑旧 jar。只有升级模式才写：普通安装由用户自己挑版本（例如按服务端版本
+     * 选旧版），不该覆盖他既有的默认选择。协议驱动由公共安装流程写默认，不走这里。</p>
+     *
+     * @param driversDir 驱动根目录
+     * @param driver     安装的 JDBC 驱动线
+     * @param version    刚装的版本
+     * @param upgrade    是否升级模式
+     */
+    static void applyUpgradeDefault(java.nio.file.Path driversDir, JdbcDriver driver,
+                                    String version, boolean upgrade) {
+        if (!upgrade || driver == null || StringUtil.isBlank(version)) {
+            return;
+        }
+        ShellDriverDefaults.setVersion(driversDir, driver.getId(), version);
+    }
+
+    /**
      * 更新InstallButton
      */
     private void updateInstallButton() {
@@ -712,6 +734,10 @@ public class ShellDriverInstallController extends StageController {
                 }));
                 FXUtil.runLater(() -> {
                     this.progressBar.progress(1);
+                    // 升级装的是清单声明版本（程序适配的最佳版本），装完即记为默认；
+                    // 普通安装由用户自己挑版本，不覆盖既有默认。协议驱动由公共流程写默认。
+                    applyUpgradeDefault(ShellJdbcDriverDefaults.driversDir(), this.driver, version,
+                            Boolean.TRUE.equals(this.getProp(PROP_DRIVER_UPGRADE)));
                     if (this.onInstalled != null) {
                         this.onInstalled.accept(version);
                     }

@@ -125,17 +125,11 @@ public class ShellDriverVersionController extends StageController {
                 this.reloadProtocol(items);
             } else {
                 // 主列表已经把同类型的版本线合并成一行，这里按原始声明逐条展开：
-                // 只有这一页（和安装页）还能区分 MySQL 5.x / 6+ 这类分裂版本
-                for (JdbcDriver driver : this.driverItem.getJdbcLines()) {
-                    // 用户指定过默认版本就按它标记，否则跟清单/已装版本走（不显示默认标记）
-                    JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
-                    for (JdbcDriverVersion version : driver.getVersions()) {
-                        if (version.isInstalled()) {
-                            items.add(new ShellDriverVersionItem(driver, version,
-                                    preferred != null && preferred == version));
-                        }
-                    }
-                }
+                // 只有这一页（和安装页）还能区分 MySQL 5.x / 6+ 这类分裂版本。
+                // 必须用 registry 重读的最新版本线，不能用打开弹窗时传入的 driverItem 快照：
+                // 移除只是删磁盘目录，快照里 JdbcDriverVersion.installed 仍是 true，
+                // 用它渲染会让刚删掉的版本继续显示"已安装/默认"，再次点移除又因记录已不存在失败。
+                items.addAll(buildJdbcVersionItems(this.freshJdbcLines()));
             }
         }
         this.bindTitle();
@@ -143,6 +137,54 @@ public class ShellDriverVersionController extends StageController {
         // 没装过也允许打开列表：空表本身就是结论，不放警告、不关窗
         this.versionTable.setPlaceholder(items.isEmpty() && this.driverItem != null
                 ? new FXLabel(ShellI18nHelper.driverNotInstalled(this.driverItem.getName())) : null);
+    }
+
+    /**
+     * 从注册表重读当前驱动（按类型匹配）的版本线，拿到反映磁盘真实状态的对象。
+     *
+     * <p>{@code driverItem.getJdbcLines()} 是打开弹窗那一刻的快照，移除版本只删磁盘目录，
+     * 快照里的 {@code JdbcDriverVersion.installed} 不会跟着变。每次 reload 都按驱动类型
+     * 重新 load，才能拿到 installed 标志已刷新的版本线。同一类型的分裂版本线（如 MySQL
+     * 5.x / 6+）在主列表被合并成一行，这里按类型整组取回，保证逐条展开仍然完整。</p>
+     *
+     * @return 最新的版本线列表，找不到返回空列表
+     */
+    List<JdbcDriver> freshJdbcLines() {
+        List<JdbcDriver> lines = new ArrayList<>();
+        if (this.driverItem == null || this.driverItem.isProtocol()) {
+            return lines;
+        }
+        String type = this.driverItem.getType();
+        for (JdbcDriver driver : this.driverManager.list()) {
+            if (StringUtil.equals(type, driver.getType())) {
+                lines.add(driver);
+            }
+        }
+        return lines;
+    }
+
+    /**
+     * 把版本线展开成已安装版本行。
+     *
+     * <p>只列 installed 为 true 的版本——移除后 registry 重读会把该标志刷成 false，
+     * 对应行随之消失；传进来的必须是重读后的对象，旧快照会让已删版本继续显示。</p>
+     *
+     * @param lines 版本线
+     * @return 已安装版本行
+     */
+    static List<ShellDriverVersionItem> buildJdbcVersionItems(List<JdbcDriver> lines) {
+        List<ShellDriverVersionItem> items = new ArrayList<>();
+        for (JdbcDriver driver : lines) {
+            // 用户指定过默认版本就按它标记，否则跟清单/已装版本走（不显示默认标记）
+            JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
+            for (JdbcDriverVersion version : driver.getVersions()) {
+                if (version.isInstalled()) {
+                    items.add(new ShellDriverVersionItem(driver, version,
+                            preferred != null && preferred == version));
+                }
+            }
+        }
+        return items;
     }
 
     /**
