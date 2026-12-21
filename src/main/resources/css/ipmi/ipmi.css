@@ -393,3 +393,145 @@
 .ipmi-batch-pane .check-box {
     -fx-font-size: 12px;
 }
+
+/*
+ * 主窗口背景图模式：
+ * IPMI 页面默认使用主题不透明底色，会完全遮挡主窗口背景图；
+ * 这里仅在启用背景图时把容器、卡片、表格和输入控件调整为透明/半透明表面，
+ * 与 window-background.css 中的其他连接页保持一致的视觉层级。
+ */
+.window-background-enabled .ipmi-device-root,
+.window-background-enabled .ipmi-term-root {
+    -fx-background-color: transparent;
+}
+
+.window-background-enabled .ipmi-term-toolbar {
+    -fx-background-color: rgba(127, 127, 127, 0.06);
+}
+
+.window-background-enabled .ipmi-card {
+    -fx-background-color: rgba(127, 127, 127, 0.08);
+}
+
+.window-background-enabled .ipmi-card:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.14);
+}
+
+.window-background-enabled .ipmi-panel {
+    -fx-background-color: rgba(127, 127, 127, 0.06);
+}
+
+.window-background-enabled .ipmi-badge,
+.window-background-enabled .ipmi-badge-off,
+.window-background-enabled .ipmi-badge-muted {
+    -fx-background-color: rgba(127, 127, 127, 0.14);
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-border-muted;
+}
+
+.window-background-enabled .ipmi-badge-on,
+.window-background-enabled .ipmi-badge-ok {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+    -fx-border-color: -color-success-muted;
+}
+
+.window-background-enabled .ipmi-badge-error {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.window-background-enabled .ipmi-badge-warn {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+}
+
+.window-background-enabled .ipmi-btn {
+    -fx-background-color: rgba(127, 127, 127, 0.10);
+}
+
+.window-background-enabled .ipmi-btn:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.16);
+}
+
+.window-background-enabled .ipmi-btn-primary {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: transparent;
+}
+
+.window-background-enabled .ipmi-btn-primary:hover {
+    -fx-background-color: -color-accent-6;
+}
+
+.window-background-enabled .ipmi-btn-danger {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.window-background-enabled .ipmi-btn-warning {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+}
+
+.window-background-enabled .ipmi-table {
+    -fx-background-color: transparent;
+}
+
+.window-background-enabled .ipmi-table .column-header-background {
+    -fx-background-color: rgba(127, 127, 127, 0.16);
+}
+
+.window-background-enabled .ipmi-table .table-row-cell,
+.window-background-enabled .ipmi-table .table-row-cell:odd {
+    -fx-background-color: rgba(127, 127, 127, 0.08);
+}
+
+.window-background-enabled .ipmi-table .table-row-cell:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.16);
+}
+
+.window-background-enabled .ipmi-table .table-row-cell:selected {
+    -fx-background-color: -color-cell-bg-selected;
+}
+
+.window-background-enabled .ipmi-table:focused .table-row-cell:selected {
+    -fx-background-color: -color-cell-bg-selected-focused;
+}
+
+.window-background-enabled .ipmi-sub-toolbar {
+    -fx-background-color: rgba(127, 127, 127, 0.05);
+}
+
+.window-background-enabled .ipmi-maint-pane,
+.window-background-enabled .ipmi-raw-pane {
+    -fx-background-color: transparent;
+}
+
+.window-background-enabled .ipmi-sub-toolbar .combo-box,
+.window-background-enabled .ipmi-raw-pane .combo-box,
+.window-background-enabled .ipmi-maint-pane .combo-box {
+    -fx-background-color: rgba(127, 127, 127, 0.10);
+}
+
+.window-background-enabled .ipmi-sub-toolbar .combo-box .list-cell,
+.window-background-enabled .ipmi-raw-pane .combo-box .list-cell,
+.window-background-enabled .ipmi-maint-pane .combo-box .list-cell {
+    -fx-background-color: transparent;
+}
+
+.window-background-enabled .ipmi-raw-result {
+    -fx-background-color: rgba(127, 127, 127, 0.08);
+}
+
+.window-background-enabled .ipmi-raw-result .content {
+    -fx-background-color: transparent;
+}
+
+.window-background-enabled .ipmi-maint-pane .chart {
+    -fx-background-color: rgba(127, 127, 127, 0.08);
+}

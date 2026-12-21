@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.store.ShellSettingStore;
+import cn.oyzh.fx.plus.controls.hex.HexView;
 import cn.oyzh.fx.plus.controls.pane.FXPane;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
@@ -134,6 +135,11 @@ public final class ShellBackgroundManager {
      * 已处理的终端面板
      */
     private final Set<FXTerminalPanel> terminalPanels = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /**
+     * 已处理的十六进制视图（Redis/Valkey/ZK/HTTP 的 HEX 子页）
+     */
+    private final Set<HexView> hexViews = Collections.newSetFromMap(new WeakHashMap<>());
 
     /**
      * Ghostty 终端原始主题，用于恢复背景
@@ -843,6 +849,10 @@ public final class ShellBackgroundManager {
         } else if (node instanceof TtyTermWidget terminalWidget) {
             // Ghostty 视图嵌在 TtyTermWidget 中；宿主本身也保持透明，避免遮挡背景图
             this.makeTransparent(terminalWidget);
+        } else if (node instanceof HexView hexView) {
+            // 十六进制视图由画布自行绘制不透明底色，需要通知控件切换为透明背景
+            this.hexViews.add(hexView);
+            hexView.setBackgroundTransparent(true);
         }
         if (node instanceof Parent parent) {
             if (this.observedParents.add(parent)) {
@@ -1009,6 +1019,10 @@ public final class ShellBackgroundManager {
             terminalPanel.setBackgroundOpacity(1);
         }
         this.terminalPanels.clear();
+        for (HexView hexView : this.hexViews) {
+            hexView.setBackgroundTransparent(false);
+        }
+        this.hexViews.clear();
         for (Map.Entry<TerminalView, TerminalTheme> entry : this.ghosttyThemes.entrySet()) {
             entry.getKey().setBackgroundTransparent(false);
             entry.getKey().setTheme(entry.getValue());

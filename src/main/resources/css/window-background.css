@@ -253,3 +253,9 @@
 .window-background-enabled .text-field .right-pane {
     -fx-background-color: transparent;
 }
+
+/* 编辑器行号列：避免编辑器左侧出现不透明竖条 */
+.window-background-enabled .lineno,
+.window-background-enabled .line-number-decorator {
+    -fx-background-color: transparent;
+}

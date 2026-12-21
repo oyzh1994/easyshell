@@ -92,3 +92,13 @@
 .server-metric-card.metric-danger .server-metric-gauge > .bar {
     -fx-background-color: -color-danger-emphasis;
 }
+
+/* 主窗口背景图模式：指标卡改为半透明表面，避免遮挡背景图 */
+.window-background-enabled .server-metric-card {
+    -fx-background-color: rgba(127, 127, 127, 0.08);
+    -fx-border-color: -color-border-muted;
+}
+
+.window-background-enabled .server-metric-card:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.14);
+}
