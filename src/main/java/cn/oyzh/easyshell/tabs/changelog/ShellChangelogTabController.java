@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.changelog;
 
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.changelog.Changelog;
-import cn.oyzh.fx.plus.changelog.ChangelogListView;
+import cn.oyzh.fx.plus.changelog.ChangelogView;
 import cn.oyzh.fx.plus.changelog.ChangelogManager;
 import javafx.fxml.FXML;
 
@@ -22,7 +22,7 @@ public class ShellChangelogTabController extends RichTabController {
      * 更新日志
      */
     @FXML
-    private ChangelogListView changelog;
+    private ChangelogView changelog;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
