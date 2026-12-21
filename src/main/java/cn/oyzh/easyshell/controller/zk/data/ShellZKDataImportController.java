@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.controller.zk.data;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.data.zk.handler.ShellZKDataImportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -172,6 +173,11 @@ public class ShellZKDataImportController extends StageController {
      */
     @FXML
     private void doImport() {
+        // Excel 导入前校验 POI 运行库：未装驱动时打开安装页并拦下本次导入
+        if (StringUtil.equalsIgnoreCase(this.format.selectedUserData(), "excel")
+                && !ShellProtocolDriverGuard.verifyBeforeExcel()) {
+            return;
+        }
         // 重置参数
         this.counter.reset();
         this.importMsg.clear();

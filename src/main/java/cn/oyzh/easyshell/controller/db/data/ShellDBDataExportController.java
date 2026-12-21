@@ -4,6 +4,7 @@ import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
@@ -258,6 +259,11 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
      */
     @FXML
     private void doExport() {
+        // Excel 导出前校验 POI 运行库：未装驱动时打开安装页并拦下本次导出
+        if (StringUtil.equalsAnyIgnoreCase(this.fileType.selectedUserData(), "xls", "xlsx")
+                && !ShellProtocolDriverGuard.verifyBeforeExcel()) {
+            return;
+        }
         // 重置参数
         this.counter.reset();
         // 开始处理

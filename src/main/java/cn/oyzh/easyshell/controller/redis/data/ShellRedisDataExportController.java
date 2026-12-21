@@ -5,6 +5,7 @@ import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataExportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.redis.ShellRedisDatabaseComboBox;
@@ -243,6 +244,11 @@ public class ShellRedisDataExportController extends StageController {
      */
     @FXML
     private void doExport() {
+        // Excel 导出前校验 POI 运行库：未装驱动时打开安装页并拦下本次导出
+        if (StringUtil.equalsAnyIgnoreCase(this.format.selectedUserData(), "xls", "xlsx")
+                && !ShellProtocolDriverGuard.verifyBeforeExcel()) {
+            return;
+        }
         // 重置参数
         // 清理信息
         this.counter.reset();

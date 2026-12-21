@@ -1063,6 +1063,26 @@
 				"org.commonmark:commonmark-ext-yaml-front-matter:0.28.0",
 				"io.smallrye.reactive:mutiny-zero:1.3.1"
 			]
+		},
+		{
+			"id": "poi",
+			"name": "Excel (POI)",
+			"protocols": [
+				"poi"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "5.5.1",
+			"maven": "org.apache.poi:poi-ooxml:5.5.1",
+			"driverClass": "org.apache.poi.ss.usermodel.Workbook",
+			"libraries": [
+				"org.apache.poi:poi:5.5.1",
+				"org.apache.poi:poi-ooxml:5.5.1",
+				"org.apache.poi:poi-ooxml-lite:5.5.1",
+				"org.apache.xmlbeans:xmlbeans:5.3.0",
+				"com.github.virtuald:curvesapi:1.08"
+			]
 		}
 	]
 }

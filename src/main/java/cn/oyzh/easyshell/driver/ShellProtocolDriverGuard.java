@@ -52,6 +52,11 @@ public final class ShellProtocolDriverGuard {
     private static final String LLM_PROTOCOL = "llm";
 
     /**
+     * Excel 导入导出运行库（POI）在驱动清单里的伪协议标识。
+     */
+    private static final String POI_PROTOCOL = "poi";
+
+    /**
      * 本次会话已校验通过（版本一致或明确不校验）的协议，避免每次打开连接都扫驱动目录。
      */
     private static final Set<String> VERIFIED = ConcurrentHashMap.newKeySet();
@@ -460,6 +465,48 @@ public final class ShellProtocolDriverGuard {
      */
     static boolean llmInstalled(ShellProtocolDriverRegistry registry) {
         return registry.installed(LLM_PROTOCOL);
+    }
+
+    /**
+     * 导入/导出 Excel 前校验 POI 运行库。
+     *
+     * <p>POI 与 LLM 共用一套外置驱动设施（清单里的 id=poi 伪协议声明）：发行包不携带
+     * POI 类库，首次导入/导出 Excel 时按需安装。规则与 {@link #verifyBeforeChat()} 一致：
+     * 只认驱动目录里真的装过，未装一律先打开安装页预选 poi，装好后由安装流程接进应用类路径。
+     * 已装但锚点类（Workbook）在本进程加载不到（jar 缺失/损坏、没 append 成功）同样拦下。</p>
+     *
+     * <p>调用方必须在 UI 线程调用：校验失败时会在 FX 线程弹安装页。业务类对 POI 类型
+     * 都是惰性引用（无静态字段、无静态初始化），放行后立即使用不会触发提前加载。</p>
+     *
+     * @return 允许继续返回 true；未装、加载不到或被阻断返回 false
+     */
+    public static boolean verifyBeforeExcel() {
+        if (!poiInstalled(ShellProtocolDriverRegistry.INSTANCE)) {
+            DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(POI_PROTOCOL);
+            FXUtil.runLater(() -> reportMissing(POI_PROTOCOL, check));
+            return false;
+        }
+        // 已装：沿用连接前校验，处理「本进程还没 append jar」与版本不一致
+        if (!verifyBeforeConnect(POI_PROTOCOL, null)) {
+            return false;
+        }
+        // 导入导出真正 new Workbook 之前，必须确认锚点类可加载，否则拦下并引导安装
+        if (!classpathAvailable(POI_PROTOCOL)) {
+            JulLog.warn("poi driver installed but not loadable in this process; excel import/export blocked");
+            FXUtil.runLater(() -> openInstall(POI_PROTOCOL));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Excel 运行库的唯一放行条件：驱动目录里确实装过 POI 驱动。
+     *
+     * @param registry 驱动注册表
+     * @return 已安装返回 true
+     */
+    static boolean poiInstalled(ShellProtocolDriverRegistry registry) {
+        return registry.installed(POI_PROTOCOL);
     }
 
     /**
