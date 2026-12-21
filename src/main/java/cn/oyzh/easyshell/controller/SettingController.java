@@ -10,6 +10,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.domain.ShellShortcut;
 import cn.oyzh.easyshell.event.ShellEventUtil;
+import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
+import cn.oyzh.easyshell.background.ShellBackgroundPathField;
 import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox;
 import cn.oyzh.easyshell.fx.ShellIconColorComboBox;
 import cn.oyzh.easyshell.fx.ShellShortcutKeyMapComboBox;
@@ -33,12 +35,10 @@ import cn.oyzh.fx.gui.setting.SettingLeftTreeItem;
 import cn.oyzh.fx.gui.setting.SettingLeftTreeItemValue;
 import cn.oyzh.fx.gui.setting.SettingLeftTreeView;
 import cn.oyzh.fx.gui.setting.SettingMainPane;
-import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -70,6 +70,8 @@ import cn.oyzh.fx.tty.TtyTerminalEngine;
 import cn.oyzh.fx.xserver.XAuthorityCookie;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nManager;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.RadioButton;
@@ -403,7 +405,7 @@ public class SettingController extends StageController {
      * 主窗口背景图片
      */
     @FXML
-    private ChooseFileTextField windowBackgroundImage;
+    private ShellBackgroundPathField windowBackgroundImage;
 
     /**
      * 主窗口背景图片透明度
@@ -416,6 +418,23 @@ public class SettingController extends StageController {
      */
     @FXML
     private FXToggleSwitch enableBackgroundImage;
+
+    /**
+     * 是否启用背景图轮播
+     */
+    @FXML
+    private FXToggleSwitch windowBackgroundCarousel;
+
+    /**
+     * 背景图轮播间隔（秒）
+     */
+    @FXML
+    private NumberTextField windowBackgroundCarouselInterval;
+
+    /**
+     * 当前背景路径是否为文件夹，用于控制轮播选项是否可用
+     */
+    private final BooleanProperty backgroundCarouselAvailable = new SimpleBooleanProperty(false);
 
     /**
      * 背景图其他设置容器，启用开关关闭时禁用
@@ -820,6 +839,9 @@ public class SettingController extends StageController {
             this.windowBackgroundImage.setValue(this.setting.getWindowBackgroundImage());
             this.windowBackgroundOpacity.setValue(this.setting.getWindowBackgroundOpacity());
             this.enableBackgroundImage.setSelected(this.setting.isEnableBackgroundImage());
+            this.windowBackgroundCarousel.setSelected(this.setting.isWindowBackgroundCarousel());
+            this.windowBackgroundCarouselInterval.setValue(this.setting.getWindowBackgroundCarouselInterval());
+            this.updateBackgroundCarouselAvailable();
             //this.termPasteByMiddle.setSelected(this.setting.isTermPasteByMiddle());
             this.termCopyOnSelected.setSelected(this.setting.isTermCopyOnSelected());
             this.termParseHyperlink.setSelected(this.setting.isTermParseHyperlink());
@@ -967,11 +989,32 @@ public class SettingController extends StageController {
             this.setting.setTermCursorStyle(this.termCursorStyle.getCursorStyle());
             this.setting.setTermCursorBlinks(this.termCursorBlinks.getCursorBlinks());
             this.setting.setTermUseAntialiasing(this.termUseAntialiasing.isSelected());
-            this.setting.setWindowBackgroundImage(this.windowBackgroundImage.getTextTrim());
+            String windowBackgroundImage = this.windowBackgroundImage.getTextTrim();
+            String oldWindowBackgroundImage = this.setting.getWindowBackgroundImage();
+            boolean backgroundPathChanged = !Objects.equals(oldWindowBackgroundImage, windowBackgroundImage);
+            boolean backgroundFolder = ShellBackgroundImageUtil.isDirectory(windowBackgroundImage);
+            boolean oldCarousel = this.setting.isWindowBackgroundCarousel();
+            this.setting.setWindowBackgroundImage(windowBackgroundImage);
             this.setting.setWindowBackgroundOpacity((int) this.windowBackgroundOpacity.getValue());
             this.setting.setEnableBackgroundImage(this.enableBackgroundImage.isSelected());
+            // 轮播仅在背景为文件夹时生效
+            boolean carousel = backgroundFolder && this.windowBackgroundCarousel.isSelected();
+            this.setting.setWindowBackgroundCarousel(carousel);
+            this.setting.setWindowBackgroundCarouselInterval(
+                    ShellBackgroundImageUtil.normalizeCarouselInterval(this.windowBackgroundCarouselInterval.getIntValue()));
+            // 背景路径变化或不再使用文件夹时，重置当前轮播文件与轮播时间
+            if (backgroundPathChanged || !backgroundFolder) {
+                this.setting.setWindowBackgroundCarouselFile(null);
+                this.setting.setWindowBackgroundCarouselTime(null);
+            } else if (!oldCarousel && carousel) {
+                // 新开启轮播时重新计时，避免立即切换到下一张
+                this.setting.setWindowBackgroundCarouselTime(null);
+            }
             // 背景图片失效提示
-            if (StringUtil.isNotBlank(this.setting.getWindowBackgroundImage()) && this.setting.isWindowBackgroundImageInvalid()) {
+            if (StringUtil.isNotBlank(windowBackgroundImage) && backgroundFolder
+                    && !ShellBackgroundImageUtil.hasImages(windowBackgroundImage)) {
+                MessageBox.warn(ShellI18nHelper.backgroundFolderEmpty(), this.getWindow());
+            } else if (StringUtil.isNotBlank(windowBackgroundImage) && this.setting.isWindowBackgroundImageInvalid()) {
                 MessageBox.warn(ShellI18nHelper.connectTip7(), this.getWindow());
             }
             // 字体相关
@@ -1084,6 +1127,16 @@ public class SettingController extends StageController {
         // 启用背景图开关联动其他背景设置
         if (this.backgroundSettingsBox != null && this.enableBackgroundImage != null) {
             this.backgroundSettingsBox.disableProperty().bind(this.enableBackgroundImage.selectedProperty().not());
+        }
+        // 选择文件夹时才启用轮播选项，关闭轮播时禁用轮播间隔
+        if (this.windowBackgroundCarousel != null && this.windowBackgroundCarouselInterval != null) {
+            this.windowBackgroundCarousel.disableProperty().bind(this.backgroundCarouselAvailable.not());
+            this.windowBackgroundCarouselInterval.disableProperty().bind(
+                    this.backgroundCarouselAvailable.not().or(this.windowBackgroundCarousel.selectedProperty().not()));
+        }
+        if (this.windowBackgroundImage != null) {
+            this.windowBackgroundImage.textProperty().addListener(
+                    (observable, oldValue, newValue) -> this.updateBackgroundCarouselAvailable());
         }
         var shortcutControlsDisabled = this.enableShortcutKey.selectedProperty().not();
         this.shortcutKeyMapComboBox.disableProperty().bind(shortcutControlsDisabled);
@@ -1421,6 +1474,24 @@ public class SettingController extends StageController {
     @FXML
     private void resetWindowBackgroundOpacity() {
         this.windowBackgroundOpacity.setValue(75);
+    }
+
+    /**
+     * 重置主窗口背景图轮播间隔
+     */
+    @FXML
+    private void resetWindowBackgroundCarouselInterval() {
+        this.windowBackgroundCarouselInterval.setValue(ShellBackgroundImageUtil.DEFAULT_CAROUSEL_INTERVAL_SECONDS);
+    }
+
+    /**
+     * 根据当前背景路径是否为文件夹更新轮播选项可用状态
+     */
+    private void updateBackgroundCarouselAvailable() {
+        if (this.windowBackgroundImage == null) {
+            return;
+        }
+        this.backgroundCarouselAvailable.set(ShellBackgroundImageUtil.isDirectory(this.windowBackgroundImage.getTextTrim()));
     }
 
     // /**
@@ -1780,11 +1851,11 @@ public class SettingController extends StageController {
         //        }
         //        this.x11Path.setInitDir(initDir);
 
-        // 过滤器
-        FileExtensionFilter filter = new FileExtensionFilter(I18nHelper.pleaseSelectFile(), "*.jpg", ",*.png", "*.jpeg", "*.gif");
+        // 旧版使用 ChooseFileTextField 仅支持选择单张图片，现已改为 ShellBackgroundPathField（图片/文件夹混合选择）
+        // FileExtensionFilter filter = new FileExtensionFilter(I18nHelper.pleaseSelectFile(), "*.jpg", ",*.png", "*.jpeg", "*.gif");
         // 旧版终端背景图设置已废弃，UI 和运行时均已注释
         // this.termBackgroundImage.setFilter(filter);
-        this.windowBackgroundImage.setFilter(filter);
+        // this.windowBackgroundImage.setFilter(filter);
 
         // 更新x服务
         this.updateXServerStatus();

@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.controller;
 
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.easyshell.background.ShellBackgroundManager;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.event.setting.ShellSettingChangedEvent;
-import cn.oyzh.easyshell.fx.ShellWindowBackgroundManager;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.plus.FXConst;
@@ -18,7 +18,6 @@ import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.stage.WindowEvent;
 
@@ -76,7 +75,7 @@ public class MainController extends ParentStageController {
     /**
      * 主窗口背景
      */
-    private ShellWindowBackgroundManager windowBackgroundManager;
+    private ShellBackgroundManager windowBackgroundManager;
 
     @Override
     public List<? extends StageController> getSubControllers() {
@@ -133,7 +132,7 @@ public class MainController extends ParentStageController {
     public void onStageInitialize(StageAdapter stage) {
         try {
             super.onStageInitialize(stage);
-            this.windowBackgroundManager = new ShellWindowBackgroundManager(this.mainRoot);
+            this.windowBackgroundManager = new ShellBackgroundManager(this.mainRoot);
             this.windowBackgroundManager.apply(this.setting);
             // 设置上次保存的页面大小
             if (this.setting.isRememberPageSize()) {

@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.domain;
 import org.junit.Test;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -94,5 +96,118 @@ public class ShellSettingWindowBackgroundTest {
         assertEquals("/tmp/background.png", copy.getWindowBackgroundImage());
         assertEquals(42, copy.getWindowBackgroundOpacity());
         assertTrue(copy.isEnableBackgroundImage());
+    }
+
+    /**
+     * 文件夹作为背景时需要至少包含一张图片
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void folderRequiresAtLeastOneImage() throws Exception {
+        Path dir = Files.createTempDirectory("fx-shell-background-folder-");
+        try {
+            ShellSetting setting = new ShellSetting();
+            setting.setWindowBackgroundImage(dir.toString());
+
+            assertTrue(setting.isWindowBackgroundImageDirectory());
+            assertTrue(setting.isWindowBackgroundImageInvalid());
+            assertEquals("", setting.getWindowBackgroundImageUrl());
+
+            Files.writeString(dir.resolve("b.png"), "image");
+            Files.writeString(dir.resolve("note.txt"), "not image");
+            assertFalse(setting.isWindowBackgroundImageInvalid());
+            assertTrue(setting.getWindowBackgroundImageUrl().contains("b.png"));
+
+            Files.writeString(dir.resolve("a.jpg"), "image");
+            assertTrue(setting.getWindowBackgroundImageUrl().contains("a.jpg"));
+        } finally {
+            deleteRecursively(dir.toFile());
+        }
+    }
+
+    /**
+     * 文件夹背景优先使用当前轮播文件，文件失效时回退到排序后的第一张
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void folderUsesCurrentCarouselFileAndFallsBackWhenDeleted() throws Exception {
+        Path dir = Files.createTempDirectory("fx-shell-background-carousel-");
+        try {
+            File first = Files.writeString(dir.resolve("01.png"), "image").toFile();
+            File second = Files.writeString(dir.resolve("02.png"), "image").toFile();
+            ShellSetting setting = new ShellSetting();
+            setting.setWindowBackgroundImage(dir.toString());
+            setting.setWindowBackgroundCarouselFile(second.getAbsolutePath());
+
+            assertFalse(setting.isWindowBackgroundImageInvalid());
+            assertTrue(setting.getWindowBackgroundImageUrl().contains("02.png"));
+
+            Files.delete(second.toPath());
+            String fallbackUrl = setting.getWindowBackgroundImageUrl();
+            assertTrue(fallbackUrl.contains(first.getName()));
+        } finally {
+            deleteRecursively(dir.toFile());
+        }
+    }
+
+    /**
+     * 轮播默认关闭、默认间隔 300 秒并限制在 30-86400 秒范围
+     */
+    @Test
+    public void carouselDefaultsAndIntervalRange() {
+        ShellSetting setting = new ShellSetting();
+        assertFalse(setting.isWindowBackgroundCarousel());
+        assertEquals(300, setting.getWindowBackgroundCarouselInterval());
+
+        setting.setWindowBackgroundCarouselInterval(10);
+        assertEquals(30, setting.getWindowBackgroundCarouselInterval());
+
+        setting.setWindowBackgroundCarouselInterval(1000000);
+        assertEquals(86400, setting.getWindowBackgroundCarouselInterval());
+
+        setting.setWindowBackgroundCarousel(true);
+        setting.setWindowBackgroundCarouselInterval(120);
+        assertEquals(120, setting.getWindowBackgroundCarouselInterval());
+        assertTrue(setting.isWindowBackgroundCarousel());
+    }
+
+    /**
+     * 复制保留轮播设置
+     */
+    @Test
+    public void copyKeepsCarouselSettings() {
+        ShellSetting source = new ShellSetting();
+        source.setWindowBackgroundCarousel(true);
+        source.setWindowBackgroundCarouselInterval(120);
+        source.setWindowBackgroundCarouselFile("/tmp/a.jpg");
+        source.setWindowBackgroundCarouselTime(123456L);
+
+        ShellSetting copy = new ShellSetting();
+        copy.copy(source);
+
+        assertTrue(copy.isWindowBackgroundCarousel());
+        assertEquals(120, copy.getWindowBackgroundCarouselInterval());
+        assertEquals("/tmp/a.jpg", copy.getWindowBackgroundCarouselFile());
+        assertEquals(Long.valueOf(123456L), copy.getWindowBackgroundCarouselTime());
+    }
+
+    /**
+     * 递归删除测试目录
+     *
+     * @param file 文件或目录
+     */
+    private static void deleteRecursively(File file) {
+        if (file == null || !file.exists()) {
+            return;
+        }
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteRecursively(child);
+            }
+        }
+        file.delete();
     }
 }

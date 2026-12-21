@@ -8049,4 +8049,67 @@ public class ShellI18nHelper {
     public static String shellAccessInvalidExtension() {
         return I18nResourceBundle.i18nString("shell.access.invalidExtension");
     }
+
+    /**
+     * 获取国际化文本：shell.background.carousel
+     *
+     * @return 文本
+     */
+    public static String backgroundCarousel() {
+        return I18nResourceBundle.i18nString("shell.background.carousel");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.carouselInterval
+     *
+     * @return 文本
+     */
+    public static String backgroundCarouselInterval() {
+        return I18nResourceBundle.i18nString("shell.background.carouselInterval");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.carouselIntervalTip
+     *
+     * @return 文本
+     */
+    public static String backgroundCarouselIntervalTip() {
+        return I18nResourceBundle.i18nString("shell.background.carouselIntervalTip");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.folderEmpty
+     *
+     * @return 文本
+     */
+    public static String backgroundFolderEmpty() {
+        return I18nResourceBundle.i18nString("shell.background.folderEmpty");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.imageInvalid
+     *
+     * @return 文本
+     */
+    public static String backgroundImageInvalid() {
+        return I18nResourceBundle.i18nString("shell.background.imageInvalid");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.imageFilter
+     *
+     * @return 文本
+     */
+    public static String backgroundImageFilter() {
+        return I18nResourceBundle.i18nString("shell.background.imageFilter");
+    }
+
+    /**
+     * 获取国际化文本：shell.background.imageTip
+     *
+     * @return 文本
+     */
+    public static String backgroundImageTip() {
+        return I18nResourceBundle.i18nString("shell.background.imageTip");
+    }
 }

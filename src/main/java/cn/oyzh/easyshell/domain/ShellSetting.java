@@ -16,11 +16,14 @@ import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
 import cn.oyzh.easyshell.llm.tool.LLMToolAccessMode;
 import cn.oyzh.easyshell.llm.LLMRequestTimeout;
 import cn.oyzh.easyshell.llm.LLMThinkingLevel;
+import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
 import cn.oyzh.fx.plus.domain.AppSetting;
 import cn.oyzh.fx.tty.TtyTerminalEngine;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.Table;
 import com.alibaba.fastjson2.annotation.JSONField;
+
+import java.io.File;
 
 /**
  * shell设置
@@ -275,6 +278,30 @@ public class ShellSetting extends AppSetting {
      */
     @Column
     private Boolean enableBackgroundImage = false;
+
+    /**
+     * 是否启用背景图轮播（背景图片为文件夹时生效）
+     */
+    @Column
+    private Boolean windowBackgroundCarousel = false;
+
+    /**
+     * 背景图轮播间隔（秒），默认 300，最小 30，最大 86400
+     */
+    @Column
+    private Integer windowBackgroundCarouselInterval = ShellBackgroundImageUtil.DEFAULT_CAROUSEL_INTERVAL_SECONDS;
+
+    /**
+     * 当前轮播的背景图片路径
+     */
+    @Column
+    private String windowBackgroundCarouselFile;
+
+    /**
+     * 当前轮播背景图片的开始时间（epoch millis）
+     */
+    @Column
+    private Long windowBackgroundCarouselTime;
 
     /**
      * 新版本提醒方式：always/day/week/month/off
@@ -952,6 +979,10 @@ public class ShellSetting extends AppSetting {
             this.windowBackgroundImage = setting.windowBackgroundImage;
             this.windowBackgroundOpacity = setting.windowBackgroundOpacity;
             this.enableBackgroundImage = setting.enableBackgroundImage;
+            this.windowBackgroundCarousel = setting.windowBackgroundCarousel;
+            this.windowBackgroundCarouselInterval = setting.windowBackgroundCarouselInterval;
+            this.windowBackgroundCarouselFile = setting.windowBackgroundCarouselFile;
+            this.windowBackgroundCarouselTime = setting.windowBackgroundCarouselTime;
             this.versionCheckReminder = setting.versionCheckReminder;
             this.versionCheckLastRemindTime = setting.versionCheckLastRemindTime;
             // redis
@@ -1125,6 +1156,78 @@ public class ShellSetting extends AppSetting {
      */
     public void setEnableBackgroundImage(boolean enableBackgroundImage) {
         this.enableBackgroundImage = enableBackgroundImage;
+    }
+
+    /**
+     * 是否启用背景图轮播
+     */
+    public boolean isWindowBackgroundCarousel() {
+        return BooleanUtil.isTrue(this.windowBackgroundCarousel);
+    }
+
+    /**
+     * 设置是否启用背景图轮播
+     *
+     * @param windowBackgroundCarousel 是否启用轮播
+     */
+    public void setWindowBackgroundCarousel(boolean windowBackgroundCarousel) {
+        this.windowBackgroundCarousel = windowBackgroundCarousel;
+    }
+
+    /**
+     * 获取背景图轮播间隔（秒）
+     */
+    public int getWindowBackgroundCarouselInterval() {
+        return ShellBackgroundImageUtil.normalizeCarouselInterval(this.windowBackgroundCarouselInterval);
+    }
+
+    /**
+     * 设置背景图轮播间隔（秒），超出范围时自动修正
+     *
+     * @param windowBackgroundCarouselInterval 轮播间隔（秒）
+     */
+    public void setWindowBackgroundCarouselInterval(int windowBackgroundCarouselInterval) {
+        this.windowBackgroundCarouselInterval = ShellBackgroundImageUtil.normalizeCarouselInterval(windowBackgroundCarouselInterval);
+    }
+
+    /**
+     * 获取当前轮播的背景图片路径
+     */
+    public String getWindowBackgroundCarouselFile() {
+        return this.windowBackgroundCarouselFile;
+    }
+
+    /**
+     * 设置当前轮播的背景图片路径
+     *
+     * @param windowBackgroundCarouselFile 当前轮播图片路径
+     */
+    public void setWindowBackgroundCarouselFile(String windowBackgroundCarouselFile) {
+        this.windowBackgroundCarouselFile = windowBackgroundCarouselFile;
+    }
+
+    /**
+     * 获取当前轮播背景图片的开始时间（epoch millis）
+     */
+    public Long getWindowBackgroundCarouselTime() {
+        return this.windowBackgroundCarouselTime;
+    }
+
+    /**
+     * 设置当前轮播背景图片的开始时间（epoch millis）
+     *
+     * @param windowBackgroundCarouselTime 当前轮播时间
+     */
+    public void setWindowBackgroundCarouselTime(Long windowBackgroundCarouselTime) {
+        this.windowBackgroundCarouselTime = windowBackgroundCarouselTime;
+    }
+
+    /**
+     * 背景图片是否为本地文件夹
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isWindowBackgroundImageDirectory() {
+        return ShellBackgroundImageUtil.isDirectory(this.windowBackgroundImage);
     }
 
     /**
@@ -1911,8 +2014,15 @@ public class ShellSetting extends AppSetting {
      */
     @JSONField(serialize = false, deserialize = false)
     public boolean isWindowBackgroundImageInvalid() {
+        if (StringUtil.isBlank(this.windowBackgroundImage)) {
+            return true;
+        }
         if (StringUtil.startWithAnyIgnoreCase(this.windowBackgroundImage, "http", "https")) {
             return false;
+        }
+        // 文件夹作为背景时，必须至少包含一张图片
+        if (this.isWindowBackgroundImageDirectory()) {
+            return !ShellBackgroundImageUtil.hasImages(new File(this.windowBackgroundImage));
         }
         if (FileUtil.exists(this.windowBackgroundImage)) {
             return false;
@@ -1921,15 +2031,25 @@ public class ShellSetting extends AppSetting {
     }
 
     /**
-     * 获取主窗口背景图片url
+     * 获取主窗口背景图片url（文件夹背景时返回当前轮播图片或排序后的第一张图片）
      */
     @JSONField(serialize = false, deserialize = false)
     public String getWindowBackgroundImageUrl() {
-        if (StringUtil.isNotBlank(this.windowBackgroundImage)
-                && !StringUtil.startWithAnyIgnoreCase(this.windowBackgroundImage, "http", "https")) {
-            return ResourceUtil.getLocalFileUrl(this.windowBackgroundImage);
+        if (StringUtil.isBlank(this.windowBackgroundImage)) {
+            return this.windowBackgroundImage;
         }
-        return this.windowBackgroundImage;
+        if (StringUtil.startWithAnyIgnoreCase(this.windowBackgroundImage, "http", "https")) {
+            return this.windowBackgroundImage;
+        }
+        String path = this.windowBackgroundImage;
+        if (this.isWindowBackgroundImageDirectory()) {
+            File image = ShellBackgroundImageUtil.resolveImage(new File(path), this.windowBackgroundCarouselFile);
+            if (image == null) {
+                return "";
+            }
+            path = image.getAbsolutePath();
+        }
+        return ResourceUtil.getLocalFileUrl(path);
     }
 
     /**

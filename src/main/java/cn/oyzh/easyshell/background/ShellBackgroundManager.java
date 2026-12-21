@@ -1,7 +1,9 @@
-package cn.oyzh.easyshell.fx;
+package cn.oyzh.easyshell.background;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.plus.controls.pane.FXPane;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
@@ -29,11 +31,15 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 
+import java.io.File;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 主窗口背景图片管理器，负责铺设全窗口背景并清理会遮挡背景的容器底色。
@@ -45,7 +51,7 @@ import java.util.WeakHashMap;
  * @author oyzh
  * @since 2026-11-10
  */
-public final class ShellWindowBackgroundManager {
+public final class ShellBackgroundManager {
 
     /**
      * 背景启用样式类
@@ -185,11 +191,21 @@ public final class ShellWindowBackgroundManager {
     private boolean disposed;
 
     /**
-     * 构造ShellWindowBackgroundManager实例
+     * 轮播使用的设置
+     */
+    private volatile ShellSetting carouselSetting;
+
+    /**
+     * 背景图轮播线程
+     */
+    private ScheduledExecutorService carouselExecutor;
+
+    /**
+     * 构造ShellBackgroundManager实例
      *
      * @param root 根
      */
-    public ShellWindowBackgroundManager(FXPane root) {
+    public ShellBackgroundManager(FXPane root) {
         this.root = root;
         if (!this.root.getStylesheets().contains(STYLE_SHEET)) {
             this.root.getStylesheets().add(STYLE_SHEET);
@@ -213,9 +229,13 @@ public final class ShellWindowBackgroundManager {
             return;
         }
         if (setting == null || !setting.isEnableBackgroundImage()) {
+            this.stopCarousel();
             this.clear();
             return;
         }
+        // 文件夹背景：同步轮播状态并在需要时启动/停止后台轮播线程
+        this.syncCarouselState(setting);
+        this.updateCarousel(setting);
         String url = setting.getWindowBackgroundImageUrl();
         if (StringUtil.isBlank(url) || setting.isWindowBackgroundImageInvalid()
                 || setting.getWindowBackgroundOpacity() <= 0) {
@@ -255,6 +275,161 @@ public final class ShellWindowBackgroundManager {
             this.root.getStyleClass().add(STYLE_CLASS);
         }
         this.scheduleSurfaceRefresh();
+    }
+
+    /**
+     * 同步文件夹背景的轮播状态：确保当前轮播文件与开始时间有效并持久化到配置
+     *
+     * @param setting shell设置
+     */
+    private void syncCarouselState(ShellSetting setting) {
+        if (setting == null || !setting.isEnableBackgroundImage() || !setting.isWindowBackgroundCarousel()
+                || !setting.isWindowBackgroundImageDirectory()) {
+            return;
+        }
+        List<File> images = ShellBackgroundImageUtil.listImages(new File(setting.getWindowBackgroundImage()));
+        if (images.isEmpty()) {
+            return;
+        }
+        File current = ShellBackgroundImageUtil.findImage(images, setting.getWindowBackgroundCarouselFile());
+        if (current == null) {
+            current = images.get(0);
+        }
+        long now = System.currentTimeMillis();
+        boolean changed = false;
+        synchronized (setting) {
+            String currentPath = current.getAbsolutePath();
+            if (!currentPath.equals(setting.getWindowBackgroundCarouselFile())) {
+                setting.setWindowBackgroundCarouselFile(currentPath);
+                changed = true;
+            }
+            Long time = setting.getWindowBackgroundCarouselTime();
+            if (time == null || time <= 0) {
+                setting.setWindowBackgroundCarouselTime(now);
+                changed = true;
+            }
+        }
+        if (changed) {
+            try {
+                ShellSettingStore.INSTANCE.update(setting);
+            } catch (Exception ex) {
+                JulLog.warn("save background carousel state error", ex);
+            }
+        }
+    }
+
+    /**
+     * 根据设置启动或停止后台轮播线程
+     *
+     * @param setting shell设置
+     */
+    private void updateCarousel(ShellSetting setting) {
+        // 只要启用了轮播且配置的是本地路径就保持轮播线程（文件夹暂时为空或被删除时由检查逻辑跳过）
+        boolean localPath = setting != null && StringUtil.isNotBlank(setting.getWindowBackgroundImage())
+                && !StringUtil.startWithAnyIgnoreCase(setting.getWindowBackgroundImage(), "http", "https");
+        boolean shouldRun = !this.disposed && setting != null && setting.isEnableBackgroundImage()
+                && setting.isWindowBackgroundCarousel() && localPath;
+        if (!shouldRun) {
+            this.stopCarousel();
+            return;
+        }
+        this.carouselSetting = setting;
+        if (this.carouselExecutor == null) {
+            this.carouselExecutor = Executors.newSingleThreadScheduledExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "easyshell-background-carousel");
+                thread.setDaemon(true);
+                return thread;
+            });
+            long interval = ShellBackgroundImageUtil.CAROUSEL_CHECK_INTERVAL_SECONDS;
+            this.carouselExecutor.scheduleWithFixedDelay(this::checkCarousel, interval, interval, TimeUnit.SECONDS);
+        }
+    }
+
+    /**
+     * 停止后台轮播线程
+     */
+    private void stopCarousel() {
+        this.carouselSetting = null;
+        if (this.carouselExecutor != null) {
+            this.carouselExecutor.shutdownNow();
+            this.carouselExecutor = null;
+        }
+    }
+
+    /**
+     * 后台轮播检查：每 5 秒执行一次，到达轮播时间点后切换到下一张图片
+     */
+    private void checkCarousel() {
+        try {
+            ShellSetting setting = this.carouselSetting;
+            if (this.disposed || setting == null || !setting.isEnableBackgroundImage()
+                    || !setting.isWindowBackgroundCarousel() || !setting.isWindowBackgroundImageDirectory()) {
+                return;
+            }
+            File folder = new File(setting.getWindowBackgroundImage());
+            List<File> images = ShellBackgroundImageUtil.listImages(folder);
+            // 全部图片被删除：跳过轮播，但保留线程以兼容后续重新添加图片
+            if (images.isEmpty()) {
+                return;
+            }
+            long now = System.currentTimeMillis();
+            File current = ShellBackgroundImageUtil.findImage(images, setting.getWindowBackgroundCarouselFile());
+            if (current == null) {
+                // 当前轮播图片被删除：切换到目录中第一张可用图片
+                this.updateCarouselState(setting, images.get(0), now);
+                return;
+            }
+            // 仅剩一张图片：直接跳过，但保留线程以兼容后续新增图片
+            if (images.size() <= 1) {
+                return;
+            }
+            Long lastTime = setting.getWindowBackgroundCarouselTime();
+            if (lastTime == null || lastTime <= 0) {
+                this.updateCarouselState(setting, current, now);
+                return;
+            }
+            long intervalMs = setting.getWindowBackgroundCarouselInterval() * 1000L;
+            if (now - lastTime >= intervalMs) {
+                File next = ShellBackgroundImageUtil.nextImage(images, current);
+                if (next != null && !next.equals(current)) {
+                    this.updateCarouselState(setting, next, now);
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.warn("background carousel check error", ex);
+        }
+    }
+
+    /**
+     * 更新当前轮播文件与轮播时间，并在界面线程持久化、应用新背景
+     *
+     * @param setting  shell设置
+     * @param next     下一张图片
+     * @param switchAt 切换时间（epoch millis）
+     */
+    private void updateCarouselState(ShellSetting setting, File next, long switchAt) {
+        synchronized (setting) {
+            if (this.disposed || this.carouselSetting != setting || !setting.isWindowBackgroundCarousel()) {
+                return;
+            }
+            setting.setWindowBackgroundCarouselFile(next.getAbsolutePath());
+            setting.setWindowBackgroundCarouselTime(switchAt);
+        }
+        FXUtil.runLater(() -> {
+            if (this.disposed) {
+                return;
+            }
+            synchronized (setting) {
+                try {
+                    ShellSettingStore.INSTANCE.update(setting);
+                } catch (Exception ex) {
+                    JulLog.warn("save background carousel state error", ex);
+                }
+            }
+            if (this.carouselSetting == setting) {
+                this.apply(setting);
+            }
+        });
     }
 
     /**
@@ -727,6 +902,7 @@ public final class ShellWindowBackgroundManager {
             return;
         }
         this.disposed = true;
+        this.stopCarousel();
         this.clear();
         ThemeManager.currentThemeProperty().removeListener(this.themeListener);
     }

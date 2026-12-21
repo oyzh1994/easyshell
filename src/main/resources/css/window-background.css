@@ -1,6 +1,6 @@
 /*
  * 主窗口背景图模式。
- * 背景图片由 ShellWindowBackgroundManager 放在窗口最底层，这里负责让各层容器
+ * 背景图片由 ShellBackgroundManager 放在窗口最底层，这里负责让各层容器
  * 透出背景，同时为表格、标签页等保留轻量的半透明表面，避免影响正文可读性。
  */
 

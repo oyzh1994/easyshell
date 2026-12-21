@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.background.ShellBackgroundPathField?>
 <?import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellIconColorComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellShortcutKeyMapComboBox?>
@@ -168,12 +169,42 @@
                                 <Insets left="30" top="10"/>
                             </VBox.margin>
                         </InfoLabel>
-                        <ChooseFileTextField prefHeight="30" flexWidth="100% - 140" fx:id="windowBackgroundImage"
-                                             tipText="%base.fileTip1">
+                        <ShellBackgroundPathField prefHeight="30" flexWidth="100% - 140" fx:id="windowBackgroundImage"
+                                                  tipText="%shell.background.imageTip">
                             <VBox.margin>
                                 <Insets left="30" top="5"/>
                             </VBox.margin>
-                        </ChooseFileTextField>
+                        </ShellBackgroundPathField>
+                        <InfoLabel text="%shell.background.carousel">
+                            <VBox.margin>
+                                <Insets left="30" top="10"/>
+                            </VBox.margin>
+                        </InfoLabel>
+                        <FXToggleSwitch fx:id="windowBackgroundCarousel">
+                            <VBox.margin>
+                                <Insets left="30"/>
+                            </VBox.margin>
+                        </FXToggleSwitch>
+                        <InfoLabel text="%shell.background.carouselInterval">
+                            <VBox.margin>
+                                <Insets left="30" top="10"/>
+                            </VBox.margin>
+                        </InfoLabel>
+                        <FXHBox>
+                            <NumberTextField prefHeight="30" step="10" fx:id="windowBackgroundCarouselInterval"
+                                             minVal="30" maxVal="86400" value="300" flexWidth="100% - 140"
+                                             tipText="%shell.background.carouselIntervalTip">
+                                <HBox.margin>
+                                    <Insets left="30" top="5"/>
+                                </HBox.margin>
+                            </NumberTextField>
+                            <UndoSVGGlyph tipText="%base.reset"
+                                          onMousePrimaryClicked="#resetWindowBackgroundCarouselInterval">
+                                <HBox.margin>
+                                    <Insets left="10" top="10"/>
+                                </HBox.margin>
+                            </UndoSVGGlyph>
+                        </FXHBox>
                         <InfoLabel text="%shell.window.backgroundOpacity">
                             <VBox.margin>
                                 <Insets left="30" top="10"/>
