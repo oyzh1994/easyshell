@@ -150,7 +150,7 @@
         <FixedTab text="%base.dependency">
             <FXScrollPane flexWidth="100%" flexHeight="100%" fitToWidth="true">
                 <FXVBox flexWidth="100%" flexHeight="100%">
-                    <InfoLabel text="SSH">
+                    <InfoLabel text="SSH Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
                         </VBox.margin>
@@ -165,12 +165,22 @@
                     <!--         <Insets left="30" top="5"/> -->
                     <!--     </VBox.margin> -->
                     <!-- </FXHyperlink> -->
-                    <InfoLabel text="%base.terminal">
+                    <InfoLabel text="Terminal(First)">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
                         </VBox.margin>
                     </InfoLabel>
                     <FXHyperlink text="https://github.com/JetBrains/jediterm">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Terminal(Second)">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/ghostty-org/ghostty">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
@@ -190,11 +200,16 @@
                             <Insets left="30" top="10"/>
                         </VBox.margin>
                     </InfoLabel>
-                    <FXHyperlink text="https://github.com/h2database/h2database">
+                    <FXHyperlink text="https://github.com/sqlite/sqlite">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
+                    <!-- <FXHyperlink text="https://github.com/h2database/h2database"> -->
+                    <!--     <VBox.margin> -->
+                    <!--         <Insets left="30" top="5"/> -->
+                    <!--     </VBox.margin> -->
+                    <!-- </FXHyperlink> -->
                     <InfoLabel text="JSON">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
@@ -215,7 +230,7 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="%base.serialPort">
+                    <InfoLabel text="Serial Port Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
                         </VBox.margin>
@@ -225,16 +240,16 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="Mysql">
-                        <VBox.margin>
-                            <Insets left="30" top="10"/>
-                        </VBox.margin>
-                    </InfoLabel>
-                    <FXHyperlink text="http://dev.mysql.com/doc/connector-j/en/ ">
-                        <VBox.margin>
-                            <Insets left="30" top="5"/>
-                        </VBox.margin>
-                    </FXHyperlink>
+                    <!-- <InfoLabel text="Mysql"> -->
+                    <!--     <VBox.margin> -->
+                    <!--         <Insets left="30" top="10"/> -->
+                    <!--     </VBox.margin> -->
+                    <!-- </InfoLabel> -->
+                    <!-- <FXHyperlink text="http://dev.mysql.com/doc/connector-j/en/ "> -->
+                    <!--     <VBox.margin> -->
+                    <!--         <Insets left="30" top="5"/> -->
+                    <!--     </VBox.margin> -->
+                    <!-- </FXHyperlink> -->
                     <InfoLabel text="PostgreSQL">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
@@ -245,7 +260,7 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="VNC">
+                    <InfoLabel text="VNC Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
                         </VBox.margin>
@@ -339,7 +354,82 @@
                             <Insets left="30" top="10"/>
                         </VBox.margin>
                     </InfoLabel>
-                    <FXHyperlink text="https://mvnrepository.com/artifact/software.amazon.awssdk/s3">
+                    <FXHyperlink text="https://github.com/minio/minio-java">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <!-- <FXHyperlink text="https://mvnrepository.com/artifact/software.amazon.awssdk/s3"> -->
+                    <!--     <VBox.margin> -->
+                    <!--         <Insets left="30" top="5"/> -->
+                    <!--     </VBox.margin> -->
+                    <!-- </FXHyperlink> -->
+                    <InfoLabel text="SMB Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/hierynomus/smbj">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="FTP Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://commons.apache.org/proper/commons-net/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Rsh Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://commons.apache.org/proper/commons-net/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Rlogin Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://commons.apache.org/proper/commons-net/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Telnet Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://commons.apache.org/proper/commons-net/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Http Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://lysine.dev/okhttp/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="IPMI Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://metricshub.org/ipmi-java/">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
@@ -364,7 +454,7 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="RDP">
+                    <InfoLabel text="RDP Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
                         </VBox.margin>
@@ -380,6 +470,16 @@
                         </VBox.margin>
                     </InfoLabel>
                     <FXHyperlink text="https://dev.mysql.com/doc/connector-j/en/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Mariadb Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://mariadb.com/docs/connectors/mariadb-connector-j/about-mariadb-connector-j">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
@@ -400,6 +500,146 @@
                         </VBox.margin>
                     </InfoLabel>
                     <FXHyperlink text="https://github.com/chardonnay/mosh4j">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Postgresql Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://jdbc.postgresql.org/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="DB2 Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://www.ibm.com/products/db2-database">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="DM Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://gitee.com/dmedu/dm-jdbc-jars">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="SqlServer Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/Microsoft/mssql-jdbc">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="SqlServer Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/Microsoft/mssql-jdbc">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Access Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/spannm/ucanaccess">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Access Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/spannm/ucanaccess">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="H2 Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/h2database/h2database">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Oracle Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://www.oracle.com/database/technologies/maven-central-guide.html">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Oracle Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://www.oracle.com/database/technologies/maven-central-guide.html">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Redis Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/redis/jedis">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Valkey Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/valkey-io/valkey-java">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Zookeeper Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://zookeeper.apache.org/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="X11 Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/moaxcp/x11">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
