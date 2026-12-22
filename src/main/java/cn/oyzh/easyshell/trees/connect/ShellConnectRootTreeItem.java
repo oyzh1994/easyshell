@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.trees.connect;
 
+import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.CostUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
@@ -18,7 +20,9 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -240,6 +244,30 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         }
     }
 
+    /**
+     * 添加连接子节点
+     *
+     * @param connects 连接
+     */
+    private void addConnectChild(List<ShellConnect> connects) {
+        Map<String, ShellConnectGroupTreeItem> groupItems = new HashMap<>();
+        for (ShellConnect connect : connects) {
+            ShellConnectGroupTreeItem groupItem = groupItems.get(connect.getGroupId());
+            if (groupItem == null) {
+                groupItem = this.getGroupItem(connect.getGroupId());
+                if (groupItem != null) {
+                    groupItems.put(connect.getGroupId(), groupItem);
+                }
+            }
+            if (groupItem == null) {
+                super.addChild(new ShellConnectTreeItem(connect, this.getTreeView()));
+                this.expend();
+            } else {
+                groupItem.addConnect(connect);
+            }
+        }
+    }
+
     @Override
     public void addConnect(ShellConnect info) {
         ShellConnectGroupTreeItem groupItem = this.getGroupItem(info.getGroupId());
@@ -358,22 +386,29 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         //     item.closeConnect();
         // }
         // 初始化分组
-        List<ShellGroup> groups = this.groupStore.load();
+        List<ShellGroup> groups = new ArrayList<>();
+        // 初始化连接
+        List<ShellConnect> connects = new ArrayList<>();
+        // 异步加载
+        List<Runnable> tasks = new ArrayList<>();
+        tasks.add(() -> groups.addAll(groupStore.load()));
+        tasks.add(() -> connects.addAll(this.connectStore.load()));
+        // 异步执行
+        CostUtil.record();
+        ThreadUtil.submitVirtual(tasks);
+        CostUtil.printCost();
+        // 处理分组
+        CostUtil.record();
         if (CollectionUtil.isNotEmpty(groups)) {
-            // List<TreeItem<?>> list = new ArrayList<>();
-            // for (ShellGroup group : groups) {
-            //     list.add(new ShellConnectGroupTreeItem(group, this.getTreeView()));
-            // }
-            // this.addChild(list);
             this.addGroupChild(groups, null, this);
         }
-        // 初始化连接
-        List<ShellConnect> connects = this.connectStore.loadFull();
+        // 处理连接
         if (CollectionUtil.isNotEmpty(connects)) {
-            for (ShellConnect connect : connects) {
-                this.addConnect(connect);
-            }
+            this.addConnectChild(connects);
         }
+        CostUtil.printCost();
+        // 初始化连接额外内容
+        ThreadUtil.submitAsync(() -> this.connectStore.initExtra(connects));
         this.refresh();
         this.doFilter();
         this.doSort();

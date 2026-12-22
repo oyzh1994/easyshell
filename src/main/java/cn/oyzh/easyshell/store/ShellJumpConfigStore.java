@@ -8,7 +8,9 @@ import cn.oyzh.store.jdbc.param.QueryParam;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * shell跳板配置存储
@@ -94,6 +96,27 @@ public class ShellJumpConfigStore extends JdbcStandardStore<ShellJumpConfig> {
         }
         // 执行排序
         results.sort(Comparator.comparingInt(ShellJumpConfig::getOrder));
+        return results;
+    }
+
+    /**
+     * 按shell连接id分组加载全部配置
+     *
+     * @return 配置映射
+     */
+    public Map<String, List<ShellJumpConfig>> loadGroupByIid() {
+        List<ShellJumpConfig> configs = super.selectList();
+        Map<String, List<ShellJumpConfig>> results = new HashMap<>();
+        for (ShellJumpConfig config : configs) {
+            // 过滤历史原因造成的无效配置
+            if (StringUtil.isNotBlank(config.getUser(), config.getHost())) {
+                results.computeIfAbsent(config.getIid(), key -> new ArrayList<>()).add(config);
+            }
+        }
+        // 执行排序
+        for (List<ShellJumpConfig> list : results.values()) {
+            list.sort(Comparator.comparingInt(ShellJumpConfig::getOrder));
+        }
         return results;
     }
 }

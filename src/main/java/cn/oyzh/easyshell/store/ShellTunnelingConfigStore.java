@@ -6,7 +6,10 @@ import cn.oyzh.store.jdbc.JdbcStandardStore;
 import cn.oyzh.store.jdbc.param.DeleteParam;
 import cn.oyzh.store.jdbc.param.QueryParam;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * shell隧道配置存储
@@ -83,5 +86,19 @@ public class ShellTunnelingConfigStore extends JdbcStandardStore<ShellTunnelingC
             return null;
         }
         return super.selectList(QueryParam.of("iid", iid));
+    }
+
+    /**
+     * 按shell连接id分组加载全部配置
+     *
+     * @return 配置映射
+     */
+    public Map<String, List<ShellTunnelingConfig>> loadGroupByIid() {
+        List<ShellTunnelingConfig> configs = super.selectList();
+        Map<String, List<ShellTunnelingConfig>> results = new HashMap<>();
+        for (ShellTunnelingConfig config : configs) {
+            results.computeIfAbsent(config.getIid(), key -> new ArrayList<>()).add(config);
+        }
+        return results;
     }
 }
