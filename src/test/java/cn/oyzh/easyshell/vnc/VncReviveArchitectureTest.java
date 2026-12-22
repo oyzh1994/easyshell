@@ -281,4 +281,23 @@ public class VncReviveArchitectureTest {
         assertTrue("客户端应按光标设置 clientCursor", client.contains("setClientCursor("));
     }
 
+    /**
+     * 光标偏移与连接卡顿修复：PointerEventHandler 注册 zoom 时同步当前值，
+     * 且连接后不再强制同步 Full GC。
+     */
+    @Test
+    public void cursorZoomAndNoFullGcFixes() throws Exception {
+        String handler = stripLineComments(read(FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc/ui/PointerEventHandler.java")));
+        String client = stripLineComments(read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCClient.java")));
+        // registerZoomLevel 应以 zoom.get() 初始化 zoomLevel，而不只是挂监听器
+        int registerAt = handler.indexOf("public void registerZoomLevel(");
+        assertTrue("应覆盖 PointerEventHandler.registerZoomLevel", registerAt >= 0);
+        String registerBody = handler.substring(registerAt, handler.indexOf("}", registerAt));
+        assertTrue("注册 zoom 时应立即同步当前值（zoomLevel = zoom.get()）",
+                registerBody.contains("zoomLevel = zoom.get()"));
+        assertTrue("坐标换算仍应除以 zoomLevel", handler.contains("event.getX() / zoomLevel"));
+        // 客户端连接后不应再同步强制 Full GC（SystemUtil.gc() 已注释）
+        assertFalse("连接后不应再同步 Full GC", client.contains("SystemUtil.gc()"));
+        assertFalse("连接后不应改用同样 STW 的 gcLater", client.contains("SystemUtil.gcLater()"));
+    }
 }

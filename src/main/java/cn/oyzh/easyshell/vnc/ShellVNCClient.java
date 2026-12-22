@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.vnc;
 
 import cn.oyzh.common.log.JulLog;
-import cn.oyzh.common.system.SystemUtil;
+// 连接后强制 GC 已停用，详见 start() 末尾说明
+// import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -156,10 +157,9 @@ public class ShellVNCClient implements ShellBaseClient {
             JulLog.error("vnc connect failed", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
-        } finally {
-            // 执行一次gc，快速回收内存
-            SystemUtil.gc();
         }
+        // 旧代码：连接后同步 Full GC（SystemUtil.gc()），会 stop-the-world 卡住 FX 线程，
+        // 且 VNC 首帧大图刚分配，叠加造成连接后停顿数秒；交由 JVM 自动回收，不再强制 GC
     }
 
     @Override
