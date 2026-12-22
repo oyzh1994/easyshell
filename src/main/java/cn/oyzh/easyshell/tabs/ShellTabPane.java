@@ -58,7 +58,9 @@ import cn.oyzh.easyshell.tabs.ssh.ShellSSHTab;
 import cn.oyzh.easyshell.tabs.telnet.ShellTelnetTab;
 import cn.oyzh.easyshell.tabs.terminal.ShellTerminalTab;
 import cn.oyzh.easyshell.tabs.valkey.ShellValkeyTab;
-import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
+// vnc入口切回jfxvnc 2.x实现（tabs.vnc包），旧的vnc1实现保留源码、仅移除入口引用
+//import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
+import cn.oyzh.easyshell.tabs.vnc.ShellVNCTab;
 // Webdav 标签页改由模块加载器创建，避免共享类在启动期加载并钉住 Webdav 模块类
 //import cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab;
 import cn.oyzh.easyshell.tabs.zk.ShellZKTab;
