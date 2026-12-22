@@ -259,3 +259,38 @@
 .window-background-enabled .line-number-decorator {
     -fx-background-color: transparent;
 }
+
+/* 文件位置栏（面包屑 + 可编辑输入框）：改用半透明表面，避免不透明底色块盖住背景 */
+.window-background-enabled .shell-location-bar {
+    -fx-background-color: rgba(127, 127, 127, 0.10);
+    -fx-border-color: rgba(127, 127, 127, 0.18);
+}
+
+.window-background-enabled .shell-location-bar.location-editing {
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.window-background-enabled .shell-location-bar .location-crumb:hover,
+.window-background-enabled .shell-location-bar .location-crumb:pressed {
+    -fx-background-color: rgba(127, 127, 127, 0.16);
+}
+
+.window-background-enabled .shell-location-bar .location-crumb-current,
+.window-background-enabled .shell-location-bar .location-crumb-current:hover,
+.window-background-enabled .shell-location-bar .location-crumb-current:pressed {
+    -fx-background-color: rgba(127, 127, 127, 0.24);
+}
+
+.window-background-enabled .shell-location-bar .location-crumb-separator {
+    -fx-text-fill: rgba(127, 127, 127, 0.85);
+}
+
+.window-background-enabled .shell-location-bar .location-arrow:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.16);
+}
+
+.window-background-enabled .shell-location-bar .location-edit-field,
+.window-background-enabled .shell-location-bar .location-edit-field:focused {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-default;
+}

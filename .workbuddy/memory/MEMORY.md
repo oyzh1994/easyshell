@@ -2,12 +2,30 @@
 
 > 细节见每日日志 `.workbuddy/memory/YYYY-MM-DD.md`、`skills/database-integration-testing/SKILL.md`、`docs/access/`、`docs/jdbc-generic-protocol*.md`；IPMI 全部细节见 `2026-12-17/18` 日志与 `docker/ipmi/`。
 
+## 用户制定规矩（审查项目时最高优先级）
+> 1-6、11-14 为 2026-12-22 用户当面明确留下；7-10 为从历史日志中检索补录的同类强调。后续代码审查/评审/修改时优先以这几条为准，高于其他习惯或历史写法。
+1. JavaFX 组件优先以 `fx-plus` 项目的 `FX` 开头组件为准（如 `FXHBox`、`FXTextField` 等），而非原生 JavaFX 控件。
+2. 不使用 `var` 关键字声明变量，一律写显式类型（维护困难）。
+3. 不使用全限定符引入类和方法，一律用 `import`（维护困难）。
+4. 如非特别有必要，尽量不要使用反射。
+5. 通用工具方法优先使用 `base-common` 的现成方法，尽量不要自己创建（除非方法不通用）；若 `base-common` 没有但该方法确实通用，则补齐到 `base-common`。
+6. 日志类统一使用 `base-common` 的 `JulLog`，不引入第三方日志类；如无必要，不要用系统控制台打印日志（`System.out` / `System.err`）。
+7. 旧代码不删除：Java 整段 `//` 注释、FXML 用 `<!-- -->` 注释并写取代说明；整文件停用的源码须移出 `src/main/java`，避免遮蔽同名 jar 类（历史多次强调）。
+8. 项目整体国际化：代码、清单说明、异常信息不写硬编码中文，异常信息统一英文；文案走 `I18nHelper` / `ShellI18nHelper` 并同步 8 个语言包，单字进 `base_i18n_*`、组合词进 `base_compound_*`。
+9. 通用能力下沉到 `base` 系列模块（如 `base-common`/`base-mongodb`/`base-zookeeper`），不在 easyshell 做特例化实现；公共 API/页面/基类优先统一，禁止子类重复声明父类已有同作用的重载（客户端公开方法对齐 `DBClient`），不过度逐节点特例参数。
+10. 文件选择器统一走 `FXChooserHelper`，不直接调用原生选择器或重复实例化 `FXFilePicker`（与第 1 条配套）。
+11. 重写/实现的方法（`@Override`）不写 Javadoc/方法注释，注释统一写在接口或父方法上（避免多处重复维护）。
+12. 提交管控：用户未明确要求时不得擅自 `commit` / `push`；即使用户明确说「提交」，也必须先完成审查（diff、语义、`git diff --check`、编译/定向测试），确认无误后再提交，且默认仅本地提交、不 push。
+13. 方法之间只保留单个空行，不得连续出现两个及以上空行（涉及修改的代码按此格式把关）。
+14. 代码文件头注释的 `@since` 日期统一为该文件首次提交的日期（可用 `git log --diff-filter=A --format=%as -- <file>` 查），`@author` 统一为 `oyzh`；外部引入的库除外，内部库均以 `cn.oyzh` 开头。
+
 ## 硬性规则
-- 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；未经明确指令禁 commit/push。
+- 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；commit/push 遵守第 12 条（未明确说明不提交，明确要求提交也须先审查再提交，默认不 push）。
 - 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
 - 改 base → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。
 - 注意 fx-plus 依赖链**不含 fx-db**：DBConnManager/DBClient 在 fx-db 模块，改了 fx-db 必须额外 `mvn -o -pl fx-db -am -DskipTests install`，否则 easyshell 编译报 recordScope/currentDatabase 等找不到符号。LLM 作用域相关改动涉及 fx-db。
 - IDEA JPS 与 Maven 争 `target/classes`，源码改完串行 compile；反向验证须精确 expected/actual 失败后恢复全绿。
+- **Git 合并统一交给 agent 执行**（用户明确要求，因 IDE/自动合并曾多次静默丢代码）：禁直接用 IDE 合并或 `git pull` 后草率解决；以一方为基底用 `git apply --3way`（或逐 hunk）移植另一方增量，逐块核对双方新增方法/字段/调用均在，编译 + 定向测试通过后再提交；注意 `git apply --3way` 会按 `core.autocrlf` 写成 CRLF，提交前转回 LF；不把并行未提交改动卷入合并提交；未经明确指令不 push。
 
 ## 架构与 UI
 - 9 个 JDBC 方言在 `cn.oyzh.easyshell.<feature>/<layer>`；DBClient 按方法名+形参精确覆写；关库/模式走 `ShellDBScopeTabUtil.scopeTabs()`。
