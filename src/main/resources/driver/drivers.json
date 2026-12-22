@@ -1115,6 +1115,33 @@
 			"libraries": [
 				"com.google.zxing:core:3.5.4"
 			]
+		},
+		{
+			"id": "jfxvnc",
+			"name": "VNC (jfxvnc)",
+			"protocols": [
+				"jfxvnc"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "2.0.0-rc2",
+			"maven": "org.jfxvnc:jfxvnc-net:2.0.0-rc2",
+			"driverClass": "org.jfxvnc.net.rfb.render.ProtocolConfiguration",
+			"libraries": [
+				"org.jfxvnc:jfxvnc-net:2.0.0-rc2",
+				"org.jfxvnc:jfxvnc-ui:2.0.0-rc2",
+				"io.netty:netty-common:4.1.142.Final",
+				"io.netty:netty-buffer:4.1.142.Final",
+				"io.netty:netty-transport:4.1.142.Final",
+				"io.netty:netty-codec:4.1.142.Final",
+				"io.netty:netty-resolver:4.1.142.Final",
+				"io.netty:netty-handler:4.1.142.Final",
+				"io.netty:netty-transport-native-unix-common:4.1.142.Final",
+				"io.netty:netty-codec-socks:4.1.142.Final",
+				"io.netty:netty-codec-http:4.1.142.Final",
+				"io.netty:netty-handler-proxy:4.1.142.Final"
+			]
 		}
 	]
 }

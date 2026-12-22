@@ -72,8 +72,12 @@ public class VncReviveArchitectureTest {
     public void jfxvncDependencySunkIntoFxVnc() throws Exception {
         String appPom = stripXmlComments(read(EASYSHELL.resolve("pom.xml")));
         String fxVncPom = stripXmlComments(read(FX_BASE.resolve("fx-vnc/pom.xml")));
-        assertFalse("easyshell 不应直接依赖 jfxvnc-net", appPom.contains("<artifactId>jfxvnc-net</artifactId>"));
-        assertFalse("easyshell 不应直接依赖 jfxvnc-ui", appPom.contains("<artifactId>jfxvnc-ui</artifactId>"));
+        // 外置改造后 jfxvnc-net/ui 只出现在发行包 excludes（每个恰好一次），
+        // 依赖段里不能再声明它们；注释块已被 stripXmlComments 去掉
+        assertTrue("easyshell 的 jfxvnc-net 应只在发行包 excludes 出现一次",
+                appPom.split("<artifactId>jfxvnc-net</artifactId>", -1).length == 2);
+        assertTrue("easyshell 的 jfxvnc-ui 应只在发行包 excludes 出现一次",
+                appPom.split("<artifactId>jfxvnc-ui</artifactId>", -1).length == 2);
         assertTrue("easyshell 应保留 fx-vnc 依赖", appPom.contains("<artifactId>fx-vnc</artifactId>"));
         assertTrue("fx-vnc 应声明 jfxvnc-net", fxVncPom.contains("<artifactId>jfxvnc-net</artifactId>"));
         assertTrue("fx-vnc 应声明 jfxvnc-ui", fxVncPom.contains("<artifactId>jfxvnc-ui</artifactId>"));
@@ -122,16 +126,20 @@ public class VncReviveArchitectureTest {
     }
 
     /**
-     * easyshell 侧代理接线完整（initProxy3 + initHandler 覆写 + 配置注入）
+     * easyshell 侧代理接线完整（VNC 专用 initProxy + initHandler 覆写 + 配置注入），
+     * 且共用 ShellProxyUtil 不得残留 netty 类型（否则外置后所有用到它的协议都加载失败）。
      */
     @Test
     public void proxyWiringIsComplete() throws Exception {
         String proxyUtil = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/util/ShellProxyUtil.java"));
+        String helper = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCClientUtil.java"));
         String connection = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCConnection.java"));
         String client = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCClient.java"));
-        assertTrue("initProxy3 应恢复为活代码", stripLineComments(proxyUtil).contains("public static ProxyHandler initProxy3("));
+        assertFalse("共用 ShellProxyUtil 不得有活代码 netty import",
+                stripLineComments(proxyUtil).contains("import io.netty."));
+        assertTrue("netty 代理构造应移到 VNC 专用工具", helper.contains("public static ProxyHandler initProxy("));
         assertTrue("ShellVNCConnection 应覆写 initHandler", connection.contains("protected ChannelHandler initHandler()"));
-        assertTrue("initHandler 应调用 initProxy3", connection.contains("ShellProxyUtil.initProxy3(proxyConfig)"));
+        assertTrue("initHandler 应调用 VNC 专用代理工具", connection.contains("ShellVNCClientUtil.initProxy(proxyConfig)"));
         assertTrue("客户端应注入代理配置", client.contains("setProxyConfig(this.shellConnect.getProxyConfig())"));
     }
 
@@ -183,5 +191,32 @@ public class VncReviveArchitectureTest {
         assertTrue("FXML 应导入 VncImageView", fxml.contains("org.jfxvnc.ui.control.VncImageView"));
         assertTrue("FXML 应使用 VncImageView 节点", fxml.contains("<VncImageView"));
         assertTrue("ShellVNCTab 应提供 of(ShellConnect) 工厂", tab.contains("static ShellVNCTab of(ShellConnect connect)"));
+    }
+
+    /**
+     * VNC 外置驱动接线：清单声明、发行包排除、门控方法、以及门控在构造 tab 前调用。
+     */
+    @Test
+    public void vncExternalDriverWiring() throws Exception {
+        String drivers = read(EASYSHELL.resolve("src/main/resources/driver/drivers.json"));
+        String appPom = stripXmlComments(read(EASYSHELL.resolve("pom.xml")));
+        String guard = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/driver/ShellProtocolDriverGuard.java"));
+        String tabPane = stripLineComments(read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/tabs/ShellTabPane.java")));
+        // 清单：id=jfxvnc，锚点类在 jfxvnc-net.jar，libraries 列全 jfxvnc + netty
+        assertTrue("清单应声明 jfxvnc 伪协议", drivers.contains("\"id\": \"jfxvnc\""));
+        assertTrue("锚点类应为 jfxvnc-net 的 ProtocolConfiguration",
+                drivers.contains("org.jfxvnc.net.rfb.render.ProtocolConfiguration"));
+        assertTrue("清单应列出 jfxvnc-ui", drivers.contains("org.jfxvnc:jfxvnc-ui:"));
+        assertTrue("清单应列出 netty 全家桶（netty-handler-proxy）", drivers.contains("io.netty:netty-handler-proxy:"));
+        // 发行包排除 jfxvnc + netty（各一次，位于 excludes 而非 dependencies）
+        assertTrue("发行包应排除 jfxvnc-net", appPom.split("<artifactId>jfxvnc-net</artifactId>", -1).length == 2);
+        assertTrue("发行包应排除 netty-handler", appPom.split("<artifactId>netty-handler</artifactId>", -1).length == 2);
+        assertTrue("发行包应排除 netty-handler-proxy", appPom.split("<artifactId>netty-handler-proxy</artifactId>", -1).length == 2);
+        // 门控方法存在，且 VNC 分支在构造 tab 前调用
+        assertTrue("门控应提供 verifyBeforeVNC", guard.contains("public static boolean verifyBeforeVNC()"));
+        assertTrue("门控应提供 vncInstalled", guard.contains("static boolean vncInstalled("));
+        int guardAt = tabPane.indexOf("verifyBeforeVNC()");
+        int tabAt = tabPane.indexOf("ShellVNCTab.of(connect)");
+        assertTrue("VNC 分支应先校验门控再构造 tab", guardAt >= 0 && tabAt >= 0 && guardAt < tabAt);
     }
 }

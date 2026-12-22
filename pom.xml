@@ -1173,6 +1173,58 @@
                             <groupId>com.google.zxing</groupId>
                             <artifactId>core</artifactId>
                         </exclude>
+                        <!-- VNC 运行库：按 id=jfxvnc 的驱动声明在首次打开 VNC 连接时按需安装，
+                             开发态由 fx-vnc 以 compile 传递留在构建类路径，发行包由 excludes 剪掉。
+                             netty 全套仅被 jfxvnc 独占（fx-vnc→jfxvnc-net→netty），可一并外置；
+                             slf4j-api / javafx-controls 由多处共用，必须内置，不随 VNC 外置。 -->
+                        <exclude>
+                            <groupId>org.jfxvnc</groupId>
+                            <artifactId>jfxvnc-net</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.jfxvnc</groupId>
+                            <artifactId>jfxvnc-ui</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-common</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-buffer</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-transport</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-resolver</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-handler</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-transport-native-unix-common</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec-socks</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec-http</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-handler-proxy</artifactId>
+                        </exclude>
                     </excludes>
                 </configuration>
                 <executions>

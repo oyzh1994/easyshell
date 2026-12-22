@@ -4,9 +4,6 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.network.ProxyUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import io.netty.handler.proxy.HttpProxyHandler;
-import io.netty.handler.proxy.ProxyHandler;
-import io.netty.handler.proxy.Socks5ProxyHandler;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -82,37 +79,34 @@ public class ShellProxyUtil {
 //                .build();
 //    }
 
-    /**
-     * 初始化代理3（netty 代理处理器，供 vnc 等基于 netty 的协议注入 pipeline 使用）
-     *
-     * @param proxyConfig 代理配置
-     * @return 代理对象
-     */
-    public static ProxyHandler initProxy3(ShellProxyConfig proxyConfig) {
-        if (proxyConfig == null) {
-            return null;
-        }
-        int port = proxyConfig.getPort();
-        String host = proxyConfig.getHost();
-        String user = StringUtil.isBlank(proxyConfig.getUser()) ? null : proxyConfig.getUser();
-        String pwd = StringUtil.isBlank(proxyConfig.getPassword()) ? null : proxyConfig.getPassword();
-        InetSocketAddress proxyAddr = new InetSocketAddress(host, port);
-        ProxyHandler proxyHandler;
-        if (proxyConfig.isHttpProxy()) {
-            if (user == null || pwd == null) {
-                proxyHandler = new HttpProxyHandler(proxyAddr);
-            } else {
-                proxyHandler = new HttpProxyHandler(proxyAddr, user, pwd);
-            }
-        } else {
-            if (user == null || pwd == null) {
-                proxyHandler = new Socks5ProxyHandler(proxyAddr);
-            } else {
-                proxyHandler = new Socks5ProxyHandler(proxyAddr, user, pwd);
-            }
-        }
-        return proxyHandler;
-    }
+    // 原 initProxy3(netty 代理处理器)已移到 vnc 包 ShellVNCClientUtil，避免本类方法签名
+    // 引用 netty 类型：netty 已按 id=jfxvnc 外置，发行包不含它，而本类被 ftp/telnet/redis/
+    // 数据库隧道等共用；类方法签名带 netty 类型会让这些协议在本类首次加载时 NoClassDefFoundError。
+    //public static ProxyHandler initProxy3(ShellProxyConfig proxyConfig) {
+    //    if (proxyConfig == null) {
+    //        return null;
+    //    }
+    //    int port = proxyConfig.getPort();
+    //    String host = proxyConfig.getHost();
+    //    String user = StringUtil.isBlank(proxyConfig.getUser()) ? null : proxyConfig.getUser();
+    //    String pwd = StringUtil.isBlank(proxyConfig.getPassword()) ? null : proxyConfig.getPassword();
+    //    InetSocketAddress proxyAddr = new InetSocketAddress(host, port);
+    //    ProxyHandler proxyHandler;
+    //    if (proxyConfig.isHttpProxy()) {
+    //        if (user == null || pwd == null) {
+    //            proxyHandler = new HttpProxyHandler(proxyAddr);
+    //        } else {
+    //            proxyHandler = new HttpProxyHandler(proxyAddr, user, pwd);
+    //        }
+    //    } else {
+    //        if (user == null || pwd == null) {
+    //            proxyHandler = new Socks5ProxyHandler(proxyAddr);
+    //        } else {
+    //            proxyHandler = new Socks5ProxyHandler(proxyAddr, user, pwd);
+    //        }
+    //    }
+    //    return proxyHandler;
+    //}
 
     /**
      * 创建socket

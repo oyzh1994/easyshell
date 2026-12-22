@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.vnc;
 
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.easyshell.util.ShellProxyUtil;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
@@ -53,7 +52,7 @@ public class ShellVNCConnection extends VncConnection {
             @Override
             public void initChannel(SocketChannel ch) throws Exception {
                 ChannelPipeline pipeline = ch.pipeline();
-                ProxyHandler proxyHandler = ShellProxyUtil.initProxy3(proxyConfig);
+                ProxyHandler proxyHandler = ShellVNCClientUtil.initProxy(proxyConfig);
                 pipeline.addLast(proxyHandler);
                 super.initChannel(ch);
             }

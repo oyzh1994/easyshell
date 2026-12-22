@@ -67,6 +67,11 @@ public final class ShellProtocolDriverGuard {
     private static final String QR_PROTOCOL = "zxing";
 
     /**
+     * VNC 运行库（jfxvnc + netty）在驱动清单里的伪协议标识。
+     */
+    private static final String VNC_PROTOCOL = "jfxvnc";
+
+    /**
      * 本次会话已校验通过（版本一致或明确不校验）的协议，避免每次打开连接都扫驱动目录。
      */
     private static final Set<String> VERIFIED = ConcurrentHashMap.newKeySet();
@@ -594,6 +599,46 @@ public final class ShellProtocolDriverGuard {
      */
     static boolean zxingInstalled(ShellProtocolDriverRegistry registry) {
         return registry.installed(QR_PROTOCOL);
+    }
+
+    /**
+     * 打开 VNC 连接前校验 jfxvnc 运行库。
+     *
+     * <p>jfxvnc 与其独占的 netty 类库已从发行包剪掉，按 id=jfxvnc 的伪协议驱动在首次
+     * 打开 VNC 连接时按需安装。与 pty4j 相同，VNC 页面的 FXML 直接声明 VncImageView，
+     * 客户端 NO_OP 静态字段也会在类加载时实例化 jfxvnc 的渲染服务，发行包未装驱动时
+     * 构造 tab 即抛 NoClassDefFoundError，因此调用方必须在构造 tab / 加载 FXML 之前
+     * 调用本方法，校验不通过立即放弃。规则与 {@link #verifyBeforeTerminal()} 一致：
+     * 只认驱动目录里真的装过，未装先打开安装页。</p>
+     *
+     * @return 允许继续返回 true；未装、加载不到或被阻断返回 false
+     */
+    public static boolean verifyBeforeVNC() {
+        if (!vncInstalled(ShellProtocolDriverRegistry.INSTANCE)) {
+            DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(VNC_PROTOCOL);
+            FXUtil.runLater(() -> reportMissing(VNC_PROTOCOL, check));
+            return false;
+        }
+        if (!verifyBeforeConnect(VNC_PROTOCOL, null)) {
+            return false;
+        }
+        // 真正构造 VNC tab 前确认锚点类可加载，否则拦下并引导安装
+        if (!classpathAvailable(VNC_PROTOCOL)) {
+            JulLog.warn("jfxvnc driver installed but not loadable in this process; vnc blocked");
+            FXUtil.runLater(() -> openInstall(VNC_PROTOCOL));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * VNC 运行库的唯一放行条件：驱动目录里确实装过 jfxvnc 驱动。
+     *
+     * @param registry 驱动注册表
+     * @return 已安装返回 true
+     */
+    static boolean vncInstalled(ShellProtocolDriverRegistry registry) {
+        return registry.installed(VNC_PROTOCOL);
     }
 
     /**

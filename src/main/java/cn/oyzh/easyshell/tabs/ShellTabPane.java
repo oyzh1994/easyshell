@@ -394,6 +394,12 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
             } else if (connect.isSerialType()) {
                 tab = ShellSerialTab.of(connect);
             } else if (connect.isVNCType()) {
+                // VNC 页面 FXML 直接声明 VncImageView，ShellVNCClient.NO_OP 静态字段
+                // 也会在类加载时实例化 jfxvnc 渲染服务，发行包未装 jfxvnc 驱动时
+                // 构造 tab 会 NoClassDefFoundError，必须在构造前拦截
+                if (!ShellProtocolDriverGuard.verifyBeforeVNC()) {
+                    return;
+                }
                 tab = ShellVNCTab.of(connect);
             } else if (connect.isRloginType()) {
                 tab = ShellRLoginTab.of(connect);
