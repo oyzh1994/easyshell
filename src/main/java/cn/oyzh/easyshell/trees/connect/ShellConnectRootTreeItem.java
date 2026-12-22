@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.connect;
 
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.common.util.CostUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
@@ -394,11 +393,8 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         tasks.add(() -> groups.addAll(groupStore.load()));
         tasks.add(() -> connects.addAll(this.connectStore.load()));
         // 异步执行
-        CostUtil.record();
         ThreadUtil.submitVirtual(tasks);
-        CostUtil.printCost();
         // 处理分组
-        CostUtil.record();
         if (CollectionUtil.isNotEmpty(groups)) {
             this.addGroupChild(groups, null, this);
         }
@@ -406,7 +402,6 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         if (CollectionUtil.isNotEmpty(connects)) {
             this.addConnectChild(connects);
         }
-        CostUtil.printCost();
         // 初始化连接额外内容
         ThreadUtil.submitAsync(() -> this.connectStore.initExtra(connects));
         this.refresh();

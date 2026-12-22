@@ -100,23 +100,23 @@ public class ShellVersionCheckerTest {
     @Test
     public void checksOnStartupOnlyWhenReminderEnabled() {
         ShellSetting setting = new ShellSetting();
-        assertFalse(ShellVersionChecker.isReminderEnabled(setting));
+        assertFalse(setting.isReminderEnabled());
 
         setting.setVersionCheckReminder("");
-        assertFalse(ShellVersionChecker.isReminderEnabled(setting));
+        assertFalse(setting.isReminderEnabled());
 
         setting.setVersionCheckReminder("off");
-        assertFalse(ShellVersionChecker.isReminderEnabled(setting));
+        assertFalse(setting.isReminderEnabled());
 
         setting.setVersionCheckReminder("unknown");
-        assertFalse(ShellVersionChecker.isReminderEnabled(setting));
+        assertFalse(setting.isReminderEnabled());
 
         setting.setVersionCheckReminder("startup");
-        assertFalse(ShellVersionChecker.isReminderEnabled(setting));
+        assertFalse(setting.isReminderEnabled());
 
         for (String reminder : new String[]{"always", "day", "week", "month"}) {
             setting.setVersionCheckReminder(reminder);
-            assertTrue(ShellVersionChecker.isReminderEnabled(setting));
+            assertTrue(setting.isReminderEnabled());
         }
     }
 

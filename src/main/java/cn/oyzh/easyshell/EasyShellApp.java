@@ -12,9 +12,7 @@ import cn.oyzh.common.system.ProcessInstanceLock;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
-import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.exception.ShellExceptionParser;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -41,6 +39,7 @@ import cn.oyzh.event.EventListener;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.event.FXEventBus;
@@ -106,8 +105,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
             }
             //            // 初始化jfx缓存目录
             //            ShellConst.initJfxCache();
-//            // 禁用mysql主动清理线程
-//            System.setProperty(PropertyDefinitions.SYSP_disableAbandonedConnectionCleanup, "true");
+            //            // 禁用mysql主动清理线程
+            //            System.setProperty(PropertyDefinitions.SYSP_disableAbandonedConnectionCleanup, "true");
             // 关闭BouncyCastle的自签名检查
             System.setProperty(PKCS1Encoding.NOT_STRICT_LENGTH_ENABLED_PROPERTY, "true");
             //            // 开启fx的预览功能
@@ -193,8 +192,6 @@ public class EasyShellApp extends FXApplication implements EventListener {
             if (JulLog.isInfoEnabled()) {
                 JulLog.info("{} init start.", SysConst.projectName());
             }
-            // 禁用fx的css日志
-            FXUtil.disableCSSLogger();
             // 配置对象
             ShellSetting setting = ShellSettingStore.SETTING;
             // 应用区域
@@ -207,14 +204,6 @@ public class EasyShellApp extends FXApplication implements EventListener {
             SVGGlyph.setGlobalColorful(setting.isColorfulIcon());
             // 应用透明度
             OpacityManager.apply(setting.opacityConfig());
-            // 初始化动态 JDBC Provider
-            ShellJdbcDriverContext.initialize();
-            // 把已装的协议驱动 jar 接进应用类路径（启动器新建的类加载器不含用户驱动目录）
-            ShellDriverClassLoaders.appendInstalled();
-            // 自检已装驱动目录里的 jar 是否自洽（缺件会写日志，不让用户在连接时报缺类）
-            ShellDriverClassLoaders.selfCheckInstalled();
-            // 校验协议驱动版本与应用绑定版本是否一致（结论写日志，启动时不弹窗）
-            ShellProtocolDriverGuard.verifyAtStartup();
             // 注册异常处理器
             MessageBox.registerExceptionParser(ShellExceptionParser.INSTANCE);
             // 注册事件处理
@@ -227,61 +216,84 @@ public class EasyShellApp extends FXApplication implements EventListener {
         }
     }
 
+    //    @Override
+    //    public void start(Stage primaryStage) {
+    //        try {
+    //            super.start(primaryStage);
+    //            // 注册处理器
+    //            // TerminalManager.setLoadHandler(ZKTerminalPane.TERMINAL_NAME, ZKTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(RedisTerminalPane.TERMINAL_NAME, RedisTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(ValkeyTerminalPane.TERMINAL_NAME, ValkeyTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(MongoTerminalPane.TERMINAL_NAME, MongoTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(DamengTerminalPane.TERMINAL_NAME, DamengTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlTerminalManager::registerHandlers);
+    //            // TerminalManager.setLoadHandler(ShellSqliteTerminalPane.TERMINAL_NAME, ShellSqliteTerminalManager::registerHandlers);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            JulLog.warn("start error", ex);
+    //        }
+    //    }
+
     @Override
-    public void start(Stage primaryStage) {
-        try {
-            super.start(primaryStage);
-            // 注册处理器
-            // TerminalManager.setLoadHandler(ZKTerminalPane.TERMINAL_NAME, ZKTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(RedisTerminalPane.TERMINAL_NAME, RedisTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(ValkeyTerminalPane.TERMINAL_NAME, ValkeyTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(MongoTerminalPane.TERMINAL_NAME, MongoTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(DamengTerminalPane.TERMINAL_NAME, DamengTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlTerminalManager::registerHandlers);
-            // TerminalManager.setLoadHandler(ShellSqliteTerminalPane.TERMINAL_NAME, ShellSqliteTerminalManager::registerHandlers);
-            DBColumnFieldManager.registerInitializer(DBDialect.MYSQL, ShellMysqlColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.MONGODB, ShellMongoColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.DAMENG, ShellDamengColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.H2, ShellH2ColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.ORACLE, ShellOracleColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.SQLSERVER, ShellSqlServerColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.DB2, ShellDb2ColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.JDBC, ShellJdbcColumnUtil::init);
-            DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init);
-            // 正式环境
-            if (SystemUtil.isProd()) {
-                // 开启定期gc
-                SystemUtil.gcInterval(60_000);
-                // 禁用对象观察
-                ObjectWatcherManager.disable();
-//                // 打印元数据
-//                DBUtil.ENABLE_PRINT_METADATA = false;
-            } else {
-                // 开启定期gc
-                SystemUtil.gcInterval(15_000);
-//                // 打印元数据
-//                DBUtil.ENABLE_PRINT_METADATA = true;
-                // 启用对象观察
-                // ObjectWatcherManager.enable();
-                ObjectWatcherManager.disable();
-            }
-            // 初始gc，尽快降低内存占用
-            ThreadUtil.startVirtual(() -> {
-                int count = 3;
-                while (count-- > 0) {
-                    SystemUtil.gc();
-                    ThreadUtil.sleep(3000);
-                }
-            });
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JulLog.warn("start error", ex);
+    protected void afterStarted() {
+        DBColumnFieldManager.registerInitializer(DBDialect.MYSQL, ShellMysqlColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.MONGODB, ShellMongoColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.DAMENG, ShellDamengColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.H2, ShellH2ColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.ORACLE, ShellOracleColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.SQLSERVER, ShellSqlServerColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.DB2, ShellDb2ColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.JDBC, ShellJdbcColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init);
+        // 动态 JDBC Provider 改为延迟注册：启动阶段只登记提供者，首次创建 JDBC 连接时
+        // 才由 ShellJdbcDriverContext 初始化驱动注册表与隔离类加载器池，避免启动时预加载相关类
+        // 初始化动态 JDBC Provider
+        // ShellJdbcDriverContext.initialize();
+        DBConnManager.configureProvider(() -> ShellJdbcDriverContext.MANAGER);
+        // 协议驱动 jar 的挂载、自检与版本校验改为按需执行：连接/聊天/终端/导入导出等入口
+        // 在使用协议前由 ShellProtocolDriverGuard 校验并按需追加驱动 jar，驱动安装流程装完也会自检；
+        // 启动阶段不再扫描驱动目录、创建隔离类加载器加载入口类，避免无谓的元空间占用
+        // 把已装的协议驱动 jar 接进应用类路径（启动器新建的类加载器不含用户驱动目录）
+        // ShellDriverClassLoaders.appendInstalled();
+        // 自检已装驱动目录里的 jar 是否自洽（缺件会写日志，不让用户在连接时报缺类）
+        // ShellDriverClassLoaders.selfCheckInstalled();
+        // 校验协议驱动版本与应用绑定版本是否一致（结论写日志，启动时不弹窗）
+        // ShellProtocolDriverGuard.verifyAtStartup();
+        // 协议驱动版本不一致时汇总一次（当前只写日志，提示方式待定）
+        // ShellProtocolDriverGuard.reportStartupProblems();
+        // 开启更新提醒时才在启动后异步检测正式版本
+        ShellVersionChecker.checkOnStartup();
+        // 正式环境
+        if (SystemUtil.isProd()) {
+            // 开启定期gc
+            SystemUtil.gcInterval(60_000);
+            // 禁用对象观察
+            ObjectWatcherManager.disable();
+            //                // 打印元数据
+            //                DBUtil.ENABLE_PRINT_METADATA = false;
+        } else {
+            // 开启定期gc
+            SystemUtil.gcInterval(15_000);
+            //                // 打印元数据
+            //                DBUtil.ENABLE_PRINT_METADATA = true;
+            // 启用对象观察
+            // ObjectWatcherManager.enable();
+            ObjectWatcherManager.disable();
         }
+        // 初始gc，尽快降低内存占用
+        ThreadUtil.startVirtual(() -> {
+            int count = 3;
+            while (count-- > 0) {
+                SystemUtil.gc();
+                ThreadUtil.sleep(3000);
+            }
+        });
+        super.afterStarted();
     }
 
     @Override
@@ -321,10 +333,6 @@ public class EasyShellApp extends FXApplication implements EventListener {
         //     JulLog.warn("showMainView error", ex);
         // }
         ShellViewFactory.shellMain();
-        // 开启更新提醒时才在启动后异步检测正式版本
-        ShellVersionChecker.checkOnStartup();
-        // 协议驱动版本不一致时汇总一次（当前只写日志，提示方式待定）
-        FXUtil.runLater(ShellProtocolDriverGuard::reportStartupProblems);
         // 绑定全屏按钮
         if (!OSUtil.isMacOS()) {
             Stage stage = StageManager.getPrimaryStage();

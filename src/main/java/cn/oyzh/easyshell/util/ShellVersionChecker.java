@@ -41,8 +41,16 @@ public final class ShellVersionChecker {
 
     /**
      * 稳定版本格式，仅接受三段数字，允许 v 前缀。
+     * <p>放在静态内部类中，类加载时不编译正则，版本号比较等纯逻辑不会连带加载正则实现。</p>
      */
-    private static final Pattern STABLE_VERSION = Pattern.compile("^[vV]?(\\d+)\\.(\\d+)\\.(\\d+)$");
+    private static final class PatternHolder {
+
+        /**
+         * 稳定版本格式。
+         */
+        private static final Pattern STABLE_VERSION =
+                Pattern.compile("^[vV]?(\\d+)\\.(\\d+)\\.(\\d+)$");
+    }
 
     /**
      * 启动后延迟检测时间，避免和主界面初始化争抢资源。
@@ -61,11 +69,19 @@ public final class ShellVersionChecker {
 
     /**
      * 版本检测专用 HTTP 客户端（JDK 实现，不依赖第三方库）。
+     * <p>延迟到真正发起版本检测时才创建，避免启动路径上触发 HttpClient 及 TLS/HTTP
+     * 相关类的加载；关闭更新提醒时不会加载这些类。</p>
      */
-    private static final HttpClient CLIENT = HttpClient.newBuilder()
-            .connectTimeout(CONNECT_TIMEOUT)
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
+    private static final class ClientHolder {
+
+        /**
+         * 版本检测 HTTP 客户端。
+         */
+        private static final HttpClient CLIENT = HttpClient.newBuilder()
+                .connectTimeout(CONNECT_TIMEOUT)
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+    }
 
     /**
      * 自动启动检测每次进程只执行一次。
@@ -96,27 +112,10 @@ public final class ShellVersionChecker {
      * 启动时异步检测新版本，未开启更新提醒时不执行。
      */
     public static void checkOnStartup() {
-        if (!isReminderEnabled(ShellSettingStore.SETTING)) {
+        if (!ShellSettingStore.SETTING.isReminderEnabled()) {
             return;
         }
         checkAsync(false, null);
-    }
-
-    /**
-     * 是否开启了更新提醒。
-     *
-     * @param setting 设置
-     * @return 是否开启
-     */
-    static boolean isReminderEnabled(ShellSetting setting) {
-        if (setting == null) {
-            return false;
-        }
-        String reminder = setting.getVersionCheckReminder();
-        return "always".equals(reminder)
-                || "day".equals(reminder)
-                || "week".equals(reminder)
-                || "month".equals(reminder);
     }
 
     /**
@@ -233,7 +232,7 @@ public final class ShellVersionChecker {
                 .header("User-Agent", "EasyShell-Version-Checker")
                 .GET()
                 .build();
-        HttpResponse<String> response = CLIENT.send(request,
+        HttpResponse<String> response = ClientHolder.CLIENT.send(request,
                 HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (response.statusCode() != 200 || StringUtil.isBlank(response.body())) {
             return null;
@@ -298,7 +297,7 @@ public final class ShellVersionChecker {
      * @return 是否稳定
      */
     static boolean isStableVersion(String value) {
-        return value != null && STABLE_VERSION.matcher(value.trim()).matches();
+        return value != null && PatternHolder.STABLE_VERSION.matcher(value.trim()).matches();
     }
 
     /**

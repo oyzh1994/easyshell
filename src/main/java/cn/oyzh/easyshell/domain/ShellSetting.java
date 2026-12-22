@@ -5,8 +5,12 @@ import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.ResourceUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.background.ShellBackgroundFillMode;
+import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.LLMParameterUtil;
+import cn.oyzh.easyshell.llm.LLMRequestTimeout;
+import cn.oyzh.easyshell.llm.LLMThinkingLevel;
 import cn.oyzh.easyshell.llm.agent.LLMAgentConcurrency;
 import cn.oyzh.easyshell.llm.agent.LLMAgentFailurePolicy;
 import cn.oyzh.easyshell.llm.agent.LLMAgentMode;
@@ -14,10 +18,6 @@ import cn.oyzh.easyshell.llm.agent.LLMAgentOrchestrationMode;
 import cn.oyzh.easyshell.llm.agent.LLMAgentStepLimit;
 import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
 import cn.oyzh.easyshell.llm.tool.LLMToolAccessMode;
-import cn.oyzh.easyshell.llm.LLMRequestTimeout;
-import cn.oyzh.easyshell.llm.LLMThinkingLevel;
-import cn.oyzh.easyshell.background.ShellBackgroundFillMode;
-import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
 import cn.oyzh.fx.plus.domain.AppSetting;
 import cn.oyzh.fx.tty.TtyTerminalEngine;
 import cn.oyzh.store.jdbc.Column;
@@ -420,19 +420,19 @@ public class ShellSetting extends AppSetting {
     @Column
     private Boolean syncShortcut;
 
-//    /**
-//     * 启用快捷键（旧配置字段，仅用于迁移）
-//     */
-//    @Deprecated
-//    @Column
-//    private Boolean enableShortcutKey;
+    //    /**
+    //     * 启用快捷键（旧配置字段，仅用于迁移）
+    //     */
+    //    @Deprecated
+    //    @Column
+    //    private Boolean enableShortcutKey;
 
-//    /**
-//     * 快捷键方案 JSON（旧配置字段，仅用于迁移）
-//     */
-//    @Deprecated
-//    @Column
-//    private String shortcutKeyConfig;
+    //    /**
+    //     * 快捷键方案 JSON（旧配置字段，仅用于迁移）
+    //     */
+    //    @Deprecated
+    //    @Column
+    //    private String shortcutKeyConfig;
 
     /**
      * 图形模式
@@ -949,8 +949,8 @@ public class ShellSetting extends AppSetting {
             this.showColumnComment = setting.showColumnComment;
             this.syncShortcut = setting.syncShortcut;
             this.connectShowType = setting.connectShowType;
-//            this.enableShortcutKey = setting.enableShortcutKey;
-//            this.shortcutKeyConfig = setting.shortcutKeyConfig;
+            //            this.enableShortcutKey = setting.enableShortcutKey;
+            //            this.shortcutKeyConfig = setting.shortcutKeyConfig;
             this.connectShowMoreInfo = setting.connectShowMoreInfo;
             this.hiddenLeftAfterConnected = setting.hiddenLeftAfterConnected;
             // 大模型
@@ -1944,37 +1944,37 @@ public class ShellSetting extends AppSetting {
         this.recordPageLimit = recordPageLimit;
     }
 
-//    /**
-//     * 是否启用快捷键
-//     */
-//    @Deprecated
-//    public boolean isEnableShortcutKey() {
-//        return this.enableShortcutKey == null || this.enableShortcutKey;
-//    }
-//
-//    /**
-//     * 设置是否启用快捷键
-//     */
-//    @Deprecated
-//    public void setEnableShortcutKey(boolean enableShortcutKey) {
-//        this.enableShortcutKey = enableShortcutKey;
-//    }
-//
-//    /**
-//     * 获取快捷键方案配置
-//     */
-//    @Deprecated
-//    public String getShortcutKeyConfig() {
-//        return this.shortcutKeyConfig;
-//    }
-//
-//    /**
-//     * 设置快捷键方案配置
-//     */
-//    @Deprecated
-//    public void setShortcutKeyConfig(String shortcutKeyConfig) {
-//        this.shortcutKeyConfig = shortcutKeyConfig;
-//    }
+    //    /**
+    //     * 是否启用快捷键
+    //     */
+    //    @Deprecated
+    //    public boolean isEnableShortcutKey() {
+    //        return this.enableShortcutKey == null || this.enableShortcutKey;
+    //    }
+    //
+    //    /**
+    //     * 设置是否启用快捷键
+    //     */
+    //    @Deprecated
+    //    public void setEnableShortcutKey(boolean enableShortcutKey) {
+    //        this.enableShortcutKey = enableShortcutKey;
+    //    }
+    //
+    //    /**
+    //     * 获取快捷键方案配置
+    //     */
+    //    @Deprecated
+    //    public String getShortcutKeyConfig() {
+    //        return this.shortcutKeyConfig;
+    //    }
+    //
+    //    /**
+    //     * 设置快捷键方案配置
+    //     */
+    //    @Deprecated
+    //    public void setShortcutKeyConfig(String shortcutKeyConfig) {
+    //        this.shortcutKeyConfig = shortcutKeyConfig;
+    //    }
 
     /**
      * mongo记录每页限制
@@ -2203,4 +2203,19 @@ public class ShellSetting extends AppSetting {
     public void setX11FocusOnClick(boolean x11FocusOnClick) {
         this.x11FocusOnClick = x11FocusOnClick;
     }
+
+    /**
+     * 是否开启了更新提醒。
+     *
+     * @return 是否开启
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isReminderEnabled() {
+        String reminder = this.getVersionCheckReminder();
+        return "always".equals(reminder)
+                || "day".equals(reminder)
+                || "week".equals(reminder)
+                || "month".equals(reminder);
+    }
+
 }

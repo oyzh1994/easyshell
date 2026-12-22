@@ -49,15 +49,7 @@ public final class ShellJdbcColumnUtil {
             return;
         }
         initialized = true;
-        register(DBDialect.JDBC);
-    }
-
-    /**
-     * 按方言注册标准 JDBC 类型能力
-     *
-     * @param dialect 方言
-     */
-    private static void register(DBDialect dialect) {
+        DBDialect dialect = DBDialect.JDBC;
 
         DBColumnField integer = integerType("INTEGER");
         integer.alias = "INT";
