@@ -7,6 +7,7 @@ import cn.oyzh.store.jdbc.param.DeleteParam;
 import cn.oyzh.store.jdbc.param.QueryParam;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -72,6 +73,20 @@ public class ShellProxyConfigStore extends JdbcStandardStore<ShellProxyConfig> {
             return super.delete(param);
         }
         return false;
+    }
+
+    /**
+     * 按shell连接id分组加载全部配置
+     *
+     * @return 配置映射
+     */
+    public Map<String, ShellProxyConfig> loadGroupByIid() {
+        List<ShellProxyConfig> configs = super.selectList();
+        Map<String, ShellProxyConfig> results = new HashMap<>();
+        for (ShellProxyConfig config : configs) {
+            results.putIfAbsent(config.getIid(), config);
+        }
+        return results;
     }
 
     @Override

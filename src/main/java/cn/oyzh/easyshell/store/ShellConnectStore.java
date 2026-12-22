@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.store;
 
+import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -8,13 +9,16 @@ import cn.oyzh.easyshell.domain.ShellSSLConfig;
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.domain.ShellX11Config;
 import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
-import cn.oyzh.easyshell.store.zk.ShellZKAuthStore;
 import cn.oyzh.easyshell.store.http.ShellHttpWorkspaceStore;
+import cn.oyzh.easyshell.store.zk.ShellZKAuthStore;
 import cn.oyzh.easyshell.store.zk.ShellZKSASLConfigStore;
 import cn.oyzh.store.jdbc.JdbcStandardStore;
 import cn.oyzh.store.jdbc.param.SelectParam;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -304,20 +308,52 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
      */
     public List<ShellConnect> loadFull() {
         List<ShellConnect> connects = this.load();
+        this.initExtra(connects);
+        return connects;
+    }
+
+    /**
+     * 初始化额外内容
+     *
+     * @param connects 连接列表
+     */
+    public void initExtra(List<ShellConnect> connects) {
+        if (CollectionUtil.isEmpty(connects)) {
+            return;
+        }
+        boolean hasZKType = connects.stream().anyMatch(ShellConnect::isZKType);
+        boolean hasSSHType = connects.stream().anyMatch(ShellConnect::isSSHType);
+        boolean hasSSLType = connects.stream().anyMatch(connect -> connect.isRedisType() || connect.isValkeyType() || connect.isMongoType());
+        ConfigGroup configGroup = new ConfigGroup();
+        List<Runnable> tasks = new ArrayList<>();
+        tasks.add(() -> configGroup.jumpConfigMap = this.jumpConfigStore.loadGroupByIid());
+        tasks.add(() -> configGroup.proxyConfigMap = this.proxyConfigStore.loadGroupByIid());
+        if (hasSSLType) {
+            tasks.add(() -> configGroup.sslConfigMap = this.sslConfigStore.loadGroupByIid());
+        }
+        if (hasSSHType) {
+            tasks.add(() -> configGroup.x11ConfigMap = this.x11ConfigStore.loadGroupByIid());
+            tasks.add(() -> configGroup.tunnelingConfigMap = this.tunnelingConfigStore.loadGroupByIid());
+        }
+        if (hasZKType) {
+            tasks.add(() -> configGroup.zkSaslConfigMap = this.zkSaslConfigStore.loadGroupByIid());
+        }
+        // 并发查询各关联配置表，降低启动加载耗时
+        ThreadUtil.submitVirtual(tasks);
+        // 处理业务
         for (ShellConnect connect : connects) {
-            connect.setProxyConfig(this.proxyConfigStore.getByIid(connect.getId()));
-            connect.setJumpConfigs(this.jumpConfigStore.loadByIid(connect.getId()));
+            String id = connect.getId();
+            connect.setProxyConfig(configGroup.proxyConfigMap.get(id));
+            connect.setJumpConfigs(configGroup.jumpConfigMap.getOrDefault(id, new ArrayList<>()));
             if (connect.isSSHType()) {
-                connect.setX11Config(this.x11ConfigStore.getByIid(connect.getId()));
-                connect.setTunnelingConfigs(this.tunnelingConfigStore.loadByIid(connect.getId()));
+                connect.setX11Config(configGroup.x11ConfigMap.get(id));
+                connect.setTunnelingConfigs(configGroup.tunnelingConfigMap.getOrDefault(id, new ArrayList<>()));
             } else if (connect.isRedisType() || connect.isValkeyType() || connect.isMongoType()) {
-                connect.setSslConfig(this.sslConfigStore.getByIid(connect.getId()));
+                connect.setSslConfig(configGroup.sslConfigMap.get(id));
             } else if (connect.isZKType()) {
-                //                connect.setAuths(this.zkAuthStore.loadByIid(connect.getId()));
-                connect.setSaslConfig(this.zkSaslConfigStore.getByIid(connect.getId()));
+                connect.setSaslConfig(configGroup.zkSaslConfigMap.get(id));
             }
         }
-        return connects;
     }
 
     @Override
@@ -497,6 +533,45 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
             }
         }
         return result;
+    }
+
+    /**
+     * 连接关联配置分组结果
+     *
+     * @author oyzh
+     * @since 2026-12-22
+     */
+    private static class ConfigGroup {
+
+        /**
+         * 代理配置映射
+         */
+        private Map<String, ShellProxyConfig> proxyConfigMap = Collections.emptyMap();
+
+        /**
+         * 跳板配置映射
+         */
+        private Map<String, List<ShellJumpConfig>> jumpConfigMap = Collections.emptyMap();
+
+        /**
+         * x11配置映射
+         */
+        private Map<String, ShellX11Config> x11ConfigMap = Collections.emptyMap();
+
+        /**
+         * 隧道配置映射
+         */
+        private Map<String, List<ShellTunnelingConfig>> tunnelingConfigMap = Collections.emptyMap();
+
+        /**
+         * ssl配置映射
+         */
+        private Map<String, ShellSSLConfig> sslConfigMap = Collections.emptyMap();
+
+        /**
+         * zk-sasl配置映射
+         */
+        private Map<String, ShellZKSASLConfig> zkSaslConfigMap = Collections.emptyMap();
     }
 
 }

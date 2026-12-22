@@ -7,6 +7,10 @@ import cn.oyzh.store.jdbc.param.DeleteParam;
 import cn.oyzh.store.jdbc.param.QueryParam;
 import cn.oyzh.store.jdbc.param.SelectParam;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * x11配置存储
  *
@@ -62,6 +66,20 @@ public class ShellX11ConfigStore extends JdbcStandardStore<ShellX11Config> {
             return super.delete(param);
         }
         return false;
+    }
+
+    /**
+     * 按shell连接id分组加载全部配置
+     *
+     * @return 配置映射
+     */
+    public Map<String, ShellX11Config> loadGroupByIid() {
+        List<ShellX11Config> configs = super.selectList();
+        Map<String, ShellX11Config> results = new HashMap<>();
+        for (ShellX11Config config : configs) {
+            results.putIfAbsent(config.getIid(), config);
+        }
+        return results;
     }
 
     @Override

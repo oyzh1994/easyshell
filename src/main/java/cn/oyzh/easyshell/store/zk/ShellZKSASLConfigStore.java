@@ -6,6 +6,10 @@ import cn.oyzh.store.jdbc.JdbcStandardStore;
 import cn.oyzh.store.jdbc.param.DeleteParam;
 import cn.oyzh.store.jdbc.param.QueryParam;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * zk sasl配置存储
  *
@@ -48,6 +52,20 @@ public class ShellZKSASLConfigStore extends JdbcStandardStore<ShellZKSASLConfig>
             return null;
         }
         return super.selectOne(QueryParam.of("iid", iid));
+    }
+
+    /**
+     * 按zk连接id分组加载全部配置
+     *
+     * @return 配置映射
+     */
+    public Map<String, ShellZKSASLConfig> loadGroupByIid() {
+        List<ShellZKSASLConfig> configs = super.selectList();
+        Map<String, ShellZKSASLConfig> results = new HashMap<>();
+        for (ShellZKSASLConfig config : configs) {
+            results.putIfAbsent(config.getIid(), config);
+        }
+        return results;
     }
 
     /**

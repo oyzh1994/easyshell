@@ -4,7 +4,6 @@ import cn.oyzh.common.SysConst;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLevel;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.common.object.ObjectWatcherManager;
@@ -23,25 +22,25 @@ import cn.oyzh.easyshell.store.ShellStoreUtil;
 import cn.oyzh.easyshell.tabs.message.ShellMessageTabController;
 import cn.oyzh.easyshell.util.ShellVersionChecker;
 import cn.oyzh.easyshell.util.ShellViewFactory;
+import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
-import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
+import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
-import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.x11.ShellX11Manager;
 import cn.oyzh.event.EventFactory;
 import cn.oyzh.event.EventFormatter;
 import cn.oyzh.event.EventListener;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.event.FXEventBus;
@@ -136,7 +135,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             } else {
                 FXConst.appIcon(ShellConst.ICON_PATH);
             }
-            JulLog.setLevel(JulLevel.WARN);
+            // JulLog.setLevel(JulLevel.WARN);
             // 事件总线
             EventFactory.registerEventBus(FXEventBus.class);
             EventFactory.syncEventConfig(FXEventConfig.SYNC);
@@ -233,15 +232,15 @@ public class EasyShellApp extends FXApplication implements EventListener {
         try {
             super.start(primaryStage);
             // 注册处理器
-            //TerminalManager.setLoadHandler(ZKTerminalPane.TERMINAL_NAME, ZKTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(RedisTerminalPane.TERMINAL_NAME, RedisTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(ValkeyTerminalPane.TERMINAL_NAME, ValkeyTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(MongoTerminalPane.TERMINAL_NAME, MongoTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(DamengTerminalPane.TERMINAL_NAME, DamengTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlTerminalManager::registerHandlers);
-            //TerminalManager.setLoadHandler(ShellSqliteTerminalPane.TERMINAL_NAME, ShellSqliteTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(ZKTerminalPane.TERMINAL_NAME, ZKTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(RedisTerminalPane.TERMINAL_NAME, RedisTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(ValkeyTerminalPane.TERMINAL_NAME, ValkeyTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(MongoTerminalPane.TERMINAL_NAME, MongoTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(DamengTerminalPane.TERMINAL_NAME, DamengTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlTerminalManager::registerHandlers);
+            // TerminalManager.setLoadHandler(ShellSqliteTerminalPane.TERMINAL_NAME, ShellSqliteTerminalManager::registerHandlers);
             DBColumnFieldManager.registerInitializer(DBDialect.MYSQL, ShellMysqlColumnUtil::init);
             DBColumnFieldManager.registerInitializer(DBDialect.MONGODB, ShellMongoColumnUtil::init);
             DBColumnFieldManager.registerInitializer(DBDialect.DAMENG, ShellDamengColumnUtil::init);
@@ -263,17 +262,17 @@ public class EasyShellApp extends FXApplication implements EventListener {
 //                // 打印元数据
 //                DBUtil.ENABLE_PRINT_METADATA = false;
             } else {
-                //                // 开启定期gc
-                //                SystemUtil.gcInterval(15_000);
+                // 开启定期gc
+                SystemUtil.gcInterval(15_000);
 //                // 打印元数据
 //                DBUtil.ENABLE_PRINT_METADATA = true;
                 // 启用对象观察
-                //ObjectWatcherManager.enable();
+                // ObjectWatcherManager.enable();
                 ObjectWatcherManager.disable();
             }
             // 初始gc，尽快降低内存占用
-            ThreadUtil.start(() -> {
-                int count = 5;
+            ThreadUtil.startVirtual(() -> {
+                int count = 3;
                 while (count-- > 0) {
                     SystemUtil.gc();
                     ThreadUtil.sleep(3000);

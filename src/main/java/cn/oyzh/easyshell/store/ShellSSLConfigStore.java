@@ -7,6 +7,7 @@ import cn.oyzh.store.jdbc.param.DeleteParam;
 import cn.oyzh.store.jdbc.param.QueryParam;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -72,6 +73,20 @@ public class ShellSSLConfigStore extends JdbcStandardStore<ShellSSLConfig> {
             return super.delete(param);
         }
         return false;
+    }
+
+    /**
+     * 按shell连接id分组加载全部配置
+     *
+     * @return 配置映射
+     */
+    public Map<String, ShellSSLConfig> loadGroupByIid() {
+        List<ShellSSLConfig> configs = super.selectList();
+        Map<String, ShellSSLConfig> results = new HashMap<>();
+        for (ShellSSLConfig config : configs) {
+            results.putIfAbsent(config.getIid(), config);
+        }
+        return results;
     }
 
     @Override

@@ -1,83 +1,83 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.button.CancelButton?>
-<?import cn.oyzh.fx.gui.label.InfoLabel?>
-<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
-<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
-<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
-<?import cn.oyzh.fx.plus.controls.button.FXButton?>
-<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
-<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
-<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
-<?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?>
-<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<FXVBox xmlns:fx="http://javafx.com/fxml/1"
-        fx:controller="cn.oyzh.easyshell.controller.connect.ipmi.ShellIpmiBatchController"
-        styleClass="ipmi-batch-pane"
-        realWidth="720" realHeight="560">
-    <FXHeaderBar/>
-    <InfoLabel text="%shell.ipmi.batchAction">
-        <VBox.margin>
-            <Insets left="30" top="8"/>
-        </VBox.margin>
-    </InfoLabel>
-    <FXComboBox fx:id="actionCombo" realHeight="30" flexWidth="100% - 60">
-        <VBox.margin>
-            <Insets left="30" top="6"/>
-        </VBox.margin>
-    </FXComboBox>
-    <FXHBox alignment="CENTER_LEFT" spacing="8">
-        <VBox.margin>
-            <Insets top="8"/>
-        </VBox.margin>
-        <FXLabel text="%shell.ipmi.batchGroup" styleClass="ipmi-kv-title">
-            <HBox.margin>
-                <Insets left="30"/>
-            </HBox.margin>
-        </FXLabel>
-        <FXComboBox fx:id="groupCombo" realHeight="30" prefWidth="240"/>
-    </FXHBox>
-    <FXHBox alignment="CENTER_LEFT" spacing="12">
-        <VBox.margin>
-            <Insets top="10"/>
-        </VBox.margin>
-        <FXLabel text="%shell.ipmi.batchTargets" styleClass="ipmi-panel-title">
-            <HBox.margin>
-                <Insets left="30"/>
-            </HBox.margin>
-        </FXLabel>
-        <FXCheckBox fx:id="selectAllCheck" text="%shell.ipmi.batchSelectAll" selected="true"/>
-    </FXHBox>
-    <FXScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="ipmi-batch-scroll"
-                  flexWidth="100% - 60" realHeight="150">
-        <VBox.margin>
-            <Insets left="30" top="6"/>
-        </VBox.margin>
-        <FXVBox fx:id="connBox" spacing="4">
-            <padding>
-                <Insets left="12" top="8" right="12" bottom="8"/>
-            </padding>
-        </FXVBox>
-    </FXScrollPane>
-    <FXTextArea fx:id="resultArea" editable="false" wrapText="true" focusTraversable="false"
-                styleClass="ipmi-raw-result" flexWidth="100% - 60" realHeight="158">
-        <VBox.margin>
-            <Insets left="30" top="6"/>
-        </VBox.margin>
-    </FXTextArea>
-    <FXHBox alignment="CENTER_LEFT" spacing="10">
-        <VBox.margin>
-            <Insets top="10" bottom="10"/>
-        </VBox.margin>
-        <FXButton fx:id="runButton" text="%shell.ipmi.batchRun" onMousePrimaryClicked="#run"
-                  styleClass="ipmi-btn,ipmi-btn-primary">
-            <HBox.margin>
-                <Insets left="30"/>
-            </HBox.margin>
-        </FXButton>
-        <CancelButton/>
-        <FXLabel fx:id="summaryLabel" styleClass="ipmi-kv-title"/>
-    </FXHBox>
-</FXVBox>
+<!-- <?xml version="1.0" encoding="UTF-8"?> -->
+<!-- <?import cn.oyzh.fx.gui.button.CancelButton?> -->
+<!-- <?import cn.oyzh.fx.gui.label.InfoLabel?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.FXHeaderBar?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.box.FXHBox?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.box.FXVBox?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.button.FXButton?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.combo.FXComboBox?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.label.FXLabel?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?> -->
+<!-- <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?> -->
+<!-- <?import javafx.geometry.Insets?> -->
+<!-- <?import javafx.scene.layout.HBox?> -->
+<!-- <?import javafx.scene.layout.VBox?> -->
+<!-- <FXVBox xmlns:fx="http://javafx.com/fxml/1" -->
+<!--         fx:controller="cn.oyzh.easyshell.controller.connect.ipmi.ShellIpmiBatchController" -->
+<!--         styleClass="ipmi-batch-pane" -->
+<!--         realWidth="720" realHeight="560"> -->
+<!--     <FXHeaderBar/> -->
+<!--     <InfoLabel text="%shell.ipmi.batchAction"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets left="30" top="8"/> -->
+<!--         </VBox.margin> -->
+<!--     </InfoLabel> -->
+<!--     <FXComboBox fx:id="actionCombo" realHeight="30" flexWidth="100% - 60"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets left="30" top="6"/> -->
+<!--         </VBox.margin> -->
+<!--     </FXComboBox> -->
+<!--     <FXHBox alignment="CENTER_LEFT" spacing="8"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets top="8"/> -->
+<!--         </VBox.margin> -->
+<!--         <FXLabel text="%shell.ipmi.batchGroup" styleClass="ipmi-kv-title"> -->
+<!--             <HBox.margin> -->
+<!--                 <Insets left="30"/> -->
+<!--             </HBox.margin> -->
+<!--         </FXLabel> -->
+<!--         <FXComboBox fx:id="groupCombo" realHeight="30" prefWidth="240"/> -->
+<!--     </FXHBox> -->
+<!--     <FXHBox alignment="CENTER_LEFT" spacing="12"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets top="10"/> -->
+<!--         </VBox.margin> -->
+<!--         <FXLabel text="%shell.ipmi.batchTargets" styleClass="ipmi-panel-title"> -->
+<!--             <HBox.margin> -->
+<!--                 <Insets left="30"/> -->
+<!--             </HBox.margin> -->
+<!--         </FXLabel> -->
+<!--         <FXCheckBox fx:id="selectAllCheck" text="%shell.ipmi.batchSelectAll" selected="true"/> -->
+<!--     </FXHBox> -->
+<!--     <FXScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="ipmi-batch-scroll" -->
+<!--                   flexWidth="100% - 60" realHeight="150"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets left="30" top="6"/> -->
+<!--         </VBox.margin> -->
+<!--         <FXVBox fx:id="connBox" spacing="4"> -->
+<!--             <padding> -->
+<!--                 <Insets left="12" top="8" right="12" bottom="8"/> -->
+<!--             </padding> -->
+<!--         </FXVBox> -->
+<!--     </FXScrollPane> -->
+<!--     <FXTextArea fx:id="resultArea" editable="false" wrapText="true" focusTraversable="false" -->
+<!--                 styleClass="ipmi-raw-result" flexWidth="100% - 60" realHeight="158"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets left="30" top="6"/> -->
+<!--         </VBox.margin> -->
+<!--     </FXTextArea> -->
+<!--     <FXHBox alignment="CENTER_LEFT" spacing="10"> -->
+<!--         <VBox.margin> -->
+<!--             <Insets top="10" bottom="10"/> -->
+<!--         </VBox.margin> -->
+<!--         <FXButton fx:id="runButton" text="%shell.ipmi.batchRun" onMousePrimaryClicked="#run" -->
+<!--                   styleClass="ipmi-btn,ipmi-btn-primary"> -->
+<!--             <HBox.margin> -->
+<!--                 <Insets left="30"/> -->
+<!--             </HBox.margin> -->
+<!--         </FXButton> -->
+<!--         <CancelButton/> -->
+<!--         <FXLabel fx:id="summaryLabel" styleClass="ipmi-kv-title"/> -->
+<!--     </FXHBox> -->
+<!-- </FXVBox> -->

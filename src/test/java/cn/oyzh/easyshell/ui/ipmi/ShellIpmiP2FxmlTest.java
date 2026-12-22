@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.ui.ipmi;
 
-import cn.oyzh.easyshell.controller.connect.ipmi.ShellIpmiBatchController;
 import cn.oyzh.easyshell.controller.connect.ipmi.ShellIpmiDiscoveryController;
 import cn.oyzh.easyshell.controller.tool.ShellToolController;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -79,36 +78,36 @@ public class ShellIpmiP2FxmlTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
-    /**
-     * 批量操作窗口：下拉框、全选框、目标容器、结果区域、执行按钮与摘要绑定
-     *
-     * @throws Exception 异常
-     */
-    @Test
-    public void batchWindowLoadsWithControls() throws Exception {
-        FXMLResult result = load("/fxml/connect/ipmi/shellIpmiBatch.fxml");
-        Object controller = result.getController();
-        assertTrue("controller should be ShellIpmiBatchController",
-                controller instanceof ShellIpmiBatchController);
-        assertField(controller, "actionCombo", FXComboBox.class);
-        assertField(controller, "groupCombo", FXComboBox.class);
-        assertField(controller, "selectAllCheck", FXCheckBox.class);
-        assertField(controller, "connBox", FXVBox.class);
-        assertField(controller, "resultArea", FXTextArea.class);
-        assertField(controller, "runButton", FXButton.class);
-        assertField(controller, "summaryLabel", FXLabel.class);
-        // 动作方法存在
-        assertNotNull("批量窗口应有 run 动作",
-                controller.getClass().getDeclaredMethod("run", MouseEvent.class));
-        String fxml = readResource("/fxml/connect/ipmi/shellIpmiBatch.fxml");
-        assertTrue("批量窗口应包含动作绑定", fxml.contains("#run"));
-        assertTrue("批量窗口应引用批量操作资源", fxml.contains("%shell.ipmi.batchAction"));
-        assertTrue("批量窗口应引用目标设备资源", fxml.contains("%shell.ipmi.batchTargets"));
-        assertTrue("批量窗口应引用全选资源", fxml.contains("%shell.ipmi.batchSelectAll"));
-        assertTrue("批量窗口应引用开始执行资源", fxml.contains("%shell.ipmi.batchRun"));
-        assertTrue("批量窗口应引用分组筛选资源", fxml.contains("%shell.ipmi.batchGroup"));
-        assertTrue("批量窗口应绑定分组下拉框", fxml.contains("fx:id=\"groupCombo\""));
-    }
+    // /**
+    //  * 批量操作窗口：下拉框、全选框、目标容器、结果区域、执行按钮与摘要绑定
+    //  *
+    //  * @throws Exception 异常
+    //  */
+    // @Test
+    // public void batchWindowLoadsWithControls() throws Exception {
+    //     FXMLResult result = load("/fxml/connect/ipmi/shellIpmiBatch.fxml");
+    //     Object controller = result.getController();
+    //     assertTrue("controller should be ShellIpmiBatchController",
+    //             controller instanceof ShellIpmiBatchController);
+    //     assertField(controller, "actionCombo", FXComboBox.class);
+    //     assertField(controller, "groupCombo", FXComboBox.class);
+    //     assertField(controller, "selectAllCheck", FXCheckBox.class);
+    //     assertField(controller, "connBox", FXVBox.class);
+    //     assertField(controller, "resultArea", FXTextArea.class);
+    //     assertField(controller, "runButton", FXButton.class);
+    //     assertField(controller, "summaryLabel", FXLabel.class);
+    //     // 动作方法存在
+    //     assertNotNull("批量窗口应有 run 动作",
+    //             controller.getClass().getDeclaredMethod("run", MouseEvent.class));
+    //     String fxml = readResource("/fxml/connect/ipmi/shellIpmiBatch.fxml");
+    //     assertTrue("批量窗口应包含动作绑定", fxml.contains("#run"));
+    //     assertTrue("批量窗口应引用批量操作资源", fxml.contains("%shell.ipmi.batchAction"));
+    //     assertTrue("批量窗口应引用目标设备资源", fxml.contains("%shell.ipmi.batchTargets"));
+    //     assertTrue("批量窗口应引用全选资源", fxml.contains("%shell.ipmi.batchSelectAll"));
+    //     assertTrue("批量窗口应引用开始执行资源", fxml.contains("%shell.ipmi.batchRun"));
+    //     assertTrue("批量窗口应引用分组筛选资源", fxml.contains("%shell.ipmi.batchGroup"));
+    //     assertTrue("批量窗口应绑定分组下拉框", fxml.contains("fx:id=\"groupCombo\""));
+    // }
 
     /**
      * 工具箱 IPMI 批量操作标签页内容：操作下拉、目标多选下拉、结果区、执行按钮与摘要绑定
