@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * jfxvnc 2.0 复活改造的架构回归测试。
@@ -219,4 +220,65 @@ public class VncReviveArchitectureTest {
         int tabAt = tabPane.indexOf("ShellVNCTab.of(connect)");
         assertTrue("VNC 分支应先校验门控再构造 tab", guardAt >= 0 && tabAt >= 0 && guardAt < tabAt);
     }
+
+    /**
+     * 旧 VNC 实现（vnc1 + fx-vnc 的 com.glavsoft/cn.oyzh.fx.vnc 旧类）整段注释停用，
+     * 新枚举在 cn.oyzh.fx.vnc 重新定义，ComboBox 改用新枚举，且新 VNC 真正应用 cursor/encoding 设置。
+     */
+    @Test
+    public void legacyVncDisabledAndSettingsApplied() throws Exception {
+        // 旧 vnc1 三个 Java 文件全文注释（每行均为 // 注释，无活代码）
+        for (String rel : new String[]{
+                "src/main/java/cn/oyzh/easyshell/vnc1/ShellVNCClient.java",
+                "src/main/java/cn/oyzh/easyshell/tabs/vnc1/ShellVNCTab.java",
+                "src/main/java/cn/oyzh/easyshell/tabs/vnc1/ShellVNCTabController.java"}) {
+            String src = read(EASYSHELL.resolve(rel));
+            assertTrue(rel + " 应有停用标记", src.contains("[DISABLED]"));
+            for (String line : src.split("\n")) {
+                if (line.trim().isEmpty() || line.trim().startsWith("//")) {
+                    continue;
+                }
+                fail(rel + " 存在未注释的活代码: " + line.trim());
+            }
+        }
+        // 旧 vnc1 FXML 整段注释
+        String fxml = read(EASYSHELL.resolve("src/main/resources/tabs/vnc1/shellVNCTab.fxml"));
+        assertTrue("vnc1 FXML 应有停用标记", fxml.contains("[DISABLED]"));
+        assertTrue("vnc1 FXML 应整段包裹在注释中", fxml.contains("<!--\n"));
+        // fx-vnc 旧实现全文注释（抽样 com.glavsoft 与 cn.oyzh.fx.vnc 旧类）
+        for (String rel : new String[]{
+                "com/glavsoft/rfb/protocol/Protocol.java",
+                "com/glavsoft/rfb/encoding/EncodingType.java",
+                "cn/oyzh/fx/vnc/VncFramebufferView.java"}) {
+            String src = read(FX_BASE.resolve("fx-vnc/src/main/java/" + rel));
+            assertTrue(rel + " 应有停用标记", src.contains("[DISABLED]"));
+            for (String line : src.split("\n")) {
+                if (line.trim().isEmpty() || line.trim().startsWith("//")) {
+                    continue;
+                }
+                fail(rel + " 存在未注释的活代码: " + line.trim());
+            }
+        }
+        // 新枚举在 cn.oyzh.fx.vnc 重新定义，且保留原 name 值（配置字符串通用）
+        String encType = read(FX_BASE.resolve("fx-vnc/src/main/java/cn/oyzh/fx/vnc/EncodingType.java"));
+        String cursorType = read(FX_BASE.resolve("fx-vnc/src/main/java/cn/oyzh/fx/vnc/LocalMouseCursorShape.java"));
+        assertTrue("新 EncodingType 不应有停用标记", !encType.contains("[DISABLED]"));
+        assertTrue("新 LocalMouseCursorShape 不应有停用标记", !cursorType.contains("[DISABLED]"));
+        assertTrue("新枚举应保留 ZRLE 名称", encType.contains("\"ZRLE\""));
+        assertTrue("新枚举应保留 default 光标名", cursorType.contains("\"default\""));
+        // 两个 ComboBox 改用新枚举
+        String cursorBox = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/fx/vnc/ShellVNCCursorComboBox.java"));
+        String encBox = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/fx/vnc/ShellVNCEncodingComboBox.java"));
+        assertTrue("光标下拉框应引用新枚举", cursorBox.contains("import cn.oyzh.fx.vnc.LocalMouseCursorShape;"));
+        assertTrue("编码下拉框应引用新枚举", encBox.contains("import cn.oyzh.fx.vnc.EncodingType;"));
+        assertFalse("光标下拉框不应再引用 com.glavsoft", cursorBox.contains("com.glavsoft"));
+        assertFalse("编码下拉框不应再引用 com.glavsoft", encBox.contains("com.glavsoft"));
+        // 新 VNC 真正应用 cursor/encoding 设置
+        String client = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCClient.java"));
+        assertTrue("客户端应读取 encoding 设置", client.contains("getExtra(\"encoding\")"));
+        assertTrue("客户端应读取 cursor 设置", client.contains("getExtra(\"cursor\")"));
+        assertTrue("客户端应按编码设置开关", client.contains("setZrleEnc(") && client.contains("setHextileEnc("));
+        assertTrue("客户端应按光标设置 clientCursor", client.contains("setClientCursor("));
+    }
+
 }

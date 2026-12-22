@@ -7,6 +7,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.fx.vnc.EncodingType;
+import cn.oyzh.fx.vnc.LocalMouseCursorShape;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -93,12 +95,11 @@ public class ShellVNCClient implements ShellBaseClient {
         ProtocolConfiguration config = this.connection.getConfiguration();
         // 基础属性
         config.setShared(true);
-        config.setRawEnc(true);
-        config.setZlibEnc(true);
-        config.setHextileEnc(true);
-        config.setCopyRectEnc(true);
         config.setDesktopSize(true);
-        config.setClientCursor(true);
+        // 编码设置：按连接配置页选中的编码生效，Raw/CopyRect 始终开启作为兜底
+        this.applyEncoding(config);
+        // 光标设置：按连接配置页选中的光标形状决定本地/服务端光标
+        this.applyCursor(config);
         // ssl模式
         if (this.shellConnect.isSSLMode()) {
             config.setSsl(true);
@@ -106,6 +107,32 @@ public class ShellVNCClient implements ShellBaseClient {
         config.setHost(this.shellConnect.hostIp());
         config.setPort(this.shellConnect.hostPort());
         config.setPassword(this.shellConnect.getPassword());
+    }
+
+    /**
+     * 应用编码设置：选中的编码开关置 true，其余常见编码关闭；Raw 与 CopyRect 始终开启兜底。
+     * jfxvnc 2.x 没有 Tight 开关，降级为 ZRLE。
+     *
+     * @param config 协议配置
+     */
+    private void applyEncoding(ProtocolConfiguration config) {
+        EncodingType encoding = EncodingType.ofName(this.shellConnect.getExtra("encoding"));
+        config.setRawEnc(true);
+        config.setCopyRectEnc(true);
+        config.setZrleEnc(encoding == EncodingType.ZRLE || encoding == EncodingType.TIGHT);
+        config.setZlibEnc(encoding == EncodingType.ZLIB);
+        config.setHextileEnc(encoding == EncodingType.HEXTILE);
+        config.setRreEnc(encoding == EncodingType.RRE);
+    }
+
+    /**
+     * 应用光标设置：NO_CURSOR 走服务端光标，其余形状走客户端光标。
+     *
+     * @param config 协议配置
+     */
+    private void applyCursor(ProtocolConfiguration config) {
+        LocalMouseCursorShape cursor = LocalMouseCursorShape.ofCursorName(this.shellConnect.getExtra("cursor"));
+        config.setClientCursor(cursor != LocalMouseCursorShape.NO_CURSOR);
     }
 
     @Override

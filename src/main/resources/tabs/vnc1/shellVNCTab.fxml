@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- [DISABLED] 旧 VNC 实现（vnc1）的 FXML 已停用，下方原内容整段注释保留供后续观察与回退。
+     取代说明：改用 /tabs/vnc/shellVNCTab.fxml（基于 org.jfxvnc:jfxvnc 2.x）。
+     占位根元素仅用于保持本文件为合法 XML，不声明 fx:controller，不会被加载。 -->
+<FXScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"/>
+<!--
+<?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?>
 <?import cn.oyzh.fx.vnc.VncFramebufferView?>
 <FXScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
@@ -8,3 +14,4 @@
 
     </VncFramebufferView>
 </FXScrollPane>
+-->

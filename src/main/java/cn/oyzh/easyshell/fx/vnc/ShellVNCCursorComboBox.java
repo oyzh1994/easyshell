@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.vnc;
 
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import com.glavsoft.viewer.settings.LocalMouseCursorShape;
+import cn.oyzh.fx.vnc.LocalMouseCursorShape;
 
 /**
  * VNC 光标形状下拉框

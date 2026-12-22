@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.vnc;
 
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import com.glavsoft.rfb.encoding.EncodingType;
+import cn.oyzh.fx.vnc.EncodingType;
 
 /**
  * VNC 编码类型下拉框
