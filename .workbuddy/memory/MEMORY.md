@@ -20,6 +20,7 @@
 14. 代码文件头注释的 `@since` 日期统一为该文件首次提交的日期（可用 `git log --diff-filter=A --format=%as -- <file>` 查），`@author` 统一为 `oyzh`；外部引入的库除外，内部库均以 `cn.oyzh` 开头。
 
 ## 硬性规则
+- **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。
 - 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；commit/push 遵守第 12 条（未明确说明不提交，明确要求提交也须先审查再提交，默认不 push）。
 - 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
 - 改 base → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。
