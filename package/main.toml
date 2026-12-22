@@ -57,8 +57,9 @@ java-options = [
     "-XX:MaxMetaspaceFreeRatio=40",
     #    # 字符串拼接优化
     #    "-XX:+OptimizeStringConcat",
-    # 字符串去重
-    "-XX:+UseStringDeduplication",
+    # 字符串去重：ZGC 下有害（去重表+后台线程，收益极低），保持 JVM 默认关闭；
+    # G1GC 下有效，由各 macOS 平台 toml 显式加回（java-options 为并集合并）
+#    "-XX:+UseStringDeduplication",
     # 禁用大页
     "-XX:-UseLargePages",
     # 假装内存为2048m

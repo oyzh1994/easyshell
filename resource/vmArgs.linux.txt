@@ -7,7 +7,7 @@
 -XX:MaxHeapFreeRatio=40
 -XX:MinMetaspaceFreeRatio=20
 -XX:MaxMetaspaceFreeRatio=40
--XX:+UseStringDeduplication
+-XX:-UseStringDeduplication
 -XX:-UseLargePages
 -XX:ActiveProcessorCount=1
 -XX:TieredStopAtLevel=1

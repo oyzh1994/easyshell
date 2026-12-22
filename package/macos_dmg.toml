@@ -4,7 +4,9 @@ platform = "macos"
 
 [jpackage]
 java-options = [
-    "-XX:+UseG1GC"
+    "-XX:+UseG1GC",
+    # G1GC 下字符串去重有效，main.toml 已全局注释，此处显式加回
+    "-XX:+UseStringDeduplication"
 ]
 type = "dmg"
 mac-package-identifier = "cn.oyzh.easyshell"
