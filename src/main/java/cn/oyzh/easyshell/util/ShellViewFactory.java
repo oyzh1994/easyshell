@@ -70,6 +70,8 @@ import cn.oyzh.easyshell.controller.connect.vnc.ShellUpdateVNCConnectController;
 // Webdav 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController;
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
+import cn.oyzh.easyshell.controller.connect.etcd.ShellAddEtcdConnectController;
+import cn.oyzh.easyshell.controller.connect.etcd.ShellUpdateEtcdConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellAddZKConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellUpdateZKConnectController;
 import cn.oyzh.easyshell.controller.data.ShellDataExportController;
@@ -427,6 +429,22 @@ public class ShellViewFactory {
     public static void addValkeyConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddValkeyConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增etcd连接
+     *
+     * @param group 分组
+     */
+    public static void addEtcdConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddEtcdConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -954,6 +972,22 @@ public class ShellViewFactory {
     public static void updateValkeyConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateValkeyConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改etcd连接
+     *
+     * @param connect 连接
+     */
+    public static void updateEtcdConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateEtcdConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

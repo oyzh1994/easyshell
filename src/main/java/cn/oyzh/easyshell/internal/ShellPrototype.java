@@ -169,4 +169,9 @@ public class ShellPrototype {
      * HTTP 工作区连接类型
      */
     public static final String HTTP = "HTTP";
+
+    /**
+     * etcd连接类型
+     */
+    public static final String ETCD = "Etcd";
 }

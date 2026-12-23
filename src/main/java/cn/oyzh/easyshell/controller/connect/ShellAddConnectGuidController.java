@@ -327,6 +327,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addValkeyConnect(group);
             } else if (ShellPrototype.ZOOKEEPER.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addZKConnect(group);
+            } else if (ShellPrototype.ETCD.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addEtcdConnect(group);
             } else if (ShellPrototype.RDP.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addRDPConnect(group);
             } else if (ShellPrototype.WEBDAV.equalsIgnoreCase(userData)) {

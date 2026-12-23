@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.text.FXText?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RedoSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.UndoSVGGlyph?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox flexWidth="100%" flexHeight="100%" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.etcd.node.ShellEtcdKeyTabController">
+    <FXHBox realHeight="32" flexWidth="100%">
+        <EditorFormatTypeTextField prefHeight="22" prefWidth="110" fx:id="format" initIndex="0">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </EditorFormatTypeTextField>
+        <SaveSVGGlyph fx:id="dataSave" disable="true" tipText="%base.saveTip1"
+                      onMousePrimaryClicked="#saveKey">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </SaveSVGGlyph>
+        <UndoSVGGlyph disable="true" fx:id="dataUndo" onMousePrimaryClicked="#dataUndo"
+                      tipText="%base.undoTip1">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </UndoSVGGlyph>
+        <RedoSVGGlyph disable="true" fx:id="dataRedo" onMousePrimaryClicked="#dataRedo"
+                      tipText="%base.redoTip1">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </RedoSVGGlyph>
+        <PasteSVGGlyph onMousePrimaryClicked="#pasteData" tipText="%base.pasteTip1">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </PasteSVGGlyph>
+        <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearData">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </ClearSVGGlyph>
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#reloadKey">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </RefreshSVGGlyph>
+        <CopySVGGlyph tipText="%shell.etcd.key.copyKeyTip" onMousePrimaryClicked="#copyKey">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </CopySVGGlyph>
+        <DeleteSVGGlyph tipText="%base.delete" onMousePrimaryClicked="#deleteKey">
+            <HBox.margin>
+                <Insets left="5" top="7"/>
+            </HBox.margin>
+        </DeleteSVGGlyph>
+        <FXLabel text="%shell.etcd.key.ttl" realHeight="22" tipText="%shell.etcd.key.ttlTip">
+            <HBox.margin>
+                <Insets left="15" top="7"/>
+            </HBox.margin>
+        </FXLabel>
+        <FXTextField fx:id="ttl" prefWidth="90" prefHeight="22" promptText="%shell.etcd.key.ttlTip">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <ShellDataEditor fx:id="keyData" flexHeight="100% - 92" flexWidth="100% - 2"
+                     onKeyPressed="#onKeyDataKeyPressed"/>
+    <FXHBox realHeight="26" flexWidth="100%">
+        <FXText enableTheme="false" tipText="%base.dataSize" fx:id="dataSize" style="-fx-fill: #AD0EB5B2;"
+                realHeight="22">
+            <HBox.margin>
+                <Insets left="8" top="3"/>
+            </HBox.margin>
+        </FXText>
+        <FXText enableTheme="false" tipText="%base.loadCost" fx:id="loadTime" style="-fx-fill: #009933;"
+                realHeight="22">
+            <HBox.margin>
+                <Insets left="12" top="3"/>
+            </HBox.margin>
+        </FXText>
+    </FXHBox>
+    <FXHBox prefHeight="34" flexWidth="100%">
+        <FXLabel fx:id="createRevision" realHeight="22">
+            <HBox.margin>
+                <Insets left="8" top="5"/>
+            </HBox.margin>
+        </FXLabel>
+        <FXLabel fx:id="modRevision" realHeight="22">
+            <HBox.margin>
+                <Insets left="15" top="5"/>
+            </HBox.margin>
+        </FXLabel>
+        <FXLabel fx:id="version" realHeight="22">
+            <HBox.margin>
+                <Insets left="15" top="5"/>
+            </HBox.margin>
+        </FXLabel>
+        <FXLabel fx:id="lease" realHeight="22">
+            <HBox.margin>
+                <Insets left="15" top="5"/>
+            </HBox.margin>
+        </FXLabel>
+    </FXHBox>
+</FXVBox>
