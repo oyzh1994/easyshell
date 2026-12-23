@@ -111,6 +111,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isLocalType()) {
             return Color.valueOf("#166534");
         }
+        if (this.item().isWslType()) {
+            return Color.valueOf("#0284C7");
+        }
         if (this.item().isTelnetType()) {
             return Color.valueOf("#5B21B6");
         }

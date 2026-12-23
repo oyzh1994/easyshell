@@ -110,6 +110,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载WSL类型
+     *
+     * @return WSL类型连接
+     */
+    public List<ShellConnect> loadWslType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isWslType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载redis类型
      *
      * @return redis类型连接

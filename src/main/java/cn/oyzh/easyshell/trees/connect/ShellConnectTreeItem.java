@@ -315,6 +315,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否WSL类型
+     *
+     * @return 结果
+     */
+    public boolean isWslType() {
+        return value.isWslType();
+    }
+
+    /**
      * 是否串口类型
      *
      * @return 结果
@@ -562,6 +571,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateSSHConnect(this.value);
         } else if (this.isLocalType()) {
             ShellViewFactory.updateLocalConnect(this.value);
+        } else if (this.isWslType()) {
+            ShellViewFactory.updateWslConnect(this.value);
         } else if (this.isTelnetType()) {
             ShellViewFactory.updateTelnetConnect(this.value);
         } else if (this.isSFTPType()) {
@@ -672,6 +683,14 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
 //            if (StringUtil.isNotBlank(this.value.getDomain())) {
 //                builder.append(ShellI18nHelper.label(I18nHelper.domain(), this.value.getDomain())).append("\n");
 //            }
+        } else if (this.isWslType()) {
+            builder.append(ShellI18nHelper.label(I18nHelper.host(), this.value.getHost())).append("\n");
+            if (StringUtil.isNotBlank(this.value.getUser())) {
+                builder.append(ShellI18nHelper.label(I18nHelper.userName(), this.value.getUser())).append("\n");
+            }
+            if (StringUtil.isNotBlank(this.value.getWslWorkingDir())) {
+                builder.append(ShellI18nHelper.label(I18nHelper.directory(), this.value.getWslWorkingDir())).append("\n");
+            }
         } else if (this.isSerialType()) {
             builder.append(ShellI18nHelper.label(I18nHelper.portName(), this.value.getSerialPortName())).append("\n");
             builder.append(ShellI18nHelper.label(I18nHelper.baudRate(), this.value.getSerialBaudRate())).append("\n");

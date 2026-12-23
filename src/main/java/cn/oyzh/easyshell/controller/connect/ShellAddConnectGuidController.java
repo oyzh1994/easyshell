@@ -293,6 +293,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addSSHConnect(group);
             } else if (ShellPrototype.LOCAL.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addLocalConnect(group);
+            } else if (ShellPrototype.WSL.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addWslConnect(group);
             } else if (ShellPrototype.TELNET.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addTelnetConnect(group);
             } else if (ShellPrototype.SFTP.equalsIgnoreCase(userData)) {

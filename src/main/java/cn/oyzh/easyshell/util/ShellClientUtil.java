@@ -35,6 +35,7 @@ import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 // vnc入口切回jfxvnc 2.x实现（vnc包），旧的vnc1实现保留源码、仅移除入口引用
 //import cn.oyzh.easyshell.vnc1.ShellVNCClient;
 import cn.oyzh.easyshell.vnc.ShellVNCClient;
+import cn.oyzh.easyshell.wsl.ShellWslClient;
 // Webdav 客户端改由模块加载器创建，共享类常量池不再直接引用模块类
 //import cn.oyzh.easyshell.webdav.ShellWebdavClient;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -98,6 +99,8 @@ public class ShellClientUtil {
             client = new ShellVNCClient(connect);
         } else if (connect.isLocalType()) {
             client = new ShellLocalClient(connect);
+        } else if (connect.isWslType()) {
+            client = new ShellWslClient(connect);
         } else if (connect.isS3Type()) {
 //            client = new ShellS3Client(connect);
             client = new ShellS3ClientV2(connect);

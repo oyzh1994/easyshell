@@ -435,6 +435,12 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     private String extras;
 
     /**
+     * WSL 启动目录
+     */
+    @Column
+    private String wslWorkingDir;
+
+    /**
      * 设置是否启用压缩
      *
      * @param enableCompress enableCompress
@@ -1175,6 +1181,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否WSL类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isWslType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.WSL);
+    }
+
+    /**
      * 是否Telnet类型
      *
      * @return 结果
@@ -1626,7 +1642,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     @JSONField(serialize = false, deserialize = false)
     public boolean isTermType() {
         return this.isSSHType() || this.isLocalType() || this.isTelnetType() || this.isSerialType()
-                || this.isRloginType() || this.isRshType() || this.isMoshType() || this.isIpmiType();
+                || this.isRloginType() || this.isRshType() || this.isMoshType() || this.isIpmiType()
+                || this.isWslType();
     }
 
     /**
@@ -2243,6 +2260,24 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      */
     public void setExtras(String extras) {
         this.extras = extras;
+    }
+
+    /**
+     * 获取WSL启动目录
+     *
+     * @return 启动目录
+     */
+    public String getWslWorkingDir() {
+        return this.wslWorkingDir;
+    }
+
+    /**
+     * 设置WSL启动目录
+     *
+     * @param wslWorkingDir 启动目录
+     */
+    public void setWslWorkingDir(String wslWorkingDir) {
+        this.wslWorkingDir = wslWorkingDir;
     }
 
     /**

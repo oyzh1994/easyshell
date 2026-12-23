@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.rdp.ShellRDPProxyTunnel;
 import cn.oyzh.easyshell.rdp.ShellRDPUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
+import cn.oyzh.easyshell.wsl.ShellWslConnectUtil;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -208,7 +209,9 @@ public class ShellConnectUtil {
                 //    }
                 //    client.close();
                 //}
-                if (shellConnect.isRDPType() && !ShellRDPUtil.isBuiltIn(shellConnect)) {
+                if (shellConnect.isWslType()) {
+                    ShellWslConnectUtil.testConnect(adapter, shellConnect, timeout1);
+                } else if (shellConnect.isRDPType() && !ShellRDPUtil.isBuiltIn(shellConnect)) {
                     ShellProxyConfig proxyConfig = shellConnect.isEnableProxy() ? shellConnect.getProxyConfig() : null;
                     ShellRDPProxyTunnel.verifyConnectivity(
                             proxyConfig,

@@ -8211,4 +8211,33 @@ public class ShellI18nHelper {
     public static String loginScriptInvalidRegex() {
         return text("shell.loginScript.invalidRegex");
     }
+
+    /**
+     * 获取WSL名称
+     *
+     * @return 文本
+     */
+    public static String wslName() {
+        return text("shell.wsl.name");
+    }
+
+    /**
+     * 获取WSL发行版检测数量提示
+     *
+     * @param count 数量
+     * @return 文本
+     */
+    public static String wslDetected(Object count) {
+        return text("shell.wsl.detected", count);
+    }
+
+    /**
+     * 获取WSL发行版检测失败提示
+     *
+     * @param error 错误信息
+     * @return 文本
+     */
+    public static String wslDetectFailed(Object error) {
+        return text("shell.wsl.detectFailed", error);
+    }
 }

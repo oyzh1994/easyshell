@@ -16,6 +16,8 @@ import cn.oyzh.easyshell.controller.connect.http.ShellAddHttpConnectController;
 import cn.oyzh.easyshell.controller.connect.http.ShellUpdateHttpConnectController;
 import cn.oyzh.easyshell.controller.connect.local.ShellAddLocalConnectController;
 import cn.oyzh.easyshell.controller.connect.local.ShellUpdateLocalConnectController;
+import cn.oyzh.easyshell.controller.connect.wsl.ShellAddWslConnectController;
+import cn.oyzh.easyshell.controller.connect.wsl.ShellUpdateWslConnectController;
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellAddMariadbConnectController;
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellUpdateMariadbConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellAddMongoConnectController;
@@ -227,6 +229,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增WSL连接
+     *
+     * @param group 分组
+     */
+    public static void addWslConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddWslConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.warn("open WSL connect dialog failed", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -740,6 +758,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改WSL连接
+     *
+     * @param connect 连接
+     */
+    public static void updateWslConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateWslConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.warn("open WSL connect dialog failed", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

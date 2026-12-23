@@ -33,6 +33,7 @@ import cn.oyzh.easyshell.tabs.home.ShellHomeTab;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTab;
 import cn.oyzh.easyshell.tabs.key.ShellKeyTab;
 import cn.oyzh.easyshell.tabs.local.ShellLocalTab;
+import cn.oyzh.easyshell.tabs.wsl.ShellWslTab;
 import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTab;
 import cn.oyzh.easyshell.tabs.message.ShellMessageTab;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoTab;
@@ -377,6 +378,12 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                     return;
                 }
                 tab = ShellLocalTab.of(connect);
+            } else if (connect.isWslType()) {
+                // WSL 终端同样使用 pty4j 的 PtyProcess，必须在构造 tab 前校验运行库
+                if (!ShellProtocolDriverGuard.verifyBeforeTerminal()) {
+                    return;
+                }
+                tab = ShellWslTab.of(connect);
             } else if (connect.isTelnetType()) {
                 tab = ShellTelnetTab.of(connect);
             } else if (connect.isSFTPType()) {

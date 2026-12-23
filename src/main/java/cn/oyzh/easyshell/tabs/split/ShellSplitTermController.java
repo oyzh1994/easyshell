@@ -23,6 +23,8 @@ import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
 import cn.oyzh.easyshell.telnet.ShellTelnetTermWidget;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.easyshell.wsl.ShellWslClient;
+import cn.oyzh.easyshell.wsl.ShellWslTermWidget;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -105,6 +107,10 @@ public class ShellSplitTermController extends SubTabController {
             ShellLocalTermWidget widget = new ShellLocalTermWidget();
             ttyConnector = widget.createTtyConnector(localClient);
             this.widget = widget;
+        } else if (this.client instanceof ShellWslClient wslClient) {
+            ShellWslTermWidget widget = new ShellWslTermWidget();
+            ttyConnector = widget.createTtyConnector(wslClient);
+            this.widget = widget;
         }
         // 初始化退格码
         this.widget.initBackspaceCode(this.shellConnect().getBackspaceType());
@@ -127,7 +133,7 @@ public class ShellSplitTermController extends SubTabController {
     private void init() throws Exception {
         // 本地终端 widget 的方法签名引用 PtyProcess，未装 pty4j 驱动时构造即
         // NoClassDefFoundError，必须在 initWidget（new widget）之前拦截
-        if (this.client instanceof ShellLocalClient
+        if ((this.client instanceof ShellLocalClient || this.client instanceof ShellWslClient)
                 && !ShellProtocolDriverGuard.verifyBeforeTerminal()) {
             return;
         }

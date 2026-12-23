@@ -15,6 +15,7 @@
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.TelnetSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.VNCSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.WebdavSVGGlyph?>
+<?import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph?>
 <?import cn.oyzh.fx.gui.button.NextStepButton?>
@@ -201,6 +202,18 @@
                                                 <TerminalSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="%base.localTerminal" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.terminal" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="wsl" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <LinuxSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="WSL" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.terminal" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

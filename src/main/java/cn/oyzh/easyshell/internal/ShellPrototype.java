@@ -99,6 +99,11 @@ public class ShellPrototype {
     public static final String LOCAL = "Local";
 
     /**
+     * WSL 连接类型
+     */
+    public static final String WSL = "Wsl";
+
+    /**
      * Mysql 连接类型
      */
     public static final String MYSQL = "Mysql";
