@@ -14,7 +14,7 @@ import static org.junit.Assert.fail;
  * jfxvnc 2.0 复活改造的架构回归测试。
  *
  * <p>以源码断言守护本轮改造的关键约束：入口切到 jfxvnc 实现、依赖下沉到 fx-vnc、
- * 三个补丁类的修复点、旧代码存档隔离。全部为静态检查，不依赖外部服务，始终可跑。</p>
+ * 上游 rc10 已内置修复且无本地覆盖类、旧代码存档隔离。全部为静态检查，不依赖外部服务，始终可跑。</p>
  *
  * @author oyzh
  * @since 2026-12-22
@@ -84,46 +84,36 @@ public class VncReviveArchitectureTest {
         assertTrue("fx-vnc 应声明 jfxvnc-ui", fxVncPom.contains("<artifactId>jfxvnc-ui</artifactId>"));
         assertTrue("fx-vnc 应声明代理依赖 netty-handler-proxy", fxVncPom.contains("<artifactId>netty-handler-proxy</artifactId>"));
         assertTrue("代理依赖须锁 4.1.142.Final 与 jfxvnc netty 对齐", fxVncPom.contains("4.1.142.Final"));
+        assertTrue("fx-vnc 应升级到 2.0.0-rc10", fxVncPom.contains("<jfxvnc.version>2.0.0-rc10</jfxvnc.version>"));
     }
 
     /**
-     * VncConnection 补丁：恢复可覆写的 initHandler 钩子与 getRender/getConfig
+     * 上游 2.0.0-rc10 已内置全部本地 hook 修复：不再保留同名同包覆盖类，
+     * 旧 hook 整段注释存档到 legacy，代理接线改用上游 getRenderProtocol/getConfiguration。
      */
     @Test
-    public void vncConnectionPatchKeepsProxyHook() throws Exception {
-        String src = read(FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc/net/rfb/VncConnection.java"));
-        assertTrue("应恢复 initHandler 钩子", src.contains("protected ChannelHandler initHandler()"));
-        assertTrue("connect 应走 initHandler", src.contains("b.handler(initHandler());"));
-        assertTrue("监听模式应走 initHandler", src.contains("b.childHandler(initHandler());"));
-        assertTrue("应提供 getRender 供子类注入", src.contains("public RenderProtocol getRender()"));
-        assertTrue("应提供 getConfig 供子类注入", src.contains("public ProtocolConfiguration getConfig()"));
-    }
-
-    /**
-     * KeyButtonEventHandler 补丁：三处修复都在（事件绑视图、空串检查、NUMPAD 注释）
-     */
-    @Test
-    public void keyButtonPatchKeepsAllFixes() throws Exception {
-        String src = read(FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc/ui/KeyButtonEventHandler.java"));
-        String live = stripLineComments(src);
-        assertTrue("register 应绑定 VncImageView 而非 Scene", live.contains("public void register(VncImageView view)"));
-        assertTrue("unregister 应绑定 VncImageView", live.contains("public void unregister(VncImageView view)"));
-        assertFalse("不应再绑定整个 Scene", live.contains("register(Scene"));
-        assertTrue("KEY_TYPED 应有空串检查", live.contains("character == null || character.isEmpty()"));
-        assertTrue("KEY_RELEASED 应有空串检查", src.contains("text == null || text.isEmpty()"));
-        assertTrue("NUMPAD0-9 应被注释掉避免重复输入", src.contains("// case NUMPAD0:"));
-    }
-
-    /**
-     * VncImageView 补丁：实现 Destroyable 并在 destroy 中注销监听器
-     */
-    @Test
-    public void vncImageViewPatchKeepsCleanup() throws Exception {
-        String src = read(FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc/ui/control/VncImageView.java"));
-        assertTrue("应实现 Destroyable", src.contains("implements BiConsumer<ServerDecoderEvent, ImageRect>, Destroyable"));
-        assertTrue("应提供 destroy()", src.contains("public void destroy()"));
-        assertTrue("destroy 应注销输入监听", src.contains("this.unregisterInputEventListener();"));
-        assertTrue("键盘事件应绑定视图自身", src.contains("keyHandler.register(this);"));
+    public void upstreamJfxvncPatchesAdopted() throws Exception {
+        Path overrideTree = FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc");
+        assertFalse("不再保留 org.jfxvnc 覆盖类目录，避免遮蔽上游 jar 类", Files.exists(overrideTree));
+        Path legacy = FX_BASE.resolve("fx-vnc/legacy/jfxvnc-2.0.0-rc2");
+        assertTrue("旧 hook 应存档到 legacy", Files.isDirectory(legacy));
+        String[] archived = {
+                "net/rfb/VncConnection.java",
+                "ui/KeyButtonEventHandler.java",
+                "ui/PointerEventHandler.java",
+                "ui/control/VncImageView.java"
+        };
+        for (String rel : archived) {
+            String text = read(legacy.resolve(rel));
+            String live = text.replaceAll("(?m)^\\s*//.*$", "").trim();
+            assertTrue("存档 hook 应为整段注释: " + rel, live.isEmpty());
+            assertTrue("存档 hook 应写明取代说明: " + rel, text.contains("2.0.0-rc10"));
+        }
+        String connection = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCConnection.java"));
+        assertTrue("代理接线应使用上游 getRenderProtocol()", connection.contains("getRenderProtocol()"));
+        assertTrue("代理接线应使用上游 getConfiguration()", connection.contains("getConfiguration()"));
+        assertFalse("不应再依赖本地 hook 的 getRender()", connection.contains("getRender()"));
+        assertFalse("不应再依赖本地 hook 的 getConfig()", connection.contains("getConfig()"));
     }
 
     /**
@@ -166,20 +156,6 @@ public class VncReviveArchitectureTest {
             String live = text.replaceAll("(?m)^\\s*//.*$", "").trim();
             assertTrue("legacy 文件应为整段注释: " + rel, live.isEmpty());
         }
-        // src/main/java 下不应再有任何 org/jfxvnc 全注释停用文件（只允许 3 个补丁类活代码）
-        Path srcTree = FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc");
-        long commented = Files.walk(srcTree)
-                .filter(Files::isRegularFile)
-                .filter(p -> p.getFileName().toString().endsWith(".java"))
-                .filter(p -> {
-                    try {
-                        return Files.readString(p).replaceAll("(?m)^\\s*//.*$", "").trim().isEmpty();
-                    } catch (Exception e) {
-                        return false;
-                    }
-                })
-                .count();
-        assertTrue("src/main/java 下不应残留全注释停用文件，实际 " + commented + " 个", commented == 0);
     }
 
     /**
@@ -209,6 +185,7 @@ public class VncReviveArchitectureTest {
                 drivers.contains("org.jfxvnc.net.rfb.render.ProtocolConfiguration"));
         assertTrue("清单应列出 jfxvnc-ui", drivers.contains("org.jfxvnc:jfxvnc-ui:"));
         assertTrue("清单应列出 netty 全家桶（netty-handler-proxy）", drivers.contains("io.netty:netty-handler-proxy:"));
+        assertTrue("清单版本应对齐上游 2.0.0-rc10", drivers.contains("org.jfxvnc:jfxvnc-net:2.0.0-rc10"));
         // 发行包排除 jfxvnc + netty（各一次，位于 excludes 而非 dependencies）
         assertTrue("发行包应排除 jfxvnc-net", appPom.split("<artifactId>jfxvnc-net</artifactId>", -1).length == 2);
         assertTrue("发行包应排除 netty-handler", appPom.split("<artifactId>netty-handler</artifactId>", -1).length == 2);
@@ -282,20 +259,11 @@ public class VncReviveArchitectureTest {
     }
 
     /**
-     * 光标偏移与连接卡顿修复：PointerEventHandler 注册 zoom 时同步当前值，
-     * 且连接后不再强制同步 Full GC。
+     * 光标偏移修复已由上游 rc10 内置，本地仅保留「连接后不再强制同步 Full GC」约束。
      */
     @Test
     public void cursorZoomAndNoFullGcFixes() throws Exception {
-        String handler = stripLineComments(read(FX_BASE.resolve("fx-vnc/src/main/java/org/jfxvnc/ui/PointerEventHandler.java")));
         String client = stripLineComments(read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCClient.java")));
-        // registerZoomLevel 应以 zoom.get() 初始化 zoomLevel，而不只是挂监听器
-        int registerAt = handler.indexOf("public void registerZoomLevel(");
-        assertTrue("应覆盖 PointerEventHandler.registerZoomLevel", registerAt >= 0);
-        String registerBody = handler.substring(registerAt, handler.indexOf("}", registerAt));
-        assertTrue("注册 zoom 时应立即同步当前值（zoomLevel = zoom.get()）",
-                registerBody.contains("zoomLevel = zoom.get()"));
-        assertTrue("坐标换算仍应除以 zoomLevel", handler.contains("event.getX() / zoomLevel"));
         // 客户端连接后不应再同步强制 Full GC（SystemUtil.gc() 已注释）
         assertFalse("连接后不应再同步 Full GC", client.contains("SystemUtil.gc()"));
         assertFalse("连接后不应改用同样 STW 的 gcLater", client.contains("SystemUtil.gcLater()"));

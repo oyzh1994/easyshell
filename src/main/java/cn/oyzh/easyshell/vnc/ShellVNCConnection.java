@@ -48,7 +48,7 @@ public class ShellVNCConnection extends VncConnection {
         if (this.proxyConfig == null) {
             return super.initHandler();
         }
-        return new ProtocolInitializer(super.getRender(), super.getConfig()) {
+        return new ProtocolInitializer(super.getRenderProtocol(), super.getConfiguration()) {
             @Override
             public void initChannel(SocketChannel ch) throws Exception {
                 ChannelPipeline pipeline = ch.pipeline();
