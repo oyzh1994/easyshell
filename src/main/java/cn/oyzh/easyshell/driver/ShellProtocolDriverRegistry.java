@@ -606,6 +606,22 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
+     * 某个已安装版本实际引用的驱动文件。
+     *
+     * <p>新布局的 jar 在共享类库池里，按 {@code meta.json} 的 {@code files} 清单还原；
+     * 历史布局的 jar 直接放在版本目录内，由 {@link DriverLibrary#installedJars} 回落处理。</p>
+     *
+     * @param external 已安装版本
+     * @return 文件路径列表，未安装或找不到文件时返回空列表
+     */
+    public List<Path> versionFiles(ExternalVersion external) {
+        if (external == null || external.dir() == null) {
+            return List.of();
+        }
+        return DriverLibrary.installedJars(this.driversDir, external.dir());
+    }
+
+    /**
      * 移除协议驱动：删掉代表版本的目录。
      *
      * <p>只删驱动目录（{@code meta.json} 所在的版本目录），共享类库池里的 jar 保留：

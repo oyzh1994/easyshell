@@ -10,10 +10,14 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 驱动列表行，统一 JDBC 驱动与协议驱动。
@@ -763,6 +767,63 @@ public class ShellDriverItem {
             return String.join(" ", coordinates);
         }
         return this.isProtocol() ? this.driverPackage.getMaven() : this.driver.getMaven();
+    }
+
+    /**
+     * 这一行所有已安装版本实际引用的驱动文件（规范化路径，按路径去重）。
+     *
+     * <p>同一协议的多个版本常共享类库池里的 jar，去重后只算一次；
+     * 统计「占用空间」时按这里的并集累加真实文件大小。</p>
+     *
+     * @return 文件路径列表，未安装返回空列表
+     */
+    public List<Path> installedFiles() {
+        return this.installedFiles(ShellProtocolDriverRegistry.INSTANCE,
+                ShellJdbcDriverContext.REGISTRY);
+    }
+
+    /**
+     * 按给定的注册表收集这一行所有已安装版本实际引用的驱动文件。
+     *
+     * @param protocolRegistry 协议驱动注册表
+     * @param jdbcRegistry     JDBC 驱动注册表
+     * @return 文件路径列表
+     */
+    List<Path> installedFiles(ShellProtocolDriverRegistry protocolRegistry,
+                              JdbcDriverRegistry jdbcRegistry) {
+        Map<Path, Path> unique = new LinkedHashMap<>();
+        if (this.isProtocol()) {
+            if (this.driverPackage != null) {
+                for (ShellProtocolDriverRegistry.ExternalVersion external
+                        : protocolRegistry.installedVersions(this.driverPackage)) {
+                    collectFiles(unique, new ShellDriverVersionItem(this.driverPackage, external)
+                            .files(protocolRegistry, jdbcRegistry));
+                }
+            }
+        } else {
+            for (JdbcDriver line : this.jdbcLines) {
+                for (JdbcDriverVersion version : line.getVersions()) {
+                    if (version.isInstalled()) {
+                        collectFiles(unique, new ShellDriverVersionItem(line, version)
+                                .files(protocolRegistry, jdbcRegistry));
+                    }
+                }
+            }
+        }
+        return List.copyOf(unique.values());
+    }
+
+    /**
+     * 把版本引用的文件按规范化路径收进去重集合。
+     *
+     * @param unique 去重集合
+     * @param files  版本引用的文件
+     */
+    private static void collectFiles(Map<Path, Path> unique, List<Path> files) {
+        for (Path file : files) {
+            Path key = file.toAbsolutePath().normalize();
+            unique.putIfAbsent(key, key);
+        }
     }
 
     /**

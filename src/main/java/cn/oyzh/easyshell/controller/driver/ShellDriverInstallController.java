@@ -115,6 +115,11 @@ public class ShellDriverInstallController extends StageController {
 
     private int versionRequestId;
 
+    /**
+     * 是否正在安装驱动，期间禁止切换任何选择项。
+     */
+    private boolean installing;
+
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
     @Override
@@ -245,7 +250,7 @@ public class ShellDriverInstallController extends StageController {
             }
         });
         this.serverCombo.getItems().setAll(group.variants());
-        this.serverCombo.setDisable(group.variants().isEmpty());
+        this.serverCombo.setDisable(this.installing || group.variants().isEmpty());
         ShellDriverInstallGroup.Variant initial = null;
         if (preferred != null) {
             for (ShellDriverInstallGroup.Variant item : group.variants()) {
@@ -669,7 +674,7 @@ public class ShellDriverInstallController extends StageController {
             selected = ordered.getFirst();
         }
         this.versionCombo.value(selected);
-        this.versionCombo.setDisable(false);
+        this.versionCombo.setDisable(this.installing);
         this.updateInstallButton();
     }
 
@@ -697,9 +702,23 @@ public class ShellDriverInstallController extends StageController {
      * 更新InstallButton
      */
     private void updateInstallButton() {
-        this.installButton.setDisable(this.choice == null
+        this.installButton.setDisable(this.installing || this.choice == null
                 || this.versionCombo.isDisable()
                 || StringUtil.isBlank(this.versionCombo.value()));
+    }
+
+    /**
+     * 切换安装期间的控件禁用状态：三个下拉与主按钮一起禁用，失败后按当前分组恢复。
+     *
+     * @param installing 是否正在安装
+     */
+    void setInstalling(boolean installing) {
+        this.installing = installing;
+        this.driverCombo.setDisable(installing);
+        this.serverCombo.setDisable(installing || this.group == null
+                || this.group.variants().isEmpty());
+        this.versionCombo.setDisable(installing || this.versionCombo.getItems().isEmpty());
+        this.updateInstallButton();
     }
 
     /**
@@ -720,9 +739,7 @@ public class ShellDriverInstallController extends StageController {
             MessageBox.warn(ShellI18nHelper.driverSelectVersion(), this.getWindow());
             return;
         }
-        this.driverCombo.setDisable(true);
-        this.versionCombo.setDisable(true);
-        this.installButton.setDisable(true);
+        this.setInstalling(true);
         this.progressBar.progress(0);
         this.progressLabel.text(ShellI18nHelper.driverDownloading(this.driver.displayName()));
         ThreadUtil.start(() -> {
@@ -747,9 +764,7 @@ public class ShellDriverInstallController extends StageController {
             } catch (Exception ex) {
                 JulLog.debug("install driver version failed", ex);
                 FXUtil.runLater(() -> {
-                    this.driverCombo.setDisable(false);
-                    this.versionCombo.setDisable(false);
-                    this.updateInstallButton();
+                    this.setInstalling(false);
                     // 失败后不能留着「正在下载」的文案与 0 进度条，否则看着像还在装
                     this.progressBar.progress(0);
                     this.progressLabel.clear();
@@ -773,9 +788,7 @@ public class ShellDriverInstallController extends StageController {
             version = protocol.getVersion();
         }
         String selectedVersion = version;
-        this.driverCombo.setDisable(true);
-        this.versionCombo.setDisable(true);
-        this.installButton.setDisable(true);
+        this.setInstalling(true);
         this.progressBar.progress(0);
         this.progressLabel.text(ShellI18nHelper.driverProtocolInstalling(protocol.displayName()));
         ThreadUtil.start(() -> {
@@ -805,9 +818,7 @@ public class ShellDriverInstallController extends StageController {
             } catch (Exception ex) {
                 JulLog.warn("install protocol driver failed: " + protocol.getId(), ex);
                 FXUtil.runLater(() -> {
-                    this.driverCombo.setDisable(false);
-                    this.versionCombo.setDisable(false);
-                    this.updateInstallButton();
+                    this.setInstalling(false);
                     // 失败后不能留着「正在安装」的文案与 0 进度条，否则看着像还在装
                     this.progressBar.progress(0);
                     this.progressLabel.clear();

@@ -4,6 +4,7 @@ import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.driver.DriverVersions;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverDefaults;
@@ -35,7 +36,9 @@ import javafx.stage.WindowEvent;
 import java.awt.Desktop;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -134,9 +137,37 @@ public class ShellDriverVersionController extends StageController {
         }
         this.bindTitle();
         this.versionTable.setItem(items);
+        this.fillSizeTextAsync(items);
         // 没装过也允许打开列表：空表本身就是结论，不放警告、不关窗
         this.versionTable.setPlaceholder(items.isEmpty() && this.driverItem != null
                 ? new FXLabel(ShellI18nHelper.driverNotInstalled(this.driverItem.getName())) : null);
+    }
+
+    /**
+     * 异步计算已安装版本的文件大小并回填展示文本。
+     *
+     * <p>统计大小要逐个读磁盘文件（协议驱动的类库在共享池里，JDBC 版本在各自目录里），
+     * 放在 FX 线程会卡住弹窗；后台计算字节数并格式化，属性回写回到 FX 线程。
+     * 每次 reload 都生成新的行对象，旧任务即使迟到也只会改旧行的属性，不会覆盖当前列表。</p>
+     *
+     * @param items 版本行
+     */
+    static void fillSizeTextAsync(List<ShellDriverVersionItem> items) {
+        if (items.isEmpty()) {
+            return;
+        }
+        ThreadUtil.start(() -> {
+            Map<ShellDriverVersionItem, String> sizes = new LinkedHashMap<>();
+            for (ShellDriverVersionItem item : items) {
+                long size = item.fileSize();
+                sizes.put(item, size > 0 ? NumberUtil.formatSize(size, 2) : "");
+            }
+            FXUtil.runLater(() -> {
+                for (Map.Entry<ShellDriverVersionItem, String> entry : sizes.entrySet()) {
+                    entry.getKey().setSizeText(entry.getValue());
+                }
+            });
+        });
     }
 
     /**

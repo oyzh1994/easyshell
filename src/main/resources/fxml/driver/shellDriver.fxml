@@ -41,6 +41,10 @@
                 <FXLabel fx:id="installedCountLabel" text="--" styleClass="driver-stat-value"/>
                 <FXLabel text="%shell.driver.installed" styleClass="driver-stat-label"/>
             </FXVBox>
+            <FXVBox styleClass="driver-stat,driver-stat-size" alignment="CENTER_LEFT" spacing="1">
+                <FXLabel fx:id="occupiedSizeLabel" text="--" styleClass="driver-stat-value"/>
+                <FXLabel text="%shell.driver.occupiedSpace" styleClass="driver-stat-label"/>
+            </FXVBox>
         </FXHBox>
         <FXHBox styleClass="driver-toolbar" alignment="CENTER_LEFT" spacing="9">
             <ClearableTextField fx:id="searchField" focusTraversable="false"

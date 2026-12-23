@@ -21,7 +21,7 @@
 15. `ShellConnect` 除非用户明确说明，不得额外增加字段，协议特有配置统一使用 `extras` 扩展字段（`putExtra`/`getExtra`），并由协议选项类封装存取（如 `ShellWslOptions`、`ShellIpmiOptions`）。
 
 ## 硬性规则
-- **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。
+- **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。macOS 基线见 `docs/performance-baseline-macos.md`（脚本 `tools/perf-baseline-macos.sh`，基于 libproc + 外部 jcmd，2026-12-23 新包+调参后稳定 Footprint 233.22MB / 峰值 301.55MB / 6563 类 / Metaspace 32.69MB，阈值 >250MB 需排查）。
 - 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；commit/push 遵守第 12 条（未明确说明不提交，明确要求提交也须先审查再提交，默认不 push）。
 - 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
 - 改 base → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。

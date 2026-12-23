@@ -3,9 +3,11 @@ package cn.oyzh.easyshell.controller.driver;
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
+import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverInstallFlow;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
@@ -110,9 +112,17 @@ public class ShellDriverController extends StageController {
     @FXML
     private FXLabel installedCountLabel;
 
+    @FXML
+    private FXLabel occupiedSizeLabel;
+
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
     private List<ShellDriverItem> allItems = new ArrayList<>();
+
+    /**
+     * 占用空间异步计算的代次，用于丢弃过期的后台结果。
+     */
+    private long occupiedSizeGeneration;
 
     /**
      * 是否正在执行批量一键升级。
@@ -208,6 +218,33 @@ public class ShellDriverController extends StageController {
                 Comparator.nullsLast(String::compareTo)));
         this.allItems = items;
         this.applyFilter();
+        this.updateOccupiedSizeAsync(items);
+    }
+
+    /**
+     * 异步统计全部已安装驱动占用的磁盘空间并回填统计卡片。
+     *
+     * <p>需要逐个读磁盘文件，放在 FX 线程会卡住页面；后台只算字节数并用
+     * base-common 的 {@link NumberUtil#formatSize(double, Integer)} 格式化，
+     * 再回到 FX 线程写入。代次校验保证刷新后迟到的旧任务不会覆盖新结果。</p>
+     *
+     * @param items 当前驱动行
+     */
+    private void updateOccupiedSizeAsync(List<ShellDriverItem> items) {
+        if (this.occupiedSizeLabel == null) {
+            return;
+        }
+        long generation = ++this.occupiedSizeGeneration;
+        this.occupiedSizeLabel.text("--");
+        ThreadUtil.start(() -> {
+            long size = ShellDriverVersionItem.totalInstalledSize(items);
+            String text = NumberUtil.formatSize(size, 2);
+            FXUtil.runLater(() -> {
+                if (generation == this.occupiedSizeGeneration) {
+                    this.occupiedSizeLabel.text(text);
+                }
+            });
+        });
     }
 
     @Override

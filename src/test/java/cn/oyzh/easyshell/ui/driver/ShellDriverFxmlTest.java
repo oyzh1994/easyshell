@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.controller.HeaderController;
 import cn.oyzh.easyshell.controller.driver.ShellDriverController;
 import cn.oyzh.easyshell.controller.driver.ShellDriverImportController;
 import cn.oyzh.easyshell.controller.driver.ShellDriverInstallController;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
+import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilter;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusFilterComboBox;
@@ -20,7 +22,9 @@ import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.ComboBox;
 import javafx.scene.layout.Region;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -236,6 +240,9 @@ public class ShellDriverFxmlTest {
                 Field installedCountLabel = ShellDriverController.class.getDeclaredField("installedCountLabel");
                 installedCountLabel.setAccessible(true);
                 assertNotNull(installedCountLabel.get(result.getController()));
+                Field occupiedSizeLabel = ShellDriverController.class.getDeclaredField("occupiedSizeLabel");
+                occupiedSizeLabel.setAccessible(true);
+                assertNotNull(occupiedSizeLabel.get(result.getController()));
                 assertNotNull(ShellDriverFxmlTest.class.getResource("/css/driver/driver.css"));
 
                 FXMLResult importPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverImport.fxml");
@@ -271,6 +278,33 @@ public class ShellDriverFxmlTest {
                 assertFalse(progress.isWrapText());
                 // 选择版本阶段不显示占位提示，进度区留到真正下载时再用
                 assertEquals("", progress.getText());
+                // 安装期间驱动、服务端版本、可选版本三个下拉与主按钮都要禁用
+                ShellDriverInstallGroup installGroup = ShellDriverInstallGroup.ofProtocol(
+                        ShellProtocolDriverRegistry.INSTANCE.findByProtocol("poi"));
+                Field groupField = ShellDriverInstallController.class.getDeclaredField("group");
+                groupField.setAccessible(true);
+                groupField.set(installPage.getController(), installGroup);
+                Field driverComboField = ShellDriverInstallController.class.getDeclaredField("driverCombo");
+                driverComboField.setAccessible(true);
+                Field versionComboField = ShellDriverInstallController.class.getDeclaredField("versionCombo");
+                versionComboField.setAccessible(true);
+                Field installButtonField = ShellDriverInstallController.class.getDeclaredField("installButton");
+                installButtonField.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                ComboBox<ShellDriverInstallGroup.Variant> installServerCombo =
+                        (ComboBox<ShellDriverInstallGroup.Variant>) serverCombo.get(installPage.getController());
+                installServerCombo.getItems().setAll(installGroup.variants());
+                Method setInstalling = ShellDriverInstallController.class
+                        .getDeclaredMethod("setInstalling", boolean.class);
+                setInstalling.setAccessible(true);
+                setInstalling.invoke(installPage.getController(), true);
+                assertTrue(((Node) driverComboField.get(installPage.getController())).isDisabled());
+                assertTrue(installServerCombo.isDisabled());
+                assertTrue(((Node) versionComboField.get(installPage.getController())).isDisabled());
+                assertTrue(((Node) installButtonField.get(installPage.getController())).isDisabled());
+                setInstalling.invoke(installPage.getController(), false);
+                assertFalse(((Node) driverComboField.get(installPage.getController())).isDisabled());
+                assertFalse(installServerCombo.isDisabled());
 
                 FXMLResult versionPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverVersion.fxml");
                 assertTrue(versionPage.getController()
@@ -280,8 +314,8 @@ public class ShellDriverFxmlTest {
                 versionTableField.setAccessible(true);
                 javafx.scene.control.TableView<?> versionTable =
                         (javafx.scene.control.TableView<?>) versionTableField.get(versionPage.getController());
-                // 版本行要显示「这一版支持哪个范围的服务端」，否则多版本并存时看不出该用哪个
-                assertEquals(6, versionTable.getColumns().size());
+                // 版本行要显示「这一版支持哪个范围的服务端」与「文件大小」，否则多版本并存时看不出该用哪个、占多大
+                assertEquals(7, versionTable.getColumns().size());
                 assertTrue(versionTable.getColumns().get(1) instanceof javafx.scene.control.TableColumn);
 
                 FXMLResult header = FXMLLoaderExt.loadFromUrl("/fxml/header.fxml");

@@ -1,12 +1,24 @@
 package cn.oyzh.easyshell.driver;
 
+import cn.oyzh.common.driver.DriverJars;
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.driver.DriverTarget;
 import cn.oyzh.common.driver.DriverVersions;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * 驱动版本行：驱动页「列表」里展示一个驱动的各个版本。
@@ -47,6 +59,11 @@ public class ShellDriverVersionItem {
      * <p>协议驱动是「接进应用类路径的那一个」，JDBC 是「没指定版本的连接默认用哪一个」。</p>
      */
     private final boolean defaultVersion;
+
+    /**
+     * 文件大小展示文本，由后台按真实文件计算后回填。
+     */
+    private final StringProperty sizeText = new SimpleStringProperty();
 
     /**
      * 构造ShellDriverVersionItem实例（JDBC 版本行，非默认）
@@ -275,6 +292,129 @@ public class ShellDriverVersionItem {
             return this.external == null ? "" : ShellProtocolDriverRegistry.sourceOf(this.external);
         }
         return this.version.isLocal() ? "local" : "remote";
+    }
+
+    /**
+     * 获取该版本实际占用的驱动文件。
+     *
+     * <p>按磁盘真实文件定位，不读元数据里记录的大小：协议驱动可能把 jar 放在共享类库池里，
+     * 只有版本目录的 {@code meta.json} 列出了引用关系；JDBC 驱动的 jar 都在版本目录内。</p>
+     *
+     * @return 文件路径列表，未安装或找不到文件时返回空列表
+     */
+    public List<Path> files() {
+        return this.files(ShellProtocolDriverRegistry.INSTANCE, ShellJdbcDriverContext.REGISTRY);
+    }
+
+    /**
+     * 按给定的注册表定位该版本实际引用的驱动文件。
+     *
+     * @param protocolRegistry 协议驱动注册表
+     * @param jdbcRegistry     JDBC 驱动注册表
+     * @return 文件路径列表
+     */
+    List<Path> files(ShellProtocolDriverRegistry protocolRegistry,
+                     JdbcDriverRegistry jdbcRegistry) {
+        if (!this.isInstalled()) {
+            return List.of();
+        }
+        if (this.isProtocol()) {
+            return protocolRegistry.versionFiles(this.external);
+        }
+        Path dir = jdbcRegistry.versionDir(this.driver, this.version);
+        return dir == null ? List.of() : DriverJars.listJars(dir);
+    }
+
+    /**
+     * 统计该版本驱动文件的实际总大小（字节）。
+     *
+     * @return 总字节数，未安装或找不到文件返回 0
+     */
+    public long fileSize() {
+        return fileSize(this.files());
+    }
+
+    /**
+     * 统计一组文件的实际总大小（字节）。
+     *
+     * @param files 文件列表
+     * @return 总字节数
+     */
+    public static long fileSize(List<Path> files) {
+        long total = 0L;
+        if (files == null) {
+            return total;
+        }
+        for (Path file : files) {
+            try {
+                total += Files.size(file);
+            } catch (IOException ex) {
+                JulLog.debug("read driver file size failed: " + file, ex);
+            }
+        }
+        return total;
+    }
+
+    /**
+     * 统计一组驱动当前所有已安装版本实际占用的总大小（字节）。
+     *
+     * <p>多个版本共享的类库池 jar 按路径去重，只算一次；磁盘上已不存在的文件跳过。</p>
+     *
+     * @param items 驱动行
+     * @return 总字节数
+     */
+    public static long totalInstalledSize(List<ShellDriverItem> items) {
+        return totalInstalledSize(items, ShellProtocolDriverRegistry.INSTANCE,
+                ShellJdbcDriverContext.REGISTRY);
+    }
+
+    /**
+     * 按给定的注册表统计一组驱动当前所有已安装版本实际占用的总大小（字节）。
+     *
+     * @param items            驱动行
+     * @param protocolRegistry 协议驱动注册表
+     * @param jdbcRegistry     JDBC 驱动注册表
+     * @return 总字节数
+     */
+    static long totalInstalledSize(List<ShellDriverItem> items,
+                                   ShellProtocolDriverRegistry protocolRegistry,
+                                   JdbcDriverRegistry jdbcRegistry) {
+        Set<Path> unique = new LinkedHashSet<>();
+        if (items != null) {
+            for (ShellDriverItem item : items) {
+                if (item != null) {
+                    unique.addAll(item.installedFiles(protocolRegistry, jdbcRegistry));
+                }
+            }
+        }
+        return fileSize(List.copyOf(unique));
+    }
+
+    /**
+     * 获取文件大小展示文本。
+     *
+     * @return 文件大小文本
+     */
+    public String getSizeText() {
+        return this.sizeText.get();
+    }
+
+    /**
+     * 设置文件大小展示文本。
+     *
+     * @param sizeText 文件大小文本
+     */
+    public void setSizeText(String sizeText) {
+        this.sizeText.set(sizeText);
+    }
+
+    /**
+     * 获取文件大小展示文本属性。
+     *
+     * @return 属性
+     */
+    public StringProperty sizeTextProperty() {
+        return this.sizeText;
     }
 
     /**

@@ -68,6 +68,11 @@
     -fx-border-color: -color-success-muted;
 }
 
+.driver-stat.driver-stat-size {
+    -fx-min-width: 130;
+    -fx-pref-width: 130;
+}
+
 .driver-stat-value {
     -fx-font-size: 19px;
     -fx-font-weight: bold;
