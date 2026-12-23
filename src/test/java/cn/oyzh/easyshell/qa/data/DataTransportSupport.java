@@ -274,7 +274,8 @@ public final class DataTransportSupport {
                         : "C_FLAG".equals(column) ? "INTEGER"
                         : "C_NUM".equals(column)
                         ? (lane.driver.dialect() == DBDialect.DB2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)")
-                        : "C_TS".equals(column) ? "TIMESTAMP"
+                        : "C_TS".equals(column)
+                        ? (lane.driver.dialect() == DBDialect.KINGBASE ? "DATETIME" : "TIMESTAMP")
                         : "C_DATE".equals(column) ? "DATE" : "VARCHAR(4000)";
                 ddl.append(lane.quote(column)).append(' ').append(type).append(", ");
             }
@@ -422,7 +423,7 @@ public final class DataTransportSupport {
             String longType = switch (lane.driver.dialect()) {
                 case SQLSERVER -> "NVARCHAR(MAX)";
                 case MYSQL, MARIADB -> "LONGTEXT";
-                case SQLITE, POSTGRESQL -> "TEXT";
+                case SQLITE, POSTGRESQL, KINGBASE -> "TEXT";
                 default -> "CLOB";
             };
             lane.driver.execute("CREATE TABLE " + lane.sourceName(table) + " ("

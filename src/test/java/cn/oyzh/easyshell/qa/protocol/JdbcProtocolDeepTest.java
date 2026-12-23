@@ -69,6 +69,11 @@ public class JdbcProtocolDeepTest {
     }
 
     @Test
+    public void kingbaseDeep() throws Throwable {
+        live("KINGBASE", "kingbase", "jdbc:kingbase8://%s:%d/%s", "public", "\"");
+    }
+
+    @Test
     public void mysqlDeep() throws Throwable {
         live("MYSQL", "mysql", "jdbc:mysql://%s:%d/%s?useSSL=false&allowPublicKeyRetrieval=true",
                 null, "`", "easyshell_mysql_contract_it");
@@ -391,6 +396,10 @@ public class JdbcProtocolDeepTest {
         if ("sqlserver".equals(id)) {
             return "DATETIME2";
         }
+        if ("kingbase".equals(id)) {
+            // Kingbase 在 sqlserver 兼容模式下 TIMESTAMP 是 rowversion，普通时间列用 DATETIME
+            return "DATETIME";
+        }
         if ("mysql".equals(id) || "mariadb".equals(id)) {
             // MySQL/MariaDB 的 TIMESTAMP 默认秒精度，毫秒会被截断；显式声明 3 位小数
             return "TIMESTAMP(3)";
@@ -412,8 +421,8 @@ public class JdbcProtocolDeepTest {
     }
 
     private static String binaryType(String id) {
-        if ("pg".equals(id)) {
-            // PostgreSQL 的二进制大对象是 BYTEA，不是 BLOB
+        if ("pg".equals(id) || "kingbase".equals(id)) {
+            // PostgreSQL/Kingbase 的二进制大对象是 BYTEA，不是 BLOB
             return "BYTEA";
         }
         if ("db2".equals(id) || "dameng".equals(id) || "h2".equals(id) || "oracle".equals(id)) {

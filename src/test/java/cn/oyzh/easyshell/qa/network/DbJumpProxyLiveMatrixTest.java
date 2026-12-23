@@ -146,6 +146,7 @@ public class DbJumpProxyLiveMatrixTest {
             new Target("mysql", "MY", "MYSQL", ShellPrototype.MYSQL),
             new Target("mariadb", "MA", "MARIADB", ShellPrototype.MARIADB),
             new Target("postgresql", "PG", "POSTGRESQL", ShellPrototype.POSTGRESQL),
+            new Target("kingbase", "KB", "KINGBASE", ShellPrototype.KINGBASE),
             new Target("sqlserver", "SS", "SQLSERVER", ShellPrototype.SQLSERVER),
             new Target("oracle", "OR", "ORACLE", ShellPrototype.ORACLE),
             new Target("db2", "DB", "DB2", ShellPrototype.DB2),
@@ -483,6 +484,7 @@ public class DbJumpProxyLiveMatrixTest {
             case "mysql" -> new ShellMysqlClient(connect);
             case "mariadb" -> new ShellMariadbClient(connect);
             case "postgresql" -> new ShellPostgresqlClient(connect);
+            case "kingbase" -> new cn.oyzh.easyshell.kingbase.ShellKingbaseClient(connect);
             case "sqlserver" -> new ShellSqlServerClient(connect);
             case "oracle" -> new ShellOracleClient(connect);
             case "db2" -> new ShellDb2Client(connect);

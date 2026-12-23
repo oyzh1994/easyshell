@@ -160,7 +160,8 @@ public final class DataImportExportSupport {
         boolean db2 = driver.dialect() == DBDialect.DB2;
         String textType = sqlServer ? "NVARCHAR(4000)" : "VARCHAR(4000)";
         String numberType = db2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)";
-        String timestampType = sqlServer ? "DATETIME2" : "TIMESTAMP";
+        String timestampType = sqlServer ? "DATETIME2"
+                : driver.dialect() == DBDialect.KINGBASE ? "DATETIME" : "TIMESTAMP";
         driver.execute("CREATE TABLE " + name + " ("
                 + driver.quote("ID") + " INTEGER NOT NULL, "
                 + driver.quote("C_TEXT") + " " + textType + ", "

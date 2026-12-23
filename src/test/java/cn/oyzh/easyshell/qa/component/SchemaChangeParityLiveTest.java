@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
@@ -88,9 +89,12 @@ public class SchemaChangeParityLiveTest {
             driver.execute("INSERT INTO " + q(table)
                     + " (\"id\",\"full_name\",\"age\") VALUES (1,'Ada Lovelace',30),(2,'Plato',NULL),(3,NULL,200),(4,'"
                     + longName + "',1)");
-            ScenarioAssert.check(driver, matrix, "parity-awkward-rows", "alter-execute", () ->
-                    driver.execute("ALTER TABLE " + q(table)
-                            + " ALTER COLUMN \"full_name\" TYPE VARCHAR(120), ADD COLUMN \"first_name\" VARCHAR(40)"));
+            ScenarioAssert.check(driver, matrix, "parity-awkward-rows", "alter-execute", () -> {
+                driver.execute("ALTER TABLE " + q(table) + " ALTER COLUMN \"full_name\" TYPE VARCHAR(120)");
+                // Kingbase SQL Server 兼容模式不支持 ADD COLUMN 关键字
+                String addColumn = driver.dialect() == DBDialect.KINGBASE ? " ADD " : " ADD COLUMN ";
+                driver.execute("ALTER TABLE " + q(table) + addColumn + "\"first_name\" VARCHAR(40)");
+            });
             ScenarioAssert.check(driver, matrix, "parity-awkward-rows", "rows-preserved", () -> {
                 ScenarioAssert.equals("Ada Lovelace", scalar(driver, table, 1, "full_name"), "多段姓名丢失");
                 ScenarioAssert.equals("Plato", scalar(driver, table, 2, "full_name"), "单词姓名丢失");
@@ -122,8 +126,10 @@ public class SchemaChangeParityLiveTest {
                 driver.execute("INSERT INTO " + q(table) + " (\"id\",\"age\") VALUES (1,20)");
                 driver.execute("CREATE VIEW " + q(view) + " AS SELECT \"id\", \"age\" AS \"value\" FROM " + q(table));
             });
-            ScenarioAssert.check(driver, matrix, "parity-dependent-objects", "alter-with-dependent-view", () ->
-                    driver.execute("ALTER TABLE " + q(table) + " ADD COLUMN \"note\" VARCHAR(20)"));
+            ScenarioAssert.check(driver, matrix, "parity-dependent-objects", "alter-with-dependent-view", () -> {
+                String addColumn = driver.dialect() == DBDialect.KINGBASE ? " ADD " : " ADD COLUMN ";
+                driver.execute("ALTER TABLE " + q(table) + addColumn + "\"note\" VARCHAR(20)");
+            });
             ScenarioAssert.check(driver, matrix, "parity-dependent-objects", "view-still-queryable", () -> {
                 ScenarioAssert.equals(20L, ScenarioAssert.queryLong(driver,
                         "SELECT \"value\" AS \"value\" FROM " + q(view) + " WHERE \"id\"=1"), "视图数据变化");
@@ -219,6 +225,55 @@ public class SchemaChangeParityLiveTest {
             return "\"" + parts[0] + "\".\"" + parts[1] + "\"";
         }
         return "\"" + name + "\"";
+    }
+
+    @Test
+    public void kingbaseParityScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        ShellKingbaseClient client = null;
+        try {
+            client = openKingbase(ep);
+            try {
+                client.executeSql(ep.database, null, "DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+            } catch (Exception ignored) {
+                // 首次执行时 schema 不存在
+            }
+            client.executeSql(ep.database, null, "CREATE SCHEMA " + SCHEMA);
+            DbDriver driver = new SimpleLiveDbDriver("kingbase-live", DBDialect.KINGBASE, client,
+                    ep.database, SCHEMA, "\"");
+            try {
+                awkwardRowsPreserved(driver);
+                checkAndDependentViewAfterAlter(driver);
+                idempotentReapply(driver);
+            } finally {
+                System.out.println(matrix.render());
+                assertFalse("Kingbase 数据保全矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+            }
+        } finally {
+            if (client != null) {
+                try {
+                    client.executeSql(ep.database, null, "DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+                } catch (Exception ignored) {
+                    // 清理失败不掩盖测试结论
+                }
+                client.close();
+            }
+        }
+    }
+
+    private static ShellKingbaseClient openKingbase(Endpoint ep) throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.KINGBASE);
+        connect.setHost(ep.host + ":" + ep.port);
+        connect.setUser(ep.user);
+        connect.setPassword(ep.password);
+        connect.setDatabase(ep.database);
+        connect.setConnectTimeOut(5);
+        ShellKingbaseClient client = new ShellKingbaseClient(connect);
+        client.start(5000);
+        assertTrue("Kingbase 真库连接失败", client.isConnected());
+        return client;
     }
 
     private static ShellPostgresqlClient open(Endpoint ep) throws Throwable {

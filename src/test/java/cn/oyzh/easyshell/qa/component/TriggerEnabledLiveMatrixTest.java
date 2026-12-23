@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
@@ -95,6 +96,48 @@ public class TriggerEnabledLiveMatrixTest {
             Lane lane = new Lane();
             lane.id = "postgresql";
             lane.dialect = DBDialect.POSTGRESQL;
+            lane.supportsEnabled = true;
+            lane.database = ep.database;
+            lane.schema = schema;
+            lane.table = "base_trg";
+            lane.audit = "audit_trg";
+            lane.trigger = "trg_en_it";
+            lane.quote = "\"";
+            lane.prepareSql = List.of(
+                    "CREATE FUNCTION \"" + schema + "\".\"trg_en_fn\"() RETURNS trigger AS $$ "
+                            + "BEGIN INSERT INTO \"" + schema + "\".\"audit_trg\" (\"v\") VALUES ('x'); RETURN NEW; END; "
+                            + "$$ LANGUAGE plpgsql");
+            lane.createTableSql = "CREATE TABLE \"" + schema + "\".\"base_trg\" ("
+                    + "\"id\" INT NOT NULL PRIMARY KEY, \"name\" VARCHAR(60))";
+            lane.createAuditSql = "CREATE TABLE \"" + schema + "\".\"audit_trg\" (\"v\" VARCHAR(60))";
+            lane.createTriggerSql = "CREATE TRIGGER \"trg_en_it\" AFTER INSERT ON \"" + schema + "\".\"base_trg\" "
+                    + "FOR EACH ROW EXECUTE FUNCTION \"" + schema + "\".\"trg_en_fn\"()";
+            lane.insertSql = id -> "INSERT INTO \"" + schema + "\".\"base_trg\" (\"id\", \"name\") VALUES ("
+                    + id + ", 'row" + id + "')";
+            lane.countSql = "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"audit_trg\"";
+            run(lane, client);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseTriggerEnabledLive() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_trg_en_live";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            try {
+                client.executeSqlSimple(ep.database, null, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            } catch (Exception ignored) {
+            }
+            client.executeSqlSimple(ep.database, null, "CREATE SCHEMA " + schema);
+
+            Lane lane = new Lane();
+            lane.id = "kingbase";
+            lane.dialect = DBDialect.KINGBASE;
             lane.supportsEnabled = true;
             lane.database = ep.database;
             lane.schema = schema;

@@ -56,6 +56,11 @@ public class ColumnMetadataScenario implements RecordScenario {
             });
 
             RecordAssert.check(driver, matrix, name(), "generated-and-virtual", () -> {
+                if (!driver.supportsGeneratedColumn()) {
+                    RecordAssert.skip(driver, matrix, name(), "generated-and-virtual",
+                            "当前方言不支持生成列/计算列");
+                    return;
+                }
                 DBColumn total = RecordOps.column(target, "TOTAL");
                 RecordAssert.isTrue(total.isGenerated(), "TOTAL 应标记为生成列");
                 RecordAssert.isTrue(!total.isDmlWritable(), "生成列不应参与 DML 写入");
@@ -88,7 +93,9 @@ public class ColumnMetadataScenario implements RecordScenario {
             RecordAssert.check(driver, matrix, name(), "field-info-tags", () -> {
                 RecordAssert.isTrue(hasTag(RecordOps.column(target, "ID"), "tag_primaryKey"), "主键字段应带 PK 标签");
                 RecordAssert.isTrue(hasTag(RecordOps.column(target, "ID"), "tag_autoIncrement"), "自增字段应带自增标签");
-                RecordAssert.isTrue(hasTag(RecordOps.column(target, "TOTAL"), "tag_generated"), "生成列应带生成列标签");
+                if (driver.supportsGeneratedColumn()) {
+                    RecordAssert.isTrue(hasTag(RecordOps.column(target, "TOTAL"), "tag_generated"), "生成列应带生成列标签");
+                }
                 if ("sqlite".equals(driver.id())) {
                     RecordAssert.isTrue(hasTag(RecordOps.column(target, "SHORT"), "tag_virtual"), "虚生成列应带虚拟标签");
                 }
@@ -107,22 +114,29 @@ public class ColumnMetadataScenario implements RecordScenario {
         String table = "QA_COLUMN_META_COMPOUND";
         driver.dropTable(table);
         // 生成列语法与字符串类型统一走方言能力，不再按 driver.id() 分支。
-        driver.createTable(table,
-                "\"A\" INT NOT NULL, \"B\" INT NOT NULL, \"Select Col\" "
-                        + driver.stringType(32) + " DEFAULT 'x', "
-                        + driver.generatedColumnDdl("\"C\"", "INT", "\"A\" + \"B\"")
-                        + ", PRIMARY KEY (\"A\", \"B\")");
+        String columns = "\"A\" INT NOT NULL, \"B\" INT NOT NULL, \"Select Col\" "
+                + driver.stringType(32) + " DEFAULT 'x'";
+        if (driver.supportsGeneratedColumn()) {
+            columns += ", " + driver.generatedColumnDdl("\"C\"", "INT", "\"A\" + \"B\"");
+        }
+        columns += ", PRIMARY KEY (\"A\", \"B\")";
+        driver.createTable(table, columns);
         try {
             ShellRecordTarget target = driver.tableTarget(table);
             RecordAssert.check(driver, matrix, name(), "composite-key-and-special-names", () -> {
-                RecordAssert.equals(List.of("A", "B", "Select Col", "C"),
+                List<String> expected = driver.supportsGeneratedColumn()
+                        ? List.of("A", "B", "Select Col", "C")
+                        : List.of("A", "B", "Select Col");
+                RecordAssert.equals(expected,
                         target.columns().stream().map(DBColumn::getName).toList(), "复合主键表字段顺序");
                 DBColumn a = RecordOps.column(target, "A");
                 DBColumn b = RecordOps.column(target, "B");
-                DBColumn c = RecordOps.column(target, "C");
                 RecordAssert.isTrue(a.isPrimaryKey() && b.isPrimaryKey(), "复合主键两列都应标记主键");
                 RecordAssert.isTrue(!a.isAutoIncrement() && !b.isAutoIncrement(), "普通主键不应标记自增");
-                RecordAssert.isTrue(c.isGenerated(), "生成列应标记生成");
+                if (driver.supportsGeneratedColumn()) {
+                    DBColumn c = RecordOps.column(target, "C");
+                    RecordAssert.isTrue(c.isGenerated(), "生成列应标记生成");
+                }
                 RecordAssert.isTrue(String.valueOf(RecordOps.column(target, "Select Col").getDefaultValue()).contains("x"),
                         "带空格列名的默认值回读: " + RecordOps.column(target, "Select Col").getDefaultValue());
             });
@@ -158,6 +172,13 @@ public class ColumnMetadataScenario implements RecordScenario {
                             + "\"CODE\" VARCHAR(32) NOT NULL DEFAULT 'NA', "
                             + "\"QTY\" INT DEFAULT 2, "
                             + "\"TOTAL\" INT GENERATED ALWAYS AS (\"QTY\" * 2) STORED, "
+                            + "\"NOTE\" VARCHAR(64), "
+                            + "CONSTRAINT \"CK_QA_META_QTY\" CHECK (\"QTY\" >= 0)");
+            case "kingbase-live" -> driver.createTable(TABLE,
+                    "\"ID\" SERIAL PRIMARY KEY, "
+                            + "\"CODE\" VARCHAR(32) NOT NULL DEFAULT 'NA', "
+                            + "\"QTY\" INT DEFAULT 2, "
+                            + "\"TOTAL\" INT, "
                             + "\"NOTE\" VARCHAR(64), "
                             + "CONSTRAINT \"CK_QA_META_QTY\" CHECK (\"QTY\" >= 0)");
             case "mysql-live", "mariadb-live" -> driver.createTable(TABLE,

@@ -14,6 +14,11 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleTrigger;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
+import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
+import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
+import cn.oyzh.easyshell.kingbase.object.KingbaseTrigger;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
@@ -70,6 +75,7 @@ public class TriggerEnabledCreatePathLiveTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellKingbaseColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -255,6 +261,70 @@ public class TriggerEnabledCreatePathLiveTest {
                             + "\" (\"id\", \"name\") VALUES (" + rid + ", 'row" + rid + "')",
                     "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"" + auditName + "\"",
                     DBDialect.POSTGRESQL), client);
+        } finally {
+            if (client != null) {
+                dropQuietly(client, ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+                closeQuietly(client);
+            }
+        }
+    }
+
+    @Test
+    public void kingbaseCreateTableDisabledTriggerLive() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_trg_crt_live";
+        String tableName = "base_trg";
+        String auditName = "audit_trg";
+        String triggerName = "trg_crt";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            dropQuietly(client, ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+            client.executeSqlSimple(ep.database, null, "CREATE SCHEMA \"" + schema + "\"");
+            client.executeSqlSimple(ep.database, null, "CREATE TABLE \"" + schema + "\".\"" + auditName
+                    + "\" (\"v\" VARCHAR(60))");
+
+            KingbaseTrigger trigger = new KingbaseTrigger(triggerName);
+            trigger.setDbName(ep.database);
+            trigger.setSchema(schema);
+            trigger.setTableName(tableName);
+            trigger.setPolicy("AFTER INSERT");
+            trigger.setDefinition("BEGIN INSERT INTO \"" + schema + "\".\"" + auditName
+                    + "\" (\"v\") VALUES ('x'); RETURN NEW; END;");
+            trigger.setOriginalPolicy(trigger.getPolicy());
+            trigger.setOriginalDefinition(trigger.getDefinition());
+            trigger.initEnabled(false);
+            trigger.setCreated(true);
+
+            KingbaseTable table = new KingbaseTable();
+            table.setDbName(ep.database);
+            table.setSchema(schema);
+            table.setName(tableName);
+            KingbaseColumn id = new KingbaseColumn();
+            id.setName("id");
+            id.setSchema(schema);
+            id.setTableName(tableName);
+            id.setType("BIGINT");
+            id.setNullable(false);
+            id.setPrimaryKey(true);
+            KingbaseColumn name = new KingbaseColumn();
+            name.setName("name");
+            name.setSchema(schema);
+            name.setTableName(tableName);
+            name.setType("VARCHAR");
+            name.setSize(100);
+            DBTableCreateParam<KingbaseTable> param = new DBTableCreateParam<>(table);
+            param.setTable(table);
+            param.setColumns(DBColumns.of(List.of(id, name)));
+            param.setTriggers(DBTriggers.of(List.of(trigger)));
+
+            client.createTable(param);
+            verifyCreated(laneFor("kingbase", ep.database, schema, tableName, auditName, triggerName,
+                    "\"", (rid) -> "INSERT INTO \"" + schema + "\".\"" + tableName
+                            + "\" (\"id\", \"name\") VALUES (" + rid + ", 'row" + rid + "')",
+                    "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"" + auditName + "\"",
+                    DBDialect.KINGBASE), client);
         } finally {
             if (client != null) {
                 dropQuietly(client, ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");

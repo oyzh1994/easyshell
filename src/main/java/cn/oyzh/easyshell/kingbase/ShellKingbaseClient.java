@@ -613,7 +613,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 sql.append(" ENCODING ").append(DBUtil.wrapString(db.getEncoding(), this.getDialect()));
             }
             this.printSql(sql.toString());
-            connection = this.connection();
+            connection = this.databaseDdlConnection();
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             statement.executeUpdate(sql.toString());
@@ -682,7 +682,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         Statement statement = null;
         try {
-            connection = this.connection();
+            connection = this.databaseDdlConnection();
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             // 重命名
@@ -780,7 +780,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             this.closeDatabase(name);
             String sql = "DROP DATABASE " + DBUtil.wrap(name, this.getDialect());
             this.printSql(sql);
-            statement = this.connection().createStatement();
+            statement = this.databaseDdlConnection().createStatement();
             statement.executeUpdate(sql);
             return true;
         } catch (Exception ex) {
@@ -788,6 +788,20 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
+        }
+    }
+
+    /**
+     * 获取库级 DDL 使用的连接。
+     * Kingbase 在 sqlserver 兼容模式下只允许连接 master 库执行 CREATE/ALTER/DROP DATABASE，
+     * 直接在当前业务库执行会报 can not create database in current database；
+     * 非 sqlserver 兼容模式无 master 库时回退当前连接。
+     */
+    private Connection databaseDdlConnection() throws Exception {
+        try {
+            return this.connection("master", null);
+        } catch (Exception ex) {
+            return this.connection();
         }
     }
 
@@ -1724,7 +1738,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             sql = """
                     SELECT
                         C.RELNAME AS "VIEW_NAME",
-                        CASE WHEN V.IS_UPDATABLE = 'YES' THEN 'N' ELSE 'Y' END AS "READ_ONLY",
+                        CASE WHEN PG_CATALOG.PG_RELATION_IS_UPDATABLE(C.OID, TRUE) <> 0 THEN 'N' ELSE 'Y' END AS "READ_ONLY",
                         PG_CATALOG.PG_GET_VIEWDEF(C.OID, TRUE) AS "DEFINITION",
                         (SELECT OPTION_VALUE FROM PG_CATALOG.PG_OPTIONS_TO_TABLE(C.RELOPTIONS) WHERE OPTION_NAME = 'security_invoker') AS "SECURITY_INVOKER",
                         PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT"
@@ -1820,7 +1834,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             StringBuilder sql = new StringBuilder("""
                     SELECT
                         C.RELNAME AS "VIEW_NAME",
-                        CASE WHEN V.IS_UPDATABLE = 'YES' THEN 'N' ELSE 'Y' END AS "READ_ONLY",
+                        CASE WHEN PG_CATALOG.PG_RELATION_IS_UPDATABLE(C.OID, TRUE) <> 0 THEN 'N' ELSE 'Y' END AS "READ_ONLY",
                         PG_CATALOG.PG_GET_VIEWDEF(C.OID, TRUE) AS "DEFINITION",
                         (SELECT OPTION_VALUE FROM PG_CATALOG.PG_OPTIONS_TO_TABLE(C.RELOPTIONS) WHERE OPTION_NAME = 'security_invoker') AS "SECURITY_INVOKER",
                         PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT"
@@ -4767,14 +4781,18 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                     SELECT
                         K.ORD AS "POSITION",
                         PG_CATALOG.FORMAT_TYPE(T.OID, NULL) AS "DATA_TYPE",
-                        P.PROARGNAMES[(K.ORD)::INT] AS "PARAMETER_NAME",
-                        COALESCE(P.PROARGMODES[(K.ORD)::INT]::TEXT, 'i') AS "PARAMETER_MODE"
+                        PN.VAL AS "PARAMETER_NAME",
+                        COALESCE(PM.VAL::TEXT, 'i') AS "PARAMETER_MODE"
                     FROM
                         PG_CATALOG.PG_PROC P
                     JOIN LATERAL
                         UNNEST(CAST(COALESCE(P.PROALLARGTYPES, P.PROARGTYPES) AS OID ARRAY)) WITH ORDINALITY AS K(TYPOID, ORD) ON TRUE
                     JOIN
                         PG_CATALOG.PG_TYPE T ON T.OID = K.TYPOID
+                    LEFT JOIN LATERAL
+                        UNNEST(P.PROARGNAMES) WITH ORDINALITY AS PN(VAL, ORD) ON PN.ORD = K.ORD
+                    LEFT JOIN LATERAL
+                        UNNEST(P.PROARGMODES) WITH ORDINALITY AS PM(VAL, ORD) ON PM.ORD = K.ORD
                     WHERE
                         P.OID = ?
                     ORDER BY
@@ -4850,14 +4868,18 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                     SELECT
                         K.ORD AS "POSITION",
                         PG_CATALOG.FORMAT_TYPE(T.OID, NULL) AS "DATA_TYPE",
-                        P.PROARGNAMES[(K.ORD)::INT] AS "PARAMETER_NAME",
-                        COALESCE(P.PROARGMODES[(K.ORD)::INT]::TEXT, 'i') AS "PARAMETER_MODE"
+                        PN.VAL AS "PARAMETER_NAME",
+                        COALESCE(PM.VAL::TEXT, 'i') AS "PARAMETER_MODE"
                     FROM
                         PG_CATALOG.PG_PROC P
                     JOIN LATERAL
                         UNNEST(CAST(COALESCE(P.PROALLARGTYPES, P.PROARGTYPES) AS OID ARRAY)) WITH ORDINALITY AS K(TYPOID, ORD) ON TRUE
                     JOIN
                         PG_CATALOG.PG_TYPE T ON T.OID = K.TYPOID
+                    LEFT JOIN LATERAL
+                        UNNEST(P.PROARGNAMES) WITH ORDINALITY AS PN(VAL, ORD) ON PN.ORD = K.ORD
+                    LEFT JOIN LATERAL
+                        UNNEST(P.PROARGMODES) WITH ORDINALITY AS PM(VAL, ORD) ON PM.ORD = K.ORD
                     WHERE
                         P.OID = ?
                     ORDER BY
@@ -4991,13 +5013,15 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             this.prepareOriginalSignature(database, (DBRoutine) param.getFunction(), "f");
-            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, KingbaseFunctionAlertSqlGenerator.class);
-            this.printSql(sql);
+            java.util.List<String> sqlList = DBFunctionAlertSqlGenerator.generateSql(param, KingbaseFunctionAlertSqlGenerator.class);
             connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
-            statement.executeUpdate(sql);
+            for (String sql : sqlList) {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
             connection.commit();
             this.refreshSpecificName(database, (DBRoutine) param.getFunction(), "f");
         } catch (Exception ex) {
@@ -5021,10 +5045,12 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         try {
             this.prepareOriginalSignature(database, (DBRoutine) param.getProcedure(), "p");
-            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, KingbaseProcedureAlertSqlGenerator.class);
-            this.printSql(sql);
+            java.util.List<String> sqlList = DBProcedureAlertSqlGenerator.generateSql(param, KingbaseProcedureAlertSqlGenerator.class);
             Statement statement = this.connection(database, null).createStatement();
-            statement.executeUpdate(sql);
+            for (String sql : sqlList) {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
             IOUtil.close(statement);
             this.refreshSpecificName(database, (DBRoutine) param.getProcedure(), "p");
         } catch (Exception ex) {
@@ -5905,8 +5931,16 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             // Kingbase 中不带长度的 character 等价于 character(1)，会静默截断为单个字符。
             // 元数据把 char(n) 拆成 type=character + size=n，拼占位符时必须补回 (n)，
             // 否则新增/编辑保存后 character(n) 列只剩首字符（查询加载的行不受影响）。
-            if (StringUtil.equalsAnyIgnoreCase(type, "CHARACTER", "CHAR")) {
-                return "?::character(" + column.getSize() + ")";
+            // sqlserver 兼容模式下 varchar 同样默认长度 1，numeric 默认精度 0 会四舍五入。
+            if (StringUtil.equalsAnyIgnoreCase(type, "CHARACTER", "CHAR", "CHARACTER VARYING",
+                    "VARCHAR", "VARCHAR2", "NVARCHAR", "NVARCHAR2", "NATIONAL CHARACTER VARYING")) {
+                return "?::" + type + "(" + column.getSize() + ")";
+            }
+            if (StringUtil.equalsAnyIgnoreCase(type, "NUMERIC", "DECIMAL", "DEC")) {
+                if (column.getDigits() != null) {
+                    return "?::" + type + "(" + column.getSize() + "," + column.getDigits() + ")";
+                }
+                return "?::" + type + "(" + column.getSize() + ")";
             }
             if (StringUtil.equalsAnyIgnoreCase(type, "BIT", "BIT VARYING", "VARBIT")) {
                 return "?::" + type + "(" + column.getSize() + ")";

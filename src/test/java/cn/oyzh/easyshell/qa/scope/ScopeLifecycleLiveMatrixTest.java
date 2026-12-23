@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -116,6 +117,71 @@ public class ScopeLifecycleLiveMatrixTest {
             runner.runSchemaLifecycle();
             System.out.println(matrix.render());
             assertFalse("PG 库/模式生命周期存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            closeQuietly(client);
+        }
+    }
+
+    @Test
+    public void kingbaseLifecycle() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "Kingbase@2026", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        ShellKingbaseClient client = null;
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            final ShellKingbaseClient fc = client;
+            DbDriver driver = new SimpleLiveDbDriver("kingbase", DBDialect.KINGBASE, fc, ep.database, "public", "\"");
+            ScopeAdapter adapter = new ScopeAdapter() {
+                public ScopeCapability capability() { return ScopeCapability.kingbase(); }
+                public DBClient client() { return fc; }
+                public String dbName() { return ep.database; }
+                public DBDatabase newDatabase(String name) { return fc.database(name); }
+                public DBDatabase renameDatabase(String o, String n) {
+                    DBDatabase d = fc.database(o);
+                    d.setOriginalName(o);
+                    d.setName(n);
+                    return d;
+                }
+                public DBSchema newSchema(String name) { return fc.schema(ep.database, name); }
+                public DBSchema renameSchema(String o, String n) {
+                    DBSchema s = fc.schema(ep.database, n);
+                    s.setOriginalName(o);
+                    return s;
+                }
+                public List<String> databaseNames() {
+                    return fc.selectDatabases().stream().map(d -> d.getName()).collect(Collectors.toList());
+                }
+                public List<String> schemaNames() {
+                    return fc.selectSchemas(ep.database).stream().map(s -> s.getName()).collect(Collectors.toList());
+                }
+                public boolean supportsSchemaObjects() { return true; }
+                public boolean createTableInSchema(String schema) {
+                    try {
+                        fc.executeSqlSimple(null, null,
+                                "CREATE TABLE \"" + schema + "\".\"QA_SCOPE_T\" (ID INTEGER)");
+                        return true;
+                    } catch (Exception ex) { return false; }
+                }
+                public void dropTableInSchema(String schema) {
+                    try {
+                        fc.executeSqlSimple(null, null,
+                                "DROP TABLE IF EXISTS \"" + schema + "\".\"QA_SCOPE_T\"");
+                    } catch (Exception ignored) { }
+                }
+                public boolean tableExistsInSchema(String schema) {
+                    try {
+                        return fc.count(null, null,
+                                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME='QA_SCOPE_T'",
+                                schema) > 0;
+                    } catch (Exception ex) { return false; }
+                }
+            };
+            ScopeLifecycleRunner runner = new ScopeLifecycleRunner(driver, matrix, adapter, "qkb");
+            runner.runDatabaseLifecycle();
+            runner.runSchemaLifecycle();
+            System.out.println(matrix.render());
+            assertFalse("Kingbase 库/模式生命周期存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
         } finally {
             closeQuietly(client);
         }

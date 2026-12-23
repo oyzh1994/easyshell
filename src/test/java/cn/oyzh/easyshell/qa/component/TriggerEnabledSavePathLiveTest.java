@@ -11,6 +11,8 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -204,6 +206,54 @@ public class TriggerEnabledSavePathLiveTest {
             lane.trigger = trigger;
             lane.quote = "\"";
             lane.tableFactory = PostgresqlTable::new;
+            lane.prepareSql = List.of(
+                    "CREATE FUNCTION \"" + schema + "\".\"trg_save_fn\"() RETURNS trigger AS $$ "
+                            + "BEGIN INSERT INTO \"" + schema + "\".\"" + audit + "\" (\"v\") VALUES ('x'); "
+                            + "RETURN NEW; END; $$ LANGUAGE plpgsql");
+            lane.createTableSql = "CREATE TABLE \"" + schema + "\".\"" + table + "\" ("
+                    + "\"id\" INT NOT NULL PRIMARY KEY, \"name\" VARCHAR(60))";
+            lane.createAuditSql = "CREATE TABLE \"" + schema + "\".\"" + audit + "\" (\"v\" VARCHAR(60))";
+            lane.createTriggerSql = "CREATE TRIGGER \"" + trigger + "\" AFTER INSERT ON \""
+                    + schema + "\".\"" + table + "\" FOR EACH ROW EXECUTE FUNCTION \""
+                    + schema + "\".\"" + trigger + "_fn\"()";
+            lane.insertSql = id -> "INSERT INTO \"" + schema + "\".\"" + table + "\" (\"id\", \"name\") VALUES ("
+                    + id + ", 'row" + id + "')";
+            lane.countSql = "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"" + audit + "\"";
+            lane.markerSql = marker -> "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"" + audit
+                    + "\" WHERE \"v\" = '" + marker + "'";
+            runSavePath(lane, client);
+        } finally {
+            if (client != null) {
+                dropQuietly(client, ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+                closeQuietly(client);
+            }
+        }
+    }
+
+    @Test
+    public void kingbaseAlertPathLive() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_trg_save_live";
+        String table = "base_trg";
+        String audit = "audit_trg";
+        String trigger = "trg_save";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            dropQuietly(client, ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+            client.executeSqlSimple(ep.database, null, "CREATE SCHEMA \"" + schema + "\"");
+
+            Lane lane = new Lane();
+            lane.id = "kingbase";
+            lane.dialect = DBDialect.KINGBASE;
+            lane.database = ep.database;
+            lane.schema = schema;
+            lane.table = table;
+            lane.audit = audit;
+            lane.trigger = trigger;
+            lane.quote = "\"";
+            lane.tableFactory = KingbaseTable::new;
             lane.prepareSql = List.of(
                     "CREATE FUNCTION \"" + schema + "\".\"trg_save_fn\"() RETURNS trigger AS $$ "
                             + "BEGIN INSERT INTO \"" + schema + "\".\"" + audit + "\" (\"v\") VALUES ('x'); "

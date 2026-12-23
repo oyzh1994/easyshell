@@ -9,6 +9,9 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.schema.ShellKingbaseSchemaTreeItem;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -82,6 +85,25 @@ public class QueryExecutionLiveMatrixTest {
                     (v, c) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(ep.database, schema),
                             (ShellPostgresqlTreeView) v));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseQuery() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = ("easyshell_qe_" + randomSuffix()).toLowerCase(Locale.ROOT);
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            execute(client, ep.database, "CREATE SCHEMA " + schema);
+            run("kingbase-live", DBDialect.KINGBASE, client, ep.database, schema, "\"",
+                    () -> new ShellKingbaseTreeView(),
+                    (v, c) -> new ShellKingbaseSchemaTreeItem(
+                            ((ShellKingbaseClient) c).schema(ep.database, schema),
+                            (ShellKingbaseTreeView) v));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }

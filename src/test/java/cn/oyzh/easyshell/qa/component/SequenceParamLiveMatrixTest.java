@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseSequence;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -87,6 +89,27 @@ public class SequenceParamLiveMatrixTest {
                     1, 1, 3, 3, false,
                     name -> "SELECT nextval('\"easyshell_seq_param_live\".\"" + name + "\"') AS \"V\"",
                     (l, name) -> new PostgresqlSequence(name));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void kingbaseSequenceParams() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_seq_param_live",
+                "DROP SCHEMA IF EXISTS easyshell_seq_param_live CASCADE",
+                "CREATE SCHEMA easyshell_seq_param_live");
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("kingbase-live", DBDialect.KINGBASE, ep.database, schema.name,
+                    1, 1, 3, 3, false,
+                    name -> "SELECT nextval('\"easyshell_seq_param_live\".\"" + name + "\"') AS \"V\"",
+                    (l, name) -> new KingbaseSequence(name));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);

@@ -4,7 +4,9 @@ import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import org.junit.Assume;
@@ -37,6 +39,46 @@ public class QueryTypingLoadOnceLiveTest {
     @BeforeClass
     public static void setUp() {
         JavaFxToolkitSupport.ensureStarted();
+    }
+
+    @Test
+    public void kingbaseRapidTypingStartsOnlyOneIndexLoad() throws Throwable {
+        int port = Integer.parseInt(env("KINGBASE_PORT", "15433"));
+        String host = env("KINGBASE_HOST", "127.0.0.1");
+        String user = env("KINGBASE_USER", "system");
+        String password = env("KINGBASE_PASSWORD", QaDefaults.password("KINGBASE"));
+        String database = env("KINGBASE_DATABASE", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(host, port));
+
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.KINGBASE);
+        connect.setHost(host + ":" + port);
+        connect.setUser(user);
+        connect.setPassword(password);
+        connect.setDatabase(database);
+        connect.setConnectTimeOut(10);
+        ShellKingbaseClient client = new ShellKingbaseClient(connect);
+        try {
+            client.start(10000);
+            assertTrue("真库连接失败", client.isConnected());
+            String scope = "public";
+            String connectId = client.iid();
+            ShellQueryIndex<?, ?, ?, ?, ?, ?, ?> index = ShellKingbaseQueryUtil.index(connectId);
+            ShellQueryIndex.Scope<?, ?, ?, ?, ?, ?> scopeIndex = index.scopeOf(scope);
+            long before = scopeIndex.loadCount();
+            for (int i = 0; i < 30; i++) {
+                ShellKingbaseQueryUtil.useScope(client, scope);
+            }
+            assertTrue("索引加载超时", QueryCompletionIndexSupport.waitUntil(scopeIndex::isLoaded, 8000));
+            assertEquals("快速连续激活只能发起一次作用域加载", before + 1, scopeIndex.loadCount());
+            assertFalse("加载结束后占用标志应释放", scopeIndex.isLoading());
+            for (int i = 0; i < 30; i++) {
+                ShellKingbaseQueryUtil.useScope(client, scope);
+            }
+            assertEquals("已加载后重复激活不得再发起加载", before + 1, scopeIndex.loadCount());
+        } finally {
+            client.close();
+        }
     }
 
     @Test

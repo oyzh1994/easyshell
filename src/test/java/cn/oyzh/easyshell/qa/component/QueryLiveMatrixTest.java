@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -24,6 +25,8 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.schema.ShellKingbaseSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.DBClient;
@@ -91,6 +94,32 @@ public class QueryLiveMatrixTest {
                         pgView.setClient((ShellPostgresqlClient) c);
                         return new ShellPostgresqlSchemaTreeItem(
                                 ((ShellPostgresqlClient) c).schema(ep.database, schema), pgView);
+                    });
+            run(lane, driver, client);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseQueryScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_component_query_live";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            DbDriver driver = new SimpleLiveDbDriver("kingbase-live", DBDialect.KINGBASE,
+                    client, ep.database, schema, "\"");
+            Lane lane = new Lane("kingbase-live", ep.database, schema, "\"",
+                    () -> new ShellKingbaseTreeView(),
+                    (v, c) -> {
+                        ShellKingbaseTreeView kbView = (ShellKingbaseTreeView) v;
+                        kbView.setClient((ShellKingbaseClient) c);
+                        return new ShellKingbaseSchemaTreeItem(
+                                ((ShellKingbaseClient) c).schema(ep.database, schema), kbView);
                     });
             run(lane, driver, client);
         } finally {
@@ -168,7 +197,7 @@ public class QueryLiveMatrixTest {
                 try {
                     ShellDBQueryTreeItem item = addQueryItem(uiRef[0], findQuery(iid, name));
                     List<MenuItem> items = runOnFx(item::getMenuItems);
-                    assertEquals("查询节点菜单数量不正确", 4, items.size());
+                    assertEquals("查询节点菜单数量不正确", 6, items.size());
                     assertFalse("查询菜单没有可触发动作",
                             items.stream().noneMatch(menuItem -> menuItem.getOnAction() != null));
                 } catch (Throwable ex) {

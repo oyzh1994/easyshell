@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.QaDefaults;
@@ -13,6 +14,7 @@ import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -54,6 +56,7 @@ public class TriggerFullDefinitionLiveTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellKingbaseColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -298,6 +301,87 @@ public class TriggerFullDefinitionLiveTest {
     }
 
     /**
+     * Kingbase：完整定义展示真实自定义函数名，编辑一个共享触发器不误删仍被引用的函数。
+     */
+    @Test
+    public void kingbaseCustomFunctionFullDefinitionAndSharedCleanup() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_trg_shared_live";
+        String table = "base_trg";
+        String audit = "audit_trg";
+        String triggerA = "trg_shared_a";
+        String triggerB = "trg_shared_b";
+        String customFunction = "shared_fn";
+        String canonicalFunction = table + "_" + triggerA + "_fn";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            client.executeSqlSimple(ep.database, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+            client.executeSqlSimple(ep.database, null, "CREATE SCHEMA \"" + schema + "\"");
+            client.executeSqlSimple(ep.database, null, "CREATE TABLE \"" + schema + "\".\"" + table + "\" (id int)");
+            client.executeSqlSimple(ep.database, null, "CREATE TABLE \"" + schema + "\".\"" + audit + "\" (v varchar(20))");
+            client.executeSqlSimple(ep.database, null,
+                    "CREATE FUNCTION \"" + schema + "\".\"" + customFunction + "\"() RETURNS trigger LANGUAGE plpgsql AS $$ "
+                            + "BEGIN INSERT INTO \"" + schema + "\".\"" + audit + "\" (v) VALUES ('x'); RETURN NEW; END; $$");
+            for (String triggerName : List.of(triggerA, triggerB)) {
+                client.executeSqlSimple(ep.database, null,
+                        "CREATE TRIGGER \"" + triggerName + "\" AFTER INSERT ON \"" + schema + "\".\"" + table
+                                + "\" FOR EACH ROW EXECUTE FUNCTION \"" + schema + "\".\"" + customFunction + "\"()");
+            }
+
+            DBTrigger loadedA = load(client, ep.database, schema, table, triggerA);
+            assertNotNull("共享函数触发器 A 应可回读", loadedA);
+            String full = ShellTriggerHelper.fullDefinition(loadedA);
+            assertTrue("完整定义应展示真实函数名: " + full,
+                    full.contains(customFunction) && full.contains("RETURN NEW"));
+
+            String def = loadedA.getDefinition();
+            assertNotNull(def);
+            loadedA.setDefinition(def.replace("'x'", "'y'"));
+            client.alertTable(alertParam(ep.database, schema, table, loadedA));
+            assertEquals("共享函数仍被触发器 B 使用，不应被删除", 1,
+                    functionCount(client, schema, customFunction, audit));
+            assertEquals("触发器 A 应改用新的约定函数", 1,
+                    functionCount(client, schema, canonicalFunction, audit));
+
+            SimpleLiveDbDriver driver = new SimpleLiveDbDriver("kingbase", DBDialect.KINGBASE, client,
+                    ep.database, schema, "\"");
+            driver.execute("INSERT INTO \"" + schema + "\".\"" + table + "\" (id) VALUES (1)");
+            long xCount = ((Number) scalar(driver, "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"" + audit
+                    + "\" WHERE v = 'x'")).longValue();
+            long yCount = ((Number) scalar(driver, "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"" + audit
+                    + "\" WHERE v = 'y'")).longValue();
+            assertEquals("共享函数触发器 B 应继续使用旧函数", 1, xCount);
+            assertEquals("被编辑触发器 A 应使用新函数", 1, yCount);
+
+            DBTrigger deleteA = load(client, ep.database, schema, table, triggerA);
+            deleteA.setDeleted(true);
+            client.alertTable(alertParam(ep.database, schema, table, deleteA));
+            assertEquals("删除 A 后其约定函数应被清理", 0,
+                    functionCount(client, schema, canonicalFunction, audit));
+            assertEquals("共享函数仍被 B 使用，不应被删除", 1,
+                    functionCount(client, schema, customFunction, audit));
+
+            DBTrigger deleteB = load(client, ep.database, schema, table, triggerB);
+            assertNotNull("触发器 B 应仍存在", deleteB);
+            deleteB.setDeleted(true);
+            client.alertTable(alertParam(ep.database, schema, table, deleteB));
+            assertEquals("共享函数无引用后应被清理", 0,
+                    functionCount(client, schema, customFunction, audit));
+        } finally {
+            if (client != null) {
+                try {
+                    client.executeSqlSimple(ep.database, null,
+                            "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+                } catch (Exception ignored) {
+                }
+                closeQuietly(client);
+            }
+        }
+    }
+
+    /**
      * PostgreSQL：触发器使用自定义函数名时，完整定义应展示真实函数名而不是约定的表名_触发器名_fn
      */
     @Test
@@ -458,8 +542,9 @@ public class TriggerFullDefinitionLiveTest {
 
     private static cn.oyzh.fx.db.param.DBTableAlertParam<cn.oyzh.fx.db.table.DBTable> alertParam(
             String database, String schema, String tableName, DBTrigger trigger) {
-        cn.oyzh.easyshell.postgresql.object.PostgresqlTable table =
-                new cn.oyzh.easyshell.postgresql.object.PostgresqlTable();
+        cn.oyzh.fx.db.table.DBTable table = trigger instanceof cn.oyzh.easyshell.kingbase.object.KingbaseTrigger
+                ? new cn.oyzh.easyshell.kingbase.object.KingbaseTable()
+                : new cn.oyzh.easyshell.postgresql.object.PostgresqlTable();
         table.setDbName(database);
         table.setSchema(schema);
         table.setName(tableName);
@@ -478,8 +563,10 @@ public class TriggerFullDefinitionLiveTest {
     }
 
     private static long functionCount(DBClient client, String schema, String functionName, String audit) {
-        SimpleLiveDbDriver driver = new SimpleLiveDbDriver("postgresql", DBDialect.POSTGRESQL, client,
-                "postgres", schema, "\"");
+        boolean kingbase = client instanceof ShellKingbaseClient;
+        SimpleLiveDbDriver driver = new SimpleLiveDbDriver(kingbase ? "kingbase" : "postgresql",
+                kingbase ? DBDialect.KINGBASE : DBDialect.POSTGRESQL, client,
+                kingbase ? "kingbase" : "postgres", schema, "\"");
         Object value = scalar(driver, "SELECT COUNT(*) AS \"V\" FROM pg_proc p JOIN pg_namespace n "
                 + "ON n.oid = p.pronamespace WHERE n.nspname = '" + schema + "' AND p.proname = '"
                 + functionName + "'");

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -83,6 +84,19 @@ public class IndexMethodUniqueLiveMatrixTest {
         String schema = "public";
         runOne("pg", ep, schema, DBDialect.POSTGRESQL,
                 e -> new ShellPostgresqlClient(connect(e, "PostgreSQL")),
+                tb -> "CREATE UNIQUE INDEX \"" + tb + "\" ON \"" + schema + "\".\"QA_IU_T\" (\"NAME\")",
+                tb -> "DROP INDEX \"" + schema + "\".\"" + tb + "\"");
+    }
+
+    @Test
+    public void kingbaseUniqueHash() throws Throwable {
+        Ep ep = new Ep("KINGBASE", h("kingbase.host", "127.0.0.1"), p("kingbase.port", 15433),
+                u("kingbase.user", "system"), pw("kingbase.password", "Kingbase@2026"),
+                d("kingbase.database", "kingbase"));
+        Assume.assumeTrue("Kingbase not reachable", reachable(ep));
+        String schema = "public";
+        runOne("kingbase", ep, schema, DBDialect.KINGBASE,
+                e -> new ShellKingbaseClient(connect(e, "Kingbase")),
                 tb -> "CREATE UNIQUE INDEX \"" + tb + "\" ON \"" + schema + "\".\"QA_IU_T\" (\"NAME\")",
                 tb -> "DROP INDEX \"" + schema + "\".\"" + tb + "\"");
     }

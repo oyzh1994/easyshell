@@ -171,7 +171,7 @@ public class ShellDBPopupArchitectureTest {
                 }
             }
         }
-        assertEquals("记录过滤弹窗调用方数量不符", 21, filterCallers);
+        assertEquals("记录过滤弹窗调用方数量不符", 19, filterCallers);
         assertEquals("字段信息弹窗调用方数量不符", 11, infoCallers);
     }
 

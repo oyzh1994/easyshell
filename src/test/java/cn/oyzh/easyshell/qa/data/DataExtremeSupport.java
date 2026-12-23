@@ -118,7 +118,8 @@ public final class DataExtremeSupport {
         boolean sqlServer = driver.dialect() == DBDialect.SQLSERVER;
         String textType = sqlServer ? "NVARCHAR(4000)" : "VARCHAR(4000)";
         String numberType = db2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)";
-        String timestampType = sqlServer ? "DATETIME2" : "TIMESTAMP";
+        String timestampType = sqlServer ? "DATETIME2"
+                : driver.dialect() == DBDialect.KINGBASE ? "DATETIME" : "TIMESTAMP";
         String primaryKey = "pk_" + table;
         driver.execute("CREATE TABLE " + name + " ("
                 + driver.quote("ID") + " INTEGER NOT NULL, "

@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -58,6 +59,8 @@ import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.schema.ShellKingbaseSchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
@@ -105,6 +108,15 @@ public class InfoSmokeAdditionalLiveTest {
                 ShellPrototype.POSTGRESQL, ShellPostgresqlClient::new, DBDialect.POSTGRESQL, "pg",
                 (c, tree) -> new ShellPostgresqlSchemaTreeItem(
                         ((ShellPostgresqlClient) c).schema(null, "public"), tree),
+                false);
+    }
+
+    @Test
+    public void kingbaseAdditionalInfo() throws Throwable {
+        caseOf("KINGBASE", "127.0.0.1", 15433, "system", "kingbase", "public",
+                ShellPrototype.KINGBASE, ShellKingbaseClient::new, DBDialect.KINGBASE, "kingbase",
+                (c, tree) -> new ShellKingbaseSchemaTreeItem(
+                        ((ShellKingbaseClient) c).schema(null, "public"), tree),
                 false);
     }
 
@@ -521,6 +533,7 @@ public class InfoSmokeAdditionalLiveTest {
                 case ORACLE -> ShellOracleTreeView::new;
                 case DB2 -> ShellDb2TreeView::new;
                 case DAMENG -> ShellDamengTreeView::new;
+                case KINGBASE -> ShellKingbaseTreeView::new;
                 default -> throw new IllegalStateException("no tree for " + dialect);
             };
         }

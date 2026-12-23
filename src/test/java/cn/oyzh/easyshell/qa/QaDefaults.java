@@ -42,6 +42,7 @@ public final class QaDefaults {
             Map.entry("ORACLE11G", new Endpoint("127.0.0.1", 21521, "SYSTEM", "easyshell@2026", "XE")),
             Map.entry("ORACLE23", new Endpoint("127.0.0.1", 31521, "SYSTEM", "easyshell@2026", "FREEPDB1")),
             Map.entry("DAMENG", new Endpoint("127.0.0.1", 15237, "SYSDBA", "SYSDBA", "SYSDBA")),
+            Map.entry("KINGBASE", new Endpoint("127.0.0.1", 15433, "system", "Kingbase@2026", "kingbase")),
             // IPMI 为 UDP 协议，端口需映射到 BMC 报告的 623（SOL 会话按 623 通信）
             Map.entry("IPMI", new Endpoint("127.0.0.1", 623, "ADMIN", "ADMIN", ""))
     );
@@ -60,6 +61,7 @@ public final class QaDefaults {
             Map.entry("ORACLE11G", "oracle.jdbc.OracleDriver"),
             Map.entry("ORACLE23", "oracle.jdbc.OracleDriver"),
             Map.entry("DAMENG", "dm.jdbc.driver.DmDriver"),
+            Map.entry("KINGBASE", "com.kingbase8.Driver"),
             Map.entry("H2", "org.h2.Driver"),
             Map.entry("SQLITE", "org.sqlite.JDBC")
     );

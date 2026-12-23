@@ -65,6 +65,11 @@ public class JdbcProtocolMatrixTest {
     }
 
     @Test
+    public void kingbaseProtocol() throws Throwable {
+        live("KINGBASE", "kingbase", "jdbc:kingbase8://%s:%d/%s", "public", "\"");
+    }
+
+    @Test
     public void mysqlProtocol() throws Throwable {
         live("MYSQL", "mysql", "jdbc:mysql://%s:%d/%s?useSSL=false&allowPublicKeyRetrieval=true",
                 null, "`", "easyshell_mysql_contract_it");

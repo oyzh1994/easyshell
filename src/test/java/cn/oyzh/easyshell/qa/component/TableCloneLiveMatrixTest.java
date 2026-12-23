@@ -17,6 +17,10 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.table.ShellKingbaseTableTreeItem;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
@@ -108,6 +112,26 @@ public class TableCloneLiveMatrixTest {
             Lane lane = new Lane("pg-live", DBDialect.POSTGRESQL, ep.database, schema.name, "\"",
                     ShellPostgresqlTreeView::new,
                     (table, tree) -> new ShellPostgresqlTableTreeItem((PostgresqlTable) table, tree));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void kingbaseTableScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_table_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_table_live CASCADE",
+                "CREATE SCHEMA easyshell_component_table_live");
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("kingbase-live", DBDialect.KINGBASE, ep.database, schema.name, "\"",
+                    ShellKingbaseTreeView::new,
+                    (table, tree) -> new ShellKingbaseTableTreeItem((KingbaseTable) table, tree));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);

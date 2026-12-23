@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -62,6 +64,7 @@ public class DataImportExportLiveMatrixTest {
     public static void setUp() {
         ShellJdbcDriverContext.initialize();
         ShellPostgresqlColumnUtil.init();
+        ShellKingbaseColumnUtil.init();
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
         ShellSqlServerColumnUtil.init();
@@ -83,6 +86,23 @@ public class DataImportExportLiveMatrixTest {
                     "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
                     "CREATE SCHEMA " + schema);
             run(client, new Lane("pg-live", DBDialect.POSTGRESQL, ep.database, schema, "\"", false));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseImportExport() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = ("easyshell_kb_data_ie_live_" + randomSuffix()).toLowerCase(Locale.ROOT);
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database,
+                    "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            run(client, new Lane("kingbase-live", DBDialect.KINGBASE, ep.database, schema, "\"", false));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -240,7 +260,7 @@ public class DataImportExportLiveMatrixTest {
 
     private static void dropTableQuietly(DBClient client, Lane lane, String table) {
         try {
-            String suffix = lane.dialect == DBDialect.POSTGRESQL ? " CASCADE" : "";
+            String suffix = lane.dialect == DBDialect.POSTGRESQL || lane.dialect == DBDialect.KINGBASE ? " CASCADE" : "";
             client.executeSqlSimple(lane.database, lane.schema,
                     "DROP TABLE " + qname(lane, table) + suffix);
         } catch (Exception ignored) {

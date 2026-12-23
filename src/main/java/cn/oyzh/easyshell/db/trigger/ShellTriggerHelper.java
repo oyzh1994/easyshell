@@ -42,7 +42,7 @@ public class ShellTriggerHelper {
      * <p>兼容 CREATE OR REPLACE、EDITIONABLE、DEFINER、TEMP、CONSTRAINT、IF NOT EXISTS、ALTER TRIGGER
      */
     private static final Pattern CREATE_TRIGGER_PATTERN = Pattern.compile(
-            "(?mis)^\\s*(?:CREATE|ALTER)\\s+(?:OR\\s+REPLACE\\s+)?"
+            "(?mis)^\\s*(?:CREATE|ALTER)\\s+(?:OR\\s+(?:REPLACE|ALTER)\\s+)?"
                     + "(?:FORCE\\s+)?"
                     + "(?:EDITIONABLE\\s+|NONEDITIONABLE\\s+)?"
                     + "(?:DEFINER\\s*=\\s*\\S+\\s+)?"

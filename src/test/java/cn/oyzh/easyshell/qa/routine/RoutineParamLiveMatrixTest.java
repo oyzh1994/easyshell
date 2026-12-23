@@ -17,6 +17,10 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseFunction;
+import cn.oyzh.easyshell.kingbase.object.KingbaseProcedure;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRoutineParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
@@ -39,6 +43,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
@@ -94,6 +99,7 @@ public class RoutineParamLiveMatrixTest {
     @BeforeClass
     public static void setUp() {
         ShellJdbcDriverContext.initialize();
+        ShellKingbaseColumnUtil.init();
         ShellPostgresqlColumnUtil.init();
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
@@ -119,6 +125,27 @@ public class RoutineParamLiveMatrixTest {
             run(new Lane(driver, client, ep.database, schema), matrix);
             System.out.println(matrix.render());
             assertFalse("PG 函数过程参数矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseParamScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "Kingbase@2026", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_routine_param_live";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            DbDriver driver = new SimpleLiveDbDriver("kingbase-param", DBDialect.KINGBASE,
+                    client, ep.database, schema, "\"");
+            CoverageMatrix matrix = new CoverageMatrix();
+            run(new Lane(driver, client, ep.database, schema), matrix);
+            System.out.println(matrix.render());
+            assertFalse("Kingbase 函数过程参数矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -339,7 +366,7 @@ public class RoutineParamLiveMatrixTest {
             ScenarioAssert.equals(18L, callFunction(l, fn, "9"), "函数定义变更未生效");
         });
 
-        if (l.dialect == DBDialect.POSTGRESQL) {
+        if (l.dialect == DBDialect.POSTGRESQL || l.dialect == DBDialect.KINGBASE) {
             check(l, matrix, "function-delete-param-design-snapshot",
                     "设计页删除参数对象后保存不会回显", () -> {
                         createFunction(l, uiFn,
@@ -358,10 +385,12 @@ public class RoutineParamLiveMatrixTest {
                                 ShellFunctionTarget.class.getClassLoader(),
                                 new Class<?>[]{ShellFunctionTarget.class},
                                 (proxy, method, args) -> switch (method.getName()) {
-                                    case "newRoutineParam" -> new PostgresqlRoutineParam();
-                                    case "newReturnParam" -> new PostgresqlRoutineParam();
+                                    case "newRoutineParam" -> l.dialect == DBDialect.KINGBASE
+                                            ? new KingbaseRoutineParam() : new PostgresqlRoutineParam();
+                                    case "newReturnParam" -> l.dialect == DBDialect.KINGBASE
+                                            ? new KingbaseRoutineParam() : new PostgresqlRoutineParam();
                                     case "supportRoutineParams" -> true;
-                                    case "getDialect" -> DBDialect.POSTGRESQL;
+                                    case "getDialect" -> l.dialect;
                                     case "applyOriginalFunctionParams" ->
                                             InvocationHandler.invokeDefault(proxy, method, args);
                                     default -> method.isDefault()
@@ -439,7 +468,7 @@ public class RoutineParamLiveMatrixTest {
             });
         }
 
-        if (l.dialect == DBDialect.POSTGRESQL) {
+        if (l.dialect == DBDialect.POSTGRESQL || l.dialect == DBDialect.KINGBASE) {
             st.outParams = new ArrayList<>(List.of(param(l, a, intType(l), null)));
             st.outRet = ret(l, intType(l), null);
             check(l, matrix, "function-param-mode-change", "PG 输入参数改为 OUT 参数后无参调用", () -> {
@@ -504,8 +533,9 @@ public class RoutineParamLiveMatrixTest {
             ScenarioAssert.equals(9L, auditValue(l, audit), "过程删除参数后写入不正确");
         });
 
-        boolean overloadFunctionSupported = l.dialect == DBDialect.DB2 || l.dialect == DBDialect.POSTGRESQL;
-        String functionOverloadScene = l.dialect == DBDialect.POSTGRESQL
+        boolean pgFamily = l.dialect == DBDialect.POSTGRESQL || l.dialect == DBDialect.KINGBASE;
+        boolean overloadFunctionSupported = l.dialect == DBDialect.DB2 || pgFamily;
+        String functionOverloadScene = pgFamily
                 ? "pg-overload-identity-oid" : "db2-overload-specific-name";
         if (overloadFunctionSupported) {
             check(l, matrix, functionOverloadScene, "同名函数重载按定位标识精确定位/修改/删除", () -> {
@@ -558,12 +588,12 @@ public class RoutineParamLiveMatrixTest {
             ScenarioAssert.skip(l.driver, matrix, "db2-overload-specific-name", "capability",
                     "该方言没有 DB2 SPECIFIC NAME 重载定位契约");
         }
-        if (l.dialect != DBDialect.POSTGRESQL) {
+        if (!pgFamily) {
             ScenarioAssert.skip(l.driver, matrix, "pg-overload-identity-oid", "capability",
                     "该方言没有 PostgreSQL OID 重载定位契约");
         }
 
-        if (l.dialect == DBDialect.POSTGRESQL) {
+        if (pgFamily) {
             check(l, matrix, "pg-procedure-overload-identity-oid", "同名过程重载按定位标识精确定位/修改/删除", () -> {
                 String over = "QA_PRO_OVL_" + suffix;
                 List<DBRoutineParam> intParams = List.of(procedureParam(l, a, intType(l), null));
@@ -620,7 +650,7 @@ public class RoutineParamLiveMatrixTest {
                     "该方言没有 PostgreSQL OID 重载定位契约");
         }
 
-        if (l.dialect == DBDialect.POSTGRESQL) {
+        if (pgFamily) {
             check(l, matrix, "pg-create-overload-identity-oid", "新建重载后回读标识精确命中新对象", () -> {
                 String over = "QA_PAR_NEW_OVL_" + suffix;
                 String first = createFunction(l, over, List.of(param(l, a, intType(l), null)),
@@ -691,6 +721,7 @@ public class RoutineParamLiveMatrixTest {
                                           DBRoutineParam ret, String body, String specific) {
         DBFunction function = switch (l.dialect) {
             case POSTGRESQL -> new PostgresqlFunction();
+            case KINGBASE -> new KingbaseFunction();
             case MYSQL -> new MysqlFunction();
             case MARIADB -> new MariadbFunction();
             case SQLSERVER -> new SqlServerFunction();
@@ -719,6 +750,7 @@ public class RoutineParamLiveMatrixTest {
                                             String body) {
         DBProcedure procedure = switch (l.dialect) {
             case POSTGRESQL -> new PostgresqlProcedure();
+            case KINGBASE -> new KingbaseProcedure();
             case MYSQL -> new MysqlProcedure();
             case MARIADB -> new MariadbProcedure();
             case SQLSERVER -> new SqlServerProcedure();
@@ -738,6 +770,7 @@ public class RoutineParamLiveMatrixTest {
     private static DBRoutineParam newParam(Lane l, boolean functionParam) {
         DBRoutineParam param = switch (l.dialect) {
             case POSTGRESQL -> new PostgresqlRoutineParam();
+            case KINGBASE -> new KingbaseRoutineParam();
             case MYSQL -> new MysqlRoutineParam();
             case MARIADB -> new MariadbRoutineParam();
             case SQLSERVER -> new SqlServerRoutineParam();
@@ -898,7 +931,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static Object callFunction(Lane l, String name, String args) {
         String sql = switch (l.dialect) {
-            case POSTGRESQL -> "SELECT \"" + l.schema + "\".\"" + name + "\"(" + args + ") AS \"V\"";
+            case POSTGRESQL, KINGBASE -> "SELECT \"" + l.schema + "\".\"" + name + "\"(" + args + ") AS \"V\"";
             case SQLSERVER -> "SELECT [" + l.schema + "].[" + name + "](" + args + ") AS V";
             case MYSQL, MARIADB -> "SELECT `" + l.database + "`.`" + name + "`(" + args + ") AS V";
             case ORACLE, DAMENG -> "SELECT \"" + l.schema + "\".\"" + name + "\"(" + args + ") AS \"V\" FROM DUAL";
@@ -919,7 +952,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static void callProcedure(Lane l, String name, String args) {
         String sql = switch (l.dialect) {
-            case POSTGRESQL -> "CALL \"" + l.schema + "\".\"" + name + "\"(" + args + ")";
+            case POSTGRESQL, KINGBASE -> "CALL \"" + l.schema + "\".\"" + name + "\"(" + args + ")";
             case SQLSERVER -> "EXEC [" + l.schema + "].[" + name + "]" + (args.isBlank() ? "" : " " + args);
             case MYSQL, MARIADB -> "CALL `" + l.database + "`.`" + name + "`(" + args + ")";
             case ORACLE, DAMENG -> "CALL \"" + l.schema + "\".\"" + name + "\"(" + args + ")";
@@ -931,7 +964,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static String functionBody(Lane l, String expression) {
         return switch (l.dialect) {
-            case POSTGRESQL, ORACLE, DAMENG -> "BEGIN\n RETURN " + expression + ";\nEND;";
+            case POSTGRESQL, KINGBASE, ORACLE, DAMENG -> "BEGIN\n RETURN " + expression + ";\nEND;";
             case MYSQL, MARIADB, SQLSERVER -> "RETURN " + expression + ";";
             case DB2 -> "RETURN " + expression;
             default -> throw new IllegalStateException("未支持的函数体方言: " + l.dialect);
@@ -941,7 +974,7 @@ public class RoutineParamLiveMatrixTest {
     private static String procedureBody(Lane l, String expression, String audit) {
         String ref = auditRef(l, audit);
         return switch (l.dialect) {
-            case POSTGRESQL, ORACLE, DAMENG -> "BEGIN INSERT INTO " + ref + " (V) VALUES (" + expression + "); END;";
+            case POSTGRESQL, KINGBASE, ORACLE, DAMENG -> "BEGIN INSERT INTO " + ref + " (V) VALUES (" + expression + "); END;";
             case MYSQL, MARIADB, SQLSERVER -> "INSERT INTO " + ref + " (V) VALUES (" + expression + ");";
             case DB2 -> "INSERT INTO " + ref + " (V) VALUES (" + expression + ")";
             default -> throw new IllegalStateException("未支持的过程体方言: " + l.dialect);
@@ -950,7 +983,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static String auditRef(Lane l, String audit) {
         return switch (l.dialect) {
-            case POSTGRESQL, SQLSERVER -> l.quote + l.schema + l.quote + "." + l.quote + audit + l.quote;
+            case POSTGRESQL, KINGBASE, SQLSERVER -> l.quote + l.schema + l.quote + "." + l.quote + audit + l.quote;
             case MYSQL, MARIADB -> "`" + l.database + "`.`" + audit + "`";
             case ORACLE, DAMENG -> "\"" + l.schema + "\".\"" + audit.toUpperCase(Locale.ROOT) + "\"";
             case DB2 -> l.schema + "." + audit;
@@ -970,14 +1003,14 @@ public class RoutineParamLiveMatrixTest {
         if (l.dialect == DBDialect.SQLSERVER) {
             return "@" + base.toLowerCase(Locale.ROOT);
         }
-        return l.dialect == DBDialect.POSTGRESQL || l.dialect == DBDialect.MYSQL
+        return l.dialect == DBDialect.POSTGRESQL || l.dialect == DBDialect.KINGBASE || l.dialect == DBDialect.MYSQL
                 || l.dialect == DBDialect.MARIADB
                 ? base.toLowerCase(Locale.ROOT) : base.toUpperCase(Locale.ROOT);
     }
 
     private static String intType(Lane l) {
         return switch (l.dialect) {
-            case POSTGRESQL -> "integer";
+            case POSTGRESQL, KINGBASE -> "integer";
             case ORACLE -> "INTEGER";
             case DAMENG -> "INT";
             default -> "INT";
@@ -986,7 +1019,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static String bigType(Lane l) {
         return switch (l.dialect) {
-            case POSTGRESQL -> "bigint";
+            case POSTGRESQL, KINGBASE -> "bigint";
             case ORACLE -> "NUMBER";
             default -> "BIGINT";
         };
@@ -994,7 +1027,7 @@ public class RoutineParamLiveMatrixTest {
 
     private static String strType(Lane l) {
         return switch (l.dialect) {
-            case POSTGRESQL -> "varchar";
+            case POSTGRESQL, KINGBASE -> "varchar";
             case ORACLE -> "VARCHAR2";
             case DAMENG -> "VARCHAR";
             default -> "VARCHAR";

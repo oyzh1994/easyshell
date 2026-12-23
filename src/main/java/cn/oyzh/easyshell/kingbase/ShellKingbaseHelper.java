@@ -467,12 +467,27 @@ public class ShellKingbaseHelper {
                 || CollectionUtil.isEmpty(columns)) {
             return;
         }
+        // Kingbase 的 INFORMATION_SCHEMA.COLUMNS 不含标准 PG 的 IS_IDENTITY/IS_GENERATED 等列，
+        // 且 SQL Server 兼容模式的 IDENTITY 在 PG_ATTRIBUTE 中记为 ATTIDENTITY='q'，统一查系统目录。
         String sql = """
-                SELECT COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, IS_IDENTITY,
-                       IDENTITY_GENERATION, IS_GENERATED, GENERATION_EXPRESSION
-                FROM INFORMATION_SCHEMA.COLUMNS
-                WHERE TABLE_SCHEMA = ?
-                  AND TABLE_NAME = ?
+                SELECT A.ATTNAME AS COLUMN_NAME,
+                       PG_CATALOG.PG_GET_EXPR(D.ADBIN, D.ADRELID) AS COLUMN_DEFAULT,
+                       CASE WHEN A.ATTNOTNULL THEN 'NO' ELSE 'YES' END AS IS_NULLABLE,
+                       CASE WHEN A.ATTIDENTITY IN ('a', 'd', 'q') THEN 'YES' ELSE 'NO' END AS IS_IDENTITY,
+                       CASE WHEN A.ATTIDENTITY = 'a' THEN 'ALWAYS'
+                            WHEN A.ATTIDENTITY IN ('d', 'q') THEN 'BY DEFAULT'
+                            ELSE 'NO' END AS IDENTITY_GENERATION,
+                       CASE WHEN A.ATTGENERATED = 's' THEN 'ALWAYS' ELSE 'NEVER' END AS IS_GENERATED,
+                       CASE WHEN A.ATTGENERATED = 's'
+                            THEN PG_CATALOG.PG_GET_EXPR(D.ADBIN, D.ADRELID) ELSE NULL END AS GENERATION_EXPRESSION
+                FROM PG_CATALOG.PG_ATTRIBUTE A
+                JOIN PG_CATALOG.PG_CLASS C ON C.OID = A.ATTRELID
+                JOIN PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
+                LEFT JOIN PG_CATALOG.PG_ATTRDEF D ON D.ADRELID = A.ATTRELID AND D.ADNUM = A.ATTNUM
+                WHERE N.NSPNAME = ?
+                  AND C.RELNAME = ?
+                  AND A.ATTNUM > 0
+                  AND NOT A.ATTISDROPPED
                 """;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, schema);
@@ -749,7 +764,7 @@ public class ShellKingbaseHelper {
      */
     public static String dropFunctionIfUnusedSql(String functionFullName) {
         String escaped = functionFullName.replace("'", "''");
-        return "DO $easyshell$ BEGIN "
+        return "DO LANGUAGE plpgsql $easyshell$ BEGIN "
                 + "IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = to_regprocedure('"
                 + escaped + "()')) THEN "
                 + "EXECUTE 'DROP FUNCTION IF EXISTS " + escaped + "();'; "

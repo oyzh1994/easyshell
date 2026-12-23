@@ -42,8 +42,10 @@ public class KingbaseFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerat
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
         // Kingbase 的 CREATE OR REPLACE FUNCTION 不能修改输入参数签名/名称，
         // 参数有变化时先删除旧签名，再创建新函数。
-        if (this.signatureChanged(function)) {
-            this.sqlBuilder.append(this.dropFunctionSql(schema, function)).append("\n");
+        // Kingbase 不允许 DROP 与 CREATE FUNCTION 处于同一执行批次，拆成两条独立语句依次执行。
+        boolean signatureChanged = this.signatureChanged(function);
+        if (signatureChanged) {
+            this.sqlList.add(this.dropFunctionSql(schema, function));
         }
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), this.getDialect()));
@@ -107,6 +109,10 @@ public class KingbaseFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerat
         this.sqlBuilder.append("\nAS $$\n")
                 .append(definition == null ? "" : definition.trim())
                 .append("\n$$;");
+        if (signatureChanged) {
+            this.sqlList.add(this.sqlBuilder.toString());
+            this.sqlBuilder.setLength(0);
+        }
     }
 
     /**

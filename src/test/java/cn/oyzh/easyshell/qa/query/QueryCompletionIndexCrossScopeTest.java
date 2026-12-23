@@ -9,6 +9,9 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.db.data.adapter.KingbaseDataAdapter;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -74,6 +77,33 @@ public class QueryCompletionIndexCrossScopeTest {
                     (cid, sc) -> QueryCompletionIndexSupport.names(
                             ShellPostgresqlQueryUtil.getTables(cid, sc)),
                     (cid, sc) -> ShellPostgresqlQueryUtil.index(cid).scopeOf(sc).isLoaded(),
+                    () -> ddl(fc, ep.database, b, "\""));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + a + "\" CASCADE",
+                    "DROP SCHEMA IF EXISTS \"" + b + "\" CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbase() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue(reachable(ep));
+        String a = ("qci_a_" + suffix()).toLowerCase(Locale.ROOT);
+        String b = ("qci_b_" + suffix()).toLowerCase(Locale.ROOT);
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            final ShellKingbaseClient fc = client;
+            ddl(client, "CREATE SCHEMA \"" + a + "\"");
+            ddl(client, "CREATE SCHEMA \"" + b + "\"");
+            String scopeA = KingbaseDataAdapter.scopeName(ep.database, a);
+            String scopeB = KingbaseDataAdapter.scopeName(ep.database, b);
+            run("kingbase", client, scopeA, scopeB,
+                    (c, sc) -> ShellKingbaseQueryUtil.useScope(fc, sc),
+                    () -> ShellKingbaseQueryUtil.refreshIndex(fc),
+                    (cid, sc) -> QueryCompletionIndexSupport.names(
+                            ShellKingbaseQueryUtil.getTables(cid, sc)),
+                    (cid, sc) -> ShellKingbaseQueryUtil.index(cid).scopeOf(sc).isLoaded(),
                     () -> ddl(fc, ep.database, b, "\""));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + a + "\" CASCADE",
