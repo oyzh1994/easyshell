@@ -18,7 +18,6 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Access 数据导出处理器。
@@ -99,7 +98,7 @@ public class ShellAccessDataExportHandler extends ShellDBDataExportHandler {
             }
             writer.writeHeader();
             if (table.getRecords() != null) {
-                List<AccessRecord> records = (List<AccessRecord>) (List<?>) table.getRecordList();
+                List<AccessRecord> records = table.getRecordList();
                 for (AccessRecord record : records) {
                     this.checkInterrupt();
                     try {

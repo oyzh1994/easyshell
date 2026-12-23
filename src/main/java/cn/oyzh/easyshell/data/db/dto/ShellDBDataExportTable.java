@@ -21,9 +21,8 @@ public class ShellDBDataExportTable extends ShellDataExportTable {
      *
      * @return 记录列表
      */
-    @SuppressWarnings("unchecked")
-    public List<? extends DBRecord> getRecordList() {
+    public <T extends DBRecord> List<T> getRecordList() {
         Object records = this.getRecords();
-        return records == null ? null : (List<? extends DBRecord>) records;
+        return records == null ? null : (List<T>) records;
     }
 }
