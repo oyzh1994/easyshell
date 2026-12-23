@@ -30,6 +30,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.x11.ShellX11Manager;
@@ -245,6 +246,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.H2, ShellH2ColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.KINGBASE, ShellKingbaseColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.ORACLE, ShellOracleColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.SQLSERVER, ShellSqlServerColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.DB2, ShellDb2ColumnUtil::init);

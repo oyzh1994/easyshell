@@ -49,6 +49,7 @@ public class DBDialectContractTest {
         DIALECTS.put("mariadb", "MARIADB");
         DIALECTS.put("oracle", "ORACLE");
         DIALECTS.put("postgresql", "POSTGRESQL");
+        DIALECTS.put("kingbase", "KINGBASE");
         DIALECTS.put("sqlserver", "SQLSERVER");
         DIALECTS.put("db2", "DB2");
         DIALECTS.put("dameng", "DAMENG");

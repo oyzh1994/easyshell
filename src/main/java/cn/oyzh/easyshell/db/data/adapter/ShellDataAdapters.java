@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.fx.db.DBDialect;
@@ -38,6 +39,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter ORACLE = new OracleDataAdapter();
 
     private static final ShellDataAdapter POSTGRESQL = new PostgresqlDataAdapter();
+
+    private static final ShellDataAdapter KINGBASE = new KingbaseDataAdapter();
 
     private static final ShellDataAdapter SQLITE = new SqliteDataAdapter();
 
@@ -82,6 +85,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellPostgresqlClient) {
             return POSTGRESQL;
+        }
+        if (client instanceof ShellKingbaseClient) {
+            return KINGBASE;
         }
         if (client instanceof ShellSqliteClient) {
             return SQLITE;
@@ -131,6 +137,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.POSTGRESQL) {
             return POSTGRESQL;
+        }
+        if (dialect == DBDialect.KINGBASE) {
+            return KINGBASE;
         }
         if (dialect == DBDialect.SQLITE) {
             return SQLITE;
@@ -193,6 +202,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.POSTGRESQL) {
             return ShellPrototype.POSTGRESQL;
+        }
+        if (dialect == DBDialect.KINGBASE) {
+            return ShellPrototype.KINGBASE;
         }
         if (dialect == DBDialect.SQLITE) {
             return ShellPrototype.SQLITE;

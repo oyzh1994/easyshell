@@ -39,9 +39,13 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRecord;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRecordFilter;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
@@ -192,6 +196,7 @@ public final class ShellRecordTargets {
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
             case POSTGRESQL -> new PostgresqlRecord(columns(columns));
+            case KINGBASE -> new KingbaseRecord(columns(columns));
             case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
@@ -214,6 +219,7 @@ public final class ShellRecordTargets {
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();
             case POSTGRESQL -> new PostgresqlRecordFilter();
+            case KINGBASE -> new KingbaseRecordFilter();
             case SQLSERVER -> new SqlServerRecordFilter();
             case H2 -> new H2RecordFilter();
             case SQLITE -> new SQLiteRecordFilter();
@@ -305,6 +311,11 @@ public final class ShellRecordTargets {
             key.init(c, r);
             return key;
         }
+        if (record instanceof KingbaseRecord r && column instanceof KingbaseColumn c) {
+            KingbaseRecordPrimaryKey key = new KingbaseRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
         if (record instanceof SqlServerRecord r && column instanceof SqlServerColumn c) {
             SqlServerRecordPrimaryKey key = new SqlServerRecordPrimaryKey();
             key.init(c, r);
@@ -356,6 +367,9 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof PostgresqlColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof KingbaseColumn c) {
             return c.getComment();
         }
         if (column instanceof SqlServerColumn c) {

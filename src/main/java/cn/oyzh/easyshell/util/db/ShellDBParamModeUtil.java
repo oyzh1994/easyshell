@@ -45,6 +45,10 @@ public class ShellDBParamModeUtil {
                 items.add("OUT");
                 items.add("INOUT");
             }
+            case KINGBASE -> {
+                items.add("OUT");
+                items.add("INOUT");
+            }
             // SQL Server 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
             case SQLSERVER -> items.add("OUT");
             // 达梦/DB2/Oracle：IN/OUT/IN OUT（函数与过程均支持）

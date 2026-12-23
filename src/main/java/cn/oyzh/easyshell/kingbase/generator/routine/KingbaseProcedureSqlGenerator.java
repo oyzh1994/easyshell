@@ -1,0 +1,31 @@
+package cn.oyzh.easyshell.kingbase.generator.routine;
+
+import cn.oyzh.easyshell.kingbase.generator.procedure.KingbaseProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.kingbase.object.KingbaseProcedure;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+
+/**
+ * 存储过程sql生成器
+ *
+ * @author oyzh
+ * @since 2024/08/09
+ */
+public final class KingbaseProcedureSqlGenerator {
+
+    private KingbaseProcedureSqlGenerator() {
+    }
+
+    /**
+     * 生成单条SQL
+     *
+     * @param procedure 存储过程
+     * @return SQL语句
+     */
+    public static String generateSqlSingle(KingbaseProcedure procedure) {
+        DBProcedureCreateParam<KingbaseProcedure> param = new DBProcedureCreateParam<>(null, procedure.getSchema());
+        param.setSchema(procedure.getSchema());
+        param.setProcedure(procedure);
+        return DBProcedureCreateSqlGenerator.generateSqlSingle(param, KingbaseProcedureCreateSqlGenerator.class);
+    }
+}

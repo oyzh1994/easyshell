@@ -28,6 +28,7 @@ import cn.oyzh.easyshell.serial.ShellSerialClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
@@ -143,6 +144,8 @@ public class ShellClientUtil {
             client = new ShellDamengClient(connect);
         } else if (connect.isPostgresqlType()) {
             client = new ShellPostgresqlClient(connect);
+        } else if (connect.isKingbaseType()) {
+            client = new ShellKingbaseClient(connect);
         } else if (connect.isSqlServerType()) {
             client = new ShellSqlServerClient(connect);
         } else if (connect.isOracleType()) {

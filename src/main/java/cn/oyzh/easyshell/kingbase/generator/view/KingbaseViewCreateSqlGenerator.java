@@ -1,0 +1,74 @@
+package cn.oyzh.easyshell.kingbase.generator.view;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.kingbase.object.KingbaseView;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.util.DBUtil;
+
+import java.util.List;
+
+/**
+ * Kingbase创建视图SQL生成器
+ *
+ * @author oyzh
+ * @since 2026-11-06
+ */
+public class KingbaseViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
+    public KingbaseViewCreateSqlGenerator( ) {
+        super(DBDialect.KINGBASE);
+    }
+
+    /**
+     * 生成SQL片段
+     *
+     * @param param 创建视图参数
+     */
+    @Override
+    protected void generateInner(DBViewCreateParam<?> param) {
+        KingbaseView view = (KingbaseView) param.getView();
+        String schema = param.getSchema();
+        String viewName = param.getViewName();
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
+
+        this.sqlBuilder.append("CREATE OR REPLACE VIEW ");
+        this.sqlBuilder.append(viewFullName);
+        // Kingbase 15+ 通过 security_invoker 控制视图权限继承，选项位于AS之前；
+        // 空值不写入选项，表示使用服务端默认值
+        if (StringUtil.containsIgnoreCase(view.getSecurityType(), "INVOKER")) {
+            this.sqlBuilder.append("\nWITH (security_invoker = true)");
+        } else if (StringUtil.containsIgnoreCase(view.getSecurityType(), "DEFINER")) {
+            this.sqlBuilder.append("\nWITH (security_invoker = false)");
+        }
+        this.sqlBuilder.append(" AS \n")
+                .append(this.normalizeDefinition(view.getDefinition()));
+        // Kingbase不支持 WITH READ ONLY，视图是否可更新由视图定义决定
+        this.sqlBuilder.append(";");
+
+        // 注释
+        if (StringUtil.isNotBlank(view.getComment())) {
+            StringBuilder builder = new StringBuilder();
+            builder.append("COMMENT ON VIEW ")
+                    .append(viewFullName)
+                    .append(" IS ")
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect()))
+                    .append(";");
+            this.sqlList.add(builder.toString());
+        }
+    }
+
+    /**
+     * 规范化视图定义，移除末尾分号，避免重复
+     *
+     * @param definition 视图定义
+     * @return 视图定义
+     */
+    private String normalizeDefinition(String definition) {
+        String sql = definition == null ? "" : definition.trim();
+        while (sql.endsWith(";")) {
+            sql = sql.substring(0, sql.length() - 1).trim();
+        }
+        return sql;
+    }
+}

@@ -14,7 +14,9 @@ import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureCreateSqlGenera
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.procedure.KingbaseProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.procedure.KingbaseProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
 import cn.oyzh.common.util.StringUtil;
@@ -66,7 +68,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
 
                     END
                     """;
-            case POSTGRESQL, ORACLE, SQLSERVER, DB2, DAMENG -> """
+            case POSTGRESQL, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
 
@@ -180,6 +182,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case MYSQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MysqlProcedureCreateSqlGenerator.class);
             case MARIADB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MariadbProcedureCreateSqlGenerator.class);
             case POSTGRESQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PostgresqlProcedureCreateSqlGenerator.class);
+            case KINGBASE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, KingbaseProcedureCreateSqlGenerator.class);
             case ORACLE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OracleProcedureCreateSqlGenerator.class);
             case SQLSERVER -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
             case DB2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, Db2ProcedureCreateSqlGenerator.class);
@@ -200,6 +203,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case MYSQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MysqlProcedureAlertSqlGenerator.class);
             case MARIADB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MariadbProcedureAlertSqlGenerator.class);
             case POSTGRESQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PostgresqlProcedureAlertSqlGenerator.class);
+            case KINGBASE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, KingbaseProcedureAlertSqlGenerator.class);
             case ORACLE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OracleProcedureAlertSqlGenerator.class);
             case SQLSERVER -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, SqlServerProcedureAlertSqlGenerator.class);
             case DB2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, Db2ProcedureAlertSqlGenerator.class);
