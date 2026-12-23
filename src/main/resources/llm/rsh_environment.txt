@@ -1,0 +1,10 @@
+## Rsh 环境
+连接名称：{name}
+协议类型：{type}
+目标主机：{host}
+端口：{port}
+登录用户：{user}
+连接状态：{state}
+字符集：{charset}
+代理：{proxy}
+最大命令超时（秒）：{maxCommandTimeoutSeconds}

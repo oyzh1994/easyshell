@@ -1,0 +1,11 @@
+## Mosh 环境
+连接名称：{name}
+协议类型：{type}
+目标主机：{host}
+端口：{port}
+登录用户：{user}
+认证方式：{authMethod}
+连接状态：{state}
+Mosh 密钥已配置：{hasMoshKey}
+SSH 命令通道可用：{sshExecAvailable}
+最大命令超时（秒）：{maxCommandTimeoutSeconds}

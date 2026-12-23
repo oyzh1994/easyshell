@@ -1,12 +1,17 @@
 package cn.oyzh.easyshell.tabs.mosh;
-import java.util.Locale;
 
+import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.mosh.ShellMoshClient;
+import cn.oyzh.easyshell.mosh.ShellMoshLLMTools;
 import cn.oyzh.easyshell.tabs.ShellTermTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
+
+import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * mosh标签页
@@ -14,7 +19,12 @@ import javafx.scene.Cursor;
  * @author oyzh
  * @since 2025-03-04
  */
-public class ShellMoshTab extends ShellTermTab {
+public class ShellMoshTab extends ShellTermTab implements LLMTabCapability {
+
+    /**
+     * 标签页标识
+     */
+    private final String tabId = UUIDUtil.uuidSimple();
 
     //public ShellMoshTab(ShellConnect connect) {
     //    this.init(connect);
@@ -67,6 +77,26 @@ public class ShellMoshTab extends ShellTermTab {
     public void runSnippet(String content) throws Exception {
         this.controller().runSnippet(content);
     }
+
+    @Override
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    @Override
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellMoshLLMTools> getToolsFunc() {
+        return () -> {
+            ShellMoshLLMTools llmTools = new ShellMoshLLMTools();
+            llmTools.setClient(this.controller().getClient());
+            return llmTools;
+        };
+    }
+
     /**
      * 创建实例
      *

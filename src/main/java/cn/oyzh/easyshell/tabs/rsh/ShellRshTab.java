@@ -1,12 +1,17 @@
 package cn.oyzh.easyshell.tabs.rsh;
-import java.util.Locale;
 
+import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.rsh.ShellRshClient;
+import cn.oyzh.easyshell.rsh.ShellRshLLMTools;
 import cn.oyzh.easyshell.tabs.ShellTermTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
+
+import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * rsh tab
@@ -14,7 +19,12 @@ import javafx.scene.Cursor;
  * @author oyzh
  * @since 2025-03-04
  */
-public class ShellRshTab extends ShellTermTab {
+public class ShellRshTab extends ShellTermTab implements LLMTabCapability {
+
+    /**
+     * 标签页标识
+     */
+    private final String tabId = UUIDUtil.uuidSimple();
 
     //public ShellRshTab(ShellConnect connect) {
     //    this.init(connect);
@@ -71,6 +81,26 @@ public class ShellRshTab extends ShellTermTab {
     public void runSnippet(String content) throws Exception {
         this.controller().runSnippet(content);
     }
+
+    @Override
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    @Override
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellRshLLMTools> getToolsFunc() {
+        return () -> {
+            ShellRshLLMTools llmTools = new ShellRshLLMTools();
+            llmTools.setClient(this.controller().getClient());
+            return llmTools;
+        };
+    }
+
     /**
      * 创建rsh标签页
      *

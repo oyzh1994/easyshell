@@ -19,8 +19,11 @@ contentSafeWrites: create terminal snippet, create saved query
 contentSafeReads: terminal snippet content, saved query content by id, file/Redis/ZooKeeper favorite metadata, LLM provider metadata, LLM session metadata
 projectDataInventories: keys, groups, snippets, queries, connections, file/Redis/ZooKeeper favorites, LLM providers, sessions, authorization configs, history
 projectDataRestrictions: HTTP workspace tools may create, update, and delete local HTTP collections, requests, environments, settings, and request scripts; other project data does not allow deletion, destructive import/export, or credential mutation through LLM tools
-protocolInspection: SSH host/process/Docker info, SQL schema/table/view/DDL/index/explain, MongoDB database/collection/bucket/function/user info, Redis server/key metadata, ZooKeeper node data/stat/ACL, complete HTTP workspace definitions and response status, file connection metadata
+protocolInspection: SSH host/process/Docker info, SQL schema/table/view/DDL/index/explain, MongoDB database/collection/bucket/function/user info, Redis server/key metadata, ZooKeeper node data/stat/ACL, complete HTTP workspace definitions and response status, file connection metadata, rsh/mosh connection metadata and execution availability
 localCommandExecution: direct host commands, working directories, timeouts, exit codes, stdout, stderr
 wslExecution: WSL distribution shell, user selection, working directories, timeouts, exit codes, stdout, stderr
+rshExecution: non-interactive remote commands over independent Rsh connections, merged output, default and explicit timeouts, output limits
+moshInspection: Mosh connection metadata, SSH exec availability and mosh key presence without exposing secrets
+moshExecution: remote commands over independent SSH exec connections for Mosh connections with SSH credentials, timeouts and output limits
 ipmiInspection: BMC device ID, chassis status, sensors, FRU, SEL, boot options, watchdog, LAN configuration, users, DCMI capabilities/power/temperature, POH, restart cause, SEL time, self-test
 ipmiControl: chassis power control, identify LED, boot device selection, SEL clear, BMC time sync, BMC cold/warm reset, watchdog configuration, raw IPMI commands
