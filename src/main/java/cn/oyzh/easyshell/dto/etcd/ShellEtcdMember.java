@@ -2,8 +2,9 @@ package cn.oyzh.easyshell.dto.etcd;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.cluster.Member;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,30 +42,64 @@ public class ShellEtcdMember {
     private boolean learner;
 
     /**
-     * 解析集群成员
+     * 由gRPC集群成员转换
      *
-     * @param json 响应json
+     * @param source 集群成员
      * @return 集群成员
      */
-    public static ShellEtcdMember parse(JSONObject json) {
-        if (json == null) {
+    public static ShellEtcdMember from(Member source) {
+        if (source == null) {
             return null;
         }
         ShellEtcdMember member = new ShellEtcdMember();
-        member.id = json.getString("ID");
-        member.name = json.getString("name");
-        member.peerURLs = json.getList("peerURLs", String.class);
-        member.clientURLs = json.getList("clientURLs", String.class);
-        if (member.peerURLs == null) {
-            member.peerURLs = new ArrayList<>();
+        member.id = Long.toUnsignedString(source.getId());
+        member.name = source.getName();
+        member.peerURLs = new ArrayList<>();
+        if (source.getPeerURIs() != null) {
+            for (URI uri : source.getPeerURIs()) {
+                if (uri != null) {
+                    member.peerURLs.add(uri.toString());
+                }
+            }
         }
-        if (member.clientURLs == null) {
-            member.clientURLs = new ArrayList<>();
+        member.clientURLs = new ArrayList<>();
+        if (source.getClientURIs() != null) {
+            for (URI uri : source.getClientURIs()) {
+                if (uri != null) {
+                    member.clientURLs.add(uri.toString());
+                }
+            }
         }
-        member.learner = json.getBooleanValue("isLearner");
+        member.learner = source.isLearner();
         return member;
     }
 
+    // 已由 from(Member) 取代（HTTP/JSON 网关改为 jetcd gRPC 响应映射）
+    // /**
+    //  * 解析集群成员
+    //  *
+    //  * @param json 响应json
+    //  * @return 集群成员
+    //  */
+    // public static ShellEtcdMember parse(JSONObject json) {
+    //     if (json == null) {
+    //         return null;
+    //     }
+    //     ShellEtcdMember member = new ShellEtcdMember();
+    //     member.id = json.getString("ID");
+    //     member.name = json.getString("name");
+    //     member.peerURLs = json.getList("peerURLs", String.class);
+    //     member.clientURLs = json.getList("clientURLs", String.class);
+    //     if (member.peerURLs == null) {
+    //         member.peerURLs = new ArrayList<>();
+    //     }
+    //     if (member.clientURLs == null) {
+    //         member.clientURLs = new ArrayList<>();
+    //     }
+    //     member.learner = json.getBooleanValue("isLearner");
+    //     return member;
+    // }
+    //
     /**
      * 获取成员id
      *

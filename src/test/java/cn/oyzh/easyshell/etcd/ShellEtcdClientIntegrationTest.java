@@ -192,10 +192,8 @@ public class ShellEtcdClientIntegrationTest {
         assertTrue(ttl.getTtl() > 0 && ttl.getTtl() <= 60);
         assertEquals(60, ttl.getGrantedTtl());
         assertEquals(1, ttl.getKeys().size());
-        assertEquals(ShellEtcdUtil.encode(ShellEtcdUtil.bytes(key)), ttl.getKeys().get(0));
-        // 租约列表
-        List<ShellEtcdLease> leases = this.client.leases();
-        assertTrue(leases.stream().anyMatch(l -> lease.getId().equals(l.getId())));
+        // jetcd 的 TimeToLive 直接返回原始键文本；租约列表能力（LeaseLeases RPC）jetcd 未开放，已移除
+        assertEquals(key, ttl.getKeys().get(0));
         // 续期
         ShellEtcdLease kept = this.client.keepAlive(lease.getId());
         assertNotNull(kept);
@@ -404,31 +402,28 @@ public class ShellEtcdClientIntegrationTest {
     }
 
     /**
-     * 自定义网关前缀应可对真实服务端生效
+     * 历史版本保存的网关前缀扩展字段应被忽略，连接照常可用
+     * （旧实现见归档的 ShellEtcdOptions；etcd 协议已改为 jetcd gRPC 外置驱动，不再有网关前缀）
      */
     @Test
-    public void testApiPrefixOverride() {
+    public void testLegacyApiPrefixIsIgnored() {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.ETCD);
-        connect.setName("etcd-prefix-test");
+        connect.setName("etcd-legacy-extras-test");
         connect.setHost("127.0.0.1:2379");
-        ShellEtcdOptions.setApiPrefix(connect, "v3/");
-        assertEquals("/v3", ShellEtcdOptions.getApiPrefix(connect));
-        ShellEtcdOptions.setApiPrefix(connect, "  ");
-        assertEquals("/v3", ShellEtcdOptions.getApiPrefix(connect));
-        ShellEtcdOptions.setApiPrefix(connect, "v3/");
-        ShellEtcdClient prefixClient = new ShellEtcdClient(connect);
-        String key = PREFIX + "prefix/key";
+        connect.putExtra("etcdApiPrefix", "/custom");
+        ShellEtcdClient legacyClient = new ShellEtcdClient(connect);
+        String key = PREFIX + "legacy/key";
         try {
-            prefixClient.start(3000);
-            assertTrue(prefixClient.isConnected());
-            prefixClient.put(key, "prefixed".getBytes(StandardCharsets.UTF_8), null);
-            ShellEtcdKV kv = prefixClient.get(key);
+            legacyClient.start(3000);
+            assertTrue(legacyClient.isConnected());
+            legacyClient.put(key, "legacy".getBytes(StandardCharsets.UTF_8), null);
+            ShellEtcdKV kv = legacyClient.get(key);
             assertNotNull(kv);
-            assertEquals("prefixed", kv.valueText());
-            assertEquals(1, prefixClient.delete(key));
+            assertEquals("legacy", kv.valueText());
+            assertEquals(1, legacyClient.delete(key));
         } finally {
-            prefixClient.close();
+            legacyClient.close();
         }
     }
 

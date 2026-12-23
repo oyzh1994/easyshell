@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dto.etcd;
 
-import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.maintenance.StatusResponse;
 
 /**
  * etcd端点状态
@@ -56,28 +56,52 @@ public class ShellEtcdStatus {
     private boolean learner;
 
     /**
-     * 解析端点状态
+     * 由gRPC端点状态转换
      *
-     * @param json 响应json
+     * @param status 端点状态
      * @return 端点状态
      */
-    public static ShellEtcdStatus parse(JSONObject json) {
-        ShellEtcdStatus status = new ShellEtcdStatus();
-        if (json == null) {
-            return status;
+    public static ShellEtcdStatus from(StatusResponse status) {
+        ShellEtcdStatus result = new ShellEtcdStatus();
+        if (status == null) {
+            return result;
         }
-        status.header = ShellEtcdHeader.parse(json.getJSONObject("header"));
-        status.version = json.getString("version");
-        status.dbSize = json.getLongValue("dbSize");
-        status.dbSizeInUse = json.getLongValue("dbSizeInUse");
-        status.leader = json.getString("leader");
-        status.raftIndex = json.getLongValue("raftIndex");
-        status.raftTerm = json.getLongValue("raftTerm");
-        status.raftAppliedIndex = json.getLongValue("raftAppliedIndex");
-        status.learner = json.getBooleanValue("isLearner");
-        return status;
+        result.header = ShellEtcdHeader.from(status.getHeader());
+        result.version = status.getVersion();
+        result.dbSize = status.getDbSize();
+        result.dbSizeInUse = status.getDbSizeInUse();
+        result.leader = Long.toUnsignedString(status.getLeader());
+        result.raftIndex = status.getRaftIndex();
+        result.raftTerm = status.getRaftTerm();
+        result.raftAppliedIndex = status.getRaftAppliedIndex();
+        result.learner = status.isLearner();
+        return result;
     }
 
+    // 已由 from(StatusResponse) 取代（HTTP/JSON 网关改为 jetcd gRPC 响应映射）
+    // /**
+    //  * 解析端点状态
+    //  *
+    //  * @param json 响应json
+    //  * @return 端点状态
+    //  */
+    // public static ShellEtcdStatus parse(JSONObject json) {
+    //     ShellEtcdStatus status = new ShellEtcdStatus();
+    //     if (json == null) {
+    //         return status;
+    //     }
+    //     status.header = ShellEtcdHeader.parse(json.getJSONObject("header"));
+    //     status.version = json.getString("version");
+    //     status.dbSize = json.getLongValue("dbSize");
+    //     status.dbSizeInUse = json.getLongValue("dbSizeInUse");
+    //     status.leader = json.getString("leader");
+    //     status.raftIndex = json.getLongValue("raftIndex");
+    //     status.raftTerm = json.getLongValue("raftTerm");
+    //     status.raftAppliedIndex = json.getLongValue("raftAppliedIndex");
+    //     status.learner = json.getBooleanValue("isLearner");
+    //     return status;
+    // }
+    //
     /**
      * 获取响应头
      *

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.dto.etcd;
 
 import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.maintenance.StatusResponse;
 
 /**
  * etcd版本信息
@@ -33,6 +34,20 @@ public class ShellEtcdVersion {
         }
         version.serverVersion = json.getString("etcdserver");
         version.clusterVersion = json.getString("etcdcluster");
+        return version;
+    }
+
+    /**
+     * 由gRPC端点状态转换（仅服务端版本）
+     *
+     * @param status 端点状态
+     * @return 版本信息
+     */
+    public static ShellEtcdVersion from(StatusResponse status) {
+        ShellEtcdVersion version = new ShellEtcdVersion();
+        if (status != null) {
+            version.serverVersion = status.getVersion();
+        }
         return version;
     }
 

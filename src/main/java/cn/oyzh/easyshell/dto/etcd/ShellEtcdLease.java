@@ -1,7 +1,11 @@
 package cn.oyzh.easyshell.dto.etcd;
 
-import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.ByteSequence;
+import io.etcd.jetcd.lease.LeaseGrantResponse;
+import io.etcd.jetcd.lease.LeaseKeepAliveResponse;
+import io.etcd.jetcd.lease.LeaseTimeToLiveResponse;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,57 +38,117 @@ public class ShellEtcdLease {
     private List<String> keys = new ArrayList<>();
 
     /**
-     * 解析租约授予结果
+     * 由租约授予结果转换
      *
-     * @param json 响应json
+     * @param response 租约授予响应
      * @return 租约
      */
-    public static ShellEtcdLease parseGrant(JSONObject json) {
+    public static ShellEtcdLease fromGrant(LeaseGrantResponse response) {
         ShellEtcdLease lease = new ShellEtcdLease();
-        if (json == null) {
+        if (response == null) {
             return lease;
         }
-        lease.id = json.getString("ID");
-        lease.ttl = json.getLongValue("TTL");
+        lease.id = Long.toUnsignedString(response.getID());
+        lease.ttl = response.getTTL();
         lease.grantedTtl = lease.ttl;
         return lease;
     }
 
     /**
-     * 解析租约续期结果
+     * 由租约续期结果转换
      *
-     * @param json 响应json
+     * @param response 租约续期响应
      * @return 租约
      */
-    public static ShellEtcdLease parseKeepAlive(JSONObject json) {
-        if (json == null) {
+    public static ShellEtcdLease fromKeepAlive(LeaseKeepAliveResponse response) {
+        if (response == null) {
             return null;
         }
-        JSONObject result = json.getJSONObject("result");
-        return parseGrant(result == null ? json : result);
+        ShellEtcdLease lease = new ShellEtcdLease();
+        lease.id = Long.toUnsignedString(response.getID());
+        lease.ttl = response.getTTL();
+        lease.grantedTtl = lease.ttl;
+        return lease;
     }
 
     /**
-     * 解析租约存活时间结果
+     * 由租约存活时间结果转换
      *
-     * @param json 响应json
+     * @param response 租约存活时间响应
      * @return 租约
      */
-    public static ShellEtcdLease parseTimeToLive(JSONObject json) {
+    public static ShellEtcdLease fromTimeToLive(LeaseTimeToLiveResponse response) {
         ShellEtcdLease lease = new ShellEtcdLease();
-        if (json == null) {
+        if (response == null) {
             return lease;
         }
-        lease.id = json.getString("ID");
-        lease.ttl = json.getLongValue("TTL");
-        lease.grantedTtl = json.getLongValue("grantedTTL");
-        List<String> keys = json.getList("keys", String.class);
+        lease.id = Long.toUnsignedString(response.getID());
+        lease.ttl = response.getTTL();
+        lease.grantedTtl = response.getGrantedTTL();
+        List<ByteSequence> keys = response.getKeys();
         if (keys != null) {
-            lease.keys = keys;
+            for (ByteSequence key : keys) {
+                if (key != null) {
+                    lease.keys.add(key.toString(StandardCharsets.UTF_8));
+                }
+            }
         }
         return lease;
     }
 
+    // 已由 fromGrant/fromKeepAlive/fromTimeToLive 取代（HTTP/JSON 网关改为 jetcd gRPC 响应映射）
+    // /**
+    //  * 解析租约授予结果
+    //  *
+    //  * @param json 响应json
+    //  * @return 租约
+    //  */
+    // public static ShellEtcdLease parseGrant(JSONObject json) {
+    //     ShellEtcdLease lease = new ShellEtcdLease();
+    //     if (json == null) {
+    //         return lease;
+    //     }
+    //     lease.id = json.getString("ID");
+    //     lease.ttl = json.getLongValue("TTL");
+    //     lease.grantedTtl = lease.ttl;
+    //     return lease;
+    // }
+    //
+    // /**
+    //  * 解析租约续期结果
+    //  *
+    //  * @param json 响应json
+    //  * @return 租约
+    //  */
+    // public static ShellEtcdLease parseKeepAlive(JSONObject json) {
+    //     if (json == null) {
+    //         return null;
+    //     }
+    //     JSONObject result = json.getJSONObject("result");
+    //     return parseGrant(result == null ? json : result);
+    // }
+    //
+    // /**
+    //  * 解析租约存活时间结果
+    //  *
+    //  * @param json 响应json
+    //  * @return 租约
+    //  */
+    // public static ShellEtcdLease parseTimeToLive(JSONObject json) {
+    //     ShellEtcdLease lease = new ShellEtcdLease();
+    //     if (json == null) {
+    //         return lease;
+    //     }
+    //     lease.id = json.getString("ID");
+    //     lease.ttl = json.getLongValue("TTL");
+    //     lease.grantedTtl = json.getLongValue("grantedTTL");
+    //     List<String> keys = json.getList("keys", String.class);
+    //     if (keys != null) {
+    //         lease.keys = keys;
+    //     }
+    //     return lease;
+    // }
+    //
     /**
      * 获取租约id
      *

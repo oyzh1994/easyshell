@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.dto.etcd;
 
-import cn.oyzh.easyshell.etcd.ShellEtcdUtil;
-import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.KeyValue;
 
 import java.nio.charset.StandardCharsets;
 
@@ -44,25 +43,46 @@ public class ShellEtcdKV {
     private String lease;
 
     /**
-     * 解析键值对
+     * 由gRPC键值转换
      *
-     * @param json 响应json
+     * @param kv 键值
      * @return 键值对
      */
-    public static ShellEtcdKV parse(JSONObject json) {
-        if (json == null) {
+    public static ShellEtcdKV from(KeyValue kv) {
+        if (kv == null) {
             return null;
         }
-        ShellEtcdKV kv = new ShellEtcdKV();
-        kv.key = ShellEtcdUtil.decode(json.getString("key"));
-        kv.value = ShellEtcdUtil.decode(json.getString("value"));
-        kv.createRevision = json.getLongValue("create_revision");
-        kv.modRevision = json.getLongValue("mod_revision");
-        kv.version = json.getLongValue("version");
-        kv.lease = json.getString("lease");
-        return kv;
+        ShellEtcdKV item = new ShellEtcdKV();
+        item.key = kv.getKey() == null ? new byte[0] : kv.getKey().getBytes();
+        item.value = kv.getValue() == null ? new byte[0] : kv.getValue().getBytes();
+        item.createRevision = kv.getCreateRevision();
+        item.modRevision = kv.getModRevision();
+        item.version = kv.getVersion();
+        item.lease = kv.getLease() == 0 ? null : Long.toUnsignedString(kv.getLease());
+        return item;
     }
 
+    // 已由 from(KeyValue) 取代（HTTP/JSON 网关改为 jetcd gRPC 响应映射）
+    // /**
+    //  * 解析键值对
+    //  *
+    //  * @param json 响应json
+    //  * @return 键值对
+    //  */
+    // public static ShellEtcdKV parse(JSONObject json) {
+    //     if (json == null) {
+    //         return null;
+    //     }
+    //     ShellEtcdKV kv = new ShellEtcdKV();
+    //     kv.key = ShellEtcdUtil.decode(json.getString("key"));
+    //     kv.value = ShellEtcdUtil.decode(json.getString("value"));
+    //     kv.createRevision = json.getLongValue("create_revision");
+    //     kv.modRevision = json.getLongValue("mod_revision");
+    //     kv.version = json.getLongValue("version");
+    //     kv.lease = json.getString("lease");
+    //     return kv;
+    // }
+    //
     /**
      * 获取键（原始字节）
      *

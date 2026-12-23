@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dto.etcd;
 
-import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.Response;
 
 /**
  * etcd响应头
@@ -31,23 +31,42 @@ public class ShellEtcdHeader {
     private long raftTerm;
 
     /**
-     * 解析响应头
+     * 由gRPC响应头转换
      *
-     * @param json 响应json
+     * @param header 响应头
      * @return 响应头
      */
-    public static ShellEtcdHeader parse(JSONObject json) {
-        if (json == null) {
+    public static ShellEtcdHeader from(Response.Header header) {
+        if (header == null) {
             return null;
         }
-        ShellEtcdHeader header = new ShellEtcdHeader();
-        header.clusterId = json.getString("cluster_id");
-        header.memberId = json.getString("member_id");
-        header.revision = json.getLongValue("revision");
-        header.raftTerm = json.getLongValue("raft_term");
-        return header;
+        ShellEtcdHeader result = new ShellEtcdHeader();
+        result.clusterId = Long.toUnsignedString(header.getClusterId());
+        result.memberId = Long.toUnsignedString(header.getMemberId());
+        result.revision = header.getRevision();
+        result.raftTerm = header.getRaftTerm();
+        return result;
     }
 
+    // 已由 from(Response.Header) 取代（HTTP/JSON 网关改为 jetcd gRPC 响应映射）
+    // /**
+    //  * 解析响应头
+    //  *
+    //  * @param json 响应json
+    //  * @return 响应头
+    //  */
+    // public static ShellEtcdHeader parse(JSONObject json) {
+    //     if (json == null) {
+    //         return null;
+    //     }
+    //     ShellEtcdHeader header = new ShellEtcdHeader();
+    //     header.clusterId = json.getString("cluster_id");
+    //     header.memberId = json.getString("member_id");
+    //     header.revision = json.getLongValue("revision");
+    //     header.raftTerm = json.getLongValue("raft_term");
+    //     return header;
+    // }
+    //
     /**
      * 获取集群id
      *

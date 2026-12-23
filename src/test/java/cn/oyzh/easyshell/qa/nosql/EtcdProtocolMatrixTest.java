@@ -8,7 +8,6 @@ import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
 import cn.oyzh.easyshell.etcd.ShellEtcdClient;
-import cn.oyzh.easyshell.etcd.ShellEtcdUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -401,7 +400,7 @@ public class EtcdProtocolMatrixTest {
         String prefix = prefix();
         String key = prefix + "ttl/key";
         try {
-            NoSqlSupport.checkThrows(ID, MATRIX, "lease-lifecycle", "grantLease/put带租约/timeToLive/leases/keepAlive/revokeLease", () -> {
+            NoSqlSupport.checkThrows(ID, MATRIX, "lease-lifecycle", "grantLease/put带租约/timeToLive/keepAlive/revokeLease", () -> {
                 ShellEtcdLease lease = client.grantLease(60);
                 assertNotNull("租约 ID 不应为空", lease.getId());
                 assertEquals("授予的 TTL 应一致", 60, lease.getTtl());
@@ -415,9 +414,7 @@ public class EtcdProtocolMatrixTest {
                 assertTrue("剩余 TTL 应在 (0, 60]", ttl.getTtl() > 0 && ttl.getTtl() <= 60);
                 assertEquals("授予 TTL 应回读一致", 60, ttl.getGrantedTtl());
                 assertEquals("租约应关联 1 个键", 1, ttl.getKeys().size());
-                assertEquals("关联键应为 base64 编码", ShellEtcdUtil.encode(ShellEtcdUtil.bytes(key)), ttl.getKeys().get(0));
-                List<ShellEtcdLease> leases = client.leases();
-                assertTrue("租约列表应包含新租约", leases.stream().anyMatch(l -> lease.getId().equals(l.getId())));
+                assertEquals("关联键应为原始键文本", key, ttl.getKeys().get(0));
                 ShellEtcdLease kept = client.keepAlive(lease.getId());
                 assertNotNull("续期结果不应为空", kept);
                 assertEquals("续期租约 ID 应一致", lease.getId(), kept.getId());

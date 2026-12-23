@@ -38,6 +38,12 @@
         <smbj.version>0.15.0</smbj.version>
         <jedis.version>8.1.0</jedis.version>
         <valkey.version>5.5.0</valkey.version>
+        <!-- etcd客户端（etcd 协议驱动）：取 Maven 中央仓库最新版本 -->
+        <etcd.version>0.8.8</etcd.version>
+        <!-- netty 统一版本：jetcd 0.8.8 的 grpc-netty 1.84.0 依赖 netty 4.2.x（netty-codec-http2/netty-codec-base 4.2.16）；
+             VNC（jfxvnc）原先锁定 4.1.142，两者混用会因 4.2 新类缺失在运行期 NoClassDefFoundError，
+             故全工程统一到 4.2.16.Final，jfxvnc 驱动清单同步（见 drivers.json 与 VNCExternalDriverDeclarationTest） -->
+        <netty.version>4.2.16.Final</netty.version>
         <!-- 锁定 -->
         <!-- <mysql.jdbc.version>8.0.33</mysql.jdbc.version> -->
         <mysql.jdbc.version>26.10.0</mysql.jdbc.version>
@@ -89,6 +95,19 @@
             <url>https://mirrors.tencent.com/nexus/repository/maven-public/</url>
         </repository>
     </repositories>
+
+    <!-- 依赖版本管理：netty 必须整套同一版本，否则 grpc-netty 4.2 的类会命中 4.1 的旧类库 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- xserver开始 -->
@@ -553,6 +572,14 @@
             <groupId>io.valkey</groupId>
             <artifactId>valkey-java</artifactId>
             <version>${valkey.version}</version>
+        </dependency>
+
+        <!-- etcd客户端（etcd 协议驱动）：官方 Java 客户端 jetcd，开发态随构建类路径，发行包由 excludes 剪掉 -->
+        <!-- https://mvnrepository.com/artifact/io.etcd/jetcd-core -->
+        <dependency>
+            <groupId>io.etcd</groupId>
+            <artifactId>jetcd-core</artifactId>
+            <version>${etcd.version}</version>
         </dependency>
 
         <!-- javax.annotation-api：生产代码和发布包无引用；仅测试链路 base-pkg -> maven-core -> sisu.inject 使用 -->
@@ -1224,6 +1251,101 @@
                         <exclude>
                             <groupId>io.netty</groupId>
                             <artifactId>netty-handler-proxy</artifactId>
+                        </exclude>
+                        <!-- etcd 协议驱动（jetcd）：按 id=etcd 的清单声明安装，开发态由 easyshell pom 以 compile
+                             留在构建类路径，发行包由 excludes 剪掉（含 grpc/vertx/guava/protobuf-java 等传递库）。
+                             netty 已统一为 4.2.16.Final（jfxvnc 与 jetcd 共用同一套），这里补上 4.2 拆分/新增的制品。 -->
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec-base</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec-compression</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec-dns</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-codec-http2</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-resolver-dns</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.netty</groupId>
+                            <artifactId>netty-tcnative-classes</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.etcd</groupId>
+                            <artifactId>jetcd-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.etcd</groupId>
+                            <artifactId>jetcd-api</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.etcd</groupId>
+                            <artifactId>jetcd-common</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.etcd</groupId>
+                            <artifactId>jetcd-grpc</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.vertx</groupId>
+                            <artifactId>vertx-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.vertx</groupId>
+                            <artifactId>vertx-grpc</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-api</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-context</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-netty</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-protobuf</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-protobuf-lite</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-stub</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.grpc</groupId>
+                            <artifactId>grpc-util</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.perfmark</groupId>
+                            <artifactId>perfmark-api</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.google.api.grpc</groupId>
+                            <artifactId>proto-google-common-protos</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.failsafe</groupId>
+                            <artifactId>failsafe</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>

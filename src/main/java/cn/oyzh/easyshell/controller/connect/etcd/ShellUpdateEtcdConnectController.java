@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.connect.etcd;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.etcd.ShellEtcdOptions;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane;
@@ -142,11 +142,12 @@ public class ShellUpdateEtcdConnectController extends StageController {
     @FXML
     private PasswordTextField password;
 
-    /**
-     * 网关前缀
-     */
-    @FXML
-    private ClearableTextField apiPrefix;
+    // 已由 jetcd 直连取代：不再需要 HTTP/JSON 网关前缀
+    // /**
+    //  * 网关前缀
+    //  */
+    // @FXML
+    // private ClearableTextField apiPrefix;
 
     /**
      * 连接储存对象
@@ -181,6 +182,10 @@ public class ShellUpdateEtcdConnectController extends StageController {
         if (StringUtil.isBlank(host) || StringUtil.isBlank(host.split(":")[0])) {
             return;
         }
+        // 外置驱动门控：未安装或版本不符时打开安装/升级页并拦下本次测试连接
+        if (!ShellProtocolDriverGuard.verifyBeforeConnect(ShellPrototype.ETCD, this.getWindow())) {
+            return;
+        }
         int timeout = this.connectTimeOut.getIntValue();
         ShellConnect testConnect = new ShellConnect();
         testConnect.setId(this.shellConnect.getId());
@@ -190,7 +195,7 @@ public class ShellUpdateEtcdConnectController extends StageController {
         testConnect.setUser(this.userName.getTextTrim());
         testConnect.setPassword(this.password.getPassword());
         testConnect.setSSLMode(this.enableSSL.isSelected());
-        ShellEtcdOptions.setApiPrefix(testConnect, this.apiPrefix.getTextTrim());
+        // ShellEtcdOptions.setApiPrefix(testConnect, this.apiPrefix.getTextTrim());
         // 跳板机配置
         testConnect.setJumpConfigs(this.jumpPane.getItems());
         // 代理配置
@@ -233,7 +238,7 @@ public class ShellUpdateEtcdConnectController extends StageController {
             this.shellConnect.setUser(this.userName.getTextTrim());
             this.shellConnect.setPassword(this.password.getPassword());
             // 扩展项
-            ShellEtcdOptions.setApiPrefix(this.shellConnect, this.apiPrefix.getTextTrim());
+            // ShellEtcdOptions.setApiPrefix(this.shellConnect, this.apiPrefix.getTextTrim());
             // 跳板机配置
             this.shellConnect.setJumpConfigs(this.jumpPane.getItems());
             // 代理配置
@@ -285,7 +290,7 @@ public class ShellUpdateEtcdConnectController extends StageController {
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         this.userName.setText(this.shellConnect.getUser());
         this.password.setText(this.shellConnect.getPassword());
-        this.apiPrefix.setText(ShellEtcdOptions.getApiPrefix(this.shellConnect));
+        // this.apiPrefix.setText(ShellEtcdOptions.getApiPrefix(this.shellConnect));
         // 代理配置
         this.proxyPane.configure(this.shellConnect);
         // 跳板机配置

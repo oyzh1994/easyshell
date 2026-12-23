@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.etcd;
 
 import cn.oyzh.common.log.JulLog;
-import cn.oyzh.common.network.ProxyUtil;
 import cn.oyzh.common.security.TrustAllX509TrustManager;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -20,11 +19,34 @@ import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.ByteSequence;
+import io.etcd.jetcd.Client;
+import io.etcd.jetcd.ClientBuilder;
+import io.etcd.jetcd.KeyValue;
+import io.etcd.jetcd.Response;
+import io.etcd.jetcd.auth.AuthUserListResponse;
+import io.etcd.jetcd.cluster.Member;
+import io.etcd.jetcd.cluster.MemberListResponse;
+import io.etcd.jetcd.common.exception.EtcdException;
+import io.etcd.jetcd.kv.DeleteResponse;
+import io.etcd.jetcd.kv.GetResponse;
+import io.etcd.jetcd.kv.PutResponse;
+import io.etcd.jetcd.lease.LeaseGrantResponse;
+import io.etcd.jetcd.lease.LeaseKeepAliveResponse;
+import io.etcd.jetcd.lease.LeaseTimeToLiveResponse;
+import io.etcd.jetcd.maintenance.AlarmMember;
+import io.etcd.jetcd.maintenance.AlarmResponse;
+import io.etcd.jetcd.maintenance.StatusResponse;
+import io.etcd.jetcd.options.DeleteOption;
+import io.etcd.jetcd.options.GetOption;
+import io.etcd.jetcd.options.LeaseOption;
+import io.etcd.jetcd.options.PutOption;
+import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -32,33 +54,29 @@ import javafx.beans.value.ChangeListener;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
 import javax.net.ssl.TrustManager;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.Authenticator;
-import java.net.ConnectException;
-import java.net.PasswordAuthentication;
 import java.net.ProxySelector;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * etcd客户端（v3 HTTP/JSON网关）
+ * etcd客户端（jetcd gRPC）
+ *
+ * <p>etcd 协议属于外置驱动协议：jetcd 及其中间件不随发行包提供，连接前由
+ * {@code ShellProtocolDriverGuard} 校验驱动安装与版本，运行时类库由驱动包提供。</p>
  *
  * @author oyzh
  * @since 2026-12-24
@@ -69,11 +87,6 @@ public class ShellEtcdClient implements ShellBaseClient {
      * 分页单页大小
      */
     private final static int PAGE_SIZE = 1000;
-
-    /**
-     * keepalive响应最大读取长度
-     */
-    private final static int KEEPALIVE_MAX_BYTES = 64 * 1024;
 
     /**
      * 连接
@@ -93,29 +106,29 @@ public class ShellEtcdClient implements ShellBaseClient {
             (observable, oldValue, newValue) -> ShellBaseClient.super.onStateChanged(newValue);
 
     /**
-     * http客户端
+     * jetcd客户端
      */
-    private volatile HttpClient httpClient;
+    private volatile Client client;
 
     /**
-     * 网关基址
+     * 端点地址（实际连接地址，可能是跳板机/代理隧道的本地回环地址）
      */
-    private volatile String baseUrl;
-
-    /**
-     * 网关前缀
-     */
-    private volatile String apiPrefix = ShellEtcdOptions.DEFAULT_API_PREFIX;
-
-    /**
-     * 认证令牌
-     */
-    private volatile String token;
+    private volatile String endpoint;
 
     /**
      * 跳板转发器
      */
     private volatile SSHJumpForwarder jumpForwarder;
+
+    /**
+     * 代理隧道（jetcd 无代理配置入口，先经本地隧道把流量交给代理）
+     */
+    private volatile ShellDBProxyTunnel proxyTunnel;
+
+    /**
+     * 服务端版本（连接探测时读取）
+     */
+    private volatile String serverVersion;
 
     /**
      * 构造etcd客户端
@@ -134,20 +147,19 @@ public class ShellEtcdClient implements ShellBaseClient {
         }
         this.setState(ShellConnState.CONNECTING);
         try {
-            // 初始化基址、网关前缀与http客户端
-            this.baseUrl = this.initBaseUrl();
-            this.apiPrefix = ShellEtcdOptions.getApiPrefix(this.shellConnect);
-            this.httpClient = this.createHttpClient(timeout);
-            this.token = null;
-            // 探测连通性与版本
-            ShellEtcdVersion version = this.version();
-            JulLog.info("etcd client connected, endpoint: {}, version: {}", this.baseUrl, version.getServerVersion());
-            // 认证
+            this.endpoint = this.initEndpoint(timeout);
+            Client newClient = this.buildClient(timeout);
+            this.client = newClient;
+            // 探测连通性并读取服务端版本（Maintenance.Status 不要求认证，先确认端点确实提供 etcd 服务）
+            StatusResponse status = this.await(newClient.getMaintenanceClient().statusMember(this.endpoint),
+                    "connect", timeout);
+            this.serverVersion = status.getVersion();
+            // 配置了用户时校验凭据：jetcd 在首次调用时自动认证
             String user = this.shellConnect.getUser();
-            String password = this.shellConnect.getPassword();
             if (StringUtil.isNotBlank(user)) {
-                this.authenticate(user, password == null ? "" : password);
+                this.verifyCredentials(newClient, timeout);
             }
+            JulLog.info("etcd client connected, endpoint: {}, version: {}", this.endpoint, this.serverVersion);
             this.setState(ShellConnState.CONNECTED);
             ShellClientChecker.push(this);
         } catch (Exception ex) {
@@ -193,48 +205,77 @@ public class ShellEtcdClient implements ShellBaseClient {
      */
     private void closeInner() {
         ShellClientChecker.remove(this);
-        HttpClient client = this.httpClient;
-        this.httpClient = null;
-        if (client != null) {
+        Client current = this.client;
+        this.client = null;
+        if (current != null) {
             try {
-                client.close();
+                current.close();
             } catch (Exception ex) {
-                JulLog.warn("etcd http client close error", ex);
+                JulLog.warn("etcd client close error", ex);
             }
         }
         if (this.jumpForwarder != null) {
             IOUtil.close(this.jumpForwarder);
             this.jumpForwarder = null;
         }
-        this.token = null;
+        if (this.proxyTunnel != null) {
+            IOUtil.close(this.proxyTunnel);
+            this.proxyTunnel = null;
+        }
+        this.endpoint = null;
+        this.serverVersion = null;
     }
 
     /**
-     * 初始化网关基址
+     * 初始化端点地址
      *
-     * @return 网关基址
+     * @param timeout 连接超时（毫秒）
+     * @return 端点地址
      */
-    private String initBaseUrl() {
-        String host;
+    private String initEndpoint(int timeout) {
+        String host = this.shellConnect.hostIp();
         int port = this.shellConnect.hostPort();
-        // 初始化跳板转发
+        // 初始化跳板转发（复用 ZK 的做法）
         if (this.shellConnect.isEnableJump()) {
             if (this.jumpForwarder == null) {
                 this.jumpForwarder = new SSHJumpForwarder();
             }
             List<ShellJumpConfig> jumpConfigs = this.shellConnect.getEnableJumpConfigs();
             SSHConnect target = new SSHConnect();
-            target.setHost(this.shellConnect.hostIp());
+            target.setHost(host);
             target.setPort(port);
             int localPort = this.jumpForwarder.forward(jumpConfigs, target);
             host = "127.0.0.1";
             port = localPort;
-        } else {
-            if (this.jumpForwarder != null) {
-                IOUtil.close(this.jumpForwarder);
-                this.jumpForwarder = null;
+        } else if (this.jumpForwarder != null) {
+            IOUtil.close(this.jumpForwarder);
+            this.jumpForwarder = null;
+        }
+        // 初始化代理隧道（jetcd 不支持代理配置，用本地隧道转接）
+        if (this.shellConnect.isEnableProxy()) {
+            ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
+            if (proxyConfig == null) {
+                throw new ShellException("Proxy is enabled but proxy config is empty");
             }
-            host = this.shellConnect.hostIp();
+            if (!proxyConfig.isNoneProxy()) {
+                if (StringUtil.isBlank(proxyConfig.getHost()) || proxyConfig.getPort() <= 0) {
+                    throw new ShellException("Proxy host or port is invalid");
+                }
+                if (this.proxyTunnel != null) {
+                    IOUtil.close(this.proxyTunnel);
+                    this.proxyTunnel = null;
+                }
+                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, host, port, Math.max(timeout, 1000));
+                try {
+                    port = this.proxyTunnel.start();
+                } catch (Exception ex) {
+                    throw new ShellException("Unable to start etcd proxy tunnel: " + ShellEtcdClient.message(ex), ex);
+                }
+                host = "127.0.0.1";
+            }
+        } else if (this.proxyTunnel != null) {
+            IOUtil.close(this.proxyTunnel);
+            this.proxyTunnel = null;
         }
         // 兼容IPv6地址
         if (host != null && host.contains(":") && !host.startsWith("[")) {
@@ -245,83 +286,90 @@ public class ShellEtcdClient implements ShellBaseClient {
     }
 
     /**
-     * 创建http客户端
+     * 构建jetcd客户端
      *
      * @param timeout 连接超时（毫秒）
-     * @return http客户端
+     * @return jetcd客户端
      * @throws Exception 异常
      */
-    private HttpClient createHttpClient(int timeout) throws Exception {
-        HttpClient.Builder builder = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(Duration.ofMillis(Math.max(timeout, 1000)))
-                .followRedirects(HttpClient.Redirect.NEVER)
-                .proxy(this.proxySelector());
-        Authenticator proxyAuthenticator = this.proxyAuthenticator();
-        if (proxyAuthenticator != null) {
-            builder.authenticator(proxyAuthenticator);
+    private Client buildClient(int timeout) throws Exception {
+        ClientBuilder builder = Client.builder()
+                .endpoints(this.endpoint)
+                .connectTimeout(Duration.ofMillis(Math.max(timeout, 1000)));
+        String user = this.shellConnect.getUser();
+        String password = this.shellConnect.getPassword();
+        if (StringUtil.isNotBlank(user)) {
+            builder.user(ByteSequence.from(user, StandardCharsets.UTF_8));
+            builder.password(ByteSequence.from(StringUtil.blankToDefault(password, ""), StandardCharsets.UTF_8));
         }
         if (this.shellConnect.isSSLMode()) {
-            SSLContext context = SSLContext.getInstance("TLS");
-            context.init(null, new TrustManager[]{TrustAllX509TrustManager.INSTANCE}, new SecureRandom());
-            SSLParameters parameters = new SSLParameters();
-            parameters.setEndpointIdentificationAlgorithm("");
-            builder.sslContext(context);
-            builder.sslParameters(parameters);
+            // 与其它协议保持一致：信任全部证书（不做主机名校验）
+            builder.sslContext(ssl -> ssl.trustManager(InsecureTrustManagerFactory.INSTANCE));
         }
         return builder.build();
     }
 
     /**
-     * 创建代理选择器
+     * 校验凭据
      *
-     * @return 代理选择器
+     * @param newClient jetcd客户端
+     * @param timeout   超时（毫秒）
      */
-    private ProxySelector proxySelector() {
-        if (!this.shellConnect.isEnableProxy()) {
-            return ProxySelector.of(null);
+    private void verifyCredentials(Client newClient, int timeout) {
+        try {
+            // 开启认证时该接口需要管理员权限，但无论返回用户列表还是权限不足，都说明凭据已被服务端接受
+            this.await(newClient.getAuthClient().userList(), "authenticate", timeout);
+        } catch (ShellException ex) {
+            if (this.isPermissionDenied(ex)) {
+                return;
+            }
+            throw ex;
         }
-        ShellProxyConfig config = this.shellConnect.getProxyConfig();
-        if (config == null) {
-            throw new ShellException("Proxy is enabled but proxy config is empty");
-        }
-        if (config.isNoneProxy()) {
-            return ProxySelector.of(null);
-        }
-        if (StringUtil.isBlank(config.getHost()) || config.getPort() <= 0) {
-            throw new ShellException("Proxy host or port is invalid");
-        }
-        if (config.isHttpProxy()) {
-            return ProxyUtil.createHttpProxySelector(config.getHost(), config.getPort());
-        }
-        if (config.isSocksProxy()) {
-            throw new ShellException("etcd protocol currently supports HTTP proxies only; SOCKS is not supported by JDK HttpClient");
-        }
-        return ProxySelector.of(null);
     }
 
     /**
-     * 创建代理密码认证器
+     * 是否为权限不足错误
      *
-     * @return 代理认证器
+     * @param throwable 异常
+     * @return 结果
      */
-    private Authenticator proxyAuthenticator() {
-        ShellProxyConfig config = this.shellConnect.isEnableProxy()
-                ? this.shellConnect.getProxyConfig() : null;
-        if (config == null || !config.isPasswordAuth()) {
-            return null;
-        }
-        String user = StringUtil.blankToDefault(config.getUser(), "");
-        String password = StringUtil.blankToDefault(config.getPassword(), "");
-        return new Authenticator() {
-            @Override
-            protected PasswordAuthentication getPasswordAuthentication() {
-                if (this.getRequestorType() == RequestorType.PROXY) {
-                    return new PasswordAuthentication(user, password.toCharArray());
-                }
-                return null;
+    private boolean isPermissionDenied(Throwable throwable) {
+        return this.chainMessage(throwable).contains("permission denied");
+    }
+
+    /**
+     * 是否与认证状态相关（认证失败/未认证/无权限）
+     *
+     * @param throwable 异常
+     * @return 结果
+     */
+    private boolean isAuthRelated(Throwable throwable) {
+        String message = this.chainMessage(throwable);
+        return message.contains("authentication failed")
+                || message.contains("user name is empty")
+                || message.contains("invalid auth token")
+                || message.contains("permission denied")
+                || message.contains("unauthenticated")
+                || message.contains("auth: ")
+                || message.contains("authentication is not enabled");
+    }
+
+    /**
+     * 拼接异常链消息（小写）
+     *
+     * @param throwable 异常
+     * @return 消息文本
+     */
+    private String chainMessage(Throwable throwable) {
+        StringBuilder builder = new StringBuilder();
+        Throwable current = throwable;
+        while (current != null) {
+            if (StringUtil.isNotBlank(current.getMessage())) {
+                builder.append(current.getMessage()).append(' ');
             }
-        };
+            current = current.getCause() == current ? null : current.getCause();
+        }
+        return builder.toString().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -338,167 +386,161 @@ public class ShellEtcdClient implements ShellBaseClient {
      *
      * @return 执行超时
      */
-    private Duration requestTimeout() {
-        return Duration.ofMillis(Math.max(this.shellConnect.executeTimeOutMs(), 1000));
+    private long executeTimeout() {
+        return Math.max(this.shellConnect.executeTimeOutMs(), 1000);
     }
 
     /**
-     * 发送GET请求并解析json
+     * 获取已连接的客户端
      *
-     * @param path 网关路径（含前缀）
-     * @return 响应json
+     * @return jetcd客户端
      */
-    private JSONObject getJson(String path) {
-        String url = this.baseUrl + path;
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(this.requestTimeout())
-                .GET();
-        String token = this.token;
-        if (StringUtil.isNotBlank(token)) {
-            builder.header("Authorization", token);
+    private Client requireClient() {
+        Client current = this.client;
+        if (current == null) {
+            throw new ShellException("etcd client is not connected");
         }
-        HttpResponse<String> response = this.send(builder.build());
-        return this.parseJson(response);
+        return current;
     }
 
     /**
-     * 发送POST请求并解析json
+     * 等待请求结果（使用执行超时）
      *
-     * @param path 网关路径（不含前缀）
-     * @param body 请求体
-     * @return 响应json
-     */
-    private JSONObject post(String path, JSONObject body) {
-        return this.post(path, body, true);
-    }
-
-    /**
-     * 发送POST请求并解析json
-     *
-     * @param path         网关路径（不含前缀）
-     * @param body         请求体
-     * @param retryOnAuth  认证失效时是否重新认证并重试
-     * @return 响应json
-     */
-    private JSONObject post(String path, JSONObject body, boolean retryOnAuth) {
-        String url = this.baseUrl + this.apiPrefix + path;
-        String text = body == null ? "{}" : body.toJSONString();
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(this.requestTimeout())
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(text, StandardCharsets.UTF_8));
-        String token = this.token;
-        if (StringUtil.isNotBlank(token)) {
-            builder.header("Authorization", token);
-        }
-        HttpResponse<String> response = this.send(builder.build());
-        int status = response.statusCode();
-        // 令牌失效时重新认证并重试一次
-        if (retryOnAuth && status == 401 && StringUtil.isNotBlank(this.shellConnect.getUser())) {
-            JulLog.info("etcd auth token invalid, re-authenticate and retry: {}", path);
-            this.authenticate(this.shellConnect.getUser(), StringUtil.blankToDefault(this.shellConnect.getPassword(), ""));
-            return this.post(path, body, false);
-        }
-        return this.parseJson(response);
-    }
-
-    /**
-     * 发送http请求
-     *
-     * @param request 请求
+     * @param future 请求future
+     * @param action 动作描述
+     * @param <T>    响应类型
      * @return 响应
      */
-    private HttpResponse<String> send(HttpRequest request) {
-        HttpClient client = this.httpClient;
-        if (client == null) {
+    private <T> T await(CompletableFuture<T> future, String action) {
+        return this.await(future, action, this.executeTimeout());
+    }
+
+    /**
+     * 等待请求结果
+     *
+     * @param future    请求future
+     * @param action    动作描述
+     * @param timeoutMs 超时时间（毫秒）
+     * @param <T>       响应类型
+     * @return 响应
+     */
+    private <T> T await(CompletableFuture<T> future, String action, long timeoutMs) {
+        if (future == null) {
             throw new ShellException("etcd client is not connected");
         }
         try {
-            return client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        } catch (HttpTimeoutException ex) {
-            throw new ShellException("etcd request timed out: " + request.uri(), ex);
+            return future.get(Math.max(timeoutMs, 1), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException ex) {
+            future.cancel(true);
+            throw new ShellException("etcd request timed out: " + action, ex);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new ShellException("etcd request interrupted", ex);
-        } catch (ConnectException ex) {
-            throw new ShellException("Unable to connect to etcd endpoint: " + request.uri(), ex);
-        } catch (IOException ex) {
-            String message = ex.getMessage();
-            if (StringUtil.isBlank(message)) {
-                message = ex.getClass().getSimpleName();
-            }
-            throw new ShellException("etcd request failed: " + message, ex);
+        } catch (CancellationException ex) {
+            throw new ShellException("etcd request cancelled: " + action, ex);
+        } catch (ExecutionException ex) {
+            throw this.requestException(action, ex.getCause());
         }
     }
 
     /**
-     * 解析响应json
+     * 转换请求异常
      *
-     * @param response 响应
-     * @return 响应json
+     * @param action 动作描述
+     * @param cause  原因
+     * @return 客户端异常
      */
-    private JSONObject parseJson(HttpResponse<String> response) {
-        String body = response.body();
-        int status = response.statusCode();
-        if (status >= 200 && status < 300) {
-            if (StringUtil.isBlank(body)) {
-                return new JSONObject();
+    private ShellException requestException(String action, Throwable cause) {
+        String message = null;
+        Throwable current = cause;
+        while (current != null) {
+            if (current instanceof EtcdException && StringUtil.isNotBlank(current.getMessage())) {
+                message = current.getMessage();
+                break;
             }
-            try {
-                return JSON.parseObject(body);
-            } catch (Exception ex) {
-                throw new ShellException("Invalid response from etcd: " + ex.getMessage(), ex);
-            }
+            Throwable next = current.getCause();
+            current = next == current ? null : next;
         }
-        throw new ShellException(this.errorMessage(status, body));
-    }
-
-    /**
-     * 提取错误信息
-     *
-     * @param status http状态码
-     * @param body   响应体
-     * @return 错误信息
-     */
-    private String errorMessage(int status, String body) {
-        if (StringUtil.isNotBlank(body)) {
-            try {
-                JSONObject json = JSON.parseObject(body);
-                String message = json.getString("message");
-                if (StringUtil.isBlank(message)) {
-                    message = json.getString("error");
-                }
-                if (StringUtil.isNotBlank(message)) {
-                    return message;
-                }
-            } catch (Exception ignored) {
+        if (StringUtil.isBlank(message)) {
+            Throwable root = cause;
+            while (root != null && root.getCause() != null && root.getCause() != root) {
+                root = root.getCause();
             }
+            message = root == null ? null : root.getMessage();
         }
-        return "etcd request failed (HTTP " + status + ")";
-    }
-
-    /**
-     * 认证
-     *
-     * @param user     用户名
-     * @param password 密码
-     */
-    public void authenticate(String user, String password) {
-        JSONObject body = new JSONObject();
-        body.put("name", user);
-        body.put("password", password);
-        JSONObject json = this.post("/auth/authenticate", body, false);
-        this.token = json.getString("token");
+        if (StringUtil.isBlank(message)) {
+            message = "etcd request failed: " + action;
+            return new ShellException(message, cause);
+        }
+        String lower = message.toLowerCase(Locale.ROOT);
+        if (lower.contains("connection refused") || lower.contains("unavailable") || lower.contains("unable to resolve")) {
+            return new ShellException("Unable to connect to etcd endpoint: " + this.endpoint + " (" + message + ")", cause);
+        }
+        return new ShellException(message, cause);
     }
 
     /**
      * 获取版本信息
      *
+     * <p>gRPC 的端点状态只提供服务端版本（etcdserver），集群版本（etcdcluster）仅有 HTTP 的
+     * <code>/version</code> 提供；优先走 <code>/version</code> 取完整版本，失败时回退 gRPC 状态。</p>
+     *
      * @return 版本信息
      */
     public ShellEtcdVersion version() {
-        JSONObject json = this.getJson("/version");
-        return ShellEtcdVersion.parse(json);
+        ShellEtcdVersion version = this.httpVersion();
+        if (version != null) {
+            return version;
+        }
+        Client current = this.requireClient();
+        StatusResponse status = this.await(current.getMaintenanceClient().statusMember(this.endpoint), "version");
+        return ShellEtcdVersion.from(status);
+    }
+
+    /**
+     * 读取服务端/version（读取失败返回null）
+     *
+     * @return 版本信息
+     */
+    private ShellEtcdVersion httpVersion() {
+        String endpoint = this.endpoint;
+        if (endpoint == null) {
+            return null;
+        }
+        long timeout = this.executeTimeout();
+        try {
+            HttpClient.Builder builder = HttpClient.newBuilder()
+                    .version(HttpClient.Version.HTTP_1_1)
+                    .connectTimeout(Duration.ofMillis(timeout))
+                    .followRedirects(HttpClient.Redirect.NEVER)
+                    .proxy(ProxySelector.of(null));
+            if (this.shellConnect.isSSLMode()) {
+                SSLContext context = SSLContext.getInstance("TLS");
+                context.init(null, new TrustManager[]{TrustAllX509TrustManager.INSTANCE}, new SecureRandom());
+                SSLParameters parameters = new SSLParameters();
+                parameters.setEndpointIdentificationAlgorithm("");
+                builder.sslContext(context);
+                builder.sslParameters(parameters);
+            }
+            try (HttpClient httpClient = builder.build()) {
+                HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint + "/version"))
+                        .timeout(Duration.ofMillis(timeout))
+                        .GET()
+                        .build();
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                int status = response.statusCode();
+                String body = response.body();
+                if (status >= 200 && status < 300 && StringUtil.isNotBlank(body)) {
+                    return ShellEtcdVersion.parse(JSON.parseObject(body));
+                }
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            JulLog.debug("etcd http version read interrupted");
+        } catch (Exception ex) {
+            JulLog.debug("etcd http version read failed: {}", ex.getMessage());
+        }
+        return null;
     }
 
     /**
@@ -507,7 +549,9 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 端点状态
      */
     public ShellEtcdStatus status() {
-        return ShellEtcdStatus.parse(this.post("/maintenance/status", null));
+        Client current = this.requireClient();
+        StatusResponse status = this.await(current.getMaintenanceClient().statusMember(this.endpoint), "status");
+        return ShellEtcdStatus.from(status);
     }
 
     /**
@@ -516,15 +560,13 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 集群成员
      */
     public List<ShellEtcdMember> members() {
-        JSONObject json = this.post("/cluster/member/list", null);
-        JSONArray array = json.getJSONArray("members");
+        Client current = this.requireClient();
+        MemberListResponse response = this.await(current.getClusterClient().listMember(), "members");
         List<ShellEtcdMember> members = new ArrayList<>();
-        if (array != null) {
-            for (int i = 0; i < array.size(); i++) {
-                ShellEtcdMember member = ShellEtcdMember.parse(array.getJSONObject(i));
-                if (member != null) {
-                    members.add(member);
-                }
+        for (Member member : response.getMembers()) {
+            ShellEtcdMember item = ShellEtcdMember.from(member);
+            if (item != null) {
+                members.add(item);
             }
         }
         return members;
@@ -536,17 +578,13 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 告警列表
      */
     public List<ShellEtcdAlarm> alarms() {
-        JSONObject body = new JSONObject();
-        body.put("action", "GET");
-        JSONObject json = this.post("/maintenance/alarm", body);
-        JSONArray array = json.getJSONArray("alarms");
+        Client current = this.requireClient();
+        AlarmResponse response = this.await(current.getMaintenanceClient().listAlarms(), "alarms");
         List<ShellEtcdAlarm> alarms = new ArrayList<>();
-        if (array != null) {
-            for (int i = 0; i < array.size(); i++) {
-                ShellEtcdAlarm alarm = ShellEtcdAlarm.parse(array.getJSONObject(i));
-                if (alarm != null) {
-                    alarms.add(alarm);
-                }
+        for (AlarmMember member : response.getAlarms()) {
+            ShellEtcdAlarm alarm = ShellEtcdAlarm.from(member);
+            if (alarm != null) {
+                alarms.add(alarm);
             }
         }
         return alarms;
@@ -555,11 +593,24 @@ public class ShellEtcdClient implements ShellBaseClient {
     /**
      * 认证是否启用
      *
+     * <p>jetcd 0.8.8 未提供 AuthStatus 接口，这里用用户列表的返回/错误推断：
+     * 认证未启用时任何客户端都能列出用户（空列表）；启用后该接口需要管理员权限，
+     * 返回非空用户列表（至少有一个 root）或被拒绝（未认证/无权限）都说明认证已开启。</p>
+     *
      * @return 是否启用
      */
     public boolean authEnabled() {
-        JSONObject json = this.post("/auth/status", null);
-        return json.getBooleanValue("enabled");
+        Client current = this.requireClient();
+        try {
+            AuthUserListResponse response = this.await(current.getAuthClient().userList(), "auth status");
+            List<String> users = response.getUsers();
+            return users != null && !users.isEmpty();
+        } catch (ShellException ex) {
+            if (this.isAuthRelated(ex)) {
+                return true;
+            }
+            throw ex;
+        }
     }
 
     /**
@@ -569,25 +620,27 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 键列表
      */
     public List<ShellEtcdKV> keys(String prefix) {
+        Client current = this.requireClient();
         List<ShellEtcdKV> result = new ArrayList<>();
-        byte[] start = StringUtil.isEmpty(prefix) ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
-        byte[] end = StringUtil.isEmpty(prefix) ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
+        boolean all = StringUtil.isEmpty(prefix);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
         byte[] key = start;
         while (true) {
-            JSONObject body = new JSONObject();
-            body.put("key", ShellEtcdUtil.encode(key));
-            body.put("range_end", ShellEtcdUtil.encode(end));
-            body.put("keys_only", true);
-            body.put("limit", String.valueOf(PAGE_SIZE));
-            JSONObject json = this.post("/kv/range", body);
-            JSONArray kvs = json.getJSONArray("kvs");
+            GetOption option = GetOption.newBuilder()
+                    .withRange(ByteSequence.from(end))
+                    .withKeysOnly(true)
+                    .withLimit(PAGE_SIZE)
+                    .build();
+            GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(key), option), "keys");
+            List<KeyValue> kvs = response.getKvs();
             if (kvs == null || kvs.isEmpty()) {
                 break;
             }
-            for (int i = 0; i < kvs.size(); i++) {
-                ShellEtcdKV kv = ShellEtcdKV.parse(kvs.getJSONObject(i));
-                if (kv != null) {
-                    result.add(kv);
+            for (KeyValue kv : kvs) {
+                ShellEtcdKV item = ShellEtcdKV.from(kv);
+                if (item != null) {
+                    result.add(item);
                 }
             }
             if (kvs.size() < PAGE_SIZE) {
@@ -610,14 +663,16 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 键数量
      */
     public long count(String prefix) {
-        byte[] start = StringUtil.isEmpty(prefix) ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
-        byte[] end = StringUtil.isEmpty(prefix) ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
-        JSONObject body = new JSONObject();
-        body.put("key", ShellEtcdUtil.encode(start));
-        body.put("range_end", ShellEtcdUtil.encode(end));
-        body.put("count_only", true);
-        JSONObject json = this.post("/kv/range", body);
-        return json.getLongValue("count");
+        Client current = this.requireClient();
+        boolean all = StringUtil.isEmpty(prefix);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
+        GetOption option = GetOption.newBuilder()
+                .withRange(ByteSequence.from(end))
+                .withCountOnly(true)
+                .build();
+        GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(start), option), "count");
+        return response.getCount();
     }
 
     /**
@@ -627,14 +682,13 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 键值，不存在返回null
      */
     public ShellEtcdKV get(String key) {
-        JSONObject body = new JSONObject();
-        body.put("key", ShellEtcdUtil.encode(ShellEtcdUtil.bytes(key)));
-        JSONObject json = this.post("/kv/range", body);
-        JSONArray kvs = json.getJSONArray("kvs");
+        Client current = this.requireClient();
+        GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(ShellEtcdUtil.bytes(key))), "get");
+        List<KeyValue> kvs = response.getKvs();
         if (kvs == null || kvs.isEmpty()) {
             return null;
         }
-        return ShellEtcdKV.parse(kvs.getJSONObject(0));
+        return ShellEtcdKV.from(kvs.get(0));
     }
 
     /**
@@ -647,14 +701,16 @@ public class ShellEtcdClient implements ShellBaseClient {
      */
     public ShellEtcdHeader put(String key, byte[] value, String leaseId) {
         this.checkWritable();
-        JSONObject body = new JSONObject();
-        body.put("key", ShellEtcdUtil.encode(ShellEtcdUtil.bytes(key)));
-        body.put("value", ShellEtcdUtil.encode(value));
+        Client current = this.requireClient();
+        PutOption.Builder builder = PutOption.newBuilder();
         if (StringUtil.isNotBlank(leaseId) && !"0".equals(leaseId)) {
-            body.put("lease", leaseId);
+            builder.withLeaseId(this.parseLeaseId(leaseId));
         }
-        JSONObject json = this.post("/kv/put", body);
-        return ShellEtcdHeader.parse(json.getJSONObject("header"));
+        ByteSequence keySequence = ByteSequence.from(ShellEtcdUtil.bytes(key));
+        ByteSequence valueSequence = ByteSequence.from(value == null ? new byte[0] : value);
+        PutResponse response = this.await(current.getKVClient().put(keySequence, valueSequence, builder.build()), "put");
+        Response.Header header = response.getHeader();
+        return ShellEtcdHeader.from(header);
     }
 
     /**
@@ -665,10 +721,9 @@ public class ShellEtcdClient implements ShellBaseClient {
      */
     public long delete(String key) {
         this.checkWritable();
-        JSONObject body = new JSONObject();
-        body.put("key", ShellEtcdUtil.encode(ShellEtcdUtil.bytes(key)));
-        JSONObject json = this.post("/kv/deleterange", body);
-        return json.getLongValue("deleted");
+        Client current = this.requireClient();
+        DeleteResponse response = this.await(current.getKVClient().delete(ByteSequence.from(ShellEtcdUtil.bytes(key))), "delete");
+        return response.getDeleted();
     }
 
     /**
@@ -679,13 +734,15 @@ public class ShellEtcdClient implements ShellBaseClient {
      */
     public long deletePrefix(String prefix) {
         this.checkWritable();
-        byte[] start = StringUtil.isEmpty(prefix) ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
-        byte[] end = StringUtil.isEmpty(prefix) ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
-        JSONObject body = new JSONObject();
-        body.put("key", ShellEtcdUtil.encode(start));
-        body.put("range_end", ShellEtcdUtil.encode(end));
-        JSONObject json = this.post("/kv/deleterange", body);
-        return json.getLongValue("deleted");
+        Client current = this.requireClient();
+        boolean all = StringUtil.isEmpty(prefix);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
+        DeleteOption option = DeleteOption.newBuilder()
+                .withRange(ByteSequence.from(end))
+                .build();
+        DeleteResponse response = this.await(current.getKVClient().delete(ByteSequence.from(start), option), "delete prefix");
+        return response.getDeleted();
     }
 
     /**
@@ -696,10 +753,9 @@ public class ShellEtcdClient implements ShellBaseClient {
      */
     public ShellEtcdLease grantLease(long ttl) {
         this.checkWritable();
-        JSONObject body = new JSONObject();
-        body.put("TTL", String.valueOf(ttl));
-        JSONObject json = this.post("/lease/grant", body);
-        return ShellEtcdLease.parseGrant(json);
+        Client current = this.requireClient();
+        LeaseGrantResponse response = this.await(current.getLeaseClient().grant(ttl), "grant lease");
+        return ShellEtcdLease.fromGrant(response);
     }
 
     /**
@@ -709,9 +765,8 @@ public class ShellEtcdClient implements ShellBaseClient {
      */
     public void revokeLease(String leaseId) {
         this.checkWritable();
-        JSONObject body = new JSONObject();
-        body.put("ID", leaseId);
-        this.post("/lease/revoke", body);
+        Client current = this.requireClient();
+        this.await(current.getLeaseClient().revoke(this.parseLeaseId(leaseId)), "revoke lease");
     }
 
     /**
@@ -722,179 +777,41 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 租约
      */
     public ShellEtcdLease timeToLive(String leaseId, boolean keys) {
-        JSONObject body = new JSONObject();
-        body.put("ID", leaseId);
-        body.put("keys", keys);
-        JSONObject json = this.post("/lease/timetolive", body);
-        return ShellEtcdLease.parseTimeToLive(json);
+        Client current = this.requireClient();
+        LeaseOption option = keys ? LeaseOption.newBuilder().withAttachedKeys().build() : LeaseOption.DEFAULT;
+        LeaseTimeToLiveResponse response = this.await(current.getLeaseClient().timeToLive(this.parseLeaseId(leaseId), option), "time to live");
+        return ShellEtcdLease.fromTimeToLive(response);
     }
 
     /**
-     * 获取租约列表
-     *
-     * @return 租约列表
-     */
-    public List<ShellEtcdLease> leases() {
-        JSONObject json = this.post("/lease/leases", null);
-        JSONArray array = json.getJSONArray("leases");
-        List<ShellEtcdLease> leases = new ArrayList<>();
-        if (array != null) {
-            for (int i = 0; i < array.size(); i++) {
-                leases.add(ShellEtcdLease.parseGrant(array.getJSONObject(i)));
-            }
-        }
-        return leases;
-    }
-
-    /**
-     * 续期租约（取流式响应的首帧）
+     * 续期租约
      *
      * @param leaseId 租约id
      * @return 租约
      */
     public ShellEtcdLease keepAlive(String leaseId) {
         this.checkWritable();
-        String url = this.baseUrl + this.apiPrefix + "/lease/keepalive";
-        JSONObject body = new JSONObject();
-        body.put("ID", leaseId);
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(this.requestTimeout())
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toJSONString(), StandardCharsets.UTF_8));
-        String token = this.token;
-        if (StringUtil.isNotBlank(token)) {
-            builder.header("Authorization", token);
-        }
-        HttpClient client = this.httpClient;
-        if (client == null) {
-            throw new ShellException("etcd client is not connected");
-        }
-        try {
-            HttpResponse<InputStream> response = client.send(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
-            InputStream input = response.body();
-            try {
-                int status = response.statusCode();
-                if (status < 200 || status >= 300) {
-                    String error = input == null ? null : new String(input.readAllBytes(), StandardCharsets.UTF_8);
-                    throw new ShellException(this.errorMessage(status, error));
-                }
-                if (input == null) {
-                    throw new ShellException("etcd lease keepalive returned empty response");
-                }
-                // stream响应的请求超时可能覆盖到响应体读取并直接关闭流，首帧读取使用略短于请求超时的有界等待，
-                // 既保证服务端不发送数据时不会无限阻塞，也避免与HttpClient自身的超时取消产生竞争
-                long timeoutMs = this.requestTimeout().toMillis();
-                String text = readFirstObject(input, Math.max(timeoutMs * 3 / 4, 500));
-                if (StringUtil.isBlank(text)) {
-                    throw new ShellException("etcd lease keepalive returned empty response");
-                }
-                return ShellEtcdLease.parseKeepAlive(JSON.parseObject(text));
-            } finally {
-                if (input != null) {
-                    try {
-                        input.close();
-                    } catch (IOException ex) {
-                        JulLog.warn("etcd keepalive stream close error", ex);
-                    }
-                }
-            }
-        } catch (HttpTimeoutException ex) {
-            throw new ShellException("etcd request timed out: " + url, ex);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new ShellException("etcd request interrupted", ex);
-        } catch (IOException ex) {
-            String message = ex.getMessage();
-            if (StringUtil.isBlank(message)) {
-                message = ex.getClass().getSimpleName();
-            }
-            throw new ShellException("etcd request failed: " + message, ex);
-        }
+        Client current = this.requireClient();
+        LeaseKeepAliveResponse response = this.await(current.getLeaseClient().keepAliveOnce(this.parseLeaseId(leaseId)), "keep alive");
+        return ShellEtcdLease.fromKeepAlive(response);
     }
 
-    /**
-     * 读取流中的首个json对象（带超时）
-     *
-     * @param input     输入流
-     * @param timeoutMs 超时时间（毫秒）
-     * @return json文本
-     */
-    private static String readFirstObject(InputStream input, long timeoutMs) {
-        if (timeoutMs <= 0) {
-            try {
-                return readFirstObject(input);
-            } catch (IOException ex) {
-                throw new ShellException("etcd request failed: " + ShellEtcdClient.message(ex), ex);
-            }
-        }
-        ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "etcd-keepalive-reader");
-            thread.setDaemon(true);
-            return thread;
-        });
-        Future<String> future = executor.submit(() -> readFirstObject(input));
-        try {
-            return future.get(timeoutMs, TimeUnit.MILLISECONDS);
-        } catch (TimeoutException ex) {
-            // 关闭底层流以释放读取线程
-            IOUtil.close(input);
-            throw new ShellException("etcd lease keepalive timed out waiting for response: " + timeoutMs + "ms", ex);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            IOUtil.close(input);
-            throw new ShellException("etcd request interrupted", ex);
-        } catch (ExecutionException ex) {
-            Throwable cause = ex.getCause();
-            if (cause instanceof ShellException se) {
-                throw se;
-            }
-            throw new ShellException("etcd request failed: " + ShellEtcdClient.message(cause), cause);
-        } finally {
-            executor.shutdownNow();
-        }
-    }
+    // 获取租约列表已由 jetcd 0.8.8 的能力范围取代：jetcd 未生成 LeaseLeases RPC，
+    // 客户端不再提供 leases() 方法（界面未使用；HTTP/JSON 网关的旧实现见
+    // src/main/java-disabled/cn/oyzh/easyshell/etcd/ShellEtcdClient.java）。
 
     /**
-     * 读取流中的首个json对象
+     * 解析租约id
      *
-     * @param input 输入流
-     * @return json文本
-     * @throws IOException 异常
+     * @param leaseId 租约id文本
+     * @return 租约id
      */
-    private static String readFirstObject(InputStream input) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        int depth = 0;
-        boolean started = false;
-        // 字符串内的花括号不参与配平计数
-        boolean inString = false;
-        boolean escaped = false;
-        int value;
-        while ((value = input.read()) != -1) {
-            output.write(value);
-            if (inString) {
-                if (escaped) {
-                    escaped = false;
-                } else if (value == '\\') {
-                    escaped = true;
-                } else if (value == '"') {
-                    inString = false;
-                }
-            } else if (value == '"') {
-                inString = true;
-            } else if (value == '{') {
-                depth++;
-                started = true;
-            } else if (value == '}') {
-                depth--;
-                if (started && depth <= 0) {
-                    break;
-                }
-            }
-            if (output.size() >= KEEPALIVE_MAX_BYTES) {
-                break;
-            }
+    private long parseLeaseId(String leaseId) {
+        try {
+            return Long.parseUnsignedLong(StringUtil.blankToDefault(leaseId, "").trim());
+        } catch (NumberFormatException ex) {
+            throw new ShellException("Invalid lease ID: " + leaseId, ex);
         }
-        return output.toString(StandardCharsets.UTF_8);
     }
 
     /**

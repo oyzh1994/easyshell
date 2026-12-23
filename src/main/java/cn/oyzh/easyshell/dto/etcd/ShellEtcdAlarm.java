@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dto.etcd;
 
-import com.alibaba.fastjson2.JSONObject;
+import io.etcd.jetcd.maintenance.AlarmMember;
 
 /**
  * etcd告警
@@ -21,21 +21,38 @@ public class ShellEtcdAlarm {
     private String alarm;
 
     /**
-     * 解析告警
+     * 由gRPC告警成员转换
      *
-     * @param json 响应json
+     * @param member 告警成员
      * @return 告警
      */
-    public static ShellEtcdAlarm parse(JSONObject json) {
-        if (json == null) {
+    public static ShellEtcdAlarm from(AlarmMember member) {
+        if (member == null) {
             return null;
         }
         ShellEtcdAlarm alarm = new ShellEtcdAlarm();
-        alarm.memberId = json.getString("memberID");
-        alarm.alarm = json.getString("alarm");
+        alarm.memberId = Long.toUnsignedString(member.getMemberId());
+        alarm.alarm = member.getAlarmType() == null ? null : member.getAlarmType().name();
         return alarm;
     }
 
+    // 已由 from(AlarmMember) 取代（HTTP/JSON 网关改为 jetcd gRPC 响应映射）
+    // /**
+    //  * 解析告警
+    //  *
+    //  * @param json 响应json
+    //  * @return 告警
+    //  */
+    // public static ShellEtcdAlarm parse(JSONObject json) {
+    //     if (json == null) {
+    //         return null;
+    //     }
+    //     ShellEtcdAlarm alarm = new ShellEtcdAlarm();
+    //     alarm.memberId = json.getString("memberID");
+    //     alarm.alarm = json.getString("alarm");
+    //     return alarm;
+    // }
+    //
     /**
      * 获取成员id
      *

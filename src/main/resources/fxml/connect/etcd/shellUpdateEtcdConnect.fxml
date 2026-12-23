@@ -121,6 +121,7 @@
                         <Insets left="30" top="5"/>
                     </VBox.margin>
                 </ShellOsTypeComboBox>
+                <!-- etcd 协议改走 jetcd gRPC 直连，不再经过 HTTP/JSON 网关，网关前缀配置失效，此项停用；旧代码保留备查
                 <InfoLabel text="%shell.etcd.apiPrefix">
                     <VBox.margin>
                         <Insets left="30" top="10"/>
@@ -132,6 +133,7 @@
                         <Insets left="30" top="5"/>
                     </VBox.margin>
                 </ClearableTextField>
+                -->
                 <InfoLabel text="%base.executeTimeout">
                     <VBox.margin>
                         <Insets left="30" top="10"/>
