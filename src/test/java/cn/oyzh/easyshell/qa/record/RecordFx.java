@@ -2,8 +2,7 @@ package cn.oyzh.easyshell.qa.record;
 
 import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import javafx.application.Platform;
 
 import java.util.concurrent.CountDownLatch;

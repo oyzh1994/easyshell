@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.db.value;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubGroupTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.CheckSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ColumnSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ForeignkeySVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.IndexSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.TriggerSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.CheckSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ColumnSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ForeignkeySVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.IndexSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TriggerSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.scene.paint.Color;

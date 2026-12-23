@@ -9,8 +9,7 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyUpdatePolicyComboBox;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import javafx.scene.control.ComboBox;
 
 import java.util.List;

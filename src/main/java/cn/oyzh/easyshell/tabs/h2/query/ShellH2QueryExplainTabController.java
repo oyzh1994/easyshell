@@ -3,7 +3,7 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.fx.h2.H2ResultTableView;
 //import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import cn.oyzh.fx.plus.controls.text.FXText;
 //import cn.oyzh.fx.plus.information.MessageBox;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;

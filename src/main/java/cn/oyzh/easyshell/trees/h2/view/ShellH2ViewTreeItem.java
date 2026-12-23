@@ -1,20 +1,12 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.h2.object.H2Record;
-import cn.oyzh.easyshell.h2.object.H2RecordFilter;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.h2.object.H2ViewUpdateMapping;
@@ -22,15 +14,10 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
-import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;

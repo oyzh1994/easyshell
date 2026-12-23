@@ -4,7 +4,7 @@ import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 import cn.oyzh.fx.plus.converter.SimpleStringConverter;
 
 import java.util.ArrayList;

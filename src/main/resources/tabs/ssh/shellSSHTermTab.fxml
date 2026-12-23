@@ -2,7 +2,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph?>
 <?import cn.oyzh.easyshell.ssh2.ShellSSHTermWidget?>
-<?import cn.oyzh.fx.gui.svg.glyph.HistorySVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.HistorySVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
@@ -10,9 +10,9 @@
 <?import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.SnippetSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.SnippetSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.text.FXText?>
-<?import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph?>
 <FixedTab xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
        fx:controller="cn.oyzh.easyshell.tabs.ssh.ShellSSHTermTabController"
        text="%base.terminal">

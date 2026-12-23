@@ -20,7 +20,7 @@
 //import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataTxtIdentifierComboBox;
 //import cn.oyzh.fx.db.ui.DBNameComboBox;
-//import cn.oyzh.fx.gui.text.area.MsgTextArea;
+//import cn.oyzh.fx.plus.area.text.gui.MsgTextArea;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.controller.StageController;

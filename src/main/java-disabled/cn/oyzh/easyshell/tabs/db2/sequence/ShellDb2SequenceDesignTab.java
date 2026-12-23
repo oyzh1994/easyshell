@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.db2.object.Db2Sequence;
 // import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.SequenceSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.information.MessageBox;
 // import cn.oyzh.i18n.I18nHelper;

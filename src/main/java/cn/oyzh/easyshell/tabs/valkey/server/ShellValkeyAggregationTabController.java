@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.valkey.server;
 import java.util.Locale;
 
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyInfoProp;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.chart.ChartHelper;
 import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.i18n.I18nHelper;

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.store.ShellSettingStore;
-import cn.oyzh.fx.gui.tabs.ParentTabController;
+import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
 import javafx.event.Event;
 
 /**

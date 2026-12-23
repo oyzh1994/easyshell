@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import cn.oyzh.fx.gui.svg.glyph.HexSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.HexSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.hex.HexView?>
 <?import cn.oyzh.fx.plus.controls.tab.FixedTab?>

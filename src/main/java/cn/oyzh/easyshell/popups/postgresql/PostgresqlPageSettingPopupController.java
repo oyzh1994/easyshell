@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.easyshell.domain.ShellSetting;
 //import cn.oyzh.easyshell.store.ShellSettingStore;
-//import cn.oyzh.fx.gui.text.field.NumberTextField;
+//import cn.oyzh.fx.plus.field.text.gui.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

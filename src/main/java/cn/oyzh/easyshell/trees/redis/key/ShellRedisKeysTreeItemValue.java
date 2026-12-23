@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.redis.key;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.svg.glyph.redis.KeysSVGGlyph;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.paint.Color;

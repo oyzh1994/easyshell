@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2RecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.menu.ContextMenuManager;
 import cn.oyzh.fx.plus.menu.FXContextMenu;

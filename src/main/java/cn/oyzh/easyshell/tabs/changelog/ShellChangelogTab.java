@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.changelog;
 
 import cn.oyzh.common.object.ObjectWatcherManager;
-import cn.oyzh.fx.gui.svg.glyph.ChangelogSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.ChangelogSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;
 

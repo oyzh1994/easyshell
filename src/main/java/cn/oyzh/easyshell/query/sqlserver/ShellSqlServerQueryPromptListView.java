@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.easyshell.query.ShellQueryPromptListView;
-import cn.oyzh.fx.gui.svg.glyph.KeywordsSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.KeywordsSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ProcedureSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.SequenceSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TableSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;

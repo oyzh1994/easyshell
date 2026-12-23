@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoBaseTab;
 import cn.oyzh.easyshell.trees.mongo.bucket.ShellMongoBucketTreeItem;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.BucketSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.BucketSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
@@ -91,7 +91,7 @@ public class ShellMongoBucketRecordTab extends ShellMongoBaseTab {
     public ShellMongoBucketTreeItem item(){
         return this.controller().getItem();
     }
-    
+
     /**
      * 获取桶名称
      *

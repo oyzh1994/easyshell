@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 
 /**
  * SQL 系真库记录页适配器公共部分。

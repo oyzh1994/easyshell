@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.message;
 
-import cn.oyzh.fx.gui.svg.glyph.MessageSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.MessageSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;
 

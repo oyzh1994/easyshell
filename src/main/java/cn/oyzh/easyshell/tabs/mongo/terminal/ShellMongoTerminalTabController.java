@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.mongo.terminal;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.terminal.mongo.MongoTerminalPane;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 

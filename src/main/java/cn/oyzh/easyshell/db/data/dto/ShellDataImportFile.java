@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db.data.dto;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
-import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import javafx.beans.property.ObjectProperty;

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.button.AddConnectButton?>
-<?import cn.oyzh.fx.gui.button.AddFolderButton?>
-<?import cn.oyzh.fx.gui.button.ChangelogButton?>
-<?import cn.oyzh.fx.gui.button.LocalTerminalButton?>
-<?import cn.oyzh.fx.gui.button.SplitViewButton?>
+<?import cn.oyzh.fx.plus.gui.button.AddConnectButton?>
+<?import cn.oyzh.fx.plus.gui.button.AddFolderButton?>
+<?import cn.oyzh.fx.plus.gui.button.ChangelogButton?>
+<?import cn.oyzh.fx.plus.gui.button.LocalTerminalButton?>
+<?import cn.oyzh.fx.plus.gui.button.SplitViewButton?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.image.FXImageView?>

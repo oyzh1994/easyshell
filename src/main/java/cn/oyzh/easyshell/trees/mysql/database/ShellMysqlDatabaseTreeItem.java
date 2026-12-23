@@ -32,12 +32,12 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * mysql数据库节点
@@ -212,7 +212,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 //import cn.oyzh.fx.db.param.DBViewAlertParam;
 //import cn.oyzh.fx.db.param.DBViewCreateParam;
 //import cn.oyzh.fx.db.query.DBQueryResults;
-//import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
+//import cn.oyzh.fx.plus.database.glyph.svg.gui.DatabaseSVGGlyph;
 //import javafx.scene.control.TreeItem;
 //
 //import java.util.ArrayList;
@@ -232,7 +232,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 //     * @param database 数据库对象
 //     * @param treeView 树视图
 //     */
-//    public ShellMysqlDatabaseTreeItem(MysqlDatabase database, cn.oyzh.fx.gui.tree.view.RichTreeView treeView) {
+//    public ShellMysqlDatabaseTreeItem(MysqlDatabase database, cn.oyzh.fx.plus.view.tree.gui.RichTreeView treeView) {
 //        super(treeView, database);
 //        super.setSortable(false);
 //        super.setFilterable(true);

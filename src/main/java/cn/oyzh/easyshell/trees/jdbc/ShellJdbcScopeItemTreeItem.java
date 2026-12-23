@@ -20,8 +20,8 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.type.DBTypeBase;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 import java.util.List;
 

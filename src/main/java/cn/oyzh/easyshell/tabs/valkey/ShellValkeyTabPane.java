@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.tabs.valkey.terminal.ShellValkeyTerminalTab;
 import cn.oyzh.easyshell.trees.valkey.database.ShellValkeyDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
 import cn.oyzh.easyshell.trees.valkey.query.ShellValkeyQueryTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;

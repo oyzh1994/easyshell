@@ -14,7 +14,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.type.DBTypeBase;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.i18n.I18nHelper;

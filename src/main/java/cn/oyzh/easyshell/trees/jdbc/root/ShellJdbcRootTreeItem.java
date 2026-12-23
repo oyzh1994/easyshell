@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.jdbc.root;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
@@ -9,7 +8,6 @@ import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTabPane;
-import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
@@ -21,7 +19,6 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeItemTreeItem;
-import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeTreeItem;
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcTreeView;
 import cn.oyzh.easyshell.trees.jdbc.database.ShellJdbcDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.jdbc.schema.ShellJdbcSchemaTreeItem;
@@ -31,11 +28,10 @@ import cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewsTreeItem;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 

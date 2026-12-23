@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.controller.db.info;
 import cn.oyzh.easyshell.db.info.ShellInfoProvider;
 import cn.oyzh.easyshell.db.info.ShellInfoTrigger;
 import cn.oyzh.fx.db.sql.DBSqlEditor;
-import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
+import cn.oyzh.fx.plus.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;

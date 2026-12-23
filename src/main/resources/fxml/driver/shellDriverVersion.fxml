@@ -2,8 +2,8 @@
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverVersionSourceTableColumn?>
-<?import cn.oyzh.fx.gui.button.CancelButton?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DriverSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>

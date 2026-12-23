@@ -6,7 +6,7 @@
 //import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.easyshell.mysql.object.MysqlIndex;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
-//import cn.oyzh.fx.gui.text.field.NumberTextField;
+//import cn.oyzh.fx.plus.field.text.gui.NumberTextField;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.fx.plus.controls.list.FXListView;

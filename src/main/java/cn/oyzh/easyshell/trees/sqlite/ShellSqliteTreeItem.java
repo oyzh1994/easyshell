@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * SQLite树节点基类

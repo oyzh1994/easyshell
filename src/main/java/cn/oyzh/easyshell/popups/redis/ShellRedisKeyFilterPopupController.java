@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.redis.ShellRedisKeyFilterHistory;
 import cn.oyzh.easyshell.fx.redis.ShellRedisKeyFilterHistoryPopup;
 import cn.oyzh.easyshell.store.redis.RedisKeyFilterHistoryStore;
-import cn.oyzh.fx.gui.text.field.SearchTextField;
+import cn.oyzh.fx.plus.gui.text.field.SearchTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.window.PopupAttribute;

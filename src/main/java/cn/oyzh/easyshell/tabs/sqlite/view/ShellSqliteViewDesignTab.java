@@ -2,12 +2,12 @@
 // 与 cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTabController。
 // 本文件在原路径全文注释保留，仅作历史参考；方言差异由 ShellViewTarget 的实现提供。
 // package cn.oyzh.easyshell.tabs.sqlite.view;
-// 
+//
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 // import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteBaseTab;
 // import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.ViewSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;
@@ -15,7 +15,7 @@
 // import cn.oyzh.i18n.I18nHelper;
 // import javafx.event.Event;
 // import javafx.scene.Cursor;
-// 
+//
 // /**
 //  * SQLite 视图设计标签页
 //  *
@@ -23,12 +23,12 @@
 //  * @since 2026-11-03
 //  */
 // public class ShellSqliteViewDesignTab extends ShellSqliteBaseTab {
-// 
+//
 //     @Override
 //     protected String url() {
 //         return FXConst.TAB_PATH + "sqlite/view/shellSqliteViewDesignTab.fxml";
 //     }
-// 
+//
 //     @Override
 //     public void flushGraphic() {
 //         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
@@ -38,7 +38,7 @@
 //             this.setGraphic(graphic);
 //         }
 //     }
-// 
+//
 //     @Override
 //     public void flushTitle() {
 //         String name = this.viewName();
@@ -51,7 +51,7 @@
 //             this.text(name + "@" + this.dbName() + "(" + this.connectName() + ")");
 //         }
 //     }
-// 
+//
 //     /**
 //      * 获取视图名称
 //      *
@@ -60,12 +60,12 @@
 //     public String viewName() {
 //         return this.controller().viewName();
 //     }
-// 
+//
 //     @Override
 //     public ShellSqliteRootTreeItem dbItem() {
 //         return this.controller().getDbItem();
 //     }
-// 
+//
 //     /**
 //      * 初始化
 //      *
@@ -76,12 +76,12 @@
 //         this.controller().init(view, dbItem);
 //         this.flush();
 //     }
-// 
+//
 //     @Override
 //     public ShellSqliteViewDesignTabController controller() {
 //         return (ShellSqliteViewDesignTabController) super.controller();
 //     }
-// 
+//
 //     /**
 //      * 是否未保存
 //      *
@@ -90,7 +90,7 @@
 //     public boolean isUnsaved() {
 //         return this.controller().isUnsaved();
 //     }
-// 
+//
 //     @Override
 //     protected void onTabCloseRequest(Event event) {
 //         if (this.isUnsaved() && !MessageBox.confirm(I18nHelper.unsavedAndContinue(), this.getWindow())) {

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlserver;
 
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * SqlServer数据库基础标签页，提供数据库树节点、模式名称与连接名称等通用能力

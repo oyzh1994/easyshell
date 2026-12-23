@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import cn.oyzh.easyshell.fx.ShellDataEditor?>
-<?import cn.oyzh.fx.gui.svg.glyph.BinarySVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.NextSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.PasteSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.QRCodeSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RedoSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RenameSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.UndoSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.HighlightTextField?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.BinarySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.NextSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.QRCodeSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RedoSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RenameSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.UndoSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.HighlightTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>
@@ -50,32 +50,32 @@
                 <Insets left="5" top="7"/>
             </HBox.margin>
         </PasteSVGGlyph>
-        <ClearSVGGlyph tipText="%base.clear"  fx:id="clearData" onMousePrimaryClicked="#clearData">
+        <ClearSVGGlyph tipText="%base.clear" fx:id="clearData" onMousePrimaryClicked="#clearData">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
         </ClearSVGGlyph>
-        <RefreshSVGGlyph tipText="%base.refreshTip1"  onMousePrimaryClicked="#reloadData">
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#reloadData">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
         </RefreshSVGGlyph>
-        <RenameSVGGlyph tipText="%base.rename"  onMousePrimaryClicked="#renameKey">
+        <RenameSVGGlyph tipText="%base.rename" onMousePrimaryClicked="#renameKey">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
         </RenameSVGGlyph>
-        <CopySVGGlyph tipText="%base.copy"  onMousePrimaryClicked="#copyKey">
+        <CopySVGGlyph tipText="%base.copy" onMousePrimaryClicked="#copyKey">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
         </CopySVGGlyph>
-        <QRCodeSVGGlyph tipText="%base.qrCode"  onMousePrimaryClicked="#key2QRCode" groupId="dataToBig">
+        <QRCodeSVGGlyph tipText="%base.qrCode" onMousePrimaryClicked="#key2QRCode" groupId="dataToBig">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
         </QRCodeSVGGlyph>
-        <BinarySVGGlyph tipText="%base.saveBinaryFile"  onMousePrimaryClicked="#saveBinaryFile">
+        <BinarySVGGlyph tipText="%base.saveBinaryFile" onMousePrimaryClicked="#saveBinaryFile">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>

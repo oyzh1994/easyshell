@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.query.ShellQueryInfoUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import javafx.fxml.FXML;
 
 /**

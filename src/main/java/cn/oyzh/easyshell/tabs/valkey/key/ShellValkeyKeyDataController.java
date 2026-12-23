@@ -8,14 +8,13 @@ import cn.oyzh.easyshell.trees.valkey.key.ShellValkeySetKeyTreeItem;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyStreamKeyTreeItem;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyStringKeyTreeItem;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyZSetKeyTreeItem;
-import cn.oyzh.fx.gui.tabs.ParentTabController;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 

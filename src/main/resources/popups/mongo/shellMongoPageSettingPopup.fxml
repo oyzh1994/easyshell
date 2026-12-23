@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.label.InfoLabel?>
-<?import cn.oyzh.fx.gui.svg.glyph.Apply1SVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CancelSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.NumberTextField?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.Apply1SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CancelSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.NumberTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>

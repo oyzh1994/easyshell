@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.ipmi.ShellIpmiTermWidget?>
-<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.ExportSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SnippetSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ExportSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SnippetSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>

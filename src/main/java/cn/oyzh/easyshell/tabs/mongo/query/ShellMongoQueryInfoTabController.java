@@ -3,10 +3,8 @@ package cn.oyzh.easyshell.tabs.mongo.query;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryEditor;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 /**

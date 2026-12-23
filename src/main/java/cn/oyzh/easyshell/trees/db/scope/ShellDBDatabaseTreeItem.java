@@ -23,9 +23,9 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.MenuItemManager;
 import cn.oyzh.i18n.I18nHelper;
@@ -35,7 +35,6 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
-import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
 
 /**

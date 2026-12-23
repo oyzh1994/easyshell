@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.trees.redis.key.ShellRedisHashKeyTreeItem;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField;
-import cn.oyzh.fx.gui.svg.label.ExpandListSVGLabel;
+import cn.oyzh.fx.plus.gui.svg.label.ExpandListSVGLabel;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;

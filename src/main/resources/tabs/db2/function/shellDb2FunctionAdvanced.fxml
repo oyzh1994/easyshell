@@ -4,7 +4,7 @@
      与 DB2 视图设计页一致，整段注释保留，避免用户设置无效选项。 -->
 <!-- <?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?> -->
 <?import cn.oyzh.easyshell.tabs.db2.function.ShellDb2FunctionAdvancedController?>
-<?import cn.oyzh.fx.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>

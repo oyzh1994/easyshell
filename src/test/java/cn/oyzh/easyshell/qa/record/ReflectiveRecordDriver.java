@@ -8,8 +8,8 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;

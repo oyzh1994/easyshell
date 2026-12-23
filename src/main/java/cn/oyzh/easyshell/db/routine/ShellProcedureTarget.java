@@ -19,13 +19,12 @@ import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSq
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
 import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
 

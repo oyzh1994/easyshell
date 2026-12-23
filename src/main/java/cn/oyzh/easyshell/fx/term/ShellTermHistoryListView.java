@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.term;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.list.FXListView;

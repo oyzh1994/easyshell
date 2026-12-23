@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.condition.DBConditionManager;
 import cn.oyzh.fx.db.condition.DBConditionUtil;
 import cn.oyzh.fx.db.util.DBNodeUtil;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
 import java.util.ArrayList;

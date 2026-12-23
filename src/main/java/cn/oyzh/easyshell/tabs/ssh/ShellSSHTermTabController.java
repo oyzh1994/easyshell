@@ -14,7 +14,7 @@
 //import cn.oyzh.easyshell.tabs.ShellSnippetAdapter;
 //import cn.oyzh.easyshell.util.ShellConnectUtil;
 //import cn.oyzh.easyshell.util.ShellViewFactory;
-//import cn.oyzh.fx.gui.tabs.SubTabController;
+//import cn.oyzh.fx.plus.tabs.gui.SubTabController;
 //import cn.oyzh.fx.plus.controls.label.FXLabel;
 //import cn.oyzh.fx.plus.controls.tab.FXTab;
 //import cn.oyzh.fx.plus.controls.text.FXText;

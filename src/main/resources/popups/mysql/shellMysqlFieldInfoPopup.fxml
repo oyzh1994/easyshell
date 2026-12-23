@@ -1,10 +1,10 @@
 <!-- 已停用：对应弹窗已统一到 popups/db 下的统一弹窗，原实现整体保留为注释，仅作历史参考，不再被加载。 -->
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.label.SystemLabel?>
-<?import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea?>
-<?import cn.oyzh.fx.gui.text.field.NumberTextField?>
-<?import cn.oyzh.fx.gui.text.field.ReadOnlyTextField?>
+<?import cn.oyzh.fx.plus.label.gui.SystemLabel?>
+<?import cn.oyzh.fx.plus.area.text.gui.ReadOnlyTextArea?>
+<?import cn.oyzh.fx.plus.field.text.gui.NumberTextField?>
+<?import cn.oyzh.fx.plus.field.text.gui.ReadOnlyTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>

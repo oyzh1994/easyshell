@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.valkey.database.ShellValkeyDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.valkey.query.ShellValkeyQueriesTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.information.MessageBox;

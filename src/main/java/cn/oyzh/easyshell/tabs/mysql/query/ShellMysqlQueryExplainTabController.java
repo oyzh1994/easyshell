@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;
 //import cn.oyzh.fx.db.util.DBUtil;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 //import cn.oyzh.fx.plus.controls.text.FXText;
 //import cn.oyzh.fx.plus.information.MessageBox;

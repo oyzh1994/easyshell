@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;

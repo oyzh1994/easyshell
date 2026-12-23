@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.zk.terminal;
 
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;

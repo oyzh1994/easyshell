@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.valkey.key;
 import cn.oyzh.easyshell.tabs.valkey.ShellValkeyBaseTab;
 import cn.oyzh.easyshell.trees.valkey.database.ShellValkeyDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.key.KeySVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.key.KeySVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;

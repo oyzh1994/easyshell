@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.mysql.object.MysqlTable;
 // import cn.oyzh.easyshell.tabs.mysql.ShellMysqlBaseTab;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
+// import cn.oyzh.fx.plus.glyph.svg.gui.EditSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;

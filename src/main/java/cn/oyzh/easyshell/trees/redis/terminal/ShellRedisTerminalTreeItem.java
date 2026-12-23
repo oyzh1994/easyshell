@@ -2,10 +2,9 @@ package cn.oyzh.easyshell.trees.redis.terminal;
 
 import cn.oyzh.easyshell.trees.redis.ShellRedisTreeItem;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.OpenSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 

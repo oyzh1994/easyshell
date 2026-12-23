@@ -8,7 +8,7 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.server.ShellServerExec;
 import cn.oyzh.easyshell.ssh.server.ShellServerMonitor;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.chart.ChartHelper;
 import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.tab.FXTab;

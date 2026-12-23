@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.zk.ShellZKAuthTableView?>
-<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
@@ -22,22 +22,22 @@
                     <Insets top="14" left="10"/>
                 </HBox.margin>
             </ClearableTextField>
-            <RefreshSVGGlyph tipText="%base.refresh"  onMousePrimaryClicked="#refreshAuth">
+            <RefreshSVGGlyph tipText="%base.refresh" onMousePrimaryClicked="#refreshAuth">
                 <HBox.margin>
                     <Insets left="5" top="18"/>
                 </HBox.margin>
             </RefreshSVGGlyph>
-            <AddSVGGlyph tipText="%base.add"  onMousePrimaryClicked="#addAuth">
+            <AddSVGGlyph tipText="%base.add" onMousePrimaryClicked="#addAuth">
                 <HBox.margin>
                     <Insets left="5" top="18"/>
                 </HBox.margin>
             </AddSVGGlyph>
-            <DeleteSVGGlyph tipText="%base.delete"  onMousePrimaryClicked="#deleteAuth">
+            <DeleteSVGGlyph tipText="%base.delete" onMousePrimaryClicked="#deleteAuth">
                 <HBox.margin>
                     <Insets left="5" top="18"/>
                 </HBox.margin>
             </DeleteSVGGlyph>
-            <CopySVGGlyph tipText="%base.copy"  onMousePrimaryClicked="#copyAuth">
+            <CopySVGGlyph tipText="%base.copy" onMousePrimaryClicked="#copyAuth">
                 <HBox.margin>
                     <Insets left="5" top="18"/>
                 </HBox.margin>

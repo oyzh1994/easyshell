@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.sqlite;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 
 import java.util.Collection;
 import java.util.List;

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.redis;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKeyRow;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;

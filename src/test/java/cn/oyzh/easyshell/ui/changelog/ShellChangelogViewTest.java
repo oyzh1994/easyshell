@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.tabs.changelog.ShellChangelogTabController;
 import cn.oyzh.fx.plus.changelog.Changelog;
 import cn.oyzh.fx.plus.changelog.ChangelogView;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;

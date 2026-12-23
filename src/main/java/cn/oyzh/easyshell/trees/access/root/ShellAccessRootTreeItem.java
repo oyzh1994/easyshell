@@ -28,8 +28,8 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 

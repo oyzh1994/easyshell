@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;

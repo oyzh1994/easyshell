@@ -23,7 +23,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewDesignUtil;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoCredential;

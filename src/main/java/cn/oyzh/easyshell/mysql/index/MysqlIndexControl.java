@@ -9,7 +9,7 @@
 //import cn.oyzh.fx.db.DBDialect;
 //
 //import cn.oyzh.easyshell.mysql.object.MysqlColumn;
-//import cn.oyzh.fx.gui.text.field.ClearableTextField;
+//import cn.oyzh.fx.plus.field.text.gui.ClearableTextField;
 //import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;
 //

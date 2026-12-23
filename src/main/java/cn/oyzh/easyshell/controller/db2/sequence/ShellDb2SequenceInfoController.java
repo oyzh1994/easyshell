@@ -6,7 +6,7 @@
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 //import cn.oyzh.easyshell.trees.db2.sequence.ShellDb2SequenceTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
-//import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
+//import cn.oyzh.fx.plus.field.text.gui.ReadOnlyTextField;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.window.FXStageStyle;

@@ -4,7 +4,7 @@ import cn.oyzh.common.network.NetworkUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.dto.ShellNetworkScanResult;
 import cn.oyzh.easyshell.fx.tool.ShellNetworkScanResultTableView;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controller.SubStageController;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.information.MessageBox;

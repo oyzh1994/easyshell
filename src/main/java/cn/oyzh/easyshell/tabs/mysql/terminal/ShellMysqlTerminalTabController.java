@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import javafx.fxml.FXML;
 //
 ///**

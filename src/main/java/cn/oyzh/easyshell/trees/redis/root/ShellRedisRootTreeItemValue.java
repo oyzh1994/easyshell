@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.redis.root;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.postgresql;
 
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * Postgresql数据库树节点

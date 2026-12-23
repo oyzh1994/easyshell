@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.postgresql.query;
 //
 //import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

@@ -79,7 +79,7 @@ import animatefx.animation.ZoomOutRight;
 import animatefx.animation.ZoomOutUp;
 import animatefx.util.ParallelAnimationFX;
 import animatefx.util.SequentialAnimationFX;
-import cn.oyzh.fx.gui.svg.glyph.TestSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.TestSVGGlyph;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.scene.Scene;

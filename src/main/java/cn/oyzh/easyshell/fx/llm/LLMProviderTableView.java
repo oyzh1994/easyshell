@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;

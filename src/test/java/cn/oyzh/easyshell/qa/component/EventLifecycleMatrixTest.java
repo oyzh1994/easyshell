@@ -30,7 +30,7 @@ import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.MenuItem;
 import org.junit.Assume;
 import org.junit.BeforeClass;

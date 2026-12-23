@@ -6,10 +6,10 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
-<?import cn.oyzh.fx.gui.text.field.ReadOnlyTextField?>
-<?import cn.oyzh.fx.gui.text.field.NumberTextField?>
-<?import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea?>
-<?import cn.oyzh.fx.gui.label.SystemLabel?>
+<?import cn.oyzh.fx.plus.field.text.gui.ReadOnlyTextField?>
+<?import cn.oyzh.fx.plus.field.text.gui.NumberTextField?>
+<?import cn.oyzh.fx.plus.area.text.gui.ReadOnlyTextArea?>
+<?import cn.oyzh.fx.plus.label.gui.SystemLabel?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.popups.db2.ShellDb2FieldInfoPopupController" realWidth="360"
         realHeight="240">

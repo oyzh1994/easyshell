@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 // import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlBaseTab;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.TableSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;

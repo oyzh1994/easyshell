@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.controller.tunneling;
 
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.fx.tunneling.ShellTunnelingTypeComboBox;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.gui.text.field.PortTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.PortTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;

@@ -5,9 +5,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * H2终端树节点

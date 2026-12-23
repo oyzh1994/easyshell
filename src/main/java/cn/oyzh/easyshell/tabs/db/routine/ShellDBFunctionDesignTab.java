@@ -2,10 +2,9 @@ package cn.oyzh.easyshell.tabs.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
-import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.fx.db.routine.DBFunction;
-import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.i18n.I18nHelper;

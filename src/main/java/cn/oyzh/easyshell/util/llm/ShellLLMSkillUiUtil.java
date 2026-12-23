@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.skill.LLMSkillArchiveUtil;
 import cn.oyzh.easyshell.store.llm.LLMSkillStore;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.information.MessageBox;

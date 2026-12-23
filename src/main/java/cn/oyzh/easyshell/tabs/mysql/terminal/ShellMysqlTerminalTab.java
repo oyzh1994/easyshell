@@ -3,7 +3,7 @@
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.easyshell.tabs.mysql.ShellMysqlBaseTab;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import javafx.scene.Cursor;

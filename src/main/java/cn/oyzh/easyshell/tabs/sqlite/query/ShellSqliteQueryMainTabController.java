@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.store.ShellQueryStore;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 //import cn.oyzh.fx.db.query.DBQueryResults;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 //import cn.oyzh.fx.plus.controls.tab.FXTab;
 //import cn.oyzh.fx.plus.controls.tab.FXTabPane;

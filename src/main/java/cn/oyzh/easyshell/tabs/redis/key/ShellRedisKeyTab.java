@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.redis.key;
 import cn.oyzh.easyshell.tabs.redis.ShellRedisBaseTab;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.key.KeySVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.key.KeySVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;

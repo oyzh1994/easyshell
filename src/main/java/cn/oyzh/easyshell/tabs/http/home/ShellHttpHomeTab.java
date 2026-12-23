@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.http.home;
 
 import cn.oyzh.easyshell.http.ShellHttpWorkspace;
-import cn.oyzh.fx.gui.svg.glyph.protol.HttpSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;

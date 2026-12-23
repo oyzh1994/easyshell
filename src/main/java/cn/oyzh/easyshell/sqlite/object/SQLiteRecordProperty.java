@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.sqlite.object;
 
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
@@ -9,7 +8,7 @@ import cn.oyzh.easyshell.util.sqlite.ShellSqliteRecordUtil;
 import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.gui.text.field.BinaryTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.BinaryTextFiled;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 

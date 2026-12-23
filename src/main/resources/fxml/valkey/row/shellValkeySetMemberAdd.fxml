@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import cn.oyzh.easyshell.fx.ShellDataEditor?>
-<?import cn.oyzh.fx.gui.button.CancelButton?>
-<?import cn.oyzh.fx.gui.button.SubmitButton?>
-<?import cn.oyzh.fx.gui.label.InfoLabel?>
-<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.JSONSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.JSONSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
@@ -34,7 +34,7 @@
                     <Insets left="5" top="10"/>
                 </VBox.margin>
             </PasteSVGGlyph>
-            <ClearSVGGlyph  onMousePrimaryClicked="#clearData">
+            <ClearSVGGlyph onMousePrimaryClicked="#clearData">
                 <VBox.margin>
                     <Insets left="5" top="10"/>
                 </VBox.margin>

@@ -79,7 +79,7 @@ import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.beans.property.SimpleObjectProperty;

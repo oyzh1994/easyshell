@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.valkey.terminal;
 
 import cn.oyzh.easyshell.tabs.valkey.ShellValkeyBaseTab;
 import cn.oyzh.easyshell.trees.valkey.database.ShellValkeyDatabaseTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;

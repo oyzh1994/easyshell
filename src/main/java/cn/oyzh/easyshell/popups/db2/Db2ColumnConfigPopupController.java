@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.easyshell.fx.db2.table.DBEnumTextFiled;
 //import cn.oyzh.easyshell.fx.db2.table.Db2DefaultValueTextFiled;
-//import cn.oyzh.fx.gui.text.field.NumberTextField;
+//import cn.oyzh.fx.plus.field.text.gui.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;

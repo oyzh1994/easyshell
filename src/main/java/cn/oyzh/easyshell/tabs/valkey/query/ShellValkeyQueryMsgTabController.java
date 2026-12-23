@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.valkey.query;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
 import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import javafx.fxml.FXML;
 

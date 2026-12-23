@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db;
 
-import cn.oyzh.fx.gui.text.field.DecimalTextField;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;

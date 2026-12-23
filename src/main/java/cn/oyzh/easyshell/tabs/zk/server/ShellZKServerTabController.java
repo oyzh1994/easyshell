@@ -5,13 +5,12 @@ import cn.oyzh.common.thread.ExecutorUtil;
 import cn.oyzh.easyshell.dto.zk.ShellZKEnvNode;
 import cn.oyzh.easyshell.dto.zk.ShellZKServerInfo;
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.tabs.ParentTabController;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 

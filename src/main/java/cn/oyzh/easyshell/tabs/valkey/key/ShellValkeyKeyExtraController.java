@@ -2,11 +2,10 @@ package cn.oyzh.easyshell.tabs.valkey.key;
 
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 /**

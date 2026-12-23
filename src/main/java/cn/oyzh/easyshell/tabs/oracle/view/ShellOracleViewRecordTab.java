@@ -5,7 +5,7 @@
 //import cn.oyzh.easyshell.tabs.oracle.ShellOracleBaseTab;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+//import cn.oyzh.fx.plus.database.glyph.svg.gui.ViewSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import javafx.scene.Cursor;
 //

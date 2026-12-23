@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.changelog;
 
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.changelog.Changelog;
 import cn.oyzh.fx.plus.changelog.ChangelogView;
 import cn.oyzh.fx.plus.changelog.ChangelogManager;

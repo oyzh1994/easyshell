@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.trees.redis.ShellRedisTreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
-import cn.oyzh.fx.gui.text.field.FilterTextField;
+import cn.oyzh.fx.plus.gui.text.field.FilterTextField;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.keyboard.KeyHandler;

@@ -68,7 +68,7 @@ import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ListChangeListener;

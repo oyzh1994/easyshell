@@ -34,9 +34,9 @@
 // import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 // import cn.oyzh.fx.db.ui.DBStatusTableView;
 // import cn.oyzh.fx.editor.incubator.Editor;
-// import cn.oyzh.fx.gui.tabs.ParentTabController;
-// import cn.oyzh.fx.gui.tabs.SubTabController;
-// import cn.oyzh.fx.gui.text.field.NumberTextField;
+// import cn.oyzh.fx.plus.tabs.gui.ParentTabController;
+// import cn.oyzh.fx.plus.tabs.gui.SubTabController;
+// import cn.oyzh.fx.plus.field.text.gui.NumberTextField;
 // import cn.oyzh.fx.plus.controls.box.FXHBox;
 // import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 // import cn.oyzh.fx.plus.controls.text.area.FXTextArea;

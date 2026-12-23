@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField;
-import cn.oyzh.fx.gui.svg.label.ExpandListSVGLabel;
+import cn.oyzh.fx.plus.gui.svg.label.ExpandListSVGLabel;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;

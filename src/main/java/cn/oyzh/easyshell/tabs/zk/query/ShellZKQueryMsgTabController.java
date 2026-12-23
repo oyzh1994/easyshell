@@ -2,10 +2,9 @@ package cn.oyzh.easyshell.tabs.zk.query;
 
 import cn.oyzh.easyshell.query.zk.ShellZKQueryParam;
 import cn.oyzh.easyshell.query.zk.ShellZKQueryResult;
-import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 /**

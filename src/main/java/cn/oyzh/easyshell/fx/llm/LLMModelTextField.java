@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

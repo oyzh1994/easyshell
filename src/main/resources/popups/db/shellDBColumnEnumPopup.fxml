@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SubmitSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CloseSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SubmitSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>
@@ -24,12 +24,12 @@
                 <Insets left="15" top="5"/>
             </HBox.margin>
         </CloseSVGGlyph>
-        <AddSVGGlyph  onMousePrimaryClicked="#addRow">
+        <AddSVGGlyph onMousePrimaryClicked="#addRow">
             <HBox.margin>
                 <Insets left="15" top="5"/>
             </HBox.margin>
         </AddSVGGlyph>
-        <DeleteSVGGlyph  onMousePrimaryClicked="#deleteRow">
+        <DeleteSVGGlyph onMousePrimaryClicked="#deleteRow">
             <HBox.margin>
                 <Insets left="15" top="5"/>
             </HBox.margin>

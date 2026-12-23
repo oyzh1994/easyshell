@@ -42,7 +42,7 @@ import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -60,7 +60,6 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
-import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.scalar;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;

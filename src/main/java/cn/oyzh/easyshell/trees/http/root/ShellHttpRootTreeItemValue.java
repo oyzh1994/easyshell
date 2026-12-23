@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.http.root;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.http.ShellHttpClient;
-import cn.oyzh.fx.gui.svg.glyph.protol.HttpSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**

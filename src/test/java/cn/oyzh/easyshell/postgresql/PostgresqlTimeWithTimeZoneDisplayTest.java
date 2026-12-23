@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlRecordUtil;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.gui.text.field.TimeTextField;
+import cn.oyzh.fx.plus.gui.text.field.TimeTextField;
 import javafx.scene.Node;
 import org.junit.BeforeClass;
 import org.junit.Test;

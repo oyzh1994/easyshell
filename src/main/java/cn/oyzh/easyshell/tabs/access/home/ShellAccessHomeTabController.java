@@ -5,7 +5,7 @@ import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.access.ShellAccessHelper;
 import cn.oyzh.easyshell.tabs.access.ShellAccessTabPane;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.information.MessageBox;

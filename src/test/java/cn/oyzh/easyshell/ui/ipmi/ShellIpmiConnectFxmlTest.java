@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.ui.ipmi;
 
 import cn.oyzh.easyshell.controller.connect.ipmi.ShellAddIpmiConnectController;
 import cn.oyzh.easyshell.controller.connect.ipmi.ShellUpdateIpmiConnectController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
-import cn.oyzh.fx.gui.text.field.PortTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.PortTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;

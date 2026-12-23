@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import javafx.event.Event;
 import javafx.fxml.FXML;

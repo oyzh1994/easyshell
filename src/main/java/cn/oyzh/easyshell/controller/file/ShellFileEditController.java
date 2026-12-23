@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField;
 import cn.oyzh.fx.editor.incubator.EditorUtil;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.hex.HexStatusLabel;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dto;
 
-import cn.oyzh.fx.gui.svg.glyph.CancelSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.SubmitSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.CancelSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.SubmitSVGGlyph;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 import javafx.scene.paint.Color;

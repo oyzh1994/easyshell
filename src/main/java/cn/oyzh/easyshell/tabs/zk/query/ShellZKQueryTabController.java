@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.query.zk.ShellZKQueryResult;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.zk.query.ShellZKQueriesTreeItem;
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.information.MessageBox;

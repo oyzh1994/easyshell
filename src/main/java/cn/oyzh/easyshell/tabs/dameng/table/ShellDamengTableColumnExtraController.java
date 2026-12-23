@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableColumnExtraController;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.information.MessageBox;

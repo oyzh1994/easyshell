@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.zk.query;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.property.KeyValueProperty;
 import javafx.fxml.FXML;

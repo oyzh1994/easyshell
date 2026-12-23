@@ -1,10 +1,10 @@
 <!-- 已停用：对应弹窗已统一到 popups/db 下的统一弹窗，原实现整体保留为注释，仅作历史参考，不再被加载。 -->
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.Apply1SVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.Apply1SVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.CloseSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.DeleteSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>

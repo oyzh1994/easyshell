@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.connect.ipmi;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ipmi.ShellIpmiOptions;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import javafx.application.Platform;
 import org.junit.BeforeClass;

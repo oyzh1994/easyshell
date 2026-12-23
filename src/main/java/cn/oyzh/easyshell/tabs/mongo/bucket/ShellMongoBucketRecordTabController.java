@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.mongo.bucket;
 
-import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 
@@ -23,10 +22,10 @@ import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.mongo.bucket.ShellMongoBucketTreeItem;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.gui.page.PageBox;
-import cn.oyzh.fx.gui.page.PageEvent;
-import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.page.PageBox;
+import cn.oyzh.fx.plus.gui.page.PageEvent;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;

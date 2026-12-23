@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.redis;
 
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * redis数据库操作标签页基类

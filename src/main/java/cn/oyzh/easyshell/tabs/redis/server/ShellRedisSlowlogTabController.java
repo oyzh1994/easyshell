@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.redis.server;
 
 import cn.oyzh.easyshell.dto.redis.ShellRedisSlowlogItem;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.fxml.FXML;
 import redis.clients.jedis.resps.Slowlog;

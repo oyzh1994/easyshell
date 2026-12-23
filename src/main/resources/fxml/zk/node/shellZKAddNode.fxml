@@ -3,14 +3,14 @@
 <?import cn.oyzh.easyshell.fx.zk.ShellZKACLType2ComboBox?>
 <?import cn.oyzh.easyshell.fx.zk.ShellZKCreateModeComboBox?>
 <?import cn.oyzh.fx.editor.incubator.Editor?>
-<?import cn.oyzh.fx.gui.button.CancelButton?>
-<?import cn.oyzh.fx.gui.button.SubmitButton?>
-<?import cn.oyzh.fx.gui.label.InfoLabel?>
-<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.JSONSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.PasteSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
-<?import cn.oyzh.fx.gui.text.field.DisabledTextField?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.JSONSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.DisabledTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
@@ -80,7 +80,7 @@
                                     <Insets left="5" top="10"/>
                                 </VBox.margin>
                             </PasteSVGGlyph>
-                            <ClearSVGGlyph tipText="%base.clear"  onMousePrimaryClicked="#clearData">
+                            <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearData">
                                 <VBox.margin>
                                     <Insets left="5" top="10"/>
                                 </VBox.margin>

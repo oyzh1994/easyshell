@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.svg.label.AboutSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.KeySVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.LayoutSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.MessageSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.QuitSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.SettingSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.SnippetSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.ThemeSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.ToolsSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.AboutSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.KeySVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.LayoutSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.MessageSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.QuitSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.SettingSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.SnippetSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.ThemeSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.ToolsSVGLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.gui.svg.label.ChatSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.ChatSVGLabel?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel?>
-<?import cn.oyzh.fx.gui.svg.label.ParallelSVGLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.label.ParallelSVGLabel?>
 <FXHeaderBar xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.oyzh.easyshell.controller.HeaderController"
              fx:id="root">
     <content>

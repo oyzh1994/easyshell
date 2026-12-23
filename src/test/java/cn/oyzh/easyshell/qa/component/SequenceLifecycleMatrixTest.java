@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.qa.component;
 
-import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -14,7 +13,7 @@ import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTabController;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.sequence.DBSequence;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -28,12 +27,9 @@ import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 
-import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
-import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.scalar;
-import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.setField;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 

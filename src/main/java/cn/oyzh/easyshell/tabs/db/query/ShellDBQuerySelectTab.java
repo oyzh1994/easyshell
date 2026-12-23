@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.db.query;
 
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.fx.db.query.DBQueryResult;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
 /**

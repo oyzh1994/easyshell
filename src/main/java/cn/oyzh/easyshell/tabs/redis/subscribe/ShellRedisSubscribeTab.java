@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.redis.subscribe;
 
 import cn.oyzh.easyshell.fx.svg.glyph.SubscribeSVGGlyph;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;

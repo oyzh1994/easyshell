@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import javafx.fxml.FXML;
 //
 ///**

@@ -23,7 +23,7 @@
 //import cn.oyzh.fx.db.record.DBRecordData;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;
 //import cn.oyzh.fx.db.util.DBUtil;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import cn.oyzh.fx.plus.controls.box.FXVBox;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import cn.oyzh.fx.plus.controls.tab.FXTabPane;

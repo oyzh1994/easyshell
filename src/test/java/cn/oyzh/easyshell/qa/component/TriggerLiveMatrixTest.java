@@ -42,7 +42,7 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import cn.oyzh.fx.gui.button.ClearButton?>
-<?import cn.oyzh.fx.gui.label.SuccessLabel?>
-<?import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.NumberTextField?>
+<?import cn.oyzh.fx.plus.gui.button.ClearButton?>
+<?import cn.oyzh.fx.plus.gui.label.SuccessLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.NumberTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.svg.SVGGlyph?>
@@ -20,17 +20,17 @@
     </graphic>
     <FXVBox flexWidth="100%" flexHeight="100%">
         <FXHBox realHeight="30" flexWidth="100%">
-            <SaveSVGGlyph tipText="%base.save"  onMousePrimaryClicked="#saveQuota">
+            <SaveSVGGlyph tipText="%base.save" onMousePrimaryClicked="#saveQuota">
                 <HBox.margin>
                     <Insets left="5" top="5"/>
                 </HBox.margin>
             </SaveSVGGlyph>
-            <RefreshSVGGlyph tipText="%base.refresh"  onMousePrimaryClicked="#reloadQuota">
+            <RefreshSVGGlyph tipText="%base.refresh" onMousePrimaryClicked="#reloadQuota">
                 <HBox.margin>
                     <Insets left="5" top="5"/>
                 </HBox.margin>
             </RefreshSVGGlyph>
-            <CopySVGGlyph tipText="%base.copy"  onMousePrimaryClicked="#copyQuota">
+            <CopySVGGlyph tipText="%base.copy" onMousePrimaryClicked="#copyQuota">
                 <HBox.margin>
                     <Insets left="5" top="5"/>
                 </HBox.margin>

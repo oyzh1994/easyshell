@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.http;
 import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
 import cn.oyzh.easyshell.fx.http.ShellHttpKeyValueTableView;
 import cn.oyzh.easyshell.tabs.http.request.ShellHttpRequestTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

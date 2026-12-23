@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.mongo.dto;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoCollectionComboBox;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
-import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import javafx.beans.property.ObjectProperty;

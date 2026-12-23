@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mariadb;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbRecordUtil;
 import cn.oyzh.fx.db.util.DBNodeUtil;
-import cn.oyzh.fx.gui.text.field.BooleanTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.BooleanTextFiled;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;

@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.tab.FixedTab;

@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.zk;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 import cn.oyzh.easyshell.trees.zk.query.ShellZKQueryTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemFilter;
 
 /**
  * zk树节点过滤器

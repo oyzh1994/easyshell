@@ -1,14 +1,9 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
-import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
-import cn.oyzh.easyshell.sqlite.object.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
@@ -16,19 +11,10 @@ import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
 
-import java.util.List;
 import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite表节点

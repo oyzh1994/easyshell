@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.h2.check;
 //
 //import cn.oyzh.easyshell.db.ShellDBCheckControlHelper;
-//import cn.oyzh.fx.gui.text.field.ClearableTextField;
+//import cn.oyzh.fx.plus.field.text.gui.ClearableTextField;
 //import cn.oyzh.i18n.I18nHelper;
 //
 //import java.util.List;

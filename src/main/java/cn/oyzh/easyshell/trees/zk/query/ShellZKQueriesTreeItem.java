@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.zk.ShellZKTreeItem;
 import cn.oyzh.easyshell.trees.zk.ShellZKTreeView;
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;

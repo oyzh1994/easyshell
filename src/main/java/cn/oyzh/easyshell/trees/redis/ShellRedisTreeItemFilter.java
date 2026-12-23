@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.trees.redis.key.ShellRedisStringKeyTreeItem;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisZSetKeyTreeItem;
 import cn.oyzh.easyshell.trees.redis.query.ShellRedisQueryTreeItem;
 import cn.oyzh.easyshell.trees.redis.root.ShellRedisRootTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemFilter;
 
 /**
  * redis树节点过滤器

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.trees.http.ShellHttpTreeView;
 import cn.oyzh.easyshell.domain.http.ShellHttpCollection;
 import cn.oyzh.easyshell.store.http.ShellHttpCollectionStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.i18n.I18nHelper;

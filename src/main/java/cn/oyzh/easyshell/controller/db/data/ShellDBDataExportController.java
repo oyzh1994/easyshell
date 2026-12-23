@@ -21,7 +21,7 @@ import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox;
 import cn.oyzh.fx.db.data.ui.DBDataTxtIdentifierComboBox;
 import cn.oyzh.fx.db.ui.DBNameComboBox;
-import cn.oyzh.fx.gui.text.area.MsgTextArea;
+import cn.oyzh.fx.plus.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
@@ -46,7 +46,7 @@ import javafx.stage.WindowEvent;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
+
 import cn.oyzh.fx.db.DBName;
 
 /**

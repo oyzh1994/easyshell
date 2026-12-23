@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.tabs.db.record;
 
 import cn.oyzh.easyshell.db.record.ShellRecordTarget;
-import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TableSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ViewSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.event.Event;

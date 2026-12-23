@@ -4,9 +4,9 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBTableSubObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.object.DBNameObject;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.EditSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;

@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.ui.DBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.message;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.event.EventFormatter;
-import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.fx.rich.RichMsgTextArea;

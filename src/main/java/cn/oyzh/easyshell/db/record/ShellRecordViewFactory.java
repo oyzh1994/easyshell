@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.easyshell.tabs.ShellTabPane;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.control.Tab;

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoBaseTab;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mongo.view.ShellMongoViewTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import javafx.scene.Cursor;
 

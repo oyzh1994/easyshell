@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import javafx.event.Event;
 //import javafx.fxml.FXML;
 //

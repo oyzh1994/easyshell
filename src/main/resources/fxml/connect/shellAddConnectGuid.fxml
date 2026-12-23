@@ -18,25 +18,25 @@
 <?import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph?>
-<?import cn.oyzh.fx.gui.button.NextStepButton?>
-<?import cn.oyzh.fx.gui.svg.glyph.ConnectionSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.DB2SVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.AccessSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.MariadbSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.MongodbSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.MysqlSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.OracleSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.PostgreSQLSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.SqliteSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.H2SVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.SqlServerSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.protol.HttpSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.protol.IpmiSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.protol.RshSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.protol.ValkeySVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.button.NextStepButton?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ConnectionSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.IpmiSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXRadioButton?>
@@ -50,7 +50,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.database.JdbcSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.connect.ShellAddConnectGuidController"
         styleClass="connect-guide-root"
@@ -105,8 +105,8 @@
                 </padding>
                 <FXHBox alignment="CENTER_LEFT" spacing="10" styleClass="connect-guide-toolbar">
                     <ClearableTextField fx:id="searchField" tipText="%base.search" styleClass="connect-guide-search"
-                                 HBox.hgrow="ALWAYS" minHeight="30" prefHeight="30" maxHeight="30"
-                                 onKeyPressed="#onSearchKeyPressed"/>
+                                        HBox.hgrow="ALWAYS" minHeight="30" prefHeight="30" maxHeight="30"
+                                        onKeyPressed="#onSearchKeyPressed"/>
                     <FXLabel fx:id="resultLabel" styleClass="connect-guide-result"/>
                 </FXHBox>
                 <!-- prefHeight/minHeight 归零：内容再多也不把父 VBox 拖入收缩模式，

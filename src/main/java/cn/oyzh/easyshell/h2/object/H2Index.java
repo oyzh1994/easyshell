@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;

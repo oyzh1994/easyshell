@@ -2,8 +2,8 @@
 
 <?import cn.oyzh.easyshell.fx.file.ShellFileDownloadTaskTableView?>
 <?import cn.oyzh.easyshell.fx.file.ShellFileUploadTaskTableView?>
-<?import cn.oyzh.fx.gui.svg.glyph.DownloadBoxSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.UploadBoxSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DownloadBoxSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.UploadBoxSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.tab.FixedTab?>

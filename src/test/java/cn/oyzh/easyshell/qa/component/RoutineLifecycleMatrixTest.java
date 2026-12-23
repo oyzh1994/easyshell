@@ -24,8 +24,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;

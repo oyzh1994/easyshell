@@ -10,9 +10,9 @@ import cn.oyzh.easyshell.trees.zk.server.ShellZKServerTreeItem;
 import cn.oyzh.easyshell.trees.zk.terminal.ShellZKTerminalTreeItem;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 

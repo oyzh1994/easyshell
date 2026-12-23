@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 // import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteBaseTab;
 // import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
+// import cn.oyzh.fx.plus.glyph.svg.gui.EditSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;

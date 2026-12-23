@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.http.settings;
 
 import cn.oyzh.easyshell.http.ShellHttpWorkspace;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTabPane;
-import cn.oyzh.fx.gui.svg.glyph.SettingSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.SettingSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.event.Event;

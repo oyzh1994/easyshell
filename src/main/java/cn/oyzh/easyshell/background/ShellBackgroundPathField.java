@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.background;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.text.field.ChooseTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileChooserMode;
 import cn.oyzh.fx.plus.chooser.FileChooserOption;

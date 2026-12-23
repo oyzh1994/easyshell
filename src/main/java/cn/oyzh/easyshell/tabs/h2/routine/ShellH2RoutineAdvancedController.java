@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.routine.DBRoutine;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;

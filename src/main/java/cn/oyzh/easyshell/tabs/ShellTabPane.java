@@ -69,7 +69,7 @@ import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.changelog.ChangelogEvent;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.event.FXEventListener;

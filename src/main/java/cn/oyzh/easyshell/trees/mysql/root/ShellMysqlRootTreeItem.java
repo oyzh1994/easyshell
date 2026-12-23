@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.mysql.root;
 
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
-import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;

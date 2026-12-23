@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 // import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbBaseTab;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
+// import cn.oyzh.fx.plus.glyph.svg.gui.EditSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;

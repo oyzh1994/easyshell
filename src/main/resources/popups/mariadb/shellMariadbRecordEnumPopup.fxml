@@ -2,8 +2,8 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbColumnListView?>
-<?import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SubmitSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.CloseSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.SubmitSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>

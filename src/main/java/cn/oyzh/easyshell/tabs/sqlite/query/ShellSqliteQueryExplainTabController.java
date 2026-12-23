@@ -3,7 +3,7 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.fx.sqlite.SQLiteResultTableView;
 //import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import cn.oyzh.fx.plus.controls.text.FXText;
 //import cn.oyzh.fx.plus.information.MessageBox;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;

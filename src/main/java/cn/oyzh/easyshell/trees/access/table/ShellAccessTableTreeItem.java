@@ -4,16 +4,14 @@ import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.access.object.AccessTable;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
 
 /**

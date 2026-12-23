@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.file;
 
 import cn.oyzh.easyshell.file.ShellFileTask;
-import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
+import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.window.FXStageStyle;

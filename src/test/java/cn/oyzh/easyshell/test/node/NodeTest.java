@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.test.node;
 
 import cn.oyzh.common.object.ObjectWatcherManager;
-import cn.oyzh.fx.gui.font.FontFamilyTextField;
+import cn.oyzh.fx.plus.gui.font.FontFamilyTextField;
 import cn.oyzh.fx.plus.font.FontSizeComboBox;
 import cn.oyzh.fx.plus.font.FontWeightComboBox;
 import cn.oyzh.fx.plus.theme.ThemeManager;

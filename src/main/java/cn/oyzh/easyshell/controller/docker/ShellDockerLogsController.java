@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.docker;
 
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.fx.editor.incubator.EditorUtil;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.redis.key;
 
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 import cn.oyzh.fx.plus.window.StageManager;

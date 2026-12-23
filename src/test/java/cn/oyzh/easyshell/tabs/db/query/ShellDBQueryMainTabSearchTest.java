@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;

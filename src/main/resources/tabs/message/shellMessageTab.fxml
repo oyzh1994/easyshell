@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.svg.glyph.ClearSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.HighlightTextField?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.HighlightTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.rich.RichMsgTextArea?>
@@ -14,7 +14,7 @@
                 <Insets top="5"/>
             </HBox.margin>
         </HighlightTextField>
-        <ClearSVGGlyph tipText="%base.clear"  onMousePrimaryClicked="#clearMsg">
+        <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearMsg">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>

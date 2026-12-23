@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.connect;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemFilter;
 
 /**
  * 连接节点过滤器

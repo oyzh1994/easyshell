@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.query.zk;
 
 import cn.oyzh.easyshell.query.ShellQueryPromptListView;
-import cn.oyzh.fx.gui.svg.glyph.KeywordsSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.ParamSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.KeywordsSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.ParamSVGGlyph;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;

@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.tabs.split;
 
 import cn.oyzh.easyshell.login.ShellLoginScriptManager;
-import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
@@ -25,7 +24,7 @@ import cn.oyzh.easyshell.telnet.ShellTelnetTermWidget;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.wsl.ShellWslClient;
 import cn.oyzh.easyshell.wsl.ShellWslTermWidget;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;

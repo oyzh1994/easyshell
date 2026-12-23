@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.valkey;
 
-import cn.oyzh.fx.gui.text.field.DecimalTextField;
+import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
 import cn.oyzh.i18n.I18nHelper;
 
 /**

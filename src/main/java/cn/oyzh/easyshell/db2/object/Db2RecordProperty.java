@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.db2.object;
 
-import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
@@ -9,7 +8,7 @@ import cn.oyzh.easyshell.util.db2.ShellDb2RecordUtil;
 import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.gui.text.field.BinaryTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.BinaryTextFiled;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 

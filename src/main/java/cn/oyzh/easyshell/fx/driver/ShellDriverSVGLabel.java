@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.driver;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DriverSVGGlyph;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;
 
 /**

@@ -2,8 +2,8 @@
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.h2.function;
 //
-// import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
-// import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.FunctionSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.ProcedureSVGGlyph;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 //

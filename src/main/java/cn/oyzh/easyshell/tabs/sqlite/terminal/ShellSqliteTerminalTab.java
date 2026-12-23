@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteBaseTab;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import javafx.scene.Cursor;

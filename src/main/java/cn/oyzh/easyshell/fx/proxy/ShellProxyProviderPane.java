@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.fx.proxy;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.fx.gui.label.InfoLabel;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.gui.text.field.PasswordTextField;
-import cn.oyzh.fx.gui.text.field.PortTextField;
-import cn.oyzh.fx.gui.toggle.SwitchToggleSwitch;
+import cn.oyzh.fx.plus.gui.label.InfoLabel;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
+import cn.oyzh.fx.plus.gui.text.field.PortTextField;
+import cn.oyzh.fx.plus.gui.toggle.SwitchToggleSwitch;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.node.NodeGroup;

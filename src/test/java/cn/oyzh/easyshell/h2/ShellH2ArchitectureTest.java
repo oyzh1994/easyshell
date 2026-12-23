@@ -17,7 +17,6 @@ import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2RecordProperty;
 import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.h2.object.H2Schema;
-import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
@@ -91,7 +90,7 @@ import cn.oyzh.easyshell.tabs.h2.ShellH2Tab;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * H2 架构与资源完整性测试。

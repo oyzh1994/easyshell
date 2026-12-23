@@ -42,8 +42,8 @@ import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
-import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
 import java.math.BigInteger;

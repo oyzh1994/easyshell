@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.fx.connect;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.popups.connect.ShellConnectMultiSelectPopupController;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.text.field.ChooseTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
 

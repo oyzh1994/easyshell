@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
 import cn.oyzh.easyshell.ipmi.ShellIpmiOptions;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;

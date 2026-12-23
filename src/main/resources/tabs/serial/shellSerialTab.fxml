@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.serial.ShellSerialTermWidget?>
-<?import cn.oyzh.fx.gui.svg.glyph.SnippetSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SnippetSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.text.FXText?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
 <FXVBox flexHeight="100%" flexWidth="100%"
         xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"

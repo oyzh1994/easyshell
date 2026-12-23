@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.popups.db;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.controls.list.FXListView;

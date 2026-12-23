@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.trees.http.environment.ShellHttpEnvironmentsTreeItem;
 import cn.oyzh.easyshell.trees.http.request.ShellHttpRequestTreeItem;
 import cn.oyzh.easyshell.trees.http.root.ShellHttpRootTreeItem;
 import cn.oyzh.easyshell.trees.http.settings.ShellHttpSettingsTreeItem;
-import cn.oyzh.fx.gui.text.field.FilterTextField;
+import cn.oyzh.fx.plus.gui.text.field.FilterTextField;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.keyboard.KeyHandler;

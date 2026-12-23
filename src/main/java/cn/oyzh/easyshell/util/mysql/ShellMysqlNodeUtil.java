@@ -3,18 +3,13 @@ package cn.oyzh.easyshell.util.mysql;
 import cn.oyzh.easyshell.fx.db.ShellDBSetTextFiled;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.fx.db.util.DBNodeUtil;
-import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
-import cn.oyzh.fx.gui.text.field.DecimalTextField;
-import cn.oyzh.fx.gui.text.field.DigitalTextField;
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
-import cn.oyzh.fx.plus.controls.label.FXLabel;
-import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.fx.plus.gui.text.field.ChooseFileTextField;
+import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
+import cn.oyzh.fx.plus.gui.text.field.DigitalTextField;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextInputControl;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * db节点工具类

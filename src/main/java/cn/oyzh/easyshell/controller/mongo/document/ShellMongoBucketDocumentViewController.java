@@ -15,9 +15,9 @@
 //import cn.oyzh.fx.editor.incubator.EditorFormatType;
 //import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField;
 //import cn.oyzh.fx.editor.incubator.EditorUtil;
-//import cn.oyzh.fx.gui.media.MediaControlBox;
-//import cn.oyzh.fx.gui.svg.glyph.MusicSVGGlyph;
-//import cn.oyzh.fx.gui.text.field.HighlightTextField;
+//import cn.oyzh.fx.plus.media.gui.MediaControlBox;
+//import cn.oyzh.fx.plus.glyph.svg.gui.MusicSVGGlyph;
+//import cn.oyzh.fx.plus.field.text.gui.HighlightTextField;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;

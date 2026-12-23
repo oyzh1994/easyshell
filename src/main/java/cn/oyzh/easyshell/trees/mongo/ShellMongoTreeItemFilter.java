@@ -8,9 +8,9 @@ import cn.oyzh.easyshell.trees.mongo.function.ShellMongoFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.mongo.query.ShellMongoQueriesTreeItem;
 import cn.oyzh.easyshell.trees.mongo.root.ShellMongoRootTreeItem;
 import cn.oyzh.easyshell.trees.mongo.user.ShellMongoUsersTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemFilter;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 
 /**
  * mongodb树节点过滤器

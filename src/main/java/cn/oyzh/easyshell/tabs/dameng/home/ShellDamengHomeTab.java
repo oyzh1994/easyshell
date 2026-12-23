@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.dameng.home;
 
-import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;

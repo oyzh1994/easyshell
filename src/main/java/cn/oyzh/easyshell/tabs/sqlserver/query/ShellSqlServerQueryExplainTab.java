@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.sqlserver.query;
 //
 //import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

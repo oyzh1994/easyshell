@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.valkey.server;
 
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
-import cn.oyzh.fx.gui.svg.glyph.ServerSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.ServerSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.ShellDataEditor?>
 <?import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField?>
-<?import cn.oyzh.fx.gui.media.MediaControlBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.file.FileSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.MusicSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.NextSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.HighlightTextField?>
+<?import cn.oyzh.fx.plus.gui.media.MediaControlBox?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.file.FileSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.MusicSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.NextSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.HighlightTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
@@ -18,7 +18,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.HexSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.HexSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.hex.HexView?>
 <?import cn.oyzh.fx.plus.controls.hex.HexStatusLabel?>
 <FXVBox fx:id="root" xmlns:fx="http://javafx.com/fxml/1"

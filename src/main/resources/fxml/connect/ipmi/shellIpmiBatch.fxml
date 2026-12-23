@@ -1,6 +1,6 @@
 <!-- <?xml version="1.0" encoding="UTF-8"?> -->
-<!-- <?import cn.oyzh.fx.gui.button.CancelButton?> -->
-<!-- <?import cn.oyzh.fx.gui.label.InfoLabel?> -->
+<!-- <?import cn.oyzh.fx.plus.button.gui.CancelButton?> -->
+<!-- <?import cn.oyzh.fx.plus.label.gui.InfoLabel?> -->
 <!-- <?import cn.oyzh.fx.plus.controls.FXHeaderBar?> -->
 <!-- <?import cn.oyzh.fx.plus.controls.box.FXHBox?> -->
 <!-- <?import cn.oyzh.fx.plus.controls.box.FXVBox?> -->

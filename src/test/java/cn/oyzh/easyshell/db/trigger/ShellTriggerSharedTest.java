@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.i18n.I18nHelper;

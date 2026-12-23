@@ -16,8 +16,8 @@
 // import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.editor.incubator.Editor;
-// import cn.oyzh.fx.gui.tabs.RichTabController;
-// import cn.oyzh.fx.gui.text.field.ClearableTextField;
+// import cn.oyzh.fx.plus.tabs.gui.RichTabController;
+// import cn.oyzh.fx.plus.field.text.gui.ClearableTextField;
 // import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 // import cn.oyzh.fx.plus.information.MessageBox;
 // import cn.oyzh.fx.plus.node.NodeUtil;

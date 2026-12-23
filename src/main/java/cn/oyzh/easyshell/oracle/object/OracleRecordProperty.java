@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.oracle.object;
 
-import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
@@ -9,7 +8,7 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleRecordUtil;
 import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.gui.text.field.BinaryTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.BinaryTextFiled;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 

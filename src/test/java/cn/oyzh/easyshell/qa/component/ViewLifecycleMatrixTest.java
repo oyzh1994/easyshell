@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -28,7 +28,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.count;
-import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.exists;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.rethrow;

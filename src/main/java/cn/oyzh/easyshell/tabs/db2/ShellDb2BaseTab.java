@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.db2;
 
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * Db2数据库基础标签页，提供数据库树节点、模式名称与连接名称等通用能力

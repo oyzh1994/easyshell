@@ -3,9 +3,9 @@
 //package cn.oyzh.easyshell.trees.mysql;
 //
 //
-//import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItem;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItemValue;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeView;
 //
 ///**
 // * 基础树节点

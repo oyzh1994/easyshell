@@ -1,13 +1,10 @@
 package cn.oyzh.easyshell.trees.sqlite.terminal;
 
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * SQLite终端树节点

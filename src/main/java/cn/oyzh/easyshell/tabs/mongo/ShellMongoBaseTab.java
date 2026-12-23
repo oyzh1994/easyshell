@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mongo;
 
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * MongoDB 数据库基础标签页，提供数据库树节点等公共访问方法

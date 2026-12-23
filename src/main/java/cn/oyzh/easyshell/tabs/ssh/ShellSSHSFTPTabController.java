@@ -11,8 +11,8 @@
 //import cn.oyzh.easyshell.util.ShellViewFactory;
 //import cn.oyzh.event.EventSubscribe;
 //import cn.oyzh.fx.gui.svg.pane.HiddenSVGPane;
-//import cn.oyzh.fx.gui.tabs.SubTabController;
-//import cn.oyzh.fx.gui.text.field.ClearableTextField;
+//import cn.oyzh.fx.plus.tabs.gui.SubTabController;
+//import cn.oyzh.fx.plus.field.text.gui.ClearableTextField;
 //import cn.oyzh.fx.plus.controls.label.FXLabel;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import cn.oyzh.fx.plus.controls.svg.SVGLabel;

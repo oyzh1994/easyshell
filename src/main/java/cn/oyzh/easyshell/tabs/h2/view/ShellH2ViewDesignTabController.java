@@ -2,7 +2,7 @@
 // 与 cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTabController。
 // 本文件在原路径全文注释保留，仅作历史参考；方言差异由 ShellViewTarget 的实现提供。
 // package cn.oyzh.easyshell.tabs.h2.view;
-// 
+//
 // import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
@@ -13,8 +13,8 @@
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 // import cn.oyzh.fx.db.param.DBViewCreateParam;
 // import cn.oyzh.fx.editor.incubator.Editor;
-// import cn.oyzh.fx.gui.tabs.RichTabController;
-// import cn.oyzh.fx.gui.tabs.RichTabPane;
+// import cn.oyzh.fx.plus.tabs.gui.RichTabController;
+// import cn.oyzh.fx.plus.tabs.gui.RichTabPane;
 // import cn.oyzh.fx.plus.information.MessageBox;
 // import cn.oyzh.fx.plus.node.NodeGroupUtil;
 // import cn.oyzh.fx.plus.controls.tab.FixedTab;
@@ -22,38 +22,38 @@
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.i18n.I18nHelper;
 // import javafx.fxml.FXML;
-// 
+//
 // /**
 //  * H2 视图设计器控制器。
 //  *
 //  * @since 2026-11-03
 //  */
 // public class ShellH2ViewDesignTabController extends RichTabController {
-// 
+//
 //     @FXML
 //     private ShellH2QueryEditor definition;
-// 
+//
 //     @FXML
 //     private Editor preview;
-// 
+//
 //     @FXML
 //     private RichTabPane tabPane;
-// 
+//
 //     @FXML
 //     private FixedTab previewTab;
-// 
+//
 //     private ShellH2Client client;
-// 
+//
 //     private ShellH2SchemaTreeItem dbItem;
-// 
+//
 //     private String originalName;
-// 
+//
 //     private String pendingName;
-// 
+//
 //     private String schema;
-// 
+//
 //     private boolean unsaved;
-// 
+//
 //     /**
 //      * 初始化
 //      *
@@ -81,7 +81,7 @@
 //         this.definition.textProperty().addListener((observable, oldValue, newValue) -> this.unsaved = true);
 //         this.definition.forgetHistory();
 //     }
-// 
+//
 //     /**
 //      * 构建视图
 //      *
@@ -95,7 +95,7 @@
 //         view.setDefinition(this.definition.getText().trim());
 //         return view;
 //     }
-// 
+//
 //     /**
 //      * 初始化Preview
 //      */
@@ -105,7 +105,7 @@
 //                 I18nHelper.unnamedView());
 //         this.preview.text(H2ViewCreateSqlGenerator.createViewPreview(name, this.definition.getText()));
 //     }
-// 
+//
 //     /**
 //      * 保存
 //      */
@@ -150,7 +150,7 @@
 //             MessageBox.exception(ex, this.getWindow());
 //         }
 //     }
-// 
+//
 //     /**
 //      * 刷新
 //      */
@@ -176,7 +176,7 @@
 //             MessageBox.exception(ex, this.getWindow());
 //         }
 //     }
-// 
+//
 //     @Override
 //     protected void bindListeners() {
 //         super.bindListeners();
@@ -189,7 +189,7 @@
 //             }
 //         });
 //     }
-// 
+//
 //     /**
 //      * 获取视图名称
 //      *
@@ -198,7 +198,7 @@
 //     public String viewName() {
 //         return StringUtil.blankToDefault(this.originalName, this.pendingName);
 //     }
-// 
+//
 //     /**
 //      * 获取视图所属模式。
 //      *
@@ -207,7 +207,7 @@
 //     public String schema() {
 //         return this.schema;
 //     }
-// 
+//
 //     /**
 //      * 是否未保存
 //      *
@@ -216,7 +216,7 @@
 //     public boolean isUnsaved() {
 //         return this.unsaved;
 //     }
-// 
+//
 //     /**
 //      * 获取模式节点
 //      *

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.llm.skill.LLMSkill;
 import cn.oyzh.easyshell.llm.skill.LLMSkillManager;
 import cn.oyzh.easyshell.store.llm.LLMSkillStore;
 import cn.oyzh.easyshell.util.llm.ShellLLMSkillUiUtil;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;

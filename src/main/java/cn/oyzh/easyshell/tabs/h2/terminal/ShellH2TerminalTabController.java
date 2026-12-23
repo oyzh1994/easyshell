@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import javafx.fxml.FXML;
 //
 ///**

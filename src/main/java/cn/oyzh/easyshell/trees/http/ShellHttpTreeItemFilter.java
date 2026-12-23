@@ -4,8 +4,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.trees.http.environment.ShellHttpEnvironmentTreeItem;
 import cn.oyzh.easyshell.trees.http.request.ShellHttpRequestTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemFilter;
 
 /**
  * HTTP 工作区树过滤器。

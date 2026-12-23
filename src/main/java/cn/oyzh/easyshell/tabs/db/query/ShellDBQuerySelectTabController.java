@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;

@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.easyshell.tabs.oracle.ShellOracleBaseTab;
 //import cn.oyzh.fx.db.query.DBQueryResults;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.gui.svg.glyph.SubmitSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CancelSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.MoveUpSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.MoveDownSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SubmitSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CancelSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.MoveUpSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.MoveDownSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.db.column.DBColumnListView?>

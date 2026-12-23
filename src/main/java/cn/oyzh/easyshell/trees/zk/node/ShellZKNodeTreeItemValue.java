@@ -4,8 +4,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.svg.glyph.zk.NodeSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.zk.TempSVGGlyph;
 import cn.oyzh.easyshell.store.ShellSettingStore;
-import cn.oyzh.fx.gui.svg.glyph.LockSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.LockSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.paint.Color;
 
@@ -118,7 +118,7 @@ public class ShellZKNodeTreeItemValue extends RichTreeItemValue {
         //// 节点已删除
         //if (this.item().isBeDeleted()) {
         //    color = Color.RED;
-        //} 
+        //}
         if (this.item().isDataUnsaved()) { // 节点数据未保存
             color = Color.ORANGE;
             //} else if (this.item().isBeChanged()) { // 节点已更新

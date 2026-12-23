@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 
 /**

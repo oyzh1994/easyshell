@@ -16,9 +16,9 @@
 //import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBTypeTreeItem;
 //import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
-//import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItem;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItemFilter;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItemValue;
 //
 ///**
 // * PostgreSQL数据库树节点过滤器

@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeView;
 //
 ///**
 // * Db2数据库树查询类型节点

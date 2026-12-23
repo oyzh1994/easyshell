@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.valkey.ShellValkeyKeyFilterHistory;
 import cn.oyzh.easyshell.fx.valkey.ShellValkeyKeyFilterHistoryPopup;
 import cn.oyzh.easyshell.store.valkey.ValkeyKeyFilterHistoryStore;
-import cn.oyzh.fx.gui.text.field.SearchTextField;
+import cn.oyzh.fx.plus.gui.text.field.SearchTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.window.PopupAttribute;

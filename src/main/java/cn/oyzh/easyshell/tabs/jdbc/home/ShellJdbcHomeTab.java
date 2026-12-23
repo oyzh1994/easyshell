@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.jdbc.home;
 
-import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;

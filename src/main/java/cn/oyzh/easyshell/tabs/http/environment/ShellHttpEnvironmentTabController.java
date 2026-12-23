@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTabPane;
 import cn.oyzh.easyshell.store.http.ShellHttpEnvironmentStore;
 import cn.oyzh.easyshell.trees.http.environment.ShellHttpEnvironmentTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.keyboard.KeyHandler;
 import cn.oyzh.fx.plus.keyboard.KeyListener;
 import cn.oyzh.fx.plus.information.MessageBox;

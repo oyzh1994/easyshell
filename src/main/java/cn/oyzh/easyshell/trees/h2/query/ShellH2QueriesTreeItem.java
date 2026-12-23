@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 //import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeView;
 //
 //import java.util.ArrayList;
 //import java.util.LinkedHashMap;

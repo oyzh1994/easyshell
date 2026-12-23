@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.fx.driver;
 
 import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.svg.glyph.ApplySVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.OpenSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.VerifySVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.ApplySVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.VerifySVGGlyph;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.table.FXTableCell;

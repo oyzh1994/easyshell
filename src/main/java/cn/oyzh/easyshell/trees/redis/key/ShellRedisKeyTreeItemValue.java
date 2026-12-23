@@ -7,8 +7,8 @@ import cn.oyzh.easyshell.fx.svg.glyph.redis.SetSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.redis.StreamSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.redis.StringSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.redis.ZSetSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.key.KeySVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.key.KeySVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.paint.Color;
 

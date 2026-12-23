@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.query.access;
 
 import cn.oyzh.easyshell.query.ShellQueryPromptListView;
-import cn.oyzh.fx.gui.svg.glyph.KeywordsSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.KeywordsSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TableSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;
 import javafx.scene.paint.Color;

@@ -1,14 +1,10 @@
 package cn.oyzh.easyshell.query.access;
 
-import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
-import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.font.FontManager;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;
-import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.List;

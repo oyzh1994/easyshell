@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyKeyUtil;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.information.MessageBox;

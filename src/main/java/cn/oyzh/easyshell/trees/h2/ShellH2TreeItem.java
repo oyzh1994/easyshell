@@ -2,9 +2,9 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.h2;
 //
-//import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItem;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItemValue;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeView;
 //
 ///**
 // * H2树节点基类

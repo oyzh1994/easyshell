@@ -61,8 +61,8 @@ import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;

@@ -1,26 +1,13 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
-import cn.oyzh.common.util.NumberUtil;
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
-import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.sql.DBSqlParser;
-import cn.oyzh.fx.editor.incubator.EditorFormatType;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.font.FontManager;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
-import javafx.scene.control.IndexRange;
 import javafx.scene.control.MenuItem;
-import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * db查询文本域

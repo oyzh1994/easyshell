@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

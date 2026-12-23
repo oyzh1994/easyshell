@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.dameng.object.DamengSequence;
 // import cn.oyzh.easyshell.tabs.dameng.ShellDamengBaseTab;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.SequenceSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.information.MessageBox;
 // import cn.oyzh.i18n.I18nHelper;

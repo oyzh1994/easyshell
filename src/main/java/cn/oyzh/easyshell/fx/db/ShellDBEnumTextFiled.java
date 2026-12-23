@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.fx.db;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.popups.db.ShellDBColumnEnumPopupController;
-import cn.oyzh.fx.gui.text.field.ChooseTextField;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.list.FXListView;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;

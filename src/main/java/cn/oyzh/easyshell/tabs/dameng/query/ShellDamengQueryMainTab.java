@@ -3,7 +3,7 @@
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.tabs.dameng.ShellDamengBaseTab;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.QuerySVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import cn.oyzh.i18n.I18nHelper;

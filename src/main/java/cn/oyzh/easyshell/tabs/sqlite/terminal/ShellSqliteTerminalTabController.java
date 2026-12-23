@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import javafx.fxml.FXML;
 //
 ///**

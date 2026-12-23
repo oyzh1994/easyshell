@@ -38,7 +38,7 @@ import cn.oyzh.easyshell.tabs.mongo.view.ShellMongoViewDesignTab;
 import cn.oyzh.easyshell.tabs.mongo.view.ShellMongoViewRecordTab;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ListChangeListener;

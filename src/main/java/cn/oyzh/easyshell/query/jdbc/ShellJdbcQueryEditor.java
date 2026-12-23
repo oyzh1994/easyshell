@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query.jdbc;
 
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;
 

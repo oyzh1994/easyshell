@@ -2,10 +2,9 @@ package cn.oyzh.easyshell.tabs.db.terminal;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.Cursor;
 import cn.oyzh.easyshell.domain.ShellConnect;
 

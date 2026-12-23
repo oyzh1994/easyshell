@@ -6,5 +6,5 @@ package cn.oyzh.easyshell.fx.svg.glyph.valkey;
  * @author oyzh
  * @since 2026-11-07
  */
-public class ValkeySVGGlyph extends cn.oyzh.fx.gui.svg.glyph.protol.ValkeySVGGlyph {
+public class ValkeySVGGlyph extends cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph {
 }

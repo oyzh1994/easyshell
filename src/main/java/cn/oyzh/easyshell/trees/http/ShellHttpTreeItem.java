@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.http;
 import cn.oyzh.easyshell.http.ShellHttpClient;
 import cn.oyzh.easyshell.http.ShellHttpWorkspace;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTabPane;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 
 /**
  * HTTP 工作区树节点基类。

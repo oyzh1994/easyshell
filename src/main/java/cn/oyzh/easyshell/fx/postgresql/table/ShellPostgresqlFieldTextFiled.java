@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.fx.db.column.DBColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
-//import cn.oyzh.fx.gui.text.field.ChooseTextField;
+//import cn.oyzh.fx.plus.field.text.gui.ChooseTextField;
 //import cn.oyzh.fx.plus.window.PopupAdapter;
 //import cn.oyzh.fx.plus.window.PopupManager;
 //import cn.oyzh.i18n.I18nHelper;

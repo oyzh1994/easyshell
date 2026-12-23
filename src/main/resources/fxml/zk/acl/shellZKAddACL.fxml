@@ -2,13 +2,13 @@
 
 <?import cn.oyzh.easyshell.fx.zk.ShellZKACLTypeComboBox?>
 <?import cn.oyzh.easyshell.fx.zk.ShellZKAuthComboBox?>
-<?import cn.oyzh.fx.gui.button.CancelButton?>
-<?import cn.oyzh.fx.gui.button.SubmitButton?>
-<?import cn.oyzh.fx.gui.button.SuccessButton?>
-<?import cn.oyzh.fx.gui.label.InfoLabel?>
-<?import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph?>
-<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
-<?import cn.oyzh.fx.gui.text.field.DisabledTextField?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.button.SuccessButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.DisabledTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
@@ -104,7 +104,7 @@
                 <Insets left="30" top="5"/>
             </VBox.margin>
             <FXLabel fx:id="digestText" realHeight="25"/>
-            <CopySVGGlyph tipText="%base.copy" fx:id="copyDigestText"  visible="false" onMousePrimaryClicked="#copyDigestText">
+            <CopySVGGlyph tipText="%base.copy" fx:id="copyDigestText" visible="false" onMousePrimaryClicked="#copyDigestText">
                 <HBox.margin>
                     <Insets left="10" top="5"/>
                 </HBox.margin>

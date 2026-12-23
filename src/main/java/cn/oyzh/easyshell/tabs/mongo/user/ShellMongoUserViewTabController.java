@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.mongo.user.MongoUser;
 import cn.oyzh.easyshell.mongo.user.MongoUserRole;
 import cn.oyzh.easyshell.mongo.user.MongoUserRoleDb;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.fxml.FXML;
 

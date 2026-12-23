@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.terminal;
 import cn.oyzh.common.object.ObjectWatcherManager;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.tabs.ShellConnectTab;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;
 

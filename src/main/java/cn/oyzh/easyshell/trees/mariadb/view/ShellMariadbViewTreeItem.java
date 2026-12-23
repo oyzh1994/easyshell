@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
@@ -8,9 +7,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * mariadb视图节点

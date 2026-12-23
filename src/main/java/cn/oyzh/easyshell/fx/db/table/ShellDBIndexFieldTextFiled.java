@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.gui.text.field.ChooseTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
 import cn.oyzh.i18n.I18nHelper;

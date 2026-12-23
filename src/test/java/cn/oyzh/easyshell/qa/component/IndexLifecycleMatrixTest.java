@@ -13,8 +13,7 @@ import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTabController;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.sql.DBSqlParser;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import javafx.scene.control.Tab;
 import org.junit.After;
 import org.junit.BeforeClass;
@@ -28,7 +27,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 
-import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.getField;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.invoke;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.setField;

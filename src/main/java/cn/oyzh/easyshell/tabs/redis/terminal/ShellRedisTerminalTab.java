@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.redis.terminal;
 
 import cn.oyzh.easyshell.tabs.redis.ShellRedisBaseTab;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;

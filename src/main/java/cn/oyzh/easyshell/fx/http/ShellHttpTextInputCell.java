@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.http;
 
 import cn.oyzh.easyshell.http.ShellHttpKeyValue;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TableCell;

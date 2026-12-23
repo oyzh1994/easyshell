@@ -51,7 +51,7 @@ import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

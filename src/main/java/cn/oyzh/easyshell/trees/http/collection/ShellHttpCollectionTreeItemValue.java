@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.http.collection;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.http.ShellHttpCollection;
-import cn.oyzh.fx.gui.svg.glyph.file.FolderSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.file.FolderSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.paint.Color;

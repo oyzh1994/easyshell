@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.db;
 
 import cn.oyzh.easyshell.popups.db.ShellDBSetPopupController;
 import cn.oyzh.easyshell.util.db.ShellDBSetValueUtil;
-import cn.oyzh.fx.gui.text.field.ChooseTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
 import cn.oyzh.i18n.I18nHelper;

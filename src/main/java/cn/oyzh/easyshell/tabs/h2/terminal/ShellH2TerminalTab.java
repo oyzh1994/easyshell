@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.tabs.h2.ShellH2BaseTab;
 //import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import javafx.scene.Cursor;

@@ -1,30 +1,13 @@
 package cn.oyzh.easyshell.trees.sqlserver.view;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-
-import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * SqlServer数据库树视图节点

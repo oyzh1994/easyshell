@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.h2;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * H2 数据库操作标签页基类

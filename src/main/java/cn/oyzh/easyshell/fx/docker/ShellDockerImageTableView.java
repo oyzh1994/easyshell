@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.ssh.docker.ShellDockerImageHistory;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerParser;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerRmi;
 import cn.oyzh.easyshell.util.ShellViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;

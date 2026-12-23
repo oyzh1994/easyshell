@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.controller.login;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellLoginScript;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;

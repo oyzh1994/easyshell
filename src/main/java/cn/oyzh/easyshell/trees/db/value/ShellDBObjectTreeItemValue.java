@@ -1,8 +1,8 @@
 // 已停用：本通用抽象节点值已由 ShellDBTableTreeItemValue / ShellDBViewTreeItemValue / ShellDBFunctionTreeItemValue / ShellDBProcedureTreeItemValue / ShellDBEventTreeItemValue / ShellDBSequenceTreeItemValue / ShellDBQueryTreeItemValue / ShellDBTerminalTreeItemValue 取代，原文注释保留待清理。
 // package cn.oyzh.easyshell.trees.db.value;
 //
-// import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-// import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+// import cn.oyzh.fx.plus.view.tree.gui.RichTreeItem;
+// import cn.oyzh.fx.plus.view.tree.gui.RichTreeItemValue;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //
 // import java.util.function.Supplier;

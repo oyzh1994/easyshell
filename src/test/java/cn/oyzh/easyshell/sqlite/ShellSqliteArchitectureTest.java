@@ -44,7 +44,7 @@ import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;

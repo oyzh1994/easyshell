@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.controller.llm.ShellLLMAddPromptController;
 import cn.oyzh.easyshell.controller.llm.ShellLLMPromptListController;
 import cn.oyzh.easyshell.controller.llm.ShellLLMUpdatePromptController;
 import cn.oyzh.fx.editor.incubator.control.MarkdownEditor;
-import cn.oyzh.fx.gui.svg.glyph.llm.PromptSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.llm.PromptSVGGlyph;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;

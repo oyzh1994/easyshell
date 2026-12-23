@@ -6,10 +6,10 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.SubmitSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.CancelSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.MoveUpSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.MoveDownSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.SubmitSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.CancelSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.MoveUpSVGGlyph?>
+<?import cn.oyzh.fx.plus.glyph.svg.gui.MoveDownSVGGlyph?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.popups.postgresql.ShellPostgresqlColumnFieldPopupController" realWidth="320"
         realHeight="200">

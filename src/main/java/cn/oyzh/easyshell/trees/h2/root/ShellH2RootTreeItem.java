@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.h2.root;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.TreeItem;

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.zk.node;
 
 import cn.oyzh.easyshell.fx.svg.glyph.zk.NodeSVGGlyph;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.i18n.I18nHelper;

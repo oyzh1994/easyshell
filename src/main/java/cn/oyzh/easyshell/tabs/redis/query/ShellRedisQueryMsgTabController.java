@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.redis.query;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
 import cn.oyzh.easyshell.query.redis.ShellRedisQueryResult;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import javafx.fxml.FXML;
 

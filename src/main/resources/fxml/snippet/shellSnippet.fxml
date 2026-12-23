@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.snippet.ShellSnippetEditor?>
 <?import cn.oyzh.easyshell.trees.snippet.ShellSnippetTreeView?>
-<?import cn.oyzh.fx.gui.label.TipsLabel?>
-<?import cn.oyzh.fx.gui.svg.glyph.RunSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.label.TipsLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RunSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>

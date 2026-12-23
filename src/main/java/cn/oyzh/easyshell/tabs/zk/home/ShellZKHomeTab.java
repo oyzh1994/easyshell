@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.zk.home;
 
 import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;

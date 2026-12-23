@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.llm.prompt.LLMPrompt;
 import cn.oyzh.easyshell.store.llm.LLMPromptStore;
 import cn.oyzh.easyshell.util.llm.ShellLLMPromptControllerUtil;
 import cn.oyzh.fx.editor.incubator.control.MarkdownEditor;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.zk.query;
 
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.i18n.I18nHelper;
 
 /**

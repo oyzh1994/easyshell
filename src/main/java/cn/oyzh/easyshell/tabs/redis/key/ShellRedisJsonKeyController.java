@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.popups.redis.ShellRedisKeyQRCodePopupController;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisJsonKeyTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.editor.incubator.EditorUtil;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;

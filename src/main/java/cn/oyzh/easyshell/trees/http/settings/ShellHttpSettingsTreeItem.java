@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.http.settings;
 
 import cn.oyzh.easyshell.trees.http.ShellHttpTreeItem;
 import cn.oyzh.easyshell.trees.http.ShellHttpTreeView;
-import cn.oyzh.fx.gui.svg.glyph.OpenSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;

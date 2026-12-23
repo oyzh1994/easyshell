@@ -49,7 +49,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

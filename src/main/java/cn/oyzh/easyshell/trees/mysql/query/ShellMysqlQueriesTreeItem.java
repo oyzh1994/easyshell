@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeView;
 //
 ///**
 // * mysql查询类型节点

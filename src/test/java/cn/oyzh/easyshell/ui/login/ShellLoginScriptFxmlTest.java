@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.controller.login.ShellUpdateLoginScriptController;
 import cn.oyzh.easyshell.domain.ShellLoginScript;
 import cn.oyzh.easyshell.fx.login.ShellLoginScriptProviderPane;
 import cn.oyzh.easyshell.fx.login.ShellLoginScriptTableView;
-import cn.oyzh.fx.gui.text.field.HighlightTextField;
+import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.ext.FXMLResult;

@@ -4,7 +4,7 @@
      整段注释保留，避免用户设置无效选项导致保存失败。安全性 AUTHID 真库支持，保留。 -->
 <?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?>
 <?import cn.oyzh.easyshell.tabs.dameng.procedure.ShellDamengProcedureAdvancedController?>
-<?import cn.oyzh.fx.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>

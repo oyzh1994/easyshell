@@ -5,7 +5,7 @@
 //import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbBaseTab;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+//import cn.oyzh.fx.plus.database.glyph.svg.gui.ViewSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import javafx.scene.Cursor;
 //

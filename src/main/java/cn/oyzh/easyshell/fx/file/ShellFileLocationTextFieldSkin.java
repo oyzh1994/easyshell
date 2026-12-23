@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.file;
 
 // 旧皮肤实现已由 ShellFileLocationTextField 复合控件（面包屑路径栏 + 可编辑输入框）取代，保留原实现注释备查：
 //
-// import cn.oyzh.fx.gui.skin.SelectTextFiledSkin;
+// import cn.oyzh.fx.plus.skin.gui.SelectTextFiledSkin;
 // import javafx.scene.control.TextField;
 // import javafx.scene.input.KeyCode;
 // import javafx.scene.input.KeyEvent;

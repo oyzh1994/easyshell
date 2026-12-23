@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.jdbc.table;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcTreeView;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;

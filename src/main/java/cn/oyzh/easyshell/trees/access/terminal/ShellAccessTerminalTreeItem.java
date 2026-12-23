@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.trees.access.ShellAccessTreeItem;
 import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * Access 终端树节点。

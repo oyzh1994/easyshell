@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.mongo.ShellMongoRecordTableView?>
-<?import cn.oyzh.fx.gui.page.PageBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.AddDocumentSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.Apply1SVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.DiscardSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.FilterSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.page.PageBox?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddDocumentSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.Apply1SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DiscardSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.EditSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.FilterSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.gui.svg.glyph.ImportSVGGlyph?>
-<?import cn.oyzh.fx.gui.svg.glyph.ExportSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ImportSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ExportSVGGlyph?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.mongo.collection.ShellMongoCollectionRecordTabController" fx:id="root" flexWidth="100%"

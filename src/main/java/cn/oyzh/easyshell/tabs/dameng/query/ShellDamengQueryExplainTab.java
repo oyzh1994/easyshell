@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.dameng.query;
 //
 //import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

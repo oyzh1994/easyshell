@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlBaseTab;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import javafx.scene.Cursor;
 //

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs;
 
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 
 /**
  * shell终端tab

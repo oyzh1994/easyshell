@@ -9,7 +9,7 @@
 // import cn.oyzh.easyshell.tabs.h2.ShellH2BaseTab;
 // import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.SequenceSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;

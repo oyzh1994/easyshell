@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.trees.zk.other.ShellZKMoreTreeItem;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 //import cn.oyzh.easyshell.trees.zk.other.ShellZKReturnTreeItem;
 import cn.oyzh.easyshell.zk.ShellZKNode;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import org.junit.Test;
 
 import java.util.ArrayList;

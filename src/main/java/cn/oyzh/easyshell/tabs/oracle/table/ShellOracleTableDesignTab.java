@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.oracle.object.OracleTable;
 // import cn.oyzh.easyshell.tabs.oracle.ShellOracleBaseTab;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-// import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
+// import cn.oyzh.fx.plus.database.glyph.svg.gui.TableSVGGlyph;
 // import cn.oyzh.fx.plus.FXConst;
 // import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 // import cn.oyzh.fx.plus.information.MessageBox;

@@ -4,8 +4,8 @@
 //import cn.oyzh.easyshell.trees.connect.ShellConnectTreeView;
 //import cn.oyzh.easyshell.util.ShellViewFactory;
 //import cn.oyzh.fx.gui.svg.pane.SortSVGPane;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
-//import cn.oyzh.fx.gui.text.field.ClearableTextField;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
+//import cn.oyzh.fx.plus.field.text.gui.ClearableTextField;
 //import cn.oyzh.fx.plus.controls.tab.FXTab;
 //import cn.oyzh.fx.plus.keyboard.KeyListener;
 //import cn.oyzh.fx.plus.util.TabPaneUtil;

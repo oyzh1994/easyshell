@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.db.value;
 
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.TriggerSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.TriggerSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.paint.Color;
 

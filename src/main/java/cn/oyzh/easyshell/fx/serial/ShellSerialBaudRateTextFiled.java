@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.serial;
 
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 
 /**
  * 串口波特率输入框

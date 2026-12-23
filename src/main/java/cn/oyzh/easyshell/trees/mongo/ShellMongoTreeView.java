@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.mongo;
 
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.trees.mongo.root.ShellMongoRootTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeCell;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TreeCell;

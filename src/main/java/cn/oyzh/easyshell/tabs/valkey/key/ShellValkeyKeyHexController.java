@@ -5,7 +5,7 @@ import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.ShellConst;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyStringKeyTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.hex.HexStatusLabel;
 import cn.oyzh.fx.plus.controls.hex.HexView;
 import cn.oyzh.fx.plus.controls.tab.FXTab;

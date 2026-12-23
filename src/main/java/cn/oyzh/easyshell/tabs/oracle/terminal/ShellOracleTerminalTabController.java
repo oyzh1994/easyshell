@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTabController;
+//import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 //import javafx.event.Event;
 //import javafx.fxml.FXML;
 //

@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 //import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

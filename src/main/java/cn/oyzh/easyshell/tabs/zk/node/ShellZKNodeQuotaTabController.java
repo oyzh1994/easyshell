@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.zk.node;
 
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
-import cn.oyzh.fx.gui.tabs.SubTabController;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.ClipboardUtil;

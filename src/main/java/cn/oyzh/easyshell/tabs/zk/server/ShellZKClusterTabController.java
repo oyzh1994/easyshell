@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.zk.server;
 
 import cn.oyzh.easyshell.dto.zk.ShellZKClusterNode;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.fxml.FXML;

@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.easyshell.fx.postgresql.table.DBEnumTextFiled;
 //import cn.oyzh.easyshell.fx.postgresql.table.PostgresqlDefaultValueTextFiled;
-//import cn.oyzh.fx.gui.text.field.NumberTextField;
+//import cn.oyzh.fx.plus.field.text.gui.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;

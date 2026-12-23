@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.tabs.dameng.ShellDamengBaseTab;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import javafx.scene.Cursor;
 //

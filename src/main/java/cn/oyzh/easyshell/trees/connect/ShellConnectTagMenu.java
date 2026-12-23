@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.connect;
 
 import cn.oyzh.easyshell.domain.ShellConnectTag;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.TagSVGGlyph;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.TagSVGGlyph;
 import cn.oyzh.fx.plus.menu.MenuItemManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.CheckMenuItem;

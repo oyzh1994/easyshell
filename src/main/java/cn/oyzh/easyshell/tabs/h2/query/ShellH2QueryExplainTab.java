@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.h2.query;
 //
 //import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.fx.plus.FXConst;
 //
 ///**

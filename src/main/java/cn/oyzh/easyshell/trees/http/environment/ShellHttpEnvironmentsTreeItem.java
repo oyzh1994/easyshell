@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.http.ShellHttpKeyValue;
 import cn.oyzh.easyshell.store.http.ShellHttpEnvironmentStore;
 import cn.oyzh.easyshell.store.http.ShellHttpWorkspaceStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.i18n.I18nHelper;

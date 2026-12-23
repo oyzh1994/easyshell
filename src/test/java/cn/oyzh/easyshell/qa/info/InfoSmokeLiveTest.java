@@ -49,7 +49,7 @@ import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBEventSelectParam;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

@@ -2,18 +2,13 @@ package cn.oyzh.easyshell.util.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.util.DBNodeUtil;
-import cn.oyzh.fx.gui.text.field.BitTextField;
-import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
-import cn.oyzh.fx.gui.text.field.DecimalTextField;
-import cn.oyzh.fx.gui.text.field.DigitalTextField;
-import cn.oyzh.fx.plus.controls.label.FXLabel;
-import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.fx.plus.gui.text.field.BitTextField;
+import cn.oyzh.fx.plus.gui.text.field.ChooseFileTextField;
+import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
+import cn.oyzh.fx.plus.gui.text.field.DigitalTextField;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextInputControl;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * db节点工具类

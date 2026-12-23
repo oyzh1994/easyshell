@@ -3,9 +3,9 @@ package cn.oyzh.easyshell.tabs.home;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.trees.connect.ShellConnectTreeView;
 import cn.oyzh.easyshell.util.ShellViewFactory;
-import cn.oyzh.fx.gui.svg.label.SortSVGLabel;
-import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.svg.label.SortSVGLabel;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.keyboard.KeyListener;
 import cn.oyzh.fx.plus.util.TabPaneUtil;
@@ -15,9 +15,7 @@ import javafx.fxml.FXML;
 import javafx.scene.input.KeyCode;
 
 import java.io.File;
-import java.net.URL;
 import java.util.List;
-import java.util.ResourceBundle;
 
 /**
  * shell连接业务

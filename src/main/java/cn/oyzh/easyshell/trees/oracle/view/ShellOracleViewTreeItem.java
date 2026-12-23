@@ -1,30 +1,13 @@
 package cn.oyzh.easyshell.trees.oracle.view;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.object.OracleColumn;
-import cn.oyzh.easyshell.oracle.object.OracleRecord;
-import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
-import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-
-import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * Oracle数据库树视图节点

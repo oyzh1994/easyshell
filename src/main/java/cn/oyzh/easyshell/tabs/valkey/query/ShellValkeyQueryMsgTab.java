@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.valkey.query;
 
 import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
 import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.i18n.I18nHelper;
 
 /**

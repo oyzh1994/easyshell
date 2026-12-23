@@ -3,7 +3,7 @@
 // import cn.oyzh.common.Const;
 // import cn.oyzh.event.EventFormatter;
 // import cn.oyzh.event.EventSubscribe;
-// import cn.oyzh.fx.gui.text.area.MsgTextArea;
+// import cn.oyzh.fx.plus.area.text.gui.MsgTextArea;
 // import cn.oyzh.fx.plus.controller.SubStageController;
 // import javafx.fxml.FXML;
 //

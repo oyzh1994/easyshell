@@ -1,11 +1,10 @@
 package cn.oyzh.easyshell.tabs.home;
 
-import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import javafx.fxml.FXML;

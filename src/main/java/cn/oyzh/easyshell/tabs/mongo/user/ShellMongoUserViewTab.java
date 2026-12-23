@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.mongo.user;
 import cn.oyzh.easyshell.mongo.user.MongoUser;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoBaseTab;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.UserSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.UserSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import javafx.scene.Cursor;
 

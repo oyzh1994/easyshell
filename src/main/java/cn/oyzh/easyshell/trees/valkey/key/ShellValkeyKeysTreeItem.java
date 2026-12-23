@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.trees.valkey.ShellValkeyTreeView;
 import cn.oyzh.easyshell.trees.valkey.database.ShellValkeyDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.valkey.other.ShellValkeyMoreTreeItem;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.util.FXUtil;

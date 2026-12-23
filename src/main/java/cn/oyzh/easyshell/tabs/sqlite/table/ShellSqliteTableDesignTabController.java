@@ -29,8 +29,8 @@
 // import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 // import cn.oyzh.fx.db.ui.DBStatusTableView;
 // import cn.oyzh.fx.db.util.DBUtil;
-// import cn.oyzh.fx.gui.tabs.ParentTabController;
-// import cn.oyzh.fx.gui.tabs.RichTabController;
+// import cn.oyzh.fx.plus.tabs.gui.ParentTabController;
+// import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 // import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 // import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 // import cn.oyzh.fx.plus.controls.text.area.FXTextArea;

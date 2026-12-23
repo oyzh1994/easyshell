@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.valkey.key;
 
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 import cn.oyzh.fx.plus.window.StageManager;

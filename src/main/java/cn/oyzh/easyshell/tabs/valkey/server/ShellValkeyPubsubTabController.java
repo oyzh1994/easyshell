@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.valkey.server;
 
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyPubsubItem;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
-import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.fxml.FXML;
 

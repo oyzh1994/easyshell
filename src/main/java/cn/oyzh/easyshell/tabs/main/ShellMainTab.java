@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.main;
 //
-//import cn.oyzh.fx.gui.svg.glyph.HomeSVGGlyph;
-//import cn.oyzh.fx.gui.tabs.RichTab;
+//import cn.oyzh.fx.plus.glyph.svg.gui.HomeSVGGlyph;
+//import cn.oyzh.fx.plus.tabs.gui.RichTab;
 //import cn.oyzh.i18n.I18nHelper;
 //import javafx.scene.Cursor;
 //

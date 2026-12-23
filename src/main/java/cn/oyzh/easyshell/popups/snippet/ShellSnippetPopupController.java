@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.domain.ShellSnippet;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.fx.snippet.ShellSnippetListView;
 import cn.oyzh.easyshell.store.ShellSnippetStore;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.information.MessageBox;

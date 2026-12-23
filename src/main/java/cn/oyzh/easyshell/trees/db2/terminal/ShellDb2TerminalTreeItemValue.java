@@ -2,8 +2,8 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.db2.terminal;
 //
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
-//import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.view.tree.gui.RichTreeItemValue;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import cn.oyzh.i18n.I18nHelper;
 //

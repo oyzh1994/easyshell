@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql;
 
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * MySQL 数据库操作标签页基类

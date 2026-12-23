@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.mongo.home;
 
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.fx.gui.svg.glyph.HomeSVGGlyph;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.svg.glyph.HomeSVGGlyph;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 

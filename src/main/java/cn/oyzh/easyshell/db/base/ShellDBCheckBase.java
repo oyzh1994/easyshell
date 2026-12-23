@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db.base;
 import cn.oyzh.easyshell.db.ShellDBCheckControlHelper;
 import cn.oyzh.fx.db.check.DBCheckBase;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.i18n.I18nHelper;
 
 /**

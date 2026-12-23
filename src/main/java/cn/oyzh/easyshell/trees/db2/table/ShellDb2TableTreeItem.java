@@ -1,32 +1,15 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
-import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
-import cn.oyzh.easyshell.db2.object.Db2Record;
-import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
-import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-
-import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
  * Db2数据库树表节点

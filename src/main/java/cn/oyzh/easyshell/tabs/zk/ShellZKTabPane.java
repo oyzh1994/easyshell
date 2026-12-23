@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 import cn.oyzh.easyshell.trees.zk.query.ShellZKQueriesTreeItem;
 import cn.oyzh.easyshell.trees.zk.query.ShellZKQueryTreeItem;
 import cn.oyzh.easyshell.zk.ShellZKClient;
-import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ListChangeListener;

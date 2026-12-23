@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mariadb;
 
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
  * MariaDB 数据库操作标签页基类

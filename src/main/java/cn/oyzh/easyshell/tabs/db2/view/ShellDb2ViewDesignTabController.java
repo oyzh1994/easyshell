@@ -2,7 +2,7 @@
 // 与 cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTabController。
 // 本文件在原路径全文注释保留，仅作历史参考；方言差异由 ShellViewTarget 的实现提供。
 // package cn.oyzh.easyshell.tabs.db2.view;
-// 
+//
 // import cn.oyzh.easyshell.query.ShellQueryEditor;
 // import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 // // import cn.oyzh.fx.db.DBDialect;
@@ -18,7 +18,7 @@
 // import cn.oyzh.fx.db.param.DBViewAlertParam;
 // import cn.oyzh.fx.db.param.DBViewCreateParam;
 // import cn.oyzh.fx.editor.incubator.Editor;
-// import cn.oyzh.fx.gui.tabs.RichTabController;
+// import cn.oyzh.fx.plus.tabs.gui.RichTabController;
 // // import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 // import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 // import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
@@ -31,7 +31,7 @@
 // import cn.oyzh.i18n.I18nHelper;
 // import javafx.beans.value.ObservableValue;
 // import javafx.fxml.FXML;
-// 
+//
 // /**
 //  * db视图tab内容组件
 //  *
@@ -39,81 +39,81 @@
 //  * @since 2025-11-06
 //  */
 // public class ShellDb2ViewDesignTabController extends RichTabController {
-// 
+//
 //     /**
 //      * 视图对象
 //      */
 //     private Db2View view;
-// 
+//
 //     /**
 //      * db数据库树节点
 //      */
 //     private ShellDb2SchemaTreeItem dbItem;
-// 
+//
 //     // DB2 LUW 视图不支持可写的只读/安全类型属性，这两个控件已从 FXML 移除，保留声明作历史记录
 //     // /**
 //     //  * 只读模式
 //     //  */
 //     // @FXML
 //     // private FXCheckBox readonly;
-// 
+//
 //     /**
 //      * 注释
 //      */
 //     @FXML
 //     private FXTextArea comment;
-// 
+//
 //     // /**
 //     //  * 安全性
 //     //  */
 //     // @FXML
 //     // private DBSecurityTypeComboBox securityType;
-// 
+//
 //     /**
 //      * 定义
 //      */
 //     @FXML
 //     private Editor definition;
-// 
+//
 //     /**
 //      * 预览
 //      */
 //     @FXML
 //     private Editor preview;
-// 
+//
 //     /**
 //      * 切换面板
 //      */
 //     @FXML
 //     private FXTabPane tabPane;
-// 
+//
 //     /**
 //      * 数据监听器
 //      */
 //     private DBStatusListener listener;
-// 
+//
 //     /**
 //      * 未保存标志位
 //      */
 //     private boolean unsaved;
-// 
+//
 //     /**
 //      * 新数据标志位
 //      */
 //     private boolean newData;
-// 
+//
 //     /**
 //      * 初始化中标志位
 //      */
 //     private boolean initiating;
-// 
+//
 //     /**
 //      * 初始化信息
 //      */
 //     protected void initInfo() {
 //         // 更新初始化标志位
 //         this.initiating = true;
-// 
+//
 //         // 如果是新数据，则默认触发变更
 //         if (this.newData) {
 //             this.unsaved = true;
@@ -131,11 +131,11 @@
 //             // this.securityType.select(this.view.getSecurityType());
 //             NodeGroupUtil.display(this.getTab(), "action3");
 //         }
-// 
+//
 //         // 标记为结束
 //         FXUtil.runPulse(() -> this.initiating = false);
 //     }
-// 
+//
 //     /**
 //      * 执行初始化
 //      *
@@ -155,17 +155,17 @@
 //         this.newData = this.view.isNew();
 //         StageManager.showMask(this.getWindow(), this::doInit);
 //     }
-// 
+//
 //     /**
 //      * 执行初始化
 //      */
 //     private void doInit() {
 //         // 初始化监听器
 //         this.initDBListener();
-// 
+//
 //         // 初始化信息
 //         FXUtil.runWait(this::initInfo);
-// 
+//
 //         // 监听组件
 //         DBStatusListenerManager.bindListener(this.comment, this.listener);
 //         // DB2 视图只读/安全类型控件已移除，无需绑定监听器
@@ -173,7 +173,7 @@
 //         DBStatusListenerManager.bindListener(this.definition, this.listener);
 //         // DBStatusListenerManager.bindListener(this.securityType, this.listener);
 //     }
-// 
+//
 //     /**
 //      * 初始化数据监听器
 //      */
@@ -201,7 +201,7 @@
 //         DBStatusListenerManager.bindListener(this.definition, this.listener);
 //         // DBStatusListenerManager.bindListener(this.securityType, this.listener);
 //     }
-// 
+//
 //     /**
 //      * 初始化变更标志
 //      */
@@ -211,7 +211,7 @@
 //             this.flushTab();
 //         }
 //     }
-// 
+//
 //     /**
 //      * 刷新
 //      */
@@ -227,7 +227,7 @@
 //             MessageBox.exception(ex, this.getWindow());
 //         }
 //     }
-// 
+//
 //     /**
 //      * 保存
 //      */
@@ -235,12 +235,12 @@
 //     private void save() {
 //         StageManager.showMask(this.getWindow(), this::doSave);
 //     }
-// 
+//
 //     /**
 //      * 视图名称
 //      */
 //     private String viewName;
-// 
+//
 //     /**
 //      * 执行保存
 //      */
@@ -248,7 +248,7 @@
 //         try {
 //             // 创建临时对象
 //             Db2View tempView = this.tempData();
-// 
+//
 //             // 视图名称
 //             if (this.newData) {
 //                 this.viewName = MessageBox.prompt(I18nHelper.pleaseInputViewName(), this.viewName, this.getWindow());
@@ -259,7 +259,7 @@
 //             } else {
 //                 this.viewName = this.view.getName();
 //             }
-// 
+//
 //             // 创建视图
 //             if (this.newData) {
 //                 this.dbItem.createView(tempView);
@@ -286,7 +286,7 @@
 //             this.flushTab();
 //         }
 //     }
-// 
+//
 //     /**
 //      * 获取临时数据
 //      *
@@ -296,7 +296,7 @@
 //         // 创建临时对象
 //         Db2View tempView = new Db2View();
 //         tempView.setName(this.view.getName());
-// 
+//
 //         // 数据库
 //         tempView.setSchema(this.view.getSchema());
 //         tempView.setComment(this.comment.getTextTrim());
@@ -304,20 +304,20 @@
 //         // tempView.setUpdatable(!this.readonly.isSelected());
 //         tempView.setDefinition(this.definition.getTextTrim());
 //         // tempView.setSecurityType(this.securityType.getSelectedItem());
-// 
+//
 //         return tempView;
 //     }
-// 
+//
 //     @Override
 //     protected void bindListeners() {
 //         super.bindListeners();
-// 
+//
 //         // 监听事件
 //         NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
 //         NodeUtil.nodeOnCtrlS(this.comment, this::save);
 //         NodeUtil.nodeOnCtrlS(this.definition, this::save);
 //         NodeUtil.nodeOnCtrlS(this.preview, this::save);
-// 
+//
 //         // 切换面板监听
 //         this.tabPane.selectedIndexChanged((observable, oldValue, newValue) -> {
 //             if (newValue.intValue() == 2) {
@@ -325,7 +325,7 @@
 //             }
 //         });
 //     }
-// 
+//
 //     /**
 //      * 获取模式名称
 //      *
@@ -334,7 +334,7 @@
 //     public String schema() {
 //         return this.dbItem.schema();
 //     }
-// 
+//
 //     /**
 //      * 获取库名称
 //      *
@@ -343,7 +343,7 @@
 //     public String dbName() {
 //         return this.dbItem.dbName();
 //     }
-// 
+//
 //     /**
 //      * 获取视图名称
 //      *
@@ -352,7 +352,7 @@
 //     public String viewName() {
 //         return this.view.getName();
 //     }
-// 
+//
 //     /**
 //      * 获取数据库树节点
 //      *
@@ -361,7 +361,7 @@
 //     public ShellDb2SchemaTreeItem getDbItem() {
 //         return dbItem;
 //     }
-// 
+//
 //     /**
 //      * 是否未保存
 //      *
@@ -370,7 +370,7 @@
 //     public boolean isUnsaved() {
 //         return unsaved;
 //     }
-// 
+//
 //     /**
 //      * 初始化预览
 //      */

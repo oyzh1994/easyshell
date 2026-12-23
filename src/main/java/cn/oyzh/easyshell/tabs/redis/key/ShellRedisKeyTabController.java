@@ -5,8 +5,8 @@ import cn.oyzh.easyshell.event.redis.ShellRedisKeyTTLUpdatedEvent;
 import cn.oyzh.easyshell.event.redis.ShellRedisZSetReverseViewEvent;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.gui.tabs.ParentTabController;
-import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import javafx.fxml.FXML;
 
 import java.util.List;

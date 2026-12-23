@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.fx.llm.LLMModelContextWindowComboBox;
 import cn.oyzh.easyshell.fx.llm.LLMModelOutputTokenComboBox;
 import cn.oyzh.easyshell.llm.model.LLMCustomModel;
 import cn.oyzh.easyshell.store.llm.LLMCustomModelStore;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controller.StageController;

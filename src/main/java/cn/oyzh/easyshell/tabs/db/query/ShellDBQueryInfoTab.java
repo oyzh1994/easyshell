@@ -1,9 +1,8 @@
 package cn.oyzh.easyshell.tabs.db.query;
 
-import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
 /**

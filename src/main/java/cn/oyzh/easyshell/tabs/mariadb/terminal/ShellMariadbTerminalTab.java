@@ -3,7 +3,7 @@
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbBaseTab;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-//import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+//import cn.oyzh.fx.plus.glyph.svg.gui.TerminalSVGGlyph;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 //import javafx.scene.Cursor;

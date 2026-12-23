@@ -6,8 +6,8 @@
 //import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
-//import cn.oyzh.fx.gui.text.field.ClearableTextField;
-//import cn.oyzh.fx.gui.text.field.NumberTextField;
+//import cn.oyzh.fx.plus.field.text.gui.ClearableTextField;
+//import cn.oyzh.fx.plus.field.text.gui.NumberTextField;
 //import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 //import cn.oyzh.i18n.I18nHelper;
 //

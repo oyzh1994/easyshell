@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
 import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 
 import java.util.List;

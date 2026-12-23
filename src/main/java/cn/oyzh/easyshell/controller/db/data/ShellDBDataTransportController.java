@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.data.handler.DataTransportHandler;
 import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
 import cn.oyzh.fx.db.data.ui.DBDataTransportNameListView;
 import cn.oyzh.fx.db.data.ui.DBDataTransportObjectListView;
-import cn.oyzh.fx.gui.text.area.MsgTextArea;
+import cn.oyzh.fx.plus.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
