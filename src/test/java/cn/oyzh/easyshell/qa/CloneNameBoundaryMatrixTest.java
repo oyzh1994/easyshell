@@ -40,7 +40,7 @@ public class CloneNameBoundaryMatrixTest {
         // 期望值独立于被测实现硬编码，避免实现把上限改大后测试自证全绿。
         Map<DBDialect, Integer> limits = Map.of(
                 DBDialect.ORACLE, 30, DBDialect.POSTGRESQL, 63,
-                DBDialect.MYSQL, 64, DBDialect.MARIADB, 64,
+                DBDialect.MYSQL, 64, DBDialect.MARIADB, 64, DBDialect.TIDB, 64,
                 DBDialect.SQLSERVER, 128, DBDialect.DB2, 128, DBDialect.DAMENG, 128,
                 DBDialect.H2, 255, DBDialect.SQLITE, 255);
         for (Map.Entry<DBDialect, Integer> entry : limits.entrySet()) {

@@ -486,12 +486,13 @@
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"tidb",
 				"pingcap"
 			],
+			"default": true,
 			"maven": "com.mysql:mysql-connector-j:26.10.0",
 			"latestVersion": "26.10.0",
 			"jarFile": "mysql-connector-j-26.10.0.jar",

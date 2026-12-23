@@ -25,7 +25,9 @@ import cn.oyzh.easyshell.controller.connect.mongo.ShellUpdateMongoConnectControl
 import cn.oyzh.easyshell.controller.connect.mosh.ShellAddMoshConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellUpdateMoshConnectController;
 import cn.oyzh.easyshell.controller.connect.mysql.ShellAddMysqlConnectController;
+import cn.oyzh.easyshell.controller.connect.tidb.ShellAddTidbConnectController;
 import cn.oyzh.easyshell.controller.connect.mysql.ShellUpdateMysqlConnectController;
+import cn.oyzh.easyshell.controller.connect.tidb.ShellUpdateTidbConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellAddOracleConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellUpdateOracleConnectController;
 import cn.oyzh.easyshell.controller.connect.postgresql.ShellAddPostgresqlConnectController;
@@ -512,6 +514,22 @@ public class ShellViewFactory {
     public static void addMysqlConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddMysqlConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增TiDB连接
+     *
+     * @param group 分组
+     */
+    public static void addTidbConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddTidbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1039,6 +1057,22 @@ public class ShellViewFactory {
     public static void updateMysqlConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateMysqlConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改TiDB连接
+     *
+     * @param connect 连接
+     */
+    public static void updateTidbConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateTidbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

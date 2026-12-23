@@ -176,6 +176,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载TiDB类型连接
+     *
+     * @return TiDB类型连接
+     */
+    public List<ShellConnect> loadTidbType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isTidbType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载SQLite类型
      *
      * @return SQLite类型连接

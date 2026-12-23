@@ -18,10 +18,12 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -59,6 +61,7 @@ public class DataTransportLiveMatrixTest {
         ShellPostgresqlColumnUtil.init();
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
+        ShellTidbColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -120,6 +123,26 @@ public class DataTransportLiveMatrixTest {
             execute(client, null, "CREATE DATABASE `" + source + "`");
             execute(client, null, "CREATE DATABASE `" + target + "`");
             run("mysql-live", DBDialect.MYSQL, client, client,
+                    source, target, null, null, source, target, true, "`");
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
+                    "DROP DATABASE IF EXISTS `" + target + "`");
+        }
+    }
+
+    @Test
+    public void tidbTransport() throws Throwable {
+        Endpoint ep = endpoint("TIDB", "127.0.0.1", 14000, "root", "mysql");
+        Assume.assumeTrue("TiDB endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = "easyshell_tr_s_" + suffix;
+        String target = "easyshell_tr_t_" + suffix;
+        ShellTidbClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TIDB, ShellTidbClient::new);
+            execute(client, null, "CREATE DATABASE `" + source + "`");
+            execute(client, null, "CREATE DATABASE `" + target + "`");
+            run("tidb-live", DBDialect.TIDB, client, client,
                     source, target, null, null, source, target, true, "`");
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",

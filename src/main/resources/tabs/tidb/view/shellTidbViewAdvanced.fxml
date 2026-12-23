@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?>
+<?import cn.oyzh.easyshell.fx.tidb.view.ShellTidbViewAlgorithmComboBox?>
+<?import cn.oyzh.easyshell.fx.tidb.view.ShellTidbViewCheckOptionComboBox?>
+<?import cn.oyzh.easyshell.tabs.tidb.view.ShellTidbViewAdvancedController?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.tidb.view.ShellTidbViewAdvancedController"
+        flexHeight="100%" flexWidth="100%">
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel text="%base.algorithm" realWidth="85" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <ShellTidbViewAlgorithmComboBox fx:id="algorithm" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </ShellTidbViewAlgorithmComboBox>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" text="%base.definer" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="definer" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" text="%base.securityType" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <DBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </DBSecurityTypeComboBox>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" text="%base.checkOption" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <ShellTidbViewCheckOptionComboBox fx:id="checkOption" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </ShellTidbViewCheckOptionComboBox>
+    </FXHBox>
+</FXVBox>

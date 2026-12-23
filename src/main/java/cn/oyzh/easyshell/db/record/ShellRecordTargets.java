@@ -28,6 +28,10 @@ import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
+import cn.oyzh.easyshell.tidb.object.TidbColumn;
+import cn.oyzh.easyshell.tidb.object.TidbRecord;
+import cn.oyzh.easyshell.tidb.object.TidbRecordFilter;
+import cn.oyzh.easyshell.tidb.object.TidbRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
@@ -188,6 +192,7 @@ public final class ShellRecordTargets {
         return switch (dialect) {
             case MYSQL -> new MysqlRecord(columns(columns));
             case MARIADB -> new MariadbRecord(columns(columns));
+            case TIDB -> new TidbRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
@@ -210,6 +215,7 @@ public final class ShellRecordTargets {
         return switch (dialect) {
             case MYSQL -> new MysqlRecordFilter();
             case MARIADB -> new MariadbRecordFilter();
+            case TIDB -> new TidbRecordFilter();
             case DAMENG -> new DamengRecordFilter();
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();
@@ -285,6 +291,11 @@ public final class ShellRecordTargets {
             key.init(c, r);
             return key;
         }
+        if (record instanceof TidbRecord r && column instanceof TidbColumn c) {
+            TidbRecordPrimaryKey key = new TidbRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
         if (record instanceof DamengRecord r && column instanceof DamengColumn c) {
             DamengRecordPrimaryKey key = new DamengRecordPrimaryKey();
             key.init(c, r);
@@ -344,6 +355,9 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof MariadbColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof TidbColumn c) {
             return c.getComment();
         }
         if (column instanceof DamengColumn c) {

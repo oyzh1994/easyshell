@@ -34,8 +34,8 @@ public final class ShellJdbcDriverContext {
      * 当前支持的数据库类型，本地驱动也按此列表选择。
      */
     public static final List<String> SUPPORTED_TYPES = List.of(
-            "MYSQL", "MARIADB", "ORACLE", "DB2", "DM", "POSTGRESQL", "SQLITE", "H2", "SQLSERVER",
-            "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
+            "MYSQL", "MARIADB", "TIDB", "ORACLE", "DB2", "DM", "POSTGRESQL", "SQLITE", "H2", "SQLSERVER",
+            "KINGBASE", "OPENGAUSS", "OCEANBASE", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
             "TRINO", "TDENGINE", "DERBY", "ACCESS", "JDBC");
 
     /**

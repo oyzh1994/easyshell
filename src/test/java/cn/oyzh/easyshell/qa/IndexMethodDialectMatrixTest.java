@@ -48,6 +48,7 @@ public class IndexMethodDialectMatrixTest {
         ALLOWED.put(DBDialect.DB2, List.of("CLUSTER", "CLUSTERED"));
         ALLOWED.put(DBDialect.MYSQL, List.of());
         ALLOWED.put(DBDialect.MARIADB, List.of());
+        ALLOWED.put(DBDialect.TIDB, List.of());
         ALLOWED.put(DBDialect.POSTGRESQL, List.of());
         ALLOWED.put(DBDialect.SQLSERVER, List.of());
         ALLOWED.put(DBDialect.SQLITE, List.of());
@@ -57,6 +58,7 @@ public class IndexMethodDialectMatrixTest {
         FORBIDDEN.put(DBDialect.DAMENG, List.of("HASH", "FULLTEXT", "FUNCTION", "BTREE", "NORMAL"));
         FORBIDDEN.put(DBDialect.ORACLE, List.of("HASH", "CLUSTER", "SPATIAL", "BTREE"));
         FORBIDDEN.put(DBDialect.MYSQL, List.of("HASH", "BTREE", "BITMAP"));
+        FORBIDDEN.put(DBDialect.TIDB, List.of("HASH", "BTREE", "BITMAP"));
         FORBIDDEN.put(DBDialect.POSTGRESQL, List.of("HASH", "GIN", "GIST", "BTREE"));
     }
 

@@ -19,10 +19,12 @@ import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -64,6 +66,7 @@ public class DataImportExportLiveMatrixTest {
         ShellPostgresqlColumnUtil.init();
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
+        ShellTidbColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -116,6 +119,22 @@ public class DataImportExportLiveMatrixTest {
             client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
             client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
             run(client, new Lane("mysql-live", DBDialect.MYSQL, database, null, "`", true));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void tidbImportExport() throws Throwable {
+        Endpoint ep = endpoint("TIDB", "127.0.0.1", 14000, "root", "mysql");
+        Assume.assumeTrue("TiDB endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_data_ie_live_" + randomSuffix();
+        ShellTidbClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TIDB, ShellTidbClient::new);
+            client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+            client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
+            run(client, new Lane("tidb-live", DBDialect.TIDB, database, null, "`", true));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }

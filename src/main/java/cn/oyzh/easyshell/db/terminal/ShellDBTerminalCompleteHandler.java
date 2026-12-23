@@ -26,6 +26,11 @@ import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.query.tidb.ShellTidbQueryUtil;
+import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.tidb.object.TidbDatabase;
+import cn.oyzh.easyshell.tidb.object.TidbTable;
+import cn.oyzh.easyshell.tidb.object.TidbView;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleSchema;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
@@ -148,7 +153,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "sqlserver" -> SqlServerDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -183,6 +188,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellMysqlQueryUtil.updateIndex(c);
                 } else {
                     ShellMysqlQueryUtil.useScope(c, scope);
+                }
+            }
+            case "tidb" -> {
+                ShellTidbClient c = (ShellTidbClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellTidbQueryUtil.updateIndex(c);
+                } else {
+                    ShellTidbQueryUtil.useScope(c, scope);
                 }
             }
             case "mariadb" -> {
@@ -257,6 +270,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellMysqlQueryUtil.getDatabases(connectId), MysqlDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellMysqlQueryUtil.getTables(connectId, scope), MysqlTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellMysqlQueryUtil.getViews(connectId, scope), MysqlView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "tidb" -> combine(
+                    names(ShellTidbQueryUtil.getDatabases(connectId), TidbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellTidbQueryUtil.getTables(connectId, scope), TidbTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellTidbQueryUtil.getViews(connectId, scope), TidbView::getName, DBSqlQueryPromptCategory.VIEW));
             case "mariadb" -> combine(
                     names(ShellMariadbQueryUtil.getDatabases(connectId), MariadbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellMariadbQueryUtil.getTables(connectId, scope), MariadbTable::getName, DBSqlQueryPromptCategory.TABLE),

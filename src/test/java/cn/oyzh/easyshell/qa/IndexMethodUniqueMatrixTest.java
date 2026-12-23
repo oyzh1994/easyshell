@@ -71,6 +71,7 @@ public class IndexMethodUniqueMatrixTest {
                 "COLUMNSTORE", false, "CLUSTERED COLUMNSTORE", false, "NONCLUSTERED COLUMNSTORE", false));
         UNIQUE_METHOD.put(DBDialect.MYSQL, m("BTREE", true, "HASH", true));
         UNIQUE_METHOD.put(DBDialect.MARIADB, m("BTREE", true, "HASH", true));
+        UNIQUE_METHOD.put(DBDialect.TIDB, m("BTREE", true, "HASH", true));
         UNIQUE_METHOD.put(DBDialect.DB2, m("BTREE", true, "CLUS", true, "CLUSTER", true));
     }
 

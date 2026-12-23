@@ -114,6 +114,11 @@ public class ShellPrototype {
     public static final String MARIADB = "Mariadb";
 
     /**
+     * TiDB连接类型
+     */
+    public static final String TIDB = "Tidb";
+
+    /**
      * SQLite 连接类型
      */
     public static final String SQLITE = "Sqlite";
