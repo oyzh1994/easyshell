@@ -24,6 +24,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph?>
@@ -462,6 +463,18 @@
                                                 <MariadbSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="MariaDB" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="oceanbase" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <OceanbaseSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="OceanBase" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

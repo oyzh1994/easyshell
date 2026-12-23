@@ -1224,3 +1224,12 @@ Do not use a full regression suite for routine iterations unless the user asks f
   `setUpdatable(true)`，改读 `ALL_VIEWS.READ_ONLY` 判定，防止只读视图误显可编辑。
 - 基线：本地 H2+SQLite 121 PASS/3 SKIP；PG 59/1；MySQL 59/2；MariaDB 59/2；
   SQLServer 59/3；DB2 59/3；达梦 59/3；Oracle 60/2，均 0 FAIL。
+
+## OceanBase 独立协议接入经验 (2026-12-24)
+
+- **独立协议而非通用 JDBC**：新增 `ShellPrototype.OCEANBASE`（值 `Oceanbase`，非全大写）、`DBDialect.OCEANBASE`、`SqlDatabase.OCEANBASE`、`OceanBaseSqlDialect` 与 `ShellOceanbaseClient` 独立包；`driver/drivers.json` 的 `oceanbase-jdbc` 由 `compat` 升级为 `standard`，但连接分派仍走 OceanBase 原生协议。通用 JDBC 仅作兜底。
+- **驱动与容器**：`com.oceanbase:oceanbase-client:2.4.19`（`com.oceanbase.jdbc.Driver`），URL `jdbc:oceanbase://host:port/db`，用户名必须 `user@tenant`（如 `root@test`）；本地驱动目录 `~/.easyshell_dev/drivers/oceanbase-jdbc-remote-2.4.19/` 缺 `meta.json` 时测试报 `JDBC provider not installed`。容器 `oceanbase/oceanbase-ce:4.3.5-lts`（版本串 `5.7.25-OceanBase_CE-v4.3.5.1`，端口 2881，库 `demo`）。
+- **4.3.5 能力边界**：不支持事件（`CREATE EVENT`/`SHOW CREATE EVENT` 报 1064，`isSupportFeature(EVENT)=false` 且树不加载事件分组）；函数仅支持 `IN` 参数（`OUT/INOUT` 报 1064），过程支持 `IN/OUT/INOUT` 且 `PARAMETERS.PARAMETER_MODE` 可回读；`CREATE SEQUENCE` 可执行但无 `SHOW CREATE SEQUENCE` 回读，本期不提供序列；`VIEW_ROUTINE_USAGE` 不存在、`VIEW_TABLE_USAGE` 可用；`VIEWS.IS_UPDATABLE`、`SHOW CREATE VIEW/FUNCTION/PROCEDURE/TRIGGER`、`CREATE OR REPLACE VIEW`、`SET SESSION information_schema_stats_expiry=0` 可用。
+- **方言坑**：① `ANSI_QUOTES` 下用双引号建带生成列的表后，生成列 INSERT 报 `Data truncated for column 'TOTAL'`，生成表 DDL 引号统一转反引号（`quoteSql`）；② MySQL 模式忽略列内联 `REFERENCES`，外键 DDL 必须改写为表级 `FOREIGN KEY`（`rewriteForeignKeys`）；③ 表名默认小写存储，`show tables` 与 dump 回读名称小写，克隆/替换名称必须大小写不敏感（正则 `(?i)`），测试比较表名忽略大小写；④ 过程/函数/视图克隆的 `SHOW CREATE` 结果名可能小写，名称替换用大小写不敏感正则。
+- **测试要点**：所有真库 lane 识别 `"Oceanbase".equalsIgnoreCase(prototype)`；连接与读超时对仿真环境放宽至 120s（极端 500 条并发批量插入场景 300s）；每次真机测试前 `docker restart easyshell-oceanbase` 并等待新日志出现 `boot success` 后再等约 25s（`Server is initializing` 表示尚未就绪）；单条 `docker exec obclient` 含 `BEGIN...END` 需单条 `-e` 或 `DELIMITER`。
+- **矩阵基线**：契约 8/8、记录矩阵 59 PASS/0 FAIL/2 SKIP、终端冒烟 5/5、信息冒烟 2/4、查询执行 13/13、补全索引 10/4、视图 8/8、表克隆 7/7、索引 8/1、触发器 8/8。

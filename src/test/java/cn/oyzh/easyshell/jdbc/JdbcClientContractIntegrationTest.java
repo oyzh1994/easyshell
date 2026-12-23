@@ -416,7 +416,14 @@ public class JdbcClientContractIntegrationTest {
         List<JdbcDriver> templates = ShellJdbcHelper.templates();
         assertTrue(templates.stream().anyMatch(driver -> "kingbase8-jdbc".equals(driver.getId())));
         assertTrue(templates.stream().anyMatch(driver -> "opengauss-jdbc".equals(driver.getId())));
-        assertTrue(templates.stream().anyMatch(driver -> "oceanbase-jdbc".equals(driver.getId())));
+        // OceanBase 已升级为原生标准协议，不再作为通用 JDBC 兼容模板出现
+        assertFalse(templates.stream().anyMatch(driver -> "oceanbase-jdbc".equals(driver.getId())));
+        JdbcDriver oceanbase = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "oceanbase-jdbc".equals(driver.getId())).findFirst().orElse(null);
+        assertNotNull(oceanbase);
+        assertTrue(oceanbase.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertFalse(oceanbase.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("OCEANBASE", oceanbase.getType());
         JdbcDriver kingbase = templates.stream()
                 .filter(driver -> "kingbase8-jdbc".equals(driver.getId())).findFirst().orElse(null);
         assertNotNull(kingbase);

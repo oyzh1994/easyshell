@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -20,6 +21,7 @@ import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -73,6 +75,7 @@ public class TriggerEnabledLiveMatrixTest {
         ShellSqlServerColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
+        ShellOceanbaseColumnUtil.init();
         ShellOracleColumnUtil.init();
     }
 
@@ -310,6 +313,24 @@ public class TriggerEnabledLiveMatrixTest {
             client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
 
             Lane lane = mysqlLikeLane("mariadb", DBDialect.MARIADB, database, "base_trg", "audit_trg", "trg_en_it");
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void oceanbaseTriggerEnabledLive() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", null);
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_trg_en_live";
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+            client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
+
+            Lane lane = mysqlLikeLane("oceanbase", DBDialect.OCEANBASE, database, "base_trg", "audit_trg", "trg_en_it");
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
@@ -651,9 +672,10 @@ public class TriggerEnabledLiveMatrixTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(5);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 5;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(5000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }

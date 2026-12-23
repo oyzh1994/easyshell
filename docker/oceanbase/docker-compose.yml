@@ -12,16 +12,16 @@ services:
       # MINI：小型规格（默认资源参数 6G/5G/5G）；NORMAL：使用容器全部资源；SLIM：快速启动模式
       # 注：Windows Docker Desktop 的 overlayfs 上 SLIM 的 fastboot 会因 aio 失败触发 OB_DISK_HUNG，故使用 MINI
       MODE: MINI
-      # 以下为 MINI 模式的资源上限（默认 6G/1G/5G/5G）；本机 Docker 内存 8G 左右，
-      # 需同时满足：__min_full_resource_pool_memory 固定 2G，系统租户内存单元 2G，
-      # 业务租户内存单元 2G，且需留出 observer 运行开销，故 memory_limit 取 6G。
-      # 若设成 5G，租户虽能建表但后台任务会持续报 -4013 No memory or reach tenant memory limit。
-      OB_MEMORY_LIMIT: 6G
-      OB_SYSTEM_MEMORY: 1G
-      OB_DATAFILE_SIZE: 2G
-      OB_LOG_DISK_SIZE: 4G
+      # 以下为 MINI 模式的资源上限；本机 Docker 内存约 16G，
+      # 早期 2G 租户规格会导致 INSERT 报 ERROR 4030 Over tenant memory limits，
+      # 故内存上限提升到 10G、业务租户内存 4G、日志盘 5G。
+      # 若 memory_limit 设为 5G，租户虽能建表但后台任务会持续报 -4013 No memory or reach tenant memory limit。
+      OB_MEMORY_LIMIT: 10G
+      OB_SYSTEM_MEMORY: 2G
+      OB_DATAFILE_SIZE: 3G
+      OB_LOG_DISK_SIZE: 5G
       # 显式指定业务租户资源（内存必须 ≥ 2G，否则报 unit MEMORY_SIZE less than __min_full_resource_pool_memory）
-      OB_TENANT_MEMORY_SIZE: 2G
+      OB_TENANT_MEMORY_SIZE: 4G
       OB_TENANT_LOG_DISK_SIZE: 2G
       # 业务租户名与业务租户 root 密码（root@sys 默认空密码；建议低配机器改用 MINI 且限制内存）
       OB_TENANT_NAME: test

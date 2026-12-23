@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.oceanbase.generator.procedure.OceanbaseProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.oceanbase.generator.procedure.OceanbaseProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureAlertSqlGenerator;
@@ -60,7 +62,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
      */
     default String newProcedureDefinition() {
         return switch (this.getDialect()) {
-            case MYSQL, MARIADB -> """
+            case MYSQL, MARIADB, OCEANBASE -> """
                     BEGIN
                         #Routine body goes here...
 
@@ -179,6 +181,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
         return switch (this.getDialect()) {
             case MYSQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MysqlProcedureCreateSqlGenerator.class);
             case MARIADB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MariadbProcedureCreateSqlGenerator.class);
+            case OCEANBASE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OceanbaseProcedureCreateSqlGenerator.class);
             case POSTGRESQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PostgresqlProcedureCreateSqlGenerator.class);
             case ORACLE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OracleProcedureCreateSqlGenerator.class);
             case SQLSERVER -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
@@ -199,6 +202,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
         return switch (this.getDialect()) {
             case MYSQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MysqlProcedureAlertSqlGenerator.class);
             case MARIADB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MariadbProcedureAlertSqlGenerator.class);
+            case OCEANBASE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OceanbaseProcedureAlertSqlGenerator.class);
             case POSTGRESQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PostgresqlProcedureAlertSqlGenerator.class);
             case ORACLE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OracleProcedureAlertSqlGenerator.class);
             case SQLSERVER -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, SqlServerProcedureAlertSqlGenerator.class);

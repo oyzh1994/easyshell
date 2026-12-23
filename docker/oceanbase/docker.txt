@@ -5,19 +5,19 @@
 ## 1. 拉取镜像（国内源）
 
 ```bash
-docker pull docker.1ms.run/oceanbase/oceanbase-ce:4.3.5-lts
-docker tag docker.1ms.run/oceanbase/oceanbase-ce:4.3.5-lts oceanbase/oceanbase-ce:4.3.5-lts
+docker pull --platform linux/amd64 swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/oceanbase/oceanbase-ce:4.3.5-lts
+docker tag swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/oceanbase/oceanbase-ce:4.3.5-lts oceanbase/oceanbase-ce:4.3.5-lts
 ```
 
 说明：
 
 - 镜像来自 OceanBase 官方社区版单机镜像 `oceanbase/oceanbase-ce`，仅用于测试/开发，不支持 Kubernetes 与生产部署。
-- 4.3.5-lts 约 1.55GB；国内加速前缀还可尝试 `docker.m.daocloud.io`、`hub.rat.dev` 等。
+- 4.3.5-lts 约 1.55GB；实测 `docker.1ms.run`、`docker.m.daocloud.io` 返回 401，1panel/unsee/xuanyuan 等加速站超时，华为云 SWR 同步站可用且速度较快；Apple Silicon 需带 `--platform linux/amd64` 以 amd64 仿真运行（DDL 明显偏慢，建表/建过程可能数秒到数十秒）。
 - 该镜像在 macOS 及 Docker 引擎高于 4.9.0 的 Intel 芯片环境有已知问题，详见官方 docker-images 仓库说明。
 
 ## 2. 启动（带测试对象）
 
-前置条件：Docker 不少于 2 核 CPU、8GB 内存（compose 已按 8G 机器调小为 `MODE=MINI` + 4G/1G/2G/3G，其中日志盘不得小于 2G）。
+前置条件：Docker 不少于 2 核 CPU、12GB 内存（compose 按当前实测配置为 `MODE=MINI` + 10G/2G/3G/5G/2G/4G，其中日志盘不得小于 2G）。
 
 ```bash
 docker compose -f docker-compose.yml up -d
@@ -38,18 +38,19 @@ docker logs -f easyshell-oceanbase | tail -1
 docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo < init.sql
 ```
 
-- 资源说明：compose 使用 `MODE=MINI`，并按本机（Docker 内存约 8G、磁盘可用约 11G）调整为 `OB_MEMORY_LIMIT=6G`、`OB_SYSTEM_MEMORY=1G`、`OB_DATAFILE_SIZE=2G`、`OB_LOG_DISK_SIZE=4G`、`OB_TENANT_MEMORY_SIZE=2G`、`OB_TENANT_LOG_DISK_SIZE=2G`：
+- 资源说明：compose 使用 `MODE=MINI`，当前实测配置为 `OB_MEMORY_LIMIT=10G`、`OB_SYSTEM_MEMORY=2G`、`OB_DATAFILE_SIZE=3G`、`OB_LOG_DISK_SIZE=5G`、`OB_TENANT_MEMORY_SIZE=4G`、`OB_TENANT_LOG_DISK_SIZE=2G`：
   - 系统租户 `sys_unit_config` 固定占用 2G 内存、2G 日志盘；`__min_full_resource_pool_memory=2G`，业务租户内存单元不得小于 2G，故 `memory_limit - system_memory - 2G ≥ 2G`，`OB_MEMORY_LIMIT` 至少 5G（4G 会报 `unit MEMORY_SIZE less than __min_full_resource_pool_memory not supported`）。
-  - 但 5G 刚好够分完租户单元、没有 observer 运行余量，DDL/后台任务会持续报 `ERROR 4013 No memory or reach tenant memory limit`；因此取 6G。已有卷且最初按 5G 启动时，可在 `boot success!` 后执行下列命令原地扩容租户（重启会丢掉运行期 ALTER，需持久化到 compose）：
-    ```bash
-    docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@sys -D oceanbase <<'SQL'
-    ALTER RESOURCE UNIT test_unit MEMORY_SIZE = '3G';
-    SQL
-    ```
+  - 早期 2G 租户规格实测 INSERT 报 `ERROR 4030 Over tenant memory limits`（`GV$OB_TENANT_MEMORY` 显示租户 HOLD 973MB/FREE 99MB），故模板内存提升到 10G、租户内存 4G。
   - 日志盘需 `log_disk_size - 2G ≥ 2G`，1G/3G 会报 `not enough log_disk` 或 bootstrap 阶段 `OB_MACHINE_RESOURCE_NOT_ENOUGH`。
-  - `datafile_size + log_disk_size + 4G ≤ 可用磁盘`，否则 OBD 报 `not enough disk space`（如 3G+5G 在 11G 可用磁盘下需要 12G 而失败）。
+  - `datafile_size + log_disk_size + 4G ≤ 可用磁盘`，否则 OBD 报 `not enough disk space`。
   - OBD 启动前会检查宿主机可用内存，其他容器占用较多内存时可能报 `OBD-2000 not enough memory`；可先 `docker stop` 部分容器释放内存后再启动。
-- `MODE=MINI`（默认资源参数 6G/1G/5G/5G）；`MODE=NORMAL` 使用容器全部资源；`MODE=SLIM` 为快速启动模式（在 Windows Docker Desktop 的 overlayfs 上因 aio 失败触发 `OB_DISK_HUNG`，不建议使用）。
+- **首次启动卡顿处理**：建租户后 boot 脚本会检查租户可连接性（日志出现 `check tenant connectable`），实测可能挂在 `obclient -uroot@test -e "alter user root identified by ''"` 或建库建表语句上；此时执行 `docker restart easyshell-oceanbase`，等待 30~60 秒后 `boot success!` 即可恢复，之后再测试连接/DDL。
+- **密码与业务库**：`OB_TENANT_PASSWORD` 在部分重启场景下不会自动生效，可手动设置：
+  ```bash
+  docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@test -e "ALTER USER root IDENTIFIED BY 'OceanBase@2026'"
+  ```
+  若 `demo` 库不存在，先执行 `CREATE DATABASE IF NOT EXISTS demo DEFAULT CHARACTER SET utf8mb4` 再导入 `init.sql`。
+- `MODE=MINI`（镜像默认资源参数 6G/1G/5G/5G，本 compose 已覆盖为上述 10G/2G/3G/5G/2G/4G）；`MODE=NORMAL` 使用容器全部资源；`MODE=SLIM` 为快速启动模式（在 Windows Docker Desktop 的 overlayfs 上因 aio 失败触发 `OB_DISK_HUNG`，不建议使用）。
 - 已有持久化数据（volume `easyshell-oceanbase-ob`、`easyshell-oceanbase-obd`）时跳过初始化与建租户，需 `down -v` 后重新初始化。
 - `root@sys` 为系统租户，默认空密码；业务连接使用 `root@test`。
 - 系统租户 `root@sys` 只用于管理，普通建库建表请使用业务租户 `test`。

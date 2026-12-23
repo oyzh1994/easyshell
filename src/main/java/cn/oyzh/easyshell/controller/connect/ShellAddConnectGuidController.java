@@ -337,6 +337,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addMysqlConnect(group);
             } else if (ShellPrototype.MARIADB.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addMariadbConnect(group);
+            } else if (ShellPrototype.OCEANBASE.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addOceanbaseConnect(group);
             } else if (ShellPrototype.SQLITE.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addSqliteConnect(group);
             } else if (ShellPrototype.ACCESS.equalsIgnoreCase(userData)) {

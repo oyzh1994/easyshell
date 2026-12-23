@@ -40,6 +40,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph;
@@ -96,6 +97,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.SERIAL);
         this.addItem(ShellPrototype.MYSQL);
         this.addItem(ShellPrototype.MARIADB);
+        this.addItem(ShellPrototype.OCEANBASE);
         this.addItem(ShellPrototype.SQLITE);
         this.addItem(ShellPrototype.ACCESS);
         this.addItem(ShellPrototype.JDBC);
@@ -178,6 +180,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.MYSQL);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MARIADB)) {
             super.select(ShellPrototype.MARIADB);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.OCEANBASE)) {
+            super.select(ShellPrototype.OCEANBASE);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.SQLITE)) {
             super.select(ShellPrototype.SQLITE);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ACCESS)) {
@@ -253,6 +257,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "ipmi" -> new IpmiSVGGlyph();
             case "mysql" -> new MysqlSVGGlyph();
             case "mariadb" -> new MariadbSVGGlyph();
+            case "oceanbase" -> new OceanbaseSVGGlyph();
             case "sqlite" -> new SqliteSVGGlyph();
             case "access" -> new AccessSVGGlyph();
             case "jdbc", "generic-jdbc" -> new JdbcSVGGlyph();

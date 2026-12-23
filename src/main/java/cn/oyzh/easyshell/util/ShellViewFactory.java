@@ -20,6 +20,8 @@ import cn.oyzh.easyshell.controller.connect.wsl.ShellAddWslConnectController;
 import cn.oyzh.easyshell.controller.connect.wsl.ShellUpdateWslConnectController;
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellAddMariadbConnectController;
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellUpdateMariadbConnectController;
+import cn.oyzh.easyshell.controller.connect.oceanbase.ShellAddOceanbaseConnectController;
+import cn.oyzh.easyshell.controller.connect.oceanbase.ShellUpdateOceanbaseConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellAddMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellUpdateMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellAddMoshConnectController;
@@ -601,6 +603,22 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增OceanBase连接
+     *
+     * @param group 分组
+     */
+    public static void addOceanbaseConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddOceanbaseConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增dameng连接
      *
      * @param group 分组
@@ -1119,6 +1137,22 @@ public class ShellViewFactory {
     public static void updateMariadbConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateMariadbConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改OceanBase连接
+     *
+     * @param connect 连接
+     */
+    public static void updateOceanbaseConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateOceanbaseConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

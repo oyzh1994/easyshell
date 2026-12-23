@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
@@ -31,6 +33,8 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.ShellOceanbaseTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.table.ShellOceanbaseTableTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
@@ -41,6 +45,7 @@ import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -91,6 +96,7 @@ public class TableCloneLiveMatrixTest {
         ShellSqlServerColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
+        ShellOceanbaseColumnUtil.init();
         ShellOracleColumnUtil.init();
     }
 
@@ -201,6 +207,24 @@ public class TableCloneLiveMatrixTest {
             Lane lane = new Lane("mariadb-live", DBDialect.MARIADB, database, null, "`",
                     ShellMariadbTreeView::new,
                     (table, tree) -> new ShellMariadbTableTreeItem((MariadbTable) table, tree));
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
+        }
+    }
+
+    @Test
+    public void oceanbaseTableScenarios() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", null);
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_table_live";
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            recreateDatabase(client, database);
+            Lane lane = new Lane("oceanbase-live", DBDialect.OCEANBASE, database, null, "`",
+                    ShellOceanbaseTreeView::new,
+                    (table, tree) -> new ShellOceanbaseTableTreeItem((OceanbaseTable) table, tree));
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
@@ -452,9 +476,10 @@ public class TableCloneLiveMatrixTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(5);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 5;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(5000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }

@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -20,6 +21,7 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.terminal.db2.Db2TerminalManager;
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalManager;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalManager;
+import cn.oyzh.easyshell.terminal.oceanbase.OceanbaseTerminalManager;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalManager;
 import cn.oyzh.easyshell.terminal.oracle.OracleTerminalManager;
 import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalManager;
@@ -49,6 +51,8 @@ import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oceanbase.ShellOceanbaseTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
@@ -162,6 +166,26 @@ public class TerminalSmokeLiveTest {
     }
 
     @Test
+    public void oceanbaseTerminal() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", "demo");
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_ob_term_" + randomSuffix();
+        OceanbaseTerminalManager.registerHandlers();
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new, 120);
+            execute(client, null, "CREATE DATABASE `" + database + "`");
+            run("oceanbase", DBDialect.OCEANBASE, database, null, client,
+                    () -> new ShellOceanbaseTreeView(),
+                    (v, c) -> new ShellOceanbaseDatabaseTreeItem(
+                            ((ShellOceanbaseClient) c).database(database),
+                            (ShellOceanbaseTreeView) v));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
     public void db2Terminal() throws Throwable {
         Endpoint ep = endpoint("DB2", "127.0.0.1", 15000, "db2inst1", "TESTDB");
         Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(ep.host, ep.port));
@@ -238,7 +262,7 @@ public class TerminalSmokeLiveTest {
                      BiFunction<ShellDBTreeView, ShellBaseClient, ShellDBTreeItem> scopeItem) throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
         DBClient dbClient = (DBClient) client;
-        String quote = ("mysql".equals(id) || "mariadb".equals(id)) ? "`" : "\"";
+        String quote = ("mysql".equals(id) || "mariadb".equals(id) || "oceanbase".equals(id)) ? "`" : "\"";
         String tableName = "QA_TERM_" + randomSuffix();
         String qt = (schema != null ? quote + schema + quote + "." : "") + quote + tableName + quote;
         String qv = quote + "V" + quote;
@@ -281,8 +305,11 @@ public class TerminalSmokeLiveTest {
             ScenarioAssert.check(id, matrix, "term-show-tables",
                     "show tables 命令处理器返回真实表名", () -> {
                         String out = runOnFx(() -> exec(pane, "show tables;"));
-                        assertTrue("show tables 应含新建表 " + tableName + ": " + out,
-                                out.contains(tableName));
+                        // OceanBase MySQL 模式默认小写存储表名，show tables 返回小写形式
+                        boolean shown = out != null && ("oceanbase".equals(id)
+                                ? out.toLowerCase(Locale.ROOT).contains(tableName.toLowerCase(Locale.ROOT))
+                                : out.contains(tableName));
+                        assertTrue("show tables 应含新建表 " + tableName + ": " + out, shown);
                     });
 
             // Oracle/达梦的单实例连接没有可列举的「数据库」维度，终端 show databases 为空；
@@ -330,15 +357,21 @@ public class TerminalSmokeLiveTest {
 
     private static <T extends ShellBaseClient & DBClient> T open(Endpoint ep, String prototype,
                                                                  java.util.function.Function<ShellConnect, T> factory) throws Throwable {
+        return open(ep, prototype, factory, 10);
+    }
+
+    private static <T extends ShellBaseClient & DBClient> T open(Endpoint ep, String prototype,
+                                                                 java.util.function.Function<ShellConnect, T> factory,
+                                                                 int timeoutSeconds) throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(prototype);
         connect.setHost(ep.host + ":" + ep.port);
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(10);
+        connect.setConnectTimeOut(timeoutSeconds);
         T client = factory.apply(connect);
-        client.start(10000);
+        client.start(timeoutSeconds * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }

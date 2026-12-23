@@ -43,6 +43,7 @@
         <mysql.jdbc.version>26.10.0</mysql.jdbc.version>
         <!-- <mariadb.jdbc.version>3.5.10</mariadb.jdbc.version> -->
         <mariadb.jdbc.version>4.0.0</mariadb.jdbc.version>
+        <oceanbase.jdbc.version>2.4.19</oceanbase.jdbc.version>
         <!-- <sqlite.jdbc.version>3.47.2.0</sqlite.jdbc.version> -->
         <dameng.jdbc.version>8.1.5.45</dameng.jdbc.version>
         <oracle.jdbc.version>23.26.4.0.0</oracle.jdbc.version>
@@ -692,6 +693,16 @@
             <scope>test</scope>
         </dependency>
         <!-- mariadb结束 -->
+
+        <!-- oceanbase开始 -->
+        <!-- https://mvnrepository.com/artifact/com.oceanbase/oceanbase-client -->
+        <dependency>
+            <groupId>com.oceanbase</groupId>
+            <artifactId>oceanbase-client</artifactId>
+            <version>${oceanbase.jdbc.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- oceanbase结束 -->
 
         <!-- dm开始 -->
         <dependency>

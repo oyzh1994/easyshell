@@ -114,6 +114,11 @@ public class ShellPrototype {
     public static final String MARIADB = "Mariadb";
 
     /**
+     * OceanBase连接类型（独立协议，MySQL兼容模式）
+     */
+    public static final String OCEANBASE = "Oceanbase";
+
+    /**
      * SQLite 连接类型
      */
     public static final String SQLITE = "Sqlite";

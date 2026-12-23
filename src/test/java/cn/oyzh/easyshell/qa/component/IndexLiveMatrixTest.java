@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -26,6 +27,8 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.ShellOceanbaseTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
@@ -36,6 +39,7 @@ import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -84,6 +88,7 @@ public class IndexLiveMatrixTest {
         ShellSqlServerColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
+        ShellOceanbaseColumnUtil.init();
         ShellOracleColumnUtil.init();
     }
 
@@ -225,6 +230,26 @@ public class IndexLiveMatrixTest {
                     ShellMariadbTreeView::new,
                     (c, tree) -> new ShellMariadbDatabaseTreeItem(
                             ((ShellMariadbClient) c).database(database), tree));
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
+        }
+    }
+
+    @Test
+    public void oceanbaseIndexScenarios() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", null);
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_index_live";
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            recreateDatabase(client, database);
+            Lane lane = new Lane("oceanbase-live", "oceanbase", DBDialect.OCEANBASE, database, null,
+                    IndexLiveMatrixTest::bt,
+                    ShellOceanbaseTreeView::new,
+                    (c, tree) -> new ShellOceanbaseDatabaseTreeItem(
+                            ((ShellOceanbaseClient) c).database(database), tree));
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
@@ -463,7 +488,7 @@ public class IndexLiveMatrixTest {
     }
 
     private static String tableRef(Lane lane, String table) {
-        String scope = "mysql".equals(lane.dialectId) || "mariadb".equals(lane.dialectId)
+        String scope = "mysql".equals(lane.dialectId) || "mariadb".equals(lane.dialectId) || "oceanbase".equals(lane.dialectId)
                 ? lane.database : lane.schema;
         return lane.q.apply(scope) + "." + lane.q.apply(table);
     }
@@ -546,9 +571,10 @@ public class IndexLiveMatrixTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(5);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 5;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(5000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }
@@ -629,7 +655,7 @@ public class IndexLiveMatrixTest {
         }
 
         private String quote() {
-            return "mysql".equals(this.dialectId) || "mariadb".equals(this.dialectId) ? "`" : "\"";
+            return "mysql".equals(this.dialectId) || "mariadb".equals(this.dialectId) || "oceanbase".equals(this.dialectId) ? "`" : "\"";
         }
     }
 }

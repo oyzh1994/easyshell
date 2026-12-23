@@ -160,7 +160,7 @@ public class ColumnMetadataScenario implements RecordScenario {
                             + "\"TOTAL\" INT GENERATED ALWAYS AS (\"QTY\" * 2) STORED, "
                             + "\"NOTE\" VARCHAR(64), "
                             + "CONSTRAINT \"CK_QA_META_QTY\" CHECK (\"QTY\" >= 0)");
-            case "mysql-live", "mariadb-live" -> driver.createTable(TABLE,
+            case "mysql-live", "mariadb-live", "oceanbase-live" -> driver.createTable(TABLE,
                     "\"ID\" INT AUTO_INCREMENT PRIMARY KEY, "
                             + "\"CODE\" VARCHAR(32) NOT NULL DEFAULT 'NA', "
                             + "\"QTY\" INT DEFAULT 2, "
