@@ -11,7 +11,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
-import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgresqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
@@ -107,7 +107,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             case "MARIADB" -> new MariadbSVGGlyph();
             case "ORACLE" -> new OracleSVGGlyph();
             case "DM" -> new DamengSVGGlyph();
-            case "POSTGRESQL" -> new PostgreSQLSVGGlyph();
+            case "POSTGRESQL" -> new PostgresqlSVGGlyph();
             case "SQLSERVER" -> new SqlServerSVGGlyph();
             case "SQLITE" -> new SqliteSVGGlyph();
             case "ACCESS" -> new AccessSVGGlyph();

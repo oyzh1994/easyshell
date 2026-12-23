@@ -36,7 +36,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph;
-import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgresqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
@@ -260,7 +260,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "mongodb" -> new MongodbSVGGlyph();
             case "mosh" -> new MoshSVGGlyph();
             case "dameng" -> new DamengSVGGlyph();
-            case "postgresql" -> new PostgreSQLSVGGlyph();
+            case "postgresql" -> new PostgresqlSVGGlyph();
             case "sqlserver" -> new SqlServerSVGGlyph();
             case "oracle" -> new OracleSVGGlyph();
             case "db2" -> new DB2SVGGlyph();
