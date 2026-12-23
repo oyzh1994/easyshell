@@ -3,9 +3,11 @@ package cn.oyzh.easyshell.fx.llm;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserBridge;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserRequest;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserStep;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -176,13 +178,13 @@ public final class LLMAskUserCard extends FXVBox {
         icon.getStyleClass().add("llm-ask-icon");
 
         VBox titles = new VBox(2);
-        Label title = new FXLabel("需要你的确认");
+        Label title = new FXLabel(ShellI18nHelper.askUserTitle());
         title.getStyleClass().add("llm-ask-title");
         Label subtitle = new FXLabel(this.isMultiStep()
                 ? (this.isClosed()
-                    ? "已完成 · 共 " + this.request.stepCount() + " 个步骤"
-                    : "请依次完成 " + this.request.stepCount() + " 个步骤")
-                : "选择一个选项，或直接输入答案");
+                    ? ShellI18nHelper.askUserCompletedSteps(this.request.stepCount())
+                    : ShellI18nHelper.askUserProgressSteps(this.request.stepCount()))
+                : ShellI18nHelper.askUserSubtitle());
         subtitle.getStyleClass().add("llm-ask-subtitle");
         titles.getChildren().addAll(title, subtitle);
 
@@ -190,12 +192,12 @@ public final class LLMAskUserCard extends FXVBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         this.stepBadgeLabel = new FXLabel(this.isMultiStep()
-                ? "1 / " + this.request.stepCount() : "1 题");
+                ? "1 / " + this.request.stepCount() : ShellI18nHelper.askUserSingleQuestion());
         this.stepBadgeLabel.getStyleClass().add("llm-ask-step-badge");
 
         Button close = new FXButton("×");
         close.getStyleClass().add("llm-ask-close");
-        close.setTooltip(new Tooltip("关闭"));
+        close.setTooltip(new Tooltip(I18nHelper.close()));
         close.setVisible(!this.isClosed());
         close.setManaged(!this.isClosed());
         close.setOnAction(event -> this.skip());
@@ -238,15 +240,15 @@ public final class LLMAskUserCard extends FXVBox {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button skip = new FXButton("跳过");
+        Button skip = new FXButton(I18nHelper.skip());
         skip.getStyleClass().add("llm-ask-skip");
         skip.setOnAction(event -> this.skip());
 
-        this.backButton = new FXButton("上一步");
+        this.backButton = new FXButton(I18nHelper.prevStep());
         this.backButton.getStyleClass().add("llm-ask-back");
         this.backButton.setOnAction(event -> this.back());
 
-        this.nextButton = new FXButton("提交");
+        this.nextButton = new FXButton(I18nHelper.submit());
         this.nextButton.getStyleClass().addAll("llm-ask-submit", "button-primary");
         this.nextButton.setDefaultButton(true);
         this.nextButton.setOnAction(event -> this.advance());
@@ -274,7 +276,7 @@ public final class LLMAskUserCard extends FXVBox {
             LLMAskUserStep step = this.request.getSteps().get(index);
 
             if (this.isMultiStep()) {
-                String eyebrow = "步骤 " + (index + 1) + " / " + this.request.stepCount();
+                String eyebrow = ShellI18nHelper.askUserStepProgress(index + 1, this.request.stepCount());
                 if (!step.getTitle().isEmpty()) {
                     eyebrow += "  ·  " + step.getTitle();
                 }
@@ -303,7 +305,7 @@ public final class LLMAskUserCard extends FXVBox {
 
             if (step.isAllowCustomInput()) {
                 TextField input = new TextField();
-                input.setPromptText("或者直接输入你的答案…");
+                input.setPromptText(ShellI18nHelper.askUserInputPrompt());
                 input.getStyleClass().add("llm-ask-input");
                 input.setMinWidth(0);
                 input.setMaxWidth(Double.MAX_VALUE);
@@ -340,10 +342,11 @@ public final class LLMAskUserCard extends FXVBox {
             }
 
             this.stepBadgeLabel.setText(this.isMultiStep()
-                    ? (index + 1) + " / " + this.request.stepCount() : "1 题");
+                    ? (index + 1) + " / " + this.request.stepCount() : ShellI18nHelper.askUserSingleQuestion());
             this.backButton.setVisible(this.isMultiStep() && index > 0);
             this.backButton.setManaged(this.backButton.isVisible());
-            this.nextButton.setText(index == this.request.stepCount() - 1 ? "提交" : "下一步");
+            this.nextButton.setText(index == this.request.stepCount() - 1
+                    ? I18nHelper.submit() : I18nHelper.nextStep());
             this.actions.setVisible(true);
             this.actions.setManaged(true);
         } finally {
@@ -397,7 +400,7 @@ public final class LLMAskUserCard extends FXVBox {
             custom = custom == null || custom.isBlank() ? null : custom;
         }
         if (selectedText == null && custom == null) {
-            this.setHint("请选择一个选项，或输入答案");
+            this.setHint(ShellI18nHelper.askUserHint());
             return;
         }
         LLMAskUserBridge.get().answerStep(this.request, this.currentStep, selectedText, custom);
@@ -482,7 +485,8 @@ public final class LLMAskUserCard extends FXVBox {
                     String label = step.getQuestion().isEmpty() ? step.getTitle() : step.getQuestion();
                     String question = (i + 1) + ".  " + label;
                     LLMAskUserRequest.StepAnswer saved = this.request.result().answerAt(i);
-                    String answerLine = saved == null ? "（未作答）" : saved.displayText();
+                    String answerLine = saved == null
+                            ? ShellI18nHelper.askUserUnanswered() : saved.displayText();
 
                     VBox item = new VBox(3);
                     item.getStyleClass().add("llm-ask-summary-item");
@@ -514,7 +518,8 @@ public final class LLMAskUserCard extends FXVBox {
             }
 
             this.stepBadgeLabel.setText(this.isMultiStep()
-                    ? this.request.stepCount() + " / " + this.request.stepCount() : "已完成");
+                    ? this.request.stepCount() + " / " + this.request.stepCount()
+                    : ShellI18nHelper.askUserDone());
             this.actions.setVisible(false);
             this.actions.setManaged(false);
             this.updateProgress();

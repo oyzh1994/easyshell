@@ -3,12 +3,19 @@ package cn.oyzh.easyshell.fx.llm;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserBridge;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserRequest;
 import cn.oyzh.easyshell.llm.tool.LLMAskUserStep;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.i18n.I18nManager;
 import javafx.application.Platform;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.TextInputControl;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -237,5 +244,43 @@ public class LLMAskUserCardTest {
         // 已应答的卡片构造为只读状态，不应抛异常，且保留 request 引用。
         runFxAndWait(() -> assertEquals(request, cardRef.get().getRequest()));
         assertTrue(request.isDone());
+    }
+
+    /** 英文区域下询问卡片所有界面文案均来自国际化资源，不含中文。 */
+    @Test
+    public void cardUsesLocalizedTextInEnglish() throws Exception {
+        startToolkit();
+        Locale previous = I18nManager.currentLocale();
+        I18nManager.apply(Locale.ENGLISH);
+        try {
+            LLMAskUserRequest request = new LLMAskUserRequest("Q", List.of("A"), true);
+            AtomicReference<LLMAskUserCard> cardRef = new AtomicReference<>();
+            runFxAndWait(() -> cardRef.set(new LLMAskUserCard(request)));
+            runFxAndWait(() -> {
+                StringBuilder texts = new StringBuilder();
+                collectText(cardRef.get(), texts);
+                assertFalse(texts.toString(), texts.toString().matches(".*[\\u4e00-\\u9fff].*"));
+                assertTrue(texts.toString().contains(ShellI18nHelper.askUserTitle()));
+            });
+        } finally {
+            I18nManager.apply(previous);
+        }
+    }
+
+    private static void collectText(Node node, StringBuilder texts) {
+        if (node instanceof Labeled labeled) {
+            if (labeled.getText() != null) {
+                texts.append(labeled.getText()).append('|');
+            }
+            if (labeled.getTooltip() != null && labeled.getTooltip().getText() != null) {
+                texts.append(labeled.getTooltip().getText()).append('|');
+            }
+        }
+        if (node instanceof TextInputControl input && input.getPromptText() != null) {
+            texts.append(input.getPromptText()).append('|');
+        }
+        if (node instanceof Parent parent) {
+            parent.getChildrenUnmodifiable().forEach(child -> collectText(child, texts));
+        }
     }
 }

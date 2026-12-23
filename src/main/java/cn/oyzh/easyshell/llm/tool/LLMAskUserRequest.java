@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.llm.tool;
 
 import cn.oyzh.common.util.UUIDUtil;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -327,16 +329,17 @@ public final class LLMAskUserRequest {
                 }
                 LLMAskUserStep step = this.steps.get(i);
                 String question = step.getQuestion().isEmpty() ? step.getTitle() : step.getQuestion();
-                text.append("问题：").append(question)
-                        .append("\n回答：").append(answerText(result.answerAt(i)));
+                text.append(ShellI18nHelper.askUserQuestionLabel()).append(question)
+                        .append('\n').append(ShellI18nHelper.askUserAnswerLabel())
+                        .append(answerText(result.answerAt(i)));
             }
             return text.toString();
         }
         return switch (result.outcome()) {
             case SELECTED -> result.selected() == null ? "" : result.selected();
             case CUSTOM -> result.customInput() == null ? "" : result.customInput();
-            case CANCELLED -> "（已取消）";
-            case TIMEOUT -> "（未回答）";
+            case CANCELLED -> I18nHelper.canceled();
+            case TIMEOUT -> ShellI18nHelper.askUserTimeout();
             case PENDING -> "";
         };
     }
@@ -394,7 +397,7 @@ public final class LLMAskUserRequest {
 
     private static String answerText(StepAnswer answer) {
         if (answer == null) {
-            return "（未作答）";
+            return ShellI18nHelper.askUserUnanswered();
         }
         if (answer.selected() == null) {
             return answer.customInput() == null ? "" : answer.customInput();

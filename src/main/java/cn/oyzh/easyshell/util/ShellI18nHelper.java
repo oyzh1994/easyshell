@@ -8240,4 +8240,125 @@ public class ShellI18nHelper {
     public static String wslDetectFailed(Object error) {
         return text("shell.wsl.detectFailed", error);
     }
+
+    /**
+     * 获取询问用户卡片标题
+     *
+     * @return 文本
+     */
+    public static String askUserTitle() {
+        return text("shell.llm.ask.title");
+    }
+
+    /**
+     * 获取询问用户卡片副标题
+     *
+     * @return 文本
+     */
+    public static String askUserSubtitle() {
+        return text("shell.llm.ask.subtitle");
+    }
+
+    /**
+     * 获取询问用户已完成步骤提示
+     *
+     * @param count 步骤数
+     * @return 文本
+     */
+    public static String askUserCompletedSteps(Object count) {
+        return text("shell.llm.ask.completedSteps", count);
+    }
+
+    /**
+     * 获取询问用户待完成步骤提示
+     *
+     * @param count 步骤数
+     * @return 文本
+     */
+    public static String askUserProgressSteps(Object count) {
+        return text("shell.llm.ask.progressSteps", count);
+    }
+
+    /**
+     * 获取询问用户单题徽章
+     *
+     * @return 文本
+     */
+    public static String askUserSingleQuestion() {
+        return text("shell.llm.ask.singleQuestion");
+    }
+
+    /**
+     * 获取询问用户步骤进度
+     *
+     * @param index 当前步骤
+     * @param count 总步骤数
+     * @return 文本
+     */
+    public static String askUserStepProgress(Object index, Object count) {
+        return text("shell.llm.ask.stepProgress", index, count);
+    }
+
+    /**
+     * 获取询问用户自定义输入提示
+     *
+     * @return 文本
+     */
+    public static String askUserInputPrompt() {
+        return text("shell.llm.ask.inputPrompt");
+    }
+
+    /**
+     * 获取询问用户未作答提示
+     *
+     * @return 文本
+     */
+    public static String askUserHint() {
+        return text("shell.llm.ask.hint");
+    }
+
+    /**
+     * 获取询问用户完成状态
+     *
+     * @return 文本
+     */
+    public static String askUserDone() {
+        return text("shell.llm.ask.done");
+    }
+
+    /**
+     * 获取询问用户未作答文本
+     *
+     * @return 文本
+     */
+    public static String askUserUnanswered() {
+        return text("shell.llm.ask.unanswered");
+    }
+
+    /**
+     * 获取询问用户问题标签
+     *
+     * @return 文本
+     */
+    public static String askUserQuestionLabel() {
+        return text("shell.llm.ask.questionLabel");
+    }
+
+    /**
+     * 获取询问用户回答标签
+     *
+     * @return 文本
+     */
+    public static String askUserAnswerLabel() {
+        return text("shell.llm.ask.answerLabel");
+    }
+
+    /**
+     * 获取询问用户未回答文本
+     *
+     * @return 文本
+     */
+    public static String askUserTimeout() {
+        return text("shell.llm.ask.timeout");
+    }
 }

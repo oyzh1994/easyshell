@@ -23,7 +23,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 <div align="center">
 
-|          30+ Protocols          |       3 Platforms       |     1 Window     |
+|          36 Protocols           |       3 Platforms       |     1 Window     |
 |:-------------------------------:|:-----------------------:|:----------------:|
 | Terminal · File · Data · Remote | Windows · macOS · Linux | See it, reach it |
 
@@ -31,7 +31,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 ## Capabilities
 
-**Connect**　SSH, Telnet, RLogin, Rsh, Mosh, WSL, serial and local terminals; SFTP, FTP, SMB, WebDAV, S3; RDP and VNC.
+**Connect**　SSH, Telnet, RLogin, Rsh, Mosh, WSL, serial, IPMI and local terminals; SFTP, FTP, SMB, WebDAV, S3; RDP and VNC.
 
 **Data**　MySQL, PostgreSQL, Oracle, SQL Server, MongoDB, MariaDB, Dameng, SQLite, H2; Redis, Valkey, ZooKeeper; HTTP request collections, keys and snippets.
 
@@ -45,19 +45,27 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 <table>
 <tr>
-<td align="center" width="50%"><b>Home · Overview</b><br><img src="resource/screenshot/zhuye1.png" width="430"></td>
-<td align="center" width="50%"><b>Home · AI Assistant</b><br><img src="resource/screenshot/zhuye2.png" width="430"></td>
+<td align="center" width="50%"><b>Home · Welcome</b><br><img src="resource/screenshot/main1.png" width="430"></td>
+<td align="center" width="50%"><b>Home · Dark Theme (English)</b><br><img src="resource/screenshot/main2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>SSH · Live Monitoring</b><br><img src="resource/screenshot/zhuye3.png" width="430"></td>
-<td align="center" width="50%"><b>SSH · Smart Diagnostics</b><br><img src="resource/screenshot/zhuye4.png" width="430"></td>
+<td align="center" width="50%"><b>SSH · Live Monitoring</b><br><img src="resource/screenshot/ssh1.png" width="430"></td>
+<td align="center" width="50%"><b>SSH · Smart Diagnostics</b><br><img src="resource/screenshot/ssh2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Database · Data Browsing</b><br><img src="resource/screenshot/zhuye5.png" width="430"></td>
-<td align="center" width="50%"><b>Database · Natural-language Queries</b><br><img src="resource/screenshot/zhuye6.png" width="430"></td>
+<td align="center" width="50%"><b>Database · Data Browsing</b><br><img src="resource/screenshot/db1.png" width="430"></td>
+<td align="center" width="50%"><b>Database · Natural-language Queries</b><br><img src="resource/screenshot/db2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><b>New Connection · 32 protocols, one step away</b><br><img src="resource/screenshot/zhuye7.png" width="430"></td>
+<td align="center" width="50%"><b>SFTP · File Browsing</b><br><img src="resource/screenshot/file1.png" width="430"></td>
+<td align="center" width="50%"><b>SFTP · AI File Counting</b><br><img src="resource/screenshot/file2.png" width="430"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>AI Assistant · Environment Insights</b><br><img src="resource/screenshot/llm1.png" width="430"></td>
+<td align="center" width="50%"><b>AI Assistant · Interactive Confirmation</b><br><img src="resource/screenshot/llm2.png" width="430"></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><b>New Connection · 36 protocols, one step away</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
 </tr>
 </table>
 

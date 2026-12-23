@@ -23,7 +23,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 <div align="center">
 
-|         30+ 协议          |        3 大平台         |  1 个窗口  |
+|        36 类协议          |        3 大平台         |  1 个窗口  |
 |:-------------------------:|:-----------------------:|:----------:|
 | 终端 · 文件 · 数据 · 远端 | Windows · macOS · Linux | 所见即所达 |
 
@@ -31,7 +31,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 ## 所能
 
-**连接**　SSH、Telnet、RLogin、Rsh、Mosh、WSL、串口与本地终端；SFTP、FTP、SMB、WebDAV、S3；RDP 与 VNC。
+**连接**　SSH、Telnet、RLogin、Rsh、Mosh、WSL、串口、IPMI 与本地终端；SFTP、FTP、SMB、WebDAV、S3；RDP 与 VNC。
 
 **数据**　MySQL、PostgreSQL、Oracle、SQL Server、MongoDB、MariaDB、达梦、SQLite、H2；Redis、Valkey、ZooKeeper；HTTP 请求集、密钥与代码片段。
 
@@ -45,19 +45,27 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 <table>
 <tr>
-<td align="center" width="50%"><b>主页 · 概览</b><br><img src="resource/screenshot/zhuye1.png" width="430"></td>
-<td align="center" width="50%"><b>主页 · AI 助手</b><br><img src="resource/screenshot/zhuye2.png" width="430"></td>
+<td align="center" width="50%"><b>主页 · 欢迎</b><br><img src="resource/screenshot/main1.png" width="430"></td>
+<td align="center" width="50%"><b>主页 · 深色主题（英文）</b><br><img src="resource/screenshot/main2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>SSH · 实时监控</b><br><img src="resource/screenshot/zhuye3.png" width="430"></td>
-<td align="center" width="50%"><b>SSH · 智能诊断</b><br><img src="resource/screenshot/zhuye4.png" width="430"></td>
+<td align="center" width="50%"><b>SSH · 实时监控</b><br><img src="resource/screenshot/ssh1.png" width="430"></td>
+<td align="center" width="50%"><b>SSH · 智能诊断</b><br><img src="resource/screenshot/ssh2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>数据库 · 数据浏览</b><br><img src="resource/screenshot/zhuye5.png" width="430"></td>
-<td align="center" width="50%"><b>数据库 · 自然语言问答</b><br><img src="resource/screenshot/zhuye6.png" width="430"></td>
+<td align="center" width="50%"><b>数据库 · 数据浏览</b><br><img src="resource/screenshot/db1.png" width="430"></td>
+<td align="center" width="50%"><b>数据库 · 自然语言问答</b><br><img src="resource/screenshot/db2.png" width="430"></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><b>新建连接 · 三十二类协议，一步到位</b><br><img src="resource/screenshot/zhuye7.png" width="430"></td>
+<td align="center" width="50%"><b>SFTP · 文件浏览</b><br><img src="resource/screenshot/file1.png" width="430"></td>
+<td align="center" width="50%"><b>SFTP · AI 文件统计</b><br><img src="resource/screenshot/file2.png" width="430"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>AI 助手 · 环境洞察</b><br><img src="resource/screenshot/llm1.png" width="430"></td>
+<td align="center" width="50%"><b>AI 助手 · 交互式确认</b><br><img src="resource/screenshot/llm2.png" width="430"></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><b>新建连接 · 36 类协议，一步到位</b><br><img src="resource/screenshot/connect1.png" width="430"></td>
 </tr>
 </table>
 
