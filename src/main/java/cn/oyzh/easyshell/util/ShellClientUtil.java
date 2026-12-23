@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util;
 
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -129,6 +130,8 @@ public class ShellClientUtil {
             client = new ShellSqliteClient(connect);
         } else if (connect.isAccessType()) {
             client = new ShellAccessClient(connect);
+        } else if (connect.isDuckdbType()) {
+            client = new ShellDuckdbClient(connect);
         } else if (connect.isJdbcType()) {
             client = new ShellJdbcClient(connect);
         } else if (connect.isH2Type()) {

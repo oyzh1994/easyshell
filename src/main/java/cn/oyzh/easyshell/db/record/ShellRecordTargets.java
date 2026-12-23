@@ -7,6 +7,8 @@ import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecordFilter;
 import cn.oyzh.easyshell.access.object.AccessRecordFilter;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.db2.object.Db2Column;
@@ -197,6 +199,7 @@ public final class ShellRecordTargets {
             case SQLITE -> new SQLiteRecord(columns(columns));
             case JDBC -> new JdbcRecord(columns(columns));
             case ACCESS -> new AccessRecord(columns(columns));
+            case DUCKDB -> new DuckdbRecord(columns(columns));
             default -> null;
         };
     }
@@ -219,6 +222,7 @@ public final class ShellRecordTargets {
             case SQLITE -> new SQLiteRecordFilter();
             case JDBC -> new JdbcRecordFilter();
             case ACCESS -> new AccessRecordFilter();
+            case DUCKDB -> new DuckdbRecordFilter();
             default -> null;
         };
     }

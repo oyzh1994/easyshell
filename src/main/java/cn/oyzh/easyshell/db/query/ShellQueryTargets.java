@@ -6,6 +6,16 @@ import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
+import cn.oyzh.easyshell.data.duckdb.dto.DuckdbDataExportTable;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryUtil;
+import cn.oyzh.easyshell.trees.duckdb.root.ShellDuckdbRootTreeItem;
+import cn.oyzh.easyshell.trees.duckdb.schema.ShellDuckdbSchemaTreeItem;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -790,6 +800,12 @@ public final class ShellQueryTargets {
                         ShellMariadbViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
+        if (source instanceof ShellDuckdbSchemaTreeItem item) {
+            return duckdbTarget(item, item.parent(), item.dbName(), item.schema());
+        }
+        if (source instanceof ShellDuckdbRootTreeItem item) {
+            return duckdbTarget(item, item, item.dbName(), item.schema());
+        }
         if (source instanceof ShellH2SchemaTreeItem item) {
             // 旧实现：return of(item.parent());（把模式节点降级为根节点，保存维度变成 (库,null)，
             // 与查询分组的 (库,模式) 回读维度不一致，原文注释保留待清理）
@@ -1113,6 +1129,123 @@ public final class ShellQueryTargets {
         return null;
     }
 
+    private static ShellQueryTarget duckdbTarget(ShellDBTreeItem<?, ShellDuckdbClient> source,
+                                                 ShellDuckdbRootTreeItem root,
+                                                 String dbName,
+                                                 String schema) {
+        TargetBuilder target = builder(source, DBDialect.DUCKDB, root.connectName(), schema)
+                .indexScope(null)
+                .editor(ShellDuckdbQueryEditor::new)
+                .executor(sql -> root.executeSql(schema, sql))
+                .explainer(sql -> root.explainSql(schema, sql))
+                .singleExecutor(sql -> root.executeSingleSql(schema, sql))
+                .infoId(() -> root.connect().getId())
+                .indexReady(indexReady(() -> ShellDuckdbQueryUtil.index(root.connect().getId()), null))
+                .index(() -> ShellDuckdbQueryUtil.activateIndex(root.client()))
+                .refreshIndex(() -> ShellDuckdbQueryUtil.refreshIndex(root.client()))
+                .save(query -> {
+                    query.setDbName(dbName);
+                    query.setSchema(schema);
+                    query.setIid(root.connect().getId());
+                    boolean result;
+                    if (query.isNew()) {
+                        result = ShellQueryStore.INSTANCE.insert(query);
+                        if (result) {
+                            if (source instanceof ShellDuckdbSchemaTreeItem item) {
+                                item.upsertQuery(query);
+                            } else {
+                                root.upsertQuery(query);
+                            }
+                        }
+                    } else {
+                        result = ShellQueryStore.INSTANCE.update(query);
+                    }
+                    return result;
+                })
+                .insert((record, result) -> {
+                    DuckdbRecord r = (DuckdbRecord) record;
+                    DuckdbRecordPrimaryKey key = (DuckdbRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordInsertParam<DuckdbRecordPrimaryKey> param = new DBRecordInsertParam<>(targetDb, targetSchema);
+                    param.setRecord(r.getRecordData());
+                    param.setPrimaryKey(key);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    root.client().insertRecord(param);
+                    if (key != null) {
+                        DBRecordSelectParam<DuckdbColumn, DuckdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(targetDb, targetSchema);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(targetDb);
+                        selectParam.setSchema(targetSchema);
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    }
+                })
+                .update((record, result) -> {
+                    DuckdbRecord r = (DuckdbRecord) record;
+                    DuckdbRecordPrimaryKey key = (DuckdbRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordUpdateParam<DuckdbRecordPrimaryKey> param = new DBRecordUpdateParam<>(targetDb, targetSchema);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    if (key != null) {
+                        DBRecordData recordData = r.getChangedRecordData();
+                        if (!r.isColumnChanged(key.getColumnName())) {
+                            recordData.remove(key.getColumnName());
+                        }
+                        if (recordData.isEmpty()) {
+                            return;
+                        }
+                        param.setUpdateRecord(recordData);
+                        param.setPrimaryKey(key);
+                        root.client().updateRecord(param);
+                        DBRecordSelectParam<DuckdbColumn, DuckdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(targetDb, targetSchema);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(targetDb);
+                        selectParam.setSchema(targetSchema);
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    } else {
+                        param.setRecord(r.getOriginalRecordData());
+                        param.setUpdateRecord(r.getChangedRecordData());
+                        root.client().updateRecord(param);
+                    }
+                })
+                .delete((record, result) -> {
+                    DuckdbRecord r = (DuckdbRecord) record;
+                    DuckdbRecordPrimaryKey key = (DuckdbRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordDeleteParam<DuckdbRecordPrimaryKey> param = new DBRecordDeleteParam<>(targetDb, targetSchema);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    param.setPrimaryKey(key);
+                    param.setRecord(r.getOriginalRecordData());
+                    return root.client().deleteRecord(param) == 1;
+                })
+                .export((result, name) -> {
+                    DuckdbDataExportTable exportTable = new DuckdbDataExportTable();
+                    exportTable.setSelected(true);
+                    exportTable.setName("query_result");
+                    exportTable.columns(result.columnList());
+                    exportTable.setRecords(result.getRecords().stream().map(record -> {
+                        Map<String, Object> values = new LinkedHashMap<>();
+                        for (DBColumn column : result.getColumns()) {
+                            values.put(column.getName(), record.getValue(column));
+                        }
+                        return values;
+                    }).toList());
+                    ShellDuckdbViewFactory.exportData(root.client(), schema, null, 1, exportTable);
+                });
+        return target;
+    }
     /**
      * 构造 H2 查询页目标。
      * <p>

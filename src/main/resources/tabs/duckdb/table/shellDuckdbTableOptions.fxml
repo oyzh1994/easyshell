@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.duckdb.table.ShellDuckdbTableOptionsController" flexWidth="100%" flexHeight="100%">
+    <!-- Duckdb 表级选项：表说明对应 Jet 表属性 Description（UCanDuckdb 不读取/不写回，由客户端经 Jackcess 读写） -->
+    <FXHBox flexWidth="100%" realHeight="180">
+        <AccentLabel realHeight="30" realWidth="85" text="%shell.duckdb.tableDescription">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <FXTextArea fx:id="description" tipText="%shell.duckdb.tableDescription" flexWidth="100% - 140" realHeight="150"
+                    maxLen="1024">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </FXTextArea>
+    </FXHBox>
+</FXVBox>

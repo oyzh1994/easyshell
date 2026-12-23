@@ -1445,6 +1445,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 DuckDB 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isDuckdbType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.DUCKDB);
+    }
+
+    /**
      * 是否 HTTP 工作区类型
      *
      * @return 结果

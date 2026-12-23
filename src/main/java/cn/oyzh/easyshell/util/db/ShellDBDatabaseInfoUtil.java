@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.easyshell.db.info.ShellInfoDatabase;
 import cn.oyzh.easyshell.db2.object.Db2Database;
+import cn.oyzh.easyshell.duckdb.object.DuckdbDatabase;
 import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
@@ -80,6 +81,16 @@ public final class ShellDBDatabaseInfoUtil {
                     .encoding(sqlite.getEncoding())
                     .filePath(sqlite.getFilePath())
                     .size(fileSize(sqlite.getFileSize()))
+                    .details(join(details));
+        } else if (object instanceof DuckdbDatabase duckdb) {
+            List<String> details = new ArrayList<>();
+            append(details, "readOnly", duckdb.isReadOnly() ? "true" : null);
+            append(details, "memory", duckdb.isMemory() ? "true" : null);
+            append(details, "timeZone", duckdb.getTimeZone());
+            info.version(duckdb.getVersion())
+                    .encoding(duckdb.getEncoding())
+                    .filePath(duckdb.getFilePath())
+                    .size(fileSize(duckdb.getFileSize()))
                     .details(join(details));
         }
         return info;

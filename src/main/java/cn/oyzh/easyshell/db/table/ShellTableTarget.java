@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.db.table;
 
 import cn.oyzh.easyshell.access.generator.table.AccessTableAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.table.AccessTableCreateSqlGenerator;
+import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableAlertSqlGenerator;
+import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
@@ -275,6 +277,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case H2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
             case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
+            case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -297,6 +300,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case H2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
+            case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }

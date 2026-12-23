@@ -80,6 +80,11 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.FUNCTION,
             ShellDataObjectType.SEQUENCE);
 
+    private static final List<ShellDataObjectType> DUCKDB_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.SEQUENCE);
+
     /**
      * MongoDB传输对象
      */
@@ -119,6 +124,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.ACCESS, new ShellDataCapabilities(DBDialect.ACCESS,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.DUCKDB, new ShellDataCapabilities(DBDialect.DUCKDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, DUCKDB_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,
                 "base.collectionName", MONGO_EXPORT_FORMATS, MONGO_IMPORT_FORMATS, MONGO_OBJECTS, "js", "js", true));
         map.put(DBDialect.JDBC, new ShellDataCapabilities(DBDialect.JDBC,

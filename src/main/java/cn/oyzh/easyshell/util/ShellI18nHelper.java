@@ -8361,4 +8361,24 @@ public class ShellI18nHelper {
     public static String askUserTimeout() {
         return text("shell.llm.ask.timeout");
     }
+
+    public static String shellDuckdbSelectFile() {
+        return text("shell.duckdb.selectFile");
+    }
+
+    public static String shellDuckdbOpenFileTitle() {
+        return text("shell.duckdb.openFileTitle");
+    }
+
+    public static String shellDuckdbFileNotExist() {
+        return text("shell.duckdb.fileNotExist");
+    }
+
+    public static String shellDuckdbPathNotFile() {
+        return text("shell.duckdb.pathNotFile");
+    }
+
+    public static String shellDuckdbInvalidExtension() {
+        return text("shell.duckdb.invalidExtension");
+    }
 }
