@@ -18,6 +18,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.keyboard.KeyHandler;
 import cn.oyzh.fx.plus.keyboard.KeyListener;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.event.Event;
@@ -159,8 +160,7 @@ public class ShellEtcdTabController extends ShellBaseTabController {
             try {
                 this.treeView.reloadAll();
             } catch (Exception ex) {
-                this.treeView.enable();
-                MessageBox.exception(ex, this.getWindow());
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
         });
     }

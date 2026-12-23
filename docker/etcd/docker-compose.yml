@@ -1,0 +1,24 @@
+services:
+  # 无认证 etcd：127.0.0.1:2379
+  etcd:
+    image: bitnamilegacy/etcd:3.5.17
+    container_name: easyshell-etcd
+    restart: unless-stopped
+    environment:
+      ALLOW_NONE_AUTHENTICATION: "yes"
+      ETCD_ADVERTISE_CLIENT_URLS: "http://127.0.0.1:2379"
+    ports:
+      - "2379:2379"
+      - "2380:2380"
+
+  # 认证 etcd：127.0.0.1:2381，用户名 root / 密码 123456
+  etcd-auth:
+    image: bitnamilegacy/etcd:3.5.17
+    container_name: easyshell-etcd-auth
+    restart: unless-stopped
+    environment:
+      ETCD_ROOT_PASSWORD: "123456"
+      ETCD_ADVERTISE_CLIENT_URLS: "http://127.0.0.1:2381"
+    ports:
+      - "2381:2379"
+      - "2382:2380"

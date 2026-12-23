@@ -337,12 +337,10 @@ public class ShellEtcdKeyTabController extends RichTabController {
                 }
                 long finalLeaseTtl = leaseTtl;
                 FXUtil.runWait(() -> this.applyData(kv, cost, finalLeaseTtl));
-                // 刷新键树
+                // 刷新键树（reloadAll会全量扫描键空间，需在当前后台线程执行，避免阻塞FX线程）
                 if (this.treeView != null) {
-                    FXUtil.runWait(() -> {
-                        this.treeView.reloadAll();
-                        this.treeView.selectKey(this.key);
-                    });
+                    this.treeView.reloadAll();
+                    this.treeView.selectKey(this.key);
                 }
                 FXUtil.runLater(() -> MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow()));
             } catch (Exception ex) {
@@ -374,9 +372,9 @@ public class ShellEtcdKeyTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 long deleted = this.client.delete(this.key);
-                // 刷新键树
+                // 刷新键树（reloadAll会全量扫描键空间，需在当前后台线程执行，避免阻塞FX线程）
                 if (this.treeView != null) {
-                    FXUtil.runWait(() -> this.treeView.reloadAll());
+                    this.treeView.reloadAll();
                 }
                 FXUtil.runLater(() -> {
                     MessageBox.okToast(ShellI18nHelper.etcdDeletedKeys(deleted), this.getWindow());

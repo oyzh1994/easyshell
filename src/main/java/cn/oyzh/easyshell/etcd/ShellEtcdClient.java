@@ -50,6 +50,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * etcd客户端（v3 HTTP/JSON网关）
@@ -765,17 +771,32 @@ public class ShellEtcdClient implements ShellBaseClient {
         }
         try {
             HttpResponse<InputStream> response = client.send(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
-            try (InputStream input = response.body()) {
+            InputStream input = response.body();
+            try {
                 int status = response.statusCode();
                 if (status < 200 || status >= 300) {
                     String error = input == null ? null : new String(input.readAllBytes(), StandardCharsets.UTF_8);
                     throw new ShellException(this.errorMessage(status, error));
                 }
-                String text = response.body() == null ? null : readFirstObject(input);
+                if (input == null) {
+                    throw new ShellException("etcd lease keepalive returned empty response");
+                }
+                // stream响应的请求超时可能覆盖到响应体读取并直接关闭流，首帧读取使用略短于请求超时的有界等待，
+                // 既保证服务端不发送数据时不会无限阻塞，也避免与HttpClient自身的超时取消产生竞争
+                long timeoutMs = this.requestTimeout().toMillis();
+                String text = readFirstObject(input, Math.max(timeoutMs * 3 / 4, 500));
                 if (StringUtil.isBlank(text)) {
                     throw new ShellException("etcd lease keepalive returned empty response");
                 }
                 return ShellEtcdLease.parseKeepAlive(JSON.parseObject(text));
+            } finally {
+                if (input != null) {
+                    try {
+                        input.close();
+                    } catch (IOException ex) {
+                        JulLog.warn("etcd keepalive stream close error", ex);
+                    }
+                }
             }
         } catch (HttpTimeoutException ex) {
             throw new ShellException("etcd request timed out: " + url, ex);
@@ -792,6 +813,48 @@ public class ShellEtcdClient implements ShellBaseClient {
     }
 
     /**
+     * 读取流中的首个json对象（带超时）
+     *
+     * @param input     输入流
+     * @param timeoutMs 超时时间（毫秒）
+     * @return json文本
+     */
+    private static String readFirstObject(InputStream input, long timeoutMs) {
+        if (timeoutMs <= 0) {
+            try {
+                return readFirstObject(input);
+            } catch (IOException ex) {
+                throw new ShellException("etcd request failed: " + ShellEtcdClient.message(ex), ex);
+            }
+        }
+        ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "etcd-keepalive-reader");
+            thread.setDaemon(true);
+            return thread;
+        });
+        Future<String> future = executor.submit(() -> readFirstObject(input));
+        try {
+            return future.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException ex) {
+            // 关闭底层流以释放读取线程
+            IOUtil.close(input);
+            throw new ShellException("etcd lease keepalive timed out waiting for response: " + timeoutMs + "ms", ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            IOUtil.close(input);
+            throw new ShellException("etcd request interrupted", ex);
+        } catch (ExecutionException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof ShellException se) {
+                throw se;
+            }
+            throw new ShellException("etcd request failed: " + ShellEtcdClient.message(cause), cause);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    /**
      * 读取流中的首个json对象
      *
      * @param input 输入流
@@ -802,10 +865,23 @@ public class ShellEtcdClient implements ShellBaseClient {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         int depth = 0;
         boolean started = false;
+        // 字符串内的花括号不参与配平计数
+        boolean inString = false;
+        boolean escaped = false;
         int value;
         while ((value = input.read()) != -1) {
             output.write(value);
-            if (value == '{') {
+            if (inString) {
+                if (escaped) {
+                    escaped = false;
+                } else if (value == '\\') {
+                    escaped = true;
+                } else if (value == '"') {
+                    inString = false;
+                }
+            } else if (value == '"') {
+                inString = true;
+            } else if (value == '{') {
                 depth++;
                 started = true;
             } else if (value == '}') {
@@ -819,5 +895,19 @@ public class ShellEtcdClient implements ShellBaseClient {
             }
         }
         return output.toString(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 提取异常消息
+     *
+     * @param throwable 异常
+     * @return 消息
+     */
+    private static String message(Throwable throwable) {
+        if (throwable == null) {
+            return "unknown error";
+        }
+        String message = throwable.getMessage();
+        return StringUtil.isBlank(message) ? throwable.getClass().getSimpleName() : message;
     }
 }

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.trees.etcd.root;
 
-import cn.oyzh.easyshell.fx.svg.glyph.protocol.EtcdSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;

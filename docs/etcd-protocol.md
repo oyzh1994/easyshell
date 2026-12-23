@@ -93,7 +93,7 @@ cn.oyzh.easyshell.tabs.etcd
 cn.oyzh.easyshell.controller.connect.etcd
   ShellAddEtcdConnectController / ShellUpdateEtcdConnectController + fxml/connect/etcd/*.fxml
 
-cn.oyzh.easyshell.fx.svg.glyph.protocol.EtcdSVGGlyph（font/protocol/etcd.svg）
+cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph（fx-svg/protol/etcd.svg，来自 fx-plus）
 ```
 
 ## 4. 接入点清单
@@ -109,7 +109,7 @@ cn.oyzh.easyshell.fx.svg.glyph.protocol.EtcdSVGGlyph（font/protocol/etcd.svg）
 | `controller/connect/ShellAddConnectGuidController` + `fxml/connect/shellAddConnectGuid.fxml` | 新增连接引导卡片 |
 | `trees/connect/ShellConnectTreeItem` | `isEtcdType()`、编辑连接分支 |
 | `trees/connect/ShellConnectTreeItemValue` | 协议配色 |
-| `store/ShellConnectStore` | `initExtra`（保持无关联表）、`delete`（无关联表） |
+| `store/ShellConnectStore` | 无需改动：etcd 无关联配置表，`initExtra`/`delete` 保持原逻辑 |
 | `util/ShellI18nHelper` | etcd 文案方法 |
 | `resources/i18n_*.properties`（8 种语言） | `shell.etcd.*` 键 |
 
@@ -118,6 +118,41 @@ cn.oyzh.easyshell.fx.svg.glyph.protocol.EtcdSVGGlyph（font/protocol/etcd.svg）
 - 键以 UTF-8 解码展示；值保留原始字节（`byte[]`），编辑时按 UTF-8 写回。
 - 树加载：根节点一次性调用 `keys("")` 全量扫描键空间（`\0` 全范围、`keys_only`），后台线程按 "/" 分段构造目录/键节点后一次性挂到 FX 线程；目录与键都参与排序，目录可与键同名。
 - 新增/编辑键的 TTL：TTL > 0 时先 `/v3/lease/grant` 再 `/v3/kv/put` 携带 lease；TTL 为 0 表示不附加租约（保存后原租约不再绑定）。旧租约不主动 revoke，避免共享租约误删其他键，留自然过期。
-- 只读连接：键标签页禁用编辑器与保存/删除按钮；写操作在客户端层统一抛出 `ShellReadonlyOperationException`。
-- 只读连接的所有写操作在客户端层统一抛出 `ShellReadonlyOperationException`。
+- 只读连接：键标签页禁用编辑器、TTL 输入框与保存/删除按钮；所有写操作在客户端层统一抛出 `ShellReadonlyOperationException`。
 - 不新增 `ShellConnect` 字段：协议特有配置一律走 `extras`（`ShellEtcdOptions`）。
+- 线程模型：所有 HTTP 请求都在后台线程执行（初始化、刷新、增删键使用 `StageManager.showMask`，首页标签使用 `BackgroundService`），界面更新统一经 `FXUtil.runWait`/`FXUtil.runLater` 回到 FX 线程；`loadItems`/`reloadAll` 为同步方法，内部对 `disable`/`enable` 与子节点挂载自动切回 FX 线程。
+- keepalive 流式响应：`HttpRequest.timeout` 可能覆盖到响应体读取并直接关闭流，首帧 JSON 读取额外使用略短于请求超时的有界等待（`executeTimeOut` 的 3/4，最小 500ms），超时后关闭流并抛出 `ShellException`，首帧解析会跳过字符串内部的 `{}`。
+
+## 6. 测试
+
+### 6.1 Docker 测试环境
+
+`docker/etcd/docker-compose.yml` 基于 `bitnamilegacy/etcd:3.5.17` 启动两个实例：
+
+| 容器 | 地址 | 认证 |
+| --- | --- | --- |
+| `easyshell-etcd` | `127.0.0.1:2379` | 无认证 |
+| `easyshell-etcd-auth` | `127.0.0.1:2381` | `root` / `123456` |
+
+```bash
+cd docker/etcd && docker compose up -d
+```
+
+### 6.2 测试清单
+
+| 测试类 | 说明 |
+| --- | --- |
+| `etcd/ShellEtcdUtilTest` | 前缀结束值、分页下一键、base64 编解码、大小格式化 |
+| `etcd/ShellEtcdDtoTest` | 数据模型解析：无符号 64 位 ID 字符串、base64 字节、租约嵌套结果、空 json 安全 |
+| `etcd/ShellEtcdClientRobustnessTest` | 伪服务端覆盖：401 重新认证并重试（仅重试一次、无用户不重试）、keepalive 流式首帧超时有界等待、字符串内花括号、自定义网关前缀、关闭幂等与重启 |
+| `etcd/ShellEtcdClientIntegrationTest` | 客户端真服务集成：CRUD、前缀边界、跨页分页（1003 键）、并发读写、自定义网关前缀、租约、只读、认证、关闭/重启、不可达端点 |
+| `etcd/ShellEtcdTreeIntegrationTest` | 键树按 `/` 分组、排序、查找与重新加载 |
+| `qa/nosql/EtcdProtocolMatrixTest` | QA 协议矩阵：conn-metadata、kv-crud、prefix-scan、prefix-boundary、delete-prefix、pagination、lease-lifecycle、lease-expire、readonly-guard、auth-flow（端点不可达显式 SKIP） |
+| `qa/nosql/full/NoSqlClassicCaseMatrixTest` | 非 SQL 经典案例矩阵的 etcd 分组：空值 vs 缺失、二进制安全、revision/version 语义（需 `-Deasyshell.conn=<导出连接文件>`，端点不可达显式 SKIP） |
+| `ui/etcd/ShellEtcdFxmlTest` | 连接表单与主/首页/键/服务端标签页 FXML 加载及字段注入 |
+
+```bash
+mvn -o test -Dtest='ShellEtcd*Test,EtcdProtocolMatrixTest'
+```
+
+- 协议矩阵端点可用 `-Detcd.host`（默认 `127.0.0.1:2379`）与 `-Detcd.auth.host`（默认 `127.0.0.1:2381`）覆盖。

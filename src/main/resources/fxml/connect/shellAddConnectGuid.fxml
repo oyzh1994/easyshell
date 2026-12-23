@@ -17,7 +17,7 @@
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.WebdavSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph?>
-<?import cn.oyzh.easyshell.fx.svg.glyph.protocol.EtcdSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.button.NextStepButton?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.ConnectionSVGGlyph?>

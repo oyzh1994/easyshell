@@ -13,6 +13,7 @@ import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeLifeCycle;
 import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
@@ -110,11 +111,11 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
      * 加载键树
      */
     public void loadItems() {
-        this.disable();
+        FXUtil.runWait(this::disable);
         try {
             this.root().loadChild();
         } finally {
-            this.enable();
+            FXUtil.runWait(this::enable);
         }
     }
 
@@ -122,12 +123,12 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
      * 重新加载全部键
      */
     public void reloadAll() {
-        this.disable();
+        FXUtil.runWait(this::disable);
         try {
             this.root().reloadChild();
             this.root().expend();
         } finally {
-            this.enable();
+            FXUtil.runWait(this::enable);
         }
     }
 
@@ -175,10 +176,12 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
      * @param key 键
      */
     public void selectKey(String key) {
-        ShellEtcdKeyTreeItem item = this.findKeyItem(key);
-        if (item != null) {
-            FXUtil.runPulse(() -> this.selectAndScroll(item));
-        }
+        FXUtil.runWait(() -> {
+            ShellEtcdKeyTreeItem item = this.findKeyItem(key);
+            if (item != null) {
+                FXUtil.runPulse(() -> this.selectAndScroll(item));
+            }
+        });
     }
 
     /**
@@ -209,18 +212,22 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
         if (StringUtil.isEmpty(key)) {
             return;
         }
-        try {
-            ShellEtcdKV kv = this.client.get(key);
-            if (kv != null) {
-                MessageBox.warn(ShellI18nHelper.etcdKeyExists(key), this.getWindow());
-                return;
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                ShellEtcdKV kv = this.client.get(key);
+                FXUtil.runWait(() -> {
+                    if (kv != null) {
+                        MessageBox.warn(ShellI18nHelper.etcdKeyExists(key), this.getWindow());
+                        return;
+                    }
+                    if (this.tabPane != null) {
+                        this.tabPane.openNewKey(key);
+                    }
+                });
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
-            if (this.tabPane != null) {
-                this.tabPane.openNewKey(key);
-            }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        });
     }
 
     /**

@@ -9,6 +9,8 @@ import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -119,17 +121,21 @@ public class ShellEtcdFolderTreeItem extends ShellEtcdTreeItem<ShellEtcdFolderTr
         if (!MessageBox.confirm(ShellI18nHelper.etcdDeletePrefixConfirm(this.prefix), this.getWindow())) {
             return;
         }
-        try {
-            long deleted = this.client().deletePrefix(this.prefix);
-            // 关闭此目录下已打开的键标签页
-            this.closeKeyTabs(this);
-            // 从树中移除
-            this.remove();
-            this.getTreeView().refresh();
-            MessageBox.okToast(ShellI18nHelper.etcdDeletedKeys(deleted), this.getWindow());
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                long deleted = this.client().deletePrefix(this.prefix);
+                FXUtil.runWait(() -> {
+                    // 关闭此目录下已打开的键标签页
+                    this.closeKeyTabs(this);
+                    // 从树中移除
+                    this.remove();
+                    this.getTreeView().refresh();
+                    MessageBox.okToast(ShellI18nHelper.etcdDeletedKeys(deleted), this.getWindow());
+                });
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            }
+        });
     }
 
     /**

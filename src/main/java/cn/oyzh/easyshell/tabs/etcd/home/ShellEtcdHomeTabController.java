@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.etcd.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdHeader;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
@@ -8,6 +9,8 @@ import cn.oyzh.easyshell.tabs.etcd.ShellEtcdTabPane;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.thread.BackgroundService;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.fxml.FXML;
 
 /**
@@ -84,21 +87,36 @@ public class ShellEtcdHomeTabController extends RichTabController {
      * 初始化信息
      */
     private void initInfo() {
-        try {
-            if (this.client == null || !this.client.isConnected()) {
-                return;
-            }
-            ShellEtcdVersion version = this.client.version();
-            ShellEtcdStatus status = this.client.status();
-            ShellEtcdHeader header = status == null ? null : status.getHeader();
-            this.serverVersion.text(version == null ? null : version.getServerVersion());
-            this.clusterVersion.text(version == null ? null : version.getClusterVersion());
-            this.clusterId.text(header == null ? null : header.getClusterId());
-            this.memberId.text(header == null ? null : header.getMemberId());
-            this.revision.text(header == null ? null : String.valueOf(header.getRevision()));
-            this.leader.text(status == null ? null : status.getLeader());
-        } catch (Exception ex) {
-            ex.printStackTrace();
+        ShellEtcdClient client = this.client;
+        if (client == null || !client.isConnected()) {
+            return;
         }
+        // 网络请求与界面更新分离，避免在FX线程阻塞
+        BackgroundService.submit(() -> {
+            try {
+                if (!client.isConnected()) {
+                    return;
+                }
+                ShellEtcdVersion version = client.version();
+                ShellEtcdStatus status = client.status();
+                ShellEtcdHeader header = status == null ? null : status.getHeader();
+                String serverVersion = version == null ? null : version.getServerVersion();
+                String clusterVersion = version == null ? null : version.getClusterVersion();
+                String clusterId = header == null ? null : header.getClusterId();
+                String memberId = header == null ? null : header.getMemberId();
+                String revision = header == null ? null : String.valueOf(header.getRevision());
+                String leader = status == null ? null : status.getLeader();
+                FXUtil.runWait(() -> {
+                    this.serverVersion.text(serverVersion);
+                    this.clusterVersion.text(clusterVersion);
+                    this.clusterId.text(clusterId);
+                    this.memberId.text(memberId);
+                    this.revision.text(revision);
+                    this.leader.text(leader);
+                });
+            } catch (Exception ex) {
+                JulLog.warn("etcd home tab init info error", ex);
+            }
+        });
     }
 }

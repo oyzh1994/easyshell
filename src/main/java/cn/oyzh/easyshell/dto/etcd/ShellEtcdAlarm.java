@@ -13,7 +13,7 @@ public class ShellEtcdAlarm {
     /**
      * 成员id
      */
-    private long memberId;
+    private String memberId;
 
     /**
      * 告警类型（NOSPACE / CORRUPT等）
@@ -31,7 +31,7 @@ public class ShellEtcdAlarm {
             return null;
         }
         ShellEtcdAlarm alarm = new ShellEtcdAlarm();
-        alarm.memberId = json.getLongValue("memberID");
+        alarm.memberId = json.getString("memberID");
         alarm.alarm = json.getString("alarm");
         return alarm;
     }
@@ -41,7 +41,7 @@ public class ShellEtcdAlarm {
      *
      * @return 成员id
      */
-    public long getMemberId() {
+    public String getMemberId() {
         return memberId;
     }
 

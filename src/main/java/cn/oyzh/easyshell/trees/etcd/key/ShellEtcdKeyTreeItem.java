@@ -9,6 +9,8 @@ import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
@@ -26,7 +28,7 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
     /**
      * 键值信息（keys_only模式，不含值）
      */
-    private ShellEtcdKV kv;
+    private volatile ShellEtcdKV kv;
 
     /**
      * 构造etcd键节点
@@ -112,21 +114,25 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
      * 刷新键信息
      */
     public void refreshKey() {
-        try {
-            ShellEtcdKV kv = this.client().get(this.key());
-            if (kv == null) {
-                // 键已被删除
-                MessageBox.warn(ShellI18nHelper.etcdKeyNotFound(this.key()), this.getWindow());
-                this.getTreeView().closeKeyTab(this.key());
-                this.remove();
-                this.getTreeView().refresh();
-                return;
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                ShellEtcdKV kv = this.client().get(this.key());
+                if (kv == null) {
+                    // 键已被删除
+                    FXUtil.runWait(() -> {
+                        MessageBox.warn(ShellI18nHelper.etcdKeyNotFound(this.key()), this.getWindow());
+                        this.getTreeView().closeKeyTab(this.key());
+                        this.remove();
+                        this.getTreeView().refresh();
+                    });
+                    return;
+                }
+                this.kv = kv;
+                this.refresh();
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
-            this.kv = kv;
-            this.refresh();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        });
     }
 
     /**
@@ -136,16 +142,20 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
         if (!MessageBox.confirm(ShellI18nHelper.etcdDeleteKeyConfirm(this.key()), this.getWindow())) {
             return;
         }
-        try {
-            long deleted = this.client().delete(this.key());
-            // 关闭已打开的键标签页
-            this.getTreeView().closeKeyTab(this.key());
-            // 从树中移除
-            this.remove();
-            this.getTreeView().refresh();
-            MessageBox.okToast(ShellI18nHelper.etcdDeletedKeys(deleted), this.getWindow());
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                long deleted = this.client().delete(this.key());
+                FXUtil.runWait(() -> {
+                    // 关闭已打开的键标签页
+                    this.getTreeView().closeKeyTab(this.key());
+                    // 从树中移除
+                    this.remove();
+                    this.getTreeView().refresh();
+                    MessageBox.okToast(ShellI18nHelper.etcdDeletedKeys(deleted), this.getWindow());
+                });
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            }
+        });
     }
 }

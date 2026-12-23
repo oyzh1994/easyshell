@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.other.AlibabaCloudSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.HuaweiCloudSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.MinioSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.TencentCloudSVGGlyph;
-import cn.oyzh.easyshell.fx.svg.glyph.protocol.EtcdSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.FTPSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.MoshSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.RDPSVGGlyph;

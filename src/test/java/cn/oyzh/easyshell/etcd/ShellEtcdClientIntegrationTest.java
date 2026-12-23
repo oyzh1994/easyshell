@@ -18,7 +18,15 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -292,5 +300,164 @@ public class ShellEtcdClientIntegrationTest {
         } finally {
             badClient.close();
         }
+    }
+
+    /**
+     * 前缀边界：keys(prefix) 覆盖 prefix 及其后所有以 prefix 开头的键，但不包含字典序更大的兄弟键；
+     * deletePrefix(prefix) 与 keys 使用同一范围语义
+     */
+    @Test
+    public void testPrefixBoundaryAndDeleteSemantics() {
+        String base = PREFIX + "bnd/";
+        this.client.put(base + "a", "1".getBytes(StandardCharsets.UTF_8), null);
+        this.client.put(base + "ab", "2".getBytes(StandardCharsets.UTF_8), null);
+        this.client.put(base + "a/b", "3".getBytes(StandardCharsets.UTF_8), null);
+        this.client.put(base + "b", "4".getBytes(StandardCharsets.UTF_8), null);
+        // 前缀"a"的范围为[a, b)：包含 a、a/b、ab，不包含 b
+        List<ShellEtcdKV> keys = this.client.keys(base + "a");
+        assertEquals(3, keys.size());
+        assertEquals(base + "a", keys.get(0).keyText());
+        assertEquals(base + "a/b", keys.get(1).keyText());
+        assertEquals(base + "ab", keys.get(2).keyText());
+        assertEquals(3, this.client.count(base + "a"));
+        // 子前缀"a/"只包含 a/b
+        List<ShellEtcdKV> subKeys = this.client.keys(base + "a/");
+        assertEquals(1, subKeys.size());
+        assertEquals(base + "a/b", subKeys.get(0).keyText());
+        assertEquals(1, this.client.count(base + "a/"));
+        // 删除"a/"只删 a/b，同前缀的 a、ab 及兄弟键 b 保留
+        assertEquals(1, this.client.deletePrefix(base + "a/"));
+        assertNotNull(this.client.get(base + "a"));
+        assertNotNull(this.client.get(base + "ab"));
+        assertNotNull(this.client.get(base + "b"));
+        assertNull(this.client.get(base + "a/b"));
+        // 删除"a"删除 a 与 ab（范围[a, b)），兄弟键 b 仍保留
+        assertEquals(2, this.client.deletePrefix(base + "a"));
+        assertEquals(0, this.client.count(base + "a"));
+        assertEquals(1, this.client.count(base + "b"));
+        assertNotNull(this.client.get(base + "b"));
+    }
+
+    /**
+     * 键数量超过单页大小时 keys 应分页扫描完整且无重复、无遗漏
+     */
+    @Test
+    public void testPaginationBeyondPageSize() {
+        String base = PREFIX + "page/";
+        int total = 1003;
+        List<String> expected = new ArrayList<>(total);
+        for (int i = 0; i < total; i++) {
+            String key = base + String.format(Locale.ROOT, "%04d", i);
+            expected.add(key);
+            this.client.put(key, String.valueOf(i).getBytes(StandardCharsets.UTF_8), null);
+        }
+        List<ShellEtcdKV> keys = this.client.keys(base);
+        assertEquals("分页扫描数量应完整", total, keys.size());
+        TreeSet<String> unique = new TreeSet<>();
+        for (ShellEtcdKV kv : keys) {
+            unique.add(kv.keyText());
+        }
+        assertEquals("分页结果不应有重复", total, unique.size());
+        for (int i = 0; i < total; i++) {
+            assertEquals("分页结果应按字典序且无遗漏", expected.get(i), keys.get(i).keyText());
+        }
+        assertEquals("分页不影响计数", total, this.client.count(base));
+    }
+
+    /**
+     * 客户端应支持多线程并发读写
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void testConcurrentAccess() throws Exception {
+        String base = PREFIX + "concurrent/";
+        int threads = 6;
+        int perThread = 15;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<?>> futures = new ArrayList<>();
+        try {
+            for (int t = 0; t < threads; t++) {
+                final int tid = t;
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    for (int i = 0; i < perThread; i++) {
+                        String key = base + tid + "/" + i;
+                        String value = "v-" + tid + "-" + i;
+                        this.client.put(key, value.getBytes(StandardCharsets.UTF_8), null);
+                        ShellEtcdKV kv = this.client.get(key);
+                        assertNotNull("并发写入后应可回读: " + key, kv);
+                        assertEquals("并发回读值应一致", value, kv.valueText());
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (Future<?> future : futures) {
+                future.get(30, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals("并发写入的键数量应准确", threads * perThread, this.client.count(base));
+    }
+
+    /**
+     * 自定义网关前缀应可对真实服务端生效
+     */
+    @Test
+    public void testApiPrefixOverride() {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.ETCD);
+        connect.setName("etcd-prefix-test");
+        connect.setHost("127.0.0.1:2379");
+        ShellEtcdOptions.setApiPrefix(connect, "v3/");
+        assertEquals("/v3", ShellEtcdOptions.getApiPrefix(connect));
+        ShellEtcdOptions.setApiPrefix(connect, "  ");
+        assertEquals("/v3", ShellEtcdOptions.getApiPrefix(connect));
+        ShellEtcdOptions.setApiPrefix(connect, "v3/");
+        ShellEtcdClient prefixClient = new ShellEtcdClient(connect);
+        String key = PREFIX + "prefix/key";
+        try {
+            prefixClient.start(3000);
+            assertTrue(prefixClient.isConnected());
+            prefixClient.put(key, "prefixed".getBytes(StandardCharsets.UTF_8), null);
+            ShellEtcdKV kv = prefixClient.get(key);
+            assertNotNull(kv);
+            assertEquals("prefixed", kv.valueText());
+            assertEquals(1, prefixClient.delete(key));
+        } finally {
+            prefixClient.close();
+        }
+    }
+
+    /**
+     * 关闭后重复启动、重复关闭以及关闭后调用应安全
+     */
+    @Test
+    public void testLifecycleCloseAndRestart() {
+        assertTrue(this.client.isConnected());
+        // 重复启动保持连接
+        this.client.start(3000);
+        assertTrue(this.client.isConnected());
+        this.client.close();
+        assertFalse(this.client.isConnected());
+        // 重复关闭幂等
+        this.client.close();
+        try {
+            this.client.get(PREFIX + "after-close");
+            throw new AssertionError("关闭后调用应抛出异常");
+        } catch (ShellException expected) {
+            assertNotNull(expected.getMessage());
+            assertTrue(expected.getMessage().contains("not connected"));
+        }
+        // 关闭后允许重新连接
+        this.client.start(3000);
+        assertTrue(this.client.isConnected());
+        this.client.put(PREFIX + "after-restart", "ok".getBytes(StandardCharsets.UTF_8), null);
+        ShellEtcdKV kv = this.client.get(PREFIX + "after-restart");
+        assertNotNull(kv);
+        assertEquals("ok", kv.valueText());
     }
 }
