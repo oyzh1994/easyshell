@@ -1,0 +1,11 @@
+## IPMI 环境
+连接名称：{name}
+协议类型：{type}
+目标 BMC：{host}:{port}
+登录用户：{user}
+连接状态：{state}
+特权级别：{privilege}
+加密套件：{cipherSuite}
+单条消息超时（毫秒）：{messageTimeoutMs}
+重试次数：{retries}
+SOL 控制台可用：{solAvailable}

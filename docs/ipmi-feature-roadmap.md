@@ -51,6 +51,7 @@
 | 局域网发现 | RMCP/UDP 623 探测认证能力，发现局域网内 IPMI 设备并回填主机地址/端口；支持单 IP、主机名、CIDR 网段，多目标并发与去重 | 已实现（2026-12-18）：`IpmiLanDiscovery`（`Get Channel Authentication Capabilities` 探测，最多 1024 主机/32 线程）、`ShellIpmiDiscoveryController` 窗口，新增/编辑连接表单「局域网发现」按钮回填 |
 | 用户管理与 LAN/网络配置（只读） | 设备页展示通道介质/协议、MAC、IP、掩码、网关、VLAN 与 BMC 用户列表（ID、名称、权限级别、IPMI 消息、链路认证、回调） | 已实现（2026-12-18，只读）：设备页「网络与用户」子页（切换选中或首次进入时加载，按 `Get Channel Info` 返回的实际 LAN 通道读取）；写操作（增删改用户/改网络参数）因高权限风险不做，引导前往 BMC 管理界面 |
 | DCMI 功耗/温度与功耗曲线 | 展示 DCMI 版本、能力、当前/平均/最小/最大功耗、温度读数与功耗趋势曲线 | 已实现（2026-12-18）：设备页「DCMI」子页，能力/功耗/温度解析类与 `FXLineChart` 功耗曲线；BMC 不支持时显示「不支持」降级提示（`ipmi_sim` 返回 0xC1 走降级分支） |
+| LLM 工具 | IPMI 标签页接入 LLM 会话工具选择，提供 BMC 只读诊断与受执行模式约束的控制能力 | 已实现（2026-12-23）：`ShellIpmiTab` 实现 `LLMTabCapability`，新增 `ShellIpmiLLMTools`（只读：连接信息、设备 ID、机箱状态、传感器、FRU、SEL、启动项、看门狗、LAN 配置、用户、DCMI 能力/功耗/温度、POH、重启原因、SEL 时间、自检；控制：电源、识别灯、启动设备、清空 SEL、BMC 时间同步、BMC 冷/热复位、看门狗设置/停止/重置、原始命令）；提示词 `ipmi_tool.txt`、`ipmi_environment.txt` 明确高风险操作边界与 completion code 处理；单测 `ShellIpmiLLMToolsTest` 覆盖工具名冲突、环境占位符、只读/控制/参数校验与失败降级 |
 | 不建议投入 | KVM 重定向、虚拟媒体、BIOS/RAID/固件升级（厂商私有协议，`ipmi-java` 不直接支持，超出通用 IPMI 客户端范围） | 不做 |
 
 ## 3. 界面信息架构决定
@@ -71,6 +72,7 @@
 - UI 装载测试：`ShellIpmiTabFxmlTest`、`ShellIpmiConnectFxmlTest`、`ShellIpmiP2FxmlTest`（9 项：批量/发现弹窗控件绑定、默认端口 623/超时 800ms、动作方法；工具窗口 IPMI 批量标签页装载、模块加载器创建与租约回收、连接多选下拉弹窗交互（初始勾选/全选联动/取消不提交/提交回传/重开恢复/空列表）、已选连接失效清理、BMC completion code 失败提示格式化）、`ShellIpmiConnectSupportTest`。
 - 驱动告警测试：`ShellProtocolDriverTest`（19 项：含临时驱动 jar 加载入口类的告警判定——入口类不在应用类路径但驱动 jar 可加载时不告警，jar 缺失/入口类不存在时告警）、`ShellDriverClassLoadersTest`（10 项）。
 - 历史存储测试：`ShellIpmiRawHistoryStoreTest`（临时 SQLite：持久化、去重置顶、连接隔离、上限 50 驱逐最早记录）。
+- LLM 工具测试：`ShellIpmiLLMToolsTest`（工具名唯一且不与 WSL/SSH/本机工具冲突、环境占位符替换与凭据不泄露、标签页能力接口、只读格式化、控制参数映射与校验、完成码/超时失败降级）、`LLMToolNameUniquenessTest`、`ModuleIsolationArchitectureTest`。
 - i18n 校验：`I18nResourceIntegrityTest` 的键集一致、占位符一致、zh_TW 禁词、`ShellI18nHelper` 键覆盖用例。
 - 模拟器容器：`cd docker/ipmi && docker compose up -d --build` 重建后手工回归软关机、启动设备、清空 SEL、终端清屏/导出日志、工具窗口的 IPMI 批量操作（多选下拉、无分组）与局域网发现。
 - P2 模拟器限制：`ipmi_sim` 对 DCMI 命令（0x2C/0x01、0x02、0x10）均返回 0xC1，DCMI 子页按不支持降级展示；LAN 参数响应带前导 `0x11` 且字节不足，IP/MAC/VLAN 可能解析为 `-`/默认值；用户列表（含 ADMIN）、局域网发现（127.0.0.1:623）与批量刷新/开机可实测通过。

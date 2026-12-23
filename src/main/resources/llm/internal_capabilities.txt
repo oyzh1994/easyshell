@@ -22,3 +22,5 @@ projectDataRestrictions: HTTP workspace tools may create, update, and delete loc
 protocolInspection: SSH host/process/Docker info, SQL schema/table/view/DDL/index/explain, MongoDB database/collection/bucket/function/user info, Redis server/key metadata, ZooKeeper node data/stat/ACL, complete HTTP workspace definitions and response status, file connection metadata
 localCommandExecution: direct host commands, working directories, timeouts, exit codes, stdout, stderr
 wslExecution: WSL distribution shell, user selection, working directories, timeouts, exit codes, stdout, stderr
+ipmiInspection: BMC device ID, chassis status, sensors, FRU, SEL, boot options, watchdog, LAN configuration, users, DCMI capabilities/power/temperature, POH, restart cause, SEL time, self-test
+ipmiControl: chassis power control, identify LED, boot device selection, SEL clear, BMC time sync, BMC cold/warm reset, watchdog configuration, raw IPMI commands

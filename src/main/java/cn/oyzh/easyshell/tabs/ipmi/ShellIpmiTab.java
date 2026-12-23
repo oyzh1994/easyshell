@@ -1,8 +1,11 @@
 package cn.oyzh.easyshell.tabs.ipmi;
 
+import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.ipmi.ShellIpmiClient;
+import cn.oyzh.easyshell.ipmi.ShellIpmiLLMTools;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.module.ModuleLease;
 import cn.oyzh.easyshell.module.ModuleManaged;
 import cn.oyzh.easyshell.tabs.ShellTermTab;
@@ -11,6 +14,7 @@ import javafx.event.Event;
 import javafx.scene.Cursor;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * IPMI 标签页
@@ -18,12 +22,17 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-12-17
  */
-public class ShellIpmiTab extends ShellTermTab implements ModuleManaged {
+public class ShellIpmiTab extends ShellTermTab implements ModuleManaged, LLMTabCapability {
 
     /**
      * 模块租约：标签页存活期间保持 IPMI 模块加载器存活
      */
     private ModuleLease moduleLease;
+
+    /**
+     * 标签页标识
+     */
+    private final String tabId = UUIDUtil.uuidSimple();
 
     @Override
     protected String url() {
@@ -93,6 +102,25 @@ public class ShellIpmiTab extends ShellTermTab implements ModuleManaged {
     @Override
     public void onModuleLease(ModuleLease lease) {
         this.moduleLease = lease;
+    }
+
+    @Override
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    @Override
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellIpmiLLMTools> getToolsFunc() {
+        return () -> {
+            ShellIpmiLLMTools llmTools = new ShellIpmiLLMTools();
+            llmTools.setClient(this.controller().getClient());
+            return llmTools;
+        };
     }
 
     /**
