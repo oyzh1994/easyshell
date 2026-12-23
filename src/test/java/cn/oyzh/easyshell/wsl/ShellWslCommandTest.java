@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * WSL 命令行构造与输出解码测试。
@@ -48,11 +49,21 @@ public class ShellWslCommandTest {
     }
 
     @Test
+    public void workingDirStoredInExtras() {
+        ShellConnect connect = new ShellConnect();
+        ShellWslOptions.setWorkingDir(connect, " /tmp ");
+        assertEquals("/tmp", ShellWslOptions.getWorkingDir(connect));
+        assertTrue(connect.getExtras().contains("wslWorkingDir"));
+        ShellWslOptions.setWorkingDir(connect, "  ");
+        assertNull(ShellWslOptions.getWorkingDir(connect));
+    }
+
+    @Test
     public void buildArgumentsWithDistributionUserAndDirectory() {
         ShellConnect connect = new ShellConnect();
         connect.setHost("Ubuntu-22.04");
         connect.setUser("root");
-        connect.setWslWorkingDir("C:\\Users\\oyzh");
+        ShellWslOptions.setWorkingDir(connect, "C:\\Users\\oyzh");
         assertArrayEquals(new String[]{"wsl.exe", "-d", "Ubuntu-22.04", "-u", "root", "--cd", "/mnt/c/Users/oyzh"},
                 ShellWslCommand.buildArguments(Path.of("wsl.exe"), connect));
     }

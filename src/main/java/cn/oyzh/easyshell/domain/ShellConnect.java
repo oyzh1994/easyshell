@@ -435,12 +435,6 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     private String extras;
 
     /**
-     * WSL 启动目录
-     */
-    @Column
-    private String wslWorkingDir;
-
-    /**
      * 设置是否启用压缩
      *
      * @param enableCompress enableCompress
@@ -2260,24 +2254,6 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      */
     public void setExtras(String extras) {
         this.extras = extras;
-    }
-
-    /**
-     * 获取WSL启动目录
-     *
-     * @return 启动目录
-     */
-    public String getWslWorkingDir() {
-        return this.wslWorkingDir;
-    }
-
-    /**
-     * 设置WSL启动目录
-     *
-     * @param wslWorkingDir 启动目录
-     */
-    public void setWslWorkingDir(String wslWorkingDir) {
-        this.wslWorkingDir = wslWorkingDir;
     }
 
     /**

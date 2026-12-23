@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.wsl.ShellWslCommand;
+import cn.oyzh.easyshell.wsl.ShellWslOptions;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.SelectTextFiled;
@@ -140,7 +141,7 @@ public abstract class ShellWslConnectController extends StageController {
         this.osType.selectType(connect.getOsType());
         this.distribution.setText(connect.getHost());
         this.user.setText(connect.getUser());
-        this.workingDir.setText(connect.getWslWorkingDir());
+        this.workingDir.setText(ShellWslOptions.getWorkingDir(connect));
         this.charset.setValue(connect.getCharset());
         this.termType.select(connect.getTermType());
         this.backspaceType.selectType(connect.getBackspaceType());
@@ -160,7 +161,7 @@ public abstract class ShellWslConnectController extends StageController {
         connect.setOsType(this.osType.getSelectedItem());
         connect.setHost(this.distribution.getText().trim());
         connect.setUser(this.user.getTextTrim());
-        connect.setWslWorkingDir(this.workingDir.getTextTrim());
+        ShellWslOptions.setWorkingDir(connect, this.workingDir.getTextTrim());
         connect.setCharset(this.charset.getCharsetName());
         connect.setTermType(this.termType.getSelectedItem());
         connect.setBackspaceType(this.backspaceType.getSelectedIndex());

@@ -139,7 +139,7 @@ public final class ShellWslCommand {
             command.add("-u");
             command.add(user.trim());
         }
-        String workingDir = normalizeWorkingDirectory(connect.getWslWorkingDir());
+        String workingDir = normalizeWorkingDirectory(ShellWslOptions.getWorkingDir(connect));
         if (StringUtil.isNotBlank(workingDir)) {
             command.add("--cd");
             command.add(workingDir);

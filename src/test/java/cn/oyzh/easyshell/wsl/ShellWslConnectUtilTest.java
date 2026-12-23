@@ -74,7 +74,7 @@ public class ShellWslConnectUtilTest {
         connect.setType(ShellPrototype.WSL);
         connect.setHost(distribution);
         connect.setUser(user);
-        connect.setWslWorkingDir(workingDir);
+        ShellWslOptions.setWorkingDir(connect, workingDir);
         return connect;
     }
 }

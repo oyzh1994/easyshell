@@ -21,6 +21,7 @@ import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
+import cn.oyzh.easyshell.wsl.ShellWslOptions;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.MoveSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
@@ -688,8 +689,9 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             if (StringUtil.isNotBlank(this.value.getUser())) {
                 builder.append(ShellI18nHelper.label(I18nHelper.userName(), this.value.getUser())).append("\n");
             }
-            if (StringUtil.isNotBlank(this.value.getWslWorkingDir())) {
-                builder.append(ShellI18nHelper.label(I18nHelper.directory(), this.value.getWslWorkingDir())).append("\n");
+            String workingDir = ShellWslOptions.getWorkingDir(this.value);
+            if (StringUtil.isNotBlank(workingDir)) {
+                builder.append(ShellI18nHelper.label(I18nHelper.directory(), workingDir)).append("\n");
             }
         } else if (this.isSerialType()) {
             builder.append(ShellI18nHelper.label(I18nHelper.portName(), this.value.getSerialPortName())).append("\n");
