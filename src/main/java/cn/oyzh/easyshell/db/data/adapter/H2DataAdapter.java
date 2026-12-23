@@ -1,14 +1,12 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportColumn;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
-import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataDumpHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataImportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataTransportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataExportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -89,14 +87,8 @@ public class H2DataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String scope, String objectName) {
-        List<H2DataExportColumn> list = new ArrayList<>();
         DBScope dbScope = DBUtil.parseScope(scope);
-        for (H2Column column : ((ShellH2Client) client).selectColumns(new DBColumnSelectParam(dbScope.getDbName(), dbScope.getSchema(), objectName))) {
-            H2DataExportColumn exportColumn = new H2DataExportColumn();
-            exportColumn.copy(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return ((ShellH2Client) client).selectColumns(new DBColumnSelectParam(dbScope.getDbName(), dbScope.getSchema(), objectName));
     }
 
     @Override
@@ -140,32 +132,32 @@ public class H2DataAdapter implements ShellDataAdapter {
 
     @Override
     public DataDumpHandler createDumpHandler(Object client, String dbName) {
-        return new H2DataDumpHandler((ShellH2Client) client, dbName);
+        return new ShellH2DataDumpHandler((ShellH2Client) client, dbName);
     }
 
     @Override
     public DataExportHandler createExportHandler(Object client, String dbName) {
-        return new H2DataExportHandler((ShellH2Client) client, dbName);
+        return new ShellH2DataExportHandler((ShellH2Client) client, dbName);
     }
 
     @Override
     public DataImportHandler createImportHandler(Object client, String dbName) {
-        return new H2DataImportHandler((ShellH2Client) client, dbName);
+        return new ShellH2DataImportHandler((ShellH2Client) client, dbName);
     }
 
     @Override
     public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
-        return new H2DataRunSqlFileHandler((ShellH2Client) client, dbName);
+        return new ShellH2DataRunSqlFileHandler((ShellH2Client) client, dbName);
     }
 
     @Override
     public DataTransportHandler createTransportHandler() {
-        return new H2DataTransportHandler();
+        return new ShellH2DataTransportHandler();
     }
 
     @Override
     public void applyExportHandler(DataExportHandler handler, List<ShellDataExportTable> tables, ShellDataExportOptions options) {
-        H2DataExportHandler exportHandler = (H2DataExportHandler) handler;
+        ShellH2DataExportHandler exportHandler = (ShellH2DataExportHandler) handler;
         exportHandler.setFileType(options.getFileType());
         exportHandler.setTables(this.convertTables(tables));
         exportHandler.dateFormat(options.getDateFormat());
@@ -175,7 +167,7 @@ public class H2DataAdapter implements ShellDataAdapter {
         exportHandler.recordSeparator(options.getRecordSeparator());
         exportHandler.includeTitle(options.isIncludeTitle());
         exportHandler.txtIdentifier(options.getTxtIdentifier());
-        exportHandler.getConfig().setContinueWithError(options.isContinueWithError());
+        exportHandler.continueWithError(options.isContinueWithError());
     }
 
     /**
@@ -184,42 +176,21 @@ public class H2DataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Provider导出对象
      */
-    private List<H2DataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<H2DataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof H2DataExportTable origin) {
-                // 先设扩展名再设路径：扩展名监听器会用「桌面 + 对象名」重置路径，反序会丢掉页面选定的文件
-                origin.setExtension(table.getExtension());
-                origin.setFilePath(table.getFilePath());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((H2DataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            H2DataExportTable exportTable = new H2DataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setExtension(table.getExtension());
-            exportTable.setFilePath(table.getFilePath());
-            List<H2DataExportColumn> columns = new ArrayList<>();
-            for (DBColumn column : table.getColumns()) {
-                columns.add((H2DataExportColumn) column);
-            }
-            exportTable.columns(columns);
-            List<H2DataExportColumn> copiedColumns = exportTable.getColumns();
-            for (int i = 0; i < copiedColumns.size(); i++) {
-                copiedColumns.get(i).setSelected(table.getColumnSelected().get(i));
-            }
-            list.add(exportTable);
         }
         return list;
     }
 
     @Override
     public void applyImportHandler(DataImportHandler handler, List<ShellDataImportFile> files, ShellDataImportOptions options) {
-        H2DataImportHandler importHandler = (H2DataImportHandler) handler;
+        ShellH2DataImportHandler importHandler = (ShellH2DataImportHandler) handler;
         importHandler.setFileType(options.getFileType());
-        importHandler.setFiles(this.convertFiles(files));
+        importHandler.setFiles(files);
         importHandler.fieldSeparator(options.getFieldSeparator());
         importHandler.recordSeparator(options.getRecordSeparator());
         importHandler.txtIdentifier(options.getTxtIdentifier());
@@ -232,24 +203,6 @@ public class H2DataAdapter implements ShellDataAdapter {
         importHandler.recordLabel(options.getRecordLabel());
     }
 
-    /**
-     * 转换导入文件
-     *
-     * @param files 通用导入文件
-     * @return Provider导入文件
-     */
-    private List<H2DataImportFile> convertFiles(List<ShellDataImportFile> files) {
-        List<H2DataImportFile> list = new ArrayList<>();
-        for (ShellDataImportFile file : files) {
-            H2DataImportFile importFile = new H2DataImportFile();
-            importFile.setClient((ShellH2Client) file.getClient());
-            importFile.setFile(file.getFile());
-            importFile.setTargetTableName(file.getTargetTableName());
-            list.add(importFile);
-        }
-        return list;
-    }
-
     @Override
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
@@ -258,7 +211,7 @@ public class H2DataAdapter implements ShellDataAdapter {
                                       String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
-        H2DataTransportHandler transportHandler = (H2DataTransportHandler) handler;
+        ShellH2DataTransportHandler transportHandler = (ShellH2DataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellH2Client) sourceClient);
         transportHandler.setTargetClient((ShellH2Client) targetClient);
@@ -272,17 +225,8 @@ public class H2DataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        H2DataExportTable exportTable = (H2DataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        // 查询导出时源对象已预选，公共对象需同步选中状态，否则导出页第二步默认不勾选查询结果
-        table.setSelected(exportTable.isSelected());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

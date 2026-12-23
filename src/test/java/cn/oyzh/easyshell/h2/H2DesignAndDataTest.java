@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
-import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataDumpHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataExportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataImportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataTransportHandler;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -141,11 +141,11 @@ public class H2DesignAndDataTest {
             Files.createDirectories(directory);
 
             // SQL 导出
-            H2DataExportTable exportTable = new H2DataExportTable();
+            ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
             exportTable.setName("item");
             exportTable.columns(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "item")));
             exportTable.setFilePath(directory.resolve("item.sql").toString());
-            H2DataExportHandler exportHandler = new H2DataExportHandler(client, client.defaultDatabaseName());
+            ShellH2DataExportHandler exportHandler = new ShellH2DataExportHandler(client, client.defaultDatabaseName());
             exportHandler.setFileType("sql");
             exportHandler.setTables(List.of(exportTable));
             exportHandler.doAction();
@@ -158,11 +158,11 @@ public class H2DesignAndDataTest {
             Assert.assertTrue(Files.readString(directory.resolve("item.csv")).contains("one"));
 
             // 视图 CSV 导出
-            H2DataExportTable viewExportTable = new H2DataExportTable();
+            ShellDBDataExportTable viewExportTable = new ShellDBDataExportTable();
             viewExportTable.setName("item_view");
             viewExportTable.columns(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "item_view")));
             viewExportTable.setFilePath(directory.resolve("item-view.csv").toString());
-            H2DataExportHandler viewExportHandler = new H2DataExportHandler(client, client.defaultDatabaseName());
+            ShellH2DataExportHandler viewExportHandler = new ShellH2DataExportHandler(client, client.defaultDatabaseName());
             viewExportHandler.setFileType("csv");
             viewExportHandler.setTables(List.of(viewExportTable));
             viewExportHandler.doAction();
@@ -172,11 +172,11 @@ public class H2DesignAndDataTest {
             client.executeSql(null, client.schema(), "CREATE TABLE imported (id INT PRIMARY KEY, name VARCHAR(20))");
             Path csv = directory.resolve("import.csv");
             Files.writeString(csv, "id,name\n3,three\n");
-            H2DataImportFile importFile = new H2DataImportFile();
+            ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setClient(client);
             importFile.setFile(csv.toFile());
             importFile.setTargetTableName("imported");
-            H2DataImportHandler importHandler = new H2DataImportHandler(client, client.defaultDatabaseName());
+            ShellH2DataImportHandler importHandler = new ShellH2DataImportHandler(client, client.defaultDatabaseName());
             importHandler.setContinueWithErrors(false);
             importHandler.setFileType("csv");
             importHandler.setFiles(List.of(importFile));
@@ -189,7 +189,7 @@ public class H2DesignAndDataTest {
 
             // dump 全库并恢复
             Path dump = directory.resolve("dump.sql");
-            H2DataDumpHandler dumpHandler = new H2DataDumpHandler(client, client.defaultDatabaseName());
+            ShellH2DataDumpHandler dumpHandler = new ShellH2DataDumpHandler(client, client.defaultDatabaseName());
             dumpHandler.dumpFile(dump.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
             dumpHandler.doAction();
             String dumpSql = Files.readString(dump);
@@ -214,7 +214,7 @@ public class H2DesignAndDataTest {
             Files.writeString(script, "CREATE TABLE run_sql_table (id IDENTITY PRIMARY KEY, name VARCHAR(20));"
                     + "INSERT INTO run_sql_table(name) VALUES ('from script');"
                     + "INSERT INTO run_sql_table(name) VALUES ('from script 2');");
-            H2DataRunSqlFileHandler runHandler = new H2DataRunSqlFileHandler(client, client.defaultDatabaseName());
+            ShellH2DataRunSqlFileHandler runHandler = new ShellH2DataRunSqlFileHandler(client, client.defaultDatabaseName());
             List<String> messages = new ArrayList<>();
             runHandler.setMessageHandler(messages::add);
             runHandler.file(script.toFile());
@@ -257,11 +257,11 @@ public class H2DesignAndDataTest {
                         2, NULL, NULL, NULL, NULL, FALSE, NULL)
                     """);
             Path json = this.tempDir.resolve("JSON_SOURCE.json");
-            H2DataExportTable exportTable = new H2DataExportTable();
+            ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
             exportTable.setName("JSON_SOURCE");
             exportTable.columns(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "JSON_SOURCE")));
             exportTable.setFilePath(json.toString());
-            H2DataExportHandler export = new H2DataExportHandler(client, "PUBLIC");
+            ShellH2DataExportHandler export = new ShellH2DataExportHandler(client, "PUBLIC");
             export.setFileType("json");
             export.setTables(List.of(exportTable));
             export.doAction();
@@ -281,10 +281,10 @@ public class H2DesignAndDataTest {
                         ENABLED BOOLEAN,
                         JSON_DATA JSON)
                     """);
-            H2DataImportFile importFile = new H2DataImportFile();
+            ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setFile(json.toFile());
             importFile.setTargetTableName("JSON_TARGET");
-            H2DataImportHandler importHandler = new H2DataImportHandler(client, "PUBLIC");
+            ShellH2DataImportHandler importHandler = new ShellH2DataImportHandler(client, "PUBLIC");
             importHandler.setFileType("json");
             importHandler.setFiles(List.of(importFile));
             importHandler.importMode("2");
@@ -296,11 +296,11 @@ public class H2DesignAndDataTest {
             Assert.assertEquals(2, client.selectRecords(param).size());
 
             Path xml = this.tempDir.resolve("JSON_SOURCE.xml");
-            H2DataExportTable xmlExportTable = new H2DataExportTable();
+            ShellDBDataExportTable xmlExportTable = new ShellDBDataExportTable();
             xmlExportTable.setName("JSON_SOURCE");
             xmlExportTable.columns(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "JSON_SOURCE")));
             xmlExportTable.setFilePath(xml.toString());
-            H2DataExportHandler xmlExport = new H2DataExportHandler(client, "PUBLIC");
+            ShellH2DataExportHandler xmlExport = new ShellH2DataExportHandler(client, "PUBLIC");
             xmlExport.setFileType("xml");
             xmlExport.setTables(List.of(xmlExportTable));
             xmlExport.doAction();
@@ -315,10 +315,10 @@ public class H2DesignAndDataTest {
                         ENABLED BOOLEAN,
                         JSON_DATA JSON)
                     """);
-            H2DataImportFile xmlImportFile = new H2DataImportFile();
+            ShellDataImportFile xmlImportFile = new ShellDataImportFile();
             xmlImportFile.setFile(xml.toFile());
             xmlImportFile.setTargetTableName("XML_TARGET");
-            H2DataImportHandler xmlImport = new H2DataImportHandler(client, "PUBLIC");
+            ShellH2DataImportHandler xmlImport = new ShellH2DataImportHandler(client, "PUBLIC");
             xmlImport.setFileType("xml");
             xmlImport.setFiles(List.of(xmlImportFile));
             xmlImport.importMode("2");
@@ -351,7 +351,7 @@ public class H2DesignAndDataTest {
             source.executeSqlSimple(null, "SRC", trigger.toCreateSql("ITEM"));
 
             Path dumpFile = this.tempDir.resolve("schema-dump.sql");
-            H2DataDumpHandler dumpHandler = new H2DataDumpHandler(source, "SRC");
+            ShellH2DataDumpHandler dumpHandler = new ShellH2DataDumpHandler(source, "SRC");
             dumpHandler.dumpFile(dumpFile.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
             dumpHandler.doAction();
             String dumpSql = Files.readString(dumpFile);
@@ -377,7 +377,7 @@ public class H2DesignAndDataTest {
             Path script = this.tempDir.resolve("schema-run.sql");
             Files.writeString(script, "CREATE TABLE FROM_SCRIPT(ID INT PRIMARY KEY);"
                     + "INSERT INTO FROM_SCRIPT VALUES(2);");
-            H2DataRunSqlFileHandler runHandler = new H2DataRunSqlFileHandler(source, "SRC");
+            ShellH2DataRunSqlFileHandler runHandler = new ShellH2DataRunSqlFileHandler(source, "SRC");
             runHandler.file(script.toFile());
             runHandler.doAction();
             Assert.assertNotNull(source.selectTable(source.tableParam("SRC", null, "FROM_SCRIPT")));
@@ -388,7 +388,7 @@ public class H2DesignAndDataTest {
             target.start();
             try {
                 target.executeSqlSimple(null, target.schema(), "CREATE SCHEMA TGT");
-                H2DataTransportHandler transport = new H2DataTransportHandler();
+                ShellH2DataTransportHandler transport = new ShellH2DataTransportHandler();
                 transport.setSourceClient(source);
                 transport.setTargetClient(target);
                 transport.setSourceDatabase("SRC");
@@ -442,7 +442,7 @@ public class H2DesignAndDataTest {
             client.executeSqlSimple(null, "SRC", sourceTrigger.toCreateSql("ITEM"));
 
             Path dumpFile = this.tempDir.resolve("source-schema.sql");
-            H2DataDumpHandler dump = new H2DataDumpHandler(client, "SRC");
+            ShellH2DataDumpHandler dump = new ShellH2DataDumpHandler(client, "SRC");
             dump.dumpFile(dumpFile.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
             dump.doAction();
             String dumpSql = Files.readString(dumpFile);
@@ -450,7 +450,7 @@ public class H2DesignAndDataTest {
                     "-- EasyShell H2 source schema: \"SRC\""));
             Assert.assertTrue(dumpSql, dumpSql.contains("\"SRC\".\"ITEM\""));
 
-            H2DataRunSqlFileHandler run = new H2DataRunSqlFileHandler(client, "TGT");
+            ShellH2DataRunSqlFileHandler run = new ShellH2DataRunSqlFileHandler(client, "TGT");
             run.file(dumpFile.toFile());
             run.doAction();
 
@@ -488,7 +488,7 @@ public class H2DesignAndDataTest {
 
             Path script = this.tempDir.resolve("trigger.sql");
             Files.writeString(script, triggerSql);
-            H2DataRunSqlFileHandler run = new H2DataRunSqlFileHandler(client, "TGT");
+            ShellH2DataRunSqlFileHandler run = new ShellH2DataRunSqlFileHandler(client, "TGT");
             List<String> messages = new ArrayList<>();
             run.setMessageHandler(messages::add);
             run.file(script.toFile());
@@ -517,12 +517,12 @@ public class H2DesignAndDataTest {
             client.executeSqlSimple(null, client.schema(), "INSERT INTO IMPORT_TARGET VALUES(1)");
             Path json = this.tempDir.resolve("IMPORT_TARGET.json");
             Files.writeString(json, "[{\"ID\":1}]");
-            H2DataImportFile importFile = new H2DataImportFile();
+            ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setFile(json.toFile());
             importFile.setTargetTableName("IMPORT_TARGET");
 
             List<Long> counts = java.util.Collections.synchronizedList(new ArrayList<>());
-            H2DataImportHandler importHandler = new H2DataImportHandler(client, "PUBLIC") {
+            ShellH2DataImportHandler importHandler = new ShellH2DataImportHandler(client, "PUBLIC") {
                 @Override
                 public void processed(long processed) {
                     counts.add(processed);
@@ -561,7 +561,7 @@ public class H2DesignAndDataTest {
             trigger.setDefinition("SELECT 1;");
             client.executeSqlSimple(null, "SRC", trigger.toCreateSql("ITEM"));
 
-            H2DataTransportHandler transport = new H2DataTransportHandler();
+            ShellH2DataTransportHandler transport = new ShellH2DataTransportHandler();
             transport.setSourceClient(client);
             transport.setTargetClient(client);
             transport.setSourceDatabase("SRC");

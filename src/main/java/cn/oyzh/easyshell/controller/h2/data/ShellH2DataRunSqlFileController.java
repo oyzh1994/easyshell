@@ -5,7 +5,7 @@
 //import cn.oyzh.common.system.SystemUtil;
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
+//import cn.oyzh.easyshell.data.h2.handler.ShellH2DataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -142,7 +142,7 @@
 //        this.execMsg.clear();
 //        // 生成sql处理器
 //        if (this.sqlFileHandler == null) {
-//            this.sqlFileHandler = new H2DataRunSqlFileHandler(this.dbClient, this.database.getSelectedItem());
+//            this.sqlFileHandler = new ShellH2DataRunSqlFileHandler(this.dbClient, this.database.getSelectedItem());
 //            this.sqlFileHandler.setMessageHandler(str -> this.execMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {
 //                        this.counter.incr(count);

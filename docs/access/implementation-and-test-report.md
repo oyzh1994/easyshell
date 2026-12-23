@@ -327,7 +327,7 @@ cn.oyzh.easyshell.access.ShellAccessArchitectureTest
 | 适配器/注册表 | 新增 `db/data/adapter/AccessDataAdapter`；`ShellDataAdapters` 注册 ACCESS（`of(client)` 识别 `ShellAccessClient`）；`ShellDataCapabilitiesRegistry` 注册 ACCESS（表+视图、SQL 导出/导入格式） |
 | 查询导出 | `ShellQueryTargets` Access 分支补 `.export(...)`：`AccessDataExportTable`（`query_result`、预选、查询结果列与记录）→ `ShellAccessViewFactory.exportData(client, null, 1, exportTable)` |
 | DTO/文件写出 | 新增 `data/access/dto/AccessDataExportColumn|AccessDataExportTable`、`data/access/file/AccessDataFileWriter`（SQL 反引号 INSERT/字面量，csv/txt/json/xml/html/xls/xlsx 复用通用写入器，日期与字节规范化）、`data/access/AccessDataSqlUtil` |
-| 处理器 | 新增 `AccessDataExportHandler`（查询结果直接写出 / 表视图分页读取）、`AccessDataImportHandler`（公共读取器 + 类型规范化 INSERT + `insertBatch`）、`AccessDataDumpHandler`（外键依赖排序的表结构/记录/索引/视图）、`AccessDataRunSqlFileHandler`（`DBSqlParser` ACCESS 拆分 + INSERT 批量）、`AccessDataTransportHandler`（Access 文件间表/索引/视图/记录传输） |
+| 处理器 | 新增 `AccessDataExportHandler`（查询结果直接写出 / 表视图分页读取）、`ShellAccessDataImportHandler`（公共读取器 + 类型规范化 INSERT + `insertBatch`）、`ShellAccessDataDumpHandler`（外键依赖排序的表结构/记录/索引/视图）、`ShellAccessDataRunSqlFileHandler`（`DBSqlParser` ACCESS 拆分 + INSERT 批量）、`ShellAccessDataTransportHandler`（Access 文件间表/索引/视图/记录传输） |
 | 测试 | 新增 `AccessDataWorkflowIntegrationTest`（5 用例）；`ShellAccessArchitectureTest` 适配器断言改为已注册并反射校验查询目标 `exportOp` 非空；`ShellDataExportWrapSelectedTest` 加 `accessWrapKeepsSelected` |
 
 ### 验证结果
@@ -372,7 +372,7 @@ cn.oyzh.easyshell.access.ShellAccessArchitectureTest
 
 > 用户运行 `test.mdb_full.sql` 报大量 `object name already exists`、`unique constraint or index violation`、`duplicate index name` 与 `Restore Access auto commit failed: UndeclaredThrowableException`。复现确认：同一 SQL 文件在全新库上零异常，报错均来自在**已有同名对象的库**上运行；Access 转储此前未像 MySQL/PostgreSQL 等输出 DROP 语句。
 
-- `AccessDataDumpHandler`：完整库转储开头输出 `DROP VIEW IF EXISTS`（全部视图）与按外键依赖逆序的 `DROP TABLE IF EXISTS`（先删子表）；单表转储在建表前输出 `DROP TABLE IF EXISTS`，使转储脚本可重复恢复。
+- `ShellAccessDataDumpHandler`：完整库转储开头输出 `DROP VIEW IF EXISTS`（全部视图）与按外键依赖逆序的 `DROP TABLE IF EXISTS`（先删子表）；单表转储在建表前输出 `DROP TABLE IF EXISTS`，使转储脚本可重复恢复。
 - `DROP TABLE IF EXISTS` 适配：
   - UCanAccess 的 `DROP TABLE IF EXISTS` 只移除 HSQLDB 镜像、不更新 Jet 底层表清单，同连接随后重建同名表会报 `object name already exists`；`AccessSqlUtil.parseDropTable` 解析后，表不存在时空操作成功，存在时改写为普通 `DROP TABLE`（`ShellAccessClient.executeSql`）。
   - UCanAccess 删除带外键表后不清理 Jet `MSysRelationships` 行（历史重建遗留的关系名与约束名不一致时尤甚），随后删除被引用表会报 `Reference to missing table ... (Index=.rB)`；新增 `ShellAccessJetHelper.detachTableRelationships`，在 `DROP TABLE IF EXISTS` 前释放连接并按 `szObject` 删除待删表自身的关系行（仅作用于显式 `DROP TABLE IF EXISTS`，不影响整表重建内部普通 `DROP TABLE` 的 UCanAccess 状态）。

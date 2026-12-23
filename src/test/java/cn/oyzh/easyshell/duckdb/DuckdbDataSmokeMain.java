@@ -1,9 +1,8 @@
 package cn.oyzh.easyshell.duckdb;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
-import cn.oyzh.easyshell.data.duckdb.DuckdbDataSqlUtil;
+import cn.oyzh.easyshell.data.duckdb.ShellDuckdbDataSqlUtil;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
@@ -55,7 +54,7 @@ public class DuckdbDataSmokeMain {
             src.executeSqlSimple(null, "shop", "INSERT INTO orders(name, amount) VALUES ('a', 10), ('b', 20)");
 
             List<DuckdbColumn> srcColumns = src.selectColumns(new DBColumnSelectParam(null, "shop", "orders"));
-            String ddl = DuckdbDataSqlUtil.tableCreateSql(src, "shop", "orders");
+            String ddl = ShellDuckdbDataSqlUtil.tableCreateSql(src, "shop", "orders");
             System.out.println("DDL:\n" + ddl);
             check(ddl.toLowerCase().contains("create sequence"), "dump/transport DDL contains autoincrement sequence");
             check(ddl.toLowerCase().contains("check"), "dump/transport DDL contains check constraint");
@@ -65,12 +64,12 @@ public class DuckdbDataSmokeMain {
             dst.executeSqlSimple(null, "shop2", ddl);
             List<DuckdbColumn> insertColumns = srcColumns.stream().filter(c -> !c.isGenerated()).toList();
             List<String> inserts = new ArrayList<>();
-            List<Map<String, Object>> records = DuckdbDataSqlUtil.selectRecordValues(src, "shop", "orders", insertColumns, 0, 100);
+            List<Map<String, Object>> records = ShellDuckdbDataSqlUtil.selectRecordValues(src, "shop", "orders", insertColumns, 0, 100);
             for (Map<String, Object> record : records) {
-                inserts.add(DuckdbDataSqlUtil.toInsertSql("orders", insertColumns, record));
+                inserts.add(ShellDuckdbDataSqlUtil.toInsertSql("orders", insertColumns, record));
             }
             check(dst.insertBatch(null, "shop2", inserts, false) == 2, "records transported into different target schema");
-            for (String sql : DuckdbDataSqlUtil.autoIncrementSequenceSyncSqls("orders", insertColumns)) {
+            for (String sql : ShellDuckdbDataSqlUtil.autoIncrementSequenceSyncSqls("orders", insertColumns)) {
                 dst.executeSqlSimple(null, "shop2", sql);
             }
             dst.executeSqlSimple(null, "shop2", "INSERT INTO orders(name, amount) VALUES ('c', 30)");

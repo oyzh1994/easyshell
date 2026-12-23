@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util.duckdb;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 
@@ -43,11 +44,11 @@ public final class ShellDuckdbViewFactory {
      * @param exportMode  导出模式
      * @param exportTable 导出表配置
      */
-    public static void exportData(ShellDuckdbClient client, String schema, String tableName, int exportMode, Object exportTable) {
+    public static void exportData(ShellDuckdbClient client, String schema, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 
-    public static void exportData(ShellDuckdbClient client, String tableName, int exportMode, Object exportTable) {
+    public static void exportData(ShellDuckdbClient client, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, null, tableName, exportMode, exportTable);
     }
 

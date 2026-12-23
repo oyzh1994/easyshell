@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
-import cn.oyzh.easyshell.data.duckdb.dto.DuckdbDataExportTable;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
@@ -27,10 +26,7 @@ import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
 import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
@@ -1015,17 +1011,11 @@ public final class ShellQueryTargets {
                         return item.client().deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
-                        exportTable.setName("query_result");
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                         exportTable.columns(result.columnList());
-                        exportTable.setRecords(result.getRecords().stream().map(record -> {
-                            Map<String, Object> values = new LinkedHashMap<>();
-                            for (DBColumn column : result.getColumns()) {
-                                values.put(column.getName(), record.getValue(column));
-                            }
-                            return values;
-                        }).toList());
+                        exportTable.setRecords(records(result));
                         ShellSqliteViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
@@ -1112,17 +1102,11 @@ public final class ShellQueryTargets {
                         return item.client().deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        AccessDataExportTable exportTable = new AccessDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
-                        exportTable.setName("query_result");
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                         exportTable.columns(result.columnList());
-                        exportTable.setRecords(result.getRecords().stream().map(record -> {
-                            Map<String, Object> values = new LinkedHashMap<>();
-                            for (DBColumn column : result.getColumns()) {
-                                values.put(column.getName(), record.getValue(column));
-                            }
-                            return values;
-                        }).toList());
+                        exportTable.setRecords(records(result));
                         ShellAccessViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
@@ -1231,17 +1215,11 @@ public final class ShellQueryTargets {
                     return root.client().deleteRecord(param) == 1;
                 })
                 .export((result, name) -> {
-                    DuckdbDataExportTable exportTable = new DuckdbDataExportTable();
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                     exportTable.setSelected(true);
-                    exportTable.setName("query_result");
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                     exportTable.columns(result.columnList());
-                    exportTable.setRecords(result.getRecords().stream().map(record -> {
-                        Map<String, Object> values = new LinkedHashMap<>();
-                        for (DBColumn column : result.getColumns()) {
-                            values.put(column.getName(), record.getValue(column));
-                        }
-                        return values;
-                    }).toList());
+                    exportTable.setRecords(records(result));
                     ShellDuckdbViewFactory.exportData(root.client(), schema, null, 1, exportTable);
                 });
         return target;
@@ -1351,17 +1329,11 @@ public final class ShellQueryTargets {
                     return root.client().deleteRecord(param) == 1;
                 })
                 .export((result, name) -> {
-                    H2DataExportTable exportTable = new H2DataExportTable();
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                     exportTable.setSelected(true);
-                    exportTable.setName("query_result");
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                     exportTable.columns(result.columnList());
-                    exportTable.setRecords(result.getRecords().stream().map(record -> {
-                        Map<String, Object> values = new LinkedHashMap<>();
-                        for (DBColumn column : result.getColumns()) {
-                            values.put(column.getName(), record.getValue(column));
-                        }
-                        return values;
-                    }).toList());
+                    exportTable.setRecords(records(result));
                     ShellH2ViewFactory.exportData(root.client(), schema, null, 1, exportTable);
                 });
         return target;

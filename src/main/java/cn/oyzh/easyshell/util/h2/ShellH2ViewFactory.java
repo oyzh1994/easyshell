@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.h2;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -56,7 +56,7 @@ public final class ShellH2ViewFactory {
      * @param exportTable export表
      */
     public static void exportData(ShellH2Client client, String tableName, int exportMode,
-                                  H2DataExportTable exportTable) {
+                                  ShellDBDataExportTable exportTable) {
         exportData(client, client.schema(), tableName, exportMode, exportTable);
     }
 
@@ -70,7 +70,7 @@ public final class ShellH2ViewFactory {
      * @param exportTable export表
      */
     public static void exportData(ShellH2Client client, String dbName, String tableName,
-                                  int exportMode, H2DataExportTable exportTable) {
+                                  int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, client.schemaName(dbName), tableName, exportMode, exportTable);
     }
 

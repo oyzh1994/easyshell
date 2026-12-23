@@ -6,7 +6,7 @@
 //import cn.oyzh.common.system.SystemUtil;
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataDumpHandler;
+//import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataDumpHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -185,7 +185,7 @@
 //        this.dumpMsg.clear();
 //        // 生成转储处理器
 //        if (this.dumpHandler == null) {
-//            this.dumpHandler = new SQLiteDataDumpHandler(this.dbClient, this.database.getText());
+//            this.dumpHandler = new ShellSqliteDataDumpHandler(this.dbClient, this.database.getText());
 //            this.dumpHandler.setQueryLimit(10_000)
 //                    .setMessageHandler(str -> this.dumpMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {

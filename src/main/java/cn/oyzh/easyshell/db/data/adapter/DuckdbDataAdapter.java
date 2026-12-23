@@ -5,13 +5,12 @@ import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbTable;
 import cn.oyzh.easyshell.duckdb.object.DuckdbView;
 import cn.oyzh.easyshell.duckdb.object.DuckdbSchema;
-import cn.oyzh.easyshell.data.duckdb.dto.DuckdbDataExportColumn;
-import cn.oyzh.easyshell.data.duckdb.dto.DuckdbDataExportTable;
-import cn.oyzh.easyshell.data.duckdb.handler.DuckdbDataDumpHandler;
-import cn.oyzh.easyshell.data.duckdb.handler.DuckdbDataExportHandler;
-import cn.oyzh.easyshell.data.duckdb.handler.DuckdbDataImportHandler;
-import cn.oyzh.easyshell.data.duckdb.handler.DuckdbDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.duckdb.handler.DuckdbDataTransportHandler;
+import cn.oyzh.easyshell.data.duckdb.handler.ShellDuckdbDataDumpHandler;
+import cn.oyzh.easyshell.data.duckdb.handler.ShellDuckdbDataImportHandler;
+import cn.oyzh.easyshell.data.duckdb.handler.ShellDuckdbDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.duckdb.handler.ShellDuckdbDataTransportHandler;
+import cn.oyzh.easyshell.data.duckdb.handler.ShellDuckdbDataExportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -88,14 +87,7 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         ShellDuckdbClient dbClient = (ShellDuckdbClient) client;
         DBColumnSelectParam param = new DBColumnSelectParam(null, dbName, objectName);
-        List<? extends DBColumn> source = dbClient.selectColumns(param);
-        List<DuckdbDataExportColumn> list = new ArrayList<>();
-        for (DBColumn column : source) {
-            DuckdbDataExportColumn exportColumn = new DuckdbDataExportColumn();
-            exportColumn.copyColumn(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return dbClient.selectColumns(param);
     }
 
     @Override
@@ -137,33 +129,33 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
 
     @Override
     public DataDumpHandler createDumpHandler(Object client, String dbName) {
-        return new DuckdbDataDumpHandler((ShellDuckdbClient) client, dbName);
+        return new ShellDuckdbDataDumpHandler((ShellDuckdbClient) client, dbName);
     }
 
     @Override
     public DataExportHandler createExportHandler(Object client, String dbName) {
-        return new DuckdbDataExportHandler((ShellDuckdbClient) client, dbName);
+        return new ShellDuckdbDataExportHandler((ShellDuckdbClient) client, dbName);
     }
 
     @Override
     public DataImportHandler createImportHandler(Object client, String dbName) {
-        return new DuckdbDataImportHandler((ShellDuckdbClient) client, dbName);
+        return new ShellDuckdbDataImportHandler((ShellDuckdbClient) client, dbName);
     }
 
     @Override
     public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
-        return new DuckdbDataRunSqlFileHandler((ShellDuckdbClient) client, dbName);
+        return new ShellDuckdbDataRunSqlFileHandler((ShellDuckdbClient) client, dbName);
     }
 
     @Override
     public DataTransportHandler createTransportHandler() {
-        return new DuckdbDataTransportHandler();
+        return new ShellDuckdbDataTransportHandler();
     }
 
     @Override
     public void applyExportHandler(DataExportHandler handler, List<ShellDataExportTable> tables,
                                    ShellDataExportOptions options) {
-        DuckdbDataExportHandler exportHandler = (DuckdbDataExportHandler) handler;
+        ShellDuckdbDataExportHandler exportHandler = (ShellDuckdbDataExportHandler) handler;
         exportHandler.setFileType(options.getFileType());
         exportHandler.setTables(this.convertTables(tables));
         exportHandler.dateFormat(options.getDateFormat());
@@ -173,7 +165,7 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
         exportHandler.recordSeparator(options.getRecordSeparator());
         exportHandler.includeTitle(options.isIncludeTitle());
         exportHandler.txtIdentifier(options.getTxtIdentifier());
-        exportHandler.getConfig().setContinueWithError(options.isContinueWithError());
+        exportHandler.continueWithError(options.isContinueWithError());
     }
 
     /**
@@ -182,29 +174,12 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return DuckDB 导出对象
      */
-    private List<DuckdbDataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<DuckdbDataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof DuckdbDataExportTable origin) {
-                // 先设扩展名再设路径：扩展名监听器会用「桌面 + 对象名」重置路径，反序会丢掉页面选定的文件
-                origin.setExtension(table.getExtension());
-                origin.setFilePath(table.getFilePath());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((DuckdbDataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            DuckdbDataExportTable exportTable = new DuckdbDataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setExtension(table.getExtension());
-            exportTable.setFilePath(table.getFilePath());
-            exportTable.columns(table.getColumns());
-            List<DuckdbDataExportColumn> copiedColumns = exportTable.getColumns();
-            for (int i = 0; i < copiedColumns.size(); i++) {
-                copiedColumns.get(i).setSelected(table.getColumnSelected().get(i));
-            }
-            list.add(exportTable);
         }
         return list;
     }
@@ -212,7 +187,7 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
     @Override
     public void applyImportHandler(DataImportHandler handler, List<ShellDataImportFile> files,
                                    ShellDataImportOptions options) {
-        DuckdbDataImportHandler importHandler = (DuckdbDataImportHandler) handler;
+        ShellDuckdbDataImportHandler importHandler = (ShellDuckdbDataImportHandler) handler;
         importHandler.setFileType(options.getFileType());
         importHandler.setFiles(files);
         importHandler.fieldSeparator(options.getFieldSeparator());
@@ -235,7 +210,7 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
                                       String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
-        DuckdbDataTransportHandler transportHandler = (DuckdbDataTransportHandler) handler;
+        ShellDuckdbDataTransportHandler transportHandler = (ShellDuckdbDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellDuckdbClient) sourceClient);
         transportHandler.setTargetClient((ShellDuckdbClient) targetClient);
@@ -247,17 +222,8 @@ public class DuckdbDataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        DuckdbDataExportTable exportTable = (DuckdbDataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        // 查询导出时源对象已预选，公共对象需同步选中状态，否则导出页第二步默认不勾选查询结果
-        table.setSelected(exportTable.isSelected());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

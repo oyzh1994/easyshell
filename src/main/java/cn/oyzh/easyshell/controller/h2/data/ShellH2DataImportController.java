@@ -7,7 +7,7 @@
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
-//import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
+//import cn.oyzh.easyshell.data.h2.handler.ShellH2DataImportHandler;
 //import cn.oyzh.easyshell.data.h2.ui.H2DataImportFileTableView;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
@@ -198,7 +198,7 @@
 //    /**
 //     * 导入处理器
 //     */
-//    private H2DataImportHandler importHandler;
+//    private ShellH2DataImportHandler importHandler;
 //
 //    /**
 //     * 执行导入
@@ -211,7 +211,7 @@
 //        this.importMsg.clear();
 //        // 生成导入处理器
 //        if (this.importHandler == null) {
-//            this.importHandler = new H2DataImportHandler(this.dbClient, "main");
+//            this.importHandler = new ShellH2DataImportHandler(this.dbClient, "main");
 //            this.importHandler.setMessageHandler(str -> this.importMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {
 //                        this.counter.incr(count);

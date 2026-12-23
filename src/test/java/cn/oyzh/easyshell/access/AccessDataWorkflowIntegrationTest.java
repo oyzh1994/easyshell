@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.access;
 
 import cn.oyzh.easyshell.access.object.AccessView;
-import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
-import cn.oyzh.easyshell.data.access.handler.AccessDataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.data.access.handler.ShellAccessDataTransportHandler;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
@@ -114,18 +114,12 @@ public class AccessDataWorkflowIntegrationTest {
         client.createView(new DBViewCreateParam<>(view));
     }
 
-    private static AccessDataExportTable queryExportTable(DBQueryResult result, Path file, String format) {
-        AccessDataExportTable exportTable = new AccessDataExportTable();
+    private static ShellDBDataExportTable queryExportTable(DBQueryResult result, Path file, String format) {
+        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
         exportTable.setName("query_result");
         exportTable.setSelected(true);
         exportTable.columns(result.columnList());
-        exportTable.setRecords(result.getRecords().stream().map(record -> {
-            Map<String, Object> values = new LinkedHashMap<>();
-            for (DBColumn column : result.getColumns()) {
-                values.put(column.getName(), record.getValue(column));
-            }
-            return values;
-        }).toList());
+        exportTable.setRecords(result.getRecords());
         exportTable.setExtension(FXChooserHelper.extensionFilter(format));
         exportTable.setFilePath(file.toString());
         return exportTable;
@@ -207,7 +201,7 @@ public class AccessDataWorkflowIntegrationTest {
 
             for (String format : List.of("csv", "sql", "json")) {
                 Path out = workDirectory.resolve("query_result." + format);
-                AccessDataExportTable exportTable = queryExportTable(result, out, format);
+                ShellDBDataExportTable exportTable = queryExportTable(result, out, format);
                 ShellDataExportTable wrapped = adapter.wrapExportTable(exportTable);
                 assertTrue("查询导出包装后应保留选中状态", wrapped.isSelected());
                 assertEquals("query_result", wrapped.getName());
@@ -409,7 +403,7 @@ public class AccessDataWorkflowIntegrationTest {
             target.executeSqlSimple(null, null,
                     "CREATE TABLE tc_t (id LONG NOT NULL PRIMARY KEY, name TEXT(20))");
             target.executeSqlSimple(null, null, "INSERT INTO tc_t (id, name) VALUES (1, 'x')");
-            AccessDataTransportHandler handler = new AccessDataTransportHandler();
+            ShellAccessDataTransportHandler handler = new ShellAccessDataTransportHandler();
             handler.setSourceClient(source);
             handler.setTargetClient(target);
             handler.setViews(List.of(transportObject("tc_view")));

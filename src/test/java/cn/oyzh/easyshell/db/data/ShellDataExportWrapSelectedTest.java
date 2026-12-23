@@ -1,8 +1,7 @@
 package cn.oyzh.easyshell.db.data;
 
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.H2DataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.MongoDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqliteDataAdapter;
@@ -31,13 +30,14 @@ public class ShellDataExportWrapSelectedTest {
      */
     @Test
     public void sqliteWrapKeepsSelected() {
-        SQLiteDataExportTable origin = new SQLiteDataExportTable();
+        ShellDBDataExportTable origin = new ShellDBDataExportTable();
         origin.setName("query_result");
         // 先设路径再选中，避免选中监听器触发桌面路径计算带来的环境依赖
         origin.setFilePath("query_result.csv");
         origin.setSelected(true);
         ShellDataExportTable wrapped = new SqliteDataAdapter().wrapExportTable(origin);
-        assertTrue("SQLite 查询导出包装后应保留选中状态", wrapped.isSelected());
+        assertTrue("SQLite 查询导出包装后应保留选中状态", wrapped == origin);
+        assertTrue(wrapped.isSelected());
         assertEquals("query_result", wrapped.getName());
         assertEquals("query_result.csv", wrapped.getFilePath());
     }
@@ -47,7 +47,7 @@ public class ShellDataExportWrapSelectedTest {
      */
     @Test
     public void sqliteWrapKeepsUnselected() {
-        SQLiteDataExportTable origin = new SQLiteDataExportTable();
+        ShellDBDataExportTable origin = new ShellDBDataExportTable();
         origin.setName("plain_table");
         origin.setSelected(false);
         assertFalse(new SqliteDataAdapter().wrapExportTable(origin).isSelected());
@@ -58,12 +58,13 @@ public class ShellDataExportWrapSelectedTest {
      */
     @Test
     public void h2WrapKeepsSelected() {
-        H2DataExportTable origin = new H2DataExportTable();
+        ShellDBDataExportTable origin = new ShellDBDataExportTable();
         origin.setName("query_result");
         origin.setFilePath("query_result.csv");
         origin.setSelected(true);
         ShellDataExportTable wrapped = new H2DataAdapter().wrapExportTable(origin);
-        assertTrue("H2 查询导出包装后应保留选中状态", wrapped.isSelected());
+        assertTrue("H2 查询导出包装后应保留选中状态", wrapped == origin);
+        assertTrue(wrapped.isSelected());
         assertEquals("query_result", wrapped.getName());
     }
 
@@ -87,8 +88,7 @@ public class ShellDataExportWrapSelectedTest {
      */
     @Test
     public void accessWrapKeepsSelected() {
-        cn.oyzh.easyshell.data.access.dto.AccessDataExportTable origin =
-                new cn.oyzh.easyshell.data.access.dto.AccessDataExportTable();
+        ShellDBDataExportTable origin = new ShellDBDataExportTable();
         origin.setName("query_result");
         origin.setFilePath("query_result.csv");
         cn.oyzh.easyshell.access.object.AccessColumn column =
@@ -97,7 +97,7 @@ public class ShellDataExportWrapSelectedTest {
         origin.setSelected(true);
         ShellDataExportTable wrapped = new cn.oyzh.easyshell.db.data.adapter.AccessDataAdapter()
                 .wrapExportTable(origin);
-        assertTrue("Access 查询导出包装后应保留选中状态", wrapped.isSelected());
+        assertTrue("Access 查询导出包装后应保留选中状态", wrapped == origin);
         assertEquals("query_result", wrapped.getName());
         assertEquals("query_result.csv", wrapped.getFilePath());
         assertEquals(1, wrapped.getColumns().size());

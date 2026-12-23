@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
-import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataExportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataImportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -271,11 +271,11 @@ public class H2ComplexTableIntegrationTest {
     public void testComplexCsvExportImportAndTableEdit() throws Exception {
         List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         Path csv = this.tempDir.resolve("complex.csv");
-        H2DataExportTable exportTable = new H2DataExportTable();
+        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
         exportTable.setName("DEMO_COMPLEX_EDIT");
         exportTable.setFilePath(csv.toString());
         exportTable.columns(columns);
-        H2DataExportHandler exportHandler = new H2DataExportHandler(
+        ShellH2DataExportHandler exportHandler = new ShellH2DataExportHandler(
                 this.client, this.client.schema());
         exportHandler.setFileType("csv");
         exportHandler.includeTitle(true);
@@ -287,10 +287,10 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertTrue(csvText.contains("X'0102030405'"));
 
         this.client.cloneTable(new DBCloneParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT", "DEMO_COMPLEX_COPY", false));
-        H2DataImportFile importFile = new H2DataImportFile();
+        ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setFile(csv.toFile());
         importFile.setTargetTableName("DEMO_COMPLEX_COPY");
-        H2DataImportHandler importHandler = new H2DataImportHandler(
+        ShellH2DataImportHandler importHandler = new ShellH2DataImportHandler(
                 this.client, this.client.schema());
         importHandler.setFileType("csv");
         importHandler.importMode("2");
@@ -497,7 +497,7 @@ public class H2ComplexTableIntegrationTest {
         ShellH2Client target = new ShellH2Client(this.connect(targetFile));
         target.start(5);
         try {
-            H2DataTransportHandler handler = new H2DataTransportHandler();
+            ShellH2DataTransportHandler handler = new ShellH2DataTransportHandler();
             handler.setSourceClient(this.client);
             handler.setTargetClient(target);
             handler.setFunctions(List.of(object("DEMO_FN_ADD")));
@@ -540,7 +540,7 @@ public class H2ComplexTableIntegrationTest {
         ShellH2Client target = new ShellH2Client(this.connect(targetFile));
         target.start(5);
         try {
-            H2DataTransportHandler handler = new H2DataTransportHandler();
+            ShellH2DataTransportHandler handler = new ShellH2DataTransportHandler();
             handler.setSourceClient(this.client);
             handler.setTargetClient(target);
             List<DBDataTransportObject> tables = new ArrayList<>();
