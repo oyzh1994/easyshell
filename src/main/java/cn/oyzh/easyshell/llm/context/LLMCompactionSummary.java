@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.llm.context;
 
-import cn.oyzh.easyshell.llm.LLMTokenEstimator;
+import cn.oyzh.easyshell.llm.token.LLMTokenEstimator;
 import cn.oyzh.common.log.JulLog;
 
 /**

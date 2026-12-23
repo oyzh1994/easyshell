@@ -1,7 +1,5 @@
 package cn.oyzh.easyshell.llm.model;
 
-import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
-import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
 import org.junit.Test;
 

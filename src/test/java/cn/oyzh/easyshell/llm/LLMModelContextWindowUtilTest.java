@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.easyshell.llm.model.LLMModelContextWindowUtil;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

@@ -1,14 +1,13 @@
 package cn.oyzh.easyshell.fx.llm;
 
-import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
-import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
+import cn.oyzh.easyshell.llm.model.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.model.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.model.LLMCustomModel;
 import cn.oyzh.easyshell.llm.model.LLMModelChoice;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.stage.Stage;
 import org.junit.Test;

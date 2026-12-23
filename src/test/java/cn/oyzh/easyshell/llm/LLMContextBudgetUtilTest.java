@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.llm;
 
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
 import org.junit.Test;
 
 import java.util.List;

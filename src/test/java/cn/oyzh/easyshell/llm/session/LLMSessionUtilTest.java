@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.llm.session;
 
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.LLMMessageType;
-import cn.oyzh.easyshell.llm.LLMTokenUsageStats;
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
 import org.junit.After;
 import org.junit.Test;
 

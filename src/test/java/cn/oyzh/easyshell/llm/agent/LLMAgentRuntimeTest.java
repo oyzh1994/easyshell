@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.llm.agent;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
-import cn.oyzh.easyshell.llm.LLMTokenEstimator;
+import cn.oyzh.easyshell.llm.token.LLMTokenEstimator;
 import cn.oyzh.easyshell.llm.session.LLMSessionContext;
 import cn.oyzh.easyshell.llm.tool.LLMToolScope;
 import cn.oyzh.easyshell.llm.tool.LLMTools;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.llm.session;
 
 import cn.oyzh.common.date.DateHelper;
-import cn.oyzh.easyshell.llm.LLMTokenUsageStats;
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.PrimaryKey;
 import cn.oyzh.store.jdbc.Table;

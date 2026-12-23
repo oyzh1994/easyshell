@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.llm.context;
 
-import cn.oyzh.easyshell.llm.LLMTokenAwareChatMemory;
+import cn.oyzh.easyshell.llm.token.LLMTokenAwareChatMemory;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.UserMessage;

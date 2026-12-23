@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
 import dev.langchain4j.model.output.TokenUsage;
 import org.junit.Test;
 

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
-import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
+import cn.oyzh.easyshell.llm.model.LLMModelOutputTokenUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import javafx.scene.control.ListCell;
 

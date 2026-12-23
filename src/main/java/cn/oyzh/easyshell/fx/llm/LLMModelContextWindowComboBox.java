@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
-import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.model.LLMModelContextWindowUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import javafx.scene.control.ListCell;
 

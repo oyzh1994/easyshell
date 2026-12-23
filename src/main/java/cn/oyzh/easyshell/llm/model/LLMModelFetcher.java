@@ -1,7 +1,8 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.model;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.llm.LLMApiType;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;

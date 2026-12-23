@@ -1,6 +1,5 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.token;
 
-import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.model.ModelProvider;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.StreamingChatModel;

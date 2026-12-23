@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.llm.capability;
 
 import cn.oyzh.easyshell.llm.LLMApiType;
-import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
-import cn.oyzh.easyshell.llm.LLMModelOutputTokenUtil;
+import cn.oyzh.easyshell.llm.model.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.model.LLMModelOutputTokenUtil;
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
 import org.junit.Test;
 

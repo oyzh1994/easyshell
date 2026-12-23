@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageTracker;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;

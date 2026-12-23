@@ -1,6 +1,7 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.token;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.easyshell.llm.LLMParameterUtil;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;

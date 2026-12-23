@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.easyshell.llm.model.LLMModelFetcher;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.Test;
 

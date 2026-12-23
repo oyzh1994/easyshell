@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.fx.llm;
 import java.util.Locale;
 
 import cn.oyzh.easyshell.llm.LLMDurationUtil;
-import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
-import cn.oyzh.easyshell.llm.LLMTokenUsageStats;
+import cn.oyzh.easyshell.llm.model.LLMModelContextWindowUtil;
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;

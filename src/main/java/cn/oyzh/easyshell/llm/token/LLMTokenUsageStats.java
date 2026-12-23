@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.token;
 
 import dev.langchain4j.model.output.TokenUsage;
 

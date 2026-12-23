@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.store.llm;
 
-import cn.oyzh.easyshell.llm.LLMTokenUsageStats;
+import cn.oyzh.easyshell.llm.token.LLMTokenUsageStats;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapabilityStore;
 import cn.oyzh.easyshell.llm.session.LLMSession;

@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.model;
 
 import java.util.List;
 import java.util.Locale;

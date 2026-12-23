@@ -1,4 +1,6 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.model;
+
+import cn.oyzh.easyshell.llm.LLMParameterUtil;
 
 import java.util.List;
 

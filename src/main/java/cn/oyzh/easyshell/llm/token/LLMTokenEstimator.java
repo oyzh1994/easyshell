@@ -1,6 +1,9 @@
-package cn.oyzh.easyshell.llm;
+package cn.oyzh.easyshell.llm.token;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.llm.LLMFileContentType;
+import cn.oyzh.easyshell.llm.LLMFileContentUtil;
+import cn.oyzh.easyshell.llm.LLMMessage;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.AudioContent;
@@ -110,7 +113,7 @@ public final class LLMTokenEstimator {
      * @param file 文件
      * @return 处理结果
      */
-    static long estimateFile(File file) {
+    public static long estimateFile(File file) {
         if (file == null || !file.isFile()) {
             return 0;
         }
