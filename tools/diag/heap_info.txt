@@ -1,0 +1,3 @@
+﻿27676:
+ZHeap            used 66M, capacity 66M, max capacity 2048M
+ Cache           0M (0)

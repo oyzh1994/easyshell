@@ -1,0 +1,8 @@
+base|
+vram4|-Dprism.maxvram=4M -Dprism.targetvram=2M
+vram8|-Dprism.maxvram=8M -Dprism.targetvram=4M
+vram12|-Dprism.maxvram=12M -Dprism.targetvram=6M
+ccsmall|-XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m
+vram4cc|-Dprism.maxvram=4M -Dprism.targetvram=2M -XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m
+base2|
+vram4b|-Dprism.maxvram=4M -Dprism.targetvram=2M

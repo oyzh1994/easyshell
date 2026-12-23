@@ -1,0 +1,4 @@
+zgc|zgc_64|-Xmx64m -XX:SoftMaxHeapSize=64m
+g1|g1_64|-Xmx64m -XX:SoftMaxHeapSize=64m
+serial|serial_64|-Xmx64m -XX:SoftMaxHeapSize=64m
+shen|shen_64|-Xmx64m -XX:SoftMaxHeapSize=64m

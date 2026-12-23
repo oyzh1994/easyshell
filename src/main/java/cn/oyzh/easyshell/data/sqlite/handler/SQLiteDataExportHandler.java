@@ -1,14 +1,13 @@
 package cn.oyzh.easyshell.data.sqlite.handler;
 
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.file.SQLiteDataFileWriter;
-import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,8 +19,6 @@ import java.util.Map;
 public class SQLiteDataExportHandler extends DBDataExportHandler {
 
     private final ShellSqliteClient client;
-
-    private final DBDataExportConfig config;
 
     private List<SQLiteDataExportTable> tables;
 
@@ -35,7 +32,6 @@ public class SQLiteDataExportHandler extends DBDataExportHandler {
         super(DBDialect.SQLITE);
         this.dbName = dbName;
         this.client = client;
-        this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 

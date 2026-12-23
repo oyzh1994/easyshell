@@ -2,14 +2,9 @@ package cn.oyzh.easyshell.data.jdbc.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBHtmlTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.ShellDBDataExportHandler;
 import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.jdbc.file.ShellJdbcDataFormatter;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
@@ -21,11 +16,9 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
-import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.record.DBRecord;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,7 +34,7 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-12-20
  */
-public class ShellJdbcDataExportHandler extends DBDataExportHandler {
+public class ShellJdbcDataExportHandler extends ShellDBDataExportHandler {
 
     /**
      * 客户端
@@ -57,11 +50,6 @@ public class ShellJdbcDataExportHandler extends DBDataExportHandler {
      * 作用域模式名称
      */
     private final String schema;
-
-    /**
-     * 导出配置
-     */
-    private final DBDataExportConfig config;
 
     /**
      * 导出表列表
@@ -80,7 +68,6 @@ public class ShellJdbcDataExportHandler extends DBDataExportHandler {
         String[] parts = ShellJdbcHelper.scopeParts(client, scope);
         this.database = parts[0];
         this.schema = parts[1];
-        this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 
@@ -99,44 +86,6 @@ public class ShellJdbcDataExportHandler extends DBDataExportHandler {
             }
         }
         this.message("Export Finished");
-    }
-
-    /**
-     * 初始化写入器
-     *
-     * @param filePath  文件路径
-     * @param columns   字段列表
-     * @param formatter 格式化器
-     * @return 类型文件写入器
-     * @throws IOException IO异常
-     */
-    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<JdbcColumn> columns,
-                                             ShellJdbcDataFormatter formatter) throws IOException {
-        if (StringUtil.isBlank(this.fileType)) {
-            throw new IllegalArgumentException("Export file type is not specified");
-        }
-        if (this.isSqlType()) {
-            return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isExcelType()) {
-            return new ShellDBExcelTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isHtmlType()) {
-            return new ShellDBHtmlTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isJsonType()) {
-            return new ShellDBJsonTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isXmlType()) {
-            return new ShellDBXmlTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isCsvType()) {
-            return new ShellDBCsvTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isTxtType()) {
-            return new ShellDBTxtTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        throw new IllegalArgumentException("Unsupported export file type: " + this.fileType);
     }
 
     /**

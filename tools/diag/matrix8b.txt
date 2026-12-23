@@ -1,0 +1,10 @@
+base|
+zspike1|-XX:ZAllocationSpikeTolerance=1.0
+zspike5|-XX:ZAllocationSpikeTolerance=5.0
+vram8|-Dprism.maxvram=8M -Dprism.targetvram=4M
+vram4|-Dprism.maxvram=4M -Dprism.targetvram=2M
+nocache|-Dprism.disableRegionCaching=true
+dirtyoff|-Dprism.dirtyopts=false
+singlethread|-Djavafx.embed.singleThread=true
+ccsmall|-XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m
+base2|

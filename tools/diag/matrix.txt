@@ -1,0 +1,15 @@
+# label | extra JVM args
+baseline |
+cds_auto | -Xshare:auto
+metaspace_64m | -XX:MaxMetaspaceSize=64m
+metaspace_48m | -XX:MaxMetaspaceSize=48m
+codecache_32m | -XX:ReservedCodeCacheSize=32m
+codecache_16m | -XX:ReservedCodeCacheSize=16m
+tiered0 | -XX:TieredStopAtLevel=0
+tiered1 | -XX:TieredStopAtLevel=1
+no_ffm | -XX:-EnableForeignFunctionAccessibility
+stringdedup_off | -XX:-UseStringDeduplication
+always_pre_touch | -XX:+AlwaysPreTouch
+maxminheap | -Xms64m -Xmx64m
+cds_auto_coh | -Xshare:auto -XX:+UnlockDiagnosticVMOptions -XX:+UseCompactObjectHeaders
+cds_auto_smallheap | -Xshare:auto -XX:SoftMaxHeapSize=64m

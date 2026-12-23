@@ -171,8 +171,93 @@
 - `perf-diagnose.ps1`：多维度 jcmd 诊断快照（flags/metaspace/NMT/classloaders/histogram）
 - `perf-corr.ps1`：单进程内 PWS 与 HeapCap 时间序列对照
 - `perf-cds-compare.ps1`：CDS 开/关的多口径对照（PWS / 工作集 WS / Commit / Metaspace），用于验证 §2.2
+- `perf-gc.ps1`：在不同 GC 算法（ZGC/G1/Serial/Parallel/Shenandoah）间切换对比（`tools/diag/gc-matrix.txt`）
 - `perf-baseline.ps1`：标准 30 秒基准（见基准文档）
 
 原始诊断数据在 `tools/diag/`（class_hierarchy、histogram、verbose:class、NMT、参数矩阵配置）。
 
+---
+
+## 5. 二轮实测（2026-12-23，关闭 StringDedup 后）
+
+以 `-XX:-UseStringDeduplication` + 当前生产配置为基线，重新跑参数矩阵（12 秒/30 秒，口径仍为 WMI `WorkingSetPrivate`，即任务管理器"内存"列）。单次波动约 ±1MB，只有多次可复现的才认。
+
+### 5.1 GC 算法对比（均在同一基线参数下）
+
+| 方案 | 稳定 PWS | 说明 |
+|---|---:|---|
+| **ZGC（现状）** | **~67MB** | 提交堆 66-68MB，最优 |
+| G1GC | 94.5MB | 显著更差（G1 堆字段常驻/占用更高） |
+| SerialGC | 97.7MB | 更差 |
+| Shenandoah | 91.7MB | 更差 |
+| ParallelGC | 127.8MB | 最差 |
+
+结论：**不要换 GC**。ZGC 在 Windows/Linux 上的内存优势明显；即使把 `-Xmx/SoftMaxHeapSize` 压到 64m，G1/Serial 仍为 94-98MB。另注意 `-XX:-ZGenerational` 在 JDK 27 已不存在（JVM 拒绝启动）。
+
+### 5.2 继续加 JVM 参数的复测（正确传参后）
+
+| 参数 | PWS（12s/30s） | 结论 |
+|---|---:|---|
+| 基线 | 66.9 / 66.6 | - |
+| `-Xmx64m -XX:SoftMaxHeapSize=64m` | 66.7 | 提交堆 68→44MB，但 **PWS 不降**；反而降低大查询安全余量，不建议 |
+| `-Xmx48m -XX:SoftMaxHeapSize=48m` | 68.0 | 同上，且更危险 |
+| `-XX:SoftMaxHeapSize=48m/64m` | 68.8 | 无收益 |
+| `-XX:ReservedCodeCacheSize=16m` | 65.7 ~ 66.3 | 幅度 ≤1MB，与噪声同量级，暂不采纳 |
+| `-XX:-TieredCompilation` | 66.2 | Metaspace 反升到 35.5MB，不采纳 |
+| `-XX:-UseCompressedClassPointers` | 67.8 | 无收益 |
+| `-XX:-UsePerfData` | 67.7 | 无收益 |
+| `-XX:+UseCompactObjectHeaders` | 66.8 | 无收益（ZGC 无压缩指针） |
+| `-XX:-ZProactive` / `ZCollectionInterval=1` | 67-68 | 无收益 |
+| `-Dprism.allowhidpi=false` | 72.1（堆 78MB） | **明显变差** |
+| `-Dglass.win.uiScale=1` | 66.7 | 无收益 |
+| `-Dprism.order=sw` / `-Dprism.lcdtext=false` / `-Dprism.cachefonts=false` | 与基线持平 | 无收益 |
+
+### 5.3 类/源码方向评估（未改动，均为低收益或高成本）
+
+- 启动加载约 **6647-6675 类**：JavaFX 2651、JDK 2473、cn.oyzh 752。JavaFX 中 218 个是 `Button/Label/ScrollBar/SplitPane/TabPane/TextField/TreeView` 等实际用到控件的 Skin（及其内部类），已是主页/连接树最小集合；JDK 侧 `java.lang.classfile` 71 类全部来自 `jrt:/java.base`（详见 §6.1），应用代码无法直接控制。
+- 堆直方图 live 27.6MB：`int[]` 9.2MB 是 JavaFX 软件渲染纹理缓冲（随窗口/场景像素尺寸增长，不可在不缩窗口的前提下消除）；CSS 解析对象约 2-3MB（1248 条 Rule / 3641 Selector），裁剪主题 CSS 风险高收益低。
+- 协议 Tab 类（~30 个）在启动时被校验加载，但每个类极小（合计 <0.2MB），懒加载化收益可忽略。
+- 结论：**没有发现新的安全、可复现的显著参数**；当前 ZGC + 关闭 StringDedup 已接近这套 JavaFX 应用在该 machine 的内存下限。
+
 > 注意：这些实验结论基于 Windows + BellSoft JDK 27 + ZGC。macOS 用 G1GC（见 `vmArgs.macos.txt`），StringDedup 在 G1 下是有效优化，因此本次落地是**差异化配置**（ZGC 关、G1GC 开，见 §3.1），并未在 macOS 照搬关闭。macOS 的实际内存收益需在该平台另行实测。
+
+---
+
+## 6. 三轮深查（2026-12-23 下午，`java.lang.classfile` 与其余参数）
+
+### 6.1 `java.lang.classfile` 到底是谁加载的
+
+用户怀疑项目误用了 Class-File API，逐层验证结论：**不是项目代码，完全是 JDK 27 自身内部使用**。
+
+证据链：
+
+1. `tools/diag/vclass.out` 中 `java.lang.classfile.*` 共 **71 个类**，来源全部为 `jrt:/java.base`，分布在 0.138s–1.674s。
+2. 首次触发（0.138s）：`java.lang.invoke.LambdaForm$BasicType` 初始化时引用 `java.lang.classfile.TypeKind`（JDK 27 `java.base/java/lang/invoke/LambdaForm.java:28,146-151`），**早于任何应用类加载**。
+3. 后续批次（0.6s–1.7s）：`java.lang.invoke.InnerClassLambdaMetafactory`（`InnerClassLambdaMetafactory.java:310` 用 `ClassFile.of().build(...)` 生成 lambda 代理类）、`GenerateJLIClassesHelper`、`StringConcatFactory`、`MethodHandleProxies` 均改用 Class-File API 生成隐藏类。每次应用或 JavaFX 新建一个 lambda / 字符串拼接类，就会带出一批 `java.lang.classfile.*` 与 `jdk.internal.classfile.impl.*`。
+4. 源码与字节码全扫描：easyshell `src/main/java` 及 compact jar 缓存中 **541 个 jar 的全部 class 字节码**，引用 `java/lang/classfile` 或 `jdk/internal/classfile` 的数量为 **0**。
+5. JDK 27 没有提供关闭该内部实现的开关（`InnerClassLambdaMetafactory` 只有 `jdk.internal.lambda.disableEagerInitialization`，实测对内存无影响，见 §6.2）。
+
+结论：这 71 类（约 0.5MB Metaspace）是 JDK 27 的固有成本，除非换 JDK 版本或全项目去掉 lambda（且 `LambdaForm$BasicType` 那批仍无法避免），否则不可消除。§5.3 中早先「158 类」的估算有误，以此处实测 71 类为准。
+
+### 6.2 第三轮参数实验（30 秒窗口 + ABAB 交错复测）
+
+| 参数 | 观测 | 结论 |
+|---|---|---|
+| `-Dprism.maxvram=4M -Dprism.targetvram=2M` | PWS 64.8–65.0（基线 66.7–67.4）、Heap 68→44M、类 6675→6590、CPU 不变 | ❌ **严重陷阱**：`SWTexturePool` 的 `target()` 成为单次纹理/RT 纹理硬上限，超过 2MB 的分配返回 `null`，SW 渲染管线与特效类干脆没加载，窗口**整块白屏**（见 `tools/diag/shot_vram4_30s.png`，对照 `shot_base.png` / `shot_vram8.png`）。省下的 2MB 是「把画面画没了」，绝不能采纳 |
+| `-Dprism.maxvram=8M -Dprism.targetvram=4M` | PWS 67.9、类 6675 | 渲染正常，无收益 |
+| `-Dprism.disableRegionCaching=true` / `-Dprism.dirtyopts=false` | 67.7 / 68.2 | 无收益甚至变差 |
+| `-XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m` | 首轮 66.1–66.7，ABAB 复测 66.68 vs 基线 66.73/66.76 | 噪声级，不采纳 |
+| `-XX:ZAllocationSpikeTolerance=1.0` | 复测 66.83 vs 基线 66.73/66.76 | 噪声级，不采纳 |
+| `-XX:SoftRefLRUPolicyMSPerMB=0` | 67.62 | 更差 |
+| `-XX:MetaspaceSize=8m/16m` | 67.0–67.6 | 无收益（真实用量 34.4MB，初始阈值无关） |
+| `-Djava.awt.headless=true` / `-Djdk.internal.lambda.disableEagerInitialization=true` / `-Djava.util.concurrent.ForkJoinPool.common.parallelism=0` | 首轮看似 -1.5MB，ABAB 交错复测与基线持平 | 噪声，不采纳 |
+| `-XX:+DisableAttachMechanism` | jcmd 无法连接 | 失去诊断能力，不采纳 |
+| `-Djavafx.embed.singleThread=true` | 66.58 | 改变 JavaFX 线程模型有风险，收益在噪声内，不采纳 |
+
+### 6.3 模块维度核查
+
+`vclass.out` 显示启动期只加载 11 个 JDK 模块（java.base 1969、java.xml 133、java.management 32、java.logging 29、java.sql 16、jdk.management 12、java.desktop 7、jdk.localedata 4、jdk.management.jfr 3、java.scripting 1、jdk.jfr 1），`--limit-modules` 无法裁掉其中任何一个（FXML 解析依赖 java.xml，数据库/日志/JMX 分别为业务和诊断所需）。
+
+### 6.4 总结
+
+三轮穷举后：**`-XX:-UseStringDeduplication`（ZGC 平台）仍是唯一可复现、无害且已落地的内存优化**；其余 JVM / JavaFX / JDK 内部参数均未找到新的安全收益。特别记录 `-Dprism.maxvram` 的白屏陷阱，避免后续被「PWS 降 2MB」的假数据误导。

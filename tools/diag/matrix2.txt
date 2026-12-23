@@ -1,0 +1,10 @@
+# label | extra JVM args (note: base already has these; use -XX:- to disable)
+nodedup | -XX:-UseStringDeduplication
+nodedup_nofree | -XX:-UseStringDeduplication -XX:-ShrinkHeapInSteps
+nodedup_tier0 | -XX:-UseStringDeduplication -XX:TieredStopAtLevel=0
+nodedup_zgen | -XX:-UseStringDeduplication -XX:ZCollectionInterval=30
+nodedup_zverify_off | -XX:-UseStringDeduplication -XX:-ZVerifyViews
+nodedup_single_thread | -XX:-UseStringDeduplication -XX:ConcGCThreads=1 -XX:ParallelGCThreads=1
+nodedup_low_softmax | -XX:-UseStringDeduplication -XX:SoftMaxHeapSize=80m
+nodedup_cds | -XX:-UseStringDeduplication -Xshare:auto
+nodedup_cds_tier0 | -XX:-UseStringDeduplication -Xshare:auto -XX:TieredStopAtLevel=0

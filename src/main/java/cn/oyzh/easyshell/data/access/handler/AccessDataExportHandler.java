@@ -27,8 +27,6 @@ public class AccessDataExportHandler extends DBDataExportHandler {
 
     private final ShellAccessClient client;
 
-    private final DBDataExportConfig config;
-
     private List<AccessDataExportTable> tables;
 
     /**
@@ -41,7 +39,6 @@ public class AccessDataExportHandler extends DBDataExportHandler {
         super(DBDialect.ACCESS);
         this.dbName = dbName;
         this.client = client;
-        this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 

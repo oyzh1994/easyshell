@@ -1,0 +1,4 @@
+base|
+cc16m|-XX:ReservedCodeCacheSize=16m
+nongen|-XX:-ZGenerational
+notiered|-XX:-TieredCompilation

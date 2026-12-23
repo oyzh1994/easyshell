@@ -2,13 +2,12 @@ package cn.oyzh.easyshell.data.h2.handler;
 
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.file.H2DataFileWriter;
-import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,8 +19,6 @@ import java.util.Map;
 public class H2DataExportHandler extends DBDataExportHandler {
 
     private final ShellH2Client client;
-
-    private final DBDataExportConfig config;
 
     private List<H2DataExportTable> tables;
 
@@ -36,7 +33,6 @@ public class H2DataExportHandler extends DBDataExportHandler {
         this.dbName = dbName;
         this.client = client;
         this.schema = client.schemaName(dbName);
-        this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 

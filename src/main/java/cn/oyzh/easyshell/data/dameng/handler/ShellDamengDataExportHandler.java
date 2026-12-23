@@ -1,7 +1,5 @@
 package cn.oyzh.easyshell.data.dameng.handler;
 
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -10,22 +8,17 @@ import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengDataFormatter;
+import cn.oyzh.easyshell.data.db.ShellDBDataExportHandler;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
-import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBHtmlTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
-import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
-import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
-import java.io.IOException;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,17 +29,12 @@ import java.util.Map;
  * @author oyzh
  * @since 2025-11-26
  */
-public class ShellDamengDataExportHandler extends DBDataExportHandler {
+public class ShellDamengDataExportHandler extends ShellDBDataExportHandler {
 
     /**
      * db客户端
      */
     private ShellDamengClient dbClient;
-
-    /**
-     * 导出配置
-     */
-    private final DBDataExportConfig config;
 
     /**
      * 导出表
@@ -63,7 +51,6 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
         super(DBDialect.DAMENG);
         this.schema = schema;
         this.dbClient = dbClient;
-        this.config = new DBDataExportConfig();
     }
 
     @Override
@@ -77,40 +64,6 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
             }
         }
         this.message("Export Finished");
-    }
-
-    /**
-     * 初始化写入器
-     *
-     * @param filePath 文件路径
-     * @param columns  字段列表
-     * @return 类型文件写入器
-     * @throws IOException IO异常
-     */
-    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<DamengColumn> columns) throws IOException {
-        ShellDBDataFormatter formatter = new ShellDamengDataFormatter();
-        if (this.isSqlType()) {
-            return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isExcelType()) {
-            return new ShellDBExcelTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isHtmlType()) {
-            return new ShellDBHtmlTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isJsonType()) {
-            return new ShellDBJsonTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isXmlType()) {
-            return new ShellDBXmlTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isCsvType()) {
-            return new ShellDBCsvTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        if (this.isTxtType()) {
-            return new ShellDBTxtTypeFileWriter(filePath, this.config, columns, formatter);
-        }
-        return null;
     }
 
     /**
@@ -129,7 +82,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
             columnList.add((DamengColumn) column);
         }
         DBColumns<DamengColumn> columns = new DBColumns<>(columnList);
-        try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
+        try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns, new ShellDamengDataFormatter())) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
                 boolean stop = false;

@@ -1,0 +1,17 @@
+# label | extra JVM args (base is nodedup + ZGC)
+base
+nocch -XX:+UseCompactObjectHeaders
+noperf -XX:-UsePerfData
+cc16m -XX:ReservedCodeCacheSize=16m
+noccp -XX:-UseCompressedClassPointers
+nongen -XX:-ZGenerational
+uncommit0 -XX:ZUncommitDelay=0
+noproactive -XX:-ZProactive
+zinterval1 -XX:ZCollectionInterval=1
+soft128 -XX:SoftMaxHeapSize=128m
+soft64 -XX:SoftMaxHeapSize=64m
+xmx256 -Xmx256m
+xss128 -Xss128k
+hidpi_off -Dprism.allowhidpi=false
+glasssc1 -Dglass.win.uiScale=1
+pulse100 -Djavafx.animation.pulse=100

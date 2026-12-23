@@ -1,0 +1,7 @@
+base|
+ccsmall|-XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m
+zspike1|-XX:ZAllocationSpikeTolerance=1.0
+base2|
+ccsmall2|-XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m
+zspike1_2|-XX:ZAllocationSpikeTolerance=1.0
+base3|

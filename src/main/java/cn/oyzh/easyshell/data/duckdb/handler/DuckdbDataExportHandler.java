@@ -27,8 +27,6 @@ public class DuckdbDataExportHandler extends DBDataExportHandler {
 
     private final ShellDuckdbClient client;
 
-    private final DBDataExportConfig config;
-
     private List<DuckdbDataExportTable> tables;
 
     private final String schema;
@@ -44,7 +42,6 @@ public class DuckdbDataExportHandler extends DBDataExportHandler {
         this.dbName = dbName;
         this.schema = cn.oyzh.common.util.StringUtil.isBlank(dbName) ? "main" : dbName;
         this.client = client;
-        this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 
