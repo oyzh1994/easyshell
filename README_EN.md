@@ -23,8 +23,8 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 <div align="center">
 
-| 30+ Protocols | 3 Platforms | 1 Window |
-| :---: | :---: | :---: |
+|          30+ Protocols          |       3 Platforms       |     1 Window     |
+|:-------------------------------:|:-----------------------:|:----------------:|
 | Terminal · File · Data · Remote | Windows · macOS · Linux | See it, reach it |
 
 </div>
