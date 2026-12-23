@@ -125,6 +125,18 @@ public final class ShellWslCommand {
      * @return 命令行数组
      */
     public static String[] buildArguments(Path executable, ShellConnect connect) {
+        return buildArguments(executable, connect, ShellWslOptions.getWorkingDir(connect));
+    }
+
+    /**
+     * 按连接配置与指定工作目录构造命令参数数组。
+     *
+     * @param executable wsl.exe 路径
+     * @param connect    连接配置
+     * @param workingDir 工作目录，空白或 null 时不指定；Windows 路径会自动归一化为 /mnt 路径
+     * @return 命令行数组
+     */
+    public static String[] buildArguments(Path executable, ShellConnect connect, String workingDir) {
         List<String> command = new ArrayList<>();
         command.add(executable.toString());
         String distribution = connect.getHost();
@@ -139,10 +151,10 @@ public final class ShellWslCommand {
             command.add("-u");
             command.add(user.trim());
         }
-        String workingDir = normalizeWorkingDirectory(ShellWslOptions.getWorkingDir(connect));
-        if (StringUtil.isNotBlank(workingDir)) {
+        String normalized = normalizeWorkingDirectory(workingDir);
+        if (StringUtil.isNotBlank(normalized)) {
             command.add("--cd");
-            command.add(workingDir);
+            command.add(normalized);
         }
         return command.toArray(new String[0]);
     }
@@ -201,6 +213,8 @@ public final class ShellWslCommand {
         checkAvailable();
         ProcessBuilder builder = new ProcessBuilder(executable().toString(), "--list", "--quiet");
         builder.redirectErrorStream(true);
+        // 强制 wsl.exe 以 UTF-8 输出，避免混用 UTF-16LE 与本地代码页导致解析乱码
+        builder.environment().put("WSL_UTF8", "1");
         Process process = builder.start();
         byte[] output;
         try (InputStream input = process.getInputStream();

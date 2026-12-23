@@ -31,7 +31,7 @@ EasyShell 将它们织入同一处——连接、洞察、执行，尽在一屏�
 
 ## 所能
 
-**连接**　SSH、Telnet、RLogin、Rsh、Mosh、串口与本地终端；SFTP、FTP、SMB、WebDAV、S3；RDP 与 VNC。
+**连接**　SSH、Telnet、RLogin、Rsh、Mosh、WSL、串口与本地终端；SFTP、FTP、SMB、WebDAV、S3；RDP 与 VNC。
 
 **数据**　MySQL、PostgreSQL、Oracle、SQL Server、MongoDB、MariaDB、达梦、SQLite、H2；Redis、Valkey、ZooKeeper；HTTP 请求集、密钥与代码片段。
 

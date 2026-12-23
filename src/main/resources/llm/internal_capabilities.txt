@@ -1,4 +1,4 @@
-terminalProtocols: SSH, Local, Telnet, Serial, RLogin, Rsh, Mosh
+terminalProtocols: SSH, Local, WSL, Telnet, Serial, RLogin, Rsh, Mosh
 fileProtocols: SSH/SFTP, FTP, S3/MinIO, WebDAV, SMB
 databaseProtocols: MySQL, MariaDB, Dameng
 nosqlProtocols: Redis, MongoDB, ZooKeeper
@@ -21,3 +21,4 @@ projectDataInventories: keys, groups, snippets, queries, connections, file/Redis
 projectDataRestrictions: HTTP workspace tools may create, update, and delete local HTTP collections, requests, environments, settings, and request scripts; other project data does not allow deletion, destructive import/export, or credential mutation through LLM tools
 protocolInspection: SSH host/process/Docker info, SQL schema/table/view/DDL/index/explain, MongoDB database/collection/bucket/function/user info, Redis server/key metadata, ZooKeeper node data/stat/ACL, complete HTTP workspace definitions and response status, file connection metadata
 localCommandExecution: direct host commands, working directories, timeouts, exit codes, stdout, stderr
+wslExecution: WSL distribution shell, user selection, working directories, timeouts, exit codes, stdout, stderr

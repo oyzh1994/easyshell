@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.wsl;
 
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.login.ShellLoginScriptManager;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.tabs.ShellSnippetAdapter;
 import cn.oyzh.easyshell.terminal.ShellTermWidgetUtil;
@@ -79,6 +80,8 @@ public class ShellWslTabController extends ShellBaseTabController implements She
         });
         widget.initBackspaceCode(this.shellConnect().getBackspaceType());
         widget.setAltSendsEscape(this.shellConnect().isAltSendsEscape());
+        // 登录脚本
+        ShellLoginScriptManager.getInstance().prepare(widget, this.shellConnect());
         widget.openSession(connector);
         widget.requestFocus();
     }

@@ -69,6 +69,17 @@ public class ShellWslCommandTest {
     }
 
     @Test
+    public void buildArgumentsOverridesWorkingDirectory() {
+        ShellConnect connect = new ShellConnect();
+        connect.setHost("Ubuntu-22.04");
+        ShellWslOptions.setWorkingDir(connect, "/home/oyzh");
+        assertArrayEquals(new String[]{"wsl.exe", "-d", "Ubuntu-22.04", "--cd", "/tmp"},
+                ShellWslCommand.buildArguments(Path.of("wsl.exe"), connect, "/tmp"));
+        assertArrayEquals(new String[]{"wsl.exe", "-d", "Ubuntu-22.04"},
+                ShellWslCommand.buildArguments(Path.of("wsl.exe"), connect, null));
+    }
+
+    @Test
     public void buildArgumentsWithDefaults() {
         ShellConnect connect = new ShellConnect();
         assertArrayEquals(new String[]{"wsl.exe"},

@@ -31,7 +31,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 ## Capabilities
 
-**Connect**　SSH, Telnet, RLogin, Rsh, Mosh, serial and local terminals; SFTP, FTP, SMB, WebDAV, S3; RDP and VNC.
+**Connect**　SSH, Telnet, RLogin, Rsh, Mosh, WSL, serial and local terminals; SFTP, FTP, SMB, WebDAV, S3; RDP and VNC.
 
 **Data**　MySQL, PostgreSQL, Oracle, SQL Server, MongoDB, MariaDB, Dameng, SQLite, H2; Redis, Valkey, ZooKeeper; HTTP request collections, keys and snippets.
 

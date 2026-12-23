@@ -89,6 +89,8 @@ public class ShellWslConnectUtil {
         if (charset != null && !charset.isBlank()) {
             env.put("LANG", "en_US." + charset);
         }
+        // 强制 wsl.exe 以 UTF-8 输出，避免本地化错误信息编码混用
+        env.put("WSL_UTF8", "1");
         PtyProcess process = new PtyProcessBuilder()
                 .setDirectory(Path.of(".").toAbsolutePath().normalize().toString())
                 .setInitialColumns(80)

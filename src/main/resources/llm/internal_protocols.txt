@@ -3,6 +3,7 @@
 ## 终端与远程命令
 SSH：远程 Shell、文件、隧道、跳板、代理、X11 转发。
 Local：本机 Shell、命令执行、脚本、终端历史。
+WSL：Windows 上的 Linux 发行版终端、命令执行与连接测试。
 Telnet：明文远程终端。
 Serial：串口终端与串口参数配置。
 RLogin：RLogin 远程终端。
@@ -42,6 +43,7 @@ HTTP：请求集合、已保存请求、环境变量、工作区设置与请求�
 
 协议工具当前覆盖：
 - SSH：命令执行、连接信息、服务器概要、CPU/内存/磁盘/网络/GPU、进程、Docker 只读信息。
+- WSL：命令执行（指定目录/超时）、连接信息、环境信息、已安装发行版列表。
 - MySQL/MariaDB：SQL、库/表/视图列表、建表/视图语句、索引、EXPLAIN。
 - Dameng：SQL、模式/表/视图列表、建表/视图语句、索引、EXPLAIN。
 - SQLite：SQL、附加库/表/视图列表、建表/视图语句、索引、EXPLAIN。

@@ -1,0 +1,7 @@
+## WSL 环境
+Windows 主机：{hostOs}
+发行版：{distribution}
+用户：{user}
+默认工作目录：{workingDirectory}
+wsl.exe：{wslExecutable}
+最大命令超时（秒）：{maxCommandTimeoutSeconds}

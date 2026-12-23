@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.tabs.wsl;
 
+import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.tabs.ShellTermTab;
+import cn.oyzh.easyshell.wsl.ShellWslLLMTools;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * WSL 终端tab
@@ -15,7 +19,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-12-23
  */
-public class ShellWslTab extends ShellTermTab {
+public class ShellWslTab extends ShellTermTab implements LLMTabCapability {
 
     @Override
     protected String url() {
@@ -60,6 +64,27 @@ public class ShellWslTab extends ShellTermTab {
     @Override
     public void runSnippet(String content) throws Exception {
         this.controller().runSnippet(content);
+    }
+
+    private final String tabId = UUIDUtil.uuidSimple();
+
+    @Override
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    @Override
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellWslLLMTools> getToolsFunc() {
+        return () -> {
+            ShellWslLLMTools llmTools = new ShellWslLLMTools();
+            llmTools.setClient(this.controller().getClient());
+            return llmTools;
+        };
     }
 
     /**
