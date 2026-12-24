@@ -59,6 +59,17 @@ public interface ShellRecordTarget {
     String objectName();
 
     /**
+     * 更新对象名称。
+     * <p>
+     * 对象重命名后记录页原地保留，需要同步更新目标内保存的名称，
+     * 否则页签标题、变更监听键和后续数据访问仍使用旧名称。
+     *
+     * @param newName 新名称
+     */
+    default void updateObjectName(String newName) {
+    }
+
+    /**
      * 是否为视图记录。
      *
      * @return 是视图返回 true

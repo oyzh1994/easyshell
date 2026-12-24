@@ -515,8 +515,8 @@ public class ShellJdbcTabPane extends RichTabPane implements FXEventListener, DB
         }
         ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
         if (tab != null) {
-            tab.closeTab();
-            this.openTableRecord(dbItem, event.getNewTableName());
+            // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+            tab.reloadRenamed(event.getNewTableName());
         }
     }
 
@@ -599,8 +599,8 @@ public class ShellJdbcTabPane extends RichTabPane implements FXEventListener, DB
         }
         ShellDBRecordTab tab = this.getRecordTab(dbItem, event.viewName());
         if (tab != null) {
-            tab.closeTab();
-            this.openViewRecord(dbItem, event.getNewViewName());
+            // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+            tab.reloadRenamed(event.getNewViewName());
         }
     }
 

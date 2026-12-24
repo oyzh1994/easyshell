@@ -261,7 +261,8 @@ public class IndexLifecycleMatrixTest {
                 "oracle/ShellOracleTabPane.java",
                 "sqlserver/ShellSqlServerTabPane.java",
                 "db2/ShellDb2TabPane.java",
-                "dameng/ShellDamengTabPane.java");
+                "dameng/ShellDamengTabPane.java",
+                "oceanbase/ShellOceanbaseTabPane.java");
         List<String> kinds = List.of("Table", "View", "Sequence", "Function", "Procedure", "Trigger", "Index", "Event", "Type");
         for (String relative : panes) {
             Path path = Path.of("src/main/java/cn/oyzh/easyshell/tabs", relative);
@@ -288,6 +289,12 @@ public class IndexLifecycleMatrixTest {
                                 || body.contains("reloadSequenceDesignTab")
                                 // H2/SQLite 把函数与过程统一为 routine，改用 reloadRoutineDesignTabs 原地刷新
                                 || body.contains("reloadRoutineDesignTabs"));
+                // 表/视图同时可能打开记录页，也必须原地更新名称并刷新，不得再关闭记录页
+                if ((kind.equals("Table") || kind.equals("View")) && body.contains("ShellDBRecordTab")) {
+                    assertTrue("重命名处理器仍关闭记录页: " + relative + " " + kind,
+                            !body.contains(".closeTab()") && !body.contains("closeTableRecordTabs(")
+                                    && !body.contains("closeViewRecordTabs("));
+                }
             }
         }
     }

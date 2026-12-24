@@ -357,10 +357,11 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             return;
         }
         try {
-            // 记录页以旧名打开，重命名后必须用旧名定位关闭，否则旧页残留、状态错乱
+            // 记录页以旧名打开，需按旧名定位后原地更新并刷新
             ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.tableName());
             if (tab1 != null) {
-                tab1.closeTab();
+                // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+                tab1.reloadRenamed(event.getNewTableName());
             }
             ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
@@ -1075,10 +1076,11 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             return;
         }
         try {
-            // 记录页以旧名打开，重命名后必须用旧名定位关闭
+            // 记录页以旧名打开，需按旧名定位后原地更新并刷新
             ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.viewName());
             if (tab1 != null) {
-                tab1.closeTab();
+                // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+                tab1.reloadRenamed(event.getNewViewName());
             }
             ShellDBViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {

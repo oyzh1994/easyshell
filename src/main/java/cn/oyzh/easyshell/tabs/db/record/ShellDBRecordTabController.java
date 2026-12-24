@@ -198,6 +198,26 @@ public class ShellDBRecordTabController extends RichTabController {
     }
 
     /**
+     * 对象重命名后原地刷新记录页。
+     *
+     * @param newName 新对象名称
+     */
+    public void reloadRenamed(String newName) {
+        if (this.target == null) {
+            return;
+        }
+        this.target.updateObjectName(newName);
+        // 变更监听键包含表名，重命名后需要按新名称重新绑定
+        DBStatusListenerManager.removeListener(this.changeListener);
+        this.changeListener = null;
+        this.initChangeListener(this.target);
+        if (this.getTab() != null) {
+            this.getTab().flushTitle();
+        }
+        this.reload();
+    }
+
+    /**
      * 刷新记录
      */
     @FXML

@@ -453,7 +453,7 @@ public final class ShellRecordTargets {
         private final DBDialect dialect;
         private final String connectName;
         private final String scope;
-        private final String objectName;
+        private String objectName;
         private final boolean view;
         private final boolean editable;
         private final boolean importExport;
@@ -608,6 +608,11 @@ public final class ShellRecordTargets {
         }
 
         @Override
+        public void updateObjectName(String newName) {
+            this.objectName = newName;
+        }
+
+        @Override
         public boolean view() {
             return this.view;
         }
@@ -719,7 +724,7 @@ public final class ShellRecordTargets {
         public void exportData() {
             // 旧实现固定按表类别打开导出页，视图记录页会列出表而不是视图
             // ShellDataViewFactory.exportData(this.client, this.scope, this.objectName);
-            ShellDataViewFactory.exportData(this.client, this.dataScope(), this.objectName, 0, null, this.view);
+            ShellDataViewFactory.exportData(this.client, this.dataScope(), this.objectName(), 0, null, this.view);
         }
 
         /**

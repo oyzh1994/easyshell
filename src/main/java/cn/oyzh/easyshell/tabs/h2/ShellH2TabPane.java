@@ -904,13 +904,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        boolean hadRecordTab = this.closeTableRecordTabs(
-                dbItem.schema(), event.tableName(), event.getNewTableName());
+        ShellDBRecordTab recordTab = this.getRecordTab(dbItem.schema(), event.tableName());
+        if (recordTab != null) {
+            // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+            recordTab.reloadRenamed(event.getNewTableName());
+        }
         // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
         this.reloadTableDesignTab(dbItem.schema(), event.tableName(), event.getNewTableName());
-        if (hadRecordTab) {
-            this.openTableRecord(dbItem.schema(), event.getNewTableName());
-        }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellH2QueryUtil.refreshTables(this.getClient());
     }
@@ -1150,13 +1150,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        boolean hadRecordTab = this.closeViewRecordTabs(
-                dbItem.schema(), event.viewName(), event.getNewViewName());
+        ShellDBRecordTab recordTab = this.getRecordTab(dbItem.schema(), event.viewName());
+        if (recordTab != null) {
+            // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+            recordTab.reloadRenamed(event.getNewViewName());
+        }
         // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
         this.reloadViewDesignTab(dbItem.schema(), event.viewName(), event.getNewViewName());
-        if (hadRecordTab) {
-            this.openViewRecord(dbItem.schema(), event.getNewViewName());
-        }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellH2QueryUtil.refreshViews(this.getClient());
     }

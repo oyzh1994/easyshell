@@ -102,6 +102,18 @@ public class ShellDBRecordTab extends RichTab {
         this.controller().reload();
     }
 
+    /**
+     * 对象重命名后原地刷新记录页。
+     * <p>
+     * 不关闭当前页签，改为更新目标名称、标题与变更监听键后重新加载数据，
+     * 避免树选中项与页签内容错位。
+     *
+     * @param newName 新对象名称
+     */
+    public void reloadRenamed(String newName) {
+        this.controller().reloadRenamed(newName);
+    }
+
     @Override
     protected void onTabCloseRequest(Event event) {
         this.closeTab();

@@ -692,8 +692,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         }
         ShellDBRecordTab tab = this.getRecordTab(event.tableName());
         if (tab != null) {
-            tab.closeTab();
-            this.openTableRecord(event.getNewTableName());
+            // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+            tab.reloadRenamed(event.getNewTableName());
         }
         // 设计页原地刷新为新名，保持与 tree 选中项一致
         ShellDBTableDesignTab designTab = this.getTableDesignTab(event.tableName());
@@ -808,8 +808,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         }
         ShellDBRecordTab tab = this.getRecordTab(event.viewName());
         if (tab != null) {
-            tab.closeTab();
-            this.openViewRecord(event.getNewViewName());
+            // 旧实现关闭记录页会造成 tree 与 tab 内容错开；改为原地更新名称并刷新
+            tab.reloadRenamed(event.getNewViewName());
         }
         // 设计页原地刷新为新名，保持与 tree 选中项一致
         ShellDBViewDesignTab designTab = this.getViewDesignTab(event.viewName());
