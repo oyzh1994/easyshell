@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
@@ -12,8 +13,10 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBSequenceTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
@@ -22,12 +25,10 @@ import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库序列节点
@@ -175,7 +176,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
     /**
      * 执行删除
      */
-    protected void dropObject() throws Exception {
+    protected void dropObject() throws SQLException {
         DBSequence sequence = this.value();
         ShellDBTreeItem<?, C> item = this.dbItem();
         if (item instanceof ShellDBScopeTarget target) {
@@ -243,39 +244,43 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
 
     @Override
     public void delete() {
-        try {
-            if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
-                return;
-            }
-            this.dropObject();
-            this.onDropped();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
+            return;
         }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.dropObject();
+                this.onDropped();
+                super.remove();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     @Override
     public void rename() {
-        try {
-            String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (name == null || Objects.equals(name, this.objectName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(name)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.objectName();
-            this.renameObject(oldName, name);
-            this.setObjectName(name);
-            this.refresh();
-            this.onRenamed(oldName, name);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
+        // 名称为null或者跟当前名称相同，则忽略
+        if (name == null || Objects.equals(name, this.objectName())) {
+            return;
         }
+        // 检查名称
+        if (StringUtil.isBlank(name)) {
+            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+            return;
+        }
+        String oldName = this.objectName();
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.renameObject(oldName, name);
+                this.setObjectName(name);
+                this.refresh();
+                this.onRenamed(oldName, name);
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     /**

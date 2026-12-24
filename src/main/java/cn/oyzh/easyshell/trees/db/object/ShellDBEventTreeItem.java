@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
@@ -12,6 +13,8 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
@@ -23,9 +26,6 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库事件节点
@@ -226,39 +226,43 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
 
     @Override
     public void delete() {
-        try {
-            if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
-                return;
-            }
-            this.dropObject();
-            this.onDropped();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
+            return;
         }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.dropObject();
+                this.onDropped();
+                super.remove();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     @Override
     public void rename() {
-        try {
-            String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (name == null || Objects.equals(name, this.objectName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(name)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.objectName();
-            this.renameObject(oldName, name);
-            this.setObjectName(name);
-            this.refresh();
-            this.onRenamed(oldName, name);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
+        // 名称为null或者跟当前名称相同，则忽略
+        if (name == null || Objects.equals(name, this.objectName())) {
+            return;
         }
+        // 检查名称
+        if (StringUtil.isBlank(name)) {
+            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+            return;
+        }
+        String oldName = this.objectName();
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.renameObject(oldName, name);
+                this.setObjectName(name);
+                this.refresh();
+                this.onRenamed(oldName, name);
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     /**

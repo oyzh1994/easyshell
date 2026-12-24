@@ -35,7 +35,7 @@
         </FixedTab>
         <FixedTab text="%base.advanced">
             <FXVBox flexHeight="100%" flexWidth="100%">
-                <FXHBox realHeight="50" flexWidth="100%">
+                <FXHBox fx:id="maxRow" realHeight="50" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.max" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>
@@ -47,7 +47,7 @@
                         </HBox.margin>
                     </NumberTextField>
                 </FXHBox>
-                <FXHBox realHeight="50" flexWidth="100%">
+                <FXHBox fx:id="minRow" realHeight="50" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.min" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>
@@ -59,7 +59,7 @@
                         </HBox.margin>
                     </NumberTextField>
                 </FXHBox>
-                <FXHBox realHeight="50" flexWidth="100%">
+                <FXHBox fx:id="currentRow" realHeight="50" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.current" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>
@@ -72,7 +72,7 @@
                         </HBox.margin>
                     </NumberTextField>
                 </FXHBox>
-                <FXHBox realHeight="50" flexWidth="100%">
+                <FXHBox fx:id="incrementRow" realHeight="50" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.incrementBy" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>
@@ -85,7 +85,7 @@
                         </HBox.margin>
                     </NumberTextField>
                 </FXHBox>
-                <FXHBox realHeight="50" flexWidth="100%">
+                <FXHBox fx:id="cacheRow" realHeight="50" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.cache" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>

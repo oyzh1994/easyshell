@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
@@ -39,6 +40,7 @@ public final class ShellDataAdapters {
 
     private static final ShellDataAdapter GREATSQL = new GreatsqlDataAdapter();
     private static final ShellDataAdapter OCEANBASE = new OceanbaseDataAdapter();
+    private static final ShellDataAdapter POLARDB = new PolardbDataAdapter();
 
     private static final ShellDataAdapter DAMENG = new DamengDataAdapter();
 
@@ -93,6 +95,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellOceanbaseClient) {
             return OCEANBASE;
+        }
+        if (client instanceof ShellPolardbClient) {
+            return POLARDB;
         }
         if (client instanceof ShellDamengClient) {
             return DAMENG;
@@ -161,6 +166,9 @@ public final class ShellDataAdapters {
         if (dialect == DBDialect.OCEANBASE) {
             return OCEANBASE;
         }
+        if (dialect == DBDialect.POLARDB) {
+            return POLARDB;
+        }
         if (dialect == DBDialect.DAMENG) {
             return DAMENG;
         }
@@ -193,6 +201,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.JDBC) {
             return JDBC;
+        }
+        if (dialect == DBDialect.ACCESS) {
+            return ACCESS;
         }
         if (dialect == DBDialect.DUCKDB) {
             return DUCKDB;
@@ -240,6 +251,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.OCEANBASE) {
             return ShellPrototype.OCEANBASE;
+        }
+        if (dialect == DBDialect.POLARDB) {
+            return ShellPrototype.POLARDB;
         }
         if (dialect == DBDialect.DAMENG) {
             return ShellPrototype.DAMENG;

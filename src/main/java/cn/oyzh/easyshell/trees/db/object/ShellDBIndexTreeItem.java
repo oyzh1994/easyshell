@@ -1,13 +1,14 @@
 package cn.oyzh.easyshell.trees.db.object;
 
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBIndexTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.info.ShellInfoIndex;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBIndexTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -23,7 +24,6 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库树索引节点
@@ -165,26 +165,27 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
 
     @Override
     public void rename() {
-        try {
-            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.indexName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (newName == null || Objects.equals(newName, this.indexName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(newName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.indexName();
-            this.target.renameIndex(this.value, newName);
-            // 先记录旧名称再更新节点值，避免异步事件读取到新名称
-            ShellDBIndexEventUtil.renameIndex(this.target, this.value, newName);
-            this.value.setName(newName);
-            this.refresh();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.indexName(), this.getWindow());
+        // 名称为null或者跟当前名称相同，则忽略
+        if (newName == null || Objects.equals(newName, this.indexName())) {
+            return;
         }
+        // 检查名称
+        if (StringUtil.isBlank(newName)) {
+            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+            return;
+        }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.target.renameIndex(this.value, newName);
+                // 先记录旧名称再更新节点值，避免异步事件读取到新名称
+                ShellDBIndexEventUtil.renameIndex(this.target, this.value, newName);
+                this.value.setName(newName);
+                this.refresh();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     /**
@@ -213,13 +214,15 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
         if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteIndex(this.indexName()), this.getWindow())) {
             return;
         }
-        try {
-            this.target.dropIndex(this.value);
-            ShellDBIndexEventUtil.dropIndex(this.target, this.value);
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.target.dropIndex(this.value);
+                ShellDBIndexEventUtil.dropIndex(this.target, this.value);
+                super.remove();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     @Override

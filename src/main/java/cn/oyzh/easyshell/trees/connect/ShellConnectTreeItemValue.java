@@ -180,6 +180,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isOceanbaseType()) {
             return Color.valueOf("#0B4F9C");
         }
+        if (this.item().isPolardbType()) {
+            return Color.valueOf("#1D4ED8");
+        }
         if (this.item().isMongoType()) {
             return Color.valueOf("#9F7AEA");
         }

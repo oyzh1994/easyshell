@@ -127,6 +127,8 @@ public final class ShellDataCapabilitiesRegistry {
                 List.of(ShellDataObjectType.TABLE, ShellDataObjectType.VIEW, ShellDataObjectType.SEQUENCE), "sql", "sql", false));
         map.put(DBDialect.OCEANBASE, new ShellDataCapabilities(DBDialect.OCEANBASE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, OCEANBASE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.POLARDB, new ShellDataCapabilities(DBDialect.POLARDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DAMENG, new ShellDataCapabilities(DBDialect.DAMENG,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,

@@ -43,6 +43,10 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.PolarDBSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.TidbSVGGlyph;
@@ -105,6 +109,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.TIDB);
         this.addItem(ShellPrototype.GREATSQL);
         this.addItem(ShellPrototype.OCEANBASE);
+        this.addItem(ShellPrototype.POLARDB);
         this.addItem(ShellPrototype.SQLITE);
         this.addItem(ShellPrototype.ACCESS);
         this.addItem(ShellPrototype.DUCKDB);
@@ -196,6 +201,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.GREATSQL);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.OCEANBASE)) {
             super.select(ShellPrototype.OCEANBASE);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.POLARDB)) {
+            super.select(ShellPrototype.POLARDB);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.SQLITE)) {
             super.select(ShellPrototype.SQLITE);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ACCESS)) {
@@ -280,6 +287,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "tidb" -> new TidbSVGGlyph();
             case "greatsql" -> new GreatsqlSVGGlyph();
             case "oceanbase" -> new OceanbaseSVGGlyph();
+            case "polardb" -> new PolarDBSVGGlyph();
             case "sqlite" -> new SqliteSVGGlyph();
             case "access" -> new AccessSVGGlyph();
             case "duckdb" -> new DuckdbSVGGlyph();

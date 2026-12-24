@@ -42,11 +42,14 @@ import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.polardb.object.PolardbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
+import cn.oyzh.easyshell.polardb.object.PolardbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseColumn;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecord;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecordPrimaryKey;
+import cn.oyzh.easyshell.polardb.object.PolardbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
@@ -84,9 +87,11 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
+import cn.oyzh.easyshell.query.polardb.ShellPolardbQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryEditor;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryUtil;
+import cn.oyzh.easyshell.query.polardb.ShellPolardbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
@@ -117,6 +122,7 @@ import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.polardb.database.ShellPolardbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
@@ -126,7 +132,6 @@ import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryUtil;
-import cn.oyzh.easyshell.trees.jdbc.root.ShellJdbcRootTreeItem;
 import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
@@ -134,6 +139,7 @@ import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
+import cn.oyzh.easyshell.util.polardb.ShellPolardbViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
@@ -1294,6 +1300,97 @@ public final class ShellQueryTargets {
                         ShellOceanbaseViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
+
+        if (source instanceof ShellPolardbDatabaseTreeItem item) {
+            return builder(item, DBDialect.POLARDB, item.connectName(), item.dbName())
+                    .editor(ShellPolardbQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellPolardbQueryUtil.index(item.connect().getId()), item.dbName()))
+                    .index(() -> ShellPolardbQueryUtil.useScope(item.client(), item.dbName()))
+                    .refreshIndex(() -> ShellPolardbQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        // 两层结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        PolardbRecord r = (PolardbRecord) record;
+                        PolardbRecordPrimaryKey key = (PolardbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<PolardbRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<PolardbColumn, PolardbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        PolardbRecord r = (PolardbRecord) record;
+                        PolardbRecordPrimaryKey key = (PolardbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<PolardbRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<PolardbColumn, PolardbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        PolardbRecord r = (PolardbRecord) record;
+                        PolardbRecordPrimaryKey key = (PolardbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<PolardbRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellPolardbViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
+
         if (source instanceof ShellDuckdbSchemaTreeItem item) {
             return duckdbTarget(item, item.parent(), item.dbName(), item.schema());
         }
@@ -2236,7 +2333,8 @@ public final class ShellQueryTargets {
             if (this.dialect == DBDialect.JDBC) {
                 return StringUtil.isNotBlank(result.schema()) ? result.schema() : result.dbName();
             }
-            return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.GREATSQL
+            return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB
+                    || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
                     || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();

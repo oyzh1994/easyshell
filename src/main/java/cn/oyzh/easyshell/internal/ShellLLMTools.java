@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
@@ -897,7 +898,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, oceanbase, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
+            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, greatsql, oceanbase, polardb, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -1241,6 +1242,8 @@ public class ShellLLMTools implements LLMTools {
                 .append(this.packageVersion("org.mariadb.jdbc.Driver")).append('\n');
         result.append("oceanbase: type=SQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("com.oceanbase.jdbc.Driver")).append('\n');
+        result.append("polardb: type=SQL | liveVersionAvailable=true | driverVersion=")
+                .append(this.packageVersion("com.mysql.cj.conf.PropertyDefinitions")).append('\n');
         result.append("dameng: type=SQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("dm.jdbc.driver.DmDriver")).append('\n');
         result.append("oracle: type=SQL | liveVersionAvailable=true | driverVersion=")
@@ -1541,6 +1544,7 @@ public class ShellLLMTools implements LLMTools {
         versions.put("mysqlDriver", this.packageVersion("com.mysql.cj.conf.PropertyDefinitions"));
         versions.put("mariaDbDriver", this.packageVersion("org.mariadb.jdbc.Driver"));
         versions.put("oceanbaseDriver", this.packageVersion("com.oceanbase.jdbc.Driver"));
+        versions.put("polarDbDriver", this.packageVersion("com.mysql.cj.conf.PropertyDefinitions"));
         versions.put("damengDriver", this.packageVersion("dm.jdbc.driver.DmDriver"));
         versions.put("oracleDriver", this.packageVersion("oracle.jdbc.OracleDriver"));
         versions.put("mongoDriver", this.packageVersion("com.mongodb.client.MongoClient"));
@@ -2182,6 +2186,7 @@ public class ShellLLMTools implements LLMTools {
             case "mysql" -> "mysql";
             case "maria", "mariadb" -> "mariadb";
             case "ob", "oceanbase" -> "oceanbase";
+            case "polardb", "polar", "polardb-mysql" -> "polardb";
             case "dm", "dameng" -> "dameng";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
@@ -2378,6 +2383,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellTidbClient
                 || client instanceof ShellGreatsqlClient
                 || client instanceof ShellOceanbaseClient
+                || client instanceof ShellPolardbClient
                 || client instanceof ShellDamengClient
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
@@ -2410,6 +2416,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellOceanbaseClient oceanbaseClient) {
                 return oceanbaseClient.selectVersion();
+            }
+            if (client instanceof ShellPolardbClient polardbClient) {
+                return polardbClient.selectVersion();
             }
             if (client instanceof ShellDamengClient damengClient) {
                 return damengClient.selectVersion();

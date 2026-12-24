@@ -37,9 +37,9 @@ public class ShellDBParamModeUtil {
             return items;
         }
         switch (dialect) {
-            // MySQL/GreatSQL/OceanBase 函数仅 IN（由 inputOnly 控制），存储过程可使用 OUT/INOUT；
+            // MySQL/GreatSQL/OceanBase/PolarDB 函数仅 IN（由 inputOnly 控制），存储过程可使用 OUT/INOUT；
             // MariaDB 10.8+ 函数也支持 IN/OUT/INOUT。
-            case MYSQL, MARIADB, GREATSQL, OCEANBASE -> {
+            case MYSQL, MARIADB, GREATSQL, OCEANBASE, POLARDB -> {
                 items.add("OUT");
                 items.add("INOUT");
             }

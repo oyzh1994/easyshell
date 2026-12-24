@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.terminal.tidb.TidbTerminalPane;
@@ -28,6 +29,7 @@ import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
 import cn.oyzh.easyshell.terminal.oceanbase.OceanbaseTerminalPane;
+import cn.oyzh.easyshell.terminal.polardb.PolardbTerminalPane;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
 import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
 import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
@@ -170,11 +172,18 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.GREATSQL) {
                     GreatsqlTerminalPane pane = new GreatsqlTerminalPane();
                     pane.init((ShellGreatsqlClient) client, scope);
+                    return finish(pane);
                 }
                 // OceanBase：数据库终端
                 if (item.getDialect() == DBDialect.OCEANBASE) {
                     OceanbaseTerminalPane pane = new OceanbaseTerminalPane();
                     pane.init((ShellOceanbaseClient) client, scope);
+                    return finish(pane);
+                }
+                // PolarDB：数据库终端
+                if (item.getDialect() == DBDialect.POLARDB) {
+                    PolardbTerminalPane pane = new PolardbTerminalPane();
+                    pane.init((ShellPolardbClient) client, scope);
                     return finish(pane);
                 }
                 // MySQL：数据库终端

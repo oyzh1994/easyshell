@@ -32,6 +32,10 @@ import cn.oyzh.easyshell.oceanbase.object.OceanbaseColumn;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecord;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecordFilter;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecordPrimaryKey;
+import cn.oyzh.easyshell.polardb.object.PolardbColumn;
+import cn.oyzh.easyshell.polardb.object.PolardbRecord;
+import cn.oyzh.easyshell.polardb.object.PolardbRecordFilter;
+import cn.oyzh.easyshell.polardb.object.PolardbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
@@ -215,6 +219,7 @@ public final class ShellRecordTargets {
             case TIDB -> new TidbRecord(columns(columns));
             case GREATSQL -> new GreatsqlRecord(columns(columns));
             case OCEANBASE -> new OceanbaseRecord(columns(columns));
+            case POLARDB -> new PolardbRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
@@ -243,6 +248,7 @@ public final class ShellRecordTargets {
             case TIDB -> new TidbRecordFilter();
             case GREATSQL -> new GreatsqlRecordFilter();
             case OCEANBASE -> new OceanbaseRecordFilter();
+            case POLARDB -> new PolardbRecordFilter();
             case DAMENG -> new DamengRecordFilter();
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();
@@ -328,9 +334,16 @@ public final class ShellRecordTargets {
         }
         if (record instanceof GreatsqlRecord r && column instanceof GreatsqlColumn c) {
             GreatsqlRecordPrimaryKey key = new GreatsqlRecordPrimaryKey();
+            key.init(c, r);
+            return key;
         }
         if (record instanceof OceanbaseRecord r && column instanceof OceanbaseColumn c) {
             OceanbaseRecordPrimaryKey key = new OceanbaseRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
+        if (record instanceof PolardbRecord r && column instanceof PolardbColumn c) {
+            PolardbRecordPrimaryKey key = new PolardbRecordPrimaryKey();
             key.init(c, r);
             return key;
         }
@@ -414,8 +427,12 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof GreatsqlColumn c) {
+            return c.getComment();
         }
         if (column instanceof OceanbaseColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof PolardbColumn c) {
             return c.getComment();
         }
         if (column instanceof DamengColumn c) {

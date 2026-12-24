@@ -20,6 +20,8 @@ import cn.oyzh.easyshell.qa.record.InsertScenario;
 import cn.oyzh.easyshell.qa.record.MariadbRecordDriver;
 import cn.oyzh.easyshell.qa.record.MultiDeleteFailureScenario;
 import cn.oyzh.easyshell.qa.record.MysqlRecordDriver;
+import cn.oyzh.easyshell.qa.record.PolardbRecordDriver;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.qa.record.NoPrimaryKeyScenario;
 import cn.oyzh.easyshell.qa.record.PagingScenario;
 import cn.oyzh.easyshell.qa.record.RecordScenario;
@@ -57,6 +59,10 @@ public class MysqlFamilyRecordLiveTest {
     private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
     private static final String MARIA_USER = property("mariadb.user", "MARIADB_USER", "root");
     private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", QaDefaults.password("MARIADB"));
+    private static final String POLAR_HOST = property("polardb.host", "POLARDB_HOST", "127.0.0.1");
+    private static final int POLAR_PORT = Integer.parseInt(property("polardb.port", "POLARDB_PORT", "33308"));
+    private static final String POLAR_USER = property("polardb.user", "POLARDB_USER", "polardbx_root");
+    private static final String POLAR_PASSWORD = property("polardb.password", "POLARDB_PASSWORD", "123456");
 
     @BeforeClass
     public static void setUp() throws Throwable {
@@ -112,6 +118,40 @@ public class MysqlFamilyRecordLiveTest {
                 client.close();
             }
         }
+    }
+
+    @Test
+    public void polardbRecordScenarios() throws Throwable {
+        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(POLAR_HOST, POLAR_PORT));
+        String database = "easyshell_polardb_record_live";
+        ShellPolardbClient client = null;
+        try {
+            client = openPolardb();
+            prepare(client, database);
+            PolardbRecordDriver driver = new PolardbRecordDriver(client, database);
+            CoverageMatrix matrix = new CoverageMatrix();
+            runScenarios(driver, matrix);
+            System.out.println(matrix.render());
+            assertFalse("存在失败的测试单元格:" + matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            if (client != null) {
+                try {
+                    client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+                } catch (Exception ignored) {
+                    // 清理失败不掩盖测试结论。
+                }
+                client.close();
+            }
+        }
+    }
+
+    private static void prepare(ShellPolardbClient client, String database) {
+        client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        client.executeSqlSimple(null, null,
+                "CREATE DATABASE `" + database + "` CHARACTER SET utf8mb4");
+        // PolarDB-X 的 GLOBAL sql_mode 不可改，会话也不固定；ANSI_QUOTES 由驱动在执行前把双引号转成反引号处理
+        client.executeSqlSimple(database, null,
+                "SET SESSION sql_mode = CONCAT(@@sql_mode, ',ANSI_QUOTES')");
     }
 
     private static void prepare(ShellMysqlClient client, String database) {
@@ -189,6 +229,20 @@ public class MysqlFamilyRecordLiveTest {
         connect.setConnectTimeOut(5);
         ShellMariadbClient client = new ShellMariadbClient(connect);
         client.start(5000);
+        assertTrue(client.isConnected());
+        return client;
+    }
+
+    private static ShellPolardbClient openPolardb() throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.POLARDB);
+        connect.setHost(POLAR_HOST + ":" + POLAR_PORT);
+        connect.setUser(POLAR_USER);
+        connect.setPassword(POLAR_PASSWORD);
+        connect.setDatabase("mysql");
+        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        ShellPolardbClient client = new ShellPolardbClient(connect);
+        client.start(Integer.getInteger("polardb.timeout", 300) * 1000);
         assertTrue(client.isConnected());
         return client;
     }

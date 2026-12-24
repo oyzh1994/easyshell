@@ -1,13 +1,14 @@
 package cn.oyzh.easyshell.trees.db.object;
 
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBTypeTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.info.ShellInfoType;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTypeTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.type.DBType;
@@ -23,7 +24,6 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库树自定义类型节点
@@ -154,26 +154,28 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
 
     @Override
     public void rename() {
-        try {
-            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.typeName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (newName == null || Objects.equals(newName, this.typeName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(newName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.typeName();
-            this.target.renameType(oldName, newName, this.objectType());
-            // 先记录旧名称再更新节点值，避免异步事件读取到新名称
-            ShellDBTypeEventUtil.renameType(this.target, this.value, newName);
-            this.value.setName(newName);
-            this.refresh();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.typeName(), this.getWindow());
+        // 名称为null或者跟当前名称相同，则忽略
+        if (newName == null || Objects.equals(newName, this.typeName())) {
+            return;
         }
+        // 检查名称
+        if (StringUtil.isBlank(newName)) {
+            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+            return;
+        }
+        String oldName = this.typeName();
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.target.renameType(oldName, newName, this.objectType());
+                // 先记录旧名称再更新节点值，避免异步事件读取到新名称
+                ShellDBTypeEventUtil.renameType(this.target, this.value, newName);
+                this.value.setName(newName);
+                this.refresh();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     /**
@@ -202,13 +204,15 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
         if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteType(this.typeName()), this.getWindow())) {
             return;
         }
-        try {
-            this.target.dropType(this.typeName(), this.objectType());
-            ShellDBTypeEventUtil.dropType(this.target, this.value);
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.target.dropType(this.typeName(), this.objectType());
+                ShellDBTypeEventUtil.dropType(this.target, this.value);
+                super.remove();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     @Override

@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
@@ -12,22 +14,23 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
-import cn.oyzh.common.dto.Paging;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
@@ -39,9 +42,6 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库视图节点
@@ -263,7 +263,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      * 执行删除
      */
     protected void dropObject() {
-        DBView view = (DBView) this.value();
+        DBView view = this.value();
         ShellDBTreeItem<?, C> item = this.dbItem();
         if (item instanceof ShellDBScopeTarget target) {
             target.dropView(view);
@@ -333,39 +333,43 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
 
     @Override
     public void delete() {
-        try {
-            if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
-                return;
-            }
-            this.dropObject();
-            this.onDropped();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
+            return;
         }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.dropObject();
+                this.onDropped();
+                super.remove();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     @Override
     public void rename() {
-        try {
-            String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (name == null || Objects.equals(name, this.objectName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(name)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.objectName();
-            this.renameObject(oldName, name);
-            this.setObjectName(name);
-            this.refresh();
-            this.onRenamed(oldName, name);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
+        // 名称为null或者跟当前名称相同，则忽略
+        if (name == null || Objects.equals(name, this.objectName())) {
+            return;
         }
+        // 检查名称
+        if (StringUtil.isBlank(name)) {
+            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+            return;
+        }
+        String oldName = this.objectName();
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.renameObject(oldName, name);
+                this.setObjectName(name);
+                this.refresh();
+                this.onRenamed(oldName, name);
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     /**
@@ -441,7 +445,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
                 new DBRecordInsertParam<>(this.dbName(), this.schema());
         param.setRecord(this.mapRecordData(recordData));
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
-        param.setTableName(this.recordTableName());
+        param.setTableName(this.writeTableName());
         this.client().applyScope(param, this.dbName(), this.schema());
         return this.client().insertRecord(param);
     }
@@ -456,7 +460,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
         DBRecordDeleteParam<DBRecordPrimaryKey<?>> param =
                 new DBRecordDeleteParam<>(this.dbName(), this.schema());
         param.setRecord(this.mapRecordData(recordData));
-        param.setTableName(this.recordTableName());
+        param.setTableName(this.writeTableName());
         this.client().applyScope(param, this.dbName(), this.schema());
         return this.client().deleteRecord(param);
     }
@@ -471,7 +475,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
         DBRecordDeleteParam<DBRecordPrimaryKey<?>> param =
                 new DBRecordDeleteParam<>(this.dbName(), this.schema());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
-        param.setTableName(this.recordTableName());
+        param.setTableName(this.writeTableName());
         this.client().applyScope(param, this.dbName(), this.schema());
         return this.client().deleteRecord(param);
     }
@@ -503,7 +507,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
                 new DBRecordUpdateParam<>(this.dbName(), this.schema());
         param.setUpdateRecord(this.mapRecordData(recordData));
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
-        param.setTableName(this.recordTableName());
+        param.setTableName(this.writeTableName());
         this.client().applyScope(param, this.dbName(), this.schema());
         return this.client().updateRecord(param);
     }
@@ -520,7 +524,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
                 new DBRecordUpdateParam<>(this.dbName(), this.schema());
         param.setUpdateRecord(this.mapRecordData(recordData));
         param.setRecord(this.mapRecordData(originalRecordData));
-        param.setTableName(this.recordTableName());
+        param.setTableName(this.writeTableName());
         this.client().applyScope(param, this.dbName(), this.schema());
         return this.client().updateRecord(param);
     }
@@ -535,6 +539,18 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      */
     protected String recordTableName() {
         return this.viewName();
+    }
+
+    /**
+     * 记录写入的目标表名称
+     * <p>
+     * 默认与查询目标一致（直接写视图名）；部分方言的视图可以查询但不能直接写入
+     * （如 PolarDB-X），由方言覆写本方法把写入映射到基础表。
+     *
+     * @return 写入目标表名称
+     */
+    protected String writeTableName() {
+        return this.recordTableName();
     }
 
     /**

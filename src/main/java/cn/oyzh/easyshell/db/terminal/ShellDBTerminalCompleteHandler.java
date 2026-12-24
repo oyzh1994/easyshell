@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
@@ -30,6 +31,9 @@ import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseDatabase;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseView;
+import cn.oyzh.easyshell.polardb.object.PolardbDatabase;
+import cn.oyzh.easyshell.polardb.object.PolardbTable;
+import cn.oyzh.easyshell.polardb.object.PolardbView;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
@@ -65,6 +69,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryUtil;
+import cn.oyzh.easyshell.query.polardb.ShellPolardbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
@@ -177,7 +182,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardb" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -246,6 +251,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellOceanbaseQueryUtil.updateIndex(c);
                 } else {
                     ShellOceanbaseQueryUtil.useScope(c, scope);
+                }
+            }
+            case "polardb" -> {
+                ShellPolardbClient c = (ShellPolardbClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellPolardbQueryUtil.updateIndex(c);
+                } else {
+                    ShellPolardbQueryUtil.useScope(c, scope);
                 }
             }
             case "dameng" -> {
@@ -345,6 +358,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellOceanbaseQueryUtil.getDatabases(connectId), OceanbaseDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellOceanbaseQueryUtil.getTables(connectId, scope), OceanbaseTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellOceanbaseQueryUtil.getViews(connectId, scope), OceanbaseView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "polardb" -> combine(
+                    names(ShellPolardbQueryUtil.getDatabases(connectId), PolardbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellPolardbQueryUtil.getTables(connectId, scope), PolardbTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellPolardbQueryUtil.getViews(connectId, scope), PolardbView::getName, DBSqlQueryPromptCategory.VIEW));
             case "dameng" -> combine(
                     names(ShellDamengQueryUtil.getSchemas(connectId), DamengSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDamengQueryUtil.getTables(connectId, scope), DamengTable::getName, DBSqlQueryPromptCategory.TABLE),
