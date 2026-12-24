@@ -4,6 +4,7 @@ import cn.oyzh.common.SysConst;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLevel;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.common.object.ObjectWatcherManager;
@@ -23,6 +24,7 @@ import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
@@ -134,7 +136,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             } else {
                 FXConst.appIcon(ShellConst.ICON_PATH);
             }
-            // JulLog.setLevel(JulLevel.WARN);
+            JulLog.setLevel(JulLevel.WARN);
             // 事件总线
             EventFactory.registerEventBus(FXEventBus.class);
             EventFactory.syncEventConfig(FXEventConfig.SYNC);
@@ -250,6 +252,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.DB2, ShellDb2ColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.JDBC, ShellJdbcColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.DUCKDB, ShellDuckdbColumnUtil::init);
         // 动态 JDBC Provider 改为延迟注册：启动阶段只登记提供者，首次创建 JDBC 连接时
         // 才由 ShellJdbcDriverContext 初始化驱动注册表与隔离类加载器池，避免启动时预加载相关类
         // 初始化动态 JDBC Provider
