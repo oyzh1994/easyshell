@@ -417,6 +417,55 @@ public class PolardbDataWorkflowUiIntegrationTest {
     }
 
     /**
+     * PolarDB-X 同实例跨库传输函数。
+     * <p>PolarDB-X 的自定义函数是实例级对象，源库和目标库看到的是同一个全局函数；
+     * 传输时不能先删除目标端函数（会把源端函数一起删掉），应识别为已存在并跳过。</p>
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void transportsFunctionOnSamePolardbxInstanceWithoutDroppingIt() throws Throwable {
+        Assume.assumeTrue("仅覆盖 PolarDB-X 实例级函数", client.isPolardbxServer());
+        String function = "fn_px_transport_it";
+        client.executeSqlSimple(null, null, "DROP FUNCTION IF EXISTS `" + function + "`");
+        client.executeSqlSimple(DATABASE, null, "CREATE FUNCTION `" + function + "`(a INT, b INT) "
+                + "RETURNS INT DETERMINISTIC RETURN a + b");
+        client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + TARGET_DATABASE + "`");
+        PolardbDatabase database = new PolardbDatabase();
+        database.setName(TARGET_DATABASE);
+        database.setCharset("utf8mb4");
+        client.createDatabase(database);
+        try {
+            Map<ShellDataObjectType, List<DBDataTransportObject>> objects =
+                    new EnumMap<>(ShellDataObjectType.class);
+            objects.put(ShellDataObjectType.FUNCTION, List.of(transportObject(function)));
+            DataTransportHandler handler = adapter.createTransportHandler();
+            List<String> messages = new ArrayList<>();
+            handler.setMessageHandler(messages::add);
+            adapter.applyTransportHandler(handler, client, client, DATABASE, TARGET_DATABASE, 0, objects);
+            handler.doAction();
+
+            assertTrue("transport should skip existing instance-level function: " + messages,
+                    messages.stream().anyMatch(message -> message.contains("Skip Function " + function)));
+            assertNotNull("function must survive transport",
+                    client.selectFunction(new DBFunctionSelectParam(DATABASE, null, function)));
+            assertEquals("source function should stay callable", "5",
+                    client.queryString(DATABASE, null, "SELECT `" + function + "`(2, 3)"));
+            assertEquals("target database shares the instance-level function", "5",
+                    client.queryString(TARGET_DATABASE, null, "SELECT `" + function + "`(2, 3)"));
+        } finally {
+            try {
+                client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + TARGET_DATABASE + "`");
+            } catch (Exception ignored) {
+            }
+            try {
+                client.executeSqlSimple(null, null, "DROP FUNCTION IF EXISTS `" + function + "`");
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /**
      * 事件生命周期：新建 → 读取 → 修改定义 → 改名 → 克隆 → 删除。
      */
     @Test

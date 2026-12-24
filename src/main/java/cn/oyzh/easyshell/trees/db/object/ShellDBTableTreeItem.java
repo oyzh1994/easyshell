@@ -1,39 +1,44 @@
 package cn.oyzh.easyshell.trees.db.object;
 
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.check.DBCheck;
-import cn.oyzh.fx.db.foreignKey.DBForeignKey;
-import cn.oyzh.fx.db.index.DBIndex;
-import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
-import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
@@ -50,11 +55,6 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.fx.db.param.DBCheckSelectParam;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 
 /**
  * 数据库表节点
@@ -527,39 +527,43 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
 
     @Override
     public void delete() {
-        try {
-            if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
-                return;
-            }
-            this.dropObject();
-            this.onDropped();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        if (!MessageBox.confirm(this.confirmDeleteMessage(), this.getWindow())) {
+            return;
         }
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.dropObject();
+                this.onDropped();
+                super.remove();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     @Override
     public void rename() {
-        try {
-            String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (name == null || Objects.equals(name, this.objectName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(name)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.objectName();
-            this.renameObject(oldName, name);
-            this.setObjectName(name);
-            this.refresh();
-            this.onRenamed(oldName, name);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.objectName(), this.getWindow());
+        // 名称为null或者跟当前名称相同，则忽略
+        if (name == null || Objects.equals(name, this.objectName())) {
+            return;
         }
+        // 检查名称
+        if (StringUtil.isBlank(name)) {
+            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+            return;
+        }
+        String oldName = this.objectName();
+        StageManager.showMask(StageManager.getFrontWindow(), () -> {
+            try {
+                this.renameObject(oldName, name);
+                this.setObjectName(name);
+                this.refresh();
+                this.onRenamed(oldName, name);
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
     }
 
     /**

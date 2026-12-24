@@ -30,7 +30,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.dameng.terminal.ShellDamengTerminalTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;

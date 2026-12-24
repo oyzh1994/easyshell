@@ -22,6 +22,8 @@ import cn.oyzh.easyshell.polardb.generator.function.PolardbFunctionAlertSqlGener
 import cn.oyzh.easyshell.polardb.generator.function.PolardbFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.polardb.generator.procedure.PolardbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.polardb.generator.procedure.PolardbProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.polardb.generator.sequence.PolardbSequenceAlertSqlGenerator;
+import cn.oyzh.easyshell.polardb.generator.sequence.PolardbSequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.polardb.generator.table.PolardbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.polardb.generator.table.PolardbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.polardb.generator.view.PolardbViewAlertSqlGenerator;
@@ -36,6 +38,7 @@ import cn.oyzh.easyshell.polardb.object.PolardbProcedure;
 import cn.oyzh.easyshell.polardb.object.PolardbRecord;
 import cn.oyzh.easyshell.polardb.object.PolardbRecordPrimaryKey;
 import cn.oyzh.easyshell.polardb.object.PolardbRoutineParam;
+import cn.oyzh.easyshell.polardb.object.PolardbSequence;
 import cn.oyzh.easyshell.polardb.object.PolardbTable;
 import cn.oyzh.easyshell.polardb.object.PolardbTrigger;
 import cn.oyzh.easyshell.polardb.object.PolardbView;
@@ -57,6 +60,8 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -83,6 +88,9 @@ import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
@@ -96,6 +104,7 @@ import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sql.DBSqlParser;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
@@ -108,6 +117,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
@@ -121,6 +131,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -459,6 +470,16 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 建库后检查库是否已存在的最大次数
+     */
+    private static final int CREATE_DATABASE_CHECK_TIMES = 15;
+
+    /**
+     * 建库后检查库是否已存在的间隔（毫秒）
+     */
+    private static final long CREATE_DATABASE_CHECK_INTERVAL = 1000L;
+
+    /**
      * 创建数据库
      *
      * @param database 数据库
@@ -466,9 +487,10 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
     @Override
     public void createDatabase(DBDatabase database) {
         PolardbDatabase db = (PolardbDatabase) database;
+        String dbName = db.getName();
         try {
             StringBuilder builder = new StringBuilder("CREATE DATABASE ");
-            builder.append(DBUtil.wrap(db.getName(), this.getDialect()));
+            builder.append(DBUtil.wrap(dbName, this.getDialect()));
             if (StringUtil.isNotBlank(db.getCharset())) {
                 builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.getDialect()));
             }
@@ -477,13 +499,120 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.connection().createStatement();
-            statement.execute(sql);
-            IOUtil.close(statement);
+            // 建库使用独立连接，避免耗时的 CREATE DATABASE 阻塞共享连接
+            Connection createConn = this.getConnManager().newConnection(null);
+            Statement createStatement = createConn.createStatement();
+            // 状态：0-进行中，1-建库语句执行成功，2-建库失败，3-检查到库已存在
+            AtomicInteger state = new AtomicInteger(0);
+            Object lock = new Object();
+            Exception[] error = new Exception[1];
+            // PolarDB-X 建库时库元数据会很快可见，但客户端要等待所有物理分片库预热完成后才收到成功响应，这里并发检查库是否已存在
+            Thread createThread = Thread.ofVirtual().name("polardb-create-database").start(() -> {
+                try {
+                    createStatement.execute(sql);
+                    if (state.compareAndSet(0, 1)) {
+                        synchronized (lock) {
+                            lock.notifyAll();
+                        }
+                    }
+                } catch (Exception ex) {
+                    synchronized (lock) {
+                        if (state.compareAndSet(0, 2)) {
+                            error[0] = ex;
+                            lock.notifyAll();
+                        }
+                    }
+                } finally {
+                    IOUtil.close(createStatement);
+                    IOUtil.close(createConn);
+                }
+            });
+            try {
+                for (int i = 0; i < CREATE_DATABASE_CHECK_TIMES && state.get() == 0; i++) {
+                    synchronized (lock) {
+                        if (state.get() == 0) {
+                            lock.wait(CREATE_DATABASE_CHECK_INTERVAL);
+                        }
+                    }
+                    if (state.get() != 0) {
+                        break;
+                    }
+                    // 库已存在，直接视为成功，不再等待物理分片库预热完成
+                    if (this.databaseExists(dbName)) {
+                        state.set(3);
+                        break;
+                    }
+                }
+                // 检查超时放弃后，继续等待建库线程的最终结果
+                if (state.get() == 0) {
+                    synchronized (lock) {
+                        while (state.get() == 0) {
+                            lock.wait();
+                        }
+                    }
+                }
+                int result = state.get();
+                if (result == 3) {
+                    this.cancelDatabaseCreate(createThread, createStatement, createConn);
+                    return;
+                }
+                if (result == 2) {
+                    throw error[0] != null ? error[0] : new ShellException("Create database failed");
+                }
+            } catch (Exception ex) {
+                if (state.get() == 0) {
+                    state.set(2);
+                }
+                throw ex;
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 检查数据库是否存在（使用独立连接）
+     *
+     * @param dbName 数据库名称
+     * @return 是否存在
+     */
+    private boolean databaseExists(String dbName) {
+        try (Connection connection = this.getConnManager().newConnection(null);
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
+            while (resultSet.next()) {
+                if (dbName.equals(resultSet.getString(1))) {
+                    return true;
+                }
+            }
+        } catch (Exception ex) {
+            // 检查失败不视为库已存在，交由下一轮检查或建库线程结果判断
+        }
+        return false;
+    }
+
+    /**
+     * 尽量取消建库线程
+     *
+     * @param createThread    建库线程
+     * @param createStatement 建库语句
+     * @param createConn      建库连接
+     */
+    private void cancelDatabaseCreate(Thread createThread, Statement createStatement, Connection createConn) {
+        Thread.ofVirtual().name("polardb-create-database-cancel").start(() -> {
+            try {
+                createStatement.cancel();
+            } catch (Exception ignored) {
+            }
+            try {
+                createThread.join(500);
+                if (createThread.isAlive()) {
+                    createConn.abort(Runnable::run);
+                }
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     /**
@@ -1239,7 +1368,9 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
-                view.setUpdatable(StringUtil.equalsIgnoreCase("YES", updatable));
+                // PolarDB-X 的 IS_UPDATABLE 恒为 NO，按视图定义兜底判断可更新性
+                view.setUpdatable(StringUtil.equalsIgnoreCase("YES", updatable)
+                        || ShellPolardbHelper.updatableViewBaseTable(definition) != null);
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -1339,7 +1470,9 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
-                view.setUpdatable(StringUtil.equalsIgnoreCase("YES", updatable));
+                // PolarDB-X 的 IS_UPDATABLE 恒为 NO，按视图定义兜底判断可更新性
+                view.setUpdatable(StringUtil.equalsIgnoreCase("YES", updatable)
+                        || ShellPolardbHelper.updatableViewBaseTable(definition) != null);
                 list.add(view);
             }
             // 关闭连接和释放资源
@@ -1444,10 +1577,35 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
         //        }
         // PolarDB 的库与模式同义，统一折算成库名再查字段
         List<PolardbColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
+        // PolarDB-X 的视图列在 SHOW FULL COLUMNS 中 Default 返回的是字符串 "NULL"，并非真实默认值，
+        // 不清理会导致新增记录时把 "NULL" 当默认值写入所有列，报 Incorrect integer value
+        for (PolardbColumn column : columns) {
+            if (column.getDefaultValue() instanceof String def && StringUtil.equalsIgnoreCase(def.trim(), "NULL")) {
+                column.setDefaultValue(null);
+            }
+        }
         this.initViewGeneratedColumns(dbName, viewName, columns);
         // 视图列本身没有主键标记，可更新视图补回基表主键，记录页才能精确定位
         try {
-            ShellPolardbHelper.initViewPrimaryKey(this.connection(dbName, null), dbName, viewName, columns);
+            Connection connection = this.connection(dbName, null);
+            ShellPolardbHelper.initViewPrimaryKey(connection, dbName, viewName, columns);
+            // 简单单表视图写回基础表时，沿用基础列的默认值/自增/可空信息，新增记录才能像操作基础表一样使用默认值
+            String baseTable = ShellPolardbHelper.updatableViewBaseTable(connection, dbName, viewName);
+            if (StringUtil.isNotBlank(baseTable) && !StringUtil.equalsIgnoreCase(baseTable, viewName)) {
+                List<PolardbColumn> baseColumns = this.selectColumns(new DBColumnSelectParam(dbName, null, baseTable));
+                for (PolardbColumn column : columns) {
+                    PolardbColumn baseColumn = baseColumns.stream()
+                            .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), column.getName()))
+                            .findFirst().orElse(null);
+                    if (baseColumn != null) {
+                        column.setAutoIncrement(baseColumn.isAutoIncrement());
+                        column.setNullable(baseColumn.isNullable());
+                        if (baseColumn.getDefaultValue() != null) {
+                            column.setDefaultValue(baseColumn.getDefaultValue());
+                        }
+                    }
+                }
+            }
         } catch (Exception ex) {
             JulLog.debug("Init polardb view primary key failed: {}", ex.getMessage());
         }
@@ -2463,38 +2621,416 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
 
     // ===== 序列 =====
 
+    /**
+     * 查询序列。
+     * <p>
+     * PolarDB-X 2.x 不支持 information_schema.sequences，也不支持 SHOW CREATE SEQUENCE，
+     * 统一使用 SHOW SEQUENCES 读取当前库的序列，并按返回列解析属性。
+     *
+     * @param param 查询参数
+     * @param <T>   序列类型
+     * @return 序列列表
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends DBSequence> List<T> selectSequences(DBSequenceSelectParam param) {
+        List<PolardbSequence> list = new ArrayList<>();
+        String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+        try {
+            Connection connection = this.connection(dbName, null);
+            String sql = "SHOW SEQUENCES";
+            this.printSql(sql);
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                while (resultSet.next()) {
+                    String schemaName = this.optionalString(resultSet, "SCHEMA_NAME");
+                    if (StringUtil.isNotBlank(dbName) && StringUtil.isNotBlank(schemaName)
+                            && !StringUtil.equalsIgnoreCase(schemaName, dbName)) {
+                        continue;
+                    }
+                    String name = this.optionalString(resultSet, "NAME");
+                    if (StringUtil.isBlank(name)) {
+                        continue;
+                    }
+                    if (StringUtil.isNotBlank(param.getSequenceName())
+                            && !StringUtil.equalsIgnoreCase(name, param.getSequenceName())) {
+                        continue;
+                    }
+                    PolardbSequence sequence = new PolardbSequence();
+                    sequence.setDbName(StringUtil.isNotBlank(schemaName) ? schemaName : dbName);
+                    sequence.setSchema(StringUtil.isNotBlank(schemaName) ? schemaName : dbName);
+                    sequence.setName(name);
+                    sequence.setSequenceType(this.optionalString(resultSet, "TYPE"));
+                    BigInteger startWith = this.optionalBigInteger(resultSet, "START_WITH");
+                    if (startWith != null) {
+                        sequence.setStartWith(startWith);
+                    }
+                    BigInteger incrementBy = this.optionalBigInteger(resultSet, "INCREMENT_BY");
+                    if (incrementBy != null) {
+                        sequence.setIncrementBy(incrementBy);
+                    }
+                    BigInteger maxVal = this.optionalBigInteger(resultSet, "MAX_VALUE");
+                    if (maxVal != null) {
+                        sequence.setMaxVal(maxVal);
+                    }
+                    sequence.setCycle(this.parseBooleanFlag(this.optionalString(resultSet, "CYCLE")));
+                    // PolarDB-X 序列不支持 ORDER
+                    sequence.setOrder(false);
+                    // 定义重建优先使用 START_WITH；VALUE 是最近分配值，需在生成定义后再回填给表单。
+                    sequence.setCreateDefinition(this.buildCreateSequenceSql(sequence));
+                    BigInteger currentVal = this.optionalBigInteger(resultSet, "VALUE");
+                    if (currentVal != null) {
+                        sequence.setCurrentVal(currentVal);
+                    }
+                    list.add(sequence);
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        return (List<T>) (List<?>) list;
+    }
+
+    /**
+     * 读取可空字符串列，列不存在或值为 N/A 时返回 null。
+     */
+    private String optionalString(ResultSet resultSet, String column) {
+        try {
+            String value = resultSet.getString(column);
+            if (StringUtil.isBlank(value) || "N/A".equalsIgnoreCase(value.trim())) {
+                return null;
+            }
+            return value.trim();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 读取可空整数列，列不存在或值为 N/A 时返回 null。
+     */
+    private BigInteger optionalBigInteger(ResultSet resultSet, String column) {
+        String value = this.optionalString(resultSet, column);
+        if (StringUtil.isBlank(value)) {
+            return null;
+        }
+        try {
+            return new BigInteger(value);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 解析 SHOW SEQUENCES 中的布尔标记（Y/N、1/0、TRUE/FALSE）。
+     */
+    private boolean parseBooleanFlag(String value) {
+        if (StringUtil.isBlank(value)) {
+            return false;
+        }
+        String flag = value.trim();
+        if ("Y".equalsIgnoreCase(flag) || "YES".equalsIgnoreCase(flag) || "TRUE".equalsIgnoreCase(flag)) {
+            return true;
+        }
+        try {
+            return new BigInteger(flag).compareTo(BigInteger.ZERO) != 0;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    /**
+     * 根据序列属性构造建序列语句，供 SHOW CREATE SEQUENCE 的等价展示使用。
+     */
+    private String buildCreateSequenceSql(DBSequence sequence) {
+        if (sequence == null) {
+            return null;
+        }
+        String dbName = this.scopeOf(sequence.getDbName(), sequence.getSchema());
+        sequence.setDbName(dbName);
+        sequence.setSchema(dbName);
+        DBSequenceCreateParam<DBSequence> param = new DBSequenceCreateParam<>(dbName, dbName);
+        param.setSequence(sequence);
+        return DBSequenceCreateSqlGenerator.generateSqlSingle(param, PolardbSequenceCreateSqlGenerator.class);
+    }
+
+    @Override
+    public void createSequence(DBSequenceCreateParam<?> param) {
+        DBSequence sequence = param.getSequence() instanceof DBSequence item ? item : null;
+        if (sequence == null) {
+            throw new IllegalArgumentException("Sequence is required");
+        }
+        String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+        if (StringUtil.isNotBlank(dbName)) {
+            sequence.setDbName(dbName);
+            sequence.setSchema(dbName);
+        }
+        String sql = DBSequenceCreateSqlGenerator.generateSqlSingle(param, PolardbSequenceCreateSqlGenerator.class);
+        this.executeSequenceSql(dbName, sql);
+    }
+
     @Override
     public void alertSequence(DBSequenceAlertParam<?> param) {
-        // 该方言不提供序列修改能力
+        DBSequence sequence = param.getSequence() instanceof DBSequence item ? item : null;
+        if (sequence == null) {
+            return;
+        }
+        String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+        if (StringUtil.isNotBlank(dbName)) {
+            sequence.setDbName(dbName);
+            sequence.setSchema(dbName);
+        }
+        List<String> sqlList = DBSequenceAlertSqlGenerator.generateSql(param, PolardbSequenceAlertSqlGenerator.class);
+        for (String sql : sqlList) {
+            this.executeSequenceSql(dbName, sql);
+        }
+    }
+
+    @Override
+    public void renameSequence(DBRenameParam entry) {
+        String dbName = this.scopeOf(entry.getDbName(), entry.getSchema());
+        String oldName = entry.getName();
+        String newName = entry.getNewName();
+        DBSequence source = this.selectSequence(new DBSequenceSelectParam(entry.getDbName(), entry.getSchema(), oldName));
+        if (source == null) {
+            throw new ShellException("Sequence does not exist: " + oldName);
+        }
+        if (StringUtil.isNotBlank(newName)) {
+            source.setName(newName);
+        }
+        source.setSchema(dbName);
+        source.setDbName(dbName);
+        DBSequenceCreateParam<DBSequence> createParam = new DBSequenceCreateParam<>(entry.getDbName(), entry.getSchema());
+        createParam.setSequence(source);
+        this.createSequence(createParam);
+        // PolarDB-X 不支持 ALTER SEQUENCE ... RENAME TO，按「新建目标序列 + 删除旧序列」实现
+        PolardbSequence oldSequence = new PolardbSequence();
+        oldSequence.setDbName(dbName);
+        oldSequence.setSchema(dbName);
+        oldSequence.setName(oldName);
+        try {
+            this.dropSequence(oldSequence);
+        } catch (SQLException ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    @Override
+    public void cloneSequence(DBCloneParam entry) {
+        String dbName = this.scopeOf(entry.getDbName(), entry.getSchema());
+        String sourceName = entry.getName();
+        String targetName = entry.getNewName();
+        DBSequence source = this.selectSequence(new DBSequenceSelectParam(entry.getDbName(), entry.getSchema(), sourceName));
+        if (source == null) {
+            throw new ShellException("Sequence does not exist: " + sourceName);
+        }
+        source.setName(targetName);
+        source.setSchema(dbName);
+        source.setDbName(dbName);
+        DBSequenceCreateParam<DBSequence> createParam = new DBSequenceCreateParam<>(entry.getDbName(), entry.getSchema());
+        createParam.setSequence(source);
+        this.createSequence(createParam);
+    }
+
+    @Override
+    public void dropSequence(DBSequence sequence) throws SQLException {
+        String dbName = this.scopeOf(sequence.getDbName(), sequence.getSchema());
+        String name = sequence.getName();
+        // PolarDB-X 2.4.2 的 DROP SEQUENCE 行为（容器内实测 A/B 对照）：
+        // 1. `DROP SEQUENCE `db`.`name`` 与 `DROP SEQUENCE `name`` 都不报错，但序列不会被删除；
+        //    只有 USE 目标库后使用裸标识符 `DROP SEQUENCE name` 才真正生效；
+        // 2. 删除不存在的序列同样返回成功，且不支持 IF EXISTS（语法错误）。
+        // 因此必须显式切库、用裸名删除，并在删除后回查确认，
+        // 否则界面会“成功移除节点、刷新后又从 SHOW SEQUENCES 查回”。
+        try (Statement statement = this.connection(dbName, null).createStatement()) {
+            if (StringUtil.isNotBlank(dbName)) {
+                statement.execute("USE " + DBUtil.wrap(dbName, DBDialect.POLARDB));
+            }
+            statement.executeUpdate(buildDropSequenceSql(name));
+        } catch (SQLException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        if (this.sequenceStillExists(dbName, name)) {
+            throw new ShellException("删除序列未生效：" + name
+                    + "（PolarDB-X 未返回错误但序列仍存在，请确认当前连接的数据库后重试）");
+        }
+    }
+
+    /**
+     * 删除后回查序列是否仍存在。
+     * <p>
+     * PolarDB-X 的 DROP SEQUENCE 对限定名/未命中对象均静默成功，不能只凭更新计数判断，
+     * 这里通过 {@code SHOW SEQUENCES} 显式确认。回查本身异常时不阻断主流程（删除已执行）。
+     *
+     * @param dbName 数据库名
+     * @param name   序列名
+     * @return 仍存在返回 true
+     */
+    private boolean sequenceStillExists(String dbName, String name) {
+        try {
+            DBSequenceSelectParam param = new DBSequenceSelectParam(dbName, dbName, name);
+            List<? extends DBSequence> sequences = this.selectSequences(param);
+            return sequences != null && sequences.stream()
+                    .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+        } catch (Exception ex) {
+            JulLog.warn("verify sequence dropped failed: {}", name, ex);
+            return false;
+        }
+    }
+
+    /**
+     * 构造删除序列 SQL。
+     * <p>
+     * PolarDB-X 2.4.2 的 {@code DROP SEQUENCE} 名称解析存在缺陷：引号标识符
+     * （{@code `name`}）与库限定名（{@code `db`.`name`}）均返回成功但不实际删除，
+     * 因此常规标识符必须使用裸名，由调用方先 {@code USE} 到目标库保证作用域。
+     * 仅对含特殊字符、无法作为裸标识符的名称回退到引号形式（该形式可能仍不生效，
+     * 由 {@link #sequenceStillExists} 删除后回查抛出明确异常）。
+     *
+     * @param sequenceName 序列名
+     * @return DROP SEQUENCE 语句
+     */
+    static String buildDropSequenceSql(String sequenceName) {
+        if (isBareDropSafeName(sequenceName)) {
+            return "DROP SEQUENCE " + sequenceName;
+        }
+        return "DROP SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.POLARDB);
+    }
+
+    /**
+     * 是否可作为 DROP SEQUENCE 的裸标识符。
+     * <p>
+     * 仅允许字母/下划线开头，其余为字母、数字、下划线、{@code $}，避免裸名产生语法歧义。
+     *
+     * @param name 序列名
+     * @return true 表示可直接拼接裸名
+     */
+    static boolean isBareDropSafeName(String name) {
+        return StringUtil.isNotBlank(name) && name.matches("[A-Za-z_][A-Za-z0-9_$]*");
+    }
+
+    @Override
+    public void restartSequence(DBSequenceRestartParam param) {
+        String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+        if (param.getNextValue() == null || StringUtil.isBlank(param.getSequenceName())) {
+            return;
+        }
+        String sql = "ALTER SEQUENCE " + DBUtil.wrap(dbName, param.getSequenceName(), this.getDialect())
+                + " START WITH " + param.getNextValue();
+        this.executeSequenceSql(dbName, sql);
+    }
+
+    @Override
+    public String showCreateSequence(DBSequence sequence) {
+        if (sequence == null) {
+            return null;
+        }
+        return this.buildCreateSequenceSql(sequence);
+    }
+
+    /**
+     * 执行序列 DDL，使用当前库作用域连接。
+     */
+    private void executeSequenceSql(String dbName, String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return;
+        }
+        this.printSql(sql);
+        try (Statement statement = this.connection(dbName, null).createStatement()) {
+            statement.executeUpdate(sql);
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
     }
 
     // ===== 例程（函数/过程） =====
 
+    /**
+     * PolarDB-X 的自定义函数是实例级的，统一存放在 mysql 库中，元数据里的名称为 mysql.函数名。
+     * 这里去掉该前缀，得到界面上展示和 SQL 中使用的函数名。
+     */
+    private String normalizePolardbxFunctionName(String functionName) {
+        if (StringUtil.isBlank(functionName)) {
+            return functionName;
+        }
+        String name = functionName.trim();
+        if (name.length() > 6 && name.regionMatches(true, 0, "mysql.", 0, 6)) {
+            return name.substring(6);
+        }
+        return name;
+    }
+
+    /**
+     * 将 PolarDB-X SHOW CREATE FUNCTION 返回的 CREATE FUNCTION mysql.函数名 改写为当前库的限定名，
+     * 便于界面展示以及克隆/重命名时替换函数名。
+     */
+    private String normalizePolardbxFunctionDdl(String ddl, String dbName, String functionName) {
+        if (StringUtil.isBlank(ddl) || StringUtil.isBlank(functionName)) {
+            return ddl;
+        }
+        String name = this.normalizePolardbxFunctionName(functionName);
+        String target = StringUtil.isNotBlank(dbName)
+                ? DBUtil.wrap(dbName, name, this.getDialect())
+                : DBUtil.wrap(name, this.getDialect());
+        Pattern pattern = Pattern.compile("(?i)(CREATE\\s+FUNCTION\\s+)(?:`?mysql`?\\s*\\.\\s*)?`?" + Pattern.quote(name) + "`?");
+        Matcher matcher = pattern.matcher(ddl);
+        if (matcher.find()) {
+            return ddl.substring(0, matcher.start()) + matcher.group(1) + target + ddl.substring(matcher.end());
+        }
+        return ddl;
+    }
+
     @Override
     public PolardbFunction selectFunction(DBFunctionSelectParam entry) {
         String dbName = entry.getDbName();
-        String functionName = entry.getFunctionName();
+        boolean polardbx = this.isPolardbxServer();
+        String functionName = polardbx ? this.normalizePolardbxFunctionName(entry.getFunctionName()) : entry.getFunctionName();
         try {
-            String sql = """
-                    SELECT
-                        `SECURITY_TYPE`,
-                        `IS_DETERMINISTIC`,
-                        `SQL_DATA_ACCESS`,
-                        `ROUTINE_DEFINITION`,
-                        `ROUTINE_COMMENT`
-                    FROM
-                        `INFORMATION_SCHEMA`.`ROUTINES`
-                    WHERE
-                        `ROUTINE_SCHEMA` = ?
-                    AND
-                        `ROUTINE_NAME` = ?
-                    AND
-                        `ROUTINE_TYPE` = 'FUNCTION'
-                    """;
+            String sql;
+            if (polardbx) {
+                sql = """
+                        SELECT
+                            `SECURITY_TYPE`,
+                            `IS_DETERMINISTIC`,
+                            `SQL_DATA_ACCESS`,
+                            `ROUTINE_DEFINITION`,
+                            `ROUTINE_COMMENT`
+                        FROM
+                            `INFORMATION_SCHEMA`.`ROUTINES`
+                        WHERE
+                            `ROUTINE_TYPE` = 'FUNCTION'
+                        AND
+                            (`ROUTINE_NAME` = ? OR `ROUTINE_NAME` = ?)
+                        """;
+            } else {
+                sql = """
+                        SELECT
+                            `SECURITY_TYPE`,
+                            `IS_DETERMINISTIC`,
+                            `SQL_DATA_ACCESS`,
+                            `ROUTINE_DEFINITION`,
+                            `ROUTINE_COMMENT`
+                        FROM
+                            `INFORMATION_SCHEMA`.`ROUTINES`
+                        WHERE
+                            `ROUTINE_SCHEMA` = ?
+                        AND
+                            `ROUTINE_NAME` = ?
+                        AND
+                            `ROUTINE_TYPE` = 'FUNCTION'
+                        """;
+            }
             this.printSql(sql);
             PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, functionName);
+            if (polardbx) {
+                statement.setString(1, functionName);
+                statement.setString(2, "mysql." + functionName);
+            } else {
+                statement.setString(1, dbName);
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -2538,10 +3074,12 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
     @Override
     public List<PolardbFunction> selectFunctions(DBFunctionSelectParam entry) {
         String dbName = entry.getDbName();
-        String functionName = entry.getFunctionName();
+        boolean polardbx = this.isPolardbxServer();
+        String functionName = polardbx ? this.normalizePolardbxFunctionName(entry.getFunctionName()) : entry.getFunctionName();
         try {
             List<PolardbFunction> list = new ArrayList<>();
-            StringBuilder sql = new StringBuilder("""
+            StringBuilder sql = new StringBuilder();
+            sql.append("""
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
@@ -2552,19 +3090,32 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
                     FROM
                         `INFORMATION_SCHEMA`.`ROUTINES`
                     WHERE
-                        `ROUTINE_SCHEMA` = ?
-                    AND
-                        `ROUTINE_TYPE` = 'FUNCTION'
                     """);
+            if (polardbx) {
+                // PolarDB-X 自定义函数为实例级，存放在 mysql 库，名称形如 mysql.函数名
+                sql.append(" `ROUTINE_TYPE` = 'FUNCTION'");
+            } else {
+                sql.append(" `ROUTINE_SCHEMA` = ? AND `ROUTINE_TYPE` = 'FUNCTION'");
+            }
             // 函数名按参数可选收窄
             if (StringUtil.isNotBlank(functionName)) {
-                sql.append(" AND `ROUTINE_NAME` = ?");
+                if (polardbx) {
+                    sql.append(" AND (`ROUTINE_NAME` = ? OR `ROUTINE_NAME` = ?)");
+                } else {
+                    sql.append(" AND `ROUTINE_NAME` = ?");
+                }
             }
             this.printSql(sql.toString());
             PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql.toString());
-            statement.setString(1, dbName);
+            int paramIndex = 1;
+            if (!polardbx) {
+                statement.setString(paramIndex++, dbName);
+            }
             if (StringUtil.isNotBlank(functionName)) {
-                statement.setString(2, functionName);
+                statement.setString(paramIndex++, functionName);
+                if (polardbx) {
+                    statement.setString(paramIndex++, "mysql." + functionName);
+                }
             }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -2573,7 +3124,8 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
             // 遍历结果集
             while (resultSet.next()) {
                 PolardbFunction function = new PolardbFunction();
-                String name = resultSet.getString("ROUTINE_NAME");
+                String rawName = resultSet.getString("ROUTINE_NAME");
+                String name = polardbx ? this.normalizePolardbxFunctionName(rawName) : rawName;
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
@@ -2742,6 +3294,15 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
         String routineName = entry.getRoutineName();
         String routineType = entry.getRoutineType();
         String dbName = this.scopeOf(database, schema);
+        // PolarDB-X 自定义函数存放在 mysql 库，元数据名称带 mysql. 前缀，且参数列表包含序号 0 的返回值行
+        boolean polardbxFunction = "FUNCTION".equalsIgnoreCase(routineType) && this.isPolardbxServer();
+        String paramSchema = dbName;
+        String paramRoutineName = routineName;
+        if (polardbxFunction) {
+            paramRoutineName = this.normalizePolardbxFunctionName(routineName);
+            paramSchema = "mysql";
+            paramRoutineName = "mysql." + paramRoutineName;
+        }
         try {
             Connection connection = this.connection(database, schema);
             String sql = """
@@ -2764,18 +3325,27 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
             List<PolardbRoutineParam> params = new ArrayList<>();
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, routineType);
-            statement.setString(2, dbName);
-            statement.setString(3, routineName);
+            statement.setString(2, paramSchema);
+            statement.setString(3, paramRoutineName);
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
+            boolean functionRoutine = "FUNCTION".equalsIgnoreCase(routineType);
             while (resultSet.next()) {
-                PolardbRoutineParam param = new PolardbRoutineParam();
-                // param.setType(resultSet.getString("DATA_TYPE"));
-                param.setName(resultSet.getString("PARAMETER_NAME"));
-                param.setMode(resultSet.getString("PARAMETER_MODE"));
-                param.setCollation(resultSet.getString("COLLATION_NAME"));
-                param.setCharset(resultSet.getString("CHARACTER_SET_NAME"));
-                param.setDtdIdentifier(resultSet.getString("DTD_IDENTIFIER"));
+                String paramName = resultSet.getString("PARAMETER_NAME");
+                String paramMode = resultSet.getString("PARAMETER_MODE");
+                // 函数序号 0 的返回值行 PARAMETER_NAME/PARAMETER_MODE 均为空：
+                // 不能直接丢弃，否则 DBFunction.setParams 无法拆出返回参数，
+                // 设计页返回类型不回显，保存时生成的 CREATE FUNCTION 缺少 RETURNS，
+                // PolarDB-X 会报 PXC-4500 ERR_PARSER（expect RETURNS）。
+                // 存储过程没有返回值行，空名行仍按非法入参跳过。
+                if (StringUtil.isBlank(paramName) && !functionRoutine) {
+                    continue;
+                }
+                PolardbRoutineParam param = buildRoutineParam(paramName, paramMode,
+                        resultSet.getString("DTD_IDENTIFIER"),
+                        resultSet.getString("DATA_TYPE"),
+                        resultSet.getString("CHARACTER_SET_NAME"),
+                        resultSet.getString("COLLATION_NAME"));
                 params.add(param);
             }
             IOUtil.close(resultSet);
@@ -2786,6 +3356,35 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * 将 INFORMATION_SCHEMA.PARAMETERS 的一行映射为例程参数。
+     * <p>
+     * 函数返回值行的名称与模式均为空，类型优先取带长度/精度的 {@code DTD_IDENTIFIER}，
+     * 其为空时回退到 {@code DATA_TYPE}，避免解析出空类型。
+     *
+     * @param name          参数名（返回值行为 null）
+     * @param mode          参数模式（返回值行为 null）
+     * @param dtdIdentifier 完整类型定义，如 {@code VARCHAR(32)}
+     * @param dataType      数据类型名，如 {@code VARCHAR}
+     * @param charset       字符集
+     * @param collation     排序规则
+     * @return 例程参数对象
+     */
+    static PolardbRoutineParam buildRoutineParam(String name, String mode, String dtdIdentifier,
+                                                 String dataType, String charset, String collation) {
+        PolardbRoutineParam param = new PolardbRoutineParam();
+        param.setName(name);
+        param.setMode(mode);
+        param.setCollation(collation);
+        param.setCharset(charset);
+        if (StringUtil.isNotBlank(dtdIdentifier)) {
+            param.setDtdIdentifier(dtdIdentifier);
+        } else if (StringUtil.isNotBlank(dataType)) {
+            param.setType(dataType);
+        }
+        return param;
     }
 
     // public PolardbFunction selectFunction(String dbName, String functionName) {
@@ -3037,6 +3636,9 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
             if (resultSet.next()) {
                 createDefinition = resultSet.getString("Create Function");
             }
+            if (this.isPolardbxServer()) {
+                createDefinition = this.normalizePolardbxFunctionDdl(createDefinition, dbName, functionName);
+            }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
             return createDefinition;
@@ -3092,21 +3694,37 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
         // }
         // return size;
         int size = 0;
+        boolean polardbx = this.isPolardbxServer();
         try {
             Connection connection = this.connection(database, schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        information_schema.ROUTINES
-                    WHERE
-                        ROUTINE_SCHEMA = ?
-                    AND
-                        ROUTINE_TYPE = 'FUNCTION';
-                    """;
+            String sql;
+            if (polardbx) {
+                // PolarDB-X 自定义函数为实例级，元数据在 mysql 库中
+                sql = """
+                        SELECT
+                            COUNT(*)
+                        FROM
+                            information_schema.ROUTINES
+                        WHERE
+                            ROUTINE_TYPE = 'FUNCTION';
+                        """;
+            } else {
+                sql = """
+                        SELECT
+                            COUNT(*)
+                        FROM
+                            information_schema.ROUTINES
+                        WHERE
+                            ROUTINE_SCHEMA = ?
+                        AND
+                            ROUTINE_TYPE = 'FUNCTION';
+                        """;
+            }
             this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, dbName);
+            if (!polardbx) {
+                statement.setString(1, dbName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             if (resultSet.next()) {

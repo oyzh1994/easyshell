@@ -1,5 +1,6 @@
-package cn.oyzh.easyshell.trees.db.object;
+package cn.oyzh.easyshell.trees.db.group;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBQueriesTreeItemValue;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;

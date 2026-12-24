@@ -34,6 +34,11 @@ import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
@@ -1244,6 +1249,95 @@ public class ShellPolardbTabPane extends RichTabPane implements FXEventListener,
                 }
             }
         });
+    }
+
+    /**
+     * 获取序列设计页。
+     *
+     * @param scope        作用域名
+     * @param sequenceName 序列名称
+     * @return 已打开的序列设计页，不存在时返回 null
+     */
+    private ShellDBSequenceDesignTab getSequenceDesignTab(String scope, String sequenceName) {
+        for (Tab tab : this.getTabs()) {
+            if (tab instanceof ShellDBSequenceDesignTab designTab
+                    && StringUtil.equalsIgnoreCase(designTab.scope(), scope)
+                    && (StringUtil.isBlank(sequenceName)
+                    ? StringUtil.isBlank(designTab.sequenceName())
+                    : StringUtil.equalsIgnoreCase(designTab.sequenceName(), sequenceName))) {
+                return designTab;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 序列设计事件。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceDesign(ShellDBSequenceDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellSequenceTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
+            return;
+        }
+        try {
+            String scope = target.schema() != null ? target.schema() : target.dbName();
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(scope, event.sequenceName());
+            if (tab == null) {
+                tab = new ShellDBSequenceDesignTab();
+                this.addTab(tab);
+                tab.init(event.data(), target);
+            }
+            this.select(tab);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 序列删除事件：关闭对应的设计页。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceDropped(ShellDBSequenceDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSequenceTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
+            return;
+        }
+        try {
+            String scope = target.schema() != null ? target.schema() : target.dbName();
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(scope, event.sequenceName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 序列重命名事件：原地刷新设计页。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceRenamed(ShellDBSequenceRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSequenceTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
+            return;
+        }
+        try {
+            String scope = target.schema() != null ? target.schema() : target.dbName();
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(scope, event.sequenceName());
+            if (tab != null) {
+                tab.reloadRenamed(event.getNewSequenceName());
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 
     /**

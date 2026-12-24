@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbHelper;
 import cn.oyzh.easyshell.polardb.object.PolardbColumn;
 import cn.oyzh.easyshell.polardb.object.PolardbEvent;
 import cn.oyzh.easyshell.polardb.object.PolardbFunction;
@@ -257,7 +258,8 @@ public class ShellPolardbDataDumpHandler extends DBDataDumpHandler {
                     String line4 = "delimiter ;;";
                     String line5 = ";;";
                     String line6 = "delimiter ;";
-                    String createDefinition = function.getCreateDefinition();
+                    // PolarDB-X 的 SHOW CREATE FUNCTION 带库限定名，去掉后才能按执行库落库
+                    String createDefinition = ShellPolardbHelper.unqualifyRoutineDdl(function.getCreateDefinition());
                     //                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, line4, createDefinition, line5, line6));
                     this.processedIncr();
@@ -288,7 +290,8 @@ public class ShellPolardbDataDumpHandler extends DBDataDumpHandler {
                     String line4 = "delimiter ;;";
                     String line5 = ";;";
                     String line6 = "delimiter ;";
-                    String createDefinition = procedure.getCreateDefinition();
+                    // PolarDB-X 的 SHOW CREATE PROCEDURE 带库限定名，去掉后才能按执行库落库
+                    String createDefinition = ShellPolardbHelper.unqualifyRoutineDdl(procedure.getCreateDefinition());
                     //                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropProcedure, line4, createDefinition, line5, line6));
                     this.processedIncr();

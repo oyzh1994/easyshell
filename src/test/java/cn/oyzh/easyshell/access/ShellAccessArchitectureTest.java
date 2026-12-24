@@ -38,7 +38,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;

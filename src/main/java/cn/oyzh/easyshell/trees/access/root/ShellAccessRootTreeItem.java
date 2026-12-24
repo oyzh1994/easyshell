@@ -18,7 +18,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;

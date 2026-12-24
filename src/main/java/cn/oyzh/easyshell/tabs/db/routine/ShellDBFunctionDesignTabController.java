@@ -437,7 +437,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         // 与 init 同理：doSave 会读取输入控件、弹输入框、回读函数并刷新树/参数表，
         // 全部属于 FX 线程操作；保存失败时尤其不能让后续 initInfo 在后台线程崩溃，
         // 否则 ORA-00955 提示会被 Not on FX application thread 级联异常淹没。
-        StageManager.showMask(this.getWindow(), () -> FXUtil.runWait(this::doSave));
+        StageManager.showMask(this.getWindow(), this::doSave);
     }
 
     private void doSave() {
@@ -449,6 +449,11 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                     MessageBox.error(validation, this.getWindow());
                     return;
                 }
+            }
+            String functionValidation = this.target.validateFunction(temp);
+            if (StringUtil.isNotBlank(functionValidation)) {
+                MessageBox.error(functionValidation, this.getWindow());
+                return;
             }
             if (this.newData) {
                 this.functionName = MessageBox.prompt(I18nHelper.pleaseInputFunctionName(), this.functionName, this.getWindow());

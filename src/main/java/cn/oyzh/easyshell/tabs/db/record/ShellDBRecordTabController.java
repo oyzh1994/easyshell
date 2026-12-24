@@ -7,7 +7,6 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
-import cn.oyzh.fx.db.record.DBRecordStatusColumn;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -19,13 +18,14 @@ import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
-import cn.oyzh.fx.plus.gui.page.PageBox;
-import cn.oyzh.fx.plus.gui.page.PageEvent;
-import cn.oyzh.fx.plus.gui.tabs.RichTabController;
+import cn.oyzh.fx.db.record.DBRecordStatusColumn;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import cn.oyzh.fx.plus.gui.page.PageBox;
+import cn.oyzh.fx.plus.gui.page.PageEvent;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
@@ -327,26 +327,37 @@ public class ShellDBRecordTabController extends RichTabController {
         if (!this.apply.isEnable()) {
             return;
         }
-        try {
-            List<DBRecord> created = new ArrayList<>();
-            List<DBRecord> changed = new ArrayList<>();
-            for (DBRecord record : new ArrayList<>(this.recordTable.getItems())) {
-                if (DBObjectList.isCreated(record)) {
-                    created.add(record);
-                } else if (DBObjectList.isChanged(record)) {
-                    changed.add(record);
-                }
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                this.doApply();
+                this.apply.disable();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
             }
-            // 自引用外键表批量新增时，子行可能排在父行前面；
-            // 先按可插入顺序落库，避免合法的同批父子记录被外键约束拒绝。
-            this.insertCreatedRecords(created);
-            for (DBRecord record : changed) {
-                this.updateRecord(record);
-                record.clearStatus();
+        });
+    }
+
+    /**
+     * 执行应用
+     *
+     * @throws Exception 异常
+     */
+    private void doApply() throws Exception {
+        List<DBRecord> created = new ArrayList<>();
+        List<DBRecord> changed = new ArrayList<>();
+        for (DBRecord record : new ArrayList<>(this.recordTable.getItems())) {
+            if (DBObjectList.isCreated(record)) {
+                created.add(record);
+            } else if (DBObjectList.isChanged(record)) {
+                changed.add(record);
             }
-            this.apply.disable();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        }
+        // 自引用外键表批量新增时，子行可能排在父行前面；
+        // 先按可插入顺序落库，避免合法的同批父子记录被外键约束拒绝。
+        this.insertCreatedRecords(created);
+        for (DBRecord record : changed) {
+            this.updateRecord(record);
+            record.clearStatus();
         }
     }
 

@@ -266,7 +266,9 @@ public class ShellMariadbConnManager extends DBConnManager {
         // 预设环境参数设置
         props.put("sslMode", this.config.isUseSSL() ? "verify-full" : "disable");
         int connectTimeout = Math.max(1, this.getConnectTimeout()) * 1000;
-        props.put("socketTimeout", String.valueOf(connectTimeout));
+        // 仅设置建连超时；socketTimeout 是连接上每次读取响应的超时时间，
+        // 若与 connectTimeout 绑定，任何执行超过 connectTimeout 的 SQL（慢查询、DDL 等锁等）都会报 Read timed out，
+        // 保持驱动默认的 0（不限制），需要限制时由用户通过环境参数显式配置
         props.put("connectTimeout", String.valueOf(connectTimeout));
         props.putAll(ShellMariadbHelper.DEFAULT_ENVIRONMENT);
 

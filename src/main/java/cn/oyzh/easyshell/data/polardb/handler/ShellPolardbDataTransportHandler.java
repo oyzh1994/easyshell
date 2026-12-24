@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.polardb.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.event.DBEventBase;
 import cn.oyzh.fx.db.event.DBEvent;
@@ -15,8 +16,10 @@ import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.table.DBTableBase;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbHelper;
 import cn.oyzh.easyshell.polardb.object.PolardbColumn;
 import cn.oyzh.easyshell.polardb.object.PolardbRecord;
 import cn.oyzh.easyshell.polardb.object.PolardbRecordPrimaryKey;
@@ -242,18 +245,34 @@ public class ShellPolardbDataTransportHandler extends DBDataTransportHandler<Str
     private void transportFunction(String functionName) throws Exception {
         try {
             this.checkInterrupt();
+            // 先读取源函数定义，再做目标端删除：PolarDB-X 的函数是实例级对象，
+            // 源/目标若在同一实例，目标端的删除会直接删掉源函数，导致后续 SHOW CREATE 报 ERR_UDF_NOT_FOUND
+            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.getDialect());
+            functionTarget.setDbName(this.sourceDatabase);
+            functionTarget.setSchema(null);
+            functionTarget.setName(functionName);
+            String createFunction = this.sourceClient.showCreateFunction(functionTarget);
+            if (StringUtil.isBlank(createFunction)) {
+                this.message("Skip Function " + functionName + " (no DDL in source catalog)");
+                this.processedIncr();
+                return;
+            }
+            // PolarDB-X 的 SHOW CREATE FUNCTION 带源库限定名，去掉后才能落到目标库
+            createFunction = ShellPolardbHelper.unqualifyRoutineDdl(createFunction);
+            // 目标端已存在相同定义时无需重建：同实例的 PolarDB-X 函数在源库和目标库本就是同一个对象
+            if (this.sameFunctionExistsOnTarget(functionName, createFunction)) {
+                this.message("Skip Function " + functionName + " (same definition exists on target)");
+                this.processedIncr();
+                return;
+            }
+
             // 删除函数
             this.targetClient.dropFunctionIfExists(this.targetClient.function(this.targetDatabase, null, functionName));
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
             // 创建函数
-            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.getDialect());
-            functionTarget.setDbName(this.sourceDatabase);
-            functionTarget.setSchema(null);
-            functionTarget.setName(functionName);
-            String createView = this.sourceClient.showCreateFunction(functionTarget);
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createFunction);
             this.message("Create Function " + functionName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -264,6 +283,28 @@ public class ShellPolardbDataTransportHandler extends DBDataTransportHandler<Str
             } else {
                 throw ex;
             }
+        }
+    }
+
+    /**
+     * 目标端是否已存在与源端定义相同的函数
+     *
+     * @param functionName 函数名称
+     * @param sourceDdl    已在源端读取的函数 DDL
+     * @return 是否已存在相同定义
+     */
+    private boolean sameFunctionExistsOnTarget(String functionName, String sourceDdl) {
+        try {
+            DBFunctionSelectParam param = new DBFunctionSelectParam(this.targetDatabase, null, functionName);
+            if (this.targetClient.selectFunction(param) == null) {
+                return false;
+            }
+            String targetDdl = this.targetClient.showCreateFunction(
+                    this.targetClient.function(this.targetDatabase, null, functionName));
+            return ShellPolardbHelper.sameRoutineDdl(sourceDdl, targetDdl);
+        } catch (Exception ex) {
+            // 目标端函数无法读取时按原有流程尝试删除并重建
+            return false;
         }
     }
 
@@ -286,7 +327,8 @@ public class ShellPolardbDataTransportHandler extends DBDataTransportHandler<Str
             procedureTarget.setDbName(this.sourceDatabase);
             procedureTarget.setSchema(null);
             procedureTarget.setName(procedureName);
-            String createView = this.sourceClient.showCreateProcedure(procedureTarget);
+            // PolarDB-X 的 SHOW CREATE PROCEDURE 带源库限定名，去掉后才能落到目标库
+            String createView = ShellPolardbHelper.unqualifyRoutineDdl(this.sourceClient.showCreateProcedure(procedureTarget));
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();

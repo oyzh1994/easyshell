@@ -20,7 +20,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTablesTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;

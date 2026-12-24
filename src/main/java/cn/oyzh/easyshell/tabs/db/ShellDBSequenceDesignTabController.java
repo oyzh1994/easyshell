@@ -10,6 +10,7 @@ import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -22,6 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
+import javafx.scene.layout.HBox;
 
 /**
  * 序列设计标签内容组件
@@ -93,6 +95,36 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
     private NumberTextField cacheSize;
 
     /**
+     * 最大值行。
+     */
+    @FXML
+    private HBox maxRow;
+
+    /**
+     * 最小值行。
+     */
+    @FXML
+    private HBox minRow;
+
+    /**
+     * 当前值行。
+     */
+    @FXML
+    private HBox currentRow;
+
+    /**
+     * 递增行。
+     */
+    @FXML
+    private HBox incrementRow;
+
+    /**
+     * 缓存行。
+     */
+    @FXML
+    private HBox cacheRow;
+
+    /**
      * 循环
      */
     @FXML
@@ -133,6 +165,11 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
      * 序列名称（新建时由用户输入）
      */
     private String sequenceName;
+
+    /**
+     * 当前表单对应的序列模型，用于按序列类型控制字段能力。
+     */
+    private DBSequence fieldSequence;
 
     /**
      * 初始化
@@ -217,11 +254,6 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
      */
     protected void initInfo() {
         this.initiating = true;
-        // ORDER 不是所有数据库都支持：隐藏并禁用，避免勾选后保存又被回读重置
-        boolean orderSupported = this.target.supportsSequenceOrder();
-        this.order.setVisible(orderSupported);
-        this.order.setManaged(orderSupported);
-        this.order.setDisable(!orderSupported);
         this.definition.setDialect(this.getDialect());
         this.preview.setDialect(this.getDialect());
         if (this.newData) {
@@ -250,26 +282,67 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
         this.currentVal.clear();
         this.cacheSize.clear();
         this.incrementBy.clear();
-        if (sequence == null) {
-            return;
+        this.fieldSequence = sequence;
+        if (sequence != null) {
+            if (sequence.getMinVal() != null) {
+                this.minVal.setValue(sequence.getMinVal());
+            }
+            if (sequence.getMaxVal() != null) {
+                this.maxVal.setValue(sequence.getMaxVal());
+            }
+            if (sequence.getCurrentVal() != null) {
+                this.currentVal.setValue(sequence.getCurrentVal());
+            }
+            if (sequence.getCacheSize() != null) {
+                this.cacheSize.setValue(sequence.getCacheSize());
+            }
+            if (sequence.getIncrementBy() != null) {
+                this.incrementBy.setValue(sequence.getIncrementBy());
+            }
+            this.order.selected(sequence.isOrder());
+            this.cycle.selected(sequence.isCycle());
+        } else {
+            this.order.selected(false);
+            this.cycle.selected(false);
         }
-        if (sequence.getMinVal() != null) {
-            this.minVal.setValue(sequence.getMinVal());
+        this.applyFieldSupport();
+    }
+
+    /**
+     * 按当前数据库和序列类型禁用不支持的字段。
+     * <p>
+     * 保留表单项位置，避免界面结构随序列类型跳动；禁用字段也不会在保存时组装成 DDL。
+     */
+    private void applyFieldSupport() {
+        this.configureRow(this.maxRow, this.supportsField(ShellSequenceTarget.SequenceField.MAX));
+        this.configureRow(this.minRow, this.supportsField(ShellSequenceTarget.SequenceField.MIN));
+        this.configureRow(this.currentRow, this.supportsField(ShellSequenceTarget.SequenceField.CURRENT));
+        this.configureRow(this.incrementRow, this.supportsField(ShellSequenceTarget.SequenceField.INCREMENT));
+        this.configureRow(this.cacheRow, this.supportsField(ShellSequenceTarget.SequenceField.CACHE));
+        this.cycle.setDisable(!this.supportsField(ShellSequenceTarget.SequenceField.CYCLE));
+        this.order.setDisable(!(this.target != null && this.target.supportsSequenceOrder()));
+    }
+
+    /**
+     * 禁用或启用整行表单。
+     *
+     * @param row       表单行
+     * @param supported 是否支持
+     */
+    private void configureRow(HBox row, boolean supported) {
+        if (row != null) {
+            row.setDisable(!supported);
         }
-        if (sequence.getMaxVal() != null) {
-            this.maxVal.setValue(sequence.getMaxVal());
-        }
-        if (sequence.getCurrentVal() != null) {
-            this.currentVal.setValue(sequence.getCurrentVal());
-        }
-        if (sequence.getCacheSize() != null) {
-            this.cacheSize.setValue(sequence.getCacheSize());
-        }
-        if (sequence.getIncrementBy() != null) {
-            this.incrementBy.setValue(sequence.getIncrementBy());
-        }
-        this.order.setSelected(sequence.isOrder());
-        this.cycle.setSelected(sequence.isCycle());
+    }
+
+    /**
+     * 当前表单模型是否支持指定字段。
+     *
+     * @param field 字段
+     * @return 是否支持
+     */
+    private boolean supportsField(ShellSequenceTarget.SequenceField field) {
+        return this.target != null && this.target.supportsSequenceField(this.fieldSequence, field);
     }
 
     /**
@@ -334,25 +407,28 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
      */
     private DBSequence tempData() {
         DBSequence temp = this.target.newSequence();
+        if (this.newData) {
+            this.target.applySequenceDefaults(temp);
+        }
         temp.setName(this.sequence == null ? null : this.sequence.getName());
         temp.setSchema(this.sequence == null ? null : this.sequence.getSchema());
-        if (!this.minVal.isBlank()) {
+        if (this.supportsField(ShellSequenceTarget.SequenceField.MIN) && !this.minVal.isBlank()) {
             temp.setMinVal(this.minVal.getValue());
         }
-        if (!this.maxVal.isBlank()) {
+        if (this.supportsField(ShellSequenceTarget.SequenceField.MAX) && !this.maxVal.isBlank()) {
             temp.setMaxVal(this.maxVal.getValue());
         }
-        if (!this.cacheSize.isBlank()) {
+        if (this.supportsField(ShellSequenceTarget.SequenceField.CACHE) && !this.cacheSize.isBlank()) {
             temp.setCacheSize(this.cacheSize.getValue());
         }
-        if (!this.currentVal.isBlank()) {
+        if (this.supportsField(ShellSequenceTarget.SequenceField.CURRENT) && !this.currentVal.isBlank()) {
             temp.setCurrentVal(this.currentVal.getValue());
         }
-        if (!this.incrementBy.isBlank()) {
+        if (this.supportsField(ShellSequenceTarget.SequenceField.INCREMENT) && !this.incrementBy.isBlank()) {
             temp.setIncrementBy(this.incrementBy.getValue());
         }
         temp.setOrder(this.target.supportsSequenceOrder() && this.order.isSelected());
-        temp.setCycle(this.cycle.isSelected());
+        temp.setCycle(this.supportsField(ShellSequenceTarget.SequenceField.CYCLE) && this.cycle.isSelected());
         return temp;
     }
 

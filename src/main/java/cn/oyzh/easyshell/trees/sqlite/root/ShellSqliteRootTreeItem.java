@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.root;
 
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;

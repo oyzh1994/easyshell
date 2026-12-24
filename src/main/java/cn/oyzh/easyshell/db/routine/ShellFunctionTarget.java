@@ -191,6 +191,42 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
     }
 
     /**
+     * 保存前校验函数公共字段（如返回类型）。
+     * <p>
+     * 校验发生在任何 DDL 执行之前，避免「先 DROP 再 CREATE」的修改链路因
+     * 缺少 RETURNS 等语法错误把原函数删除后无法重建。
+     *
+     * @param function 待保存函数
+     * @return 错误提示文案，{@code null} 表示通过
+     */
+    default String validateFunction(DBFunction function) {
+        return validateRequiredReturn(this.getDialect(), function);
+    }
+
+    /**
+     * MySQL 系函数必须声明返回类型：缺少 RETURNS 时 PolarDB-X/MySQL 解析器会直接报错
+     * （PolarDB-X 为 PXC-4500 ERR_PARSER，expect RETURNS）。
+     * <p>
+     * PostgreSQL 等方言允许仅用 OUT 参数或 RETURNS TABLE 表达返回结构，不在此校验内。
+     *
+     * @param dialect  方言
+     * @param function 待保存函数
+     * @return 错误提示文案，{@code null} 表示通过
+     */
+    static String validateRequiredReturn(DBDialect dialect, DBFunction function) {
+        if (dialect != DBDialect.MYSQL
+                && dialect != DBDialect.MARIADB
+                && dialect != DBDialect.POLARDB) {
+            return null;
+        }
+        DBRoutineParam returnParam = function == null ? null : function.getReturnParam();
+        if (returnParam == null || StringUtil.isBlank(returnParam.getType())) {
+            return "函数返回类型不能为空，请在“返回值”页签选择类型后再保存";
+        }
+        return null;
+    }
+
+    /**
      * 保存前规范化函数定义，承载方言特有修正
      *
      * @param function   待保存函数（参数列表需已写入）

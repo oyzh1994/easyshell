@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleTrigger;
 import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
 import cn.oyzh.easyshell.oracle.object.OracleView;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;

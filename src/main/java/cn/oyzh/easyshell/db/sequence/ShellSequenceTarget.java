@@ -44,11 +44,61 @@ public interface ShellSequenceTarget<C extends ShellBaseClient & DBClient> exten
     ShellDBSequencesTreeItem<?> getSequenceTypeChild();
 
     /**
+     * 序列高级表单字段。
+     */
+    enum SequenceField {
+
+        /**
+         * 最小值。
+         */
+        MIN,
+
+        /**
+         * 最大值。
+         */
+        MAX,
+
+        /**
+         * 当前值/起始值。
+         */
+        CURRENT,
+
+        /**
+         * 递增步长。
+         */
+        INCREMENT,
+
+        /**
+         * 缓存大小。
+         */
+        CACHE,
+
+        /**
+         * 循环选项。
+         */
+        CYCLE
+    }
+
+    /**
      * 是否支持 ORDER 选项
      *
      * @return 是否支持
      */
     default boolean supportsSequenceOrder() {
+        return true;
+    }
+
+    /**
+     * 当前序列是否支持指定高级字段。
+     * <p>
+     * 部分数据库的不同序列类型支持的字段不同，方言可按序列实例动态隐藏不支持的输入项，
+     * 避免用户填写后被服务端静默忽略。
+     *
+     * @param sequence 序列；新建场景可能为默认对象或 {@code null}
+     * @param field    表单字段
+     * @return 是否支持
+     */
+    default boolean supportsSequenceField(DBSequence sequence, SequenceField field) {
         return true;
     }
 

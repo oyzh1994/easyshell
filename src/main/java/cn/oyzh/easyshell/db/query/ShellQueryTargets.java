@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db.query;
 
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
@@ -92,7 +92,6 @@ import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryUtil;
-import cn.oyzh.easyshell.trees.jdbc.root.ShellJdbcRootTreeItem;
 import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;

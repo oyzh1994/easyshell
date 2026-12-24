@@ -1,0 +1,143 @@
+# PolarDB-X Docker 环境
+
+以下命令在 `docker/polardb` 目录执行。
+
+## 1. 镜像说明
+
+使用 PolarDB-X 2.4 开源版单机镜像 `polardbx/polardb-x:v2.4.2_5.4.19`（GalaxySQL CN `5.6.29-PXC-5.4.19-20250825`），通过本目录 `Dockerfile` 构建测试镜像 `easyshell/polardb-x:2.4.2`。
+
+- 默认基础镜像地址为阿里云官方开源镜像仓库（可匿名拉取、速度较快）：
+  `polardbx-opensource-registry.cn-beijing.cr.aliyuncs.com/polardbx/polardb-x:v2.4.2_5.4.19`
+- 如本机可访问 Docker Hub，可用 `POLARDB_IMAGE=polardbx/polardb-x:v2.4.2_5.4.19` 覆盖后构建：
+
+```bash
+# 直接构建（compose 会按 Dockerfile 的 ARG 默认值拉取阿里云仓库镜像）
+docker compose build
+
+# 或指定 Docker Hub 镜像
+POLARDB_IMAGE=polardbx/polardb-x:v2.4.2_5.4.19 docker compose build
+```
+
+说明：
+
+- 2.4.2 镜像布局与 2.1.0 完全不兼容：运行时目录为 `/home/polarx/polardbx/build/run`，镜像自带预初始化的 GMS/DN 数据（`run/polardbx-engine/data`）和已写好 `metaDbPasswd` 的 CN 配置（`run/polardbx-sql/conf/server.properties`），无需也不应再执行 2.1.0 的 `mysqld --initialize-insecure` / `init_cn_metadata` 流程。
+- 2.4.2 的 CN 启动依赖 CDC（`run/polardbx-cdc/polardbx-binlog.standalone`）：只启动 GMS + CN 时 CN 会卡在 `cdc system tables are not ready yet, will sleep and retry`，必须同时启动 CDC 守护进程（首次启动 CDC 还要执行 Flyway 元数据迁移，约 2~3 分钟）。
+- 官方入口 `entrypoint.sh` 每次启动都会执行 `sudo chown -R polarx:polarx /home/polarx/polardbx/build`（在 overlay 上极慢且无日志）且不做就绪等待。本目录 `start.sh` 已改为：
+  1. 清理残留 `mysql.sock.lock`、`tddl.pid` 等；
+  2. 启动 GMS/DN 并等待 4886 可连接；
+  3. 将 `polardbx_root` 的密码哈希同步为 `123456`（见下）；
+  4. 启动 GalaxySQL CN（按 `mem_size` 控制堆大小，默认 1024 → `-Xms512m -Xmx512m`）与 CDC；
+  5. 等待 CN 8527 可登录且 `@@read_only=0`；
+  6. 首次启动（数据卷内没有 `.easyshell-initialized` 标记）时自动导入 `/opt/easyshell/init.sql`。
+
+### 关于 polardbx_root 密码
+
+2.4.2 官方镜像预置的 `polardbx_root` 密码哈希对应一个未知明文（且本地 127.0.0.1 连接会跳过密码校验，容易误以为可远程登录），从宿主机通过端口映射连接时会报 `Access denied ... because password is not correct`。`polardbx_root` 是保留的高权限账号，不支持用 SQL `ALTER USER` / `SET PASSWORD` 修改。
+
+`start.sh` 在每次启动 CN 前直接从 GMS 元数据表 `polardbx_meta_db_polardbx.user_priv` 把 `polardbx_root` 的密码哈希同步为 `123456` 的 SHA1，然后再启动 CN，因此宿主机与 EasyShell 可继续用 `polardbx_root / 123456` 连接。
+
+### 数据卷与 2.1.0 升级说明
+
+2.4.2 使用新的命名卷（不与旧 2.1.0 的 `easyshell-polardb-data` 混用，旧卷可直接删除）：
+
+| 卷名 | 容器内路径 | 内容 |
+| --- | --- | --- |
+| `easyshell-polardb-gms-data` | `/home/polarx/polardbx/build/run/polardbx-engine/data` | GMS/DN 数据、`my.cnf`、初始化标记 `.easyshell-initialized` |
+| `easyshell-polardb-cn-conf` | `/home/polarx/polardbx/build/run/polardbx-sql/conf` | `server.properties`、`logback.xml` |
+| `easyshell-polardb-logs` | `/home/polarx/logs` | CDC/CN 运行日志 |
+| `easyshell-polardb-binlog` | `/home/polarx/binlog` | CDC binlog 文件 |
+| `easyshell-polardb-env` | `/home/polarx/env` | CDC 运行期环境文件 |
+
+仅挂载这几个状态目录，不把 3GB+ 的 `run` 程序目录整体复制进命名卷。`docker compose down` 后再 `up -d`（不带 `-v`）会复用数据卷，不会重复导入 `init.sql`。
+
+## 2. 启动（首次自动导入测试对象）
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+首次启动流程：等待 GMS 完成 InnoDB/XA 恢复（约 1~2 分钟）→ 同步 `polardbx_root` 密码哈希 → 启动 CN 与 CDC（CDC 首次执行 Flyway 迁移）→ 等待 CN 可写（约 1~2 分钟）→ 首次自动导入 `/opt/easyshell/init.sql`。首次启动总耗时约 4~6 分钟，日志末尾出现 `PolarDB-X 启动完成` 即就绪：
+
+```bash
+docker logs -f easyshell-polardb
+```
+
+- 入口脚本为 `start.sh`，初始化 SQL 为 `init.sql`，二者在构建期打入 `/opt/easyshell/`。
+- `init.sql` 首次启动自动执行一次；需要重新导入时手动执行（脚本自身幂等，但序列不支持 `DROP SEQUENCE IF EXISTS`，手动导入前先尝试删除序列）：
+
+```bash
+docker exec easyshell-polardb bash -c '
+  M=/home/polarx/polardbx/build/run/polardbx-engine/u01/mysql/bin/mysql
+  $M --host=127.0.0.1 --port=8527 --user=polardbx_root --password=123456 -e "USE demo; DROP SEQUENCE seq_object_id" 2>/dev/null || true
+  $M --host=127.0.0.1 --port=8527 --user=polardbx_root --password=123456 --default-character-set=utf8mb4 < /opt/easyshell/init.sql
+'
+```
+
+- 资源要求：建议 Docker 至少 2 核 CPU、4GB 内存，compose 已设置 `shm_size: 1g`；可用环境变量 `POLARDB_MEM_SIZE`（默认 1024）调整 CN 堆（1024 → 512m，2048 → 1024m）。只对外暴露 CN 的 `33308:8527`，GMS 4886 仅在容器内使用。
+
+### 2.4.2（CN 5.4.19）对象能力实测
+
+| 对象/能力 | 是否支持 | 说明 |
+| --- | --- | --- |
+| 表、索引、视图、样例数据 | 支持 | `init.sql` 已包含 |
+| 存储过程 | 支持 | CN 5.4.15+；`init.sql` 提供 `sp_noop`、`sp_reset_status` |
+| 自定义函数 | 支持 | CN 5.4.16+；PolarDB-X 中为实例级对象，实际存放在 `mysql` 库，元数据名形如 `mysql.fn_add`，可用 `` `demo`.`fn_add` `` 创建/调用；`init.sql` 提供 `fn_add`、`fn_label` |
+| 序列 | 支持 | `CREATE/SHOW SEQUENCES/NEXTVAL/ALTER/DROP SEQUENCE` 可用；不支持 `SHOW CREATE SEQUENCE`、`information_schema.sequences`、`SHOW SEQUENCES LIKE/WHERE`、`DROP SEQUENCE IF EXISTS`；`init.sql` 提供 `seq_object_id` |
+| 触发器 | 不支持 | `CREATE TRIGGER` 报 `PXC-4500[ERR_PARSER]: do not support create trigger`；EasyShell 对 PolarDB-X 不显示触发器分组 |
+| 事件 | 不支持 | `CREATE EVENT` 不持久化，`SHOW EVENTS` 为空；EasyShell 对 PolarDB-X 不显示事件分组 |
+| 外键 | 不支持 | `PXC-4500[ERR_PARSER]: Do not support foreign key` |
+| 生成列 / CHECK 约束 | 不支持 | 与 2.1.0 相同 |
+
+## 3. 连接
+
+```text
+主机：127.0.0.1
+端口：33308
+数据库：demo
+用户：polardbx_root
+密码：123456
+```
+
+JDBC URL：
+
+```text
+jdbc:mysql://127.0.0.1:33308/demo?useSSL=false&allowPublicKeyRetrieval=true
+```
+
+说明：CN 版本号为 `5.6.29-PXC-5.4.19-20250825`，EasyShell 接入走 MySQL 协议专用包，版本识别为 PolarDB-X，视图/特性支持判定按 CN 版本自动降级。
+
+## 4. 验证
+
+```bash
+docker exec easyshell-polardb bash -c '
+  M=/home/polarx/polardbx/build/run/polardbx-engine/u01/mysql/bin/mysql
+  $M --host=127.0.0.1 --port=8527 --user=polardbx_root --password=123456 -D demo -e "
+    SELECT VERSION();
+    SELECT COUNT(*) AS object_count FROM object_test;
+    SELECT COUNT(*) AS view_count FROM v_object_test;
+    SELECT COUNT(*) AS complex_count FROM complex_types;
+    SHOW PROCEDURE STATUS WHERE Db=\"demo\";
+    SHOW FUNCTION STATUS;
+    SHOW SEQUENCES;
+    SELECT fn_add(2, 3) AS add_result, fn_label(\"abc\") AS label_result;
+    CALL sp_noop();
+  "
+'
+```
+
+预期结果：`VERSION()=5.6.29-PXC-5.4.19-20250825`、`object_count=6`、`view_count=5`、`complex_count=1`；过程 2 个（`sp_noop`、`sp_reset_status`）；函数 2 个（`mysql.fn_add`、`mysql.fn_label`）；序列 1 个（`seq_object_id`）；`add_result=5`、`label_result=ABC`。
+
+说明：查询该库视图时请带 `-D demo` 或先 `USE demo`，直接跨库 `SELECT ... FROM demo.v_object_test` 在 PolarDB-X 上会报 `PXC-4618 No database selected`。
+
+## 5. 清理与重建
+
+```bash
+# 停止并删除容器、网络（保留数据卷）
+docker compose -f docker-compose.yml down
+
+# 彻底删除容器、网络与 2.4.2 数据卷（下次启动重新初始化并导入 init.sql）
+docker compose -f docker-compose.yml down -v
+
+# 旧 2.1.0 的数据卷（如不再需要可手动删除）
+docker volume rm easyshell-polardb-data
+```

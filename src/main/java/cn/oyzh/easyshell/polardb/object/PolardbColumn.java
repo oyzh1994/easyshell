@@ -128,6 +128,9 @@ public class PolardbColumn extends ShellDBColumnBase implements DBColumn, Object
      * @return 字段类型
      */
     private String parseType(String type) {
+        // PolarDB-X 对部分列（如视图列）返回的类型串会在逗号/括号周围带空格，如 "decimal(18, 2)"，
+        // 统一 trim 后再解析，避免 Integer.parseInt 因空白字符抛 NumberFormatException
+        type = type.trim();
         if (!type.contains("(") && !type.contains(" ")) {
             return type;
         }
@@ -145,16 +148,16 @@ public class PolardbColumn extends ShellDBColumnBase implements DBColumn, Object
             return type;
         }
 
-        String _type = type.substring(0, type.indexOf("("));
-        String sub1 = type.substring(type.indexOf("(") + 1, type.lastIndexOf(")"));
+        String _type = type.substring(0, type.indexOf("(")).trim();
+        String sub1 = type.substring(type.indexOf("(") + 1, type.lastIndexOf(")")).trim();
         this.setType(_type);
         // 枚举
         if (this.supportEnum()) {
             this.setValue(sub1);
         } else if (sub1.contains(",")) {// 小数
             String[] arr = sub1.split(",");
-            this.setSize(Integer.parseInt(arr[0]));
-            this.setDigits(Integer.parseInt(arr[1]));
+            this.setSize(Integer.parseInt(arr[0].trim()));
+            this.setDigits(Integer.parseInt(arr[1].trim()));
         } else {// 整数
             this.setSize(Integer.parseInt(sub1));
         }
@@ -209,20 +212,21 @@ public class PolardbColumn extends ShellDBColumnBase implements DBColumn, Object
      * @param columnExtra 字段额外信息
      */
     public void initColumn(String columnType, String columnExtra) {
+        columnType = columnType.trim();
         if (!columnType.contains("(") && !columnType.contains(" ")) {
             this.setType(columnType.toUpperCase(Locale.ROOT));
         } else if (!columnType.contains("(")) {
             this.setType(columnType.toUpperCase(Locale.ROOT));
         } else {
-            String type = columnType.substring(0, columnType.indexOf("("));
+            String type = columnType.substring(0, columnType.indexOf("(")).trim();
             this.setType(type.toUpperCase(Locale.ROOT));
-            String sub1 = columnType.substring(columnType.indexOf("(") + 1, columnType.lastIndexOf(")"));
+            String sub1 = columnType.substring(columnType.indexOf("(") + 1, columnType.lastIndexOf(")")).trim();
             if (this.supportEnum()) {
                 this.setValue(sub1);
             } else if (sub1.contains(",")) {
                 String[] arr = sub1.split(",");
-                this.setSize(Integer.parseInt(arr[0]));
-                this.setDigits(Integer.parseInt(arr[1]));
+                this.setSize(Integer.parseInt(arr[0].trim()));
+                this.setDigits(Integer.parseInt(arr[1].trim()));
             } else {
                 this.setSize(Integer.parseInt(sub1));
             }

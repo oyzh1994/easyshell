@@ -114,6 +114,16 @@ public class ShellViewDefinitionUtilTest {
     }
 
     /**
+     * 直接投影且无 AS 别名（PolarDB-X 的 VIEW_DEFINITION 形式）
+     */
+    @Test
+    public void columnAliasOfDirectProjection() {
+        String definition = "select `db`.`t`.`id`,`db`.`t`.`name` from `db`.`t`";
+        assertEquals("id", ShellViewDefinitionUtil.columnAlias(definition, "id"));
+        assertEquals("name", ShellViewDefinitionUtil.columnAlias(definition, "name"));
+    }
+
+    /**
      * 表达式里的字符串常量带逗号：不能误判成简单投影
      */
     @Test

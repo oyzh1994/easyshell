@@ -1,21 +1,26 @@
 package cn.oyzh.easyshell.trees.polardb.database;
 
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardb.generator.sequence.PolardbSequenceAlertSqlGenerator;
+import cn.oyzh.easyshell.polardb.generator.sequence.PolardbSequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.polardb.object.PolardbDatabase;
 import cn.oyzh.easyshell.polardb.object.PolardbFunction;
 import cn.oyzh.easyshell.polardb.object.PolardbIndex;
 import cn.oyzh.easyshell.polardb.object.PolardbProcedure;
+import cn.oyzh.easyshell.polardb.object.PolardbSequence;
 import cn.oyzh.easyshell.polardb.object.PolardbTable;
 import cn.oyzh.easyshell.polardb.object.PolardbTrigger;
 import cn.oyzh.easyshell.polardb.object.PolardbView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
@@ -25,9 +30,15 @@ import cn.oyzh.easyshell.trees.polardb.terminal.ShellPolardbTerminalTreeItem;
 import cn.oyzh.easyshell.trees.polardb.view.ShellPolardbViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.polardb.ShellPolardbViewFactory;
+import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.view.DBView;
@@ -49,7 +60,7 @@ import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellPolardbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBScopeTreeItemValue, PolardbDatabase, ShellPolardbClient, ShellPolardbRootTreeItem> {
+public class ShellPolardbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBScopeTreeItemValue, PolardbDatabase, ShellPolardbClient, ShellPolardbRootTreeItem> implements ShellSequenceTarget<ShellPolardbClient> {
 
     /**
      * 构造数据库节点
@@ -70,10 +81,17 @@ public class ShellPolardbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
         items.add(new ShellDBTablesTreeItem<ShellPolardbClient>(this.getTreeView()));
         items.add(new ShellDBViewsTreeItem<ShellPolardbClient>(this.getTreeView()));
         items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        // PolarDB-X 不支持触发器（CREATE TRIGGER 报 ERR_PARSER: do not support create trigger），不展示触发器分组
+        if (!this.client().isPolardbxServer()) {
+            items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        }
         items.add(new ShellDBFunctionsTreeItem<ShellPolardbClient>(this.getTreeView()));
         items.add(new ShellDBProceduresTreeItem<ShellPolardbClient>(this.getTreeView()));
-        items.add(new ShellDBEventsTreeItem<ShellPolardbClient>(this.getTreeView()));
+        items.add(new ShellDBSequencesTreeItem<ShellPolardbClient>(this.getTreeView()));
+        // PolarDB-X 不支持事件（CREATE EVENT 不持久化），不展示事件分组
+        if (this.client().isSupportFeature(DBFeature.EVENT)) {
+            items.add(new ShellDBEventsTreeItem<ShellPolardbClient>(this.getTreeView()));
+        }
         items.add(new ShellDBQueriesTreeItem<ShellPolardbClient>(this.getTreeView()));
         items.add(new ShellPolardbTerminalTreeItem(this.getTreeView()));
         return items;
@@ -82,6 +100,23 @@ public class ShellPolardbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
     @Override
     public void editDB() {
         ShellPolardbViewFactory.databaseUpdate(this.value(), this.parent());
+    }
+
+    /**
+     * 视图高级特性面板 FXML 路径
+     * <p>
+     * PolarDB-X 服务端会忽略视图的 ALGORITHM、DEFINER、SQL SECURITY、CHECK OPTION
+     * （建视图/改视图后元数据仍是 DEFINER / NONE，定义者也是当前连接用户），
+     * 隐藏高级特性页签，避免出现「能编辑却保存不上」的假象。
+     *
+     * @return FXML 路径；PolarDB-X 返回 null 不展示高级特性页签
+     */
+    @Override
+    public String viewAdvancedFxml() {
+        if (this.client().isPolardbxServer()) {
+            return null;
+        }
+        return super.viewAdvancedFxml();
     }
 
     /**
@@ -139,6 +174,78 @@ public class ShellPolardbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
     @Override
     public DBTrigger newTrigger() {
         return new PolardbTrigger();
+    }
+
+    @Override
+    public DBSequence newSequence() {
+        PolardbSequence sequence = new PolardbSequence();
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.dbName());
+        return sequence;
+    }
+
+    /**
+     * PolarDB-X 序列不支持 ORDER 选项。
+     *
+     * @return 是否支持
+     */
+    @Override
+    public boolean supportsSequenceOrder() {
+        return false;
+    }
+
+    @Override
+    public void applySequenceDefaults(DBSequence sequence) {
+        if (this.client().isPolardbxServer() && sequence instanceof PolardbSequence polarSequence) {
+            polarSequence.setSequenceType(PolardbSequence.TYPE_GROUP);
+        }
+    }
+
+    @Override
+    public boolean supportsSequenceField(DBSequence sequence, SequenceField field) {
+        if (!this.client().isPolardbxServer()) {
+            return true;
+        }
+        String type = this.sequenceType(sequence);
+
+        // TIME 序列不支持 START/INCREMENT/MAX/CYCLE 等直接修改；类型转换不在当前设计页提供。
+        if (PolardbSequence.TYPE_TIME.equalsIgnoreCase(type)) {
+            return false;
+        }
+
+        boolean simple = this.isSimpleSequenceType(type);
+        return switch (field) {
+            // GROUP 的 VALUE 是步长块分配水位，START WITH 仅为指导值，不能按普通序列精确改写；
+            // 仅 SIMPLE/NEW 的 START WITH 会立即决定下一次取值。
+            case CURRENT, INCREMENT, MAX, CYCLE -> simple;
+            // PolarDB-X 官方 GROUP/SIMPLE 语法及 SHOW SEQUENCES 均不提供 MINVALUE/CACHE。
+            case MIN, CACHE -> false;
+        };
+    }
+
+    private String sequenceType(DBSequence sequence) {
+        String type = sequence instanceof PolardbSequence polarSequence
+                ? polarSequence.getSequenceType()
+                : PolardbSequence.TYPE_GROUP;
+        if (type == null || type.isBlank()) {
+            return PolardbSequence.TYPE_GROUP;
+        }
+        return type;
+    }
+
+    private boolean isSimpleSequenceType(String type) {
+        return PolardbSequence.TYPE_NEW.equalsIgnoreCase(type)
+                || PolardbSequence.TYPE_SIMPLE.equalsIgnoreCase(type);
+    }
+
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        return DBSequenceCreateSqlGenerator.generateSqlSingle(param, PolardbSequenceCreateSqlGenerator.class);
+    }
+
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return DBSequenceAlertSqlGenerator.generateSqlSingle(param, PolardbSequenceAlertSqlGenerator.class);
     }
 }
 

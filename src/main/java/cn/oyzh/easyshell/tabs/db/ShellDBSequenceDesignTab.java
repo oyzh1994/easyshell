@@ -75,7 +75,11 @@ public class ShellDBSequenceDesignTab extends RichTab {
      */
     public String scope() {
         ShellSequenceTarget<?> target = this.target();
-        return target == null ? null : target.schema();
+        if (target == null) {
+            return null;
+        }
+        // 库级方言没有模式维度，标题与标签查找回退到库名
+        return target.schema() != null ? target.schema() : target.dbName();
     }
 
     /**

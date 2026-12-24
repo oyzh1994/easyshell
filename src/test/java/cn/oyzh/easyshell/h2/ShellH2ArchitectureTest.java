@@ -23,7 +23,7 @@ import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBQueriesTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;

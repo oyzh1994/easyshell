@@ -29,7 +29,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;

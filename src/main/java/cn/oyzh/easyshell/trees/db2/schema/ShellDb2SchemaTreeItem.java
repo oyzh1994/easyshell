@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.db2.object.Db2Trigger;
 import cn.oyzh.easyshell.db2.object.Db2TypeDefinition;
 import cn.oyzh.easyshell.db2.object.Db2View;
 //import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;

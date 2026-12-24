@@ -1,14 +1,18 @@
 package cn.oyzh.easyshell.controller.polardb.database;
 
+import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.polardb.ShellPolardbCollationComboBox;
 import cn.oyzh.easyshell.polardb.object.PolardbDatabase;
 import cn.oyzh.easyshell.trees.polardb.root.ShellPolardbRootTreeItem;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.gui.button.SubmitButton;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -49,15 +53,29 @@ public class ShellPolardbDatabaseAddController extends StageController {
     private ShellPolardbCollationComboBox collation;
 
     /**
+     * 提交按钮
+     */
+    @FXML
+    private SubmitButton addButton;
+
+    /**
      * db连接节点
      */
     private ShellPolardbRootTreeItem connectItem;
+
+    /**
+     * 是否正在创建
+     */
+    private boolean creating;
 
     /**
      * 添加db库
      */
     @FXML
     private void add() {
+        if (this.creating) {
+            return;
+        }
         try {
             // 检查库名称
             if (!this.name.validate()) {
@@ -75,11 +93,41 @@ public class ShellPolardbDatabaseAddController extends StageController {
                 database.setCharset(this.charset.getSelectedItem());
                 database.setCollation(this.collation.getSelectedItem());
             }
-            this.connectItem.createDatabase(database);
-            ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
-            this.closeWindow();
+            // PolarDB-X 的建库 DDL 可能耗时数十秒，放到后台执行，避免阻塞界面
+            this.creating = true;
+            this.addButton.setDisable(true);
+            if (this.addButton.getGraphic() instanceof SVGGlyph glyph) {
+                glyph.startWaiting();
+            }
+            ThreadUtil.startVirtual(() -> {
+                try {
+                    this.connectItem.createDatabase(database);
+                    FXUtil.runLater(() -> {
+                        this.creating = false;
+                        ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
+                        this.closeWindow();
+                    });
+                } catch (Exception ex) {
+                    FXUtil.runLater(() -> {
+                        this.resetAddState();
+                        MessageBox.exception(ex, this.getWindow());
+                    });
+                }
+            });
         } catch (Exception ex) {
+            this.resetAddState();
             MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 恢复添加按钮状态
+     */
+    private void resetAddState() {
+        this.creating = false;
+        this.addButton.setDisable(false);
+        if (this.addButton.getGraphic() instanceof SVGGlyph glyph) {
+            glyph.stopWaiting();
         }
     }
 

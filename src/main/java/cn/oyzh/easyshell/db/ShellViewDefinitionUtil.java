@@ -99,6 +99,14 @@ public final class ShellViewDefinitionUtil {
         if (matcher.find()) {
             return unquote(matcher.group(1));
         }
+        // PolarDB-X 的 VIEW_DEFINITION 不做别名规范化，直接投影字段时不会输出 AS，
+        // 此时视图字段名就是基表字段名；要求该字段是 SELECT 列表中的完整投影项（前面是 SELECT 或逗号，
+        // 后面是逗号或 FROM），避免误匹配表达式或别名中的同名字段
+        Pattern directPattern = Pattern.compile("(?is)(?:\\bselect\\s+|,\\s*)(?:`(?:[^`]|``)*+`\\s*\\.\\s*)*+`"
+                + Pattern.quote(quotedSource) + "`\\s*(?=,|FROM\\b)");
+        if (directPattern.matcher(definition).find()) {
+            return sourceColumn;
+        }
         return null;
     }
 

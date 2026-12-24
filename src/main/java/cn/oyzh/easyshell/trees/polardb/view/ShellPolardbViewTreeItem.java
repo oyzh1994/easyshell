@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.trees.polardb.view;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbHelper;
 import cn.oyzh.easyshell.polardb.object.PolardbView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -69,6 +71,33 @@ public class ShellPolardbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTre
     @Override
     protected void dropObject() {
         this.dbItem().dropView(this.value());
+    }
+
+    /**
+     * 记录查询是否只读
+     *
+     * @return 只读返回 true
+     */
+    @Override
+    protected boolean recordReadonly() {
+        return !this.isUpdatable();
+    }
+
+    /**
+     * 记录写入的目标表名称
+     * <p>
+     * PolarDB-X 不支持直接在视图上 INSERT/UPDATE/DELETE，且 IS_UPDATABLE 恒为 NO；
+     * 对「单表 + 简单字段投影」的视图，按视图定义把写入映射到基础表。
+     *
+     * @return 写入目标表名称
+     */
+    @Override
+    protected String writeTableName() {
+        String baseTable = ShellPolardbHelper.updatableViewBaseTable(this.value().getDefinition());
+        if (StringUtil.isNotBlank(baseTable)) {
+            return baseTable;
+        }
+        return super.writeTableName();
     }
 
     // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。

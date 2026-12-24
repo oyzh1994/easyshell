@@ -21,6 +21,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - 人大金仓 KingbaseES：`kingbase/docker.txt`（Compose：`kingbase/docker-compose.yml`，初始化脚本：`kingbase/init.sql`）
 - openGauss：`opengauss/docker.txt`（Compose：`opengauss/docker-compose.yml`，初始化脚本：`opengauss/init.sql`）
 - OceanBase CE：`oceanbase/docker.txt`（Compose：`oceanbase/docker-compose.yml`，初始化脚本：`oceanbase/init.sql`）
+- PolarDB：`polardb/docker.txt`（PolarDB-X 2.4 开源版，MySQL 协议，Compose：`polardb/docker-compose.yml`，入口脚本：`polardb/start.sh`，初始化脚本：`polardb/init.sql`）
 - TiDB：`tidb/docker.txt`（Compose：`tidb/docker-compose.yml`，MySQL 协议，初始化脚本：`tidb/init.sql`）
 - ClickHouse：`clickhouse/docker.txt`（Compose：`clickhouse/docker-compose.yml`，HTTP/JDBC 端口 18123，初始化脚本：`clickhouse/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
@@ -41,7 +42,7 @@ Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。Microsoft Access 为单
 （经 EasyShell 视图设计页写入 MSysQueries，UCanAccess 不支持 SQL `CREATE VIEW`），触发器/函数/过程/序列/事件/独立类型均省略；
 `init.sql` 面向新建空库执行，重复初始化需删除 `.accdb` 文件或先删表（UCanAccess 的 `DROP TABLE IF EXISTS` 对已存在表清理不彻底）。
 已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
-KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。Apache Derby 为嵌入式引擎，无容器。
+KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。PolarDB-X 的 compose 通过 `polardb/Dockerfile` 将 `start.sh`、`init.sql` 打入镜像，首次启动自动完成 GMS/CN 初始化并导入 `init.sql`（见 `polardb/docker.txt`）。Apache Derby 为嵌入式引擎，无容器。
 
 所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、SQL Server、DB2、Oracle 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。

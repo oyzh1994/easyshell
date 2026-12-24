@@ -46,7 +46,7 @@
         </VBox.margin>
     </ShellPolardbCollationComboBox>
     <FXHBox flexWidth="100%">
-        <SubmitButton onAction="#add" text="%base.add">
+        <SubmitButton fx:id="addButton" onAction="#add" text="%base.add">
             <HBox.margin>
                 <Insets left="30" top="15"/>
             </HBox.margin>

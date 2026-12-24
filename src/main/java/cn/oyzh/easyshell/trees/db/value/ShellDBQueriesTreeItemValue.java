@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.trees.db.value;
 
-import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBQueriesTreeItem;
 import cn.oyzh.fx.plus.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;

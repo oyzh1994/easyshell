@@ -6,6 +6,7 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellViewDefinitionUtil;
 import cn.oyzh.easyshell.polardb.object.PolardbColumn;
+import cn.oyzh.easyshell.util.access.ShellAccessViewUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,6 +25,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * PolarDB工具类
@@ -101,6 +104,54 @@ public class ShellPolardbHelper {
     //}
 
     /**
+     * 从视图定义识别可更新视图的基础表。
+     * <p>
+     * PolarDB-X 的 information_schema.VIEWS.IS_UPDATABLE 恒为 NO，不能作为可更新依据；
+     * 对「单表 + 简单字段投影」的视图，按基础表判定为可更新，写入时改写到基础表。
+     *
+     * @param definition 视图定义
+     * @return 基础表名；不可更新或无法识别时返回 null
+     */
+    public static String updatableViewBaseTable(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return null;
+        }
+        return ShellAccessViewUtil.updatableTable(definition);
+    }
+
+    /**
+     * 从数据库查询视图定义并识别可更新视图的基础表
+     *
+     * @param connection 数据库连接
+     * @param dbName     库名称
+     * @param viewName   视图名称
+     * @return 基础表名；不可更新或无法识别时返回 null
+     * @throws Exception 异常
+     */
+    public static String updatableViewBaseTable(Connection connection, String dbName, String viewName) throws Exception {
+        String sql = """
+                SELECT
+                    `VIEW_DEFINITION`
+                FROM
+                    information_schema.`VIEWS`
+                WHERE
+                    `TABLE_SCHEMA` = ?
+                AND
+                    `TABLE_NAME` = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, dbName);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return updatableViewBaseTable(resultSet.getString("VIEW_DEFINITION"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * 视图是否可更新
      *
      * @param connection 数据库连接
@@ -112,7 +163,8 @@ public class ShellPolardbHelper {
     public static boolean isViewUpdatable(Connection connection, String dbName, String viewName) throws Exception {
         String sql = """
                 SELECT
-                    `IS_UPDATABLE`
+                    `IS_UPDATABLE`,
+                    `VIEW_DEFINITION`
                 FROM
                     information_schema.`VIEWS`
                 WHERE
@@ -120,18 +172,69 @@ public class ShellPolardbHelper {
                 AND
                     `TABLE_NAME` = ?
                 """;
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, dbName);
-        statement.setString(2, viewName);
-        // 执行SQL查询并获取结果集
-        ResultSet resultSet = statement.executeQuery();
-        String isUpdatable = "";
-        if (resultSet.next()) {
-            isUpdatable = resultSet.getString("IS_UPDATABLE");
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, dbName);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    String isUpdatable = resultSet.getString("IS_UPDATABLE");
+                    if (StringUtil.equalsIgnoreCase(isUpdatable, "YES")) {
+                        return true;
+                    }
+                    // IS_UPDATABLE 恒为 NO 时按视图定义兜底
+                    return updatableViewBaseTable(resultSet.getString("VIEW_DEFINITION")) != null;
+                }
+            }
         }
-        IOUtil.close(resultSet);
-        IOUtil.close(statement);
-        return StringUtil.equalsIgnoreCase(isUpdatable, "YES");
+        return false;
+    }
+
+    /**
+     * 创建过程/函数语句的对象名定位：CREATE [DEFINER = user@host] PROCEDURE|FUNCTION [库名.]对象名
+     */
+    private static final Pattern ROUTINE_NAME_PATTERN = Pattern.compile(
+            "(?i)(\\bCREATE\\s+(?:DEFINER\\s*=\\s*\\S+\\s+)?(?:PROCEDURE|FUNCTION)\\s+)"
+                    + "(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)\\s*\\.\\s*"
+                    + "(`(?:``|[^`])++`|[A-Za-z0-9_$]+)");
+
+    /**
+     * 去掉创建过程/函数语句中对象名的库限定前缀。
+     * <p>
+     * PolarDB-X 的 SHOW CREATE PROCEDURE / SHOW CREATE FUNCTION 返回的对象名带库限定，
+     * 例如 {@code CREATE PROCEDURE `demo`.`sp_noop` ()}。这种 DDL 直接写入转储文件或用于
+     * 跨库传输时，执行后过程仍会落到源库（源库已存在同名过程时还会报 already exists），
+     * 不会像表、视图那样落到执行时所在的库；因此去掉限定前缀，只保留对象名。
+     *
+     * @param ddl 创建过程/函数的 DDL
+     * @return 去掉库限定前缀后的 DDL；无须处理时原样返回
+     */
+    public static String unqualifyRoutineDdl(String ddl) {
+        if (StringUtil.isBlank(ddl)) {
+            return ddl;
+        }
+        Matcher matcher = ROUTINE_NAME_PATTERN.matcher(ddl);
+        if (!matcher.find()) {
+            return ddl;
+        }
+        // 只保留对象名，丢弃关键字和对象名之间的「库名.」限定
+        return ddl.substring(0, matcher.end(1)) + matcher.group(2) + ddl.substring(matcher.end(2));
+    }
+
+    /**
+     * 判断两份过程/函数 DDL 是否为同一个定义。
+     * <p>
+     * PolarDB-X 的函数是实例级对象，SHOW CREATE FUNCTION 会按查询时所在库改写限定名，
+     * 比较前需统一去掉库限定前缀，避免 `demo`.`fn` 与 `test2`.`fn` 这种同一对象被误判为不同定义。
+     *
+     * @param ddl1 第一份 DDL
+     * @param ddl2 第二份 DDL
+     * @return 是否为相同定义
+     */
+    public static boolean sameRoutineDdl(String ddl1, String ddl2) {
+        if (StringUtil.isBlank(ddl1) || StringUtil.isBlank(ddl2)) {
+            return false;
+        }
+        return unqualifyRoutineDdl(ddl1).trim().equalsIgnoreCase(unqualifyRoutineDdl(ddl2).trim());
     }
 
     //public static Map<String, String> getViewInfo(Connection connection, String dbName, String viewName) throws Exception {
@@ -427,8 +530,10 @@ public class ShellPolardbHelper {
                     definition = resultSet.getString("VIEW_DEFINITION");
                 }
             }
-            // 不可更新视图写不回基表，主键标记没有意义
-            if (!StringUtil.equalsIgnoreCase(updatable, "YES") || StringUtil.isBlank(definition)) {
+            // 不可更新视图写不回基表，主键标记没有意义；PolarDB-X 的 IS_UPDATABLE 恒为 NO，按简单单表视图定义兜底
+            if (StringUtil.isBlank(definition)
+                    || (!StringUtil.equalsIgnoreCase(updatable, "YES")
+                    && updatableViewBaseTable(definition) == null)) {
                 return;
             }
             String[] source = viewSourceTable(connection, dbName, viewName, definition);
