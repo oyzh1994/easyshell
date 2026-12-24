@@ -108,6 +108,20 @@ public class GreatsqlGeneratedColumnTest {
     }
 
     /**
+     * GreatSQL 的 CHECK_CLAUSE 会比标准 SQL 多转义一层，直接拼接会报语法错误
+     */
+    @Test
+    public void unescapesInformationSchemaCheckClause() {
+        String escaped = "(`status` in (_utf8mb4\\'NEW\\',_utf8mb4\\'ACTIVE\\',_utf8mb4\\'CLOSED\\'))";
+        String expected = "(`status` in (_utf8mb4'NEW',_utf8mb4'ACTIVE',_utf8mb4'CLOSED'))";
+        assertEquals(expected, ShellGreatsqlHelper.unescapeCheckClause(escaped));
+
+        String literalEscaped = "(`v` <> _utf8mb4\\'a\\\\\\'b\\')";
+        String literalExpected = "(`v` <> _utf8mb4'a\\'b')";
+        assertEquals(literalExpected, ShellGreatsqlHelper.unescapeCheckClause(literalEscaped));
+    }
+
+    /**
      * 执行designUiContainsGenerated列Controls处理
      *
      * @throws Exception 异常

@@ -237,6 +237,20 @@ public class ShellGreatsqlHelper {
         return builder.toString();
     }
 
+    /**
+     * 还原 INFORMATION_SCHEMA.CHECK_CONSTRAINTS.CHECK_CLAUSE 中的 GreatSQL 转义。
+     *
+     * <p>该字段与 GENERATION_EXPRESSION 一样会多转义一层字符串常量，例如
+     * {@code _utf8mb4'NEW'} 会返回为 {@code _utf8mb4\\'NEW\\'}；
+     * 不还原直接拼进 ADD CONSTRAINT 会导致语法错误。</p>
+     *
+     * @param clause 转义后的检查约束表达式
+     * @return 可直接用于 CHECK (...) 的表达式
+     */
+    public static String unescapeCheckClause(String clause) {
+        return unescapeGenerationExpression(clause);
+    }
+
 //    public static Long lastInsertId(Connection connection) throws Exception {
 //        String sql = "SELECT LAST_INSERT_ID();";
 //        Statement statement = connection.createStatement();

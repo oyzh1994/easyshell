@@ -899,10 +899,6 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
         // selectTableParam.setDbName(dbName);
         // selectTableParam.setTableName(tableName);
         // GreatsqlTable table = this.selectTable(selectTableParam);
-        // 查询检查
-        List<GreatsqlCheck> checks = this.selectChecks(new DBCheckSelectParam(dbName, null, tableName));
-        // // 查询索引
-        // DBObjects<GreatsqlIndex> indexes = this.indexes(dbName, tableName);
         // 查询触发器
         List<GreatsqlTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, tableName));
         // 查询外键
@@ -912,14 +908,6 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
         // selectColumnParam.setDbName(dbName);
         // selectColumnParam.setTableName(tableName);
         // DBColumns<GreatsqlColumn> columns = this.selectColumns(selectColumnParam);
-        if (checks != null) {
-            for (GreatsqlCheck check : checks) {
-                check.setName(check.getName() + DBUtil.genCloneName());
-                check.clearStatus();
-                check.clearOriginalData();
-                check.setCreated(true);
-            }
-        }
         if (triggers != null) {
             for (GreatsqlTrigger trigger : triggers) {
                 trigger.setName(trigger.getName() + DBUtil.genCloneName());
@@ -963,7 +951,8 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(columns));
             alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(this.indexesParam(dbName, null, newTableName))));
-            alertTableParam.setChecks(DBChecks.of(checks));
+            // CREATE TABLE ... LIKE 已复制检查约束，无需再 ADD CONSTRAINT，否则会重复约束
+            alertTableParam.setChecks(new DBChecks<>());
             alertTableParam.setTriggers(DBTriggers.of(triggers));
             alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
             this.alertTable(alertTableParam);
@@ -1957,7 +1946,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
                 String name = resultSet.getString("NAME");
                 String clause = resultSet.getString("CLAUSE");
                 check.setName(name);
-                check.setClause(clause);
+                check.setClause(ShellGreatsqlHelper.unescapeCheckClause(clause));
                 check.setDbName(dbName);
                 check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);

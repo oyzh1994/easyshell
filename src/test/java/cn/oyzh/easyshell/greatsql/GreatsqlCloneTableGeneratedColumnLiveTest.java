@@ -3,10 +3,12 @@ package cn.oyzh.easyshell.greatsql;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlCheck;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlColumn;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlDatabase;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -20,6 +22,7 @@ import java.util.List;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -119,6 +122,56 @@ public class GreatsqlCloneTableGeneratedColumnLiveTest {
         client.executeSqlSimple(DATABASE, null,
                 "INSERT INTO `" + CLONE + "` (`price`, `qty`, `label`) VALUES (3.00, 2, 'xyz')");
         assertEquals("6.00", queryValue("SELECT `total` FROM `" + CLONE + "` WHERE `label` = 'xyz'"));
+    }
+
+    /**
+     * 含检查约束的表带记录克隆：CHECK_CLAUSE 需还原转义，且 LIKE 已复制约束不能重复添加
+     */
+    @Test
+    public void cloneWithRecordsKeepsCheckConstraintsWithoutDuplicates() {
+        String source = "t_check_src";
+        String clone = "t_check_clone";
+        client.executeSqlSimple(DATABASE, null, """
+                CREATE TABLE `t_check_src` (
+                    `id` INT NOT NULL AUTO_INCREMENT,
+                    `status` VARCHAR(16) NOT NULL,
+                    `amount` DECIMAL(10,2) NOT NULL,
+                    PRIMARY KEY (`id`),
+                    CONSTRAINT `ck_t_check_src_status`
+                        CHECK (`status` IN (_utf8mb4'NEW', _utf8mb4'ACTIVE', _utf8mb4'CLOSED')),
+                    CONSTRAINT `ck_t_check_src_amount` CHECK (`amount` >= 0)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""");
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `t_check_src` (`status`, `amount`) VALUES ('NEW', 12.50)");
+
+        List<GreatsqlCheck> sourceChecks = client.selectChecks(
+                new DBCheckSelectParam(DATABASE, null, source));
+        assertEquals(2, sourceChecks.size());
+        for (GreatsqlCheck check : sourceChecks) {
+            assertFalse(check.getClause(), check.getClause().contains("\\'"));
+        }
+
+        client.cloneTable(new DBCloneParam(DATABASE, null, source, clone, true));
+
+        List<GreatsqlCheck> cloneChecks = client.selectChecks(
+                new DBCheckSelectParam(DATABASE, null, clone));
+        assertEquals("LIKE 已复制检查约束，克隆不能重复添加", 2, cloneChecks.size());
+        for (GreatsqlCheck check : cloneChecks) {
+            assertFalse(check.getClause(), check.getClause().contains("\\'"));
+        }
+        assertEquals("1", queryValue("SELECT COUNT(*) FROM `" + clone + "`"));
+
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + clone + "` (`status`, `amount`) VALUES ('ACTIVE', 8.00)");
+        assertEquals("2", queryValue("SELECT COUNT(*) FROM `" + clone + "`"));
+        var rejectedStatus = client.executeSql(DATABASE, null,
+                "INSERT INTO `" + clone + "` (`status`, `amount`) VALUES ('BAD', 1.00)");
+        assertFalse("非法状态应被克隆表的检查约束拒绝",
+                rejectedStatus.getResults().stream().allMatch(item -> item.isSuccess()));
+        var rejectedAmount = client.executeSql(DATABASE, null,
+                "INSERT INTO `" + clone + "` (`status`, `amount`) VALUES ('NEW', -1.00)");
+        assertFalse("负数金额应被克隆表的检查约束拒绝",
+                rejectedAmount.getResults().stream().allMatch(item -> item.isSuccess()));
     }
 
     /**
