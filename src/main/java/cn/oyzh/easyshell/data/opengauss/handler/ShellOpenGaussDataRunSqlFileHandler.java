@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.io.BufferedReader;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * OpenGauss执行SQL文件处理器
@@ -22,6 +23,12 @@ public class ShellOpenGaussDataRunSqlFileHandler extends DBDataRunFileHandler<St
      * 数据库客户端
      */
     private final ShellOpenGaussClient dbClient;
+
+    /**
+     * 旧版本转储文件中的 DROP DOMAIN（openGauss内核未支持），兼容转换为 DROP TYPE
+     */
+    private static final Pattern DROP_DOMAIN_PATTERN = Pattern.compile(
+            "(?is)^((?:\\s|--[^\\r\\n]*(?:\\r?\\n|$)|/\\*.*?\\*/)*)DROP(\\s+)DOMAIN\\b");
 
     /**
      * 转储文件头中标识的源模式
@@ -153,6 +160,8 @@ public class ShellOpenGaussDataRunSqlFileHandler extends DBDataRunFileHandler<St
             }
             // 执行其他语句前先落盘批量插入，保证语句顺序
             this.doBatchInsert();
+            // openGauss内核不支持 DROP DOMAIN（报 DOMAIN is not yet supported），兼容旧转储文件改为 DROP TYPE
+            sql = DROP_DOMAIN_PATTERN.matcher(sql).replaceFirst("$1DROP$2TYPE");
             this.dbClient.executeSqlSimple(this.dbName, this.schema, sql);
             this.processedIncr();
             return true;
@@ -185,141 +194,14 @@ public class ShellOpenGaussDataRunSqlFileHandler extends DBDataRunFileHandler<St
     /**
      * 查找语句结束符位置
      *
-     * <p>扫描时忽略字符串、双引号标识符、行注释、块注释以及OpenGauss的$$（或$tag$）引用内容。</p>
+     * <p>扫描时忽略字符串、双引号标识符、行注释、块注释以及OpenGauss的$$（或$tag$）引用内容；
+     * 存储过程定义以单独一行的 / 结束。</p>
      *
      * @param sql sql内容
      * @return 结束符位置，未结束返回-1
      */
     private int indexOfStatementEnd(CharSequence sql) {
-        int len = sql.length();
-        State state = State.NORMAL;
-        String dollarTag = null;
-        for (int i = 0; i < len; ) {
-            char c = sql.charAt(i);
-            switch (state) {
-                case NORMAL -> {
-                    if (c == '-' && i + 1 < len && sql.charAt(i + 1) == '-') {
-                        state = State.LINE_COMMENT;
-                        i += 2;
-                    } else if (c == '/' && i + 1 < len && sql.charAt(i + 1) == '*') {
-                        state = State.BLOCK_COMMENT;
-                        i += 2;
-                    } else if (c == '\'') {
-                        state = State.SINGLE_QUOTE;
-                        i++;
-                    } else if (c == '"') {
-                        state = State.DOUBLE_QUOTE;
-                        i++;
-                    } else if (c == '$') {
-                        dollarTag = this.readDollarTag(sql, i);
-                        if (dollarTag == null) {
-                            i++;
-                        } else {
-                            state = State.DOLLAR_QUOTE;
-                            i += dollarTag.length();
-                        }
-                    } else if (c == ';') {
-                        return i;
-                    } else {
-                        i++;
-                    }
-                }
-                case SINGLE_QUOTE -> {
-                    if (c == '\'') {
-                        if (i + 1 < len && sql.charAt(i + 1) == '\'') {
-                            i += 2;
-                        } else {
-                            state = State.NORMAL;
-                            i++;
-                        }
-                    } else {
-                        i++;
-                    }
-                }
-                case DOUBLE_QUOTE -> {
-                    if (c == '"') {
-                        if (i + 1 < len && sql.charAt(i + 1) == '"') {
-                            i += 2;
-                        } else {
-                            state = State.NORMAL;
-                            i++;
-                        }
-                    } else {
-                        i++;
-                    }
-                }
-                case DOLLAR_QUOTE -> {
-                    if (this.startsWith(sql, dollarTag, i)) {
-                        i += dollarTag.length();
-                        dollarTag = null;
-                        state = State.NORMAL;
-                    } else {
-                        i++;
-                    }
-                }
-                case LINE_COMMENT -> {
-                    if (c == '\n') {
-                        state = State.NORMAL;
-                    }
-                    i++;
-                }
-                case BLOCK_COMMENT -> {
-                    if (c == '*' && i + 1 < len && sql.charAt(i + 1) == '/') {
-                        state = State.NORMAL;
-                        i += 2;
-                    } else {
-                        i++;
-                    }
-                }
-            }
-        }
-        return -1;
-    }
-
-    /**
-     * 读取$$引用标签
-     *
-     * @param sql   sql内容
-     * @param index 起始位置
-     * @return 标签，非$$引用返回null
-     */
-    private String readDollarTag(CharSequence sql, int index) {
-        int next = -1;
-        for (int i = index + 1; i < sql.length(); i++) {
-            if (sql.charAt(i) == '$') {
-                next = i;
-                break;
-            }
-        }
-        if (next < 0) {
-            return null;
-        }
-        String tag = sql.subSequence(index, next + 1).toString();
-        if (tag.length() == 2) {
-            return tag;
-        }
-        String name = tag.substring(1, tag.length() - 1);
-        return name.matches("[A-Za-z_][A-Za-z0-9_]*") ? tag : null;
-    }
-
-    /**
-     * 判断字符串指定位置是否以目标内容开头
-     *
-     * @param sql    sql内容
-     * @param target 目标内容
-     * @param index  起始位置
-     * @return 结果
-     */
-    private boolean startsWith(CharSequence sql, String target, int index) {
-        if (target == null || index + target.length() > sql.length()) {
-            return false;
-        }
-        for (int i = 0; i < target.length(); i++) {
-            if (sql.charAt(index + i) != target.charAt(i)) {
-                return false;
-            }
-        }
-        return true;
+        return ShellOpenGaussUtil.indexOfStatementEnd(sql);
     }
 
     @Override
@@ -336,17 +218,5 @@ public class ShellOpenGaussDataRunSqlFileHandler extends DBDataRunFileHandler<St
     @Override
     public boolean enableParallel() {
         return false;
-    }
-
-    /**
-     * 扫描状态
-     */
-    private enum State {
-        NORMAL,
-        SINGLE_QUOTE,
-        DOUBLE_QUOTE,
-        DOLLAR_QUOTE,
-        LINE_COMMENT,
-        BLOCK_COMMENT
     }
 }

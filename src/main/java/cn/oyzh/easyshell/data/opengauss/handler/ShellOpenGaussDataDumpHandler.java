@@ -251,9 +251,9 @@ public class ShellOpenGaussDataDumpHandler extends DBDataDumpHandler {
             ));
             for (int i = types.size() - 1; i >= 0; i--) {
                 OpenGaussTypeDefinition type = types.get(i);
-                String keyword = OpenGaussTypeDefinition.OBJECT_TYPE_DOMAIN.equals(type.getObjectType())
-                        ? "DOMAIN" : "TYPE";
-                this.fileWriter.appendLine("DROP " + keyword + " IF EXISTS "
+                // openGauss内核尚未支持 DROP DOMAIN（报 DOMAIN is not yet supported），
+                // 而 DROP TYPE 可以同时删除域、枚举、复合类型和范围类型
+                this.fileWriter.appendLine("DROP TYPE IF EXISTS "
                         + DBUtil.wrap(this.schema, type.getName(), DBDialect.OPENGAUSS) + " CASCADE;");
             }
             for (OpenGaussTypeDefinition type : types) {
@@ -384,6 +384,29 @@ public class ShellOpenGaussDataDumpHandler extends DBDataDumpHandler {
     }
 
     /**
+     * 规范化存储过程定义
+     *
+     * <p>openGauss的pg_get_functiondef会给过程定义追加gsql结束符“/”，
+     * 统一规范为过程体以分号结束、再以单独一行的“/”结束，避免拼出“/;”导致执行时语法错误。</p>
+     *
+     * @param definition 过程定义
+     * @return 规范化后的过程定义
+     */
+    private String procedureDefinition(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return "";
+        }
+        String text = definition.strip();
+        if (text.endsWith("/")) {
+            text = text.substring(0, text.length() - 1).stripTrailing();
+        }
+        if (text.endsWith(";")) {
+            text = text.substring(0, text.length() - 1).stripTrailing();
+        }
+        return text + ";\n/";
+    }
+
+    /**
      * 转储视图
      *
      * @throws Exception 异常
@@ -463,7 +486,7 @@ public class ShellOpenGaussDataDumpHandler extends DBDataDumpHandler {
                     String dropProcedure = ShellOpenGaussUtil.dropRoutineSql(this.schema, procedure.getName(), procedure.getParams(), true);
                     String createDefinition = procedure.getCreateDefinition();
                     //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
-                    createDefinition = this.sqlDefinition(createDefinition);
+                    createDefinition = this.procedureDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropProcedure, createDefinition));
                     this.processedIncr();
                 } catch (Exception ex) {

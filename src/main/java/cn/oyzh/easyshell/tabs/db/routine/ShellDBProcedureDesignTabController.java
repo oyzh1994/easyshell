@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.tabs.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -288,7 +290,11 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
             this.paramTable.setItem(null);
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
-            this.procedure = this.target.designSelectProcedure(this.procedure.getName(), this.specificName());
+            DBProcedure loaded = this.target.designSelectProcedure(this.procedure.getName(), this.specificName());
+            // 过程已被删除或标识过期时查询不到，保留当前对象继续展示，避免后续空指针
+            if (loaded != null) {
+                this.procedure = loaded;
+            }
             DBRoutine rs = this.procedure instanceof DBRoutine s ? s : null;
             this.comment.text(rs == null ? null : rs.getComment());
             if (this.definition != null) {
@@ -364,6 +370,10 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
                 this.initDBListener();
             } else {
                 this.target.designAlertProcedure(temp);
+                // 发布结构变更事件刷新树节点：重建过程会更换 OID，不刷新会保留旧标识
+                if (this.target instanceof ShellDBTreeItem<?, ?> item) {
+                    ShellDBProcedureEventUtil.procedureAlerted(temp, item);
+                }
             }
             this.unsaved = false;
             this.newData = false;

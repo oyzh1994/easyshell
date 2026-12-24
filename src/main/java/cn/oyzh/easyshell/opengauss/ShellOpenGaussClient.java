@@ -126,6 +126,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
@@ -1166,7 +1167,13 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 为新克隆表中的SERIAL列重建独立序列
+     * 为新克隆表中的SERIAL列同步/重建序列
+     * <p>
+     * openGauss 的 {@code LIKE INCLUDING ALL} 会为 SERIAL 列在新表上自动创建独立序列
+     * （{@code <新表>_<列>_seq}，且已 OWNED BY 新列、默认值已指向新序列），此时不能
+     * DROP DEFAULT 后重新 CREATE SEQUENCE，否则会报 relation already exists，
+     * 只需把新序列当前值同步到克隆数据中的最大值。
+     * 仅当源列默认值引用的是非从属序列（LIKE 不会生成新序列）时，才走重建序列流程。
      *
      * @param statement   语句
      * @param schema      模式
@@ -1180,13 +1187,24 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
         param.setSchema(schema);
         param.setTableName(sourceTable);
         List<OpenGaussColumn> columns = this.selectColumns(param);
+        String targetFullName = DBUtil.wrap(schema, targetTable, this.getDialect());
         for (OpenGaussColumn column : columns) {
             String serialType = column.getSerialType();
             if (serialType == null) {
                 continue;
             }
             String targetColumn = DBUtil.wrap(column.getName(), this.getDialect());
-            String targetFullName = DBUtil.wrap(schema, targetTable, this.getDialect());
+            String ownedSequence = this.ownedSerialSequence(statement.getConnection(), schema,
+                    targetTable, column.getName());
+            if (ownedSequence != null) {
+                String sequenceLiteral = String.valueOf(DBUtil.wrapData(ownedSequence, this.getDialect()));
+                String setval = "SELECT setval(" + sequenceLiteral + "::regclass, COALESCE(MAX("
+                        + targetColumn + "), 1), MAX(" + targetColumn + ") IS NOT NULL) FROM "
+                        + targetFullName + ";";
+                this.printSql(setval);
+                statement.execute(setval);
+                continue;
+            }
             String dropDefault = "ALTER TABLE " + targetFullName
                     + " ALTER COLUMN " + targetColumn + " DROP DEFAULT;";
             this.printSql(dropDefault);
@@ -1198,6 +1216,55 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 statement.execute(sql);
             }
         }
+    }
+
+    /**
+     * 查询目标表指定列从属的序列（OWNED BY 该列的序列）
+     *
+     * @param connection 连接
+     * @param schema     模式
+     * @param tableName  表名称
+     * @param columnName 列名称
+     * @return 序列的全限定名，不存在返回null
+     * @throws Exception 异常
+     */
+    private String ownedSerialSequence(Connection connection, String schema,
+                                       String tableName, String columnName) throws Exception {
+        String sql = """
+                SELECT
+                    seq_ns.nspname,
+                    seq.relname
+                FROM
+                    PG_CATALOG.PG_CLASS seq
+                JOIN PG_CATALOG.PG_NAMESPACE seq_ns ON seq_ns.oid = seq.relnamespace
+                JOIN PG_CATALOG.PG_DEPEND dep ON dep.objid = seq.oid
+                    AND dep.deptype = 'a'
+                    AND dep.classid = 'pg_catalog.pg_class'::regclass
+                JOIN PG_CATALOG.PG_CLASS tbl ON tbl.oid = dep.refobjid
+                JOIN PG_CATALOG.PG_NAMESPACE tbl_ns ON tbl_ns.oid = tbl.relnamespace
+                JOIN PG_CATALOG.PG_ATTRIBUTE att ON att.attrelid = tbl.oid
+                    AND att.attnum = dep.refobjsubid
+                WHERE
+                    seq.relkind = 'S'
+                AND
+                    tbl_ns.nspname = ?
+                AND
+                    tbl.relname = ?
+                AND
+                    att.attname = ?
+                LIMIT 1
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, tableName);
+            ps.setString(3, columnName);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return DBUtil.wrap(rs.getString(1), rs.getString(2), this.getDialect());
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -1257,15 +1324,104 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
         String database = object.getDbName();
         String schema = object.getSchema();
         String tableName = object.getName();
-        try {
-            Statement statement = this.connection(database, null).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect()) + " RESTART IDENTITY";
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
+        try (Statement statement = this.connection(database, null).createStatement()) {
+            String table = DBUtil.wrap(schema, tableName, this.getDialect());
+            String sql = "TRUNCATE TABLE " + table + " RESTART IDENTITY";
+            try {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            } catch (Exception ex) {
+                // openGauss 基于 PGXC 架构，不支持 RESTART IDENTITY，
+                // 降级为普通 TRUNCATE，再手动把从属序列重置到起始值
+                if (!this.isPgxcRestartIdentityUnsupported(ex)) {
+                    throw ex;
+                }
+                sql = "TRUNCATE TABLE " + table;
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+                this.resetOwnedSequences(statement.getConnection(), schema, tableName);
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 异常是否为 PGXC 不支持 RESTART IDENTITY
+     *
+     * @param throwable 异常
+     * @return 是返回true，否则返回false
+     */
+    private boolean isPgxcRestartIdentityUnsupported(Throwable throwable) {
+        Throwable cause = throwable;
+        while (cause != null) {
+            String message = cause.getMessage();
+            if (message != null && message.contains("PGXC does not support RESTART IDENTITY")) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    /**
+     * 将表列从属的序列（SERIAL/IDENTITY）重置到起始值，等价于 RESTART IDENTITY
+     *
+     * @param connection 连接
+     * @param schema     模式
+     * @param tableName  表名称
+     */
+    private void resetOwnedSequences(Connection connection, String schema, String tableName) {
+        String sql = """
+                SELECT
+                    seq_ns.nspname AS SEQ_SCHEMA,
+                    seq.relname AS SEQ_NAME,
+                    (PG_CATALOG.PG_SEQUENCE_PARAMETERS(seq.oid)).START_VALUE AS START_VALUE
+                FROM
+                    PG_CATALOG.PG_CLASS seq
+                JOIN PG_CATALOG.PG_NAMESPACE seq_ns ON seq_ns.oid = seq.relnamespace
+                JOIN PG_CATALOG.PG_DEPEND dep ON dep.objid = seq.oid
+                    AND dep.deptype IN ('a', 'i')
+                    AND dep.classid = 'pg_catalog.pg_class'::regclass
+                JOIN PG_CATALOG.PG_CLASS tbl ON tbl.oid = dep.refobjid
+                JOIN PG_CATALOG.PG_NAMESPACE tbl_ns ON tbl_ns.oid = tbl.relnamespace
+                WHERE
+                    seq.relkind = 'S'
+                AND
+                    tbl_ns.nspname = ?
+                AND
+                    tbl.relname = ?
+                """;
+        List<String> setvalSqls = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, tableName);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String sequence = DBUtil.wrap(rs.getString("SEQ_SCHEMA"), rs.getString("SEQ_NAME"), this.getDialect());
+                    String sequenceLiteral = String.valueOf(DBUtil.wrapData(sequence, this.getDialect()));
+                    String startValue = rs.getString("START_VALUE");
+                    if (StringUtil.isBlank(startValue)) {
+                        startValue = "1";
+                    }
+                    // is_called=false 表示起始值由下一次 nextval 返回
+                    setvalSqls.add("SELECT setval(" + sequenceLiteral + "::regclass, " + startValue + ", false)");
+                }
+            }
+        } catch (Exception ex) {
+            // 查询从属序列失败不影响截断结果
+            ex.printStackTrace();
+            return;
+        }
+        for (String setvalSql : setvalSqls) {
+            try (Statement statement = connection.createStatement()) {
+                this.printSql(setvalSql);
+                statement.execute(setvalSql);
+            } catch (Exception ex) {
+                // 单个序列重置失败不影响截断结果
+                ex.printStackTrace();
+            }
         }
     }
 
@@ -3744,8 +3900,9 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
 
     @Override
     public void dropType(DBType definition) {
-        String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), OpenGaussTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
-        String sql = "DROP " + keyword + " " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.getDialect());
+        // openGauss内核尚未支持 DROP DOMAIN（报 DOMAIN is not yet supported），
+        // 而 DROP TYPE 可同时删除域、枚举、复合类型和范围类型
+        String sql = "DROP TYPE " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.getDialect());
         this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
@@ -3754,7 +3911,6 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
         String database = object.getDbName();
         String schema = object.getSchema();
         String typeName = object.getName();
-        String objectType = object.getObjectType();
         boolean cascade = object.isCascade();
         if (StringUtil.isBlank(typeName)) {
             return;
@@ -3766,8 +3922,8 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
             this.dropType(object);
             return;
         }
-        String keyword = StringUtil.equalsIgnoreCase(objectType, OpenGaussTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
-        String sql = "DROP " + keyword + " IF EXISTS "
+        // openGauss不支持 DROP DOMAIN，统一使用 DROP TYPE 删除自定义类型
+        String sql = "DROP TYPE IF EXISTS "
                 + DBUtil.wrap(schema, typeName, this.getDialect()) + " CASCADE";
         this.executeTypeSql(database, schema, List.of(sql));
     }
@@ -4133,35 +4289,262 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
     public void alertSequence(DBSequenceAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
-        boolean autoCommit = true;
-        Statement statement = null;
         try {
-            String sql = DBSequenceAlertSqlGenerator.generateSqlSingle(param, OpenGaussSequenceAlertSqlGenerator.class);
-            // 无变化
-            if (StringUtil.isBlank(sql)) {
+            this.prepareOriginalSequence(param);
+            // 步长/最小值/循环无法通过 ALTER SEQUENCE 修改，只能重建序列并迁移依赖与当前值
+            if (OpenGaussSequenceAlertSqlGenerator.requiresRebuild(param)) {
+                connection = this.connection(database, null);
+                boolean autoCommit = connection.getAutoCommit();
+                connection.setAutoCommit(false);
+                try {
+                    this.rebuildSequence(connection, param);
+                    connection.commit();
+                } catch (Exception ex) {
+                    DBUtil.rollback(connection);
+                    throw ex;
+                } finally {
+                    try {
+                        connection.setAutoCommit(autoCommit);
+                    } catch (SQLException ex) {
+                        JulLog.warn("restore autocommit error", ex);
+                    }
+                }
+                return;
+            }
+            List<String> sqlList = DBSequenceAlertSqlGenerator.generateSql(param, OpenGaussSequenceAlertSqlGenerator.class);
+            if (sqlList.stream().allMatch(sql -> StringUtil.isBlank(sql))) {
                 return;
             }
             connection = this.connection(database, null);
-            autoCommit = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            statement = connection.createStatement();
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            connection.commit();
+            boolean autoCommit = connection.getAutoCommit();
+            // openGauss 不允许在事务块中执行 ALTER SEQUENCE ... MAXVALUE，必须保持自动提交逐条执行
+            if (!autoCommit) {
+                connection.setAutoCommit(true);
+            }
+            try (Statement statement = connection.createStatement()) {
+                for (String sql : sqlList) {
+                    if (StringUtil.isBlank(sql)) {
+                        continue;
+                    }
+                    this.printSql(sql);
+                    statement.execute(sql);
+                }
+            } finally {
+                if (!autoCommit) {
+                    try {
+                        connection.setAutoCommit(false);
+                    } catch (SQLException ex) {
+                        JulLog.warn("restore autocommit error", ex);
+                    }
+                }
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
-            DBUtil.rollback(connection);
             throw new ShellException(ex);
-        } finally {
-            IOUtil.close(statement);
-            if (connection != null) {
-                try {
-                    connection.setAutoCommit(autoCommit);
-                } catch (SQLException ex) {
-                    JulLog.warn("restore autocommit error", ex);
+        }
+    }
+
+    /**
+     * 缺少原始序列时补查当前库中的序列快照，供修改差异比较使用
+     *
+     * @param param 修改序列参数
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void prepareOriginalSequence(DBSequenceAlertParam<?> param) {
+        if (param.getOriginalSequence() != null) {
+            return;
+        }
+        DBSequence sequence = param.getSequence();
+        if (sequence == null || StringUtil.isBlank(sequence.getName())) {
+            return;
+        }
+        OpenGaussSequence original = this.selectSequence(new DBSequenceSelectParam(param.getDbName(),
+                param.getSchema(), sequence.getName()));
+        if (original != null) {
+            ((DBSequenceAlertParam) param).setOriginalSequence(original);
+        }
+    }
+
+    /**
+     * 重建序列以修改 openGauss ALTER SEQUENCE 不支持的属性
+     *
+     * <p>openGauss 5.x 仅支持通过 ALTER SEQUENCE 修改 MAXVALUE 和 CACHE；步长、最小值、循环选项
+     * 只能删除重建。重建时保留列默认值引用、OWNED BY 归属关系以及 last_value/is_called 状态。</p>
+     *
+     * @param connection 连接
+     * @param param      修改序列参数
+     * @throws Exception 异常
+     */
+    private void rebuildSequence(Connection connection, DBSequenceAlertParam<?> param) throws Exception {
+        OpenGaussSequence sequence = (OpenGaussSequence) param.getSequence();
+        String database = param.getDbName();
+        String schema = sequence.getSchema();
+        String name = sequence.getName();
+        String fullName = DBUtil.wrap(schema, name, this.getDialect());
+        long oid = this.querySequenceOid(connection, schema, name);
+        if (oid < 0) {
+            throw new ShellException("OpenGauss sequence does not exist: " + fullName);
+        }
+        // 视图、函数等其他对象依赖该序列时不能重建，避免破坏依赖
+        String otherDepSql = """
+                SELECT COUNT(*)
+                FROM PG_CATALOG.PG_DEPEND DEP
+                WHERE DEP.REFCLASSID = 'pg_catalog.pg_class'::regclass
+                  AND DEP.REFOBJID::BIGINT = ?
+                  AND NOT (DEP.DEPTYPE = 'n' AND DEP.CLASSID = 'pg_catalog.pg_attrdef'::regclass)
+                  AND NOT (DEP.DEPTYPE = 'i' AND DEP.CLASSID = 'pg_catalog.pg_type'::regclass)
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(otherDepSql)) {
+            ps.setLong(1, oid);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getLong(1) > 0) {
+                    throw new ShellException("OpenGauss sequence is used by other objects, cannot rebuild: " + fullName);
                 }
             }
         }
+        // 引用该序列的列默认值
+        List<OpenGaussSequenceDefault> defaults = new ArrayList<>();
+        String defaultSql = """
+                SELECT
+                    N.NSPNAME AS TABLE_SCHEMA,
+                    C.RELNAME AS TABLE_NAME,
+                    A.ATTNAME AS COLUMN_NAME,
+                    PG_CATALOG.PG_GET_EXPR(AD.ADBIN, AD.ADRELID) AS DEFAULT_EXPR
+                FROM
+                    PG_CATALOG.PG_DEPEND DEP
+                JOIN PG_CATALOG.PG_ATTRDEF AD ON DEP.CLASSID = 'pg_catalog.pg_attrdef'::regclass AND AD.OID = DEP.OBJID
+                JOIN PG_CATALOG.PG_CLASS C ON C.OID = AD.ADRELID
+                JOIN PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
+                JOIN PG_CATALOG.PG_ATTRIBUTE A ON A.ATTRELID = AD.ADRELID AND A.ATTNUM = AD.ADNUM
+                WHERE
+                    DEP.REFCLASSID = 'pg_catalog.pg_class'::regclass
+                AND
+                    DEP.REFOBJID::BIGINT = ?
+                AND
+                    DEP.DEPTYPE = 'n'
+                ORDER BY N.NSPNAME, C.RELNAME, A.ATTNUM
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(defaultSql)) {
+            ps.setLong(1, oid);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    defaults.add(new OpenGaussSequenceDefault(rs.getString(1), rs.getString(2),
+                            rs.getString(3), rs.getString(4)));
+                }
+            }
+        }
+        // OWNED BY 归属列
+        String ownedSchema = null;
+        String ownedTable = null;
+        String ownedColumn = null;
+        String ownedSql = """
+                SELECT N.NSPNAME, C.RELNAME, A.ATTNAME
+                FROM PG_CATALOG.PG_DEPEND DEP
+                JOIN PG_CATALOG.PG_CLASS C ON C.OID = DEP.REFOBJID
+                JOIN PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
+                JOIN PG_CATALOG.PG_ATTRIBUTE A ON A.ATTRELID = C.OID AND A.ATTNUM = DEP.REFOBJSUBID
+                WHERE
+                    DEP.CLASSID = 'pg_catalog.pg_class'::regclass
+                AND
+                    DEP.OBJID::BIGINT = ?
+                AND
+                    DEP.REFCLASSID = 'pg_catalog.pg_class'::regclass
+                AND
+                    DEP.REFOBJSUBID > 0
+                AND
+                    DEP.DEPTYPE = 'a'
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(ownedSql)) {
+            ps.setLong(1, oid);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    ownedSchema = rs.getString(1);
+                    ownedTable = rs.getString(2);
+                    ownedColumn = rs.getString(3);
+                }
+            }
+        }
+        // 序列当前状态
+        BigInteger lastValue = null;
+        boolean isCalled = false;
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery("SELECT LAST_VALUE, IS_CALLED FROM " + fullName)) {
+            if (rs.next()) {
+                lastValue = ShellSequenceUtil.getBigInteger(rs, "LAST_VALUE");
+                isCalled = rs.getBoolean("IS_CALLED");
+            }
+        }
+        List<String> sqlList = new ArrayList<>();
+        for (OpenGaussSequenceDefault dep : defaults) {
+            sqlList.add("ALTER TABLE " + DBUtil.wrap(dep.tableSchema(), dep.tableName(), this.getDialect())
+                    + " ALTER COLUMN " + DBUtil.wrap(dep.columnName(), this.getDialect()) + " DROP DEFAULT;");
+        }
+        sqlList.add("DROP SEQUENCE " + fullName + ";");
+        DBSequenceCreateParam<OpenGaussSequence> createParam = new DBSequenceCreateParam<>(database, schema);
+        createParam.setSequence(sequence);
+        sqlList.add(DBSequenceCreateSqlGenerator.generateSqlSingle(createParam, OpenGaussSequenceCreateSqlGenerator.class) + ";");
+        for (OpenGaussSequenceDefault dep : defaults) {
+            sqlList.add("ALTER TABLE " + DBUtil.wrap(dep.tableSchema(), dep.tableName(), this.getDialect())
+                    + " ALTER COLUMN " + DBUtil.wrap(dep.columnName(), this.getDialect())
+                    + " SET DEFAULT " + dep.defaultExpr() + ";");
+        }
+        if (ownedTable != null) {
+            sqlList.add("ALTER SEQUENCE " + fullName + " OWNED BY "
+                    + DBUtil.wrap(ownedSchema, ownedTable, this.getDialect()) + "."
+                    + DBUtil.wrap(ownedColumn, this.getDialect()) + ";");
+        }
+        // 用户修改了当前值则按 RESTART 语义设为下一次 nextval 的返回值，否则原样恢复 last_value/is_called
+        DBSequence original = param.originalSequence();
+        boolean currentChanged = sequence.getCurrentVal() != null && original != null
+                && !Objects.equals(sequence.getCurrentVal(), original.getCurrentVal());
+        if (currentChanged) {
+            sqlList.add(OpenGaussSequenceAlertSqlGenerator.setvalSql(fullName, sequence.getCurrentVal(), false));
+        } else if (lastValue != null) {
+            sqlList.add(OpenGaussSequenceAlertSqlGenerator.setvalSql(fullName, lastValue, isCalled));
+        }
+        try (Statement statement = connection.createStatement()) {
+            for (String sql : sqlList) {
+                this.printSql(sql);
+                statement.execute(sql);
+            }
+        }
+    }
+
+    /**
+     * 查询序列OID
+     *
+     * @param connection 连接
+     * @param schema     模式
+     * @param name       序列名
+     * @return OID，不存在返回-1
+     * @throws Exception 异常
+     */
+    private long querySequenceOid(Connection connection, String schema, String name) throws Exception {
+        String sql = """
+                SELECT C.OID
+                FROM PG_CATALOG.PG_CLASS C
+                JOIN PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
+                WHERE
+                    N.NSPNAME = ?
+                AND
+                    C.RELNAME = ?
+                AND
+                    C.RELKIND = 'S'
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : -1;
+            }
+        }
+    }
+
+    /**
+     * 序列重建时引用的列默认值
+     */
+    private record OpenGaussSequenceDefault(String tableSchema, String tableName,
+                                            String columnName, String defaultExpr) {
     }
 
     @Override
@@ -4394,12 +4777,15 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                         P.PROSECDef AS "SECURITY_DEFINER",
                         P.PROVOLATILE AS "VOLATILE",
                         P.PROISSTRICT AS "STRICT",
+                        L.LANNAME AS "LANGUAGE",
                         P.PROSRC AS "DEFINITION",
                         (PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID)).definition AS "DLL"
                     FROM
                         PG_CATALOG.PG_PROC P
                     JOIN
                         PG_CATALOG.PG_NAMESPACE N ON N.OID = P.PRONAMESPACE
+                    LEFT JOIN
+                        PG_CATALOG.PG_LANGUAGE L ON L.OID = P.PROLANG
                     WHERE
                         N.NSPNAME = ?
                     AND
@@ -4436,6 +4822,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 function.setSpecificName(String.valueOf(oid));
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
+                String language = resultSet.getString("LANGUAGE");
                 boolean securityDefiner = resultSet.getBoolean("SECURITY_DEFINER");
                 boolean strict = resultSet.getBoolean("STRICT");
                 String volatility = resultSet.getString("VOLATILE");
@@ -4464,6 +4851,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
                 function.setCreateDefinition(createDefinition);
+                function.setLanguage(language);
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -4494,12 +4882,15 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                         P.PROSECDef AS "SECURITY_DEFINER",
                         P.PROVOLATILE AS "VOLATILE",
                         P.PROISSTRICT AS "STRICT",
+                        L.LANNAME AS "LANGUAGE",
                         P.PROSRC AS "DEFINITION",
                         (PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID)).definition AS "DLL"
                     FROM
                         PG_CATALOG.PG_PROC P
                     JOIN
                         PG_CATALOG.PG_NAMESPACE N ON N.OID = P.PRONAMESPACE
+                    LEFT JOIN
+                        PG_CATALOG.PG_LANGUAGE L ON L.OID = P.PROLANG
                     WHERE
                         N.NSPNAME = ?
                     AND
@@ -4549,6 +4940,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 String name = resultSet.getString("ROUTINE_NAME");
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
+                String language = resultSet.getString("LANGUAGE");
                 boolean securityDefiner = resultSet.getBoolean("SECURITY_DEFINER");
                 boolean strict = resultSet.getBoolean("STRICT");
                 String volatility = resultSet.getString("VOLATILE");
@@ -4578,6 +4970,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
                 function.setCreateDefinition(createDefinition);
+                function.setLanguage(language);
                 list.add(function);
             }
             // 关闭连接和释放资源
@@ -4603,12 +4996,15 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                         P.PROSECDef AS "SECURITY_DEFINER",
                         P.PROVOLATILE AS "VOLATILE",
                         P.PROISSTRICT AS "STRICT",
+                        L.LANNAME AS "LANGUAGE",
                         P.PROSRC AS "DEFINITION",
                         (PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID)).definition AS "DLL"
                     FROM
                         PG_CATALOG.PG_PROC P
                     JOIN
                         PG_CATALOG.PG_NAMESPACE N ON N.OID = P.PRONAMESPACE
+                    LEFT JOIN
+                        PG_CATALOG.PG_LANGUAGE L ON L.OID = P.PROLANG
                     WHERE
                         N.NSPNAME = ?
                     AND
@@ -4645,6 +5041,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 procedure.setSpecificName(String.valueOf(oid));
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
+                String language = resultSet.getString("LANGUAGE");
                 boolean securityDefiner = resultSet.getBoolean("SECURITY_DEFINER");
                 boolean strict = resultSet.getBoolean("STRICT");
                 String volatility = resultSet.getString("VOLATILE");
@@ -4673,6 +5070,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
                 procedure.setCreateDefinition(createDefinition);
+                procedure.setLanguage(language);
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -4703,12 +5101,15 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                         P.PROSECDef AS "SECURITY_DEFINER",
                         P.PROVOLATILE AS "VOLATILE",
                         P.PROISSTRICT AS "STRICT",
+                        L.LANNAME AS "LANGUAGE",
                         P.PROSRC AS "DEFINITION",
                         (PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID)).definition AS "DLL"
                     FROM
                         PG_CATALOG.PG_PROC P
                     JOIN
                         PG_CATALOG.PG_NAMESPACE N ON N.OID = P.PRONAMESPACE
+                    LEFT JOIN
+                        PG_CATALOG.PG_LANGUAGE L ON L.OID = P.PROLANG
                     WHERE
                         N.NSPNAME = ?
                     AND
@@ -4745,6 +5146,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 String name = resultSet.getString("ROUTINE_NAME");
                 String createDefinition = resultSet.getString("DLL");
                 String definition = resultSet.getString("DEFINITION");
+                String language = resultSet.getString("LANGUAGE");
                 boolean securityDefiner = resultSet.getBoolean("SECURITY_DEFINER");
                 boolean strict = resultSet.getBoolean("STRICT");
                 String volatility = resultSet.getString("VOLATILE");
@@ -4774,6 +5176,7 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
                 procedure.setCreateDefinition(createDefinition);
+                procedure.setLanguage(language);
                 list.add(procedure);
             }
             // 关闭连接和释放资源
@@ -5085,13 +5488,20 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             this.prepareOriginalSignature(database, (DBRoutine) param.getFunction(), "f");
-            String sql = DBFunctionAlertSqlGenerator.generateSqlSingle(param, OpenGaussFunctionAlertSqlGenerator.class);
-            this.printSql(sql);
+            // openGauss JDBC 不支持一次执行多条命令（cannot insert multiple commands
+            // into a prepared statement），DROP 与 CREATE 需逐条执行
+            List<String> sqlList = DBFunctionAlertSqlGenerator.generateSql(param, OpenGaussFunctionAlertSqlGenerator.class);
             connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
-            statement.executeUpdate(sql);
+            for (String sql : sqlList) {
+                if (StringUtil.isBlank(sql)) {
+                    continue;
+                }
+                this.printSql(sql);
+                statement.execute(sql);
+            }
             connection.commit();
             this.refreshSpecificName(database, (DBRoutine) param.getFunction(), "f");
         } catch (Exception ex) {
@@ -5113,17 +5523,39 @@ public class ShellOpenGaussClient implements ShellBaseClient, DBClient {
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         String database = param.getDbName();
+        Connection connection = null;
+        boolean autoCommit = true;
+        Statement statement = null;
         try {
             this.prepareOriginalSignature(database, (DBRoutine) param.getProcedure(), "p");
-            String sql = DBProcedureAlertSqlGenerator.generateSqlSingle(param, OpenGaussProcedureAlertSqlGenerator.class);
-            this.printSql(sql);
-            Statement statement = this.connection(database, null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
+            // 同 alertFunction：DROP 与 CREATE 分条执行，失败整体回滚
+            List<String> sqlList = DBProcedureAlertSqlGenerator.generateSql(param, OpenGaussProcedureAlertSqlGenerator.class);
+            connection = this.connection(database, null);
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            statement = connection.createStatement();
+            for (String sql : sqlList) {
+                if (StringUtil.isBlank(sql)) {
+                    continue;
+                }
+                this.printSql(sql);
+                statement.execute(sql);
+            }
+            connection.commit();
             this.refreshSpecificName(database, (DBRoutine) param.getProcedure(), "p");
         } catch (Exception ex) {
             ex.printStackTrace();
+            DBUtil.rollback(connection);
             throw new ShellException(ex);
+        } finally {
+            IOUtil.close(statement);
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(autoCommit);
+                } catch (SQLException ex) {
+                    JulLog.warn("restore autocommit error", ex);
+                }
+            }
         }
     }
 

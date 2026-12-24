@@ -10,6 +10,7 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRecord;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -343,7 +344,8 @@ public class ShellOpenGaussDataImportHelper {
     /**
      * 拆分sql语句
      *
-     * <p>按OpenGauss顶层分号拆分，忽略字符串、双引号标识符、注释以及$$（或$tag$）引用中的分号。</p>
+     * <p>按OpenGauss顶层分号拆分，忽略字符串、双引号标识符、注释以及$$（或$tag$）引用中的分号；
+     * 存储过程（PROCEDURE）定义以单独一行的 / 结束，没有 / 时（如单个过程定义）整体作为一条语句。</p>
      *
      * @param sql sql内容
      * @return 语句列表
@@ -353,132 +355,26 @@ public class ShellOpenGaussDataImportHelper {
         if (StringUtil.isBlank(sql)) {
             return list;
         }
-        int start = 0;
-        int end;
-        while ((end = indexOfStatementEnd(sql, start)) >= 0) {
-            String statement = sql.substring(start, end).strip();
+        String rest = sql;
+        while (true) {
+            rest = rest.stripLeading();
+            if (rest.isEmpty()) {
+                break;
+            }
+            int end = ShellOpenGaussUtil.indexOfStatementEnd(rest);
+            String statement;
+            if (end >= 0) {
+                statement = rest.substring(0, end).strip();
+                rest = rest.substring(end + 1);
+            } else {
+                statement = rest.strip();
+                rest = "";
+            }
             if (!statement.isEmpty()) {
                 list.add(statement);
             }
-            start = end + 1;
-        }
-        String rest = sql.substring(start).strip();
-        if (!rest.isEmpty()) {
-            list.add(rest);
         }
         return list;
-    }
-
-    /**
-     * 查找语句结束符位置
-     *
-     * @param sql   sql内容
-     * @param start 起始位置
-     * @return 结束符位置，未结束返回-1
-     */
-    private static int indexOfStatementEnd(String sql, int start) {
-        int state = 0; // 0普通 1单引号 2双引号 3$$引用 4行注释 5块注释
-        String dollarTag = null;
-        for (int i = start; i < sql.length(); ) {
-            char c = sql.charAt(i);
-            switch (state) {
-                case 0 -> {
-                    if (c == '-' && i + 1 < sql.length() && sql.charAt(i + 1) == '-') {
-                        state = 4;
-                        i += 2;
-                    } else if (c == '/' && i + 1 < sql.length() && sql.charAt(i + 1) == '*') {
-                        state = 5;
-                        i += 2;
-                    } else if (c == '\'') {
-                        state = 1;
-                        i++;
-                    } else if (c == '"') {
-                        state = 2;
-                        i++;
-                    } else if (c == '$') {
-                        dollarTag = readDollarTag(sql, i);
-                        if (dollarTag == null) {
-                            i++;
-                        } else {
-                            state = 3;
-                            i += dollarTag.length();
-                        }
-                    } else if (c == ';') {
-                        return i;
-                    } else {
-                        i++;
-                    }
-                }
-                case 1 -> {
-                    if (c == '\'') {
-                        if (i + 1 < sql.length() && sql.charAt(i + 1) == '\'') {
-                            i += 2;
-                        } else {
-                            state = 0;
-                            i++;
-                        }
-                    } else {
-                        i++;
-                    }
-                }
-                case 2 -> {
-                    if (c == '"') {
-                        if (i + 1 < sql.length() && sql.charAt(i + 1) == '"') {
-                            i += 2;
-                        } else {
-                            state = 0;
-                            i++;
-                        }
-                    } else {
-                        i++;
-                    }
-                }
-                case 3 -> {
-                    if (sql.startsWith(dollarTag, i)) {
-                        i += dollarTag.length();
-                        dollarTag = null;
-                        state = 0;
-                    } else {
-                        i++;
-                    }
-                }
-                case 4 -> {
-                    if (c == '\n') {
-                        state = 0;
-                    }
-                    i++;
-                }
-                case 5 -> {
-                    if (c == '*' && i + 1 < sql.length() && sql.charAt(i + 1) == '/') {
-                        state = 0;
-                        i += 2;
-                    } else {
-                        i++;
-                    }
-                }
-            }
-        }
-        return -1;
-    }
-
-    /**
-     * 读取$$引用标签
-     *
-     * @param sql   sql内容
-     * @param index 起始位置
-     * @return 标签，非$$引用返回null
-     */
-    private static String readDollarTag(String sql, int index) {
-        int next = sql.indexOf('$', index + 1);
-        if (next < 0) {
-            return null;
-        }
-        String tag = sql.substring(index, next + 1);
-        if (tag.length() == 2) {
-            return tag;
-        }
-        String name = tag.substring(1, tag.length() - 1);
-        return name.matches("[A-Za-z_][A-Za-z0-9_]*") ? tag : null;
     }
 
     /**

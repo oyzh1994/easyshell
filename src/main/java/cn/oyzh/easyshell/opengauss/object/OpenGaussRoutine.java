@@ -14,6 +14,24 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class OpenGaussRoutine extends DBObject implements DBRoutine, ObjectComparator<OpenGaussRoutine> {
 
+    /**
+     * 获取例程实现语言（如 plpgsql、sql）
+     *
+     * @return 实现语言
+     */
+    public String getLanguage() {
+        return this.getDataString("language");
+    }
+
+    /**
+     * 设置例程实现语言（如 plpgsql、sql）
+     *
+     * @param language 实现语言
+     */
+    public void setLanguage(String language) {
+        this.putData("language", language);
+    }
+
     @Override
     public DBDialect getDialect() {
         return DBDialect.OPENGAUSS;

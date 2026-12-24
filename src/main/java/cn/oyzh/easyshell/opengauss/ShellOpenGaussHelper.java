@@ -13,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -648,6 +649,73 @@ public class ShellOpenGaussHelper {
     }
 
     /**
+     * 解析函数实现语言。优先使用系统目录回读的语言，缺失时按函数体形态推断：
+     * PL/pgSQL 块以 BEGIN/DECLARE/标签开头，其余以 SELECT 等查询开头的按 SQL 语言处理。
+     * 避免把 SQL 语言函数体硬编码成 LANGUAGE plpgsql 后保存时报
+     * syntax error at or near "SELECT"。
+     *
+     * @param language   目录中的实现语言，可为空
+     * @param definition 函数定义（函数体或完整CREATE语句）
+     * @return 实现语言
+     */
+    public static String resolveFunctionLanguage(String language, String definition) {
+        if (StringUtil.isNotBlank(language)) {
+            return language.trim().toLowerCase(Locale.ROOT);
+        }
+        String body = stripLeadingSqlComments(definition);
+        if (StringUtil.isBlank(body)) {
+            return "plpgsql";
+        }
+        String upper = body.toUpperCase(Locale.ROOT);
+        if (upper.startsWith("CREATE ")) {
+            Matcher matcher = Pattern.compile("(?i)\\bLANGUAGE\\s+([A-Za-z_][A-Za-z0-9_]*)").matcher(body);
+            if (matcher.find()) {
+                return matcher.group(1).toLowerCase(Locale.ROOT);
+            }
+            return "plpgsql";
+        }
+        if (upper.startsWith("BEGIN") || upper.startsWith("DECLARE") || upper.startsWith("<<")) {
+            return "plpgsql";
+        }
+        if (upper.startsWith("SELECT") || upper.startsWith("WITH") || upper.startsWith("VALUES")
+                || upper.startsWith("INSERT") || upper.startsWith("UPDATE") || upper.startsWith("DELETE")) {
+            return "sql";
+        }
+        return "plpgsql";
+    }
+
+    /**
+     * 去除SQL文本开头的空白与注释
+     *
+     * @param sql SQL文本
+     * @return 去除后的文本
+     */
+    private static String stripLeadingSqlComments(String sql) {
+        if (sql == null) {
+            return null;
+        }
+        String text = sql;
+        while (true) {
+            String trimmed = text.stripLeading();
+            if (trimmed.startsWith("--")) {
+                int index = trimmed.indexOf('\n');
+                if (index < 0) {
+                    return "";
+                }
+                text = trimmed.substring(index + 1);
+            } else if (trimmed.startsWith("/*")) {
+                int index = trimmed.indexOf("*/");
+                if (index < 0) {
+                    return "";
+                }
+                text = trimmed.substring(index + 2);
+            } else {
+                return trimmed;
+            }
+        }
+    }
+
+    /**
      * 解析函数定义中的函数体
      * 支持AS $$ ... $$、AS $tag$ ... $tag$以及AS '...'三种形式
      *
@@ -744,17 +812,75 @@ public class ShellOpenGaussHelper {
      * 构造仅在没有触发器依赖时才删除函数的 SQL。
      * <p>外部触发器的函数可能被多个触发器共用，直接 DROP FUNCTION 会因依赖报错；
      * 先删除当前触发器，再仅当函数已无其他触发器引用时清理，避免误删共享函数或残留孤立函数。</p>
+     * <p>openGauss 没有 PostgreSQL 的 to_regprocedure，改为在 PL/pgSQL 中通过
+     * pg_trigger → pg_proc → pg_namespace 关联函数名判断是否仍被触发器引用。</p>
      *
      * @param functionFullName 已限定模式的函数名（可含引号）
      * @return 条件删除函数 SQL
      */
     public static String dropFunctionIfUnusedSql(String functionFullName) {
         String escaped = functionFullName.replace("'", "''");
+        List<String> parts = parseQualifiedName(functionFullName);
+        String functionName = parts.get(parts.size() - 1).replace("'", "''");
+        StringBuilder condition = new StringBuilder();
+        condition.append("p.proname = '").append(functionName).append("'");
+        // 触发器函数无入参，限定零参重载，避免被同名的带参函数干扰
+        condition.append(" AND p.pronargs = 0");
+        if (parts.size() >= 2) {
+            String schemaName = parts.get(parts.size() - 2).replace("'", "''");
+            condition.append(" AND n.nspname = '").append(schemaName).append("'");
+        } else {
+            // 未限定模式时与不带模式名的 DROP FUNCTION 保持一致，按 search_path 可见性判断
+            condition.append(" AND pg_function_is_visible(p.oid)");
+        }
         return "DO $easyshell$ BEGIN "
-                + "IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = to_regprocedure('"
-                + escaped + "()')) THEN "
+                + "IF NOT EXISTS (SELECT 1 FROM pg_trigger t "
+                + "JOIN pg_proc p ON p.oid = t.tgfoid "
+                + "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE "
+                + condition + ") THEN "
                 + "EXECUTE 'DROP FUNCTION IF EXISTS " + escaped + "();'; "
                 + "END IF; END $easyshell$;";
+    }
+
+    /**
+     * 将（可能带双引号的）限定名拆分为标识符列表。
+     * <p>未加引号的标识符按 openGauss 规则折叠为小写，双引号内的 "" 还原为 "。</p>
+     *
+     * @param qualifiedName 限定名，如 demo.fn_x、"demo"."FnX"
+     * @return 标识符列表，如 [demo, fn_x]
+     */
+    private static List<String> parseQualifiedName(String qualifiedName) {
+        List<String> parts = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean quoted = false;
+        boolean partQuoted = false;
+        for (int i = 0; i < qualifiedName.length(); i++) {
+            char c = qualifiedName.charAt(i);
+            if (quoted) {
+                if (c == '"') {
+                    // 双引号内的 "" 表示一个双引号字符
+                    if (i + 1 < qualifiedName.length() && qualifiedName.charAt(i + 1) == '"') {
+                        current.append('"');
+                        i++;
+                    } else {
+                        quoted = false;
+                    }
+                } else {
+                    current.append(c);
+                }
+            } else if (c == '"') {
+                quoted = true;
+                partQuoted = true;
+            } else if (c == '.') {
+                parts.add(partQuoted ? current.toString() : current.toString().toLowerCase(Locale.ROOT));
+                current.setLength(0);
+                partQuoted = false;
+            } else if (!Character.isWhitespace(c)) {
+                current.append(c);
+            }
+        }
+        parts.add(partQuoted ? current.toString() : current.toString().toLowerCase(Locale.ROOT));
+        return parts;
     }
 
     /**
@@ -767,8 +893,9 @@ public class ShellOpenGaussHelper {
         DEFAULT_ENVIRONMENT.put("ApplicationName", "EasyShell");
         // TCP keepalive，减少长时间空闲连接被中间网络设备断开
         DEFAULT_ENVIRONMENT.put("tcpKeepAlive", "true");
-        // 批量插入重写，提高导入/批量插入性能
-        DEFAULT_ENVIRONMENT.put("reWriteBatchedInserts", "true");
+        // 不设置 reWriteBatchedInserts：openGauss驱动默认 batchMode=AUTO，服务端 support_batch_bind=on 时
+        // 会启用原生批量绑定；两者同时为 true 时 executeBatch 直接报
+        // "batchMode and reWriteBatchedInserts can not both set true!"
     }
 
     /**

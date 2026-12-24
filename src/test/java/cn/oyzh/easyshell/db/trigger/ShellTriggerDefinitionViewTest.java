@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db.trigger;
 import cn.oyzh.easyshell.dameng.object.DamengTrigger;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussTrigger;
 import cn.oyzh.easyshell.oracle.object.OracleTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
@@ -140,6 +141,79 @@ public class ShellTriggerDefinitionViewTest {
         assertFalse("不应按约定名删除不存在的函数: " + sql,
                 sql.contains("DROP FUNCTION IF EXISTS \"demo\".\"t1_trg_fn\"")
                         || sql.contains("to_regprocedure('\"demo\".\"t1_trg_fn\""));
+    }
+
+    /**
+     * openGauss 自定义函数名触发器在编辑/删除时按真实函数名清理旧函数；
+     * openGauss 不支持 to_regprocedure，条件判断需改为 pg_proc 关联查询
+     */
+    @Test
+    public void opengaussAlertDropsActualCustomFunction() {
+        OpenGaussTrigger trigger = new OpenGaussTrigger("trg");
+        trigger.setSchema("demo");
+        trigger.setTableName("t1");
+        trigger.setPolicy("AFTER INSERT");
+        trigger.setDefinition("BEGIN RETURN NEW; END;");
+        trigger.setFunctionDefinition("CREATE OR REPLACE FUNCTION \"demo\".\"custom_fn\"() "
+                + "RETURNS trigger LANGUAGE plpgsql AS $function$BEGIN RETURN NEW; END;$function$");
+        trigger.setCreateDefinition("CREATE TRIGGER \"trg\" AFTER INSERT ON \"demo\".\"t1\" "
+                + "FOR EACH ROW EXECUTE PROCEDURE \"demo\".\"custom_fn\"()");
+        trigger.commitCurrentData();
+        trigger.setDefinition("BEGIN RETURN OLD; END;");
+
+        cn.oyzh.easyshell.opengauss.object.OpenGaussTable table =
+                new cn.oyzh.easyshell.opengauss.object.OpenGaussTable();
+        table.setSchema("demo");
+        table.setName("t1");
+        cn.oyzh.fx.db.param.DBTableAlertParam<cn.oyzh.easyshell.opengauss.object.OpenGaussTable> param =
+                new cn.oyzh.fx.db.param.DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setDbName("gaussdb");
+        param.setSchema("demo");
+        param.setTableName("t1");
+        param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(java.util.List.of()));
+        param.setIndexes(cn.oyzh.fx.db.index.DBIndexs.of(java.util.List.of()));
+        param.setForeignKeys(cn.oyzh.fx.db.foreignKey.DBForeignKeys.of(java.util.List.of()));
+        param.setChecks(cn.oyzh.fx.db.check.DBChecks.of(java.util.List.of()));
+        param.setTriggers(cn.oyzh.fx.db.trigger.DBTriggers.of(java.util.List.of(trigger)));
+
+        java.util.List<String> sqlList = cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator.generateSql(
+                param, cn.oyzh.easyshell.opengauss.generator.table.OpenGaussTableAlertSqlGenerator.class);
+        String sql = String.join("\n", sqlList);
+        assertTrue("应删除真实自定义函数: " + sql,
+                sql.contains("DROP FUNCTION IF EXISTS \"demo\".\"custom_fn\"();"));
+        assertTrue("应按函数名与模式名判断触发器依赖: " + sql,
+                sql.contains("p.proname = 'custom_fn'") && sql.contains("n.nspname = 'demo'")
+                        && sql.contains("p.pronargs = 0"));
+        assertFalse("openGauss 不支持 to_regprocedure: " + sql,
+                sql.contains("to_regprocedure"));
+        assertFalse("不应按约定名删除不存在的函数: " + sql,
+                sql.contains("DROP FUNCTION IF EXISTS \"demo\".\"t1_trg_fn\"")
+                        || sql.contains("p.proname = 't1_trg_fn'"));
+    }
+
+    /**
+     * openGauss 函数名拆分：未加引号折叠为小写，引号内保留大小写与特殊字符，未限定模式时按可见性判断
+     */
+    @Test
+    public void opengaussDropFunctionSqlHandlesQuotedName() {
+        String quoted = cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper
+                .dropFunctionIfUnusedSql("\"My.Schema\".\"my.fn\"");
+        assertTrue(quoted, quoted.contains("p.proname = 'my.fn'") && quoted.contains("n.nspname = 'My.Schema'"));
+        assertTrue(quoted, quoted.contains("DROP FUNCTION IF EXISTS \"My.Schema\".\"my.fn\"();"));
+
+        String plain = cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper
+                .dropFunctionIfUnusedSql("DEMO.Fn_X");
+        assertTrue(plain, plain.contains("p.proname = 'fn_x'") && plain.contains("n.nspname = 'demo'"));
+
+        String unqualified = cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper
+                .dropFunctionIfUnusedSql("fn_x");
+        assertTrue(unqualified, unqualified.contains("p.proname = 'fn_x'")
+                && unqualified.contains("pg_function_is_visible(p.oid)"));
+
+        String escaped = cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper
+                .dropFunctionIfUnusedSql("demo.fn'x");
+        assertTrue(escaped, escaped.contains("p.proname = 'fn''x'"));
     }
 
     /**

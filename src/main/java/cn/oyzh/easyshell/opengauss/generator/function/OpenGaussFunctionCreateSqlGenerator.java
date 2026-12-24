@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.opengauss.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussFunction;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -59,8 +60,9 @@ public class OpenGaussFunctionCreateSqlGenerator extends DBFunctionCreateSqlGene
         this.sqlBuilder.append("\n) ");
         // 返回值：存在 OUT/INOUT 参数时由输出参数决定
         this.sqlBuilder.append("\nRETURNS ").append(this.returnType(function));
-        // 语言
-        this.sqlBuilder.append("\nLANGUAGE plpgsql");
+        // 语言：沿用目录回读的语言，避免把 SQL 语言函数体写成 plpgsql
+        this.sqlBuilder.append("\nLANGUAGE ")
+                .append(ShellOpenGaussHelper.resolveFunctionLanguage(function.getLanguage(), definition));
         // 函数特性
         String characteristic = function.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic)) {
@@ -85,10 +87,8 @@ public class OpenGaussFunctionCreateSqlGenerator extends DBFunctionCreateSqlGene
                 this.sqlBuilder.append("\nSECURITY INVOKER");
             }
         }
-        // 并行安全
-        if (StringUtil.isNotBlank(characteristic) && StringUtil.containsIgnoreCase(characteristic, "PARALLEL_ENABLE")) {
-            this.sqlBuilder.append("\nPARALLEL SAFE");
-        }
+        // 并行特性：openGauss 的 PostgreSQL 风格 CREATE FUNCTION 不支持 PostgreSQL 的 PARALLEL SAFE，
+        // 其 PARALLEL_ENABLE 仅限 Oracle 风格函数且需游标入参（A 兼容库），此处不输出并行子句
         // COST/ROWS 原样保留
         if (StringUtil.isNotBlank(characteristic)) {
             for (String item : characteristic.split(",")) {

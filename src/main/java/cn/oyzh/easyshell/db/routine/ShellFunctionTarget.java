@@ -20,6 +20,7 @@ import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSq
 import cn.oyzh.easyshell.opengauss.generator.function.OpenGaussFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.opengauss.generator.function.OpenGaussFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutine;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
@@ -179,6 +180,13 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             snapshots.add(snapshot);
         }
         function.setOriginalParams(snapshots);
+        // openGauss 修改函数需沿用目录中的实现语言（如 sql/plpgsql），
+        // 否则 SQL 语言函数体会被按 plpgsql 重建而报语法错误
+        if (this.getDialect() == DBDialect.OPENGAUSS
+                && function instanceof OpenGaussRoutine temp
+                && original instanceof OpenGaussRoutine source) {
+            temp.setLanguage(source.getLanguage());
+        }
         DBRoutineParam originalReturn = original.getReturnParam();
         if (originalReturn == null) {
             function.setOriginalReturnParam(null);

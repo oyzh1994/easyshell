@@ -5,6 +5,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussColumn;
+import cn.oyzh.easyshell.opengauss.generator.sequence.OpenGaussSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussFunction;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussIndex;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussProcedure;
@@ -28,6 +30,7 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -52,6 +55,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
@@ -338,6 +342,136 @@ public class OpenGaussClientContractIntegrationTest {
     }
 
     /**
+     * 修改序列：openGauss 的 ALTER SEQUENCE 仅支持 MAXVALUE/CACHE，且 MAXVALUE 不能在事务块内执行；
+     * 当前值通过 setval 修改，步长/最小值/循环通过重建序列并保留依赖与当前状态。
+     */
+    @Test
+    public void alertSequenceOptionsAndRebuild() {
+        String sequenceName = "seq_alert_contract";
+        String ownedSequence = "seq_alert_owned";
+        String tableName = "seq_alert_table";
+        String viewName = "seq_alert_view";
+        String fullName = SCHEMA + "." + sequenceName;
+        try {
+            // 1. 仅修改 MAXVALUE：此前被包在事务块内，报 ALTER SEQUENCE MAXVALUE cannot run inside a transaction block
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "CREATE SEQUENCE " + fullName + " START WITH 10 MAXVALUE 1000");
+            OpenGaussSequence original = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, sequenceName));
+            OpenGaussSequence target = alertTarget(original);
+            target.setMaxVal(BigInteger.valueOf(5000));
+            // 预览只输出变更且 openGauss 支持的子句，不再拼 INCREMENT BY/MINVALUE/RESTART WITH
+            String alertSql = DBSequenceAlertSqlGenerator.generateSqlSingle(alertParam(target, original),
+                    OpenGaussSequenceAlertSqlGenerator.class);
+            assertTrue(alertSql, alertSql.contains("ALTER SEQUENCE") && alertSql.contains("MAXVALUE 5000"));
+            assertFalse(alertSql, alertSql.contains("INCREMENT BY") || alertSql.contains("MINVALUE")
+                    || alertSql.contains("RESTART WITH") || alertSql.contains("START WITH"));
+            client.alertSequence(alertParam(target, original));
+            assertEquals(BigInteger.valueOf(5000),
+                    client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, sequenceName)).getMaxVal());
+            assertEquals("10", client.queryString(DATABASE, SCHEMA, "SELECT nextval('" + fullName + "')"));
+
+            // 2. 修改当前值：走 setval，下一次 nextval 返回目标值
+            original = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, sequenceName));
+            target = alertTarget(original);
+            target.setCurrentVal(BigInteger.valueOf(200));
+            client.alertSequence(alertParam(target, original));
+            assertEquals("200", client.queryString(DATABASE, SCHEMA, "SELECT nextval('" + fullName + "')"));
+
+            // 3. 修改步长：重建序列并恢复 last_value/is_called，新步长生效
+            original = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, sequenceName));
+            target = alertTarget(original);
+            target.setIncrementBy(BigInteger.valueOf(5));
+            client.alertSequence(alertParam(target, original));
+            OpenGaussSequence rebuilt = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, sequenceName));
+            assertEquals(BigInteger.valueOf(5), rebuilt.getIncrementBy());
+            assertEquals("205", client.queryString(DATABASE, SCHEMA, "SELECT nextval('" + fullName + "')"));
+
+            // 4. 被表默认值与 OWNED BY 引用的序列重建：默认值继续生效，归属关系保留
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "CREATE SEQUENCE " + SCHEMA + "." + ownedSequence + " START WITH 1 INCREMENT BY 1");
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "CREATE TABLE " + SCHEMA + "." + tableName + " (id BIGINT DEFAULT nextval('"
+                            + SCHEMA + "." + ownedSequence + "'::regclass), name VARCHAR(20))");
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "ALTER SEQUENCE " + SCHEMA + "." + ownedSequence + " OWNED BY " + SCHEMA + "." + tableName + ".id");
+            assertEquals("1", client.queryString(DATABASE, SCHEMA,
+                    "SELECT nextval('" + SCHEMA + "." + ownedSequence + "')"));
+            assertEquals("2", client.queryString(DATABASE, SCHEMA,
+                    "SELECT nextval('" + SCHEMA + "." + ownedSequence + "')"));
+
+            original = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, ownedSequence));
+            target = alertTarget(original);
+            target.setIncrementBy(BigInteger.valueOf(3));
+            target.setCycle(true);
+            client.alertSequence(alertParam(target, original));
+            rebuilt = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, ownedSequence));
+            assertEquals(BigInteger.valueOf(3), rebuilt.getIncrementBy());
+            assertTrue(rebuilt.isCycle());
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('a')");
+            assertEquals("5", client.queryString(DATABASE, SCHEMA,
+                    "SELECT MAX(id) FROM " + SCHEMA + "." + tableName));
+            client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+            assertNull("OWNED BY 应保留，删表后序列随之删除",
+                    client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, ownedSequence)));
+
+            // 5. 被视图依赖的序列不能重建，提前给出明确异常而不是破坏依赖
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "CREATE VIEW " + SCHEMA + "." + viewName + " AS SELECT nextval('" + fullName + "'::regclass) AS v");
+            original = client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, sequenceName));
+            target = alertTarget(original);
+            target.setIncrementBy(BigInteger.valueOf(2));
+            try {
+                client.alertSequence(alertParam(target, original));
+                fail("视图依赖的序列不应允许重建");
+            } catch (Exception ex) {
+                assertTrue(ex.getMessage(), ex.getMessage().contains("used by other objects"));
+            }
+        } finally {
+            client.executeSqlSimple(DATABASE, SCHEMA, "DROP VIEW IF EXISTS " + SCHEMA + "." + viewName);
+            client.dropTableIfExists(client.table(DATABASE, SCHEMA, tableName));
+            client.executeSqlSimple(DATABASE, SCHEMA, "DROP SEQUENCE IF EXISTS " + fullName);
+            client.executeSqlSimple(DATABASE, SCHEMA, "DROP SEQUENCE IF EXISTS " + SCHEMA + "." + ownedSequence);
+        }
+    }
+
+    /**
+     * 按原序列属性构造修改目标
+     *
+     * @param original 原序列
+     * @return 修改目标
+     */
+    private static OpenGaussSequence alertTarget(OpenGaussSequence original) {
+        OpenGaussSequence target = new OpenGaussSequence();
+        target.setDbName(original.getDbName());
+        target.setSchema(original.getSchema());
+        target.setName(original.getName());
+        target.setMinVal(original.getMinVal());
+        target.setMaxVal(original.getMaxVal());
+        target.setCacheSize(original.getCacheSize());
+        target.setCurrentVal(original.getCurrentVal());
+        target.setIncrementBy(original.getIncrementBy());
+        target.setCycle(original.isCycle());
+        return target;
+    }
+
+    /**
+     * 构造修改序列参数
+     *
+     * @param target   修改目标
+     * @param original 原序列
+     * @return 修改参数
+     */
+    private static DBSequenceAlertParam<OpenGaussSequence> alertParam(OpenGaussSequence target,
+                                                                     OpenGaussSequence original) {
+        DBSequenceAlertParam<OpenGaussSequence> param = new DBSequenceAlertParam<>(DATABASE, SCHEMA);
+        param.setSequence(target);
+        param.setOriginalSequence(original);
+        param.setSchema(SCHEMA);
+        return param;
+    }
+
+    /**
      * 例程创建/查询/参数（库+模式+名称）/删除。
      */
     @Test
@@ -435,6 +569,86 @@ public class OpenGaussClientContractIntegrationTest {
 
         client.dropTable(client.table(DATABASE, SCHEMA, cloneName));
         client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+    }
+
+    /**
+     * SERIAL 列克隆：openGauss 的 LIKE INCLUDING ALL 会为新表自动创建独立序列
+     * （{@code <新表>_<列>_seq}），克隆不能重复 CREATE SEQUENCE，且新序列应同步到
+     * 克隆数据的最大值。
+     */
+    @Test
+    public void cloneSerialTable() {
+        String tableName = "contract_clone_serial_src";
+        String dataClone = "contract_clone_serial_dst";
+        String structClone = "contract_clone_serial_struct";
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE " + SCHEMA + "." + tableName
+                + " (id BIGSERIAL PRIMARY KEY, name VARCHAR(20))");
+        client.insertBatch(DATABASE, SCHEMA, List.of(
+                "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('a')",
+                "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('b')"), false);
+        try {
+            // 带数据克隆：结构、数据、序列起点都应与源表一致
+            assertEquals(dataClone, client.cloneTable(new DBCloneParam(DATABASE, SCHEMA, tableName, dataClone, true)));
+            assertEquals("2", client.queryString(DATABASE, SCHEMA,
+                    "SELECT COUNT(*) FROM " + SCHEMA + "." + dataClone));
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "INSERT INTO " + SCHEMA + "." + dataClone + " (name) VALUES ('c')");
+            assertEquals("3", client.queryString(DATABASE, SCHEMA,
+                    "SELECT MAX(id) FROM " + SCHEMA + "." + dataClone));
+            // 克隆表的自增序列独立于源表，源表下一个值仍为 3
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('d')");
+            assertEquals("3", client.queryString(DATABASE, SCHEMA,
+                    "SELECT MAX(id) FROM " + SCHEMA + "." + tableName));
+
+            // 结构克隆：空表自增列从 1 开始
+            assertEquals(structClone, client.cloneTable(new DBCloneParam(DATABASE, SCHEMA, tableName, structClone, false)));
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "INSERT INTO " + SCHEMA + "." + structClone + " (name) VALUES ('x')");
+            assertEquals("1", client.queryString(DATABASE, SCHEMA,
+                    "SELECT MAX(id) FROM " + SCHEMA + "." + structClone));
+        } finally {
+            client.dropTableIfExists(client.table(DATABASE, SCHEMA, dataClone));
+            client.dropTableIfExists(client.table(DATABASE, SCHEMA, structClone));
+            client.dropTableIfExists(client.table(DATABASE, SCHEMA, tableName));
+        }
+    }
+
+    /**
+     * 截断表：openGauss 基于 PGXC 架构不支持 {@code RESTART IDENTITY}，
+     * 应降级为普通 TRUNCATE，并将表列从属序列重置到起始值，非从属序列不受影响。
+     */
+    @Test
+    public void truncateTableResetsSerial() {
+        String tableName = "contract_truncate_serial";
+        String sequenceName = "contract_truncate_free_seq";
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE " + SCHEMA + "." + tableName
+                + " (id BIGSERIAL PRIMARY KEY, name VARCHAR(20))");
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE SEQUENCE " + SCHEMA + "." + sequenceName
+                + " START WITH 100");
+        try {
+            client.insertBatch(DATABASE, SCHEMA, List.of(
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('a')",
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('b')"), false);
+            client.queryString(DATABASE, SCHEMA, "SELECT nextval('" + SCHEMA + "." + sequenceName + "')");
+
+            client.truncateTable(client.table(DATABASE, SCHEMA, tableName));
+
+            assertEquals("0", client.queryString(DATABASE, SCHEMA,
+                    "SELECT COUNT(*) FROM " + SCHEMA + "." + tableName));
+            // 从属序列回到起始值，下一条记录从 1 开始
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (name) VALUES ('c')");
+            assertEquals("1", client.queryString(DATABASE, SCHEMA,
+                    "SELECT MAX(id) FROM " + SCHEMA + "." + tableName));
+            // 非从属序列不应被重置
+            assertEquals("101", client.queryString(DATABASE, SCHEMA,
+                    "SELECT nextval('" + SCHEMA + "." + sequenceName + "')"));
+        } finally {
+            client.dropTableIfExists(client.table(DATABASE, SCHEMA, tableName));
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "DROP SEQUENCE IF EXISTS " + SCHEMA + "." + sequenceName);
+        }
     }
 
     /**

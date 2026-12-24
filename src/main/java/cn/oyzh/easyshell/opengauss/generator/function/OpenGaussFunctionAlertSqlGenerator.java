@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.opengauss.generator.function;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussFunction;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -36,14 +37,17 @@ public class OpenGaussFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
         String definition = function.getDefinition();
         // 函数体已是完整的CREATE语句，原样返回
         if (StringUtil.isNotBlank(definition) && StringUtil.startWithIgnoreCase(definition.trim(), "CREATE ")) {
-            this.sqlBuilder.append(definition.trim());
+            this.sqlList.add(definition.trim());
             return;
         }
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
         // OpenGauss 的 CREATE OR REPLACE FUNCTION 不能修改输入参数签名/名称，
         // 参数有变化时先删除旧签名，再创建新函数。
+        // DROP 与 CREATE 必须作为独立语句放入 sqlList：openGauss JDBC 驱动
+        // 不支持在单条 executeUpdate 中提交多条命令（会报
+        // cannot insert multiple commands into a prepared statement）。
         if (this.signatureChanged(function)) {
-            this.sqlBuilder.append(this.dropFunctionSql(schema, function)).append("\n");
+            this.sqlList.add(this.dropFunctionSql(schema, function));
         }
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), this.getDialect()));
@@ -64,8 +68,9 @@ public class OpenGaussFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
         this.sqlBuilder.append("\n) ");
         // 返回值：存在 OUT/INOUT 参数时由输出参数决定
         this.sqlBuilder.append("\nRETURNS ").append(this.returnType(function));
-        // 语言
-        this.sqlBuilder.append("\nLANGUAGE plpgsql");
+        // 语言：沿用目录回读的语言，避免把 SQL 语言函数体写成 plpgsql
+        this.sqlBuilder.append("\nLANGUAGE ")
+                .append(ShellOpenGaussHelper.resolveFunctionLanguage(function.getLanguage(), definition));
         // 函数特性
         String characteristic = function.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic)) {
@@ -90,10 +95,8 @@ public class OpenGaussFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
                 this.sqlBuilder.append("\nSECURITY INVOKER");
             }
         }
-        // 并行安全
-        if (StringUtil.isNotBlank(characteristic) && StringUtil.containsIgnoreCase(characteristic, "PARALLEL_ENABLE")) {
-            this.sqlBuilder.append("\nPARALLEL SAFE");
-        }
+        // 并行特性：openGauss 的 PostgreSQL 风格 CREATE FUNCTION 不支持 PostgreSQL 的 PARALLEL SAFE，
+        // 其 PARALLEL_ENABLE 仅限 Oracle 风格函数且需游标入参（A 兼容库），此处不输出并行子句
         // COST/ROWS 原样保留
         if (StringUtil.isNotBlank(characteristic)) {
             for (String item : characteristic.split(",")) {
@@ -107,6 +110,10 @@ public class OpenGaussFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
         this.sqlBuilder.append("\nAS $$\n")
                 .append(definition == null ? "" : definition.trim())
                 .append("\n$$;");
+        // 将CREATE语句移入sqlList，保证generateSql按 DROP、CREATE 顺序返回独立语句，
+        // 同时generateSqlSingle的拼接结果与原先保持一致（供预览使用）。
+        this.sqlList.add(this.sqlBuilder.toString().trim());
+        this.sqlBuilder.setLength(0);
     }
 
     /**

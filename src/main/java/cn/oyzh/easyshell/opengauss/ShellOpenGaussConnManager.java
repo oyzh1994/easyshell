@@ -91,6 +91,22 @@ public class ShellOpenGaussConnManager extends DBConnManager {
                 }
             });
         }
+        // openGauss驱动不允许 batchMode 与 reWriteBatchedInserts 同时为 true：
+        // 旧版本连接里保存的默认环境可能仍带有 reWriteBatchedInserts=true，未显式关闭 batchMode 时忽略该项，保留驱动原生的批量绑定
+        String batchMode = null;
+        String rewriteKey = null;
+        for (String key : props.stringPropertyNames()) {
+            if ("batchMode".equalsIgnoreCase(key)) {
+                batchMode = props.getProperty(key);
+            } else if ("reWriteBatchedInserts".equalsIgnoreCase(key)) {
+                rewriteKey = key;
+            }
+        }
+        if (rewriteKey != null && "true".equalsIgnoreCase(props.getProperty(rewriteKey))
+                && (batchMode == null || !"off".equalsIgnoreCase(batchMode))) {
+            JulLog.warn("openGauss环境参数 batchMode 与 reWriteBatchedInserts 冲突，已忽略 {}", rewriteKey);
+            props.remove(rewriteKey);
+        }
         // 打印信息
         for (Map.Entry<Object, Object> entry : props.entrySet()) {
             JulLog.info("connect prop: {}={}", entry.getKey(), entry.getValue());

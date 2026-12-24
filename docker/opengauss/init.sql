@@ -15,8 +15,29 @@ DROP VIEW IF EXISTS demo.v_object_test;
 DROP SEQUENCE IF EXISTS demo.seq_demo;
 DROP FUNCTION IF EXISTS demo.fn_add(integer, integer) CASCADE;
 DROP FUNCTION IF EXISTS demo.fn_object_test_audit() CASCADE;
+DROP PROCEDURE IF EXISTS demo.sp_reset_status(VARCHAR) CASCADE;
+DROP PROCEDURE IF EXISTS demo.sp_noop() CASCADE;
+DROP TYPE IF EXISTS demo.mood CASCADE;
+DROP TYPE IF EXISTS demo.t_address CASCADE;
+-- openGauss 不支持 DROP DOMAIN，域类型用 DROP TYPE 删除
+DROP TYPE IF EXISTS demo.t_code CASCADE;
 
 CREATE SEQUENCE demo.seq_demo START WITH 100 INCREMENT BY 1;
+
+-- 自定义类型（3 个）：枚举、复合类型、域类型
+CREATE TYPE demo.mood AS ENUM ('happy', 'ok', 'sad');
+
+CREATE TYPE demo.t_address AS (
+    province VARCHAR(32),
+    city VARCHAR(64),
+    zip VARCHAR(16)
+);
+
+CREATE DOMAIN demo.t_code AS VARCHAR(32);
+
+COMMENT ON TYPE demo.mood IS '心情枚举';
+COMMENT ON TYPE demo.t_address IS '地址复合类型';
+COMMENT ON DOMAIN demo.t_code IS '业务编码域类型';
 
 -- 对象测试表：主键、唯一约束、自引用外键、检查约束、索引
 CREATE TABLE demo.object_test (
@@ -82,6 +103,25 @@ CREATE OR REPLACE FUNCTION demo.fn_add(a integer, b integer)
 AS $$
     SELECT a + b;
 $$;
+
+-- 存储过程（2 个）：openGauss 使用原生 PL/SQL 体，不支持 LANGUAGE plpgsql + $$ 包裹，也没有 RETURNS
+CREATE OR REPLACE PROCEDURE demo.sp_noop()
+AS
+BEGIN
+    NULL;
+END;
+/
+
+CREATE OR REPLACE PROCEDURE demo.sp_reset_status(p_code IN VARCHAR(32))
+AS
+BEGIN
+    UPDATE demo.object_test SET status = 'NEW' WHERE code = p_code;
+END;
+/
+
+-- openGauss 不支持 COMMENT ON PROCEDURE，过程注释通过 COMMENT ON FUNCTION 写入
+COMMENT ON FUNCTION demo.sp_noop() IS '空过程';
+COMMENT ON FUNCTION demo.sp_reset_status(VARCHAR) IS '重置状态过程';
 
 -- 视图
 CREATE VIEW demo.v_object_test AS
