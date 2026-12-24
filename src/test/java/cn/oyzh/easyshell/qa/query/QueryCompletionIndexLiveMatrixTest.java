@@ -9,6 +9,10 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.schema.ShellKingbaseSchemaTreeItem;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryUtil;
@@ -137,6 +141,35 @@ public class QueryCompletionIndexLiveMatrixTest {
                             ShellOpenGaussQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
                             ShellOpenGaussQueryUtil.getViews(cid, scope)),
+                    true, false, false);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseCompletionIndex() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = ("easyshell_qci_" + randomSuffix()).toLowerCase(Locale.ROOT);
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            final ShellKingbaseClient fc = client;
+            execute(client, ep.database, "CREATE SCHEMA " + schema);
+            run("kingbase-live", DBDialect.KINGBASE, client, ep.database, schema, "\"",
+                    () -> new ShellKingbaseTreeView(),
+                    (v, c) -> new ShellKingbaseSchemaTreeItem(
+                            ((ShellKingbaseClient) c).schema(ep.database, schema),
+                            (ShellKingbaseTreeView) v),
+                    () -> ShellKingbaseQueryUtil.refreshTables(fc),
+                    () -> ShellKingbaseQueryUtil.refreshViews(fc),
+                    () -> ShellKingbaseQueryUtil.refreshIndex(fc),
+                    () -> ShellKingbaseQueryUtil.invalidateOtherScopes(fc),
+                    (cid, scope) -> QueryCompletionIndexSupport.names(
+                            ShellKingbaseQueryUtil.getTables(cid, scope)),
+                    (cid, scope) -> QueryCompletionIndexSupport.names(
+                            ShellKingbaseQueryUtil.getViews(cid, scope)),
                     true, false, false);
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");

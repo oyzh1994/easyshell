@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryEditor;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryEditor;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
@@ -67,6 +68,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
             case OCEANBASE -> new ShellOceanbaseQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case OPENGAUSS -> new ShellOpenGaussQueryEditor();
+            case KINGBASE -> new ShellKingbaseQueryEditor();
             case ORACLE -> new ShellOracleQueryEditor();
             case SQLSERVER -> new ShellSqlServerQueryEditor();
             case DB2 -> new ShellDb2QueryEditor();

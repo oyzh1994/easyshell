@@ -70,6 +70,13 @@ public final class ScopeCapability {
     }
 
     // ---- 库 + 模式都支持，且模式可改名、可级联删除 ----
+    public static ScopeCapability kingbase() {
+        return new ScopeCapability("kingbase",
+                true, true, true, true,
+                true, true, true, true,
+                true, false, false, true, true);
+    }
+
     public static ScopeCapability postgresql() {
         return new ScopeCapability("postgresql",
                 true, true, true, true,

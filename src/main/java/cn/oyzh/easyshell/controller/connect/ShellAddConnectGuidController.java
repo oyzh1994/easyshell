@@ -359,6 +359,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addPostgresqlConnect(group);
             } else if (ShellPrototype.OPENGAUSS.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addOpenGaussConnect(group);
+            } else if (ShellPrototype.KINGBASE.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addKingbaseConnect(group);
             } else if (ShellPrototype.SQLSERVER.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addSqlServerConnect(group);
             } else if (ShellPrototype.ORACLE.equalsIgnoreCase(userData)) {

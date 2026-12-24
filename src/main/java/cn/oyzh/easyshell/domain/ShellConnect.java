@@ -1428,6 +1428,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否Kingbase类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isKingbaseType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.KINGBASE);
+    }
+
+    /**
      * 是否SQL Server类型
      *
      * @return 结果

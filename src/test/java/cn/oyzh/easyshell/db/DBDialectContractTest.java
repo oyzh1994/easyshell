@@ -50,6 +50,7 @@ public class DBDialectContractTest {
         DIALECTS.put("oracle", "ORACLE");
         DIALECTS.put("postgresql", "POSTGRESQL");
         DIALECTS.put("opengauss", "OPENGAUSS");
+        DIALECTS.put("kingbase", "KINGBASE");
         DIALECTS.put("sqlserver", "SQLSERVER");
         DIALECTS.put("db2", "DB2");
         DIALECTS.put("dameng", "DAMENG");

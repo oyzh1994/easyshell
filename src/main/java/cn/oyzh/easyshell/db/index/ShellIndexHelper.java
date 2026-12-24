@@ -304,6 +304,7 @@ public class ShellIndexHelper {
             case DAMENG -> !StringUtil.equalsAnyIgnoreCase(m, "BITMAP", "CLUSTER");
             case POSTGRESQL -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case OPENGAUSS -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
+            case KINGBASE -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case SQLSERVER -> !m.contains("COLUMNSTORE");
             default -> true;
         };

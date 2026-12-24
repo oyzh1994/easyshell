@@ -28,6 +28,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.internal.ShellTriggerFeatureClient;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbDataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDatabase;
@@ -112,7 +113,7 @@ import java.util.stream.Collectors;
  * @author oyzh
  * @since 2026-12-24
  */
-public class ShellDuckdbClient implements ShellBaseClient, DBClient {
+public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTriggerFeatureClient {
 
     public static final String DEFAULT_SCHEMA = "main";
 
@@ -3485,9 +3486,6 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
     public boolean isSupportFeature(DBFeature feature) {
         if (feature == DBFeature.CHECK) {
             return true;
-        }
-        if (feature == DBFeature.TRIGGER) {
-            return this.isSupportTriggerFeature();
         }
         return false;
     }

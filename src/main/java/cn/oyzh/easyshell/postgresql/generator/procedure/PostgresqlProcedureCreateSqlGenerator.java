@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.util.db.ShellDBParamModeUtil;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
@@ -83,7 +84,7 @@ public class PostgresqlProcedureCreateSqlGenerator extends DBProcedureCreateSqlG
         StringBuilder builder = new StringBuilder();
         String mode = param.getMode();
         if (StringUtil.isNotBlank(mode)) {
-            String upper = mode.trim().toUpperCase(Locale.ROOT);
+            String upper = ShellDBParamModeUtil.normalizeProcedureMode(this.getDialect(), mode);
             if (upper.contains("IN") && upper.contains("OUT")) {
                 builder.append("INOUT ");
             } else if (upper.contains("OUT")) {

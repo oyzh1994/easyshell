@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.db.base.ShellDBRoutineParamBase;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRoutineParam;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
@@ -69,6 +70,13 @@ public class FunctionParamModeTest {
                         List.of("IN", "OUT", "IN/OUT"), false);
                 assertMode(new PostgresqlRoutineParam(), "INOUT", "INOUT",
                         List.of("IN", "OUT", "INOUT"), false);
+
+                // PostgreSQL/Kingbase 存储过程不支持独立 OUT，界面仅提供 IN/INOUT，
+                // 历史 OUT 状态按数据库提示兼容为 INOUT。
+                assertProcedureMode(new PostgresqlRoutineParam(), "OUT", "INOUT",
+                        List.of("IN", "INOUT"));
+                assertProcedureMode(new KingbaseRoutineParam(), "OUT", "INOUT",
+                        List.of("IN", "INOUT"));
             } catch (Throwable t) {
                 failure.set(t);
             } finally {
@@ -94,6 +102,18 @@ public class FunctionParamModeTest {
         ShellDBParamModeComboBox control = param.getModeControl();
         assertEquals("Mode items", expectedItems, List.copyOf(control.getItems()));
         assertEquals("Mode disabled", disabled, control.isDisable());
+    }
+
+    private static void assertProcedureMode(ShellDBRoutineParamBase param, String initialMode,
+                                            String expectedMode, List<String> expectedItems) {
+        param.setName("p");
+        param.setType("INTEGER");
+        param.setMode(initialMode);
+        param.setFunctionParam(false);
+        assertEquals("Procedure param mode", expectedMode, param.getMode());
+        ShellDBParamModeComboBox control = param.getModeControl();
+        assertEquals("Procedure mode items", expectedItems, List.copyOf(control.getItems()));
+        assertFalse("Procedure mode combo should stay editable", control.isDisable());
     }
 
     @Test

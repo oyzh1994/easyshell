@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -100,6 +101,23 @@ public class DbClientApiContractTest {
                     "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE",
                     "CREATE SCHEMA \"" + schema + "\"");
             run(raw, Profile.pg(ep, schema));
+        } finally {
+            dropSchemaQuietly(raw, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            raw.close();
+        }
+    }
+
+    @Test
+    public void kingbaseApiContract() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_kb_api_contract";
+        ShellKingbaseClient raw = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+        try {
+            recreateSchema(raw, ep.database,
+                    "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE",
+                    "CREATE SCHEMA \"" + schema + "\"");
+            run(raw, Profile.kingbase(ep, schema));
         } finally {
             dropSchemaQuietly(raw, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
             raw.close();
@@ -618,6 +636,7 @@ public class DbClientApiContractTest {
     private static void createSimpleProcedure(DBClient api, Profile p, String name, String table) throws Exception {
         String className = switch (p.dialect) {
             case POSTGRESQL -> "cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure";
+            case KINGBASE -> "cn.oyzh.easyshell.kingbase.object.KingbaseProcedure";
             case MYSQL -> "cn.oyzh.easyshell.mysql.object.MysqlProcedure";
             case MARIADB -> "cn.oyzh.easyshell.mariadb.object.MariadbProcedure";
             case SQLSERVER -> "cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure";
@@ -781,6 +800,11 @@ public class DbClientApiContractTest {
                     true, false, false, true, false, false, true, false);
         }
 
+        private static Profile kingbase(Endpoint ep, String schema) {
+            return new Profile("kingbase-api", DBDialect.KINGBASE, ep.database, schema, "\"",
+                    true, false, false, true, false, false, true, false);
+        }
+
         private static Profile mysql(Endpoint ep, String database, boolean mariadb) {
             return new Profile(mariadb ? "mariadb-api" : "mysql-api",
                     mariadb ? DBDialect.MARIADB : DBDialect.MYSQL,
@@ -817,7 +841,8 @@ public class DbClientApiContractTest {
 
         private String indexName(String name) {
             // PG 的 CREATE INDEX 不允许给索引名带模式前缀；其余方言统一带模式以匹配目录回读。
-            return this.dialect == DBDialect.POSTGRESQL || this.dialect == DBDialect.SQLSERVER
+            return this.dialect == DBDialect.POSTGRESQL || this.dialect == DBDialect.KINGBASE
+                    || this.dialect == DBDialect.SQLSERVER
                     || this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
                     ? this.q(name) : this.qualified(name);
         }

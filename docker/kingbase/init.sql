@@ -8,7 +8,9 @@
 
 CREATE SCHEMA IF NOT EXISTS demo;
 
--- 清理旧对象
+-- 清理旧对象（依赖 object_test 的过程需先于表删除）
+DROP PROCEDURE IF EXISTS demo.sp_noop() CASCADE;
+DROP PROCEDURE IF EXISTS demo.sp_reset_status(VARCHAR) CASCADE;
 DROP TABLE IF EXISTS demo.complex_types CASCADE;
 DROP TABLE IF EXISTS demo.trigger_target CASCADE;
 DROP TABLE IF EXISTS demo.object_test CASCADE;
@@ -16,6 +18,11 @@ DROP VIEW IF EXISTS demo.v_object_test;
 DROP SEQUENCE IF EXISTS demo.seq_demo;
 DROP FUNCTION IF EXISTS demo.fn_add(integer, integer) CASCADE;
 DROP FUNCTION IF EXISTS demo.fn_object_test_audit() CASCADE;
+DROP FUNCTION IF EXISTS demo.object_test_trg_object_test_insert_fn() CASCADE;
+DROP FUNCTION IF EXISTS demo.object_test_trg_object_test_update_fn() CASCADE;
+DROP TYPE IF EXISTS demo.mood CASCADE;
+DROP TYPE IF EXISTS demo.t_address CASCADE;
+DROP DOMAIN IF EXISTS demo.t_code CASCADE;
 
 CREATE SEQUENCE demo.seq_demo START WITH 100 INCREMENT BY 1;
 
@@ -53,28 +60,34 @@ CREATE INDEX idx_trigger_target_ref_id ON demo.trigger_target (ref_id);
 
 COMMENT ON TABLE demo.trigger_target IS '触发器目标表';
 
--- 触发器函数：记录 object_test 的插入/更新
-CREATE OR REPLACE FUNCTION demo.fn_object_test_audit()
+-- 触发器函数：INSERT/UPDATE 分别维护，避免设计器按单个触发器回显时共用 TG_OP 分支
+CREATE OR REPLACE FUNCTION demo.object_test_trg_object_test_insert_fn()
     RETURNS trigger
     LANGUAGE plpgsql
 AS $$
 BEGIN
-    IF TG_OP = 'INSERT' THEN
-        INSERT INTO demo.trigger_target (ref_id, action) VALUES (NEW.id, 'INSERT');
-    ELSE
-        INSERT INTO demo.trigger_target (ref_id, action) VALUES (NEW.id, 'UPDATE');
-    END IF;
+    INSERT INTO demo.trigger_target (ref_id, action) VALUES (NEW.id, 'INSERT');
+    RETURN NULL;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION demo.object_test_trg_object_test_update_fn()
+    RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO demo.trigger_target (ref_id, action) VALUES (NEW.id, 'UPDATE');
     RETURN NULL;
 END;
 $$;
 
 CREATE TRIGGER trg_object_test_insert
     AFTER INSERT ON demo.object_test
-    FOR EACH ROW EXECUTE FUNCTION demo.fn_object_test_audit();
+    FOR EACH ROW EXECUTE FUNCTION demo.object_test_trg_object_test_insert_fn();
 
 CREATE TRIGGER trg_object_test_update
     AFTER UPDATE ON demo.object_test
-    FOR EACH ROW EXECUTE FUNCTION demo.fn_object_test_audit();
+    FOR EACH ROW EXECUTE FUNCTION demo.object_test_trg_object_test_update_fn();
 
 -- 标量函数
 CREATE OR REPLACE FUNCTION demo.fn_add(a integer, b integer)
@@ -83,6 +96,26 @@ CREATE OR REPLACE FUNCTION demo.fn_add(a integer, b integer)
 AS $$
     SELECT a + b;
 $$;
+
+-- 存储过程：无参空过程、带 IN 参数的更新过程（plpgsql，结构与 EasyShell 过程设计器生成一致）
+CREATE PROCEDURE demo.sp_noop()
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    NULL;
+END;
+$$;
+
+CREATE PROCEDURE demo.sp_reset_status(p_code VARCHAR(32))
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE demo.object_test SET status = 'NEW' WHERE code = p_code;
+END;
+$$;
+
+COMMENT ON PROCEDURE demo.sp_noop() IS '空存储过程';
+COMMENT ON PROCEDURE demo.sp_reset_status(VARCHAR) IS '按业务编码重置对象状态的存储过程';
 
 -- 视图
 CREATE VIEW demo.v_object_test AS
@@ -136,3 +169,18 @@ VALUES
      decode('01020304', 'hex')::varbinary, decode('DEADBEEF', 'hex')::varbinary,
      decode('CAFE', 'hex')::varbinary,
      '{"k":"v","n":1}');
+
+-- 自定义类型：枚举、复合类型、域类型（EasyShell 类型树分别按 pg_type.typtype 的 e/c/d 展示）
+CREATE TYPE demo.mood AS ENUM ('happy', 'ok', 'sad');
+
+CREATE TYPE demo.t_address AS (
+    province VARCHAR(32),
+    city VARCHAR(64),
+    zip VARCHAR(16)
+);
+
+CREATE DOMAIN demo.t_code AS VARCHAR(32);
+
+COMMENT ON TYPE demo.mood IS '心情枚举类型';
+COMMENT ON TYPE demo.t_address IS '地址复合类型';
+COMMENT ON DOMAIN demo.t_code IS '业务编码域类型';

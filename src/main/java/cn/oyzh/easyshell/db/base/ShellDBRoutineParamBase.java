@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db.base;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
+import cn.oyzh.easyshell.util.db.ShellDBParamModeUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -60,6 +61,26 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
         // 其中 MariaDB 10.8+ 与 DB2 实际支持输出模式，属于旧实现误限。
         if (functionParam && this.functionParamsInputOnly()) {
             this.setMode("IN");
+        }
+        if (!functionParam) {
+            this.normalizeProcedureMode();
+        }
+    }
+
+    /**
+     * 将当前方言过程不支持的参数模式转换为可保存的等价模式。
+     */
+    private void normalizeProcedureMode() {
+        if (!ShellDBParamModeUtil.inOutOnlyProcedure(this.getDialect(), this.functionParam)) {
+            return;
+        }
+        String mode = this.getMode();
+        if (StringUtil.isBlank(mode)) {
+            return;
+        }
+        String normalized = ShellDBParamModeUtil.normalizeProcedureMode(this.getDialect(), mode);
+        if (!normalized.equalsIgnoreCase(mode)) {
+            this.setMode(normalized);
         }
     }
 
@@ -230,8 +251,11 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
         boolean inputOnly = this.isFunctionParam() && this.functionParamsInputOnly();
         if (inputOnly) {
             this.setMode("IN");
+        } else {
+            this.normalizeProcedureMode();
         }
-        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(this.getDialect(), this.modeInputOnly());
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(
+                this.getDialect(), this.isFunctionParam(), this.modeInputOnly());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
         comboBox.setDisable(inputOnly);

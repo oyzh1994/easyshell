@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
@@ -78,6 +79,23 @@ public class TypeDefinitionSafetyLiveTest {
             recreateSchema(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
                     "CREATE SCHEMA " + schema);
             run(new Lane("pg-live", DBDialect.POSTGRESQL, ep.database, schema,
+                    TypeDefinitionSafetyLiveTest::dq), client);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseTypeScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_component_type_live";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            run(new Lane("kingbase-live", DBDialect.KINGBASE, ep.database, schema,
                     TypeDefinitionSafetyLiveTest::dq), client);
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
@@ -243,6 +261,7 @@ public class TypeDefinitionSafetyLiveTest {
         assertNotNull("类型定义未回读: " + name, definition);
         String token = switch (lane.id) {
             case "pg-live" -> "varying(" + size + ")";
+            case "kingbase-live" -> "varchar(" + size + ")";
             case "oracle-live" -> "VARCHAR2(" + size + ")";
             default -> "VARCHAR(" + size + ")";
         };
@@ -266,7 +285,7 @@ public class TypeDefinitionSafetyLiveTest {
 
     private static String objectType(Lane lane) {
         return switch (lane.id) {
-            case "pg-live" -> "DOMAIN";
+            case "pg-live", "kingbase-live" -> "DOMAIN";
             case "sqlserver-live" -> "TYPE";
             default -> "OBJECT";
         };
@@ -275,7 +294,7 @@ public class TypeDefinitionSafetyLiveTest {
     private static String createSql(Lane lane, String name, int size) {
         String type = lane.q.apply(lane.schema) + "." + lane.q.apply(name);
         return switch (lane.id) {
-            case "pg-live" -> "CREATE DOMAIN " + type + " AS VARCHAR(" + size + ")";
+            case "pg-live", "kingbase-live" -> "CREATE DOMAIN " + type + " AS VARCHAR(" + size + ")";
             case "sqlserver-live" -> "CREATE TYPE " + type + " FROM VARCHAR(" + size + ") NOT NULL";
             case "db2-live" -> "CREATE TYPE " + type + " AS VARCHAR(" + size + ")";
             case "oracle-live" -> "CREATE TYPE " + type + " AS OBJECT (\"C\" VARCHAR2(" + size + "))";
@@ -287,7 +306,7 @@ public class TypeDefinitionSafetyLiveTest {
     private static String invalidSql(Lane lane, String name) {
         String type = lane.q.apply(lane.schema) + "." + lane.q.apply(name);
         return switch (lane.id) {
-            case "pg-live" -> "CREATE DOMAIN " + type + " AS VARCHAR(BAD)";
+            case "pg-live", "kingbase-live" -> "CREATE DOMAIN " + type + " AS VARCHAR(BAD)";
             case "sqlserver-live" -> "CREATE TYPE " + type + " FROM VARCHAR(BAD) NOT NULL";
             case "db2-live" -> "CREATE TYPE " + type + " AS VARCHAR(BAD)";
             case "oracle-live" -> "CREATE TYPE \"NO_SUCH_SCHEMA_FOR_QA\"." + lane.q.apply(name)
@@ -302,7 +321,7 @@ public class TypeDefinitionSafetyLiveTest {
         String type = lane.q.apply(lane.schema) + "." + lane.q.apply(name);
         String literal = "'" + value + "'";
         return switch (lane.id) {
-            case "pg-live" -> "SELECT CAST(" + literal + " AS " + type + ") AS \"V\"";
+            case "pg-live", "kingbase-live" -> "SELECT CAST(" + literal + " AS " + type + ") AS \"V\"";
             case "sqlserver-live" -> "SELECT CAST(" + literal + " AS " + type + ") AS [V]";
             case "db2-live" -> "SELECT CAST(" + literal + " AS " + type + ") AS \"V\" FROM SYSIBM.SYSDUMMY1";
             case "oracle-live" -> "SELECT (" + type + "(" + literal + ")).C AS \"V\" FROM DUAL";

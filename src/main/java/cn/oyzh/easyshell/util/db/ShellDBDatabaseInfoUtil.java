@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussDatabase;
+import cn.oyzh.easyshell.kingbase.object.KingbaseDatabase;
 import cn.oyzh.easyshell.sqlite.object.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.fx.db.DBDialect;
@@ -61,6 +62,15 @@ public final class ShellDBDatabaseInfoUtil {
             info.owner(opengauss.getOwner())
                     .encoding(opengauss.getEncoding())
                     .comment(opengauss.getComment())
+                    .details(join(details));
+        } else if (object instanceof KingbaseDatabase kingbase) {
+            List<String> details = new ArrayList<>();
+            append(details, "collate", kingbase.getCollate());
+            append(details, "ctype", kingbase.getCtype());
+            append(details, "template", kingbase.isTemplate() ? "true" : null);
+            info.owner(kingbase.getOwner())
+                    .encoding(kingbase.getEncoding())
+                    .comment(kingbase.getComment())
                     .details(join(details));
         } else if (object instanceof SqlServerDatabase sqlServer) {
             info.owner(sqlServer.getOwner())

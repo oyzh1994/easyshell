@@ -9,6 +9,10 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseFunction;
+import cn.oyzh.easyshell.kingbase.object.KingbaseProcedure;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRoutineParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleProcedure;
@@ -96,6 +100,33 @@ public class RoutineAdditionalLiveMatrixTest {
             run(lane, driver, client, matrix);
             System.out.println(matrix.render());
             assertFalse("PG 函数过程矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseRoutineScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_component_routine_live";
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            DbDriver driver = new SimpleLiveDbDriver("kingbase-live", DBDialect.KINGBASE,
+                    client, ep.database, schema, "\"");
+            Lane lane = new Lane("kingbase-live", DBDialect.KINGBASE, ep.database, schema,
+                    RoutineAdditionalLiveMatrixTest::kingbaseFunction,
+                    RoutineAdditionalLiveMatrixTest::kingbaseProcedure,
+                    (d, sc, name) -> "SELECT \"" + sc + "\".\"" + name + "\"() AS \"V\"",
+                    (d, sc, name) -> "CALL \"" + sc + "\".\"" + name + "\"()",
+                    (d, sc, audit) -> "\"" + sc + "\".\"" + audit + "\"");
+            CoverageMatrix matrix = new CoverageMatrix();
+            run(lane, driver, client, matrix);
+            System.out.println(matrix.render());
+            assertFalse("Kingbase 函数过程矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -400,6 +431,26 @@ public class RoutineAdditionalLiveMatrixTest {
     private static DBProcedure pgProcedure(String schema, String name, String value, String audit) {
         PostgresqlProcedure procedure = new PostgresqlProcedure();
         procedure.setDbName(null);
+        procedure.setSchema(schema);
+        procedure.setName(name);
+        procedure.setDefinition("BEGIN INSERT INTO \"" + schema + "\".\"" + audit
+                + "\" (V) VALUES ('" + value + "'); END;");
+        return procedure;
+    }
+
+    private static DBFunction kingbaseFunction(String schema, String name, int value) {
+        KingbaseFunction function = new KingbaseFunction();
+        function.setSchema(schema);
+        function.setName(name);
+        KingbaseRoutineParam ret = new KingbaseRoutineParam();
+        ret.setType("integer");
+        function.setReturnParam(ret);
+        function.setDefinition("BEGIN RETURN " + value + "; END;");
+        return function;
+    }
+
+    private static DBProcedure kingbaseProcedure(String schema, String name, String value, String audit) {
+        KingbaseProcedure procedure = new KingbaseProcedure();
         procedure.setSchema(schema);
         procedure.setName(name);
         procedure.setDefinition("BEGIN INSERT INTO \"" + schema + "\".\"" + audit

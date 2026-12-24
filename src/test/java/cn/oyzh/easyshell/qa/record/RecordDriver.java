@@ -252,6 +252,15 @@ public interface RecordDriver {
     }
 
     /**
+     * 方言是否支持生成列/计算列。
+     *
+     * @return 支持返回 true
+     */
+    default boolean supportsGeneratedColumn() {
+        return true;
+    }
+
+    /**
      * 生成列 DDL。各方言语法不同（计算列无类型、STORED/VIRTUAL/PERSISTED 后缀）。
      *
      * @param name       列名

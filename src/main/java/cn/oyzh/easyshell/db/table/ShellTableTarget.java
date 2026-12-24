@@ -28,6 +28,8 @@ import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGener
 import cn.oyzh.easyshell.opengauss.generator.table.OpenGaussTableAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.opengauss.generator.table.OpenGaussTableCreateSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.table.KingbaseTableAlertSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.table.KingbaseTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
@@ -282,6 +284,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case OCEANBASE -> DBTableCreateSqlGenerator.generateSqlSingle(param, OceanbaseTableCreateSqlGenerator.class);
             case POSTGRESQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
             case OPENGAUSS -> DBTableCreateSqlGenerator.generateSqlSingle(param, OpenGaussTableCreateSqlGenerator.class);
+            case KINGBASE -> DBTableCreateSqlGenerator.generateSqlSingle(param, KingbaseTableCreateSqlGenerator.class);
             case ORACLE -> DBTableCreateSqlGenerator.generateSqlSingle(param, OracleTableCreateSqlGenerator.class);
             case SQLSERVER -> DBTableCreateSqlGenerator.generateSqlSingle(param, SqlServerTableCreateSqlGenerator.class);
             case DB2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, Db2TableCreateSqlGenerator.class);
@@ -309,6 +312,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case OCEANBASE -> DBTableAlertSqlGenerator.generateSqlSingle(param, OceanbaseTableAlertSqlGenerator.class);
             case POSTGRESQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
             case OPENGAUSS -> DBTableAlertSqlGenerator.generateSqlSingle(param, OpenGaussTableAlertSqlGenerator.class);
+            case KINGBASE -> DBTableAlertSqlGenerator.generateSqlSingle(param, KingbaseTableAlertSqlGenerator.class);
             case ORACLE -> DBTableAlertSqlGenerator.generateSqlSingle(param, OracleTableAlertSqlGenerator.class);
             case SQLSERVER -> DBTableAlertSqlGenerator.generateSqlSingle(param, SqlServerTableAlertSqlGenerator.class);
             case DB2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, Db2TableAlertSqlGenerator.class);
@@ -385,7 +389,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB
                 || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE
-                || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.OPENGAUSS || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.OPENGAUSS || dialect == DBDialect.KINGBASE || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
                 || dialect == DBDialect.DAMENG;
     }

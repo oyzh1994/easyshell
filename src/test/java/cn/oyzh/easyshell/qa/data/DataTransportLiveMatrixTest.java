@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
@@ -111,6 +112,27 @@ public class DataTransportLiveMatrixTest {
             execute(client, ep.database, "CREATE SCHEMA " + source);
             execute(client, ep.database, "CREATE SCHEMA " + target);
             run("opengauss-live", DBDialect.OPENGAUSS, client, client,
+                    ep.database, ep.database, source, target,
+                    ep.database + "." + source, ep.database + "." + target, false);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + source + " CASCADE",
+                    "DROP SCHEMA IF EXISTS " + target + " CASCADE");
+        }
+    }
+
+    @Test
+    public void kingbaseTransport() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = ("easyshell_tr_s_" + suffix).toLowerCase(Locale.ROOT);
+        String target = ("easyshell_tr_t_" + suffix).toLowerCase(Locale.ROOT);
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            execute(client, ep.database, "CREATE SCHEMA " + source);
+            execute(client, ep.database, "CREATE SCHEMA " + target);
+            run("kingbase-live", DBDialect.KINGBASE, client, client,
                     ep.database, ep.database, source, target,
                     ep.database + "." + source, ep.database + "." + target, false);
         } finally {

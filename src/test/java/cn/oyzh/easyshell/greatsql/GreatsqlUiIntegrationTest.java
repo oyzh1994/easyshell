@@ -159,9 +159,9 @@ public class GreatsqlUiIntegrationTest {
                     ShellTriggerHelper.extractDefinition(trigger, triggerDdl));
 
             assertEquals(List.of("IN", "OUT", "INOUT"),
-                    ShellDBParamModeUtil.items(DBDialect.GREATSQL, false));
+                    ShellDBParamModeUtil.items(DBDialect.GREATSQL, false, false));
             assertEquals(List.of("IN"),
-                    ShellDBParamModeUtil.items(DBDialect.GREATSQL, true));
+                    ShellDBParamModeUtil.items(DBDialect.GREATSQL, true, true));
         });
     }
 

@@ -108,7 +108,7 @@ public class QueryLifecycleMatrixTest {
                 try {
                     ShellDBQueryTreeItem item = addQueryItem(ui, findQuery(iid, NAME));
                     List<MenuItem> items = runOnFx(item::getMenuItems);
-                    assertEquals("查询节点菜单数量不正确", 4, items.size());
+                    assertEquals("查询节点菜单数量不正确", 6, items.size());
                     assertTrue("查询菜单没有可触发动作",
                             items.stream().anyMatch(menuItem -> menuItem.getOnAction() != null));
                 } catch (Throwable ex) {

@@ -43,6 +43,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.KingbaseSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.OpenGuassSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph?>
@@ -467,6 +468,18 @@
                                                 <OpenGuassSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="OpenGauss" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="kingbase" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <KingbaseSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="Kingbase" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

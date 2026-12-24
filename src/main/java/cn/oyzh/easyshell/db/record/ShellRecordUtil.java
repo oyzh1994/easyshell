@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDefaultValueUtil;
 import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussDefaultValueUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseDefaultValueUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -93,6 +94,9 @@ public final class ShellRecordUtil {
         }
         if (dialect == DBDialect.OPENGAUSS) {
             return ShellOpenGaussDefaultValueUtil.defaultValueData(defaultValue);
+        }
+        if (dialect == DBDialect.KINGBASE) {
+            return ShellKingbaseDefaultValueUtil.defaultValueData(defaultValue);
         }
         return DBUtil.unwrapData(defaultValue, dialect);
     }

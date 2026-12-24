@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryResult;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryResult;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
@@ -468,6 +469,11 @@ public final class LLMDBToolsUtil {
                 && opengaussResult.getRecords() != null
                 && !opengaussResult.getRecords().isEmpty()) {
             return formatRows(opengaussResult.columnList(), opengaussResult.getRecords(), result);
+        }
+        if (result instanceof ShellKingbaseQueryResult kingbaseResult
+                && kingbaseResult.getRecords() != null
+                && !kingbaseResult.getRecords().isEmpty()) {
+            return formatRows(kingbaseResult.columnList(), kingbaseResult.getRecords(), result);
         }
         if (result instanceof ShellMongoQueryResult mongoResult
                 && mongoResult.getRecords() != null

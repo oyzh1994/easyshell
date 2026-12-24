@@ -24,6 +24,9 @@ import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSq
 import cn.oyzh.easyshell.opengauss.generator.function.OpenGaussFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.opengauss.generator.function.OpenGaussFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseHelper;
+import cn.oyzh.easyshell.kingbase.generator.function.KingbaseFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.function.KingbaseFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutine;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
@@ -80,7 +83,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         RETURN 0;
                     END
                     """;
-            case POSTGRESQL, OPENGAUSS, ORACLE, SQLSERVER, DB2, DAMENG -> """
+            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
                     
@@ -211,7 +214,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @return 规范化后的定义
      */
     default String normalizeFunctionDefinition(DBFunction function, String definition) {
-        if (this.getDialect() != DBDialect.POSTGRESQL && this.getDialect() != DBDialect.OPENGAUSS) {
+        if (this.getDialect() != DBDialect.POSTGRESQL && this.getDialect() != DBDialect.OPENGAUSS
+                && this.getDialect() != DBDialect.KINGBASE) {
             return definition;
         }
         List<DBRoutineParam> params = function.getParams();
@@ -219,6 +223,9 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                 .anyMatch(param -> !param.isDeleted() && StringUtil.containsIgnoreCase(param.getMode(), "OUT"));
         if (this.getDialect() == DBDialect.OPENGAUSS) {
             return ShellOpenGaussHelper.normalizeFunctionBody(definition, hasOutputParam);
+        }
+        if (this.getDialect() == DBDialect.KINGBASE) {
+            return ShellKingbaseHelper.normalizeFunctionBody(definition, hasOutputParam);
         }
         return ShellPostgresqlHelper.normalizeFunctionBody(definition, hasOutputParam);
     }
@@ -265,6 +272,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case OCEANBASE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OceanbaseFunctionCreateSqlGenerator.class);
             case POSTGRESQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
             case OPENGAUSS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OpenGaussFunctionCreateSqlGenerator.class);
+            case KINGBASE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, KingbaseFunctionCreateSqlGenerator.class);
             case ORACLE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
             case SQLSERVER -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, SqlServerFunctionCreateSqlGenerator.class);
             case DB2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, Db2FunctionCreateSqlGenerator.class);
@@ -289,6 +297,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case OCEANBASE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OceanbaseFunctionAlertSqlGenerator.class);
             case POSTGRESQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
             case OPENGAUSS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OpenGaussFunctionAlertSqlGenerator.class);
+            case KINGBASE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, KingbaseFunctionAlertSqlGenerator.class);
             case ORACLE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);
             case SQLSERVER -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, SqlServerFunctionAlertSqlGenerator.class);
             case DB2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, Db2FunctionAlertSqlGenerator.class);

@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.OpenGaussDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.KingbaseDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Schema;
@@ -49,12 +50,16 @@ import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussSchema;
+import cn.oyzh.easyshell.kingbase.object.KingbaseSchema;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussTable;
+import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussView;
+import cn.oyzh.easyshell.kingbase.object.KingbaseView;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
@@ -64,6 +69,7 @@ import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
@@ -175,6 +181,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
+            case "kingbase" -> KingbaseDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "sqlserver" -> SqlServerDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             default -> null;
         };
@@ -281,6 +288,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellOpenGaussQueryUtil.useScope(c, scope);
                 }
             }
+            case "kingbase" -> {
+                ShellKingbaseClient c = (ShellKingbaseClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellKingbaseQueryUtil.updateIndex(c);
+                } else {
+                    ShellKingbaseQueryUtil.useScope(c, scope);
+                }
+            }
             case "sqlserver" -> {
                 ShellSqlServerClient c = (ShellSqlServerClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -350,6 +365,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellOpenGaussQueryUtil.getSchemas(connectId), OpenGaussSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellOpenGaussQueryUtil.getTables(connectId, scope), OpenGaussTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellOpenGaussQueryUtil.getViews(connectId, scope), OpenGaussView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "kingbase" -> combine(
+                    names(ShellKingbaseQueryUtil.getSchemas(connectId), KingbaseSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellKingbaseQueryUtil.getTables(connectId, scope), KingbaseTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellKingbaseQueryUtil.getViews(connectId, scope), KingbaseView::getName, DBSqlQueryPromptCategory.VIEW));
             case "sqlserver" -> combine(
                     names(ShellSqlServerQueryUtil.getSchemas(connectId), SqlServerSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellSqlServerQueryUtil.getTables(connectId, scope), SqlServerTable::getName, DBSqlQueryPromptCategory.TABLE),

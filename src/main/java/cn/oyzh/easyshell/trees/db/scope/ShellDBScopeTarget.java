@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.internal.ShellTriggerFeatureClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -839,6 +840,9 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 是否支持
      */
     default boolean isSupportTriggerFeature() {
-        return this.client().isSupportTriggerFeature();
+        if (this.client() instanceof ShellTriggerFeatureClient client) {
+            return client.isSupportTriggerFeature();
+        }
+        return true;
     }
 }

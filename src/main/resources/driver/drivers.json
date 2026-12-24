@@ -405,18 +405,20 @@
 		},
 		{
 			"id": "kingbase8-jdbc",
-			"name": "KingbaseES (JDBC)",
+			"name": "KingbaseES",
 			"type": "KINGBASE",
 			"protocols": [
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"kingbase",
-				"kingbase8"
+				"kingbase8",
+				"kingbasees"
 			],
+			"default": true,
 			"maven": "cn.com.kingbase:kingbase8:9.0.1",
 			"latestVersion": "9.0.1",
 			"jarFile": "kingbase8-9.0.1.jar",

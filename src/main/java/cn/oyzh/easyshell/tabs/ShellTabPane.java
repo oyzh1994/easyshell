@@ -44,6 +44,7 @@ import cn.oyzh.easyshell.tabs.tidb.ShellTidbTab;
 import cn.oyzh.easyshell.tabs.greatsql.ShellGreatsqlTab;
 import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTab;
 import cn.oyzh.easyshell.tabs.opengauss.ShellOpenGaussTab;
+import cn.oyzh.easyshell.tabs.kingbase.ShellKingbaseTab;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTab;
 import cn.oyzh.easyshell.tabs.rdp.ShellRdpTab;
 import cn.oyzh.easyshell.tabs.redis.ShellRedisTab;
@@ -460,6 +461,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellPostgresqlTab.of(connect);
             } else if (connect.isOpenGaussType()) {
                 tab = ShellOpenGaussTab.of(connect);
+            } else if (connect.isKingbaseType()) {
+                tab = ShellKingbaseTab.of(connect);
             } else if (connect.isSqlServerType()) {
                 tab = ShellSqlServerTab.of(connect);
             } else if (connect.isOracleType()) {

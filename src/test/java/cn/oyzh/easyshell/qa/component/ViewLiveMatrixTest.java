@@ -19,6 +19,10 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseView;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.view.ShellKingbaseViewTreeItem;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
@@ -145,6 +149,27 @@ public class ViewLiveMatrixTest {
                     ShellOpenGaussTreeView::new,
                     ViewLiveMatrixTest::openGaussView,
                     (view, tree) -> new ShellOpenGaussViewTreeItem((OpenGaussView) view, tree));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void kingbaseViewScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_view_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_view_live CASCADE",
+                "CREATE SCHEMA easyshell_component_view_live");
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("kingbase-live", DBDialect.KINGBASE, ep.database, schema.name, "\"",
+                    ShellKingbaseTreeView::new,
+                    ViewLiveMatrixTest::kingbaseView,
+                    (view, tree) -> new ShellKingbaseViewTreeItem((KingbaseView) view, tree));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);
@@ -525,6 +550,10 @@ public class ViewLiveMatrixTest {
 
     private static DBView openGaussView(Lane lane, String name) {
         return configure(new OpenGaussView(), lane, name, null);
+    }
+
+    private static DBView kingbaseView(Lane lane, String name) {
+        return configure(new KingbaseView(), lane, name, null);
     }
 
     private static DBView sqlServerView(Lane lane, String name) {

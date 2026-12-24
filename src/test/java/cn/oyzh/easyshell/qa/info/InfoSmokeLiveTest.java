@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
@@ -40,6 +41,12 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
+import cn.oyzh.easyshell.trees.kingbase.schema.ShellKingbaseSchemaTreeItem;
+import cn.oyzh.easyshell.trees.kingbase.table.ShellKingbaseTableTreeItem;
+import cn.oyzh.easyshell.trees.kingbase.view.ShellKingbaseViewTreeItem;
+import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
+import cn.oyzh.easyshell.kingbase.object.KingbaseView;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
@@ -172,6 +179,25 @@ public class InfoSmokeLiveTest {
                     ShellOpenGaussTreeView::new,
                     (c, tree) -> new ShellOpenGaussSchemaTreeItem(
                             ((ShellOpenGaussClient) c).schema(ep.database, "public"), tree));
+            run(lane, matrix);
+        } finally {
+            close(client);
+        }
+        finish(matrix);
+    }
+
+    @Test
+    public void kingbaseInfo() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        assume(ep);
+        ShellKingbaseClient client = null;
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            Lane lane = new Lane("kingbase", DBDialect.KINGBASE, ep.database, "public", client,
+                    ShellKingbaseTreeView::new,
+                    (c, tree) -> new ShellKingbaseSchemaTreeItem(
+                            ((ShellKingbaseClient) c).schema(ep.database, "public"), tree));
             run(lane, matrix);
         } finally {
             close(client);
@@ -528,6 +554,8 @@ public class InfoSmokeLiveTest {
                     (Db2Table) table, tree);
             case DAMENG -> new ShellDamengTableTreeItem(
                     (DamengTable) table, tree);
+            case KINGBASE -> new ShellKingbaseTableTreeItem(
+                    (KingbaseTable) table, tree);
             default -> throw new UnsupportedOperationException("no table item for " + lane.dialect);
         };
     }
@@ -568,6 +596,8 @@ public class InfoSmokeLiveTest {
                     (Db2View) view, tree);
             case DAMENG -> new ShellDamengViewTreeItem(
                     (DamengView) view, tree);
+            case KINGBASE -> new ShellKingbaseViewTreeItem(
+                    (KingbaseView) view, tree);
             default -> throw new UnsupportedOperationException("no view item for " + lane.dialect);
         };
     }

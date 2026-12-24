@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -63,6 +64,7 @@ public class SubUserPermissionLiveMatrixTest {
             new Target("mysql", "MYSQL", ShellPrototype.MYSQL),
             new Target("mariadb", "MARIADB", ShellPrototype.MARIADB),
             new Target("postgresql", "POSTGRESQL", ShellPrototype.POSTGRESQL),
+            new Target("kingbase", "KINGBASE", ShellPrototype.KINGBASE),
             new Target("sqlserver", "SQLSERVER", ShellPrototype.SQLSERVER),
             new Target("oracle", "ORACLE", ShellPrototype.ORACLE),
             new Target("db2", "DB2", ShellPrototype.DB2),
@@ -113,7 +115,7 @@ public class SubUserPermissionLiveMatrixTest {
                     this.database = "easyshell_sub_" + sfx;
                     this.schema = null;
                 }
-                case "postgresql" -> {
+                case "postgresql", "kingbase" -> {
                     this.database = ep.database();
                     this.schema = "public";
                 }
@@ -405,9 +407,14 @@ public class SubUserPermissionLiveMatrixTest {
                 sqls.add("GRANT SELECT, INSERT ON " + ctx.database + "." + ctx.t1
                         + " TO '" + ctx.user + "'@'%'");
             }
-            case "postgresql" -> {
+            case "postgresql", "kingbase" -> {
                 sqls.add("CREATE ROLE " + ctx.user + " LOGIN PASSWORD '" + SUB_PASSWORD + "'");
                 sqls.add("GRANT USAGE ON SCHEMA public TO " + ctx.user);
+                if ("kingbase".equals(ctx.target.id)) {
+                    // Kingbase sqlserver 兼容模式默认可能给 PUBLIC 授予 public 模式 CREATE 权限，
+                    // 显式收回以构造“仅 SELECT/INSERT”的最小权限受限账号。
+                    sqls.add("REVOKE CREATE ON SCHEMA public FROM PUBLIC");
+                }
                 sqls.add(createTableSql(ctx, ctx.t1));
                 sqls.add(createTableSql(ctx, ctx.t2));
                 sqls.add(seed1);
@@ -486,9 +493,10 @@ public class SubUserPermissionLiveMatrixTest {
                 sqls.add("DROP DATABASE IF EXISTS " + ctx.database);
                 sqls.add("DROP USER IF EXISTS '" + ctx.user + "'@'%'");
             }
-            case "postgresql" -> {
+            case "postgresql", "kingbase" -> {
                 sqls.add("DROP TABLE IF EXISTS " + tableRef(ctx, ctx.t1));
                 sqls.add("DROP TABLE IF EXISTS " + tableRef(ctx, ctx.t2));
+                sqls.add("DROP TABLE IF EXISTS " + tableRef(ctx, ctx.t3));
                 // 先撤销该角色在 schema 等对象上的授权依赖，否则 DROP ROLE 会报 objects depend on it
                 sqls.add("DROP OWNED BY " + ctx.user);
                 sqls.add("DROP ROLE IF EXISTS " + ctx.user);
@@ -558,7 +566,7 @@ public class SubUserPermissionLiveMatrixTest {
     private static String tableRef(Ctx ctx, String table) {
         return switch (ctx.target.id) {
             case "mysql", "mariadb" -> ctx.database + "." + table;
-            case "postgresql" -> "public." + table;
+            case "postgresql", "kingbase" -> "public." + table;
             case "sqlserver" -> "dbo." + table;
             case "oracle" -> "SYSTEM." + table;
             case "db2" -> ctx.schema + "." + table;
@@ -653,6 +661,7 @@ public class SubUserPermissionLiveMatrixTest {
             case "mysql" -> new ShellMysqlClient(connect);
             case "mariadb" -> new ShellMariadbClient(connect);
             case "postgresql" -> new ShellPostgresqlClient(connect);
+            case "kingbase" -> new ShellKingbaseClient(connect);
             case "sqlserver" -> new ShellSqlServerClient(connect);
             case "oracle" -> new ShellOracleClient(connect);
             case "db2" -> new ShellDb2Client(connect);
@@ -799,7 +808,7 @@ public class SubUserPermissionLiveMatrixTest {
                     "1142", "1044", "1143", "1227", "COMMAND DENIED", "ACCESS DENIED",
                     "DROP COMMAND DENIED", "SELECT COMMAND DENIED", "UPDATE COMMAND DENIED",
                     "DELETE COMMAND DENIED", "INSERT COMMAND DENIED", "CREATE COMMAND DENIED");
-            case "postgresql" -> containsAny(m,
+            case "postgresql", "kingbase" -> containsAny(m,
                     "42501", "INSUFFICIENT PRIVILEGE", "PERMISSION DENIED", "MUST BE OWNER");
             case "sqlserver" -> containsAny(m,
                     "PERMISSION WAS DENIED", "PERMISSION DENIED", "DO NOT HAVE PERMISSION",
@@ -833,7 +842,7 @@ public class SubUserPermissionLiveMatrixTest {
         return switch (driverId) {
             case "mysql", "mariadb" -> containsAny(m,
                     "ACCESS DENIED", "1045", "AUTHENTICATION FAILED", "DENIED TO USER");
-            case "postgresql" -> containsAny(m,
+            case "postgresql", "kingbase" -> containsAny(m,
                     "PASSWORD AUTHENTICATION FAILED", "28P01", "AUTHENTICATION FAILED");
             case "sqlserver" -> containsAny(m, "LOGIN FAILED", "18456", "PASSWORD");
             case "oracle" -> containsAny(m,

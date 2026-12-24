@@ -154,6 +154,11 @@ public class ShellPrototype {
     public static final String OPENGAUSS = "OpenGauss";
 
     /**
+     * Kingbase连接类型
+     */
+    public static final String KINGBASE = "Kingbase";
+
+    /**
      * SQL Server连接类型
      */
     public static final String SQLSERVER = "SqlServer";

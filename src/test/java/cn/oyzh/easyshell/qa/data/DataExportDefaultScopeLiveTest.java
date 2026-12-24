@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.qa.data;
 
 import cn.oyzh.easyshell.db.data.adapter.H2DataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.KingbaseDataAdapter;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -22,6 +24,7 @@ import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -101,6 +104,41 @@ public class DataExportDefaultScopeLiveTest {
     }
 
     @Test
+    public void kingbaseDefaultScopeFallsBackToNonEmptySchema() throws Throwable {
+        QaDefaults.Endpoint endpoint = QaDefaults.endpoint("KINGBASE");
+        if (!reachable(endpoint.host(), endpoint.port())) {
+            return;
+        }
+        String schema = "demo_scope_" + suffix().toLowerCase(Locale.ROOT);
+        String table = "qa_scope_t";
+        ShellKingbaseClient client = null;
+        try {
+            client = openKingbase(endpoint);
+            client.executeSqlSimple(endpoint.database(), null, "CREATE SCHEMA " + schema);
+            client.executeSqlSimple(endpoint.database(), schema, "CREATE TABLE " + schema + "." + table + " (id INT PRIMARY KEY)");
+            ShellDataAdapter adapter = new KingbaseDataAdapter();
+            String scope = adapter.defaultScope(client);
+            String defaultSchema = KingbaseDataAdapter.scopeSchema(scope);
+            assertNotEquals("public 为空时应默认选中含表的用户模式", "public", defaultSchema);
+            assertFalse("默认作用域下必须包含可导出表", adapter.exportObjects(client, scope).isEmpty());
+            assertTrue("默认作用域应在可选列表中", adapter.scopes(client).stream()
+                    .anyMatch(item -> item.equalsIgnoreCase(scope)));
+            String ownScope = KingbaseDataAdapter.scopeName(endpoint.database(), schema);
+            assertTrue("夹具模式应包含夹具表", adapter.exportObjects(client, ownScope).stream()
+                    .anyMatch(item -> item instanceof cn.oyzh.fx.db.DBName name && table.equals(name.getName())));
+        } finally {
+            if (client != null) {
+                try {
+                    client.executeSqlSimple(endpoint.database(), null,
+                            "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+                } catch (Exception ignored) {
+                }
+            }
+            closeQuietly(client);
+        }
+    }
+
+    @Test
     public void sqlServerDefaultScopeFallsBackToNonEmptySchema() throws Throwable {
         QaDefaults.Endpoint endpoint = QaDefaults.endpoint("SQLSERVER");
         if (!reachable(endpoint.host(), endpoint.port())) {
@@ -152,6 +190,20 @@ public class DataExportDefaultScopeLiveTest {
         return client;
     }
 
+    private static ShellKingbaseClient openKingbase(QaDefaults.Endpoint ep) throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.KINGBASE);
+        connect.setHost(ep.host() + ":" + ep.port());
+        connect.setUser(ep.user());
+        connect.setPassword(ep.password());
+        connect.setDatabase(ep.database());
+        connect.setConnectTimeOut(5);
+        ShellKingbaseClient client = new ShellKingbaseClient(connect);
+        client.start(5000);
+        assertTrue("Kingbase client should connect", client.isConnected());
+        return client;
+    }
+
     private static ShellSqlServerClient openSqlServer(QaDefaults.Endpoint ep, String database) throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.SQLSERVER);
@@ -170,6 +222,8 @@ public class DataExportDefaultScopeLiveTest {
     private static void closeQuietly(Object client) {
         try {
             if (client instanceof ShellPostgresqlClient c) {
+                c.close();
+            } else if (client instanceof ShellKingbaseClient c) {
                 c.close();
             } else if (client instanceof ShellSqlServerClient c) {
                 c.close();

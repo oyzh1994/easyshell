@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.qa.record;
 import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
 import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
 import cn.oyzh.easyshell.h2.object.H2RecordFilter;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRecordFilter;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
 import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
@@ -40,6 +41,7 @@ public class RecordFilterValueTest {
         assertExplicitValue(new SQLiteRecordFilter(), DBDialect.SQLITE);
         assertExplicitValue(new PostgresqlRecordFilter(), DBDialect.POSTGRESQL);
         assertExplicitValue(new OpenGaussRecordFilter(), DBDialect.OPENGAUSS);
+        assertExplicitValue(new KingbaseRecordFilter(), DBDialect.KINGBASE);
         assertExplicitValue(new MysqlRecordFilter(), DBDialect.MYSQL);
         assertExplicitValue(new MariadbRecordFilter(), DBDialect.MARIADB);
         assertExplicitValue(new SqlServerRecordFilter(), DBDialect.SQLSERVER);

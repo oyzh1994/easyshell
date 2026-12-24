@@ -27,6 +27,8 @@ import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerat
 import cn.oyzh.easyshell.opengauss.generator.view.OpenGaussViewAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.opengauss.generator.view.OpenGaussViewCreateSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.view.KingbaseViewAlertSqlGenerator;
+import cn.oyzh.easyshell.kingbase.generator.view.KingbaseViewCreateSqlGenerator;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
@@ -41,6 +43,7 @@ import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryEditor;
+import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryEditor;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
@@ -181,6 +184,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case OCEANBASE -> new ShellOceanbaseQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case OPENGAUSS -> new ShellOpenGaussQueryEditor();
+            case KINGBASE -> new ShellKingbaseQueryEditor();
             case ORACLE -> new ShellOracleQueryEditor();
             case SQLSERVER -> new ShellSqlServerQueryEditor();
             case DB2 -> new ShellDb2QueryEditor();
@@ -243,6 +247,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case OCEANBASE -> "/tabs/oceanbase/view/shellOceanbaseViewAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/view/shellOpenGaussViewAdvanced.fxml";
+            case KINGBASE -> "/tabs/kingbase/view/shellKingbaseViewAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/view/shellOracleViewAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/view/shellDamengViewAdvanced.fxml";
             default -> null;
@@ -264,6 +269,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case OCEANBASE -> DBViewCreateSqlGenerator.generateSqlSingle(param, OceanbaseViewCreateSqlGenerator.class);
             case POSTGRESQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, PostgresqlViewCreateSqlGenerator.class);
             case OPENGAUSS -> DBViewCreateSqlGenerator.generateSqlSingle(param, OpenGaussViewCreateSqlGenerator.class);
+            case KINGBASE -> DBViewCreateSqlGenerator.generateSqlSingle(param, KingbaseViewCreateSqlGenerator.class);
             case ORACLE -> DBViewCreateSqlGenerator.generateSqlSingle(param, OracleViewCreateSqlGenerator.class);
             case SQLSERVER -> DBViewCreateSqlGenerator.generateSqlSingle(param, SqlServerViewCreateSqlGenerator.class);
             case DB2 -> DBViewCreateSqlGenerator.generateSqlSingle(param, Db2ViewCreateSqlGenerator.class);
@@ -293,6 +299,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case OCEANBASE -> DBViewAlertSqlGenerator.generateSqlSingle(param, OceanbaseViewAlertSqlGenerator.class);
             case POSTGRESQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, PostgresqlViewAlertSqlGenerator.class);
             case OPENGAUSS -> DBViewAlertSqlGenerator.generateSqlSingle(param, OpenGaussViewAlertSqlGenerator.class);
+            case KINGBASE -> DBViewAlertSqlGenerator.generateSqlSingle(param, KingbaseViewAlertSqlGenerator.class);
             case ORACLE -> DBViewAlertSqlGenerator.generateSqlSingle(param, OracleViewAlertSqlGenerator.class);
             case SQLSERVER -> DBViewAlertSqlGenerator.generateSqlSingle(param, SqlServerViewAlertSqlGenerator.class);
             case DB2 -> DBViewAlertSqlGenerator.generateSqlSingle(param, Db2ViewAlertSqlGenerator.class);

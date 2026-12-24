@@ -13,6 +13,11 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 public class ShellDBParamModeComboBox extends FXComboBox<String> {
 
     /**
+     * 是否为函数参数
+     */
+    private final boolean functionParam;
+
+    /**
      * 是否仅支持输入参数
      */
     private final boolean inputOnly;
@@ -21,7 +26,7 @@ public class ShellDBParamModeComboBox extends FXComboBox<String> {
      * 构造存储过程参数模式下拉选择框
      */
     public ShellDBParamModeComboBox() {
-        this(false);
+        this(null, false, false);
     }
 
     /**
@@ -30,7 +35,7 @@ public class ShellDBParamModeComboBox extends FXComboBox<String> {
      * @param inputOnly 是否仅支持输入参数
      */
     public ShellDBParamModeComboBox(boolean inputOnly) {
-        this(null, inputOnly);
+        this(null, inputOnly, inputOnly);
     }
 
     /**
@@ -39,7 +44,7 @@ public class ShellDBParamModeComboBox extends FXComboBox<String> {
      * @param dialect 数据库方言
      */
     public ShellDBParamModeComboBox(DBDialect dialect) {
-        this(dialect, false);
+        this(dialect, false, false);
     }
 
     /**
@@ -49,6 +54,18 @@ public class ShellDBParamModeComboBox extends FXComboBox<String> {
      * @param inputOnly 是否仅支持输入参数
      */
     public ShellDBParamModeComboBox(DBDialect dialect, boolean inputOnly) {
+        this(dialect, inputOnly, inputOnly);
+    }
+
+    /**
+     * 构造并初始化存储例程参数模式下拉选择框
+     *
+     * @param dialect       数据库方言
+     * @param functionParam 是否为函数参数
+     * @param inputOnly     是否仅支持输入参数
+     */
+    public ShellDBParamModeComboBox(DBDialect dialect, boolean functionParam, boolean inputOnly) {
+        this.functionParam = functionParam;
         this.inputOnly = inputOnly;
         this.init(dialect);
     }
@@ -60,6 +77,6 @@ public class ShellDBParamModeComboBox extends FXComboBox<String> {
      */
     public void init(DBDialect dialect) {
         this.clearItems();
-        this.addItems(ShellDBParamModeUtil.items(dialect, this.inputOnly));
+        this.addItems(ShellDBParamModeUtil.items(dialect, this.functionParam, this.inputOnly));
     }
 }

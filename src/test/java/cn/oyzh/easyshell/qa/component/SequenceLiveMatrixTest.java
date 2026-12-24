@@ -12,6 +12,9 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
+import cn.oyzh.easyshell.kingbase.object.KingbaseSequence;
+import cn.oyzh.easyshell.trees.kingbase.ShellKingbaseTreeView;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -100,6 +103,28 @@ public class SequenceLiveMatrixTest {
                     name -> "SELECT nextval('" + "\"" + schema.name + "\".\"" + name + "\"') AS \"V\"",
                     SequenceLiveMatrixTest::pgSequence,
                     ShellPostgresqlTreeView::new);
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void kingbaseSequenceScenarios() throws Throwable {
+        Endpoint ep = endpoint("KINGBASE", "127.0.0.1", 15433, "system", "kingbase");
+        Assume.assumeTrue("Kingbase endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_sequence_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_sequence_live CASCADE",
+                "CREATE SCHEMA easyshell_component_sequence_live");
+        ShellKingbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.KINGBASE, ShellKingbaseClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("kingbase-live", "kingbase", DBDialect.KINGBASE,
+                    ep.database, schema.name, "\"",
+                    name -> "SELECT nextval('" + "\"" + schema.name + "\".\"" + name + "\"') AS \"V\"",
+                    SequenceLiveMatrixTest::kingbaseSequence,
+                    ShellKingbaseTreeView::new);
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);
@@ -357,6 +382,10 @@ public class SequenceLiveMatrixTest {
 
     private static DBSequence pgSequence(Lane lane, String name) {
         return configure(new PostgresqlSequence(name), lane, name, 0, 1, 1);
+    }
+
+    private static DBSequence kingbaseSequence(Lane lane, String name) {
+        return configure(new KingbaseSequence(name), lane, name, 0, 1, 1);
     }
 
     private static DBSequence sqlServerSequence(Lane lane, String name) {
