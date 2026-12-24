@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1" flexWidth="100% - 15" flexHeight="100%"
+        fx:controller="cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryMemberTabController">
+    <FXTableView fx:id="memberTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columns>
+            <FXTableColumn text="%shell.etcd.server.member.id" valueName="id" flexWidth="20%"/>
+            <FXTableColumn text="%base.name" valueName="name" flexWidth="12%"/>
+            <FXTableColumn text="%shell.etcd.server.member.peerUrls" valueName="peerUrls" flexWidth="29%"/>
+            <FXTableColumn text="%shell.etcd.server.member.clientUrls" valueName="clientUrls" flexWidth="29%"/>
+            <FXTableColumn text="%shell.etcd.server.member.learner" valueName="learner" flexWidth="10%"/>
+        </columns>
+        <VBox.margin>
+            <Insets left="10" top="5"/>
+        </VBox.margin>
+    </FXTableView>
+</FXVBox>

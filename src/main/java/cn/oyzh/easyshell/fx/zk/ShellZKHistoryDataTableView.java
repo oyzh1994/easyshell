@@ -9,12 +9,14 @@ import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * ZooKeeper 历史数据表
@@ -35,6 +37,11 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
     private ShellZKClient client;
 
     /**
+     * 加载完成回调（参数为历史版本数量）
+     */
+    private Consumer<Integer> onLoaded;
+
+    /**
      * 初始化
      *
      * @param client   客户端
@@ -53,6 +60,27 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
      */
     public String getNodePath() {
         return nodePath;
+    }
+
+    /**
+     * 设置加载完成回调
+     *
+     * @param onLoaded 回调（参数为历史版本数量）
+     */
+    public void setOnLoaded(Consumer<Integer> onLoaded) {
+        this.onLoaded = onLoaded;
+    }
+
+    /**
+     * 通知历史版本数量变化
+     */
+    private void fireLoaded() {
+        if (this.onLoaded != null) {
+            FXUtil.runWait(() -> {
+                int count = this.getItems() == null ? 0 : this.getItems().size();
+                this.onLoaded.accept(count);
+            });
+        }
     }
 
     /**
@@ -107,6 +135,7 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
     public void refreshData() {
         StageManager.showMask(this.getWindow(), () -> {
             this.setItem(ShellZKDataUtil.listHistory(this.nodePath, this.client));
+            this.fireLoaded();
         });
     }
 
@@ -120,6 +149,7 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
             StageManager.showMask(this.getWindow(), () -> {
                 ShellZKDataUtil.deleteHistory(this.nodePath, data.getSaveTime(), this.client);
                 this.removeItem(data);
+                this.fireLoaded();
             });
         }
     }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox flexHeight="100%" flexWidth="100%" xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.etcd.home.ShellEtcdHomeTabController">
+    <InfoLabel text="%shell.etcd.server.version">
+        <VBox.margin>
+            <Insets left="30" top="20"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="serverVersion">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.etcd.server.clusterVersion">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="clusterVersion">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.etcd.server.clusterId">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="clusterId">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.etcd.server.memberId">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="memberId">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.etcd.server.revision">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="revision">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.etcd.server.leader">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="leader">
+        <VBox.margin>
+            <Insets left="30" top="3" bottom="20"/>
+        </VBox.margin>
+    </FXLabel>
+</FXVBox>

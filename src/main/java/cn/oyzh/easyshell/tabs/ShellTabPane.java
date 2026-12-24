@@ -30,6 +30,7 @@ import cn.oyzh.easyshell.tabs.oracle.ShellOracleTab;
 // FTP 标签页改由模块加载器创建，避免共享类在启动期加载并钉住 FTP 模块类
 //import cn.oyzh.easyshell.tabs.ftp.ShellFTPTab;
 import cn.oyzh.easyshell.tabs.home.ShellHomeTab;
+import cn.oyzh.easyshell.tabs.etcd.ShellEtcdTab;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTab;
 import cn.oyzh.easyshell.tabs.key.ShellKeyTab;
 import cn.oyzh.easyshell.tabs.local.ShellLocalTab;
@@ -474,6 +475,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellDb2Tab.of(connect);
             } else if (connect.isHttpType()) {
                 tab = ShellHttpTab.of(connect);
+            } else if (connect.isEtcdType()) {
+                tab = ShellEtcdTab.of(connect);
             } else if (connect.isRDPType()) {
                 if (ShellRDPUtil.isBuiltIn(connect)) {
                     tab = ShellRdpTab.of(connect);

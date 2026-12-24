@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.etcd.ShellEtcdServerMonitorPane?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.toggle.SwitchToggleSwitch?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTabController"
+        flexWidth="100%" flexHeight="100%">
+    <FXHBox realHeight="38" flexWidth="100%" alignment="CENTER_LEFT" spacing="10">
+        <padding>
+            <Insets left="8" right="10"/>
+        </padding>
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refresh"/>
+        <SwitchToggleSwitch fx:id="refreshBtn" selected="true"
+                            selectedText="%base.enableRefresh" unselectedText="%base.disableRefresh"/>
+        <FXLabel fx:id="endpointLabel" styleClass="etcd-toolbar-meta"/>
+        <FXLabel fx:id="updatedLabel" styleClass="etcd-toolbar-meta">
+            <HBox.margin>
+                <Insets left="8"/>
+            </HBox.margin>
+        </FXLabel>
+    </FXHBox>
+    <ShellEtcdServerMonitorPane fx:id="monitorPane" flexWidth="100%" realHeight="136"/>
+    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 176">
+        <fx:include fx:id="monitor" source="shellEtcdMonitorTab.fxml"/>
+        <fx:include fx:id="info" source="shellEtcdInfoTab.fxml"/>
+        <fx:include fx:id="cluster" source="shellEtcdClusterTab.fxml"/>
+        <fx:include fx:id="alarms" source="shellEtcdAlarmTab.fxml"/>
+    </FXTabPane>
+</FXVBox>

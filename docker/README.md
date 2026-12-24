@@ -34,6 +34,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - MongoDB：`mongo/docker.txt`（复杂 BSON 初始化脚本：`mongo/complex-init.js`）
 - Valkey：`valkey/README.md`（单节点、ACL、主从/哨兵、集群、TLS）
 - IPMI：`ipmi/README.md`（OpenIPMI ipmi_sim 模拟 BMC，Compose：`ipmi/docker-compose.yml`，UDP 623；支持 RMCP+ 会话、传感器/SEL/FRU/机箱状态、电源控制与识别灯、SOL 串口控制台）
+- etcd：`etcd/README.md`（etcd v3.5.17，Compose：`etcd/docker-compose.yml`；无认证 2379 与认证 2381 root/123456 两个实例）
 
 ###### 测试对象覆盖
 各SQL初始化脚本均包含 `COMPLEX_TYPES` 复杂类型测试表（覆盖数值/字符/二进制/日期时间/JSON/XML 等字段，

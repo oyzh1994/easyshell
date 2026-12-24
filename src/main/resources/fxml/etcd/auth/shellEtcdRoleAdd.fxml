@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.etcd.auth.ShellEtcdRoleAddController"
+        realWidth="640" realHeight="430">
+    <FXHeaderBar/>
+    <InfoLabel text="%shell.etcd.auth.role.name">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ClearableTextField fx:id="role" realHeight="30" flexWidth="100% - 140" require="true" tipText="%shell.etcd.auth.role.name">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </ClearableTextField>
+    <InfoLabel text="%shell.etcd.auth.perm.type">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXComboBox fx:id="permType" realHeight="30" flexWidth="100% - 140">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXComboBox>
+    <InfoLabel text="%shell.etcd.auth.perm.keyType">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXComboBox fx:id="keyType" realHeight="30" flexWidth="100% - 140">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </FXComboBox>
+    <InfoLabel text="%base.key">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ClearableTextField fx:id="key" realHeight="30" flexWidth="100% - 140" tipText="%shell.etcd.auth.perm.keyTip">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </ClearableTextField>
+    <FXLabel fx:id="preview">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </FXLabel>
+    <FXHBox flexWidth="100%" realHeight="50">
+        <SubmitButton onAction="#addRole">
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="15"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>

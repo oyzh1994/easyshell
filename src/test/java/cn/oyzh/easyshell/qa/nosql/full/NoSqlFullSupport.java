@@ -39,6 +39,7 @@ public final class NoSqlFullSupport {
     public static final String VALKEY = "valkey";
     public static final String ZK = "zk";
     public static final String MONGO = "mongo";
+    public static final String ETCD = "etcd";
 
     /**
      * 读取导出文件里的全部连接（走产品自身的反序列化入口）。

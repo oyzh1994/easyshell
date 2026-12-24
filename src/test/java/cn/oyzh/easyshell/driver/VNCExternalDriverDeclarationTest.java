@@ -33,9 +33,9 @@ public class VNCExternalDriverDeclarationTest {
     private static final String JFXVNC_VERSION = "2.0.0-rc10";
 
     /**
-     * netty 版本，与 jfxvnc 传递及 fx-vnc 代理依赖锁定的版本一致。
+     * netty 版本：全工程（jfxvnc 与 etcd 的 jetcd/grpc 共用）统一由 pom 的 netty-bom 锁定为 4.2.16.Final。
      */
-    private static final String NETTY_VERSION = "4.1.142.Final";
+    private static final String NETTY_VERSION = "4.2.16.Final";
 
     /**
      * id=jfxvnc 的声明必须存在，且协议维度就是自身。
@@ -61,9 +61,9 @@ public class VNCExternalDriverDeclarationTest {
         List<String> libs = driver.getLibraries();
         Assert.assertTrue(libs.contains("org.jfxvnc:jfxvnc-net:" + JFXVNC_VERSION));
         Assert.assertTrue(libs.contains("org.jfxvnc:jfxvnc-ui:" + JFXVNC_VERSION));
-        // netty 全套 10 个 artifact
+        // netty 4.2 起 codec 拆成 codec-base + codec-compression，jfxvnc 所需 11 个 artifact
         for (String artifact : List.of("netty-common", "netty-buffer", "netty-transport",
-                "netty-codec", "netty-resolver", "netty-handler",
+                "netty-codec-base", "netty-codec-compression", "netty-resolver", "netty-handler",
                 "netty-transport-native-unix-common", "netty-codec-socks",
                 "netty-codec-http", "netty-handler-proxy")) {
             Assert.assertTrue("missing netty library: " + artifact,

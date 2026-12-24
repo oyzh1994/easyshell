@@ -62,7 +62,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(root instanceof FXVBox);
 
         Parent sectionBox = sectionBox(result);
-        assertEquals(39, allCards(sectionBox).size());
+        assertEquals(44, allCards(sectionBox).size());
         assertEquals(6, sectionBox.lookupAll(".connect-guide-section").size());
         assertEquals(7, root.lookupAll(".connect-guide-category").size());
         assertTrue(root.lookup(".connect-guide-search") instanceof FXTextField);
@@ -94,7 +94,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(ShellI18nHelper.connectGuidSubtitle(), subtitle.text);
         assertNotNull(empty);
         assertEquals(ShellI18nHelper.connectGuidEmpty(), empty.getText());
-        assertTrue(resultCount.text.contains("39"));
+        assertTrue(resultCount.text.contains("44"));
         assertTrue(selection.text.contains("SSH"));
 
         // 默认选中 ssh
@@ -125,22 +125,35 @@ public class ShellAddConnectGuidFxmlTest {
         runOnFx(() -> search.setText("s3"));
         assertEquals(5, visibleCards(sectionBox).size());
 
+        // etcd 必须能被 "et" 搜索到（与 Telnet 并列），不能因分类区块放错而漏掉
+        runOnFx(() -> search.setText("et"));
+        assertEquals(2, visibleCards(sectionBox).size());
+        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcd".equals(node.getUserData())));
+
         runOnFx(() -> search.setText("zzzz-not-exist"));
         assertEquals(0, visibleCards(sectionBox).size());
         assertTrue(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         runOnFx(search::clear);
-        assertEquals(39, visibleCards(sectionBox).size());
+        assertEquals(44, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
+
+        // etcd 属于「其他」分类，与 Redis/Valkey/Zookeeper/HTTP 同组
+        FXRadioButton other = category(root, "OTHER");
+        runOnFx(other::fire);
+        assertEquals(5, visibleCards(sectionBox).size());
+        assertTrue(visibleCards(sectionBox).stream()
+                .allMatch(node -> "OTHER".equals(node.getParent().getParent().getUserData())));
+        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcd".equals(node.getUserData())));
 
         FXRadioButton database = category(root, "DATABASE");
         runOnFx(database::fire);
-        assertEquals(15, visibleCards(sectionBox).size());
+        assertEquals(19, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "DATABASE".equals(node.getParent().getParent().getUserData())));
 
         runOnFx(category(root, "ALL")::fire);
-        assertEquals(39, visibleCards(sectionBox).size());
+        assertEquals(44, visibleCards(sectionBox).size());
     }
 
     /**
@@ -155,14 +168,25 @@ public class ShellAddConnectGuidFxmlTest {
         Parent sectionBox = sectionBox(result);
 
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
-        List<String> expectedIds = List.of("access", "dameng", "db2", "ftp", "greatsql", "h2", "http", "ipmi", "jdbc", "local", "mariadb", "mongodb",
-                        "mosh", "mysql", "opengauss", "oracle", "postgresql", "rdp", "redis", "rlogin", "rsh",
+        List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcd", "ftp", "greatsql", "h2",
+                        "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
+                        "mysql", "oceanbase", "opengauss", "oracle", "polardb", "postgresql", "rdp", "redis",
+                        "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
+                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
+                        "vnc", "webdav", "wsl", "zookeeper")
+                .stream().sorted().toList();
                         "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial", "sftp", "smb",
                         "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey", "vnc", "webdav", "wsl", "zookeeper")
                 .stream().sorted().toList();
         List<String> cardIds = allCards(sectionBox).stream()
                 .map(node -> (String) node.getUserData()).sorted().toList();
-        assertEquals(39, expectedIds.size());
+        List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcd", "ftp", "greatsql", "h2",
+                        "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
+                        "mysql", "oceanbase", "opengauss", "oracle", "polardb", "postgresql", "rdp", "redis",
+                        "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
+                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
+                        "vnc", "webdav", "wsl", "zookeeper")
+                .stream().sorted().toList();
         assertEquals(expectedIds, cardIds);
 
         List<String> sectionCategories = sectionBox.lookupAll(".connect-guide-section").stream()
@@ -188,7 +212,7 @@ public class ShellAddConnectGuidFxmlTest {
         AtomicReference<Scene> sceneRef = new AtomicReference<>();
         runOnFx(() -> sceneRef.set(new Scene(root, 960, 640)));
 
-        // 「全部」会把 38 张卡片全部渲染，最容易把父 VBox 拖入收缩模式；
+        // 「全部」会把 44 张卡片全部渲染，最容易把父 VBox 拖入收缩模式；
         // 逐个分类切换后，搜索框/工具栏/底部栏必须恒定保持 30px，滚动区高度不得随分类漂移。
         Double referenceScroll = null;
         for (String id : List.of("ALL", "TERMINAL", "FILE", "S3", "REMOTE", "DATABASE", "OTHER", "ALL")) {

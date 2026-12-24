@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.pane.FXStackPane?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import cn.oyzh.fx.plus.gui.label.SystemLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdAlarmTabController"
+          text="%shell.etcd.server.tab.alarms">
+    <FXVBox flexWidth="100%" flexHeight="100%">
+        <FXHBox realHeight="36" flexWidth="100%" alignment="CENTER_LEFT">
+            <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshAlarms">
+                <HBox.margin>
+                    <Insets left="8"/>
+                </HBox.margin>
+            </RefreshSVGGlyph>
+        </FXHBox>
+        <FXStackPane flexWidth="100%" flexHeight="100% - 36">
+            <FXTableView fx:id="alarmTable" flexWidth="100%" flexHeight="100%">
+                <columns>
+                    <FXTableColumn text="%shell.etcd.server.member.id" valueName="memberId" flexWidth="40%"/>
+                    <FXTableColumn text="%shell.etcd.server.alarm.type" valueName="alarm" flexWidth="60%"/>
+                </columns>
+            </FXTableView>
+            <SystemLabel fx:id="emptyLabel" text="%shell.etcd.server.alarmsEmpty" styleClass="etcd-empty-label"
+                         StackPane.alignment="CENTER"/>
+        </FXStackPane>
+    </FXVBox>
+</FixedTab>

@@ -751,6 +751,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateMoshConnect(this.value);
         } else if (this.isHttpType()) {
             ShellViewFactory.updateHttpConnect(this.value);
+        } else if (this.isEtcdType()) {
+            ShellViewFactory.updateEtcdConnect(this.value);
         }
     }
 
@@ -761,6 +763,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
      */
     public boolean isHttpType() {
         return this.value.isHttpType();
+    }
+
+    /**
+     * 是否 etcd 类型
+     *
+     * @return 结果
+     */
+    public boolean isEtcdType() {
+        return this.value.isEtcdType();
     }
 
     // /**

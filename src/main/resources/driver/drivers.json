@@ -1220,16 +1220,67 @@
 			"libraries": [
 				"org.jfxvnc:jfxvnc-net:2.0.0-rc10",
 				"org.jfxvnc:jfxvnc-ui:2.0.0-rc10",
-				"io.netty:netty-common:4.1.142.Final",
-				"io.netty:netty-buffer:4.1.142.Final",
-				"io.netty:netty-transport:4.1.142.Final",
-				"io.netty:netty-codec:4.1.142.Final",
-				"io.netty:netty-resolver:4.1.142.Final",
-				"io.netty:netty-handler:4.1.142.Final",
-				"io.netty:netty-transport-native-unix-common:4.1.142.Final",
-				"io.netty:netty-codec-socks:4.1.142.Final",
-				"io.netty:netty-codec-http:4.1.142.Final",
-				"io.netty:netty-handler-proxy:4.1.142.Final"
+				"io.netty:netty-common:4.2.16.Final",
+				"io.netty:netty-buffer:4.2.16.Final",
+				"io.netty:netty-transport:4.2.16.Final",
+				"io.netty:netty-resolver:4.2.16.Final",
+				"io.netty:netty-handler:4.2.16.Final",
+				"io.netty:netty-transport-native-unix-common:4.2.16.Final",
+				"io.netty:netty-codec-base:4.2.16.Final",
+				"io.netty:netty-codec-compression:4.2.16.Final",
+				"io.netty:netty-codec-socks:4.2.16.Final",
+				"io.netty:netty-codec-http:4.2.16.Final",
+				"io.netty:netty-handler-proxy:4.2.16.Final"
+			]
+		},
+		{
+			"id": "etcd",
+			"name": "etcd",
+			"protocols": [
+				"etcd"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "0.8.8",
+			"maven": "io.etcd:jetcd-core:{version}",
+			"driverClass": "io.etcd.jetcd.Client",
+			"dependencyMode": "pom",
+			"libraries": [
+				"io.etcd:jetcd-core:0.8.8",
+				"io.etcd:jetcd-api:0.8.8",
+				"io.etcd:jetcd-common:0.8.8",
+				"io.etcd:jetcd-grpc:0.8.8",
+				"io.vertx:vertx-grpc:4.5.32",
+				"io.vertx:vertx-core:4.5.32",
+				"io.grpc:grpc-api:1.84.0",
+				"io.grpc:grpc-context:1.84.0",
+				"io.grpc:grpc-core:1.84.0",
+				"io.grpc:grpc-netty:1.84.0",
+				"io.grpc:grpc-protobuf:1.84.0",
+				"io.grpc:grpc-protobuf-lite:1.84.0",
+				"io.grpc:grpc-stub:1.84.0",
+				"io.grpc:grpc-util:1.84.0",
+				"io.perfmark:perfmark-api:0.27.0",
+				"com.google.api.grpc:proto-google-common-protos:2.64.1",
+				"com.google.protobuf:protobuf-java:4.37.0",
+				"com.google.guava:guava:33.7.2-jre",
+				"dev.failsafe:failsafe:3.3.2",
+				"io.netty:netty-common:4.2.16.Final",
+				"io.netty:netty-buffer:4.2.16.Final",
+				"io.netty:netty-transport:4.2.16.Final",
+				"io.netty:netty-resolver:4.2.16.Final",
+				"io.netty:netty-handler:4.2.16.Final",
+				"io.netty:netty-transport-native-unix-common:4.2.16.Final",
+				"io.netty:netty-codec-base:4.2.16.Final",
+				"io.netty:netty-codec-compression:4.2.16.Final",
+				"io.netty:netty-codec-dns:4.2.16.Final",
+				"io.netty:netty-codec-socks:4.2.16.Final",
+				"io.netty:netty-codec-http:4.2.16.Final",
+				"io.netty:netty-codec-http2:4.2.16.Final",
+				"io.netty:netty-resolver-dns:4.2.16.Final",
+				"io.netty:netty-handler-proxy:4.2.16.Final",
+				"io.netty:netty-tcnative-classes:2.0.78.Final"
 			]
 		}
 	]

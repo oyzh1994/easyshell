@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.gui.label.SystemLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoTabController"
+          text="%shell.etcd.server.tab.info">
+    <FXVBox spacing="10" flexWidth="100%" flexHeight="100%">
+        <padding>
+            <Insets top="8" right="8" bottom="8" left="8"/>
+        </padding>
+        <FXHBox spacing="10" flexWidth="100%" flexHeight="50%">
+            <FXVBox styleClass="etcd-info-card" flexWidth="50%" flexHeight="100%">
+                <FXLabel text="%shell.etcd.server.info.basic" styleClass="etcd-info-title"/>
+                <FXVBox spacing="5">
+                    <padding>
+                        <Insets top="8"/>
+                    </padding>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.version" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoVersion" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.clusterVersion" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoClusterVersion" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.clusterId" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoClusterId" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.memberId" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoMemberId" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.endpoint" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoEndpoint" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.authStatus" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoAuth" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                </FXVBox>
+            </FXVBox>
+            <FXVBox styleClass="etcd-info-card" flexWidth="50%" flexHeight="100%">
+                <FXLabel text="%shell.etcd.server.info.storage" styleClass="etcd-info-title"/>
+                <FXVBox spacing="5">
+                    <padding>
+                        <Insets top="8"/>
+                    </padding>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.revision" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoRevision" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.keyCount" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoKeys" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.dbSizeInUse" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoDbUsed" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.dbSize" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoDbTotal" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.dbRatio" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoDbRatio" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                </FXVBox>
+            </FXVBox>
+        </FXHBox>
+        <FXHBox spacing="10" flexWidth="100%" flexHeight="50%">
+            <FXVBox styleClass="etcd-info-card" flexWidth="50%" flexHeight="100%">
+                <FXLabel text="%shell.etcd.server.info.raft" styleClass="etcd-info-title"/>
+                <FXVBox spacing="5">
+                    <padding>
+                        <Insets top="8"/>
+                    </padding>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.leader" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoLeader" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.members" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoMemberCount" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.learner" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoLearner" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.raftTerm" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoRaftTerm" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.raftIndex" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoRaftIndex" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.raftAppliedIndex" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoRaftApplied" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.raftLagLabel" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoRaftLag" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                </FXVBox>
+            </FXVBox>
+            <FXVBox styleClass="etcd-info-card" flexWidth="50%" flexHeight="100%">
+                <FXLabel text="%shell.etcd.server.info.runtime" styleClass="etcd-info-title"/>
+                <FXVBox spacing="5">
+                    <padding>
+                        <Insets top="8"/>
+                    </padding>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.statusLatency" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoLatency" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.walFsync" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoWalFsync" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.backendCommitLabel" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoBackendCommit" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.memory" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoMemory" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.cpuLabel" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoCpu" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+                        <FXLabel text="%shell.etcd.server.alarms" styleClass="etcd-info-label" minWidth="96" prefWidth="96"/>
+                        <SystemLabel fx:id="infoAlarms" styleClass="etcd-info-value" HBox.hgrow="ALWAYS"/>
+                    </FXHBox>
+                </FXVBox>
+            </FXVBox>
+        </FXHBox>
+    </FXVBox>
+</FixedTab>

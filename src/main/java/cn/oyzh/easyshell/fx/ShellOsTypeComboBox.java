@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.other.AlibabaCloudSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.HuaweiCloudSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.MinioSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.other.TencentCloudSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.FTPSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.MoshSVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.protocol.RDPSVGGlyph;
@@ -125,6 +126,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.ORACLE);
         this.addItem(ShellPrototype.DB2);
         this.addItem(ShellPrototype.HTTP);
+        this.addItem(ShellPrototype.ETCD);
         this.addItem(ShellPrototype.WSL);
         this.addItem("Alibaba Cloud");
         this.addItem("Tencent Cloud");
@@ -233,6 +235,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.DB2);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.HTTP)) {
             super.select(ShellPrototype.HTTP);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ETCD)) {
+            super.select(ShellPrototype.ETCD);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.WSL)) {
             super.select(ShellPrototype.WSL);
         } else {
@@ -303,6 +307,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "oracle" -> new OracleSVGGlyph();
             case "db2" -> new DB2SVGGlyph();
             case "http" -> new HttpSVGGlyph();
+            case "etcd" -> new EtcdSVGGlyph();
             case "wsl", "ssh" -> new LinuxSVGGlyph();
             default -> new LinuxSVGGlyph();
         };
