@@ -328,6 +328,66 @@ public class TidbClientContractIntegrationTest {
     }
 
     /**
+     * 修改序列范围/当前值时必须同步 START 元数据，避免 TiDB 报 values are conflicting。
+     */
+    @Test
+    public void sequenceAlertRangeAndStartMetadata() {
+        String rangeName = "seq_range_alert";
+        client.executeSqlSimple(DATABASE, null, "CREATE SEQUENCE `" + rangeName + "`");
+        TidbSequence original = client.selectSequence(new DBSequenceSelectParam(DATABASE, null, rangeName));
+        assertNotNull(original);
+
+        // 复现界面来源：范围、步长、缓存变化，当前值低于新最小值时应被夹到新边界后正常保存。
+        TidbSequence changed = new TidbSequence(rangeName);
+        changed.setDbName(DATABASE);
+        changed.setIncrementBy(BigInteger.valueOf(11));
+        changed.setMinVal(BigInteger.valueOf(112));
+        changed.setMaxVal(BigInteger.valueOf(999991));
+        changed.setCacheSize(BigInteger.valueOf(11));
+        changed.setCurrentVal(BigInteger.valueOf(111));
+        changed.setCycle(false);
+        DBSequenceAlertParam<TidbSequence> rangeParam = new DBSequenceAlertParam<>(DATABASE, null);
+        rangeParam.setSequence(changed);
+        rangeParam.setOriginalSequence(original);
+        client.alertSequence(rangeParam);
+
+        TidbSequence ranged = client.selectSequence(new DBSequenceSelectParam(DATABASE, null, rangeName));
+        assertNotNull(ranged);
+        assertEquals(BigInteger.valueOf(112), ranged.getMinVal());
+        assertEquals(BigInteger.valueOf(999991), ranged.getMaxVal());
+        assertEquals(BigInteger.valueOf(11), ranged.getIncrementBy());
+        assertEquals(BigInteger.valueOf(11), ranged.getCacheSize());
+        assertEquals(BigInteger.valueOf(112), ranged.getCurrentVal());
+        assertEquals("112", client.queryString(DATABASE, null, "SELECT NEXT VALUE FOR `" + rangeName + "`"));
+        client.executeSqlSimple(DATABASE, null, "DROP SEQUENCE `" + rangeName + "`");
+
+        // 仅修改当前值时，START 元数据也必须同步更新，否则页面回读仍是旧值。
+        String currentName = "seq_current_alert";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE SEQUENCE `" + currentName + "` START WITH 10 INCREMENT BY 5 MINVALUE 1 MAXVALUE 100 CACHE 1");
+        TidbSequence currentOriginal = client.selectSequence(new DBSequenceSelectParam(DATABASE, null, currentName));
+        assertNotNull(currentOriginal);
+        TidbSequence currentChanged = new TidbSequence(currentName);
+        currentChanged.setDbName(DATABASE);
+        currentChanged.setIncrementBy(BigInteger.valueOf(5));
+        currentChanged.setMinVal(BigInteger.ONE);
+        currentChanged.setMaxVal(BigInteger.valueOf(100));
+        currentChanged.setCacheSize(BigInteger.ONE);
+        currentChanged.setCurrentVal(BigInteger.valueOf(20));
+        currentChanged.setCycle(false);
+        DBSequenceAlertParam<TidbSequence> currentParam = new DBSequenceAlertParam<>(DATABASE, null);
+        currentParam.setSequence(currentChanged);
+        currentParam.setOriginalSequence(currentOriginal);
+        client.alertSequence(currentParam);
+
+        TidbSequence currentAlerted = client.selectSequence(new DBSequenceSelectParam(DATABASE, null, currentName));
+        assertNotNull(currentAlerted);
+        assertEquals(BigInteger.valueOf(20), currentAlerted.getCurrentVal());
+        assertEquals("20", client.queryString(DATABASE, null, "SELECT NEXT VALUE FOR `" + currentName + "`"));
+        client.executeSqlSimple(DATABASE, null, "DROP SEQUENCE `" + currentName + "`");
+    }
+
+    /**
      * 开启查询结果分类：SELECT 返回结果集，DDL/DML 返回更新计数。
      */
     @Test
