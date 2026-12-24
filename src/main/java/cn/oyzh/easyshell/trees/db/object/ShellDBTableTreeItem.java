@@ -111,7 +111,9 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FIELD));
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.INDEX));
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FOREIGN_KEY));
-        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.TRIGGER));
+        if (this.client() != null && this.supportTrigger()) {
+            groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.TRIGGER));
+        }
         if (this.client() != null && this.supportCheck()) {
             groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.CHECK));
         }
@@ -202,6 +204,9 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 触发器列表
      */
     public List<? extends DBTrigger> triggers() {
+        if (!this.supportTrigger()) {
+            return List.of();
+        }
         DBTriggerSelectParam param = DBTriggerSelectParam.of(this.dbName(), this.schema(), this.tableName());
         this.client().applyScope(param, this.dbName(), this.schema());
         return this.client().selectTriggers(param);

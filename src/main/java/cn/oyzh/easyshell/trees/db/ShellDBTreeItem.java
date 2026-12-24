@@ -1243,7 +1243,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         data.getColumns().addAll(ShellDBModelUtil.copyList(this.columns(tableName)));
         data.getIndexes().addAll(ShellDBModelUtil.copyList(this.indexes(tableName)));
         data.getForeignKeys().addAll(ShellDBModelUtil.copyList(this.foreignKeys(tableName)));
-        data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName)));
+        if (this.supportTrigger()) {
+            data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName)));
+        }
         if (this.supportCheck()) {
             data.getChecks().addAll(ShellDBModelUtil.copyList(this.checks(tableName)));
         }

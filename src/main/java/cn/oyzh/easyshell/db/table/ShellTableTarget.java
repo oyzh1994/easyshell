@@ -417,11 +417,13 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     /**
      * 是否支持触发器页签。
      * <p>
-     * Access/Jet 不提供触发器对象，表设计页应移除触发器页签，避免编辑后无法保存。
+     * Access/Jet 不提供触发器对象；TiDB 7.5 不支持 CREATE TRIGGER，触发器和检查约束一样按能力隐藏页签与树分组，
+     * 避免编辑后无法保存。
      *
      * @return 是否支持
      */
     default boolean supportTrigger() {
-        return this.getDialect() != DBDialect.ACCESS;
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.ACCESS && dialect != DBDialect.TIDB;
     }
 }

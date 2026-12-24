@@ -739,6 +739,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
     }
 
     private DBTriggers<DBTrigger> buildTriggers() {
+        if (!this.target.supportTrigger()) {
+            return null;
+        }
         DBTriggers<DBTrigger> result = new DBTriggers<>();
         result.addAll(this.items(this.triggerTable, DBTrigger.class));
         return result;
@@ -857,12 +860,14 @@ public class ShellDBTableDesignTabController extends ParentTabController {
                 return false;
             }
         }
-        List<DBTrigger> triggers = this.typedItems(this.triggerTable, DBTrigger.class);
-        for (DBTrigger item : triggers) {
-            if (!item.isDeleted() && item.isInvalid()) {
-                this.tabPane.selectTab("triggerTab");
-                MessageBox.warn(ShellDBInvalidUtil.invalidTrigger(item, triggers), this.getWindow());
-                return false;
+        if (this.target.supportTrigger()) {
+            List<DBTrigger> triggers = this.typedItems(this.triggerTable, DBTrigger.class);
+            for (DBTrigger item : triggers) {
+                if (!item.isDeleted() && item.isInvalid()) {
+                    this.tabPane.selectTab("triggerTab");
+                    MessageBox.warn(ShellDBInvalidUtil.invalidTrigger(item, triggers), this.getWindow());
+                    return false;
+                }
             }
         }
         if (this.target.supportCheck()) {
