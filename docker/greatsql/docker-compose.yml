@@ -1,0 +1,24 @@
+name: easyshell-greatsql
+
+services:
+  greatsql:
+    # GreatSQL 8.x 社区版（基于 MySQL 8.4 LTS），默认端口 3306 为 MySQL 协议端口
+    # 镜像内 /etc/my.cnf 默认 default_time_zone=+8:00、sql_generate_invisible_primary_key=ON
+    # 初始化脚本不挂载单文件：Windows 下挂载单个 init.sql 可能导致容器启动挂起，按 docker.txt 手工导入
+    image: greatsql/greatsql:latest
+    container_name: easyshell-greatsql
+    hostname: greatsql
+    environment:
+      MYSQL_ROOT_PASSWORD: "greatsql@2026"
+      MYSQL_IBP: "128M"
+      MYSQL_MGR_LOCAL: "127.0.0.1:33061"
+      MYSQL_MGR_SEEDS: "127.0.0.1:33061"
+    ports:
+      - "13307:3306"
+    volumes:
+      - easyshell-greatsql-data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  easyshell-greatsql-data:
+    name: easyshell-greatsql-data

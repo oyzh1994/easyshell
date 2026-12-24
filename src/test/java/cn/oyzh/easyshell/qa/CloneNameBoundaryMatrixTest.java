@@ -38,11 +38,13 @@ public class CloneNameBoundaryMatrixTest {
     @Test
     public void allDialectsKeepCloneNameWithinIdentifierLimit() {
         // 期望值独立于被测实现硬编码，避免实现把上限改大后测试自证全绿。
-        Map<DBDialect, Integer> limits = Map.of(
-                DBDialect.ORACLE, 30, DBDialect.POSTGRESQL, 63,
-                DBDialect.MYSQL, 64, DBDialect.MARIADB, 64, DBDialect.TIDB, 64,
-                DBDialect.SQLSERVER, 128, DBDialect.DB2, 128, DBDialect.DAMENG, 128,
-                DBDialect.H2, 255, DBDialect.SQLITE, 255);
+        Map<DBDialect, Integer> limits = Map.ofEntries(
+                Map.entry(DBDialect.ORACLE, 30), Map.entry(DBDialect.POSTGRESQL, 63),
+                Map.entry(DBDialect.MYSQL, 64), Map.entry(DBDialect.MARIADB, 64),
+                Map.entry(DBDialect.TIDB, 64), Map.entry(DBDialect.GREATSQL, 64),
+                Map.entry(DBDialect.SQLSERVER, 128), Map.entry(DBDialect.DB2, 128),
+                Map.entry(DBDialect.DAMENG, 128), Map.entry(DBDialect.H2, 255),
+                Map.entry(DBDialect.SQLITE, 255));
         for (Map.Entry<DBDialect, Integer> entry : limits.entrySet()) {
             DBDialect dialect = entry.getKey();
             int expectedLimit = entry.getValue();

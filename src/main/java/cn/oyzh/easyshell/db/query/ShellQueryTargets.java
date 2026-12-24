@@ -39,6 +39,13 @@ import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlColumn;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlRecord;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlRecordPrimaryKey;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryUtil;
+import cn.oyzh.easyshell.trees.greatsql.database.ShellGreatsqlDatabaseTreeItem;
+import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlViewFactory;
 import cn.oyzh.easyshell.tidb.object.TidbColumn;
 import cn.oyzh.easyshell.tidb.object.TidbRecord;
 import cn.oyzh.easyshell.tidb.object.TidbRecordPrimaryKey;
@@ -706,6 +713,95 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellMysqlViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellGreatsqlDatabaseTreeItem item) {
+            return builder(item, DBDialect.GREATSQL, item.connectName(), item.dbName())
+                    .editor(ShellGreatsqlQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellGreatsqlQueryUtil.index(item.connect().getId()), item.dbName()))
+                    .index(() -> ShellGreatsqlQueryUtil.useScope(item.client(), item.dbName()))
+                    .refreshIndex(() -> ShellGreatsqlQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        // 两层结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        GreatsqlRecord r = (GreatsqlRecord) record;
+                        GreatsqlRecordPrimaryKey key = (GreatsqlRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<GreatsqlRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<GreatsqlColumn, GreatsqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        GreatsqlRecord r = (GreatsqlRecord) record;
+                        GreatsqlRecordPrimaryKey key = (GreatsqlRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<GreatsqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<GreatsqlColumn, GreatsqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        GreatsqlRecord r = (GreatsqlRecord) record;
+                        GreatsqlRecordPrimaryKey key = (GreatsqlRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<GreatsqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellGreatsqlViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellTidbDatabaseTreeItem item) {
@@ -1707,7 +1803,7 @@ public final class ShellQueryTargets {
             if (this.dialect == DBDialect.JDBC) {
                 return StringUtil.isNotBlank(result.schema()) ? result.schema() : result.dbName();
             }
-            return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB
+            return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.GREATSQL
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
                     || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();

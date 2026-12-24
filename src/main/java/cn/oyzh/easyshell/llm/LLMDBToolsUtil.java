@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
 import cn.oyzh.easyshell.query.tidb.ShellTidbQueryResult;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -435,6 +436,11 @@ public final class LLMDBToolsUtil {
                 && tidbResult.getRecords() != null
                 && !tidbResult.getRecords().isEmpty()) {
             return formatRows(tidbResult.columnList(), tidbResult.getRecords(), result);
+        }
+        if (result instanceof ShellGreatsqlQueryResult greatsqlResult
+                && greatsqlResult.getRecords() != null
+                && !greatsqlResult.getRecords().isEmpty()) {
+            return formatRows(greatsqlResult.columnList(), greatsqlResult.getRecords(), result);
         }
         if (result instanceof ShellDamengQueryResult damengResult
                 && damengResult.getRecords() != null

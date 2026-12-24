@@ -119,6 +119,11 @@ public class ShellPrototype {
     public static final String TIDB = "Tidb";
 
     /**
+     * GreatSQL连接类型
+     */
+    public static final String GREATSQL = "Greatsql";
+
+    /**
      * SQLite 连接类型
      */
     public static final String SQLITE = "Sqlite";

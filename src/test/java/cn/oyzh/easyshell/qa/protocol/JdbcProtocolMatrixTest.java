@@ -83,6 +83,12 @@ public class JdbcProtocolMatrixTest {
     }
 
     @Test
+    public void greatsqlProtocol() throws Throwable {
+        live("GREATSQL", "greatsql", "jdbc:mysql://%s:%d/%s?useSSL=false&allowPublicKeyRetrieval=true",
+                null, "`", "easyshell_greatsql_protocol_it");
+    }
+
+    @Test
     public void sqlServerProtocol() throws Throwable {
         live("SQLSERVER", "sqlserver", "jdbc:sqlserver://%s:%d;databaseName=%s;encrypt=false", "dbo", "\"");
     }
@@ -121,7 +127,7 @@ public class JdbcProtocolMatrixTest {
         Properties props = new Properties();
         props.setProperty("user", user);
         props.setProperty("password", password);
-        if (("mysql".equals(id) || "mariadb".equals(id) || "tidb".equals(id)) && !database.isBlank()) {
+        if (("mysql".equals(id) || "mariadb".equals(id) || "tidb".equals(id) || "greatsql".equals(id)) && !database.isBlank()) {
             String rootUrl = String.format(urlPattern, host, port, "");
             try (Connection connection = DriverManager.getConnection(rootUrl, props);
                  Statement st = connection.createStatement()) {

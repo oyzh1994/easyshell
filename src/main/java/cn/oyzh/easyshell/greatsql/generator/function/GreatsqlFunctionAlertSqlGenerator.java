@@ -1,0 +1,92 @@
+package cn.oyzh.easyshell.greatsql.generator.function;
+
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlFunction;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlRoutineParam;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
+import cn.oyzh.fx.db.util.DBUtil;
+
+import java.util.List;
+
+/**
+ * GreatSQL修改函数SQL生成器
+ *
+ * @author oyzh
+ * @since 2026-08-28
+ */
+public class GreatsqlFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator {
+
+    public GreatsqlFunctionAlertSqlGenerator( ) {
+        super(DBDialect.GREATSQL);
+    }
+
+    /**
+     * 生成SQL片段
+     *
+     * @param param 修改函数参数
+     */
+    @Override
+    protected void generateInner(DBFunctionAlertParam<?> param) {
+        String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), this.getDialect());
+        GreatsqlFunction function = (GreatsqlFunction) param.getFunction();
+
+        // 删除
+        StringBuilder builder = new StringBuilder("DROP FUNCTION IF EXISTS ");
+        builder.append(fullName);
+        builder.append(";");
+        this.sqlList.add(builder.toString());
+        StringUtil.clear(builder);
+
+        builder.append("CREATE ");
+        // 定义者
+        if (StringUtil.isNotBlank(function.getDefiner())) {
+            builder.append(" DEFINER = ")
+                    .append(function.getDefiner());
+        }
+        builder.append(" FUNCTION ")
+                .append(fullName);
+        // 参数
+        builder.append(" (");
+        List<GreatsqlRoutineParam> params = function.getParams();
+        if (CollectionUtil.isNotEmpty(params)) {
+            for (GreatsqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
+                builder.append("\n")
+                        .append(routineParam.getDefinition(false))
+                        .append(",");
+            }
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append("\n) ");
+        // 返回值
+        GreatsqlRoutineParam returnParam = function.getReturnParam();
+        if (returnParam != null) {
+            builder.append(" \nRETURNS ")
+                    .append(returnParam.getDefinition(false));
+        }
+        // 注释
+        if (StringUtil.isNotBlank(function.getComment())) {
+            builder.append(" \nCOMMENT ")
+                    .append(DBUtil.wrapData(function.getComment(), this.getDialect()));
+        }
+        // 安全性
+        if (StringUtil.isNotBlank(function.getSecurityType())) {
+            builder.append(" \nSQL SECURITY ")
+                    .append(function.getSecurityType());
+        }
+        // 特征
+        if (StringUtil.isNotBlank(function.getCharacteristic())) {
+            builder.append(" \n")
+                    .append(function.getCharacteristic());
+        }
+        // 定义
+        builder.append(" \n")
+                .append(function.getDefinition());
+        this.sqlList.add(builder.toString());
+    }
+}

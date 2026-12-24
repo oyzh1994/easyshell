@@ -28,6 +28,7 @@ import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
@@ -240,6 +241,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
     @Override
     protected void afterStarted() {
         DBColumnFieldManager.registerInitializer(DBDialect.MYSQL, ShellMysqlColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.GREATSQL, ShellGreatsqlColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.MONGODB, ShellMongoColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.DAMENG, ShellDamengColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);

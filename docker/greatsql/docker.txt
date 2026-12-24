@@ -1,0 +1,90 @@
+# GreatSQL Docker 环境
+
+以下命令在 `docker/greatsql` 目录执行。
+
+## 1. 拉取镜像
+
+```bash
+docker pull greatsql/greatsql:latest
+```
+
+说明：
+
+- 镜像 `greatsql/greatsql:latest` 实测为 **GreatSQL 8.4.4-5**（基于 MySQL 8.4 LTS），`SELECT VERSION()` 返回 `8.4.4-5`，`@@version_comment` 为 `GreatSQL, Release 5, Revision 39b389cdf3b`。
+- 连接协议与 MySQL 兼容，公用 MySQL 协议端口 3306；JDBC 使用 MySQL Connector/J（`com.mysql:mysql-connector-j`，驱动类 `com.mysql.cj.jdbc.Driver`，URL 前缀 `jdbc:mysql://`），EasyShell 中作为 `GREATSQL` 专用协议接入，默认端口 3306。
+- 镜像默认开启 `sql_generate_invisible_primary_key=ON`：无主键表会自动增加不可见自增主键 `my_row_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT INVISIBLE`。该列不出现在 `SELECT *` 中，但会出现在 `INFORMATION_SCHEMA.COLUMNS` / `SHOW FULL COLUMNS` 中（`EXTRA` 含 `auto_increment INVISIBLE`）。EasyShell 的 GreatSQL 元数据层会忽略这一自动生成主键，避免记录页把取不到的列当作普通字段或主键。
+- 镜像 `/etc/my.cnf` 默认 `default_time_zone="+8:00"`；`TIMESTAMP` 列的最小值受会话时区影响（如 `1970-01-01 00:00:01` 在东八区会被判为非法时间）。
+- 默认字符集 `utf8mb4` / `utf8mb4_0900_ai_ci`，默认引擎 InnoDB，`lower_case_table_names=0`，默认启用 `mysql_native_password`。
+
+## 2. 启动
+
+### docker compose（推荐）
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+### 或 docker run
+
+```bash
+docker run -itd --name easyshell-greatsql \
+  -e MYSQL_ROOT_PASSWORD=greatsql@2026 \
+  -e MYSQL_IBP=128M \
+  -e MYSQL_MGR_LOCAL=127.0.0.1:33061 \
+  -e MYSQL_MGR_SEEDS=127.0.0.1:33061 \
+  -p 13307:3306 \
+  greatsql/greatsql:latest
+```
+
+说明：
+
+- 端口 13307 映射到容器 3306（避开现有 MySQL/MariaDB 测试容器常用端口 13306/33306/33307）。
+- 不挂载本地单文件 `init.sql`：Windows 上 Docker 挂载单个文件可能导致容器启动挂起；初始化脚本按下一节手工导入。数据持久化到命名卷 `easyshell-greatsql-data`（容器内 `/var/lib/mysql`）。
+- `MYSQL_MGR_LOCAL` / `MYSQL_MGR_SEEDS` 指定本机 MGR 地址，避免镜像默认 MGR 配置尝试跨容器发现；`MYSQL_IBP` 为 InnoDB 缓冲池大小。
+
+## 3. 初始化测试对象
+
+等待容器健康启动后导入 `init.sql`：
+
+```bash
+# Linux / macOS / Git Bash
+docker exec -i easyshell-greatsql mysql -uroot -pgreatsql@2026 --default-character-set=utf8mb4 < init.sql
+```
+
+```bat
+:: Windows CMD（PowerShell 的重定向编码可能影响中文，建议用 cmd /c）
+cmd /c "docker exec -i easyshell-greatsql mysql -uroot -pgreatsql@2026 --default-character-set=utf8mb4 < init.sql"
+```
+
+说明：
+
+- 脚本创建 `demo` 数据库，含 `object_test`、`trigger_target`、`complex_types` 三张表，`v_object_test`/`v_trigger_target`/`v_complex_types` 三个视图，`fn_add`/`fn_label` 两个函数，`sp_noop`/`sp_reset_status` 两个过程，`ev_demo_heartbeat`/`ev_demo_cleanup` 两个事件，以及触发器、检查约束、外键、注释和示例数据。
+- 脚本内使用 `DROP ... IF EXISTS`，可在 `demo` 库内重复执行。
+- GreatSQL 没有原生 `TYPE`/`SEQUENCE` 对象：枚举/集合用列内的 `ENUM`/`SET`，自增列使用 `AUTO_INCREMENT`。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：13307
+数据库：demo
+用户：root
+密码：greatsql@2026
+JDBC URL：jdbc:mysql://127.0.0.1:13307/demo
+驱动：com.mysql:mysql-connector-j:26.10.0（com.mysql.cj.jdbc.Driver）
+```
+
+## 5. 验证
+
+```bash
+docker exec easyshell-greatsql mysql -uroot -pgreatsql@2026 -D demo \
+  -e "SELECT VERSION(), @@version_comment, @@sql_generate_invisible_primary_key, @@lower_case_table_names; SHOW TABLES; SELECT * FROM v_object_test;"
+```
+
+## 6. 清理
+
+```bash
+docker rm -f easyshell-greatsql
+# 若使用 compose 启动
+docker compose -f docker-compose.yml down -v
+```

@@ -1,0 +1,10 @@
+<!-- 已停用：统一到 tabs/db/terminal/shellDBTerminalTab.fxml -->
+<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.terminal.greatsql.GreatsqlTerminalPane?>
+<GreatsqlTerminalPane xmlns="http://javafx.com/javafx"
+                   xmlns:fx="http://javafx.com/fxml"
+                   fx:controller="cn.oyzh.easyshell.tabs.greatsql.terminal.ShellGreatsqlTerminalTabController"
+                   fx:id="terminal" editable="false" flexWidth="100%" flexHeight="100%">
+</GreatsqlTerminalPane>
+-->

@@ -148,7 +148,8 @@ public final class DataExtremeSupport {
                 + driver.quote("C_LONG") + "," + driver.quote("C_NUM") + ","
                 + driver.quote("C_TS") + ") VALUES (2,NULL,"
                 + sqlLiteral(driver, "", escapeBackslash) + ",-0.0000000001,"
-                + sqlTimestampLiteral(driver, "1970-01-01 00:00:01") + ")");
+                // 避开 1970-01-01 00:00:01 在 +08:00 等非 UTC 时区被 TIMESTAMP 判定越界
+                + sqlTimestampLiteral(driver, "1970-01-02 00:00:00") + ")");
         driver.execute("INSERT INTO " + name + " ("
                 + driver.quote("ID") + "," + driver.quote("C_TEXT") + ","
                 + driver.quote("C_LONG") + "," + driver.quote("C_NUM") + ","

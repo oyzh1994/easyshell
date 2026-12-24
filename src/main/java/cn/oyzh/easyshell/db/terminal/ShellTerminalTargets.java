@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.terminal.tidb.TidbTerminalPane;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
+import cn.oyzh.easyshell.terminal.greatsql.GreatsqlTerminalPane;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
@@ -154,6 +156,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.TIDB) {
                     TidbTerminalPane pane = new TidbTerminalPane();
                     pane.init((ShellTidbClient) client, scope);
+                    return finish(pane);
+                }
+                // GreatSQL：数据库终端
+                if (item.getDialect() == DBDialect.GREATSQL) {
+                    GreatsqlTerminalPane pane = new GreatsqlTerminalPane();
+                    pane.init((ShellGreatsqlClient) client, scope);
                     return finish(pane);
                 }
                 // MySQL：数据库终端

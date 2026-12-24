@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.mosh.ShellMoshClient;
 import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -138,6 +139,8 @@ public class ShellClientUtil {
             client = new ShellMariadbClient(connect);
         } else if (connect.isTidbType()) {
             client = new ShellTidbClient(connect);
+        } else if (connect.isGreatsqlType()) {
+            client = new ShellGreatsqlClient(connect);
         } else if (connect.isMongoType()) {
             client = new ShellMongoClient(connect);
         } else if (connect.isMoshType()) {

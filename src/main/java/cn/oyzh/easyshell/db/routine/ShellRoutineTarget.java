@@ -120,7 +120,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
      */
     default boolean supportRoutineComment() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.GREATSQL;
     }
 
     /**
@@ -130,7 +130,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
      */
     default boolean showCharsetColumns() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.GREATSQL;
     }
 
     /**

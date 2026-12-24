@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -21,6 +22,7 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
@@ -62,6 +64,7 @@ public class DataTransportLiveMatrixTest {
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
+        ShellGreatsqlColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -163,6 +166,26 @@ public class DataTransportLiveMatrixTest {
             execute(client, null, "CREATE DATABASE `" + source + "`");
             execute(client, null, "CREATE DATABASE `" + target + "`");
             run("mariadb-live", DBDialect.MARIADB, client, client,
+                    source, target, null, null, source, target, true, "`");
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
+                    "DROP DATABASE IF EXISTS `" + target + "`");
+        }
+    }
+
+    @Test
+    public void greatsqlTransport() throws Throwable {
+        Endpoint ep = endpoint("GREATSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("GreatSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = "easyshell_tr_s_" + suffix;
+        String target = "easyshell_tr_t_" + suffix;
+        ShellGreatsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.GREATSQL, ShellGreatsqlClient::new);
+            execute(client, null, "CREATE DATABASE `" + source + "`");
+            execute(client, null, "CREATE DATABASE `" + target + "`");
+            run("greatsql-live", DBDialect.GREATSQL, client, client,
                     source, target, null, null, source, target, true, "`");
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
