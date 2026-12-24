@@ -34,14 +34,33 @@ public class ConstraintEffectScenario implements RecordScenario {
             driver.exec("PRAGMA foreign_keys = ON");
         }
         driver.createTable(PARENT, driver.primaryKeyColumnDdl() + ", \"CODE\" VARCHAR(16) NOT NULL UNIQUE");
-        driver.createTable(CHILD, driver.autoIncrementColumnDdl()
-                + ", \"PARENT_ID\" INT REFERENCES " + driver.qualified(PARENT) + "(\"ID\"), "
-                + "\"AMT\" INT CHECK (\"AMT\" > 0), "
-                + "\"NAME\" VARCHAR(32) DEFAULT 'anon'");
+        boolean mysqlFamily = "mysql-live".equals(driver.id())
+                || "mariadb-live".equals(driver.id())
+                || "tdsql-live".equals(driver.id());
+        if (mysqlFamily) {
+            // MySQL 协议族会解析但忽略列级 REFERENCES，必须显式声明表级 FOREIGN KEY 才能建立外键约束。
+            driver.createTable(CHILD, driver.autoIncrementColumnDdl()
+                    + ", \"PARENT_ID\" INT, "
+                    + "\"AMT\" INT CHECK (\"AMT\" > 0), "
+                    + "\"NAME\" VARCHAR(32) DEFAULT 'anon', "
+                    + "FOREIGN KEY (\"PARENT_ID\") REFERENCES " + driver.qualified(PARENT) + "(\"ID\")");
+        } else {
+            driver.createTable(CHILD, driver.autoIncrementColumnDdl()
+                    + ", \"PARENT_ID\" INT REFERENCES " + driver.qualified(PARENT) + "(\"ID\"), "
+                    + "\"AMT\" INT CHECK (\"AMT\" > 0), "
+                    + "\"NAME\" VARCHAR(32) DEFAULT 'anon'");
+        }
         driver.createTable(CASCADE_PARENT, driver.primaryKeyColumnDdl());
-        driver.createTable(CASCADE_CHILD, driver.autoIncrementColumnDdl()
-                + ", \"PARENT_ID\" INT REFERENCES " + driver.qualified(CASCADE_PARENT)
-                + "(\"ID\") ON DELETE CASCADE");
+        if (mysqlFamily) {
+            driver.createTable(CASCADE_CHILD, driver.autoIncrementColumnDdl()
+                    + ", \"PARENT_ID\" INT, "
+                    + "FOREIGN KEY (\"PARENT_ID\") REFERENCES " + driver.qualified(CASCADE_PARENT)
+                    + "(\"ID\") ON DELETE CASCADE");
+        } else {
+            driver.createTable(CASCADE_CHILD, driver.autoIncrementColumnDdl()
+                    + ", \"PARENT_ID\" INT REFERENCES " + driver.qualified(CASCADE_PARENT)
+                    + "(\"ID\") ON DELETE CASCADE");
+        }
 
         try {
             ShellRecordTarget parentTarget = driver.tableTarget(PARENT);

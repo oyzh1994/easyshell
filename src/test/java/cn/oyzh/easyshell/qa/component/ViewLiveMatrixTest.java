@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
+import cn.oyzh.easyshell.tdsql.object.TdsqlView;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -34,6 +36,8 @@ import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.view.ShellTdsqlViewTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
@@ -190,6 +194,25 @@ public class ViewLiveMatrixTest {
                     ShellMysqlTreeView::new,
                     ViewLiveMatrixTest::mysqlView,
                     (view, tree) -> new ShellMysqlViewTreeItem((MysqlView) view, tree));
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
+        }
+    }
+
+    @Test
+    public void tdsqlViewScenarios() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", null);
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_view_live";
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            recreateDatabase(client, database);
+            Lane lane = new Lane("tdsql-live", DBDialect.TDSQL, database, null, "`",
+                    ShellTdsqlTreeView::new,
+                    ViewLiveMatrixTest::tdsqlView,
+                    (view, tree) -> new ShellTdsqlViewTreeItem((TdsqlView) view, tree));
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
@@ -488,6 +511,10 @@ public class ViewLiveMatrixTest {
 
     private static DBView mysqlView(Lane lane, String name) {
         return configure(new MysqlView(), lane, name, null);
+    }
+
+    private static DBView tdsqlView(Lane lane, String name) {
+        return configure(new TdsqlView(), lane, name, null);
     }
 
     private static DBView mariadbView(Lane lane, String name) {

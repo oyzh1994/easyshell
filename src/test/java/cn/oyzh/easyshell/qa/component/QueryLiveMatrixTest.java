@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -24,6 +25,8 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.DBClient;
@@ -129,6 +132,37 @@ public class QueryLiveMatrixTest {
         }
     }
 
+    @Test
+    public void tdsqlQueryScenarios() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_query_live";
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            client.executeSqlSimple(null, null, "CREATE DATABASE IF NOT EXISTS `" + database + "`");
+            DbDriver driver = new SimpleLiveDbDriver("tdsql-live", DBDialect.TDSQL,
+                    client, database, null, "`");
+            Lane lane = new Lane("tdsql-live", database, null, "`",
+                    () -> new ShellTdsqlTreeView(),
+                    (v, c) -> {
+                        ShellTdsqlTreeView tdsqlView = (ShellTdsqlTreeView) v;
+                        tdsqlView.setClient((ShellTdsqlClient) c);
+                        return new ShellTdsqlDatabaseTreeItem(((ShellTdsqlClient) c).database(database), tdsqlView);
+                    });
+            run(lane, driver, client);
+        } finally {
+            if (client != null) {
+                try {
+                    client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+                } catch (Exception ignored) {
+                    // 清理失败不掩盖测试结论
+                }
+            }
+            close(client, ep.database, null);
+        }
+    }
+
     private void run(Lane lane, DbDriver driver, DBClient client) throws Throwable {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
         String iid = "qa-comp-query-live-" + lane.id + "-" + suffix;
@@ -168,9 +202,9 @@ public class QueryLiveMatrixTest {
                 try {
                     ShellDBQueryTreeItem item = addQueryItem(uiRef[0], findQuery(iid, name));
                     List<MenuItem> items = runOnFx(item::getMenuItems);
-                    assertEquals("查询节点菜单数量不正确", 4, items.size());
+                    assertEquals("查询节点菜单数量不正确", 6, items.size());
                     assertFalse("查询菜单没有可触发动作",
-                            items.stream().noneMatch(menuItem -> menuItem.getOnAction() != null));
+                            items.stream().limit(4).noneMatch(menuItem -> menuItem.getOnAction() != null));
                 } catch (Throwable ex) {
                     throw rethrow(ex);
                 }

@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
+import cn.oyzh.easyshell.query.tdsql.ShellTdsqlQueryEditor;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
@@ -15,7 +16,9 @@ import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
+import cn.oyzh.easyshell.tdsql.generator.event.TdsqlEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
+import cn.oyzh.easyshell.tdsql.generator.event.TdsqlEventCreateSqlGenerator;
 import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
 import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
 
@@ -94,6 +97,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
         }
         return switch (dialect) {
             case MYSQL -> new ShellMysqlQueryEditor();
+            case TDSQL -> new ShellTdsqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
             default -> null;
         };
@@ -165,6 +169,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
     default String createEventSql(DBEventCreateParam<?> param) {
         return switch (this.getDialect()) {
             case MYSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, MysqlEventCreateSqlGenerator.class);
+            case TDSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, TdsqlEventCreateSqlGenerator.class);
             case MARIADB -> DBEventCreateSqlGenerator.generateSqlSingle(param, MariadbEventCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event create preview is not supported by " + this.getDialect());
         };
@@ -179,6 +184,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
     default String alertEventSql(DBEventAlertParam<?> param) {
         return switch (this.getDialect()) {
             case MYSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, MysqlEventAlertSqlGenerator.class);
+            case TDSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, TdsqlEventAlertSqlGenerator.class);
             case MARIADB -> DBEventAlertSqlGenerator.generateSqlSingle(param, MariadbEventAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event alert preview is not supported by " + this.getDialect());
         };

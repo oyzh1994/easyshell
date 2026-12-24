@@ -1345,6 +1345,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否TDSQL类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isTdsqlType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.TDSQL);
+    }
+
+    /**
      * 是否MariaDB类型
      *
      * @return 结果

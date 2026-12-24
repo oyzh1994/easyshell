@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
@@ -19,6 +20,7 @@ import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
+import cn.oyzh.easyshell.terminal.tdsql.TdsqlTerminalPane;
 import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
 import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
 import cn.oyzh.easyshell.terminal.jdbc.ShellJdbcTerminalPane;
@@ -152,6 +154,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.MYSQL) {
                     MysqlTerminalPane pane = new MysqlTerminalPane();
                     pane.init((ShellMysqlClient) client, scope);
+                    return finish(pane);
+                }
+                // TDSQL：数据库终端
+                if (item.getDialect() == DBDialect.TDSQL) {
+                    TdsqlTerminalPane pane = new TdsqlTerminalPane();
+                    pane.init((ShellTdsqlClient) client, scope);
                     return finish(pane);
                 }
                 // Oracle：模式终端

@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
+import cn.oyzh.easyshell.tdsql.object.TdsqlTable;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -34,6 +36,8 @@ import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.table.ShellTdsqlTableTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
@@ -183,6 +187,24 @@ public class TableCloneLiveMatrixTest {
             Lane lane = new Lane("mysql-live", DBDialect.MYSQL, database, null, "`",
                     ShellMysqlTreeView::new,
                     (table, tree) -> new ShellMysqlTableTreeItem((MysqlTable) table, tree));
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
+        }
+    }
+
+    @Test
+    public void tdsqlTableScenarios() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", null);
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_table_live";
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            recreateDatabase(client, database);
+            Lane lane = new Lane("tdsql-live", DBDialect.TDSQL, database, null, "`",
+                    ShellTdsqlTreeView::new,
+                    (table, tree) -> new ShellTdsqlTableTreeItem((TdsqlTable) table, tree));
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS " + bt(database));

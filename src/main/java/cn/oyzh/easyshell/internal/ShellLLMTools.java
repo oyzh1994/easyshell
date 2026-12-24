@@ -26,6 +26,7 @@ import cn.oyzh.easyshell.llm.LLMUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
@@ -2365,6 +2366,7 @@ public class ShellLLMTools implements LLMTools {
      */
     private boolean isDatabaseClient(ShellBaseClient client) {
         return client instanceof ShellMysqlClient
+                || client instanceof ShellTdsqlClient
                 || client instanceof ShellMariadbClient
                 || client instanceof ShellDamengClient
                 || client instanceof ShellOracleClient
@@ -2384,6 +2386,9 @@ public class ShellLLMTools implements LLMTools {
         try {
             if (client instanceof ShellMysqlClient mysqlClient) {
                 return mysqlClient.selectVersion();
+            }
+            if (client instanceof ShellTdsqlClient tdsqlClient) {
+                return tdsqlClient.selectVersion();
             }
             if (client instanceof ShellMariadbClient mariadbClient) {
                 return mariadbClient.selectVersion();

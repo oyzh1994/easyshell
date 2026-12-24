@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.fx.db.DBClient;
@@ -45,6 +46,8 @@ import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
@@ -120,6 +123,25 @@ public class QueryExecutionLiveMatrixTest {
                     (v, c) -> new ShellMysqlDatabaseTreeItem(
                             ((ShellMysqlClient) c).database(database),
                             (ShellMysqlTreeView) v));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void tdsqlQuery() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_qe_" + randomSuffix();
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            execute(client, null, "CREATE DATABASE `" + database + "`");
+            run("tdsql-live", DBDialect.TDSQL, client, database, null, "`",
+                    () -> new ShellTdsqlTreeView(),
+                    (v, c) -> new ShellTdsqlDatabaseTreeItem(
+                            ((ShellTdsqlClient) c).database(database),
+                            (ShellTdsqlTreeView) v));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }

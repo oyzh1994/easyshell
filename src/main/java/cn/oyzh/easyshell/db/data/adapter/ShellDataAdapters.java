@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -26,6 +27,8 @@ import cn.oyzh.fx.db.DBDialect;
 public final class ShellDataAdapters {
 
     private static final ShellDataAdapter MYSQL = new MysqlDataAdapter();
+
+    private static final ShellDataAdapter TDSQL = new TdsqlDataAdapter();
 
     private static final ShellDataAdapter MARIADB = new MariadbDataAdapter();
 
@@ -64,6 +67,9 @@ public final class ShellDataAdapters {
     public static ShellDataAdapter of(Object client) {
         if (client instanceof ShellMysqlClient) {
             return MYSQL;
+        }
+        if (client instanceof ShellTdsqlClient) {
+            return TDSQL;
         }
         if (client instanceof ShellMariadbClient) {
             return MARIADB;
@@ -113,6 +119,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.MYSQL) {
             return MYSQL;
+        }
+        if (dialect == DBDialect.TDSQL) {
+            return TDSQL;
         }
         if (dialect == DBDialect.MARIADB) {
             return MARIADB;
@@ -175,6 +184,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.MYSQL) {
             return ShellPrototype.MYSQL;
+        }
+        if (dialect == DBDialect.TDSQL) {
+            return ShellPrototype.TDSQL;
         }
         if (dialect == DBDialect.MARIADB) {
             return ShellPrototype.MARIADB;

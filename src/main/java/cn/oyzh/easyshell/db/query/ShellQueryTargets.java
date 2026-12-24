@@ -37,8 +37,11 @@ import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.tdsql.object.TdsqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
+import cn.oyzh.easyshell.tdsql.object.TdsqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
+import cn.oyzh.easyshell.tdsql.object.TdsqlRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
@@ -55,7 +58,9 @@ import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
+import cn.oyzh.easyshell.query.tdsql.ShellTdsqlQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.query.tdsql.ShellTdsqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
@@ -80,6 +85,7 @@ import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
@@ -95,6 +101,7 @@ import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
+import cn.oyzh.easyshell.util.tdsql.ShellTdsqlViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -699,6 +706,95 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellMysqlViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellTdsqlDatabaseTreeItem item) {
+            return builder(item, DBDialect.TDSQL, item.connectName(), item.dbName())
+                    .editor(ShellTdsqlQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellTdsqlQueryUtil.index(item.connect().getId()), item.dbName()))
+                    .index(() -> ShellTdsqlQueryUtil.useScope(item.client(), item.dbName()))
+                    .refreshIndex(() -> ShellTdsqlQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        // 两层结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        TdsqlRecord r = (TdsqlRecord) record;
+                        TdsqlRecordPrimaryKey key = (TdsqlRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<TdsqlRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<TdsqlColumn, TdsqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        TdsqlRecord r = (TdsqlRecord) record;
+                        TdsqlRecordPrimaryKey key = (TdsqlRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<TdsqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<TdsqlColumn, TdsqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        TdsqlRecord r = (TdsqlRecord) record;
+                        TdsqlRecordPrimaryKey key = (TdsqlRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<TdsqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellTdsqlViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellMariadbDatabaseTreeItem item) {
@@ -1611,7 +1707,7 @@ public final class ShellQueryTargets {
             if (this.dialect == DBDialect.JDBC) {
                 return StringUtil.isNotBlank(result.schema()) ? result.schema() : result.dbName();
             }
-            return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
+            return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.TDSQL || this.dialect == DBDialect.MARIADB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
                     || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();

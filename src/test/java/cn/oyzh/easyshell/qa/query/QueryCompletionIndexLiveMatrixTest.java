@@ -11,6 +11,8 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -36,7 +38,7 @@ import java.util.function.Supplier;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
-import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.query.tdsql.ShellTdsqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
@@ -48,6 +50,8 @@ import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
@@ -158,6 +162,35 @@ public class QueryCompletionIndexLiveMatrixTest {
                             ShellMysqlQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
                             ShellMysqlQueryUtil.getViews(cid, scope)),
+                    true, false, true);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void tdsqlCompletionIndex() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_qci_" + randomSuffix();
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            final ShellTdsqlClient fc = client;
+            execute(client, null, "CREATE DATABASE `" + database + "`");
+            run("tdsql-live", DBDialect.TDSQL, client, database, null, "`",
+                    () -> new ShellTdsqlTreeView(),
+                    (v, c) -> new ShellTdsqlDatabaseTreeItem(
+                            ((ShellTdsqlClient) c).database(database),
+                            (ShellTdsqlTreeView) v),
+                    () -> ShellTdsqlQueryUtil.refreshTables(fc),
+                    () -> ShellTdsqlQueryUtil.refreshViews(fc),
+                    () -> ShellTdsqlQueryUtil.refreshIndex(fc),
+                    () -> ShellTdsqlQueryUtil.invalidateOtherScopes(fc),
+                    (cid, scope) -> QueryCompletionIndexSupport.names(
+                            ShellTdsqlQueryUtil.getTables(cid, scope)),
+                    (cid, scope) -> QueryCompletionIndexSupport.names(
+                            ShellTdsqlQueryUtil.getViews(cid, scope)),
                     true, false, true);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");

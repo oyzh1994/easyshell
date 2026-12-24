@@ -13,7 +13,9 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
+import cn.oyzh.easyshell.tdsql.generator.table.TdsqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
+import cn.oyzh.easyshell.tdsql.generator.table.TdsqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
@@ -266,6 +268,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default String createTableDesignSql(DBTableCreateParam<?> param) {
         return switch (this.getDialect()) {
             case MYSQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, MysqlTableCreateSqlGenerator.class);
+            case TDSQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, TdsqlTableCreateSqlGenerator.class);
             case MARIADB -> DBTableCreateSqlGenerator.generateSqlSingle(param, MariadbTableCreateSqlGenerator.class);
             case POSTGRESQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
             case ORACLE -> DBTableCreateSqlGenerator.generateSqlSingle(param, OracleTableCreateSqlGenerator.class);
@@ -288,6 +291,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default String alterTableDesignSql(DBTableAlertParam<?> param) {
         return switch (this.getDialect()) {
             case MYSQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, MysqlTableAlertSqlGenerator.class);
+            case TDSQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, TdsqlTableAlertSqlGenerator.class);
             case MARIADB -> DBTableAlertSqlGenerator.generateSqlSingle(param, MariadbTableAlertSqlGenerator.class);
             case POSTGRESQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
             case ORACLE -> DBTableAlertSqlGenerator.generateSqlSingle(param, OracleTableAlertSqlGenerator.class);
@@ -352,7 +356,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showIndexType() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.H2;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.H2;
     }
 
     /**
@@ -362,7 +366,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showIndexMethod() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
                 || dialect == DBDialect.DAMENG;
@@ -379,7 +383,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showIndexComment() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB;
     }
 
     /**

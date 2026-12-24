@@ -10,7 +10,11 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlEvent;
+import cn.oyzh.easyshell.tdsql.object.TdsqlEvent;
+import cn.oyzh.easyshell.tdsql.object.TdsqlTable;
+import cn.oyzh.easyshell.tdsql.object.TdsqlView;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -87,6 +91,10 @@ import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.table.ShellTdsqlTableTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.view.ShellTdsqlViewTreeItem;
 import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
 import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
@@ -177,6 +185,25 @@ public class InfoSmokeLiveTest {
                     ShellMysqlTreeView::new,
                     (c, tree) -> new ShellMysqlDatabaseTreeItem(
                             ((ShellMysqlClient) c).database(ep.database), tree));
+            run(lane, matrix);
+        } finally {
+            close(client);
+        }
+        finish(matrix);
+    }
+
+    @Test
+    public void tdsqlInfo() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "mysql");
+        assume(ep);
+        ShellTdsqlClient client = null;
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            Lane lane = new Lane("tdsql", DBDialect.TDSQL, ep.database, null, client,
+                    ShellTdsqlTreeView::new,
+                    (c, tree) -> new ShellTdsqlDatabaseTreeItem(
+                            ((ShellTdsqlClient) c).database(ep.database), tree));
             run(lane, matrix);
         } finally {
             close(client);
@@ -372,7 +399,8 @@ public class InfoSmokeLiveTest {
             }
             // 事件信息（MySQL/MariaDB）：事件生命周期矩阵已覆盖设计/触发/改名/克隆/删除，
             // 但信息页数据源 loadEventInfo 尚未单独冒烟，这里补真实目录读取与装配断言。
-            if (lane.dialect == DBDialect.MYSQL || lane.dialect == DBDialect.MARIADB) {
+            if (lane.dialect == DBDialect.MYSQL || lane.dialect == DBDialect.MARIADB
+                    || lane.dialect == DBDialect.TDSQL) {
                 eventCreated = createEvent(lane, event, table);
                 if (!eventCreated) {
                     ScenarioAssert.skip(driver, matrix, "info-event",
@@ -423,7 +451,11 @@ public class InfoSmokeLiveTest {
 
     private boolean createEvent(Lane lane, String name, String tableName) {
         try {
-            DBEvent event = lane.dialect == DBDialect.MYSQL ? new MysqlEvent() : new MariadbEvent();
+            DBEvent event = switch (lane.dialect) {
+                case MYSQL -> new MysqlEvent();
+                case TDSQL -> new TdsqlEvent();
+                default -> new MariadbEvent();
+            };
             event.setDbName(lane.dbName);
             event.setName(name);
             event.setType("EVERY");
@@ -464,6 +496,8 @@ public class InfoSmokeLiveTest {
                     (SqlServerTable) table, tree);
             case MYSQL -> new ShellMysqlTableTreeItem(
                     (MysqlTable) table, tree);
+            case TDSQL -> new ShellTdsqlTableTreeItem(
+                    (TdsqlTable) table, tree);
             case MARIADB -> new ShellMariadbTableTreeItem(
                     (MariadbTable) table, tree);
             case ORACLE -> new ShellOracleTableTreeItem(
@@ -500,6 +534,8 @@ public class InfoSmokeLiveTest {
                     (SqlServerView) view, tree);
             case MYSQL -> new ShellMysqlViewTreeItem(
                     (MysqlView) view, tree);
+            case TDSQL -> new ShellTdsqlViewTreeItem(
+                    (TdsqlView) view, tree);
             case MARIADB -> new ShellMariadbViewTreeItem(
                     (MariadbView) view, tree);
             case ORACLE -> new ShellOracleViewTreeItem(
@@ -514,7 +550,8 @@ public class InfoSmokeLiveTest {
 
     // ---- infra ----
     private static String quoteOf(DBDialect dialect) {
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB ? "`" : "\"";
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.TDSQL ? "`" : "\"";
     }
 
     private static void assume(Endpoint ep) {

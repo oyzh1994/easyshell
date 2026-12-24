@@ -4048,10 +4048,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     return true;
                 }
                 if (Integer.parseInt(arr[0]) == 8 && arr.length >= 2) {
-                    return Integer.parseInt(arr[1]) > 0;
-                }
-                if (Integer.parseInt(arr[0]) == 8 && arr.length >= 3) {
-                    return Integer.parseInt(arr[2]) >= 16;
+                    int minor = Integer.parseInt(arr[1]);
+                    if (minor > 0) {
+                        return true;
+                    }
+                    return arr.length >= 3 && Integer.parseInt(arr[2]) >= 16;
                 }
             }
         } catch (Exception ex) {

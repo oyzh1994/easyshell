@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -29,6 +30,8 @@ import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
@@ -205,6 +208,26 @@ public class IndexLiveMatrixTest {
                     ShellMysqlTreeView::new,
                     (c, tree) -> new ShellMysqlDatabaseTreeItem(
                             ((ShellMysqlClient) c).database(database), tree));
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
+        }
+    }
+
+    @Test
+    public void tdsqlIndexScenarios() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", null);
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_index_live";
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            recreateDatabase(client, database);
+            Lane lane = new Lane("tdsql-live", "tdsql", DBDialect.TDSQL, database, null,
+                    IndexLiveMatrixTest::bt,
+                    ShellTdsqlTreeView::new,
+                    (c, tree) -> new ShellTdsqlDatabaseTreeItem(
+                            ((ShellTdsqlClient) c).database(database), tree));
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
@@ -464,6 +487,7 @@ public class IndexLiveMatrixTest {
 
     private static String tableRef(Lane lane, String table) {
         String scope = "mysql".equals(lane.dialectId) || "mariadb".equals(lane.dialectId)
+                || "tdsql".equals(lane.dialectId)
                 ? lane.database : lane.schema;
         return lane.q.apply(scope) + "." + lane.q.apply(table);
     }
@@ -629,7 +653,8 @@ public class IndexLiveMatrixTest {
         }
 
         private String quote() {
-            return "mysql".equals(this.dialectId) || "mariadb".equals(this.dialectId) ? "`" : "\"";
+            return "mysql".equals(this.dialectId) || "mariadb".equals(this.dialectId)
+                    || "tdsql".equals(this.dialectId) ? "`" : "\"";
         }
     }
 }

@@ -165,6 +165,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载 TDSQL 类型
+     *
+     * @return TDSQL 类型连接
+     */
+    public List<ShellConnect> loadTdsqlType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isTdsqlType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载MariaDB类型
      *
      * @return MariaDB类型连接

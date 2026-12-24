@@ -31,6 +31,7 @@ import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
+import cn.oyzh.easyshell.tdsql.object.TdsqlRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
@@ -57,11 +58,17 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumnDefinitionParser;
 import cn.oyzh.easyshell.mysql.object.MysqlCheck;
+import cn.oyzh.easyshell.tdsql.object.TdsqlCheck;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.tdsql.object.TdsqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
+import cn.oyzh.easyshell.tdsql.object.TdsqlForeignKey;
 import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+import cn.oyzh.easyshell.tdsql.object.TdsqlIndex;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.tdsql.object.TdsqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+import cn.oyzh.easyshell.tdsql.object.TdsqlTrigger;
 import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
@@ -139,6 +146,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -604,6 +612,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBRoutineParam newRoutineParam(boolean functionParam) {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlRoutineParam();
+            case TDSQL -> new TdsqlRoutineParam();
             case MARIADB -> new MariadbRoutineParam();
             case POSTGRESQL -> new PostgresqlRoutineParam();
             case ORACLE -> new OracleRoutineParam();
@@ -622,6 +631,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         if (param instanceof MysqlRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellMysqlClient) this.client());
+        } else if (param instanceof TdsqlRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellTdsqlClient) this.client());
         } else if (param instanceof MariadbRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellMariadbClient) this.client());
@@ -680,6 +692,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public String functionAdvancedFxml() {
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/function/shellMysqlFunctionAdvanced.fxml";
+            case TDSQL -> "/tabs/tdsql/function/shellTdsqlFunctionAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/function/shellOracleFunctionAdvanced.fxml";
@@ -698,6 +711,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public String procedureAdvancedFxml() {
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/procedure/shellMysqlProcedureAdvanced.fxml";
+            case TDSQL -> "/tabs/tdsql/procedure/shellTdsqlProcedureAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/procedure/shellMariadbProcedureAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/procedure/shellOracleProcedureAdvanced.fxml";
@@ -959,6 +973,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public String tableOptionsFxml() {
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableOptions.fxml";
+            case TDSQL -> "/tabs/tdsql/table/shellTdsqlTableOptions.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableOptions.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableOptions.fxml";
@@ -976,6 +991,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public String tableColumnExtraFxml() {
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableColumnExtra.fxml";
+            case TDSQL -> "/tabs/tdsql/table/shellTdsqlTableColumnExtra.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableColumnExtra.fxml";
@@ -1001,6 +1017,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBTable newTable() {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlTable();
+            case TDSQL -> new TdsqlTable();
             case MARIADB -> new MariadbTable();
             case POSTGRESQL -> new PostgresqlTable();
             case ORACLE -> new OracleTable();
@@ -1018,6 +1035,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBColumn newColumn() {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlColumn();
+            case TDSQL -> new TdsqlColumn();
             case MARIADB -> new MariadbColumn();
             case POSTGRESQL -> new PostgresqlColumn();
             case ORACLE -> new OracleColumn();
@@ -1035,6 +1053,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBIndex newIndex() {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlIndex();
+            case TDSQL -> new TdsqlIndex();
             case MARIADB -> new MariadbIndex();
             case POSTGRESQL -> new PostgresqlIndex();
             case ORACLE -> new OracleIndex();
@@ -1052,6 +1071,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBForeignKey newForeignKey() {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlForeignKey();
+            case TDSQL -> new TdsqlForeignKey();
             case MARIADB -> new MariadbForeignKey();
             case POSTGRESQL -> new PostgresqlForeignKey();
             case ORACLE -> new OracleForeignKey();
@@ -1069,6 +1089,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBTrigger newTrigger() {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlTrigger();
+            case TDSQL -> new TdsqlTrigger();
             case MARIADB -> new MariadbTrigger();
             case POSTGRESQL -> new PostgresqlTrigger();
             case ORACLE -> new OracleTrigger();
@@ -1086,6 +1107,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public DBCheck newCheck() {
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlCheck();
+            case TDSQL -> new TdsqlCheck();
             case MARIADB -> new MariadbCheck();
             case POSTGRESQL -> new PostgresqlCheck();
             case ORACLE -> new OracleCheck();
@@ -1119,6 +1141,12 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
                 item.setDbClient((ShellMysqlClient) this.client());
+            }
+            case TDSQL -> {
+                TdsqlForeignKey item = (TdsqlForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((ShellTdsqlClient) this.client());
             }
             case MARIADB -> {
                 MariadbForeignKey item = (MariadbForeignKey) foreignKey;

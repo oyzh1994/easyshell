@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleSchema;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -136,6 +137,26 @@ public class ScopeLifecycleLiveMatrixTest {
             runner.runSchemaLifecycle();
             System.out.println(matrix.render());
             assertFalse("MySQL 库/模式生命周期存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            closeQuietly(client);
+        }
+    }
+
+    @Test
+    public void tdsqlLifecycle() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "123456", "mysql");
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        ShellTdsqlClient client = null;
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            DbDriver driver = new SimpleLiveDbDriver("tdsql", DBDialect.TDSQL, client, "mysql", null, "`");
+            ScopeAdapter adapter = mysqlAdapter(client, ScopeCapability.mysql(false), "tdsql");
+            ScopeLifecycleRunner runner = new ScopeLifecycleRunner(driver, matrix, adapter, "tdsql");
+            runner.runDatabaseLifecycle();
+            runner.runSchemaLifecycle();
+            System.out.println(matrix.render());
+            assertFalse("TDSQL 库/模式生命周期存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
         } finally {
             closeQuietly(client);
         }

@@ -18,6 +18,7 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
@@ -25,6 +26,7 @@ import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
+import cn.oyzh.easyshell.util.tdsql.ShellTdsqlColumnUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import org.junit.Assume;
@@ -63,6 +65,7 @@ public class DataTransportLiveMatrixTest {
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
         ShellDamengColumnUtil.init();
+        ShellTdsqlColumnUtil.init();
     }
 
     @Test
@@ -120,6 +123,26 @@ public class DataTransportLiveMatrixTest {
             execute(client, null, "CREATE DATABASE `" + source + "`");
             execute(client, null, "CREATE DATABASE `" + target + "`");
             run("mysql-live", DBDialect.MYSQL, client, client,
+                    source, target, null, null, source, target, true, "`");
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
+                    "DROP DATABASE IF EXISTS `" + target + "`");
+        }
+    }
+
+    @Test
+    public void tdsqlTransport() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = "easyshell_tr_s_" + suffix;
+        String target = "easyshell_tr_t_" + suffix;
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            execute(client, null, "CREATE DATABASE `" + source + "`");
+            execute(client, null, "CREATE DATABASE `" + target + "`");
+            run("tdsql-live", DBDialect.TDSQL, client, client,
                     source, target, null, null, source, target, true, "`");
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",

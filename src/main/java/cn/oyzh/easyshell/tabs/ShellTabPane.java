@@ -39,6 +39,7 @@ import cn.oyzh.easyshell.tabs.message.ShellMessageTab;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoTab;
 import cn.oyzh.easyshell.tabs.mosh.ShellMoshTab;
 import cn.oyzh.easyshell.tabs.mysql.ShellMysqlTab;
+import cn.oyzh.easyshell.tabs.tdsql.ShellTdsqlTab;
 import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTab;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTab;
 import cn.oyzh.easyshell.tabs.rdp.ShellRdpTab;
@@ -427,6 +428,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellProtocolModules.newConnectTab(ShellProtocolModules.IPMI, connect);
             } else if (connect.isMysqlType()) {
                 tab = ShellMysqlTab.of(connect);
+            } else if (connect.isTdsqlType()) {
+                tab = ShellTdsqlTab.of(connect);
             } else if (connect.isSqliteType()) {
                 tab = ShellSqliteTab.of(connect);
             } else if (connect.isAccessType()) {

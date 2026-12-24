@@ -335,6 +335,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addIpmiConnect(group);
             } else if (ShellPrototype.MYSQL.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addMysqlConnect(group);
+            } else if (ShellPrototype.TDSQL.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addTdsqlConnect(group);
             } else if (ShellPrototype.MARIADB.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addMariadbConnect(group);
             } else if (ShellPrototype.SQLITE.equalsIgnoreCase(userData)) {

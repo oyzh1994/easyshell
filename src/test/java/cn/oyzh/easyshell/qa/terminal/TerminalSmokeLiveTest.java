@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -21,6 +22,7 @@ import cn.oyzh.easyshell.terminal.db2.Db2TerminalManager;
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalManager;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalManager;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalManager;
+import cn.oyzh.easyshell.terminal.tdsql.TdsqlTerminalManager;
 import cn.oyzh.easyshell.terminal.oracle.OracleTerminalManager;
 import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalManager;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalManager;
@@ -51,6 +53,8 @@ import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.tdsql.ShellTdsqlTreeView;
+import cn.oyzh.easyshell.trees.tdsql.database.ShellTdsqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
@@ -136,6 +140,26 @@ public class TerminalSmokeLiveTest {
                     (v, c) -> new ShellMysqlDatabaseTreeItem(
                             ((ShellMysqlClient) c).database(database),
                             (ShellMysqlTreeView) v));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void tdsqlTerminal() throws Throwable {
+        Endpoint ep = endpoint("TDSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("TDSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_term_" + randomSuffix();
+        TdsqlTerminalManager.registerHandlers();
+        ShellTdsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.TDSQL, ShellTdsqlClient::new);
+            execute(client, null, "CREATE DATABASE `" + database + "`");
+            run("tdsql", DBDialect.TDSQL, database, null, client,
+                    () -> new ShellTdsqlTreeView(),
+                    (v, c) -> new ShellTdsqlDatabaseTreeItem(
+                            ((ShellTdsqlClient) c).database(database),
+                            (ShellTdsqlTreeView) v));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }
@@ -238,7 +262,7 @@ public class TerminalSmokeLiveTest {
                      BiFunction<ShellDBTreeView, ShellBaseClient, ShellDBTreeItem> scopeItem) throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
         DBClient dbClient = (DBClient) client;
-        String quote = ("mysql".equals(id) || "mariadb".equals(id)) ? "`" : "\"";
+        String quote = ("mysql".equals(id) || "mariadb".equals(id) || "tdsql".equals(id)) ? "`" : "\"";
         String tableName = "QA_TERM_" + randomSuffix();
         String qt = (schema != null ? quote + schema + quote + "." : "") + quote + tableName + quote;
         String qv = quote + "V" + quote;

@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
+import cn.oyzh.easyshell.util.tdsql.ShellTdsqlViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
@@ -147,6 +148,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isMysqlType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellMysqlViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isTdsqlType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellTdsqlViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isMariadbType()) {
@@ -424,6 +430,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否TDSQL类型
+     *
+     * @return 结果
+     */
+    public boolean isTdsqlType() {
+        return value.isTdsqlType();
+    }
+
+    /**
      * 是否SQLite类型
      *
      * @return 结果
@@ -606,6 +621,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateIpmiConnect(this.value);
         } else if (this.isMysqlType()) {
             ShellViewFactory.updateMysqlConnect(this.value);
+        } else if (this.isTdsqlType()) {
+            ShellViewFactory.updateTdsqlConnect(this.value);
         } else if (this.isSqliteType()) {
             ShellViewFactory.updateSqliteConnect(this.value);
         } else if (this.isAccessType()) {

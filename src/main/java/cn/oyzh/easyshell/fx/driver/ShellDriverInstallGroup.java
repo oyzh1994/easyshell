@@ -65,6 +65,7 @@ public final class ShellDriverInstallGroup {
      */
     private static final Map<String, String> TYPE_LABELS = Map.ofEntries(
             Map.entry("MYSQL", "MySQL"),
+            Map.entry("TDSQL", "TDSQL"),
             Map.entry("MARIADB", "MariaDB"),
             Map.entry("POSTGRESQL", "PostgreSQL"),
             Map.entry("H2", "H2"),

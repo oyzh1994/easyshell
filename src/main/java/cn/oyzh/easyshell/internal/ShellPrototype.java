@@ -109,6 +109,11 @@ public class ShellPrototype {
     public static final String MYSQL = "Mysql";
 
     /**
+     * TDSQL 连接类型
+     */
+    public static final String TDSQL = "Tdsql";
+
+    /**
      * MariaDB连接类型
      */
     public static final String MARIADB = "Mariadb";

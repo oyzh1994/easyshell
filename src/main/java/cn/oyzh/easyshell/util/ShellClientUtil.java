@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.mosh.ShellMoshClient;
 //import cn.oyzh.easyshell.smb.ShellSMBClient;
 import cn.oyzh.easyshell.module.ShellProtocolModules;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -125,6 +126,8 @@ public class ShellClientUtil {
             client = ShellProtocolModules.newClient(ShellProtocolModules.IPMI, connect);
         } else if (connect.isMysqlType()) {
             client = new ShellMysqlClient(connect);
+        } else if (connect.isTdsqlType()) {
+            client = new ShellTdsqlClient(connect);
         } else if (connect.isSqliteType()) {
             client = new ShellSqliteClient(connect);
         } else if (connect.isAccessType()) {

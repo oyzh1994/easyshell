@@ -23,9 +23,13 @@ import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.tdsql.ShellTdsqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
+import cn.oyzh.easyshell.tdsql.object.TdsqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.tdsql.object.TdsqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.tdsql.object.TdsqlView;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleSchema;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
@@ -39,6 +43,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.query.tdsql.ShellTdsqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
@@ -148,7 +153,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb" -> terminal.getDbName();
+            case "mysql", "tdsql", "mariadb" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "sqlserver" -> SqlServerDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -183,6 +188,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellMysqlQueryUtil.updateIndex(c);
                 } else {
                     ShellMysqlQueryUtil.useScope(c, scope);
+                }
+            }
+            case "tdsql" -> {
+                ShellTdsqlClient c = (ShellTdsqlClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellTdsqlQueryUtil.updateIndex(c);
+                } else {
+                    ShellTdsqlQueryUtil.useScope(c, scope);
                 }
             }
             case "mariadb" -> {
@@ -257,6 +270,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellMysqlQueryUtil.getDatabases(connectId), MysqlDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellMysqlQueryUtil.getTables(connectId, scope), MysqlTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellMysqlQueryUtil.getViews(connectId, scope), MysqlView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "tdsql" -> combine(
+                    names(ShellTdsqlQueryUtil.getDatabases(connectId), TdsqlDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellTdsqlQueryUtil.getTables(connectId, scope), TdsqlTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellTdsqlQueryUtil.getViews(connectId, scope), TdsqlView::getName, DBSqlQueryPromptCategory.VIEW));
             case "mariadb" -> combine(
                     names(ShellMariadbQueryUtil.getDatabases(connectId), MariadbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellMariadbQueryUtil.getTables(connectId, scope), MariadbTable::getName, DBSqlQueryPromptCategory.TABLE),

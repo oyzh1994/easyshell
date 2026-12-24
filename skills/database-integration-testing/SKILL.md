@@ -1224,3 +1224,30 @@ Do not use a full regression suite for routine iterations unless the user asks f
   `setUpdatable(true)`，改读 `ALL_VIEWS.READ_ONLY` 判定，防止只读视图误显可编辑。
 - 基线：本地 H2+SQLite 121 PASS/3 SKIP；PG 59/1；MySQL 59/2；MariaDB 59/2；
   SQLServer 59/3；DB2 59/3；达梦 59/3；Oracle 60/2，均 0 FAIL。
+
+## TDSQL 专用协议接入与 MySQL 兼容端矩阵 (2026-12-24)
+
+- TDSQL 按 `cn.oyzh.easyshell.tdsql` 专用协议包接入，不落入通用 JDBC：`DBDialect.TDSQL`
+  采用 MySQL 的库级作用域（无独立 schema），JDBC 仅复用 `com.mysql.cj.jdbc.Driver` 与
+  `jdbc:mysql://` 连接串；共享 SQL/UI 逻辑中所有 MySQL 方言分支都要同步识别 `TDSQL`。
+- TDSQL JDBC 默认参数不要同时开启 `rewriteBatchedStatements=true` 与
+  `allowMultiQueries=true`：文本批插入被改写为分号拼接的多语句后会报语法错误；保持与
+  MySQL 相同的参数即可通过传输矩阵。
+- 记录矩阵若用双引号标识符，`TdsqlRecordMatrixTest` 在创建测试库后必须对同一连接作用域执行
+  `SET SESSION sql_mode = CONCAT(@@sql_mode, ',ANSI_QUOTES')`；MySQL 协议族还会**解析但忽略**
+  列级 `REFERENCES`，外键生效场景必须生成显式表级 `FOREIGN KEY`。
+- `DataTransportSupport` 的长文本列类型 switch 必须包含 `TDSQL`（与 MySQL/MariaDB 共用
+  `LONGTEXT`）；数据矩阵新增 TDSQL lane 时复用 `EVENT_OBJECTS` 与 SQL 导入导出格式。
+- MySQL 兼容族 `DBFeature.CHECK` 的版本门控：`8.x` 且 `minor > 0` 时直接支持；`minor == 0`
+  时必须继续检查 `patch >= 16`。原 MySQL 分支在 `minor == 0` 时提前返回 false，导致
+  8.0.46 的检查约束读取被误判为空；TDSQL 与 MySQL 共享修复。
+- 官方 `tceforqci/tdsql:0.2` 镜像仅含 Tencent Linux/tsysagent 基础层，不含 TDSQL 服务端；
+  已改用真实 MySQL 8.0.46 作为 TDSQL MySQL 协议兼容端点验证，交付时必须明确该环境边界。
+- TDSQL 真库矩阵结果：契约 8/8、记录 59 PASS/2 SKIP、导入导出 23 PASS/2 SKIP、
+  传输 14/14、转储/执行 SQL 11/11、对象信息页 3 PASS/3 SKIP、查询执行 13/13、
+  查询补全 10 PASS/4 SKIP、作用域生命周期 7 PASS/12 SKIP、清空/截断 7/7、
+  终端 5/5、查询对象 6/6、表克隆 7/7、视图 8/8、索引 8 PASS/1 SKIP、
+  触发器 8/8，均为 0 FAIL；新增 `TdsqlArchitectureTest` 校验图标、驱动清单与 FXML 装载 2/2。
+  显式 SKIP 均为协议能力差异：无 schema/数据库改名、记录触发器仅支持 SQLite/PG SQL 体、
+  信息页测试表未建索引且未预置例程、查询补全无函数/序列/事件索引、文本格式无法区分
+  NULL 与空值或精确小数。

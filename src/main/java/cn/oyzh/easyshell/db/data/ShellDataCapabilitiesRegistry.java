@@ -101,6 +101,8 @@ public final class ShellDataCapabilitiesRegistry {
         Map<DBDialect, ShellDataCapabilities> map = new EnumMap<>(DBDialect.class);
         map.put(DBDialect.MYSQL, new ShellDataCapabilities(DBDialect.MYSQL,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.TDSQL, new ShellDataCapabilities(DBDialect.TDSQL,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.MARIADB, new ShellDataCapabilities(DBDialect.MARIADB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DAMENG, new ShellDataCapabilities(DBDialect.DAMENG,

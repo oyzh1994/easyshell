@@ -25,9 +25,13 @@ import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.tdsql.object.TdsqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
+import cn.oyzh.easyshell.tdsql.object.TdsqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
+import cn.oyzh.easyshell.tdsql.object.TdsqlRecordFilter;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
+import cn.oyzh.easyshell.tdsql.object.TdsqlRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
@@ -187,6 +191,7 @@ public final class ShellRecordTargets {
         }
         return switch (dialect) {
             case MYSQL -> new MysqlRecord(columns(columns));
+            case TDSQL -> new TdsqlRecord(columns(columns));
             case MARIADB -> new MariadbRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
@@ -209,6 +214,7 @@ public final class ShellRecordTargets {
     private static DBRecordFilter createFilter(DBDialect dialect) {
         return switch (dialect) {
             case MYSQL -> new MysqlRecordFilter();
+            case TDSQL -> new TdsqlRecordFilter();
             case MARIADB -> new MariadbRecordFilter();
             case DAMENG -> new DamengRecordFilter();
             case DB2 -> new Db2RecordFilter();
@@ -280,6 +286,11 @@ public final class ShellRecordTargets {
             key.init(c, r);
             return key;
         }
+        if (record instanceof TdsqlRecord r && column instanceof TdsqlColumn c) {
+            TdsqlRecordPrimaryKey key = new TdsqlRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
         if (record instanceof MariadbRecord r && column instanceof MariadbColumn c) {
             MariadbRecordPrimaryKey key = new MariadbRecordPrimaryKey();
             key.init(c, r);
@@ -341,6 +352,9 @@ public final class ShellRecordTargets {
      */
     public static String columnComment(DBColumn column) {
         if (column instanceof MysqlColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof TdsqlColumn c) {
             return c.getComment();
         }
         if (column instanceof MariadbColumn c) {

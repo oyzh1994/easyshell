@@ -138,6 +138,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isMysqlType()) {
             return Color.valueOf("#CA8A04");
         }
+        if (this.item().isTdsqlType()) {
+            return Color.valueOf("#0F766E");
+        }
         if (this.item().isPostgresqlType()) {
             return Color.valueOf("#336791");
         }
