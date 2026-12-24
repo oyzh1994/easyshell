@@ -1,0 +1,90 @@
+# TDSQL Docker 环境
+
+以下命令在 `docker/tdsql` 目录执行。
+
+## 1. 环境边界（先读）
+
+- TDSQL MySQL 版没有可运行服务端的公开镜像：官方 `tceforqci/tdsql:0.2` 只含
+  TencentOS/tsysagent 基础层，不含 TDSQL 服务端，无法用于连库测试。
+- 因此本目录用 **MySQL 8.0**（`mysql:8.0`）作为 MySQL 协议兼容端点：TDSQL MySQL 版 8.0
+  内核同源，握手、`information_schema`、`SHOW` 语法与系统库都与 MySQL 一致，
+  EasyShell 的 TDSQL 协议（`cn.oyzh.easyshell.tdsql`、`DBDialect.TDSQL`、
+  `com.mysql.cj.jdbc.Driver`、`jdbc:mysql://`）可在此端点上完整验证。
+- 真实 TDSQL MySQL 版**分布式实例**的能力差异（`init.sql` 已在注释中标明，复跑到真实实例时按此裁剪）：
+  - 不支持外键、触发器、事件、自定义函数、存储过程、游标、复合语句（`BEGIN END`/`LOOP`）、全文索引、表空间、自建分区
+  - TDStore 引擎还不支持虚拟列与 `GEOMETRY` 类型；分布式建表走 `shardkey` / `DISTRIBUTED BY`
+  - 可以创建视图，但分布式下视图功能受限，官方不推荐使用
+  - 集中式实例按社区 MySQL 语法执行，差异主要在分布式模式下
+- 也就是说：本环境验证的是「TDSQL 协议 + MySQL 8.0 内核兼容行为」，不等于验证了分布式分片、proxy 路由与 TDSQL 管控能力。
+
+## 2. 拉取镜像（国内源）
+
+```bash
+docker pull docker.m.daocloud.io/library/mysql:8.0
+docker tag docker.m.daocloud.io/library/mysql:8.0 mysql:8.0
+```
+
+说明：`docker.1ms.run` 也可尝试；镜像约 300MB～1GB（视层缓存）。
+
+## 3. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 宿主机 `13307` → 容器 `3306`，与 `QaDefaults` 的 TDSQL 端点默认值
+  （`127.0.0.1:13307` / `root` / `123456`）一致；启动前 13307 必须空闲，
+  本机若占用需先停止（例如 `docker stop easyshell-greatsql`）。
+- `init.sql` 挂载到 `/docker-entrypoint-initdb.d/init.sql`，容器**首次**初始化数据目录时自动执行。
+- 数据持久化到命名卷 `easyshell-tdsql-data`（容器内 `/var/lib/mysql`）。
+- 服务端参数：`utf8mb4` + `utf8mb4_0900_ai_ci`、时区 `+08:00`，`sql_mode` 保持 MySQL 8.0 默认。
+
+## 4. 初始化测试对象（已有数据卷时手动执行）
+
+```bash
+docker exec -i easyshell-tdsql mysql -uroot -p123456 --default-character-set=utf8mb4 < init.sql
+```
+
+- 脚本可重复执行：测试表/视图/例程先 `DROP` 再重建。
+- 必须带 `--default-character-set=utf8mb4`，否则中文与 emoji 样例会按 latin1 写入。
+- 建出的对象：`object_test`（表级外键 + 检查约束 + 索引 + 触发器）、`trigger_target`、
+  `complex_types`（完整类型 + 虚拟列/存储生成列 + 正常/边界/空值三组样例）、
+  `v_object_test`/`v_trigger_target`/`v_complex_types` 视图、`fn_add`/`fn_label` 函数、
+  `sp_noop`/`sp_reset_status` 过程、`ev_demo_heartbeat`/`ev_demo_cleanup` 事件。
+
+## 5. 连接
+
+```text
+主机：127.0.0.1
+端口：13307
+数据库：demo
+用户：root
+密码：123456
+JDBC URL：jdbc:mysql://127.0.0.1:13307/demo
+驱动：com.mysql:mysql-connector-j（com.mysql.cj.jdbc.Driver）
+```
+
+- TDSQL 与 MySQL 共用库级作用域（无独立 schema），EasyShell 中按 TDSQL 协议新建连接即可。
+- 不要同时开启 `rewriteBatchedStatements=true` 与 `allowMultiQueries=true`：批量插入会被改写成
+  分号拼接的多语句导致语法错误，保持与 MySQL 相同的 JDBC 参数即可。
+
+## 6. 验证
+
+```bash
+docker exec easyshell-tdsql mysql -uroot -p123456 -D demo -e "
+  SELECT version();
+  SHOW TABLES;
+  SELECT COUNT(*) FROM object_test;
+  SELECT COUNT(*) FROM complex_types;
+  SELECT COUNT(*) FROM trigger_target;"
+```
+
+预期：`object_test` 4 行、`complex_types` 3 行、`trigger_target` 4 行（初始化插入触发审计写入）。
+
+## 7. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

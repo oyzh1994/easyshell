@@ -1,0 +1,29 @@
+name: easyshell-tdsql
+
+services:
+  tdsql:
+    # TDSQL MySQL 版没有可运行服务端的公开镜像：官方 tceforqci/tdsql:0.2 只有
+    # TencentOS/tsysagent 基础层，不含 TDSQL 服务端。这里用 MySQL 8.0（与 TDSQL MySQL 版
+    # 8.0 内核同源、MySQL 协议握手与系统库兼容）作为本地协议兼容端点，边界见 docker.txt。
+    image: mysql:8.0
+    container_name: easyshell-tdsql
+    hostname: tdsql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+    ports:
+      # 3306 为 MySQL 协议端口（JDBC 连接端口），宿主机映射 13307，与 QA 真库端点默认值一致
+      - "13307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      TZ: Asia/Shanghai
+    volumes:
+      # 首次初始化数据目录时自动执行，创建 demo 库与测试对象
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - easyshell-tdsql-data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  easyshell-tdsql-data:
+    name: easyshell-tdsql-data
