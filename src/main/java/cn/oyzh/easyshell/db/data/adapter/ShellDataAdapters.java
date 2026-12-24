@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.fx.db.DBDialect;
@@ -41,6 +42,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter ORACLE = new OracleDataAdapter();
 
     private static final ShellDataAdapter POSTGRESQL = new PostgresqlDataAdapter();
+
+    private static final ShellDataAdapter OPENGAUSS = new OpenGaussDataAdapter();
 
     private static final ShellDataAdapter SQLITE = new SqliteDataAdapter();
 
@@ -88,6 +91,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellPostgresqlClient) {
             return POSTGRESQL;
+        }
+        if (client instanceof ShellOpenGaussClient) {
+            return OPENGAUSS;
         }
         if (client instanceof ShellSqliteClient) {
             return SQLITE;
@@ -140,6 +146,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.POSTGRESQL) {
             return POSTGRESQL;
+        }
+        if (dialect == DBDialect.OPENGAUSS) {
+            return OPENGAUSS;
         }
         if (dialect == DBDialect.SQLITE) {
             return SQLITE;
@@ -205,6 +214,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.POSTGRESQL) {
             return ShellPrototype.POSTGRESQL;
+        }
+        if (dialect == DBDialect.OPENGAUSS) {
+            return ShellPrototype.OPENGAUSS;
         }
         if (dialect == DBDialect.SQLITE) {
             return ShellPrototype.SQLITE;

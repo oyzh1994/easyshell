@@ -430,18 +430,20 @@
 		},
 		{
 			"id": "opengauss-jdbc",
-			"name": "openGauss (JDBC)",
+			"name": "openGauss",
 			"type": "OPENGAUSS",
 			"protocols": [
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"opengauss",
-				"gaussdb"
+				"gaussdb",
+				"opengauss-jdbc"
 			],
+			"default": true,
 			"maven": "org.opengauss:opengauss-jdbc:7.0.0-og",
 			"latestVersion": "7.0.0-og",
 			"jarFile": "opengauss-jdbc-7.0.0-og.jar",

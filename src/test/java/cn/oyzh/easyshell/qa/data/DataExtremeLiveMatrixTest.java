@@ -44,6 +44,8 @@ import java.util.function.Function;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
 
 /**
  * 数据转储 / 运行 SQL 极端矩阵 · 真库。
@@ -66,6 +68,7 @@ public class DataExtremeLiveMatrixTest {
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
         ShellDamengColumnUtil.init();
@@ -83,6 +86,23 @@ public class DataExtremeLiveMatrixTest {
                     "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
                     "CREATE SCHEMA " + schema);
             run(client, new Lane("pg-live", DBDialect.POSTGRESQL, ep.database, schema, "\"", false, true));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void openGaussExtremeData() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_data_extreme_live";
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            recreateSchema(client, ep.database,
+                    "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            run(client, new Lane("opengauss-live", DBDialect.OPENGAUSS, ep.database, schema, "\"", false, true));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -389,7 +409,7 @@ public class DataExtremeLiveMatrixTest {
 
     private static void dropTableQuietly(DBClient client, Lane lane, String table) {
         try {
-            String suffix = DBDialect.POSTGRESQL == lane.dialect ? " CASCADE" : "";
+            String suffix = DBDialect.POSTGRESQL == lane.dialect || DBDialect.OPENGAUSS == lane.dialect ? " CASCADE" : "";
             client.executeSqlSimple(lane.database, lane.schema,
                     "DROP TABLE " + qname(lane, table) + suffix);
         } catch (Exception ignored) {

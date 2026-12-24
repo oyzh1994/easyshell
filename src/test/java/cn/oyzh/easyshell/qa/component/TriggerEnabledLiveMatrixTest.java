@@ -47,6 +47,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
 
 /**
  * 触发器启用/禁用真机矩阵测试。
@@ -71,6 +73,7 @@ public class TriggerEnabledLiveMatrixTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -111,6 +114,48 @@ public class TriggerEnabledLiveMatrixTest {
             lane.createAuditSql = "CREATE TABLE \"" + schema + "\".\"audit_trg\" (\"v\" VARCHAR(60))";
             lane.createTriggerSql = "CREATE TRIGGER \"trg_en_it\" AFTER INSERT ON \"" + schema + "\".\"base_trg\" "
                     + "FOR EACH ROW EXECUTE FUNCTION \"" + schema + "\".\"trg_en_fn\"()";
+            lane.insertSql = id -> "INSERT INTO \"" + schema + "\".\"base_trg\" (\"id\", \"name\") VALUES ("
+                    + id + ", 'row" + id + "')";
+            lane.countSql = "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"audit_trg\"";
+            run(lane, client);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void openGaussTriggerEnabledLive() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = "easyshell_trg_en_live";
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            try {
+                client.executeSqlSimple(ep.database, null, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            } catch (Exception ignored) {
+            }
+            client.executeSqlSimple(ep.database, null, "CREATE SCHEMA " + schema);
+
+            Lane lane = new Lane();
+            lane.id = "openGauss";
+            lane.dialect = DBDialect.OPENGAUSS;
+            lane.supportsEnabled = true;
+            lane.database = ep.database;
+            lane.schema = schema;
+            lane.table = "base_trg";
+            lane.audit = "audit_trg";
+            lane.trigger = "trg_en_it";
+            lane.quote = "\"";
+            lane.prepareSql = List.of(
+                    "CREATE FUNCTION \"" + schema + "\".\"trg_en_fn\"() RETURNS trigger AS $$ "
+                            + "BEGIN INSERT INTO \"" + schema + "\".\"audit_trg\" (\"v\") VALUES ('x'); RETURN NEW; END; "
+                            + "$$ LANGUAGE plpgsql");
+            lane.createTableSql = "CREATE TABLE \"" + schema + "\".\"base_trg\" ("
+                    + "\"id\" INT NOT NULL PRIMARY KEY, \"name\" VARCHAR(60))";
+            lane.createAuditSql = "CREATE TABLE \"" + schema + "\".\"audit_trg\" (\"v\" VARCHAR(60))";
+            lane.createTriggerSql = "CREATE TRIGGER \"trg_en_it\" AFTER INSERT ON \"" + schema + "\".\"base_trg\" "
+                    + "FOR EACH ROW EXECUTE PROCEDURE \"" + schema + "\".\"trg_en_fn\"()";
             lane.insertSql = id -> "INSERT INTO \"" + schema + "\".\"base_trg\" (\"id\", \"name\") VALUES ("
                     + id + ", 'row" + id + "')";
             lane.countSql = "SELECT COUNT(*) AS \"V\" FROM \"" + schema + "\".\"audit_trg\"";

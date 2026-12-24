@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.home;
 
-import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgresqlSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
 import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.i18n.I18nHelper;
@@ -26,9 +26,9 @@ public class ShellPostgresqlHomeTab extends RichTab {
 
     @Override
     public void flushGraphic() {
-        PostgresqlSVGGlyph graphic = (PostgresqlSVGGlyph) this.getGraphic();
+        PostgreSQLSVGGlyph graphic = (PostgreSQLSVGGlyph) this.getGraphic();
         if (graphic == null) {
-            graphic = new PostgresqlSVGGlyph();
+            graphic = new PostgreSQLSVGGlyph();
             graphic.setCursor(Cursor.DEFAULT);
             this.setGraphic(graphic);
         }

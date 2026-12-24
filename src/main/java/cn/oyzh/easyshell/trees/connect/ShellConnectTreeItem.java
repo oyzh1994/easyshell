@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.tidb.ShellTidbViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -173,6 +174,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isPostgresqlType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellPostgresqlViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isOpenGaussType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellOpenGaussViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isSqlServerType()) {
@@ -520,6 +526,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否OpenGauss类型
+     *
+     * @return 结果
+     */
+    public boolean isOpenGaussType() {
+        return value.isOpenGaussType();
+    }
+
+    /**
      * 是否SQL Server类型
      *
      * @return 结果
@@ -637,6 +652,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateDamengConnect(this.value);
         } else if (this.isPostgresqlType()) {
             ShellViewFactory.updatePostgresqlConnect(this.value);
+        } else if (this.isOpenGaussType()) {
+            ShellViewFactory.updateOpenGaussConnect(this.value);
         } else if (this.isSqlServerType()) {
             ShellViewFactory.updateSqlServerConnect(this.value);
         } else if (this.isOracleType()) {
@@ -729,6 +746,7 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             builder.append(ShellI18nHelper.label(I18nHelper.host(), this.value.hostIp())).append("\n");
             builder.append(ShellI18nHelper.label(I18nHelper.port(), this.value.hostPort())).append("\n");
             if ((this.isPostgresqlType()
+                    || this.isOpenGaussType()
                     || this.isSqlServerType())
                     && StringUtil.isNotBlank(this.value.getDatabase())) {
                 builder.append(ShellI18nHelper.label(I18nHelper.database(), this.value.getDatabase())).append("\n");

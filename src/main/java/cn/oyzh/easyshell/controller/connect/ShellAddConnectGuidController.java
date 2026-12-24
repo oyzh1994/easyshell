@@ -351,6 +351,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addDamengConnect(group);
             } else if (ShellPrototype.POSTGRESQL.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addPostgresqlConnect(group);
+            } else if (ShellPrototype.OPENGAUSS.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addOpenGaussConnect(group);
             } else if (ShellPrototype.SQLSERVER.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addSqlServerConnect(group);
             } else if (ShellPrototype.ORACLE.equalsIgnoreCase(userData)) {

@@ -42,6 +42,8 @@ import java.util.function.Function;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
 
 /**
  * 数据传输极端矩阵 · 七方言真库。
@@ -63,6 +65,7 @@ public class DataTransportLiveMatrixTest {
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
         ShellDamengColumnUtil.init();
@@ -81,6 +84,27 @@ public class DataTransportLiveMatrixTest {
             execute(client, ep.database, "CREATE SCHEMA " + source);
             execute(client, ep.database, "CREATE SCHEMA " + target);
             run("pg-live", DBDialect.POSTGRESQL, client, client,
+                    ep.database, ep.database, source, target,
+                    ep.database + "." + source, ep.database + "." + target, false);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + source + " CASCADE",
+                    "DROP SCHEMA IF EXISTS " + target + " CASCADE");
+        }
+    }
+
+    @Test
+    public void openGaussTransport() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = ("easyshell_tr_s_" + suffix).toLowerCase(Locale.ROOT);
+        String target = ("easyshell_tr_t_" + suffix).toLowerCase(Locale.ROOT);
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            execute(client, ep.database, "CREATE SCHEMA " + source);
+            execute(client, ep.database, "CREATE SCHEMA " + target);
+            run("opengauss-live", DBDialect.OPENGAUSS, client, client,
                     ep.database, ep.database, source, target,
                     ep.database + "." + source, ep.database + "." + target, false);
         } finally {

@@ -15,8 +15,12 @@ import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerato
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.opengauss.generator.function.OpenGaussFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.opengauss.generator.function.OpenGaussFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutine;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
@@ -72,7 +76,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         RETURN 0;
                     END
                     """;
-            case POSTGRESQL, ORACLE, SQLSERVER, DB2, DAMENG -> """
+            case POSTGRESQL, OPENGAUSS, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
                     
@@ -176,6 +180,13 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             snapshots.add(snapshot);
         }
         function.setOriginalParams(snapshots);
+        // openGauss 修改函数需沿用目录中的实现语言（如 sql/plpgsql），
+        // 否则 SQL 语言函数体会被按 plpgsql 重建而报语法错误
+        if (this.getDialect() == DBDialect.OPENGAUSS
+                && function instanceof OpenGaussRoutine temp
+                && original instanceof OpenGaussRoutine source) {
+            temp.setLanguage(source.getLanguage());
+        }
         DBRoutineParam originalReturn = original.getReturnParam();
         if (originalReturn == null) {
             function.setOriginalReturnParam(null);
@@ -196,12 +207,15 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      * @return 规范化后的定义
      */
     default String normalizeFunctionDefinition(DBFunction function, String definition) {
-        if (this.getDialect() != DBDialect.POSTGRESQL) {
+        if (this.getDialect() != DBDialect.POSTGRESQL && this.getDialect() != DBDialect.OPENGAUSS) {
             return definition;
         }
         List<DBRoutineParam> params = function.getParams();
         boolean hasOutputParam = params != null && params.stream()
                 .anyMatch(param -> !param.isDeleted() && StringUtil.containsIgnoreCase(param.getMode(), "OUT"));
+        if (this.getDialect() == DBDialect.OPENGAUSS) {
+            return ShellOpenGaussHelper.normalizeFunctionBody(definition, hasOutputParam);
+        }
         return ShellPostgresqlHelper.normalizeFunctionBody(definition, hasOutputParam);
     }
 
@@ -244,6 +258,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
             case MARIADB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
             case POSTGRESQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
+            case OPENGAUSS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OpenGaussFunctionCreateSqlGenerator.class);
             case ORACLE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
             case SQLSERVER -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, SqlServerFunctionCreateSqlGenerator.class);
             case DB2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, Db2FunctionCreateSqlGenerator.class);
@@ -265,6 +280,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MysqlFunctionAlertSqlGenerator.class);
             case MARIADB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MariadbFunctionAlertSqlGenerator.class);
             case POSTGRESQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
+            case OPENGAUSS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OpenGaussFunctionAlertSqlGenerator.class);
             case ORACLE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);
             case SQLSERVER -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, SqlServerFunctionAlertSqlGenerator.class);
             case DB2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, Db2FunctionAlertSqlGenerator.class);

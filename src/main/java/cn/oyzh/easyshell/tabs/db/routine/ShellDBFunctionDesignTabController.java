@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.tabs.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -330,7 +332,12 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
             this.paramTable.setItem(null);
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
-            this.function = this.target.designSelectFunction(this.function.getName(), this.specificName());
+            DBFunction loaded = this.target.designSelectFunction(this.function.getName(), this.specificName());
+            // 函数已被删除或标识过期时查询不到，保留当前对象继续展示，
+            // 避免后续 advanced.init 等位置拿到 null 抛空指针
+            if (loaded != null) {
+                this.function = loaded;
+            }
             DBRoutine rs = this.function instanceof DBRoutine s ? s : null;
             this.comment.text(rs == null ? null : rs.getComment());
             if (this.definition != null) {
@@ -470,6 +477,11 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                 this.initDBListener();
             } else {
                 this.target.designAlertFunction(temp);
+                // 发布结构变更事件刷新树节点：openGauss 等方言重建函数会更换 OID，
+                // 树节点不刷新会保留旧标识，再次从树打开设计页时会查询不到函数
+                if (this.target instanceof ShellDBTreeItem<?, ?> item) {
+                    ShellDBFunctionEventUtil.functionAlerted(temp, item);
+                }
             }
             this.unsaved = false;
             this.newData = false;

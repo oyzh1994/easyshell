@@ -1,20 +1,26 @@
 package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseAddedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseUpdatedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAlertedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexAddedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexAlertedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureAlertedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerAddedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerAlertedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeAddedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeAlertedEvent;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
@@ -231,6 +237,49 @@ public abstract class ShellDBTreeView<C extends ShellBaseClient & DBClient> exte
     @EventSubscribe
     private void onTypeAlerted(ShellDBTypeAlertedEvent event) {
         this.reloadTypes(event.getTarget());
+    }
+
+    /**
+     * 函数结构变更事件
+     * <p>
+     * openGauss 修改函数会按旧签名 DROP + CREATE，OID 随之变化；
+     * 刷新函数分组让树节点拿到最新标识，否则再次打开设计页会按旧标识查不到函数。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionAlerted(ShellDBFunctionAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target) || !this.ownsTarget(target)) {
+            return;
+        }
+        ShellDBFunctionsTreeItem<?> group = target.getFunctionTypeChild();
+        if (group != null) {
+            if (group.isLoaded()) {
+                group.reloadChild();
+            } else {
+                group.refresh();
+            }
+        }
+    }
+
+    /**
+     * 存储过程结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onProcedureAlerted(ShellDBProcedureAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target) || !this.ownsTarget(target)) {
+            return;
+        }
+        RichTreeItem<?> group = target.getProcedureTypeChild();
+        if (group != null) {
+            if (group.isLoaded()) {
+                group.reloadChild();
+            } else {
+                group.refresh();
+            }
+        }
     }
 
     /**

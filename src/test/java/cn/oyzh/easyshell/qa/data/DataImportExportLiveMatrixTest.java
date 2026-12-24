@@ -47,6 +47,8 @@ import java.util.function.Function;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
 
 /**
  * 数据导入 / 导出极端矩阵 · 七方言真库。
@@ -68,6 +70,7 @@ public class DataImportExportLiveMatrixTest {
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
         ShellDamengColumnUtil.init();
@@ -86,6 +89,24 @@ public class DataImportExportLiveMatrixTest {
                     "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
                     "CREATE SCHEMA " + schema);
             run(client, new Lane("pg-live", DBDialect.POSTGRESQL, ep.database, schema, "\"", false));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void openGaussImportExport() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        // openGauss 未加引号的 DDL 会把标识符折叠为小写，模式名必须显式小写。
+        String schema = ("easyshell_data_ie_live_" + randomSuffix()).toLowerCase(Locale.ROOT);
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            recreateSchema(client, ep.database,
+                    "DROP SCHEMA IF EXISTS " + schema + " CASCADE",
+                    "CREATE SCHEMA " + schema);
+            run(client, new Lane("opengauss-live", DBDialect.OPENGAUSS, ep.database, schema, "\"", false));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
@@ -259,7 +280,7 @@ public class DataImportExportLiveMatrixTest {
 
     private static void dropTableQuietly(DBClient client, Lane lane, String table) {
         try {
-            String suffix = lane.dialect == DBDialect.POSTGRESQL ? " CASCADE" : "";
+            String suffix = lane.dialect == DBDialect.POSTGRESQL || lane.dialect == DBDialect.OPENGAUSS ? " CASCADE" : "";
             client.executeSqlSimple(lane.database, lane.schema,
                     "DROP TABLE " + qname(lane, table) + suffix);
         } catch (Exception ignored) {

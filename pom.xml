@@ -13,7 +13,7 @@
 
     <modelVersion>4.0.0</modelVersion>
     <name>EasyShell</name>
-    <version>1.2.8</version>
+    <version>1.2.9</version>
     <artifactId>easyshell</artifactId>
     <description>
         A powerful, modern, cross-platform, multi-protocol client
@@ -48,6 +48,7 @@
         <oracle.jdbc.version>23.26.4.0.0</oracle.jdbc.version>
         <db2.jdbc.version>12.1.5.0</db2.jdbc.version>
         <postgresql.jdbc.version>42.7.15</postgresql.jdbc.version>
+        <opengauss.jdbc.version>7.0.0-og</opengauss.jdbc.version>
         <sqlserver.jdbc.version>13.6.3.jre11</sqlserver.jdbc.version>
         <!-- <druid.version>1.2.28</druid.version> -->
         <!-- <pty4j.version>0.14.0</pty4j.version> -->
@@ -718,6 +719,15 @@
             <scope>test</scope>
         </dependency>
         <!-- postgresql结束 -->
+
+        <!-- opengauss开始 -->
+        <dependency>
+            <groupId>org.opengauss</groupId>
+            <artifactId>opengauss-jdbc</artifactId>
+            <version>${opengauss.jdbc.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- opengauss结束 -->
 
         <!-- sqlserver开始 -->
         <dependency>

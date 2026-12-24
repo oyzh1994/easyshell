@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.other.AlibabaCloudSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.other.HuaweiCloudSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.other.MinioSVGGlyph?>
@@ -15,29 +16,8 @@
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.TelnetSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.VNCSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.protocol.WebdavSVGGlyph?>
-<?import cn.oyzh.easyshell.fx.svg.glyph.os.LinuxSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.redis.RedisSVGGlyph?>
 <?import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.button.NextStepButton?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.ConnectionSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.TidbSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgresqlSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.IpmiSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RshSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXRadioButton?>
@@ -48,10 +28,31 @@
 <?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?>
 <?import cn.oyzh.fx.plus.controls.pane.FXStackPane?>
 <?import cn.oyzh.fx.plus.controls.toggle.FXToggleGroup?>
+<?import cn.oyzh.fx.plus.gui.button.NextStepButton?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ConnectionSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MongodbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.OpenGuassSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.TidbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.IpmiSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.connect.ShellAddConnectGuidController"
         styleClass="connect-guide-root"
@@ -448,9 +449,21 @@
                                     <graphic>
                                         <FXVBox spacing="5" alignment="CENTER_LEFT">
                                             <FXStackPane styleClass="connect-card-icon">
-                                                <PostgresqlSVGGlyph sizeStr="22,22"/>
+                                                <PostgreSQLSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="PostgreSQL" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="opengauss" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <OpenGuassSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="OpenGauss" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

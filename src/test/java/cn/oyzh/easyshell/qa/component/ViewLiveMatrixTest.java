@@ -73,6 +73,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussView;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.view.ShellOpenGaussViewTreeItem;
 
 /**
  * 组件生命周期矩阵 · 视图真库 lane（PG / SQLServer / DB2 / Oracle / 达梦）。
@@ -91,6 +96,7 @@ public class ViewLiveMatrixTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -111,6 +117,27 @@ public class ViewLiveMatrixTest {
                     ShellPostgresqlTreeView::new,
                     ViewLiveMatrixTest::pgView,
                     (view, tree) -> new ShellPostgresqlViewTreeItem((PostgresqlView) view, tree));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void openGaussViewScenarios() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_view_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_view_live CASCADE",
+                "CREATE SCHEMA easyshell_component_view_live");
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("opengauss-live", DBDialect.OPENGAUSS, ep.database, schema.name, "\"",
+                    ShellOpenGaussTreeView::new,
+                    ViewLiveMatrixTest::openGaussView,
+                    (view, tree) -> new ShellOpenGaussViewTreeItem((OpenGaussView) view, tree));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);
@@ -468,6 +495,10 @@ public class ViewLiveMatrixTest {
 
     private static DBView pgView(Lane lane, String name) {
         return configure(new PostgresqlView(), lane, name, null);
+    }
+
+    private static DBView openGaussView(Lane lane, String name) {
+        return configure(new OpenGaussView(), lane, name, null);
     }
 
     private static DBView sqlServerView(Lane lane, String name) {

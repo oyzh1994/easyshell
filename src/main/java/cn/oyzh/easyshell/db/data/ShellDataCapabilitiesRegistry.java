@@ -115,6 +115,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.POSTGRESQL, new ShellDataCapabilities(DBDialect.POSTGRESQL,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.OPENGAUSS, new ShellDataCapabilities(DBDialect.OPENGAUSS,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.SQLSERVER, new ShellDataCapabilities(DBDialect.SQLSERVER,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.H2, new ShellDataCapabilities(DBDialect.H2,

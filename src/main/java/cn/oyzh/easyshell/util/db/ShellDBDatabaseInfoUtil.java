@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussDatabase;
 import cn.oyzh.easyshell.sqlite.object.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.fx.db.DBDialect;
@@ -50,6 +51,15 @@ public final class ShellDBDatabaseInfoUtil {
             info.owner(postgres.getOwner())
                     .encoding(postgres.getEncoding())
                     .comment(postgres.getComment())
+                    .details(join(details));
+        } else if (object instanceof OpenGaussDatabase opengauss) {
+            List<String> details = new ArrayList<>();
+            append(details, "collate", opengauss.getCollate());
+            append(details, "ctype", opengauss.getCtype());
+            append(details, "template", opengauss.isTemplate() ? "true" : null);
+            info.owner(opengauss.getOwner())
+                    .encoding(opengauss.getEncoding())
+                    .comment(opengauss.getComment())
                     .details(join(details));
         } else if (object instanceof SqlServerDatabase sqlServer) {
             info.owner(sqlServer.getOwner())

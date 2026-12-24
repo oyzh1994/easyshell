@@ -34,6 +34,8 @@ public final class QaDefaults {
     private static final Map<String, Endpoint> ENDPOINTS = Map.ofEntries(
             Map.entry("PG", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres")),
             Map.entry("POSTGRESQL", new Endpoint("127.0.0.1", 15432, "postgres", "postgres@2026", "postgres")),
+            Map.entry("OPENGUASS", new Endpoint("127.0.0.1", 15434, "gaussdb", "OpenGauss@2026", "gaussdb")),
+            Map.entry("OPENGAUSS", new Endpoint("127.0.0.1", 15434, "gaussdb", "OpenGauss@2026", "gaussdb")),
             Map.entry("MYSQL", new Endpoint("127.0.0.1", 13306, "root", "123456", "easyshell_mysql_contract_it")),
             Map.entry("MARIADB", new Endpoint("127.0.0.1", 33306, "root", "123456", "easyshell_mariadb_contract_it")),
             Map.entry("TIDB", new Endpoint("127.0.0.1", 14000, "root", "TiDB@2026", "easyshell_tidb_protocol_it")),
@@ -53,6 +55,8 @@ public final class QaDefaults {
     private static final Map<String, String> DRIVER_CLASSES = Map.ofEntries(
             Map.entry("PG", "org.postgresql.Driver"),
             Map.entry("POSTGRESQL", "org.postgresql.Driver"),
+            Map.entry("OPENGUASS", "org.opengauss.Driver"),
+            Map.entry("OPENGAUSS", "org.opengauss.Driver"),
             Map.entry("MYSQL", "com.mysql.cj.jdbc.Driver"),
             Map.entry("MARIADB", "org.mariadb.jdbc.Driver"),
             Map.entry("TIDB", "com.mysql.cj.jdbc.Driver"),

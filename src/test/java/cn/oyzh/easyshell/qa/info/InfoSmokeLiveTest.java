@@ -106,6 +106,13 @@ import static cn.oyzh.easyshell.qa.info.InfoSmokeSupport.finish;
 import static cn.oyzh.easyshell.qa.info.InfoSmokeSupport.loadInfoDirect;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.schema.ShellOpenGaussSchemaTreeItem;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussTable;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussView;
+import cn.oyzh.easyshell.trees.opengauss.table.ShellOpenGaussTableTreeItem;
+import cn.oyzh.easyshell.trees.opengauss.view.ShellOpenGaussViewTreeItem;
 
 /**
  * 对象信息页冒烟矩阵 · 真库 lane（PG / SQLServer / MySQL / MariaDB / Oracle / DB2 / 达梦）。
@@ -139,6 +146,25 @@ public class InfoSmokeLiveTest {
                     ShellPostgresqlTreeView::new,
                     (c, tree) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(ep.database, "public"), tree));
+            run(lane, matrix);
+        } finally {
+            close(client);
+        }
+        finish(matrix);
+    }
+
+    @Test
+    public void openGaussInfo() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        assume(ep);
+        ShellOpenGaussClient client = null;
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            Lane lane = new Lane("opengauss", DBDialect.OPENGAUSS, ep.database, "public", client,
+                    ShellOpenGaussTreeView::new,
+                    (c, tree) -> new ShellOpenGaussSchemaTreeItem(
+                            ((ShellOpenGaussClient) c).schema(ep.database, "public"), tree));
             run(lane, matrix);
         } finally {
             close(client);
@@ -460,6 +486,8 @@ public class InfoSmokeLiveTest {
         return switch (lane.dialect) {
             case POSTGRESQL -> new ShellPostgresqlTableTreeItem(
                     (PostgresqlTable) table, tree);
+            case OPENGAUSS -> new ShellOpenGaussTableTreeItem(
+                    (OpenGaussTable) table, tree);
             case SQLSERVER -> new ShellSqlServerTableTreeItem(
                     (SqlServerTable) table, tree);
             case MYSQL -> new ShellMysqlTableTreeItem(
@@ -496,6 +524,8 @@ public class InfoSmokeLiveTest {
         return switch (lane.dialect) {
             case POSTGRESQL -> new ShellPostgresqlViewTreeItem(
                     (PostgresqlView) view, tree);
+            case OPENGAUSS -> new ShellOpenGaussViewTreeItem(
+                    (OpenGaussView) view, tree);
             case SQLSERVER -> new ShellSqlServerViewTreeItem(
                     (SqlServerView) view, tree);
             case MYSQL -> new ShellMysqlViewTreeItem(

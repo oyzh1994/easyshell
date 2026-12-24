@@ -7,7 +7,9 @@ import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussTrigger;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -328,6 +330,12 @@ public class ShellTriggerHelper {
                         && StringUtil.isNotBlank(trigger.getCreateDefinition())) {
                     return joinSqlDefinitions(postgresql.getFunctionDefinition(), trigger.getCreateDefinition());
                 }
+            } else if (trigger.getDialect() == DBDialect.OPENGAUSS) {
+                if (trigger instanceof OpenGaussTrigger opengauss
+                        && StringUtil.isNotBlank(opengauss.getFunctionDefinition())
+                        && StringUtil.isNotBlank(trigger.getCreateDefinition())) {
+                    return joinSqlDefinitions(opengauss.getFunctionDefinition(), trigger.getCreateDefinition());
+                }
             } else if (StringUtil.isNotBlank(trigger.getCreateDefinition())) {
                 return trigger.getCreateDefinition();
             }
@@ -405,6 +413,21 @@ public class ShellTriggerHelper {
                 String functionName = tableName + "_" + name + "_fn";
                 String functionFullName = DBUtil.wrap(schema, functionName, dialect);
                 String body = ShellPostgresqlHelper.normalizeTriggerBody(definition, trigger.getPolicy());
+                if (body == null) {
+                    yield "";
+                }
+                String[] policyParts = policyParts(policy, "AFTER");
+                yield "CREATE OR REPLACE FUNCTION " + functionFullName
+                        + "() RETURNS trigger LANGUAGE plpgsql AS $$\n" + body
+                        + "\n$$;\nCREATE TRIGGER " + DBUtil.wrap(name, dialect)
+                        + " " + policyParts[0] + " " + policyParts[1]
+                        + " ON " + DBUtil.wrap(schema, tableName, dialect)
+                        + " FOR EACH ROW EXECUTE FUNCTION " + functionFullName + "();";
+            }
+            case OPENGAUSS -> {
+                String functionName = tableName + "_" + name + "_fn";
+                String functionFullName = DBUtil.wrap(schema, functionName, dialect);
+                String body = ShellOpenGaussHelper.normalizeTriggerBody(definition, trigger.getPolicy());
                 if (body == null) {
                     yield "";
                 }
@@ -499,6 +522,15 @@ public class ShellTriggerHelper {
                 body = ShellPostgresqlHelper.fixTiggerDefinition(body);
                 yield ShellPostgresqlHelper.normalizeTriggerBody(body, trigger.getPolicy());
             }
+            case OPENGAUSS -> {
+                if (!CREATE_FUNCTION_PATTERN.matcher(text).find()
+                        && text.matches("(?is)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?TRIGGER\\b.*")) {
+                    yield trigger.getDefinition();
+                }
+                String body = ShellOpenGaussHelper.parseFunctionBody(text);
+                body = ShellOpenGaussHelper.fixTiggerDefinition(body);
+                yield ShellOpenGaussHelper.normalizeTriggerBody(body, trigger.getPolicy());
+            }
             case SQLSERVER -> {
                 Matcher matcher = CREATE_TRIGGER_AS_PATTERN.matcher(text);
                 String body = matcher.matches() ? matcher.group(1) : text;
@@ -545,7 +577,7 @@ public class ShellTriggerHelper {
             case ORACLE, DAMENG -> "ALTER TRIGGER "
                     + DBUtil.wrap(schema, triggerName, dialect)
                     + (enabled ? " ENABLE;" : " DISABLE;");
-            case POSTGRESQL -> "ALTER TABLE "
+            case POSTGRESQL, OPENGAUSS -> "ALTER TABLE "
                     + DBUtil.wrap(schema, tableName, dialect)
                     + (enabled ? " ENABLE TRIGGER " : " DISABLE TRIGGER ")
                     + DBUtil.wrap(triggerName, dialect) + ";";

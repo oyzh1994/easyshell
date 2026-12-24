@@ -57,6 +57,10 @@ import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.schema.ShellOpenGaussSchemaTreeItem;
 
 /**
  * 查询补全索引组合矩阵 · 七方言真库。
@@ -100,6 +104,35 @@ public class QueryCompletionIndexLiveMatrixTest {
                             ShellPostgresqlQueryUtil.getTables(cid, scope)),
                     (cid, scope) -> QueryCompletionIndexSupport.names(
                             ShellPostgresqlQueryUtil.getViews(cid, scope)),
+                    true, false, false);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void openGaussCompletionIndex() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = ("easyshell_qci_" + randomSuffix()).toLowerCase(Locale.ROOT);
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            final ShellOpenGaussClient fc = client;
+            execute(client, ep.database, "CREATE SCHEMA " + schema);
+            run("opengauss-live", DBDialect.OPENGAUSS, client, ep.database, schema, "\"",
+                    () -> new ShellOpenGaussTreeView(),
+                    (v, c) -> new ShellOpenGaussSchemaTreeItem(
+                            ((ShellOpenGaussClient) c).schema(ep.database, schema),
+                            (ShellOpenGaussTreeView) v),
+                    () -> ShellOpenGaussQueryUtil.refreshTables(fc),
+                    () -> ShellOpenGaussQueryUtil.refreshViews(fc),
+                    () -> ShellOpenGaussQueryUtil.refreshIndex(fc),
+                    () -> ShellOpenGaussQueryUtil.invalidateOtherScopes(fc),
+                    (cid, scope) -> QueryCompletionIndexSupport.names(
+                            ShellOpenGaussQueryUtil.getTables(cid, scope)),
+                    (cid, scope) -> QueryCompletionIndexSupport.names(
+                            ShellOpenGaussQueryUtil.getViews(cid, scope)),
                     true, false, false);
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");

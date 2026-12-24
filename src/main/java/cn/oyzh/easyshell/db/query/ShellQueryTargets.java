@@ -22,6 +22,7 @@ import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.OpenGaussDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
@@ -50,8 +51,11 @@ import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussRecord;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussRecordPrimaryKey;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
@@ -66,7 +70,9 @@ import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
+import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
+import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
@@ -89,6 +95,7 @@ import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.trees.opengauss.schema.ShellOpenGaussSchemaTreeItem;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
@@ -104,6 +111,7 @@ import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussViewFactory;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -520,6 +528,103 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellPostgresqlViewFactory.exportData(item.client(), PostgresqlDataAdapter.scopeName(item.dbName(), result.schema()), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellOpenGaussSchemaTreeItem item) {
+            return builder(item, DBDialect.OPENGAUSS, item.connectName(), item.schema())
+                    .editor(ShellOpenGaussQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    // 补全索引按「库+模式」加载，编辑器的补全作用域必须与之相同
+                    .indexScope(OpenGaussDataAdapter.scopeName(item.dbName(), item.schema()))
+                    .indexReady(indexReady(() -> ShellOpenGaussQueryUtil.index(item.connect().getId()),
+                            OpenGaussDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .index(() -> ShellOpenGaussQueryUtil.useScope(item.client(),
+                            OpenGaussDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .refreshIndex(() -> ShellOpenGaussQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(item.schema());
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        OpenGaussRecord r = (OpenGaussRecord) record;
+                        OpenGaussRecordPrimaryKey key = (OpenGaussRecordPrimaryKey) familyKey(result, r);
+                        DBRecordInsertParam<OpenGaussRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), result.schema());
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<OpenGaussColumn, OpenGaussRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        OpenGaussRecord r = (OpenGaussRecord) record;
+                        OpenGaussRecordPrimaryKey key = (OpenGaussRecordPrimaryKey) familyKey(result, r);
+                        DBRecordUpdateParam<OpenGaussRecordPrimaryKey> param = new DBRecordUpdateParam<>(item.dbName(), result.schema());
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<OpenGaussColumn, OpenGaussRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        OpenGaussRecord r = (OpenGaussRecord) record;
+                        OpenGaussRecordPrimaryKey key = (OpenGaussRecordPrimaryKey) familyKey(result, r);
+                        DBRecordDeleteParam<OpenGaussRecordPrimaryKey> param = new DBRecordDeleteParam<>(item.dbName(), result.schema());
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellOpenGaussViewFactory.exportData(item.client(), OpenGaussDataAdapter.scopeName(item.dbName(), result.schema()), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellSqlServerSchemaTreeItem item) {
@@ -1411,6 +1516,17 @@ public final class ShellQueryTargets {
      * @return 主键对象
      */
     private static Object familyKey(DBQueryResult result, PostgresqlRecord record) {
+        return sequenceKey(result, record, record.getColumns());
+    }
+
+    /**
+     * 获取主键（含序列回退，OpenGauss）。
+     *
+     * @param result 执行结果
+     * @param record OpenGauss记录
+     * @return 主键对象
+     */
+    private static Object familyKey(DBQueryResult result, OpenGaussRecord record) {
         return sequenceKey(result, record, record.getColumns());
     }
 
