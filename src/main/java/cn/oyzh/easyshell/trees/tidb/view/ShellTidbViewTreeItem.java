@@ -1,13 +1,30 @@
 package cn.oyzh.easyshell.trees.tidb.view;
 
+import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.tidb.object.TidbColumn;
+import cn.oyzh.easyshell.tidb.object.TidbRecordPrimaryKey;
 import cn.oyzh.easyshell.tidb.object.TidbView;
+import cn.oyzh.easyshell.tidb.object.TidbViewUpdateMapping;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.tidb.database.ShellTidbDatabaseTreeItem;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * tidb视图节点
@@ -26,6 +43,261 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
     public ShellTidbViewTreeItem(TidbView view, RichTreeView treeView) {
         super(treeView, view);
         this.setValue(new ShellDBViewTreeItemValue(this));
+    }
+
+    /**
+     * 获取视图字段列表。
+     * <p>
+     * TiDB 简单视图的编辑映射依赖视图定义与字段信息，记录页参数必须使用
+     * 应用映射后的视图字段，确保虚拟列/生成列标记为只读。
+     *
+     * @return 视图字段列表
+     */
+    @Override
+    public DBColumns<TidbColumn> columns() {
+        return this.viewColumns();
+    }
+
+    /**
+     * 加载视图字段并解析简单视图到基表的更新映射。
+     *
+     * @return 视图字段列表
+     */
+    @Override
+    public DBColumns<TidbColumn> viewColumns() {
+        DBColumns<TidbColumn> columns = DBColumns.of(super.columns());
+        this.value().setColumns(columns);
+        TidbViewUpdateMapping mapping = this.client().viewUpdateMapping(
+                this.dbName(), this.viewName(), columns);
+        this.value().setUpdateMapping(mapping);
+        if (mapping != null) {
+            mapping.applyTo(columns);
+        }
+        return columns;
+    }
+
+    /**
+     * 视图是否可编辑。
+     * <p>
+     * TiDB 服务端将普通视图统一报告为不可更新，需要先按视图定义解析出
+     * 简单单表映射后再判断可编辑性。
+     *
+     * @return 是否可编辑
+     */
+    @Override
+    public boolean isUpdatable() {
+        if (this.value().getUpdateMapping() == null) {
+            this.viewColumns();
+        }
+        return super.isUpdatable();
+    }
+
+    /**
+     * 记录写入的目标基表名。
+     *
+     * @return 基表名
+     */
+    @Override
+    protected String recordTableName() {
+        return this.requireUpdateMapping().getTableName();
+    }
+
+    /**
+     * 记录查询是否只读。
+     *
+     * @return 只读返回 true
+     */
+    @Override
+    protected boolean recordReadonly() {
+        return !this.isUpdatable();
+    }
+
+    /**
+     * 分页查询视图记录。
+     * <p>
+     * 读取仍直接查视图本身，保留视图别名列与过滤条件；只有写入操作映射到基表。
+     *
+     * @param pageNo  页码
+     * @param limit   每页大小
+     * @param filters 过滤条件
+     * @param columns 视图字段
+     * @return 分页结果
+     */
+    @Override
+    public Paging<? extends DBRecord> recordPage(long pageNo, long limit,
+                                                 List<? extends DBRecordFilter> filters,
+                                                 List<? extends DBColumn> columns) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setLimit(limit);
+        param.setStart(pageNo * limit);
+        param.setFilters(ShellTidbViewTreeItem.<DBRecordFilter>cast(filters));
+        param.setColumns(ShellTidbViewTreeItem.<DBColumn>cast(columns));
+        param.setReadonly(this.recordReadonly());
+        param.setTableName(this.viewName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        List<? extends DBRecord> rows = this.client().selectRecords(param);
+        long count = this.client().selectRecordCount(param);
+        Paging<DBRecord> paging = new Paging<>(ShellTidbViewTreeItem.<DBRecord>cast(rows), limit, count);
+        paging.currentPage(pageNo);
+        return paging;
+    }
+
+    /**
+     * 查询单条视图记录。
+     *
+     * @param primaryKey 视图主键
+     * @return 视图记录
+     */
+    @Override
+    public DBRecord selectRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.viewName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectRecord(param);
+    }
+
+    /**
+     * 新增视图记录，写入映射后的基表。
+     * <p>
+     * 插入后把基表自增主键返回值回填到视图主键，记录页刷新单行时可按新主键定位。
+     *
+     * @param recordData 记录数据
+     * @param primaryKey 视图主键
+     * @return 受影响行数
+     */
+    @Override
+    public long insertRecord(DBRecordData recordData, DBRecordPrimaryKey<?> primaryKey) {
+        TidbViewUpdateMapping mapping = this.requireUpdateMapping();
+        TidbRecordPrimaryKey sourcePrimaryKey = primaryKey instanceof TidbRecordPrimaryKey key
+                ? this.mapPrimaryKey(key, mapping) : null;
+        DBRecordInsertParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordInsertParam<>(this.dbName(), this.schema());
+        param.setRecord(this.mapRecordData(recordData, mapping));
+        param.setPrimaryKey(sourcePrimaryKey);
+        param.setTableName(mapping.getTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        long result = this.client().insertRecord(param);
+        if (primaryKey != null && sourcePrimaryKey != null) {
+            primaryKey.setReturnData(sourcePrimaryKey.getReturnData());
+        }
+        return result;
+    }
+
+    /**
+     * 主键映射。
+     *
+     * @param primaryKey 视图主键
+     * @return 基表主键
+     */
+    @Override
+    protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
+        if (primaryKey instanceof TidbRecordPrimaryKey key) {
+            return this.mapPrimaryKey(key, this.requireUpdateMapping());
+        }
+        return primaryKey;
+    }
+
+    /**
+     * 记录数据映射。
+     *
+     * @param recordData 视图记录
+     * @return 基表记录
+     */
+    @Override
+    protected DBRecordData mapRecordData(DBRecordData recordData) {
+        return this.mapRecordData(recordData, this.requireUpdateMapping());
+    }
+
+    /**
+     * 获取并校验更新映射。
+     *
+     * @return 更新映射
+     */
+    private TidbViewUpdateMapping requireUpdateMapping() {
+        TidbViewUpdateMapping mapping = this.value().getUpdateMapping();
+        if (mapping == null) {
+            this.viewColumns();
+            mapping = this.value().getUpdateMapping();
+        }
+        if (mapping == null) {
+            throw new IllegalStateException("TiDB view is not updatable: " + this.viewName());
+        }
+        return mapping;
+    }
+
+    /**
+     * 把视图记录映射为基表记录，虚拟列和生成列直接跳过。
+     *
+     * @param recordData 视图记录数据
+     * @param mapping    更新映射
+     * @return 基表记录数据
+     */
+    private DBRecordData mapRecordData(DBRecordData recordData, TidbViewUpdateMapping mapping) {
+        if (recordData == null) {
+            return null;
+        }
+        List<TidbColumn> sourceColumns = this.client().selectColumns(
+                new DBColumnSelectParam(this.dbName(), this.schema(), mapping.getTableName()));
+        DBRecordData result = new DBRecordData();
+        for (Map.Entry<DBColumn, Object> entry : recordData.entries()) {
+            String sourceName = mapping.sourceColumn(entry.getKey().getName());
+            if (StringUtil.isBlank(sourceName)) {
+                continue;
+            }
+            TidbColumn sourceColumn = sourceColumns.stream()
+                    .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                    .findFirst().orElse(null);
+            if (sourceColumn != null && !sourceColumn.isGenerated()) {
+                result.put(sourceColumn, entry.getValue());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 把视图主键映射为基表主键。
+     *
+     * @param primaryKey 视图主键
+     * @param mapping    更新映射
+     * @return 基表主键
+     */
+    private TidbRecordPrimaryKey mapPrimaryKey(TidbRecordPrimaryKey primaryKey,
+                                               TidbViewUpdateMapping mapping) {
+        if (primaryKey == null) {
+            return null;
+        }
+        String sourceName = mapping.sourceColumn(primaryKey.getColumnName());
+        if (StringUtil.isBlank(sourceName)) {
+            return null;
+        }
+        TidbColumn sourceColumn = this.client().selectColumns(
+                        new DBColumnSelectParam(this.dbName(), this.schema(), mapping.getTableName()))
+                .stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                .findFirst().orElse(null);
+        TidbRecordPrimaryKey result = new TidbRecordPrimaryKey();
+        result.setColumn(sourceColumn);
+        result.setColumnName(sourceName);
+        result.setData(primaryKey.getData());
+        result.setOriginalData(primaryKey.getOriginalData());
+        result.setReturnData(primaryKey.getReturnData());
+        result.setAutoIncrement(sourceColumn != null && sourceColumn.isAutoIncrement());
+        return result;
+    }
+
+    /**
+     * 泛型类型转换。
+     *
+     * @param list 原始列表
+     * @param <T>  目标类型
+     * @return 转换后的列表
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> List<T> cast(List<?> list) {
+        return (List<T>) list;
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

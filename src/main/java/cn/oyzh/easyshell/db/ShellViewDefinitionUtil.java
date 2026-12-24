@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.util.StringUtil;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -100,6 +102,66 @@ public final class ShellViewDefinitionUtil {
             return unquote(matcher.group(1));
         }
         return null;
+    }
+
+    /**
+     * 从视图定义里拆出 SELECT 投影列表。
+     * <p>
+     * 调用方应先通过 {@link #sourceTable(String, String)} 确认是单表单 SELECT 视图，
+     * 本方法只按顶层逗号拆分，保留每一项的原始表达式与别名。
+     *
+     * @param definition 视图定义
+     * @return SELECT 投影表达式列表，无法解析时返回空列表
+     */
+    public static List<String> selectExpressions(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return List.of();
+        }
+        Matcher matcher = Pattern.compile("(?is)^\\s*SELECT\\s+(.*?)\\s+FROM\\s+")
+                .matcher(definition);
+        if (!matcher.find()) {
+            return List.of();
+        }
+        return splitTopLevel(matcher.group(1), ',');
+    }
+
+    /**
+     * 按顶层分隔符拆分表达式，忽略括号和字符串/标识符引号内的分隔符。
+     *
+     * @param value     表达式文本
+     * @param separator 分隔符
+     * @return 拆分结果
+     */
+    private static List<String> splitTopLevel(String value, char separator) {
+        List<String> result = new ArrayList<>();
+        int start = 0;
+        int depth = 0;
+        char quote = 0;
+        for (int index = 0; index < value.length(); index++) {
+            char current = value.charAt(index);
+            if (quote != 0) {
+                if (current == quote) {
+                    if (index + 1 < value.length() && value.charAt(index + 1) == quote) {
+                        index++;
+                    } else {
+                        quote = 0;
+                    }
+                }
+                continue;
+            }
+            if (current == '\'' || current == '"' || current == '`') {
+                quote = current;
+            } else if (current == '(') {
+                depth++;
+            } else if (current == ')') {
+                depth--;
+            } else if (current == separator && depth == 0) {
+                result.add(value.substring(start, index).trim());
+                start = index + 1;
+            }
+        }
+        result.add(value.substring(start).trim());
+        return result;
     }
 
     /**

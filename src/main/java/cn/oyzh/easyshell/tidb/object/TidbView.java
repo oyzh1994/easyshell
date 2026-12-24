@@ -89,6 +89,29 @@ public class TidbView extends DBObject implements DBView, ObjectCopier<TidbView>
         return StringUtil.isNotBlank(checkOption) && !StringUtil.equalsIgnoreCase(checkOption, "NONE");
     }
 
+    /**
+     * 获取简单视图到基表的更新映射。
+     *
+     * @return 更新映射；复杂视图返回 null
+     */
+    public TidbViewUpdateMapping getUpdateMapping() {
+        Object mapping = this.getData("updateMapping");
+        return mapping instanceof TidbViewUpdateMapping value ? value : null;
+    }
+
+    /**
+     * 设置简单视图到基表的更新映射。
+     * <p>
+     * TiDB 服务端对普通视图统一报告 IS_UPDATABLE=NO，只有成功解析出单表基表
+     * 映射的简单投影视图才允许编辑记录并写回基表。
+     *
+     * @param updateMapping 更新映射
+     */
+    public void setUpdateMapping(TidbViewUpdateMapping updateMapping) {
+        this.currentData().put("updateMapping", updateMapping);
+        this.setUpdatable(updateMapping != null);
+    }
+
     @Override
     public DBColumns<TidbColumn> newColumns() {
         return new DBColumns<>();
@@ -103,6 +126,7 @@ public class TidbView extends DBObject implements DBView, ObjectCopier<TidbView>
         this.setDefiner(view.getDefiner());
         this.setAlgorithm(view.getAlgorithm());
         this.setCheckOption(view.getCheckOption());
+        this.setUpdateMapping(view.getUpdateMapping());
     }
 
     @Override

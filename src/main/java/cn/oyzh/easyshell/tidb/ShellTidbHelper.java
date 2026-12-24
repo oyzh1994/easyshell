@@ -412,10 +412,9 @@ public class ShellTidbHelper {
             return;
         }
         try {
-            String updatable;
             String definition;
             try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT IS_UPDATABLE, VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
+                    "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
                             + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?")) {
                 statement.setString(1, dbName);
                 statement.setString(2, viewName);
@@ -423,12 +422,12 @@ public class ShellTidbHelper {
                     if (!resultSet.next()) {
                         return;
                     }
-                    updatable = resultSet.getString("IS_UPDATABLE");
                     definition = resultSet.getString("VIEW_DEFINITION");
                 }
             }
-            // 不可更新视图写不回基表，主键标记没有意义
-            if (!StringUtil.equalsIgnoreCase(updatable, "YES") || StringUtil.isBlank(definition)) {
+            // TiDB 服务端对普通视图统一返回 IS_UPDATABLE=NO，不能据此否定简单视图；
+            // 这里以单表定义和单列主键投影作为补回主键的依据。
+            if (StringUtil.isBlank(definition)) {
                 return;
             }
             String[] source = viewSourceTable(connection, dbName, viewName, definition);
@@ -469,8 +468,8 @@ public class ShellTidbHelper {
      * @param definition 视图定义
      * @return 数组为[库名, 表名]，非单表视图返回 null
      */
-    private static String[] viewSourceTable(Connection connection, String dbName,
-                                            String viewName, String definition) {
+    public static String[] viewSourceTable(Connection connection, String dbName,
+                                           String viewName, String definition) {
         try {
             String sql = "SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.VIEW_TABLE_USAGE "
                     + "WHERE VIEW_SCHEMA = ? AND VIEW_NAME = ?";
@@ -506,8 +505,8 @@ public class ShellTidbHelper {
      * @return 主键字段列表
      * @throws SQLException 异常
      */
-    private static List<String> tablePrimaryKeys(Connection connection, String dbName,
-                                                 String tableName) throws SQLException {
+    public static List<String> tablePrimaryKeys(Connection connection, String dbName,
+                                                String tableName) throws SQLException {
         String sql = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.STATISTICS "
                 + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = 'PRIMARY' "
                 + "ORDER BY SEQ_IN_INDEX";

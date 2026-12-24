@@ -6,6 +6,7 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.ShellDdlHelper;
+import cn.oyzh.easyshell.db.ShellViewDefinitionUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -42,6 +43,7 @@ import cn.oyzh.easyshell.tidb.object.TidbSequence;
 import cn.oyzh.easyshell.tidb.object.TidbTable;
 import cn.oyzh.easyshell.tidb.object.TidbTrigger;
 import cn.oyzh.easyshell.tidb.object.TidbView;
+import cn.oyzh.easyshell.tidb.object.TidbViewUpdateMapping;
 import cn.oyzh.easyshell.query.tidb.ShellTidbExecuteResult;
 import cn.oyzh.easyshell.query.tidb.ShellTidbExplainResult;
 import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
@@ -1310,6 +1312,9 @@ public class ShellTidbClient implements ShellBaseClient, DBClient {
             if (!found) {
                 return null;
             }
+            if (entry.isFull()) {
+                this.applyViewUpdateMapping(view, connection);
+            }
             return view;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1416,12 +1421,249 @@ public class ShellTidbClient implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            if (entry.isFull()) {
+                for (TidbView view : list) {
+                    this.applyViewUpdateMapping(view, connection);
+                }
+            }
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 解析简单视图到基表的更新映射。
+     * <p>
+     * TiDB 的视图 IS_UPDATABLE 恒为 NO 且不支持直接对视图执行 DML。
+     * 仅单表、单 SELECT、纯字段投影（表达式列只读）且基表具备单列主键的
+     * 视图允许写回基表，其余复杂视图保持只读。
+     *
+     * @param dbName      数据库名称
+     * @param viewName    视图名称
+     * @param viewColumns 视图字段
+     * @return 更新映射；复杂视图或解析失败返回 null
+     */
+    public TidbViewUpdateMapping viewUpdateMapping(String dbName, String viewName,
+                                                   DBColumns<?> viewColumns) {
+        try {
+            return this.resolveViewUpdateMapping(this.connection(dbName, null),
+                    dbName, viewName, viewColumns);
+        } catch (Exception ex) {
+            JulLog.debug("Resolve tidb view update mapping failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 应用视图更新映射并标记虚拟只读字段。
+     *
+     * @param view       视图
+     * @param connection 数据库连接
+     */
+    private void applyViewUpdateMapping(TidbView view, Connection connection) {
+        try {
+            DBColumns<TidbColumn> columns = DBColumns.of(
+                    this.viewColumns(new DBColumnSelectParam(view.getDbName(), null, view.getName())));
+            view.setColumns(columns);
+            TidbViewUpdateMapping mapping = this.resolveViewUpdateMapping(
+                    connection, view.getDbName(), view.getName(), columns);
+            if (mapping != null) {
+                view.setUpdateMapping(mapping);
+                mapping.applyTo(columns);
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Apply tidb view update mapping failed: {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * 解析单表纯字段投影视图到基表的字段映射。
+     *
+     * @param connection  数据库连接
+     * @param dbName      数据库名称
+     * @param viewName    视图名称
+     * @param viewColumns 视图字段
+     * @return 更新映射；不满足条件时返回 null
+     * @throws Exception 查询元数据异常
+     */
+    private TidbViewUpdateMapping resolveViewUpdateMapping(Connection connection, String dbName,
+                                                           String viewName, DBColumns<?> viewColumns)
+            throws Exception {
+        if (connection == null || StringUtil.isBlank(dbName) || StringUtil.isBlank(viewName)
+                || CollectionUtil.isEmpty(viewColumns)) {
+            return null;
+        }
+        String definition;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
+                        + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?")) {
+            statement.setString(1, dbName);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return null;
+                }
+                definition = resultSet.getString(1);
+            }
+        }
+        if (StringUtil.isBlank(definition)) {
+            return null;
+        }
+        String[] source = ShellTidbHelper.viewSourceTable(connection, dbName, viewName, definition);
+        if (source == null || StringUtil.isBlank(source[0]) || StringUtil.isBlank(source[1])) {
+            return null;
+        }
+        String sourceDb = source[0];
+        String sourceTable = source[1];
+        // 记录页写入仍使用当前库名，跨库简单视图保守保持只读，避免写错目标
+        if (!StringUtil.equalsIgnoreCase(sourceDb, dbName)) {
+            return null;
+        }
+        List<String> primaryKeys = ShellTidbHelper.tablePrimaryKeys(connection, sourceDb, sourceTable);
+        // 记录编辑页按单列主键定位，复合主键/无主键视图保持只读
+        if (primaryKeys.size() != 1) {
+            return null;
+        }
+        List<TidbColumn> sourceColumns = this.selectColumns(
+                new DBColumnSelectParam(sourceDb, null, sourceTable));
+        List<String> expressions = ShellViewDefinitionUtil.selectExpressions(definition);
+        if (expressions.size() != viewColumns.size()) {
+            return null;
+        }
+        Map<String, String> mappings = new LinkedHashMap<>();
+        Map<String, String> virtualColumns = new LinkedHashMap<>();
+        Pattern aliasPattern = Pattern.compile(
+                "(?is)^(.*?)\\s+AS\\s+(`(?:[^`]|``)+`|[^\\s]+)\\s*$");
+        for (int index = 0; index < expressions.size(); index++) {
+            String expression = expressions.get(index).trim();
+            String sourceExpression = expression;
+            String outputName = null;
+            Matcher aliasMatcher = aliasPattern.matcher(expression);
+            if (aliasMatcher.matches()) {
+                sourceExpression = aliasMatcher.group(1).trim();
+                outputName = lastIdentifier(aliasMatcher.group(2));
+            }
+            String sourceColumnName = simpleColumnName(sourceExpression);
+            TidbColumn sourceColumn = findColumn(sourceColumns, sourceColumnName);
+            if (sourceColumn != null) {
+                String viewColumnName = StringUtil.blankToDefault(outputName, sourceColumn.getName());
+                TidbColumn viewColumn = findColumn(viewColumns, viewColumnName);
+                if (viewColumn == null || containsKeyIgnoreCase(mappings, viewColumn.getName())
+                        || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())) {
+                    return null;
+                }
+                if (sourceColumn.isGenerated()) {
+                    // 基表生成列在视图中仍不可写，按虚拟只读列处理
+                    virtualColumns.put(viewColumn.getName(),
+                            StringUtil.blankToDefault(sourceColumn.getGeneratedExpression(), sourceExpression));
+                } else if (containsValueIgnoreCase(mappings, sourceColumn.getName())) {
+                    return null;
+                } else {
+                    mappings.put(viewColumn.getName(), sourceColumn.getName());
+                }
+            } else {
+                // 表达式列保留展示，但不参与写回
+                String viewColumnName = StringUtil.blankToDefault(outputName,
+                        index < viewColumns.size() ? viewColumns.get(index).getName() : null);
+                TidbColumn viewColumn = findColumn(viewColumns, viewColumnName);
+                if (viewColumn == null || containsKeyIgnoreCase(mappings, viewColumn.getName())
+                        || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())) {
+                    return null;
+                }
+                virtualColumns.put(viewColumn.getName(), sourceExpression);
+            }
+        }
+        if (mappings.size() + virtualColumns.size() != viewColumns.size()) {
+            return null;
+        }
+        boolean mappedPrimaryKey = primaryKeys.stream()
+                .allMatch(primaryKey -> containsValueIgnoreCase(mappings, primaryKey));
+        if (!mappedPrimaryKey) {
+            return null;
+        }
+        return new TidbViewUpdateMapping(sourceTable, mappings, virtualColumns);
+    }
+
+    /**
+     * 判断字段名映射中是否包含指定键（忽略大小写）。
+     *
+     * @param values 映射
+     * @param key    键
+     * @return 是否包含
+     */
+    private static boolean containsKeyIgnoreCase(Map<String, String> values, String key) {
+        return values.keySet().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, key));
+    }
+
+    /**
+     * 判断字段名映射中是否包含指定值（忽略大小写）。
+     *
+     * @param values 映射
+     * @param value  值
+     * @return 是否包含
+     */
+    private static boolean containsValueIgnoreCase(Map<String, String> values, String value) {
+        return values.values().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, value));
+    }
+
+    /**
+     * 在字段列表中按名称查找字段。
+     *
+     * @param columns 字段列表
+     * @param name    字段名
+     * @return 字段
+     */
+    private static TidbColumn findColumn(List<? extends DBColumn> columns, String name) {
+        if (columns == null || StringUtil.isBlank(name)) {
+            return null;
+        }
+        return (TidbColumn) columns.stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), name))
+                .findFirst().orElse(null);
+    }
+
+    /**
+     * 解析简单字段引用，仅接受 `col`、`t`.`col`、`db`.`t`.`col` 形式。
+     *
+     * @param expression 表达式
+     * @return 字段名；非简单字段返回 null
+     */
+    private static String simpleColumnName(String expression) {
+        if (StringUtil.isBlank(expression)) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile(
+                "^(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)"
+                        + "(?:\\s*\\.\\s*(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+))*+$")
+                .matcher(expression.trim());
+        return matcher.matches() ? lastIdentifier(matcher.group()) : null;
+    }
+
+    /**
+     * 获取标识符路径的最后一段并去掉反引号。
+     *
+     * @param value 标识符
+     * @return 结果
+     */
+    private static String lastIdentifier(String value) {
+        int start = 0;
+        boolean quoted = false;
+        for (int index = 0; index < value.length(); index++) {
+            char current = value.charAt(index);
+            if (current == '`') {
+                if (quoted && index + 1 < value.length() && value.charAt(index + 1) == '`') {
+                    index++;
+                } else {
+                    quoted = !quoted;
+                }
+            } else if (current == '.' && !quoted) {
+                start = index + 1;
+            }
+        }
+        return unquoteIdentifier(value.substring(start).trim());
     }
 
     @Override
