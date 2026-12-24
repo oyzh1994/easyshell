@@ -66,6 +66,16 @@ public final class ShellDuckdbColumnUtil {
         DBColumnField bigint = integerType("BIGINT");
         bigint.supportBigInteger = true;
 
+        // DuckDB 扩展整数族（含 128 位与无符号类型），未登记会被当成未知类型退化为文本输入框
+        DBColumnField hugeint = integerType("HUGEINT");
+        hugeint.supportBigInteger = true;
+        DBColumnField utinyint = integerType("UTINYINT");
+        DBColumnField usmallint = integerType("USMALLINT");
+        DBColumnField uinteger = integerType("UINTEGER");
+        DBColumnField ubigint = integerType("UBIGINT");
+        DBColumnField uhugeint = integerType("UHUGEINT");
+        uhugeint.supportBigInteger = true;
+
         DBColumnField decimal = decimalType("DECIMAL");
         decimal.alias = "NUMERIC";
         DBColumnField floatType = decimalType("FLOAT");
@@ -112,6 +122,12 @@ public final class ShellDuckdbColumnUtil {
         DBColumnFieldManager.putFiled(dialect, smallint);
         DBColumnFieldManager.putFiled(dialect, tinyint);
         DBColumnFieldManager.putFiled(dialect, bigint);
+        DBColumnFieldManager.putFiled(dialect, hugeint);
+        DBColumnFieldManager.putFiled(dialect, utinyint);
+        DBColumnFieldManager.putFiled(dialect, usmallint);
+        DBColumnFieldManager.putFiled(dialect, uinteger);
+        DBColumnFieldManager.putFiled(dialect, ubigint);
+        DBColumnFieldManager.putFiled(dialect, uhugeint);
         DBColumnFieldManager.putFiled(dialect, decimal);
         DBColumnFieldManager.putFiled(dialect, floatType);
         DBColumnFieldManager.putFiled(dialect, real);

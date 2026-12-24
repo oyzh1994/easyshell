@@ -832,4 +832,13 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
     default boolean isSupportCheckFeature() {
         return this.client().isSupportCheckFeature();
     }
+
+    /**
+     * 是否支持触发器特性。
+     *
+     * @return 是否支持
+     */
+    default boolean isSupportTriggerFeature() {
+        return this.client().isSupportTriggerFeature();
+    }
 }

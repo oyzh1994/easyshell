@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.data.duckdb.handler;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.duckdb.DuckdbSqlUtil;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbHelper;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbView;
 import cn.oyzh.easyshell.data.duckdb.ShellDuckdbDataSqlUtil;
@@ -12,7 +13,6 @@ import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -53,22 +53,15 @@ public class ShellDuckdbDataTransportHandler extends DBDataTransportHandler<Stri
     @Override
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
-        String sourceHost = this.sourceClient.getShellConnect().getHost();
-        String targetHost = this.targetClient.getShellConnect().getHost();
-        if (!cn.oyzh.easyshell.duckdb.ShellDuckdbHelper.isMemory(sourceHost)
-                && !cn.oyzh.easyshell.duckdb.ShellDuckdbHelper.isMemory(targetHost)) {
-            Path sourcePath = Path.of(sourceHost).toAbsolutePath().normalize();
-            Path targetPath = Path.of(targetHost).toAbsolutePath().normalize();
-            if (sourcePath.equals(targetPath)) {
-                throw new IllegalArgumentException("Source and target Duckdb files must be different");
-            }
-        }
         this.sourceSchema = StringUtil.isBlank(this.sourceScope)
                 ? this.sourceClient.schema()
                 : this.sourceClient.schemaName(null, this.sourceScope);
         this.targetSchema = StringUtil.isBlank(this.targetScope)
                 ? this.targetClient.schema()
                 : this.targetClient.schemaName(null, this.targetScope);
+        if (this.isSameDatabase() && StringUtil.equalsIgnoreCase(this.sourceSchema, this.targetSchema)) {
+            throw new IllegalArgumentException("Source and target Duckdb schemas must be different in the same database");
+        }
         this.tablesWithDependencies.clear();
         if (this.tables != null) {
             List<String> names = new ArrayList<>();
@@ -162,7 +155,9 @@ public class ShellDuckdbDataTransportHandler extends DBDataTransportHandler<Stri
             if (StringUtil.isBlank(definition)) {
                 continue;
             }
-            this.targetClient.executeSqlSimple(null, this.targetSchema, definition);
+            String targetDefinition = DuckdbSqlUtil.replaceSchema(
+                    definition, this.sourceSchema, this.targetSchema);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, targetDefinition);
         }
     }
 
@@ -193,6 +188,7 @@ public class ShellDuckdbDataTransportHandler extends DBDataTransportHandler<Stri
         if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("Source Duckdb view does not exist: " + viewName);
         }
+        definition = DuckdbSqlUtil.replaceSchema(definition, this.sourceSchema, this.targetSchema);
         DuckdbView view = new DuckdbView();
         view.setName(source.getName());
         view.setSchema(this.targetSchema);
@@ -235,6 +231,18 @@ public class ShellDuckdbDataTransportHandler extends DBDataTransportHandler<Stri
     @Override
     public boolean enableParallel() {
         return false;
+    }
+
+    private boolean isSameDatabase() {
+        if (this.sourceClient == this.targetClient) {
+            return true;
+        }
+        if (this.sourceClient == null || this.targetClient == null) {
+            return false;
+        }
+        String sourcePath = ShellDuckdbHelper.filePath(this.sourceClient.getShellConnect());
+        String targetPath = ShellDuckdbHelper.filePath(this.targetClient.getShellConnect());
+        return StringUtil.isNotBlank(sourcePath) && StringUtil.equals(sourcePath, targetPath);
     }
 
     /**

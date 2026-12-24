@@ -1207,9 +1207,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 DuckdbForeignKey item = (DuckdbForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((ShellDuckdbClient) this.client());
-                String schema = this.schema();
-                if (StringUtil.isNotBlank(schema)) {
-                    item.setDbName(schema);
+                if (StringUtil.isNotBlank(this.schema())) {
+                    item.setDbName(this.dbName());
+                    item.setSchema(this.schema());
                 }
             }
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
@@ -1221,6 +1221,10 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         // 与 initDesignIndex 同理：新增状态由表设计页的新增入口设置，
         // 这里只负责刷新上下文，避免已有触发器被误标为新增。
         trigger.setTableName(tableName);
+        if (this.getDialect() == DBDialect.DUCKDB) {
+            trigger.setDbName(this.dbName());
+            trigger.setSchema(this.schema());
+        }
     }
 
     @Override
@@ -1239,7 +1243,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         data.getColumns().addAll(ShellDBModelUtil.copyList(this.columns(tableName)));
         data.getIndexes().addAll(ShellDBModelUtil.copyList(this.indexes(tableName)));
         data.getForeignKeys().addAll(ShellDBModelUtil.copyList(this.foreignKeys(tableName)));
-        data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName)));
+        if (this.supportTrigger()) {
+            data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName)));
+        }
         if (this.supportCheck()) {
             data.getChecks().addAll(ShellDBModelUtil.copyList(this.checks(tableName)));
         }

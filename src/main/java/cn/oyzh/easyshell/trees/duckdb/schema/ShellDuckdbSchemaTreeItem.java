@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -65,6 +66,9 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         items.add(new ShellDBTablesTreeItem<ShellDuckdbClient>(this.getTreeView()));
         items.add(new ShellDBViewsTreeItem<ShellDuckdbClient>(this.getTreeView()));
         items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        if (this.client().isSupportTriggerFeature()) {
+            items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        }
         items.add(new ShellDBSequencesTreeItem<ShellDuckdbClient>(this.getTreeView()));
         items.add(new ShellDBQueriesTreeItem<ShellDuckdbClient>(this.getTreeView()));
         items.add(new ShellDuckdbTerminalTreeItem(this.getTreeView()));
@@ -179,6 +183,11 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public ShellDBQueriesTreeItem<ShellDuckdbClient> getQueryTypeChild() {
         return this.child(ShellDBQueriesTreeItem.class);
+    }
+
+    @Override
+    public ShellDBSequencesTreeItem<ShellDuckdbClient> getSequenceTypeChild() {
+        return this.child(ShellDBSequencesTreeItem.class);
     }
 
     public void addTable(DuckdbTable table) {

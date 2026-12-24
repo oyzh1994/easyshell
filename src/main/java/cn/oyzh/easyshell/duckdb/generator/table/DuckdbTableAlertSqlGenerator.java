@@ -50,7 +50,16 @@ public class DuckdbTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                             .append(";\n");
                 }
             }
-            this.sqlBuilder.append(builder.toString().trim());
+            List<String> statements = new ArrayList<>();
+            String columnSql = builder.toString().trim();
+            if (StringUtil.isNotBlank(columnSql)) {
+                statements.add(columnSql);
+            }
+            if (param.hasTrigger()) {
+                statements.addAll(DuckdbDdlUtil.triggerDiffStatements(
+                        param.getSchema(), originalName, param.getTriggers()));
+            }
+            this.appendStatements(statements);
             return;
         }
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
@@ -100,11 +109,34 @@ public class DuckdbTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             DuckdbIndex copy = new DuckdbIndex();
             copy.copyIndex(index);
             copy.setTableName(tableName);
-            String definition = DuckdbDdlUtil.indexDefinition(copy, tableName);
+            // 不能沿用数据库回读的旧定义文本：设计页修改索引名称/列后，旧定义里仍是旧索引名与旧列，
+            // 直接执行会按旧名重建，导致索引改名/改列保存后不生效。置空后按当前名称、列重新生成。
+            copy.setDefinition(null);
+            String definition = DuckdbDdlUtil.indexDefinition(copy, param.getSchema(), tableName);
             if (StringUtil.isNotBlank(definition)) {
                 script.append(definition).append(";\n");
             }
         }
+        if (param.hasTrigger()) {
+            for (String triggerSql : DuckdbDdlUtil.triggerCreateStatements(
+                    param.getSchema(), tableName, param.getTriggers())) {
+                script.append(triggerSql).append(";\n");
+            }
+        }
         this.sqlBuilder.append(script.toString().trim());
+    }
+
+    private void appendStatements(List<String> statements) {
+        if (statements == null || statements.isEmpty()) {
+            return;
+        }
+        StringBuilder builder = new StringBuilder();
+        for (String statement : statements) {
+            if (StringUtil.isBlank(statement)) {
+                continue;
+            }
+            builder.append(DuckdbDdlUtil.stripSemicolon(statement)).append(";\n");
+        }
+        this.sqlBuilder.append(builder.toString().trim());
     }
 }

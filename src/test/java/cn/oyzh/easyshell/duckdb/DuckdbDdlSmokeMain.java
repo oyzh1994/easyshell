@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.duckdb;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbForeignKey;
 import cn.oyzh.easyshell.duckdb.object.DuckdbIndex;
@@ -9,6 +10,7 @@ import cn.oyzh.easyshell.duckdb.object.DuckdbSequence;
 import cn.oyzh.easyshell.duckdb.object.DuckdbTable;
 import cn.oyzh.easyshell.duckdb.object.DuckdbView;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
@@ -16,6 +18,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -139,24 +142,44 @@ public class DuckdbDdlSmokeMain {
                     "auto increment and pk metadata");
             List<DuckdbSequence> sequences = client.selectSequences(new DBSequenceSelectParam(null, sc, null));
             check(sequences.stream().anyMatch(s -> s.getName().equals("orders_id_seq")), "auto increment sequence created: " + sequences);
+            List<String> uniqueConstraints = client.uniqueConstraintDefinitions(sc, "orders", createdColumns);
+            check(uniqueConstraints.stream().anyMatch(definition ->
+                            definition.contains("UNIQUE") && definition.contains("code")),
+                    "simple unique index is materialized as table UNIQUE constraint: " + uniqueConstraints);
             List<DuckdbIndex> indexes = client.selectIndexes(new DBIndexSelectParam(null, sc, null));
-            check(indexes.size() == 1 && indexes.getFirst().getName().equals("idx_orders_code"), "index metadata: " + indexes);
-            check(client.selectIndexDefinition(indexes.getFirst()).contains("CREATE UNIQUE INDEX")
-                    && client.selectIndexDefinition(indexes.getFirst()).contains("code"), "index definition");
-            check(client.showCreateIndex(indexes.getFirst()).toUpperCase().contains("CREATE UNIQUE INDEX"), "showCreateIndex");
+            check(indexes.isEmpty(), "constraint-backed unique index is not a standalone DuckDB index: " + indexes);
             String showCreate = client.showCreateTable(client.selectTable(client.tableParam(null, sc, "orders", false)));
-            check(showCreate.contains("CREATE SEQUENCE") && showCreate.contains("CREATE UNIQUE INDEX"), "showCreateTable includes sequence/index");
+            check(showCreate.contains("CREATE SEQUENCE") && showCreate.contains("UNIQUE"),
+                    "showCreateTable includes sequence/unique constraint");
+
+            // 检查约束回读：使用引擎返回的 constraint_name，且同列多个 CHECK 重名时补齐序号
+            client.executeSqlSimple(null, sc, "CREATE TABLE check_names (id INTEGER, status VARCHAR, amount INTEGER, "
+                    + "CONSTRAINT ck_status CHECK (status IN ('NEW','ACTIVE')), "
+                    + "CONSTRAINT ck_amount CHECK (amount >= 0), CHECK (amount < 100))");
+            List<DuckdbCheck> namedChecks = client.selectChecks(new DBCheckSelectParam(null, sc, "check_names"));
+            check(namedChecks.size() == 3
+                            && "check_names_status_check".equals(namedChecks.get(0).getName())
+                            && "check_names_amount_check".equals(namedChecks.get(1).getName())
+                            && "check_names_amount_check_2".equals(namedChecks.get(2).getName()),
+                    "selectChecks uses DuckDB constraint_name and deduplicates: "
+                            + namedChecks.stream().map(DBCheck::getName).toList());
+            client.dropTable(client.selectTable(client.tableParam(null, sc, "check_names", false)));
 
             // insert using default nextval
             client.executeSqlSimple(null, sc, "INSERT INTO orders(code, amount) VALUES ('A', 10)");
             client.executeSqlSimple(null, sc, "INSERT INTO orders(code, amount) VALUES ('B', 20)");
             check("3".equals(scalar(client, sc, "SELECT nextval('orders_id_seq')")), "sequence advanced to 4 after two inserts");
 
-            // clone with records: index cloned, sequence synced to max(id)
+            // clone with records: unique constraint cloned, sequence synced to max(id)
             client.cloneTable(new DBCloneParam(null, sc, "orders", "orders_clone", true));
             check("2".equals(scalar(client, sc, "SELECT COUNT(*) FROM orders_clone")), "clone table records");
-            List<DuckdbIndex> cloneIndexes = client.selectIndexes(client.indexesParam(null, sc, "orders_clone"));
-            check(cloneIndexes.size() == 1 && cloneIndexes.getFirst().getName().contains("orders_clone"), "clone table index");
+            List<DuckdbColumn> cloneColumns = client.selectColumns(
+                    new cn.oyzh.fx.db.param.DBColumnSelectParam(null, sc, "orders_clone"));
+            List<String> cloneUniqueConstraints = client.uniqueConstraintDefinitions(
+                    sc, "orders_clone", cloneColumns);
+            check(cloneUniqueConstraints.stream().anyMatch(definition ->
+                            definition.contains("UNIQUE") && definition.contains("code")),
+                    "clone table unique constraint: " + cloneUniqueConstraints);
             client.executeSqlSimple(null, sc, "INSERT INTO orders_clone(code, amount) VALUES ('C', 30)");
             check("3".equals(scalar(client, sc, "SELECT MAX(id) FROM orders_clone")), "clone sequence synced after records");
             client.dropTable(client.selectTable(client.tableParam(null, sc, "orders_clone", false)));
@@ -287,6 +310,45 @@ public class DuckdbDdlSmokeMain {
             check(updatedSeq.getIncrementBy() != null && updatedSeq.getIncrementBy().intValue() == 2, "alertSequence increment updated");
             client.executeSqlSimple(null, sc, "INSERT INTO seq_test(name) VALUES ('w')");
             check("12".equals(scalar(client, sc, "SELECT MAX(id) FROM seq_test")), "alertSequence dependency remains usable");
+
+            // 自引用外键表的整表重建：保留唯一约束、自引用外键、数据和索引，并清理残留临时表
+            client.executeSqlSimple(null, sc, "CREATE TABLE self_ref (id BIGINT PRIMARY KEY, code VARCHAR NOT NULL UNIQUE, "
+                    + "parent_code VARCHAR, status VARCHAR NOT NULL, CONSTRAINT fk_self_parent FOREIGN KEY (parent_code) REFERENCES self_ref(code), "
+                    + "CHECK (status IN ('A', 'B')))");
+            client.executeSqlSimple(null, sc, "CREATE INDEX idx_self_ref_code ON self_ref(code)");
+            client.executeSqlSimple(null, sc, "INSERT INTO self_ref VALUES (1, 'R1', NULL, 'A')");
+            client.executeSqlSimple(null, sc, "INSERT INTO self_ref VALUES (2, 'C1', 'R1', 'B')");
+            client.executeSqlSimple(null, sc, "CREATE TABLE __easyshell_tmp_self_ref_clone_1 (id INTEGER, code VARCHAR, "
+                    + "FOREIGN KEY (code) REFERENCES self_ref(code))");
+            DuckdbTable selfTable = new DuckdbTable("self_ref");
+            selfTable.setSchema(sc);
+            DBTableAlertParam<DuckdbTable> selfAlert = new DBTableAlertParam<>(selfTable);
+            selfAlert.setSchema(sc);
+            selfAlert.setTableName("self_ref");
+            List<DBCheck> selfChecks = new ArrayList<>();
+            for (DBCheck oldCheck : client.selectChecks(new DBCheckSelectParam(null, sc, "self_ref"))) {
+                DuckdbCheck checkCopy = new DuckdbCheck();
+                checkCopy.copy((DuckdbCheck) oldCheck);
+                checkCopy.setClause("status IN ('A', 'B', 'C')");
+                checkCopy.setChanged(true);
+                selfChecks.add(checkCopy);
+            }
+            selfAlert.setChecks(new cn.oyzh.fx.db.check.DBChecks<>(selfChecks));
+            client.alertTable(selfAlert);
+            List<DuckdbForeignKey> selfFks = client.selectForeignKeys(
+                    new cn.oyzh.fx.db.param.DBForeignKeySelectParam(null, sc, "self_ref"));
+            check(selfFks.size() == 1 && selfFks.getFirst().getReferencedTable().equals("self_ref"),
+                    "self-referencing fk kept after rebuild: " + selfFks);
+            check("2".equals(scalar(client, sc, "SELECT COUNT(*) FROM self_ref")), "self-ref rebuild preserves records");
+            check("0".equals(scalar(client, sc, "SELECT COUNT(*) FROM duckdb_tables() WHERE schema_name = '" + sc
+                    + "' AND table_name LIKE '__easyshell_tmp_%'")), "self-ref rebuild cleans stale temp tables");
+            check(client.selectChecks(new DBCheckSelectParam(null, sc, "self_ref")).getFirst().getClause().contains("'C'"),
+                    "self-ref rebuild keeps updated check");
+            check(client.selectIndexes(client.indexesParam(null, sc, "self_ref")).size() == 1,
+                    "self-ref rebuild keeps index");
+            client.executeSqlSimple(null, sc, "INSERT INTO self_ref VALUES (3, 'C2', 'C1', 'C')");
+            check("3".equals(scalar(client, sc, "SELECT COUNT(*) FROM self_ref")), "self-ref insert works after rebuild");
+            client.dropTable(client.selectTable(client.tableParam(null, sc, "self_ref", false)));
 
             // drop schema cascade
             client.dropSchema(null, sc);

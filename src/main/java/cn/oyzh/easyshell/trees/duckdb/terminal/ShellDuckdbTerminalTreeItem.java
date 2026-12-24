@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.duckdb.terminal;
 
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.trees.duckdb.ShellDuckdbTreeItem;
-import cn.oyzh.easyshell.trees.duckdb.root.ShellDuckdbRootTreeItem;
+import cn.oyzh.easyshell.trees.duckdb.schema.ShellDuckdbSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
@@ -25,8 +25,8 @@ public class ShellDuckdbTerminalTreeItem extends ShellDuckdbTreeItem<ShellDBTerm
     }
 
     @Override
-    public ShellDuckdbRootTreeItem parent() {
-        return (ShellDuckdbRootTreeItem) super.parent();
+    public ShellDuckdbSchemaTreeItem parent() {
+        return (ShellDuckdbSchemaTreeItem) super.parent();
     }
 
     @Override

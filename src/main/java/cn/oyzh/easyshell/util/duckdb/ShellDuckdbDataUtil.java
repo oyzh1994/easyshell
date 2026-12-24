@@ -44,6 +44,20 @@ public final class ShellDuckdbDataUtil {
      * @return 规整后的值
      */
     public static Object valueStandardization(Object value) {
+        value = lobStandardization(value);
+        if (value instanceof Array || value instanceof Struct || value instanceof Ref || value instanceof RowId) {
+            return value.toString();
+        }
+        return value;
+    }
+
+    /**
+     * 转换 LOB/XML 类型，但保留数组、结构等复合对象，供 SQL 字面量生成递归处理。
+     *
+     * @param value JDBC 值
+     * @return 转换后的值
+     */
+    public static Object lobStandardization(Object value) {
         if (value == null || value instanceof byte[]) {
             return value;
         }
@@ -67,9 +81,6 @@ public final class ShellDuckdbDataUtil {
             } catch (SQLException ex) {
                 throw new ShellException(ex);
             }
-        }
-        if (value instanceof Array || value instanceof Struct || value instanceof Ref || value instanceof RowId) {
-            return value.toString();
         }
         return value;
     }

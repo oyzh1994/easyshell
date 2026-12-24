@@ -23,6 +23,9 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewAddedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
@@ -32,6 +35,7 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.tabs.duckdb.home.ShellDuckdbHomeTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
@@ -41,6 +45,7 @@ import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.trees.duckdb.ShellDuckdbTreeView;
 import cn.oyzh.easyshell.trees.duckdb.root.ShellDuckdbRootTreeItem;
 import cn.oyzh.easyshell.trees.duckdb.schema.ShellDuckdbSchemaTreeItem;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.trees.duckdb.table.ShellDuckdbTableTreeItem;
 import cn.oyzh.easyshell.trees.duckdb.view.ShellDuckdbViewTreeItem;
@@ -53,6 +58,7 @@ import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
@@ -919,6 +925,99 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBViewDesignTab designTab
                     && StringUtil.equals(viewName, designTab.viewName())) {
+                return designTab;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 打开序列设计标签页
+     *
+     * @param sequence 序列对象
+     * @param target   序列作用域节点
+     */
+    public void openSequenceDesign(DBSequence sequence, ShellSequenceTarget<?> target) {
+        ShellDBSequenceDesignTab existing = this.getSequenceDesignTab(target, sequence == null ? null : sequence.getName());
+        if (existing != null) {
+            this.select(existing);
+            return;
+        }
+        ShellDBSequenceDesignTab tab = new ShellDBSequenceDesignTab();
+        this.addTab(tab);
+        tab.init(sequence, target);
+        this.select(tab);
+    }
+
+    /**
+     * 序列设计事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceDesign(ShellDBSequenceDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellDuckdbSchemaTreeItem dbItem) || !this.owns(dbItem)) {
+            return;
+        }
+        try {
+            this.openSequenceDesign(event.data(), dbItem);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 序列删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceDropped(ShellDBSequenceDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellDuckdbSchemaTreeItem dbItem) || !this.owns(dbItem)) {
+            return;
+        }
+        try {
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 序列重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceRenamed(ShellDBSequenceRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellDuckdbSchemaTreeItem dbItem) || !this.owns(dbItem)) {
+            return;
+        }
+        try {
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            if (tab != null) {
+                tab.reloadRenamed(event.getNewSequenceName());
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 查找序列设计页签
+     *
+     * @param target       序列作用域节点
+     * @param sequenceName 序列名称
+     * @return 设计页签
+     */
+    private ShellDBSequenceDesignTab getSequenceDesignTab(ShellSequenceTarget<?> target, String sequenceName) {
+        for (Tab tab : this.getTabs()) {
+            if (tab instanceof ShellDBSequenceDesignTab designTab
+                    && ShellDBTabIdentity.sameScope(designTab.target(), target)
+                    && StringUtil.equals(sequenceName, designTab.sequenceName())) {
                 return designTab;
             }
         }

@@ -3,12 +3,11 @@ package cn.oyzh.easyshell.data.duckdb;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
-import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
-import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -17,15 +16,18 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
 import java.time.temporal.Temporal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -45,9 +47,29 @@ import java.util.Set;
 public final class ShellDuckdbDataSqlUtil {
 
     /**
+     * 日期时间格式
+     */
+    private static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
+
+    /**
      * 日期格式
      */
-    private static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
+
+    /**
+     * 时间格式
+     */
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ISO_LOCAL_TIME;
+
+    /**
+     * 日期时间格式，保留秒以下精度
+     */
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+
+    /**
+     * 带时区偏移的日期时间格式
+     */
+    private static final DateTimeFormatter OFFSET_DATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
     private ShellDuckdbDataSqlUtil() {
     }
@@ -90,7 +112,7 @@ public final class ShellDuckdbDataSqlUtil {
                     sql.append(", ");
                 }
                 DBColumn column = insertColumns.get(index);
-                sql.append(literal(normalized.get(column.getName())));
+                sql.append(literal(normalized.get(column.getName()), column));
             }
             sqlList.add(sql.append(");").toString());
         }
@@ -117,31 +139,213 @@ public final class ShellDuckdbDataSqlUtil {
      * @return SQL 字面量
      */
     public static String literal(Object value) {
-        value = ShellDuckdbDataUtil.valueStandardization(value);
+        return literal(value, null);
+    }
+
+    /**
+     * 按列类型生成 SQL 字面量。
+     *
+     * @param value  值
+     * @param column 目标列
+     * @return SQL 字面量
+     */
+    public static String literal(Object value, DBColumn column) {
         if (value == null) {
             return "NULL";
         }
         if (value instanceof byte[] bytes) {
             return "X'" + HexFormat.of().formatHex(bytes) + "'";
         }
+        if (isCompoundValue(value)) {
+            return compoundLiteral(value, isMapColumn(column));
+        }
+        value = ShellDuckdbDataUtil.valueStandardization(value);
+        if (value == null) {
+            return "NULL";
+        }
         if (value instanceof Number || value instanceof Boolean) {
             return String.valueOf(value);
         }
+        if (value instanceof java.sql.Date date) {
+            return ShellDuckdbDataUtil.literal(DATE_FORMATTER.format(date.toLocalDate()));
+        }
+        if (value instanceof java.sql.Time time) {
+            return ShellDuckdbDataUtil.literal(TIME_FORMATTER.format(time.toLocalTime()));
+        }
+        if (value instanceof java.sql.Timestamp timestamp) {
+            return ShellDuckdbDataUtil.literal(formatDateTime(timestamp.toLocalDateTime()));
+        }
         if (value instanceof Date date) {
-            return ShellDuckdbDataUtil.literal(DateUtil.format(date, DATE_FORMAT));
+            return ShellDuckdbDataUtil.literal(DateUtil.format(date, DATE_TIME_PATTERN));
+        }
+        if (value instanceof LocalDate date) {
+            return ShellDuckdbDataUtil.literal(DATE_FORMATTER.format(date));
+        }
+        if (value instanceof LocalTime time) {
+            return ShellDuckdbDataUtil.literal(TIME_FORMATTER.format(time));
         }
         if (value instanceof LocalDateTime date) {
-            return ShellDuckdbDataUtil.literal(DateUtil.format(date, DATE_FORMAT));
+            return ShellDuckdbDataUtil.literal(formatDateTime(date));
         }
         if (value instanceof OffsetDateTime date) {
-            return ShellDuckdbDataUtil.literal(
-                    DateTimeFormatter.ofPattern(DATE_FORMAT + "XXX", Locale.ROOT).format(date));
+            return ShellDuckdbDataUtil.literal(formatOffsetDateTime(date));
         }
         if (value instanceof Temporal temporal) {
-            return ShellDuckdbDataUtil.literal(
-                    DateTimeFormatter.ofPattern(DATE_FORMAT, Locale.ROOT).format(temporal));
+            return ShellDuckdbDataUtil.literal(formatTemporal(temporal));
         }
         return ShellDuckdbDataUtil.literal(value);
+    }
+
+    /**
+     * 是否为列表、结构、映射或数组等复合值。
+     *
+     * @param value 值
+     * @return true 表示需要按复合类型字面量输出
+     */
+    private static boolean isCompoundValue(Object value) {
+        if (value instanceof Map<?, ?> || value instanceof Collection<?>
+                || value instanceof java.sql.Struct || value instanceof java.sql.Array) {
+            return true;
+        }
+        return value != null && value.getClass().isArray() && !(value instanceof byte[]);
+    }
+
+    /**
+     * 判断目标列是否为 MAP 类型。
+     *
+     * @param column 列
+     * @return true 表示 MAP 列
+     */
+    private static boolean isMapColumn(DBColumn column) {
+        return column != null && column.getType() != null
+                && column.getType().toUpperCase(Locale.ROOT).contains("MAP");
+    }
+
+    /**
+     * 生成复合类型字面量。
+     *
+     * @param value   复合值
+     * @param mapType 目标是否为 MAP 类型
+     * @return SQL 字面量
+     */
+    private static String compoundLiteral(Object value, boolean mapType) {
+        if (value instanceof Map<?, ?> map) {
+            return mapLiteral(map, mapType);
+        }
+        if (value instanceof Collection<?> collection) {
+            return listLiteral(collection);
+        }
+        if (value instanceof java.sql.Array array) {
+            try {
+                return compoundLiteral(array.getArray(), mapType);
+            } catch (java.sql.SQLException ex) {
+                throw new ShellException(ex);
+            }
+        }
+        if (value instanceof java.sql.Struct struct) {
+            return structLiteral(struct);
+        }
+        if (value != null && value.getClass().isArray()) {
+            int length = java.lang.reflect.Array.getLength(value);
+            List<String> items = new ArrayList<>(length);
+            for (int index = 0; index < length; index++) {
+                items.add(literal(java.lang.reflect.Array.get(value, index)));
+            }
+            return "[" + String.join(", ", items) + "]";
+        }
+        return ShellDuckdbDataUtil.literal(String.valueOf(value));
+    }
+
+    /**
+     * 生成 MAP/STRUCT 字典字面量。
+     *
+     * @param map     键值数据
+     * @param mapType 是否输出为 MAP
+     * @return SQL 字面量
+     */
+    private static String mapLiteral(Map<?, ?> map, boolean mapType) {
+        List<String> entries = new ArrayList<>(map.size());
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            entries.add(literal(String.valueOf(entry.getKey())) + ": " + literal(entry.getValue()));
+        }
+        return (mapType ? "MAP " : "") + "{" + String.join(", ", entries) + "}";
+    }
+
+    /**
+     * 生成 LIST 字面量。
+     *
+     * @param collection 集合
+     * @return SQL 字面量
+     */
+    private static String listLiteral(Collection<?> collection) {
+        List<String> items = new ArrayList<>(collection.size());
+        for (Object item : collection) {
+            items.add(literal(item));
+        }
+        return "[" + String.join(", ", items) + "]";
+    }
+
+    /**
+     * 生成 JDBC STRUCT 的位置参数行字面量。
+     *
+     * @param struct JDBC 结构
+     * @return SQL 字面量
+     */
+    private static String structLiteral(java.sql.Struct struct) {
+        try {
+            Object[] attributes = struct.getAttributes();
+            List<String> items = new ArrayList<>(attributes.length);
+            for (Object attribute : attributes) {
+                items.add(literal(attribute));
+            }
+            return "ROW(" + String.join(", ", items) + ")";
+        } catch (java.sql.SQLException ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 格式化日期时间，输出 DuckDB 可识别的空格分隔形式。
+     *
+     * @param dateTime 日期时间
+     * @return 格式化文本
+     */
+    private static String formatDateTime(LocalDateTime dateTime) {
+        return DATE_TIME_FORMATTER.format(dateTime).replace('T', ' ');
+    }
+
+    /**
+     * 格式化带偏移量的日期时间。
+     *
+     * @param dateTime 日期时间
+     * @return 格式化文本
+     */
+    private static String formatOffsetDateTime(OffsetDateTime dateTime) {
+        return OFFSET_DATE_TIME_FORMATTER.format(dateTime).replace('T', ' ');
+    }
+
+    /**
+     * 按时间对象实际支持的字段格式化，避免日期对象缺少时分秒字段时强行按日期时间输出。
+     *
+     * @param temporal 时间对象
+     * @return 格式化文本
+     */
+    private static String formatTemporal(Temporal temporal) {
+        boolean dateSupported = temporal.isSupported(ChronoField.EPOCH_DAY);
+        boolean timeSupported = temporal.isSupported(ChronoField.NANO_OF_DAY);
+        if (dateSupported && timeSupported) {
+            if (temporal.isSupported(ChronoField.OFFSET_SECONDS)) {
+                return OFFSET_DATE_TIME_FORMATTER.format(temporal).replace('T', ' ');
+            }
+            return DATE_TIME_FORMATTER.format(temporal).replace('T', ' ');
+        }
+        if (dateSupported) {
+            return DATE_FORMATTER.format(temporal);
+        }
+        if (timeSupported) {
+            return TIME_FORMATTER.format(temporal);
+        }
+        return temporal.toString();
     }
 
     /**
@@ -188,6 +392,9 @@ public final class ShellDuckdbDataSqlUtil {
      * @return 处理结果
      */
     public static Object normalizeValue(DBColumn column, Object value) {
+        if (isCompoundValue(value)) {
+            return value;
+        }
         value = ShellDuckdbDataUtil.valueStandardization(value);
         if (value == null || value instanceof byte[]) {
             return value;
@@ -302,7 +509,16 @@ public final class ShellDuckdbDataSqlUtil {
         List<DuckdbCheck> checks = client.selectChecks(new DBCheckSelectParam(null, schema, tableName));
         List<DBForeignKey> foreignKeys = new ArrayList<>(
                 client.selectForeignKeys(new DBForeignKeySelectParam(null, schema, tableName)));
-        List<String> statements = DuckdbDdlUtil.tableCreateStatements(null, tableName, columns, checks, foreignKeys);
+        List<String> uniqueConstraintSql = new ArrayList<>(
+                client.uniqueConstraintDefinitions(schema, tableName, columns));
+        for (DBIndex index : client.selectIndexes(client.indexesParam(null, schema, tableName))) {
+            if (DuckdbDdlUtil.isUniqueConstraintIndex(index)) {
+                uniqueConstraintSql.add(DuckdbDdlUtil.uniqueConstraintDefinition(index));
+            }
+        }
+        List<String> uniqueConstraints = DuckdbDdlUtil.distinctConstraints(uniqueConstraintSql);
+        List<String> statements = DuckdbDdlUtil.tableCreateStatements(null, tableName, columns, checks,
+                foreignKeys, uniqueConstraints);
         return statements.stream()
                 .map(DuckdbDdlUtil::stripSemicolon)
                 .collect(java.util.stream.Collectors.joining(";\n"));
@@ -448,15 +664,38 @@ public final class ShellDuckdbDataSqlUtil {
     public static List<Map<String, Object>> selectRecordValues(ShellDuckdbClient client, String schema, String tableName,
                                                                List<? extends DuckdbColumn> columns,
                                                                long offset, int limit) {
-        DBRecordSelectParam<DuckdbColumn, DuckdbRecordPrimaryKey> param =
-                new DBRecordSelectParam<>(null, schema, tableName);
-        param.setColumns(new ArrayList<>(columns));
-        param.setStart(offset);
-        param.setLimit((long) limit);
-        param.setReadonly(true);
+        if (CollectionUtil.isEmpty(columns)) {
+            throw new IllegalArgumentException("Duckdb select columns are empty: " + tableName);
+        }
+        String sql = "SELECT * FROM " + DuckdbDdlUtil.qualified(schema, tableName);
+        if (limit > 0) {
+            sql += " LIMIT " + limit + " OFFSET " + Math.max(offset, 0L);
+        }
         List<Map<String, Object>> values = new ArrayList<>();
-        for (DuckdbRecord record : client.selectRecords(param)) {
-            values.add(record.getValues());
+        try {
+            java.sql.Connection connection = client.connection(null, schema);
+            try (java.sql.Statement statement = connection.createStatement();
+                 java.sql.ResultSet resultSet = statement.executeQuery(sql)) {
+                while (resultSet.next()) {
+                    Map<String, Object> record = new LinkedHashMap<>();
+                    for (DuckdbColumn column : columns) {
+                        Object value;
+                        try {
+                            value = resultSet.getObject(column.getName());
+                        } catch (Exception ex) {
+                            Integer position = column.getPosition();
+                            if (position == null || position < 1) {
+                                throw ex;
+                            }
+                            value = resultSet.getObject(position);
+                        }
+                        record.put(column.getName(), ShellDuckdbDataUtil.lobStandardization(value));
+                    }
+                    values.add(record);
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
         }
         return values;
     }

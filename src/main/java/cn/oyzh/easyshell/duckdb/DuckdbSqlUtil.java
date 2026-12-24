@@ -49,6 +49,75 @@ public final class DuckdbSqlUtil {
     }
 
     /**
+     * 将 SQL 中紧跟对象名的源 schema 限定替换为目标 schema。
+     * <p>
+     * 仅处理 SQL 标识符，跳过字符串、行注释和块注释，避免修改数据值。
+     *
+     * @param sql    SQL 语句
+     * @param source 源 schema
+     * @param target 目标 schema
+     * @return 替换后的 SQL
+     */
+    public static String replaceSchema(String sql, String source, String target) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(source) || StringUtil.isBlank(target)
+                || StringUtil.equalsIgnoreCase(source.trim(), target.trim())) {
+            return sql;
+        }
+        String sourceSchema = source.trim();
+        String targetToken = quoteIdentifier(target.trim());
+        StringBuilder result = new StringBuilder(sql.length());
+        int length = sql.length();
+        int index = 0;
+        while (index < length) {
+            char ch = sql.charAt(index);
+            if (ch == '\'') {
+                int end = skipQuoted(sql, index, '\'');
+                result.append(sql, index, end);
+                index = end;
+            } else if (ch == '-' && index + 1 < length && sql.charAt(index + 1) == '-') {
+                int end = sql.indexOf('\n', index);
+                end = end < 0 ? length : end;
+                result.append(sql, index, end);
+                index = end;
+            } else if (ch == '/' && index + 1 < length && sql.charAt(index + 1) == '*') {
+                int end = sql.indexOf("*/", index + 2);
+                end = end < 0 ? length : end + 2;
+                result.append(sql, index, end);
+                index = end;
+            } else if (ch == '"') {
+                int end = skipQuoted(sql, index, '"');
+                String identifier = unquoteIdentifier(sql.substring(index, end));
+                if (sourceSchema.equals(identifier) && followedByDot(sql, end)) {
+                    result.append(targetToken);
+                } else {
+                    result.append(sql, index, end);
+                }
+                index = end;
+            } else if (Character.isLetter(ch) || ch == '_') {
+                int end = index + 1;
+                while (end < length) {
+                    char next = sql.charAt(end);
+                    if (!Character.isLetterOrDigit(next) && next != '_' && next != '$') {
+                        break;
+                    }
+                    end++;
+                }
+                String identifier = sql.substring(index, end);
+                if (sourceSchema.equalsIgnoreCase(identifier) && followedByDot(sql, end)) {
+                    result.append(targetToken);
+                } else {
+                    result.append(identifier);
+                }
+                index = end;
+            } else {
+                result.append(ch);
+                index++;
+            }
+        }
+        return result.toString();
+    }
+
+    /**
      * 解析 CREATE VIEW 语句。
      *
      * @param sql SQL 语句
@@ -81,5 +150,32 @@ public final class DuckdbSqlUtil {
             return value.substring(1, value.length() - 1).replace("\"\"", "\"");
         }
         return value;
+    }
+
+    private static String quoteIdentifier(String identifier) {
+        return "\"" + identifier.replace("\"", "\"\"") + "\"";
+    }
+
+    private static boolean followedByDot(String sql, int offset) {
+        int index = offset;
+        while (index < sql.length() && Character.isWhitespace(sql.charAt(index))) {
+            index++;
+        }
+        return index < sql.length() && sql.charAt(index) == '.';
+    }
+
+    private static int skipQuoted(String sql, int start, char quote) {
+        int index = start + 1;
+        while (index < sql.length()) {
+            if (sql.charAt(index) == quote) {
+                if (index + 1 < sql.length() && sql.charAt(index + 1) == quote) {
+                    index += 2;
+                    continue;
+                }
+                return index + 1;
+            }
+            index++;
+        }
+        return sql.length();
     }
 }

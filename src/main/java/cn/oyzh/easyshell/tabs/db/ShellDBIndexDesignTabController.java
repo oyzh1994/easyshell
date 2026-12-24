@@ -222,6 +222,13 @@ public class ShellDBIndexDesignTabController extends RichTabController {
             if (!newData && !nameChanged && this.needDropBeforeSave(sqlList)) {
                 // 同名修改：多数数据库不支持直接改定义，仍由 DBClient 完成安全重建
                 this.target.client().rebuildIndex(this.index, indexName, definition);
+            } else if (!newData && nameChanged && this.getDialect() == DBDialect.DUCKDB) {
+                // DuckDB 没有 ALTER INDEX RENAME，设计页修改索引名按重命名处理：
+                // 重建新索引并删除旧索引，否则会残留旧索引且编辑器仍回显旧定义
+                this.target.client().rebuildIndex(this.index, indexName, definition);
+                ShellDBIndexEventUtil.renameIndex(this.target, this.index, indexName);
+                this.index.setName(indexName);
+                this.refreshIndexInfo(indexName);
             } else {
                 // 新建，或在定义里改成新名称：直接执行提交的定义
                 this.target.executeIndexSql(sqlList);
@@ -230,11 +237,9 @@ public class ShellDBIndexDesignTabController extends RichTabController {
             this.unsaved = false;
             // 更新新数据标志位
             this.newData = false;
-            // 仅在原对象本身被更新时同步本地信息；改名新建时保留原索引及其名称
-            if (newData || !nameChanged) {
-                if (StringUtil.isNotBlank(indexName)) {
-                    this.refreshIndexInfo(indexName);
-                }
+            // 仅在原对象本身被更新时同步本地信息；其它方言改名新建时保留原索引及其名称
+            if ((newData || !nameChanged) && StringUtil.isNotBlank(indexName)) {
+                this.refreshIndexInfo(indexName);
             }
             // 旧实现：直接刷新树节点，已改为由新增事件驱动（树视图统一订阅），原文注释保留待清理
 //            this.target.reloadIndexes();

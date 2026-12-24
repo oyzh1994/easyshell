@@ -125,17 +125,17 @@ public class DuckdbTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
                 }
             }
         }
-        if (foreignKeys != null) {
-            for (DBForeignKey foreignKey : foreignKeys) {
-                String definition = DuckdbDdlUtil.foreignKeyDefinition(foreignKey);
+        if (uniqueIndexes != null) {
+            for (DBIndex index : uniqueIndexes) {
+                String definition = DuckdbDdlUtil.uniqueConstraintDefinition(index);
                 if (definition != null) {
                     definitions.add(definition);
                 }
             }
         }
-        if (uniqueIndexes != null) {
-            for (DBIndex index : uniqueIndexes) {
-                String definition = DuckdbDdlUtil.uniqueConstraintDefinition(index);
+        if (foreignKeys != null) {
+            for (DBForeignKey foreignKey : foreignKeys) {
+                String definition = DuckdbDdlUtil.foreignKeyDefinition(foreignKey);
                 if (definition != null) {
                     definitions.add(definition);
                 }

@@ -9,8 +9,10 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -81,6 +83,293 @@ public final class DuckdbDdlUtil {
             text = text.substring(0, text.length() - 1).trim();
         }
         return text;
+    }
+
+    /**
+     * 将普通建索引 DDL 转为幂等形式；已经包含 IF NOT EXISTS 时原样返回。
+     *
+     * @param definition 索引 DDL
+     * @return 幂等索引 DDL
+     */
+    public static String withIndexIfNotExists(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return definition;
+        }
+        return definition.trim().replaceFirst(
+                "(?i)^(CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+)(?!IF\\s+NOT\\s+EXISTS)",
+                "$1IF NOT EXISTS ");
+    }
+
+    /**
+     * 规范化 CHECK 表达式，用于差异比较和 DDL 生成。
+     * <p>
+     * DuckDB 回读的约束文本通常比用户输入多一层表达式括号，例如
+     * {@code CHECK((id > 0))}。仅最外层括号成对包裹整个表达式时才移除，
+     * 避免破坏 {@code (a > 0) OR (b > 0)} 这类括号只包裹局部子句的表达式。
+     */
+    public static String normalizeCheckExpression(String clause) {
+        String text = stripSemicolon(clause).replaceAll("\\s+", " ").trim();
+        while (text.length() >= 2 && text.charAt(0) == '(' && text.charAt(text.length() - 1) == ')'
+                && outerParenthesesWrapAll(text)) {
+            text = text.substring(1, text.length() - 1).trim();
+        }
+        return text;
+    }
+
+    private static boolean outerParenthesesWrapAll(String text) {
+        int depth = 0;
+        boolean inString = false;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch == '\'') {
+                // DuckDB/SQL 字符串中的两个单引号表示转义引号，不能按字符串结束处理。
+                if (inString && i + 1 < text.length() && text.charAt(i + 1) == '\'') {
+                    i++;
+                } else {
+                    inString = !inString;
+                }
+                continue;
+            }
+            if (inString) {
+                continue;
+            }
+            if (ch == '(') {
+                depth++;
+            } else if (ch == ')') {
+                depth--;
+                if (depth == 0 && i != text.length() - 1) {
+                    return false;
+                }
+                if (depth < 0) {
+                    return false;
+                }
+            }
+        }
+        return !inString && depth == 0;
+    }
+
+    /**
+     * 从 DuckDB 完整 CREATE TRIGGER 语句中提取触发动作主体。
+     * <p>
+     * DuckDB 触发器动作是单条 SQL，目录 SQL 形如：
+     * {@code CREATE TRIGGER ... ON t [REFERENCING ...] FOR EACH STATEMENT INSERT ...;}。
+     * 表设计器只编辑动作部分，因此按 FOR EACH 子句之后截取；无法识别时退回整段文本。
+     *
+     * @param createSql 完整触发器 SQL
+     * @return 触发动作主体
+     */
+    public static String extractTriggerBody(String createSql) {
+        String text = stripSemicolon(createSql);
+        if (StringUtil.isBlank(text)) {
+            return "";
+        }
+        java.util.regex.Matcher matcher = Pattern.compile(
+                "(?is)\\bFOR\\s+EACH\\s+(?:ROW|STATEMENT)\\b\\s*(.*)$").matcher(text);
+        if (matcher.find()) {
+            return stripSemicolon(matcher.group(1));
+        }
+        return text;
+    }
+
+    /**
+     * 生成 DuckDB 触发器 DDL。
+     * <p>
+     * DuckDB 2.0 不支持模式限定的触发器名称（表名可以限定），执行前由连接切换到对应 schema。
+     * 表格设计器当前生成语句级触发器；从目录回读且未修改的行级触发器会保留原始 CREATE SQL。
+     *
+     * @param trigger   触发器
+     * @param schema    模式
+     * @param tableName 表名
+     * @return DDL；信息不完整时返回 null
+     */
+    public static String triggerDefinition(DBTrigger trigger, String schema, String tableName) {
+        if (trigger == null || StringUtil.isBlank(trigger.getName()) || StringUtil.isBlank(tableName)) {
+            return null;
+        }
+        String body = StringUtil.blankToDefault(trigger.getDefinition(), "").trim();
+        if (StringUtil.isBlank(body)) {
+            return null;
+        }
+        // 高级编辑器/历史数据可能直接保存了完整 CREATE TRIGGER，避免再次包裹头部。
+        if (body.regionMatches(true, 0, "CREATE", 0, 6)
+                && Pattern.compile("(?is)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?TRIGGER\\b").matcher(body).find()) {
+            return stripSemicolon(body) + ";";
+        }
+        String policy = normalizeTriggerPolicy(trigger.getPolicy());
+        String storedDefinition = trigger.getCreateDefinition();
+        String orientation = extractTriggerOrientation(storedDefinition);
+        String referencing = "";
+        String updateColumns = "";
+        // REFERENCING 过渡表和 UPDATE OF 列清单与触发事件绑定。用户切换事件后不能盲目沿用，
+        // 例如 INSERT 触发器不能保留 OLD TABLE，DELETE 触发器也不能保留 NEW TABLE。
+        if (StringUtil.isNotBlank(storedDefinition)
+                && policy.equalsIgnoreCase(extractTriggerBasePolicy(storedDefinition))) {
+            referencing = extractTriggerReferencing(storedDefinition);
+            if ("UPDATE".equals(policy.substring(policy.lastIndexOf(' ') + 1))) {
+                updateColumns = extractTriggerUpdateColumns(storedDefinition);
+            }
+        }
+        StringBuilder sql = new StringBuilder()
+                .append("CREATE TRIGGER ").append(quote(trigger.getName())).append('\n')
+                .append(policy);
+        if (StringUtil.isNotBlank(updateColumns)) {
+            sql.append(' ').append(updateColumns);
+        }
+        sql.append(" ON ").append(qualified(schema, tableName));
+        if (StringUtil.isNotBlank(referencing)) {
+            sql.append('\n').append(referencing);
+        }
+        sql.append("\nFOR EACH ").append(orientation).append('\n')
+                .append(stripSemicolon(body)).append(';');
+        return sql.toString();
+    }
+
+    /**
+     * 提取触发器 FOR EACH 粒度，无法识别时按语句级处理。
+     */
+    public static String extractTriggerOrientation(String createSql) {
+        if (StringUtil.isBlank(createSql)) {
+            return "STATEMENT";
+        }
+        java.util.regex.Matcher matcher = Pattern.compile(
+                "(?is)\\bFOR\\s+EACH\\s+(ROW|STATEMENT)\\b").matcher(createSql);
+        return matcher.find() ? matcher.group(1).toUpperCase(Locale.ROOT) : "STATEMENT";
+    }
+
+    /**
+     * 提取 REFERENCING 过渡表声明（含 REFERENCING 关键字）。
+     */
+    public static String extractTriggerReferencing(String createSql) {
+        if (StringUtil.isBlank(createSql)) {
+            return "";
+        }
+        java.util.regex.Matcher matcher = Pattern.compile(
+                "(?is)\\b(REFERENCING\\s+.*?)\\s+FOR\\s+EACH\\s+(?:ROW|STATEMENT)\\b").matcher(createSql);
+        return matcher.find() ? normalizeHeaderFragment(matcher.group(1)) : "";
+    }
+
+    /**
+     * 提取 UPDATE OF 列清单片段（含 OF 关键字）。
+     */
+    public static String extractTriggerUpdateColumns(String createSql) {
+        if (StringUtil.isBlank(createSql)) {
+            return "";
+        }
+        java.util.regex.Matcher matcher = Pattern.compile(
+                "(?is)\\b(?:BEFORE|AFTER)\\s+UPDATE\\s+(OF\\s+.*?)\\s+ON\\b").matcher(createSql);
+        return matcher.find() ? normalizeHeaderFragment(matcher.group(1)) : "";
+    }
+
+    /**
+     * 提取原始触发器的“时机 + 基础事件”，忽略 UPDATE OF 列清单。
+     */
+    public static String extractTriggerBasePolicy(String createSql) {
+        if (StringUtil.isBlank(createSql)) {
+            return "";
+        }
+        java.util.regex.Matcher matcher = Pattern.compile(
+                "(?is)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?TRIGGER\\s+.*?"
+                        + "\\b(BEFORE|AFTER)\\s+(INSERT|UPDATE|DELETE)\\b").matcher(createSql);
+        return matcher.find()
+                ? (matcher.group(1) + " " + matcher.group(2)).toUpperCase(Locale.ROOT)
+                : "";
+    }
+
+    private static String normalizeHeaderFragment(String fragment) {
+        return StringUtil.isBlank(fragment) ? "" : fragment.replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * 生成已存在表保存时的触发器增量 DDL。
+     * <p>
+     * DuckDB 不支持触发器重命名或在线替换定义，变更统一先 DROP IF EXISTS 再 CREATE。
+     *
+     * @param schema    schema
+     * @param tableName 当前表名
+     * @param triggers  设计页触发器集合
+     * @return SQL 列表
+     */
+    public static List<String> triggerDiffStatements(String schema, String tableName,
+                                                     List<? extends DBTrigger> triggers) {
+        List<String> statements = new ArrayList<>();
+        if (CollectionUtil.isEmpty(triggers)) {
+            return statements;
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null) {
+                continue;
+            }
+            String currentTable = StringUtil.blankToDefault(trigger.getTableName(), tableName);
+            String oldName = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
+            if (trigger.isDeleted()) {
+                appendDropTrigger(statements, schema, currentTable, oldName);
+                continue;
+            }
+            boolean changed = trigger.isCreated() || trigger.isNameChanged() || trigger.isPolicyChanged()
+                    || trigger.isDefinitionChanged() || trigger.isTableNameChanged();
+            if (!changed) {
+                continue;
+            }
+            if (!trigger.isCreated()) {
+                appendDropTrigger(statements, schema, currentTable, oldName);
+            }
+            trigger.setSchema(schema);
+            trigger.setTableName(currentTable);
+            String ddl = triggerDefinition(trigger, schema, currentTable);
+            if (StringUtil.isNotBlank(ddl)) {
+                statements.add(stripSemicolon(ddl));
+            }
+        }
+        return statements;
+    }
+
+    /**
+     * 生成整表重建后恢复全部未删除触发器的 DDL。
+     */
+    public static List<String> triggerCreateStatements(String schema, String tableName,
+                                                       List<? extends DBTrigger> triggers) {
+        List<String> statements = new ArrayList<>();
+        if (CollectionUtil.isEmpty(triggers)) {
+            return statements;
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null || trigger.isDeleted()) {
+                continue;
+            }
+            trigger.setSchema(schema);
+            trigger.setTableName(tableName);
+            String ddl = triggerDefinition(trigger, schema, tableName);
+            if (StringUtil.isNotBlank(ddl)) {
+                statements.add(stripSemicolon(ddl));
+            }
+        }
+        return statements;
+    }
+
+    /**
+     * 追加删除触发器语句。DuckDB 触发器名不能带 schema，表名可以带 schema。
+     */
+    public static void appendDropTrigger(List<String> statements, String schema, String tableName,
+                                         String triggerName) {
+        if (statements == null || StringUtil.isBlank(triggerName) || StringUtil.isBlank(tableName)) {
+            return;
+        }
+        statements.add("DROP TRIGGER IF EXISTS " + quote(triggerName)
+                + " ON " + qualified(schema, tableName));
+    }
+
+    /**
+     * 规范化触发器策略为 DuckDB 支持的“时机 + 事件”。
+     *
+     * @param policy 原始策略
+     * @return 大写策略
+     */
+    public static String normalizeTriggerPolicy(String policy) {
+        String value = StringUtil.blankToDefault(policy, "").trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
+        if (!value.matches("(BEFORE|AFTER) (INSERT|UPDATE|DELETE)")) {
+            throw new IllegalArgumentException("DuckDB trigger policy is unsupported: " + policy);
+        }
+        return value;
     }
 
     /**
@@ -282,7 +571,7 @@ public final class DuckdbDdlUtil {
         if (check == null || StringUtil.isBlank(check.getClause())) {
             return null;
         }
-        return "CHECK (" + stripSemicolon(check.getClause()) + ")";
+        return "CHECK (" + normalizeCheckExpression(check.getClause()) + ")";
     }
 
     /**
@@ -312,6 +601,8 @@ public final class DuckdbDdlUtil {
             return null;
         }
         String refSchema = StringUtil.blankToDefault(foreignKey.getReferencedDatabase(), defaultSchema);
+        // 注意：DuckDB 2.0 会忽略外键 CONSTRAINT 名称，且不支持在线重命名/删除外键约束；
+        // 因此这里不输出 CONSTRAINT 名称，避免界面误以为自定义名称可以落库。
         StringBuilder sql = new StringBuilder("FOREIGN KEY (");
         sql.append(String.join(", ", columns.stream().map(DuckdbDdlUtil::quote).toList()));
         sql.append(") REFERENCES ").append(qualified(refSchema, refTable))
@@ -358,12 +649,29 @@ public final class DuckdbDdlUtil {
      * 索引定义（schema 限定）
      */
     public static String indexDefinition(DBIndex index, String schema, String defaultTableName) {
+        return indexDefinition(index, schema, defaultTableName, true);
+    }
+
+    /**
+     * 按设计页当前的名称、唯一性和索引列重新生成定义，不使用从数据库回读的旧 DDL。
+     * <p>
+     * 表设计页改名/改列后，对象上的 {@code definition} 往往仍是旧索引名和旧列；
+     * 若继续优先使用它，保存时会按旧名重建，表现为“改名不生效”。
+     */
+    public static String structuredIndexDefinition(DBIndex index, String schema, String defaultTableName) {
+        return indexDefinition(index, schema, defaultTableName, false);
+    }
+
+    private static String indexDefinition(DBIndex index, String schema, String defaultTableName,
+                                          boolean useStoredDefinition) {
         if (index == null || index.isDeleted()) {
             return null;
         }
-        String definition = index.getDefinition();
-        if (StringUtil.isNotBlank(definition)) {
-            return stripSemicolon(definition) + ";";
+        if (useStoredDefinition) {
+            String definition = index.getDefinition();
+            if (StringUtil.isNotBlank(definition)) {
+                return withIndexIfNotExists(stripSemicolon(definition)) + ";";
+            }
         }
         if (index.isInvalid()) {
             return null;
@@ -376,13 +684,13 @@ public final class DuckdbDdlUtil {
         if (index.isUnique()) {
             sql.append("UNIQUE ");
         }
-        sql.append("INDEX ").append(quote(index.getName())).append(" ON ")
+        sql.append("INDEX IF NOT EXISTS ").append(quote(index.getName())).append(" ON ")
                 .append(qualified(schema, table)).append(" (");
         List<String> parts = new ArrayList<>();
         if (index.getColumns() != null) {
             for (DBIndexColumn column : index.getColumns()) {
                 if (column != null && StringUtil.isNotBlank(column.getColumnName())) {
-                    parts.add(column.getColumnName());
+                    parts.add(indexExpression(column.getColumnName()));
                 }
             }
         }
@@ -391,17 +699,123 @@ public final class DuckdbDdlUtil {
     }
 
     /**
-     * 唯一约束索引（DuckDB 通过唯一索引表达，不在建表时内联）
+     * 规范化索引表达式：普通列名补双引号，复杂表达式保持原样。
+     * <p>
+     * DuckDB {@code duckdb_indexes().expressions} 中的普通列可能已经带引号；直接再次拼接
+     * 会把引号作为列名的一部分，因此先解开整体引号再统一包装。
      */
-    public static boolean isUniqueConstraintIndex(DBIndex index) {
-        return false;
+    public static String indexExpression(String expression) {
+        if (StringUtil.isBlank(expression)) {
+            return expression;
+        }
+        String value = expression.trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            value = value.substring(1, value.length() - 1).replace("\"\"", "\"");
+        }
+        if (value.matches("[A-Za-z_][A-Za-z0-9_$]*")) {
+            return quote(value);
+        }
+        return expression.trim();
     }
 
     /**
-     * 唯一约束定义
+     * 判断唯一索引是否应输出为表级 UNIQUE 约束。
+     * <p>
+     * DuckDB 外键引用列必须具有主键或 UNIQUE 约束；仅创建唯一索引不能保证自引用外键建立成功，
+     * 因此带列定义的唯一索引统一内联为 UNIQUE 约束。
+     */
+    public static boolean isUniqueConstraintIndex(DBIndex index) {
+        return index != null && !index.isDeleted() && !index.isInvalid() && index.isUnique()
+                && StringUtil.isNotBlank(index.getName())
+                && CollectionUtil.isNotEmpty(index.getColumns())
+                && index.getColumns().stream().allMatch(column -> column != null
+                        && isSimpleColumnExpression(column.getColumnName()));
+    }
+
+    private static boolean isSimpleColumnExpression(String expression) {
+        if (StringUtil.isBlank(expression)) {
+            return false;
+        }
+        String value = expression.trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            value = value.substring(1, value.length() - 1).replace("\"\"", "\"");
+        }
+        return value.matches("[A-Za-z_][A-Za-z0-9_$]*");
+    }
+
+    /**
+     * 唯一索引对应的表级 UNIQUE 约束定义。
      */
     public static String uniqueConstraintDefinition(DBIndex index) {
-        return indexDefinition(index, index == null ? null : index.getTableName());
+        if (!isUniqueConstraintIndex(index)) {
+            return null;
+        }
+        List<String> columns = new ArrayList<>();
+        for (DBIndexColumn column : index.getColumns()) {
+            if (column != null && StringUtil.isNotBlank(column.getColumnName())) {
+                columns.add(indexExpression(column.getColumnName()));
+            }
+        }
+        if (columns.isEmpty()) {
+            return null;
+        }
+        return "UNIQUE (" + String.join(", ", columns) + ")";
+    }
+
+    /**
+     * 对原始表级约束按规范化文本去重，并忽略空值。
+     *
+     * @param constraints 约束文本
+     * @return 去重后的约束
+     */
+    public static List<String> distinctConstraints(Collection<String> constraints) {
+        List<String> definitions = new ArrayList<>();
+        if (constraints == null) {
+            return definitions;
+        }
+        for (String constraint : constraints) {
+            if (StringUtil.isNotBlank(constraint)) {
+                String normalized = constraint.trim();
+                if (!containsConstraint(definitions, normalized)) {
+                    definitions.add(normalized);
+                }
+            }
+        }
+        return definitions;
+    }
+
+    /**
+     * 汇总唯一索引为表级 UNIQUE 约束，并按列清单去重。
+     *
+     * @param indexes 索引列表
+     * @return UNIQUE 约束定义列表
+     */
+    public static List<String> uniqueConstraintDefinitions(Collection<? extends DBIndex> indexes) {
+        List<String> definitions = new ArrayList<>();
+        if (indexes == null) {
+            return definitions;
+        }
+        for (DBIndex index : indexes) {
+            String definition = uniqueConstraintDefinition(index);
+            if (StringUtil.isNotBlank(definition) && !containsConstraint(definitions, definition)) {
+                definitions.add(definition);
+            }
+        }
+        return definitions;
+    }
+
+    private static boolean containsConstraint(List<String> definitions, String definition) {
+        String normalized = normalizeConstraintDefinition(definition);
+        for (String existing : definitions) {
+            if (normalizeConstraintDefinition(existing).equals(normalized)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizeConstraintDefinition(String definition) {
+        return definition == null ? "" : definition.replaceAll("\\s+", " ").trim().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -451,6 +865,17 @@ public final class DuckdbDdlUtil {
                                                      List<? extends DBColumn> columns,
                                                      List<? extends DBCheck> checks,
                                                      List<? extends DBForeignKey> foreignKeys) {
+        return tableCreateStatements(schema, tableName, columns, checks, foreignKeys, null);
+    }
+
+    /**
+     * 表创建语句：序列、建表（可附加表级约束，如从数据库回读的 UNIQUE 约束）
+     */
+    public static List<String> tableCreateStatements(String schema, String tableName,
+                                                     List<? extends DBColumn> columns,
+                                                     List<? extends DBCheck> checks,
+                                                     List<? extends DBForeignKey> foreignKeys,
+                                                     List<String> tableConstraints) {
         requireName(tableName);
         List<DBColumn> effective = effectiveColumns(columns);
         if (effective.isEmpty()) {
@@ -482,6 +907,17 @@ public final class DuckdbDdlUtil {
                     String def = checkDefinition(check);
                     if (def != null) {
                         definitions.add(def);
+                    }
+                }
+            }
+        }
+        if (tableConstraints != null) {
+            for (String constraint : tableConstraints) {
+                if (StringUtil.isNotBlank(constraint)) {
+                    String normalized = constraint.trim();
+                    if (definitions.stream().noneMatch(existing ->
+                            normalizeConstraintDefinition(existing).equals(normalizeConstraintDefinition(normalized)))) {
+                        definitions.add(normalized);
                     }
                 }
             }
@@ -536,17 +972,22 @@ public final class DuckdbDdlUtil {
             if (column.isCreated() && (column.isPrimaryKey() || column.isAutoIncrement())) {
                 return true;
             }
-            if (!column.isCreated() && column.isColumnChanged()) {
+            if (!column.isCreated() && (column.isColumnChanged()
+                    || column.isGeneratedChanged() || column.isGeneratedExpressionChanged()
+                    || column.isAutoIncrementChanged() || column.isPrimaryKeyChanged())) {
                 if (column.isTypeChanged() || column.isSizeChanged() || column.isDigitsChanged()
                         || column.isNullableChanged() || column.isDefaultValueChanged()
-                        || column.isGenerated()) {
+                        || column.isGeneratedChanged() || column.isGeneratedExpressionChanged()
+                        || column.isAutoIncrementChanged() || column.isPrimaryKeyChanged()) {
                     return true;
                 }
             }
         }
         if (param.hasCheck()) {
             for (DBCheck check : param.getChecks()) {
-                if (check != null && !check.isDeleted() && (check.isCreated() || check.isChanged())) {
+                // DuckDB 的 CHECK 名称由引擎自动生成且不能 RENAME，名称变化不触发重建；
+                // 只有新增、删除或约束表达式变化才需要重建表。
+                if (check != null && (check.isDeleted() || check.isCreated() || check.isClauseChanged())) {
                     return true;
                 }
             }
@@ -554,6 +995,15 @@ public final class DuckdbDdlUtil {
         if (param.hasForeignKey()) {
             for (DBForeignKey fk : param.getForeignKeys()) {
                 if (fk != null && (fk.isDeleted() || fk.isChanged() || fk.isCreated())) {
+                    return true;
+                }
+            }
+        }
+        if (param.hasIndex()) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index != null && (index.isDeleted() || index.isCreated() || index.isChanged()
+                        || index.isNameChanged() || index.isUniqueChanged()
+                        || index.isColumnsChanged() || index.isDefinitionChanged())) {
                     return true;
                 }
             }

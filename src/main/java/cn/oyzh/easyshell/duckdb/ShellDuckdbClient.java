@@ -6,6 +6,8 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
@@ -542,9 +544,21 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         List<DuckdbColumn> columns = this.selectColumns(new DBColumnSelectParam(null, schema, name));
         List<DuckdbCheck> checks = this.selectChecks(new DBCheckSelectParam(null, schema, name));
         List<DuckdbForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(null, schema, name));
-        List<String> statements = new ArrayList<>(DuckdbDdlUtil.tableCreateStatements(schema, name, columns, checks, foreignKeys));
+        List<DuckdbIndex> indexes = this.selectIndexes(this.indexesParam(null, schema, name));
+        List<String> uniqueConstraintSql = new ArrayList<>(this.uniqueConstraintDefinitions(schema, name, columns));
+        for (DuckdbIndex index : indexes) {
+            if (DuckdbDdlUtil.isUniqueConstraintIndex(index)) {
+                uniqueConstraintSql.add(DuckdbDdlUtil.uniqueConstraintDefinition(index));
+            }
+        }
+        List<String> uniqueConstraints = DuckdbDdlUtil.distinctConstraints(uniqueConstraintSql);
+        List<String> statements = new ArrayList<>(DuckdbDdlUtil.tableCreateStatements(schema, name, columns, checks,
+                foreignKeys, uniqueConstraints));
         statements.addAll(DuckdbDdlUtil.commentStatements(schema, name, table.getComment(), columns));
-        for (DuckdbIndex index : this.<DuckdbIndex>selectIndexes(this.indexesParam(null, schema, name))) {
+        for (DuckdbIndex index : indexes) {
+            if (DuckdbDdlUtil.isUniqueConstraintIndex(index)) {
+                continue;
+            }
             String sql = this.selectIndexDefinition(index);
             if (StringUtil.isNotBlank(sql)) {
                 statements.add(DuckdbDdlUtil.stripSemicolon(sql) + ";");
@@ -835,14 +849,33 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             return StringUtil.isBlank(def) ? null : DuckdbDdlUtil.stripSemicolon(def) + ";";
         }
         String schema = this.schemaName(object.getDbName(), object.getSchema());
-        String sql = "SELECT sql FROM duckdb_indexes() WHERE database_name = current_database() "
-                + "AND schema_name = ? AND index_name = ?";
+        String sql = "SELECT table_name, is_unique, expressions, sql FROM duckdb_indexes() "
+                + "WHERE database_name = current_database() AND schema_name = ? AND index_name = ?";
         try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
             ps.setString(1, schema);
             ps.setString(2, object.getName());
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next() && StringUtil.isNotBlank(rs.getString(1))) {
-                    return DuckdbDdlUtil.stripSemicolon(rs.getString(1)) + ";";
+                if (rs.next()) {
+                    String definition = rs.getString("sql");
+                    if (StringUtil.isNotBlank(definition)) {
+                        return DuckdbDdlUtil.stripSemicolon(definition) + ";";
+                    }
+                    // sql 列为空时按元数据重建定义，避免重命名时因取不到定义而失败
+                    String tableName = rs.getString("table_name");
+                    if (StringUtil.isBlank(tableName)) {
+                        tableName = object.getTableName();
+                    }
+                    DuckdbIndex index = new DuckdbIndex(object.getName());
+                    index.setDbName(object.getDbName());
+                    index.setSchema(schema);
+                    index.setTableName(tableName);
+                    index.setUnique(rs.getBoolean("is_unique"));
+                    List<DBIndexColumn> columns = new ArrayList<>();
+                    for (String expression : readExpressions(rs.getObject("expressions"))) {
+                        columns.add(new DBIndexColumn(expression));
+                    }
+                    index.setColumns(columns);
+                    return DuckdbDdlUtil.indexDefinition(index, schema, tableName);
                 }
             }
         } catch (Exception ex) {
@@ -864,6 +897,19 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         }
         String schema = this.schemaName(index.getDbName(), index.getSchema());
         this.executeSqlSimple(null, schema, "DROP INDEX IF EXISTS " + DuckdbDdlUtil.qualified(schema, index.getName()));
+    }
+
+    @Override
+    public void rebuildIndex(DBIndex index, String newName, String definition) {
+        this.checkWritable();
+        String targetDefinition = definition;
+        if (StringUtil.isNotBlank(newName) && StringUtil.isNotBlank(targetDefinition)) {
+            // 调用方可能传入从库中回读的旧 CREATE INDEX 文本；统一按目标名改写，避免改名不生效。
+            targetDefinition = ShellIndexHelper.renameDefinition(targetDefinition, newName);
+        }
+        // DuckDB 不支持 ALTER INDEX RENAME；同一列组合上存在索引时先建新索引也可能失败，
+        // 因此统一走「先删旧索引 -> 按新定义创建 -> 失败用旧定义恢复」的安全重建顺序。
+        ShellDdlHelper.rebuildIndexDropFirst(this, index, targetDefinition);
     }
 
     @Override
@@ -894,13 +940,14 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
     @Override
     public <T extends DBCheck> List<T> selectChecks(DBCheckSelectParam param) {
         String schema = this.scopeSchema(param);
-        StringBuilder sql = new StringBuilder("SELECT table_name, constraint_text FROM duckdb_constraints() "
+        StringBuilder sql = new StringBuilder("SELECT table_name, constraint_name, constraint_text FROM duckdb_constraints() "
                 + "WHERE database_name = current_database() AND schema_name = ? AND constraint_type = 'CHECK'");
         if (StringUtil.isNotBlank(param.getTableName())) {
             sql.append(" AND table_name = ?");
         }
         sql.append(" ORDER BY table_name, constraint_index");
         List<T> checks = new ArrayList<>();
+        Map<String, Set<String>> usedNames = new HashMap<>();
         try (PreparedStatement ps = this.connection().prepareStatement(sql.toString())) {
             ps.setString(1, schema);
             if (StringUtil.isNotBlank(param.getTableName())) {
@@ -909,7 +956,17 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String tableName = rs.getString("table_name");
-                    DuckdbCheck check = new DuckdbCheck(tableName + "_check");
+                    // DuckDB 会忽略用户自定义的 CHECK 约束名并自动生成（如表名_列名_check），
+                    // 且同一列上存在多个 CHECK 时引擎返回的名称也会重复；这里读取引擎实际名称并为重名补齐序号。
+                    String constraintName = rs.getString("constraint_name");
+                    String baseName = StringUtil.isNotBlank(constraintName) ? constraintName.trim()
+                            : tableName + "_check";
+                    Set<String> used = usedNames.computeIfAbsent(tableName.toLowerCase(Locale.ROOT), k -> new HashSet<>());
+                    String name = baseName;
+                    for (int seq = 2; !used.add(name.toLowerCase(Locale.ROOT)); seq++) {
+                        name = baseName + "_" + seq;
+                    }
+                    DuckdbCheck check = new DuckdbCheck(name);
                     check.setDbName(param.getDbName());
                     check.setSchema(schema);
                     check.setTableName(tableName);
@@ -944,7 +1001,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             }
             return all;
         }
-        sql = "SELECT table_name, constraint_column_names, referenced_table, referenced_column_names, constraint_text "
+        sql = "SELECT table_name, constraint_name, constraint_column_names, referenced_table, referenced_column_names, constraint_text "
                 + "FROM duckdb_constraints() WHERE database_name = current_database() AND schema_name = ? "
                 + "AND constraint_type = 'FOREIGN KEY' AND table_name = ? ORDER BY constraint_index";
         List<T> foreignKeys = new ArrayList<>();
@@ -960,7 +1017,9 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                     fk.setDbName(param.getDbName());
                     fk.setSchema(schema);
                     fk.setTableName(tableName);
-                    fk.setName(tableName + "_" + (columns.isEmpty() ? "fk" : columns.get(0)) + "_fkey");
+                    String constraintName = rs.getString("constraint_name");
+                    fk.setName(StringUtil.isNotBlank(constraintName) ? constraintName
+                            : tableName + "_" + (columns.isEmpty() ? "fk" : columns.get(0)) + "_fkey");
                     fk.setColumns(columns);
                     fk.setReferencedTable(rs.getString("referenced_table"));
                     fk.setReferencedColumns(refColumns);
@@ -1061,7 +1120,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                     quoted = !quoted;
                 }
             } else if (c == ',' && !quoted) {
-                String item = current.toString().trim();
+                String item = unquoteIndexExpression(current.toString().trim());
                 if (!item.isEmpty()) {
                     list.add(item);
                 }
@@ -1070,12 +1129,34 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                 current.append(c);
             }
         }
-        String item = current.toString().trim();
+        String item = unquoteIndexExpression(current.toString().trim());
         if (!item.isEmpty()) {
             list.add(item);
         }
         return list;
     }
+
+    /**
+     * 去掉索引表达式外层多余的标识符引号（如 DuckDB 返回的 "name" -> name），
+     * 复杂表达式（函数/运算）保持原样。
+     *
+     * @param expression 索引表达式
+     * @return 规整后的表达式
+     */
+    private static String unquoteIndexExpression(String expression) {
+        if (expression == null) {
+            return "";
+        }
+        String item = expression.trim();
+        if (item.length() >= 2 && item.startsWith("\"") && item.endsWith("\"")) {
+            String inner = item.substring(1, item.length() - 1);
+            if (inner.matches("[A-Za-z_][A-Za-z0-9_$]*")) {
+                return inner;
+            }
+        }
+        return item;
+    }
+
     private static String unquoteIdentifier(String value) {
         String item = value.trim();
         if (item.length() >= 2 && item.startsWith("\"") && item.endsWith("\"")) {
@@ -1086,7 +1167,73 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
 
     @Override
     public <T extends DBTrigger> List<T> selectTriggers(DBTriggerSelectParam param) {
-        return List.of();
+        String schema = this.scopeSchema(param);
+        StringBuilder sql = new StringBuilder("SELECT trigger_name, table_name, action_timing, event_manipulation, "
+                + "for_each, sql, comment FROM duckdb_triggers() "
+                + "WHERE database_name = current_database() AND schema_name = ?");
+        if (StringUtil.isNotBlank(param.getTableName())) {
+            sql.append(" AND table_name = ?");
+        }
+        if (StringUtil.isNotBlank(param.getTriggerName())) {
+            sql.append(" AND trigger_name = ?");
+        }
+        sql.append(" ORDER BY table_name, trigger_name");
+        List<T> triggers = new ArrayList<>();
+        try (PreparedStatement ps = this.connection().prepareStatement(sql.toString())) {
+            int index = 1;
+            ps.setString(index++, schema);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                ps.setString(index++, param.getTableName());
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                ps.setString(index, param.getTriggerName());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String createSql = rs.getString("sql");
+                    DuckdbTrigger trigger = new DuckdbTrigger(rs.getString("trigger_name"));
+                    trigger.setDbName(param.getDbName());
+                    trigger.setSchema(schema);
+                    trigger.setTableName(rs.getString("table_name"));
+                    trigger.setPolicy(rs.getString("action_timing") + " " + rs.getString("event_manipulation"));
+                    trigger.setDefinition(DuckdbDdlUtil.extractTriggerBody(createSql));
+                    trigger.setCreateDefinition(DuckdbDdlUtil.stripSemicolon(createSql) + ";");
+                    if (!param.isFull()) {
+                        trigger.setDefinition(null);
+                        trigger.setOriginalDefinition(null);
+                        trigger.setCreateDefinition(null);
+                    }
+                    triggers.add((T) trigger);
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        return triggers;
+    }
+
+    @Override
+    public void dropTrigger(DBTrigger trigger) {
+        this.checkWritable();
+        if (trigger == null || StringUtil.isBlank(trigger.getName())) {
+            return;
+        }
+        String schema = this.schemaName(trigger.getDbName(), trigger.getSchema());
+        String tableName = trigger.getTableName();
+        if (StringUtil.isBlank(tableName)) {
+            DBTrigger found = this.selectTriggers(new DBTriggerSelectParam(
+                    trigger.getDbName(), schema, trigger.getName())).stream().findFirst().orElse(null);
+            if (found != null) {
+                tableName = found.getTableName();
+            }
+        }
+        if (StringUtil.isBlank(tableName)) {
+            throw new ShellException("DuckDB trigger table name is required: " + trigger.getName());
+        }
+        // DuckDB 触发器名不能带 schema 限定，但 ON 后的表名可以使用 schema 限定；连接会切换到对应 schema。
+        String sql = "DROP TRIGGER IF EXISTS " + DuckdbDdlUtil.quote(trigger.getName())
+                + " ON " + DuckdbDdlUtil.qualified(schema, tableName);
+        this.executeSqlSimple(trigger.getDbName(), schema, sql);
     }
 
     // ===== 序列 =====
@@ -1198,6 +1345,9 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
     private record SequenceColumn(String table, String column, String defaultValue) {
     }
 
+    private record SequenceTrigger(String name, String tableName, String createDefinition) {
+    }
+
     private BigInteger sequenceNextStart(String schema, String sequenceName) {
         return this.sequenceNextStart(schema, sequenceName, null);
     }
@@ -1245,17 +1395,29 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         return list;
     }
 
-    private String rewriteSequenceDefault(String defaultValue, String oldName, String newSchema, String newName) {
-        if (StringUtil.isBlank(defaultValue)) {
+    private List<SequenceTrigger> sequenceTriggers(String schema, String sequenceName) {
+        List<SequenceTrigger> list = new ArrayList<>();
+        List<DBTrigger> triggers = this.selectTriggers(new DBTriggerSelectParam(null, schema, null));
+        for (DBTrigger trigger : triggers) {
+            String createDefinition = trigger.getCreateDefinition();
+            if (this.rewriteSequenceReference(createDefinition, sequenceName, schema, sequenceName) != null) {
+                list.add(new SequenceTrigger(trigger.getName(), trigger.getTableName(), createDefinition));
+            }
+        }
+        return list;
+    }
+
+    private String rewriteSequenceReference(String text, String oldName, String newSchema, String newName) {
+        if (StringUtil.isBlank(text)) {
             return null;
         }
-        java.util.regex.Matcher matcher = java.util.regex.Pattern
-                .compile("nextval\\s*\\(\\s*'((?:[^']|'')*)'\\s*\\)", java.util.regex.Pattern.CASE_INSENSITIVE)
-                .matcher(defaultValue);
-        StringBuilder builder = new StringBuilder();
+        Pattern nextvalPattern = Pattern.compile(
+                "nextval\\s*\\(\\s*'((?:[^']|'')*)'\\s*\\)", Pattern.CASE_INSENSITIVE);
+        Matcher nextvalMatcher = nextvalPattern.matcher(text);
         boolean changed = false;
-        while (matcher.find()) {
-            String ref = matcher.group(1).replace("\"", "").trim();
+        StringBuilder builder = new StringBuilder();
+        while (nextvalMatcher.find()) {
+            String ref = nextvalMatcher.group(1).replace("\"", "").trim();
             String leaf = ref;
             int dot = ref.lastIndexOf('.');
             if (dot >= 0) {
@@ -1265,14 +1427,18 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                 continue;
             }
             String replacement = "nextval('" + sequenceLiteral(newSchema, newName) + "')";
-            matcher.appendReplacement(builder, java.util.regex.Matcher.quoteReplacement(replacement));
+            nextvalMatcher.appendReplacement(builder, Matcher.quoteReplacement(replacement));
             changed = true;
         }
+        nextvalMatcher.appendTail(builder);
         if (!changed) {
             return null;
         }
-        matcher.appendTail(builder);
         return builder.toString();
+    }
+
+    private String rewriteSequenceDefault(String defaultValue, String oldName, String newSchema, String newName) {
+        return this.rewriteSequenceReference(defaultValue, oldName, newSchema, newName);
     }
 
     private Long selectMaxLong(String schema, String table, String column) {
@@ -1312,6 +1478,27 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         return name.matches("[A-Za-z_][A-Za-z0-9_$]*") ? name : DuckdbDdlUtil.quote(name);
     }
 
+    private List<String> dropSequenceTriggers(String schema, List<SequenceTrigger> triggers) {
+        List<String> statements = new ArrayList<>();
+        for (SequenceTrigger trigger : triggers) {
+            statements.add("DROP TRIGGER IF EXISTS " + DuckdbDdlUtil.quote(trigger.name())
+                    + " ON " + DuckdbDdlUtil.qualified(schema, trigger.tableName()));
+        }
+        return statements;
+    }
+
+    private List<String> recreateSequenceTriggers(String schema, List<SequenceTrigger> triggers,
+                                                   String oldName, String targetName) {
+        List<String> statements = new ArrayList<>();
+        for (SequenceTrigger trigger : triggers) {
+            String definition = this.rewriteSequenceReference(trigger.createDefinition(), oldName, schema, targetName);
+            if (StringUtil.isNotBlank(definition)) {
+                statements.add(DuckdbDdlUtil.stripSemicolon(definition) + ";");
+            }
+        }
+        return statements;
+    }
+
     private List<String> rebindSequenceDefaults(String schema, List<SequenceColumn> dependents,
                                                 String oldName, String targetName) {
         List<String> statements = new ArrayList<>();
@@ -1340,18 +1527,23 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                                                     String targetName, boolean preserveComment) {
         List<String> statements = new ArrayList<>();
         List<SequenceColumn> dependents = this.sequenceDependents(schema, originalName);
+        List<SequenceTrigger> triggers = this.sequenceTriggers(schema, originalName);
         if (StringUtil.equalsIgnoreCase(originalName, targetName)) {
             String tempName = sequenceTempName();
             statements.add(this.sequenceCreateSql(sequence, schema, tempName));
             statements.addAll(this.rebindSequenceDefaults(schema, dependents, originalName, tempName));
+            statements.addAll(this.dropSequenceTriggers(schema, triggers));
             statements.add("DROP SEQUENCE " + DuckdbDdlUtil.qualified(schema, originalName));
             statements.add(this.sequenceCreateSql(sequence, schema, targetName));
             statements.addAll(this.rebindSequenceDefaults(schema, dependents, originalName, targetName));
+            statements.addAll(this.recreateSequenceTriggers(schema, triggers, originalName, targetName));
             statements.add("DROP SEQUENCE " + DuckdbDdlUtil.qualified(schema, tempName));
         } else {
             statements.add(this.sequenceCreateSql(sequence, schema, targetName));
             statements.addAll(this.rebindSequenceDefaults(schema, dependents, originalName, targetName));
+            statements.addAll(this.dropSequenceTriggers(schema, triggers));
             statements.add("DROP SEQUENCE " + DuckdbDdlUtil.qualified(schema, originalName));
+            statements.addAll(this.recreateSequenceTriggers(schema, triggers, originalName, targetName));
         }
         if (preserveComment) {
             this.appendSequenceComment(statements, sequence, schema, targetName);
@@ -1425,14 +1617,22 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
     public void dropSequence(DBSequence sequence) throws SQLException {
         this.checkWritable();
         String schema = this.schemaName(sequence.getDbName(), sequence.getSchema());
-        this.executeSqlSimple(null, schema, "DROP SEQUENCE " + DuckdbDdlUtil.qualified(schema, sequence.getName()));
+        List<SequenceTrigger> triggers = this.sequenceTriggers(schema, sequence.getName());
+        List<String> statements = this.dropSequenceTriggers(schema, triggers);
+        statements.add("DROP SEQUENCE " + DuckdbDdlUtil.qualified(schema, sequence.getName()));
+        statements.addAll(this.recreateSequenceTriggers(schema, triggers, sequence.getName(), sequence.getName()));
+        this.executeSqlList(null, schema, statements);
     }
 
     @Override
     public void dropSequenceIfExists(DBSequence object) throws SQLException {
         this.checkWritable();
         String schema = this.schemaName(object.getDbName(), object.getSchema());
-        this.executeSqlSimple(null, schema, "DROP SEQUENCE IF EXISTS " + DuckdbDdlUtil.qualified(schema, object.getName()));
+        List<SequenceTrigger> triggers = this.sequenceTriggers(schema, object.getName());
+        List<String> statements = this.dropSequenceTriggers(schema, triggers);
+        statements.add("DROP SEQUENCE IF EXISTS " + DuckdbDdlUtil.qualified(schema, object.getName()));
+        statements.addAll(this.recreateSequenceTriggers(schema, triggers, object.getName(), object.getName()));
+        this.executeSqlList(null, schema, statements);
     }
 
     @Override
@@ -1495,16 +1695,34 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                 }
             }
         }
+        List<String> uniqueConstraints = DuckdbDdlUtil.uniqueConstraintDefinitions(createdIndexes);
         List<String> statements = new ArrayList<>(DuckdbDdlUtil.tableCreateStatements(schema, tableName, effective,
                 param.hasCheck() ? param.getChecks() : null,
-                param.hasForeignKey() ? param.getForeignKeys() : null));
+                param.hasForeignKey() ? param.getForeignKeys() : null,
+                uniqueConstraints));
         // 表/列注释
         String comment = this.tableComment(table);
         statements.addAll(DuckdbDdlUtil.commentStatements(schema, tableName, comment, effective));
         for (DuckdbIndex index : createdIndexes) {
+            if (DuckdbDdlUtil.isUniqueConstraintIndex(index)) {
+                continue;
+            }
             String sql = DuckdbDdlUtil.indexDefinition(index, schema, tableName);
             if (StringUtil.isNotBlank(sql)) {
                 statements.add(sql);
+            }
+        }
+        if (param.hasTrigger()) {
+            for (DBTrigger trigger : param.getTriggers()) {
+                if (trigger == null || trigger.isDeleted()) {
+                    continue;
+                }
+                trigger.setSchema(schema);
+                trigger.setTableName(tableName);
+                String sql = DuckdbDdlUtil.triggerDefinition(trigger, schema, tableName);
+                if (StringUtil.isNotBlank(sql)) {
+                    statements.add(DuckdbDdlUtil.stripSemicolon(sql));
+                }
             }
         }
         this.executeSqlList(null, schema, statements);
@@ -1550,7 +1768,8 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         boolean columnsChanged = param.getColumns() != null && this.columnsChanged(param.getColumns(), existingColumns);
         List<DuckdbCheck> existingChecks = this.selectChecks(new DBCheckSelectParam(param.getDbName(), schema, originalName));
         List<DuckdbForeignKey> existingFks = this.selectForeignKeys(new DBForeignKeySelectParam(param.getDbName(), schema, originalName));
-        List<DuckdbIndex> existingIndexes = this.selectIndexes(new DBIndexSelectParam(param.getDbName(), schema, originalName));
+        List<DuckdbIndex> existingIndexes = this.selectIndexes(this.indexesParam(param.getDbName(), schema, originalName));
+        List<DBTrigger> existingTriggers = this.selectTriggers(DBTriggerSelectParam.of(param.getDbName(), schema, originalName));
         boolean checksChanged = param.hasCheck() && this.checksChanged(param.getChecks(), existingChecks);
         boolean fksChanged = param.hasForeignKey() && this.foreignKeysChanged(param.getForeignKeys(), existingFks);
         boolean indexesChanged = param.hasIndex() && this.indexesChanged(param.getIndexes(), existingIndexes);
@@ -1575,6 +1794,9 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             if (indexesChanged) {
                 this.appendIndexDiff(statements, schema, originalName, param.getIndexes(), existingIndexes);
             }
+            if (param.hasTrigger()) {
+                this.appendTriggerDiff(statements, schema, originalName, param.getTriggers());
+            }
             this.executeSqlList(null, schema, statements);
             return;
         }
@@ -1585,7 +1807,15 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             List<DBCheck> checks = param.hasCheck() ? new ArrayList<>(param.getChecks()) : new ArrayList<>(existingChecks);
             List<DBForeignKey> fks = param.hasForeignKey() ? new ArrayList<>(param.getForeignKeys()) : new ArrayList<>(existingFks);
             List<DBIndex> indexes = param.hasIndex() ? new ArrayList<>(param.getIndexes()) : new ArrayList<>(existingIndexes);
+            // DROP TABLE 会自动删除表上的触发器，这里不要提前单独提交 DROP：
+            // 否则后续重建失败时，触发器删除已提交而旧表仍保留，会造成触发器丢失。
             this.rebuildTable(schema, originalName, newName, columns, checks, fks, indexes, table);
+
+            // 新表建成后按设计页当前集合恢复触发器。
+            List<? extends DBTrigger> triggerSource = param.hasTrigger() ? param.getTriggers() : existingTriggers;
+            List<String> triggerStatements = new ArrayList<>();
+            this.appendTriggerCreates(triggerStatements, schema, originalName, newName, triggerSource);
+            this.executeSqlList(param.getDbName(), schema, triggerStatements);
         }
     }
 
@@ -1609,8 +1839,9 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             DBColumn old = oldMap.get(column.getName().toLowerCase(Locale.ROOT));
             if (column.isCreated() || column.isNameChanged() || column.isTypeChanged() || column.isSizeChanged()
                     || column.isDigitsChanged() || column.isNullableChanged() || column.isDefaultValueChanged()
-                    || column.isColumnChanged() || column.isGenerated() || column.isAutoIncrement()
-                    || column.isPrimaryKey() || column.isCommentChanged()) {
+                    || column.isColumnChanged() || column.isGeneratedChanged()
+                    || column.isGeneratedExpressionChanged() || column.isAutoIncrementChanged()
+                    || column.isPrimaryKeyChanged() || column.isCommentChanged()) {
                 return true;
             }
             if (old == null) {
@@ -1622,9 +1853,10 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
 
     private boolean checksChanged(List<? extends DBCheck> checks, List<DuckdbCheck> existing) {
         List<String> oldClauses = existing.stream().map(DBCheck::getClause).filter(StringUtil::isNotBlank)
-                .map(c -> c.replaceAll("\\s+", " ").trim()).sorted().toList();
-        List<String> newClauses = checks.stream().filter(c -> c != null && !c.isDeleted() && StringUtil.isNotBlank(c.getClause()))
-                .map(c -> DuckdbDdlUtil.stripSemicolon(c.getClause()).replaceAll("\\s+", " ").trim()).sorted().toList();
+                .map(DuckdbDdlUtil::normalizeCheckExpression).sorted().toList();
+        List<String> newClauses = checks.stream()
+                .filter(c -> c != null && !c.isDeleted() && StringUtil.isNotBlank(c.getClause()))
+                .map(c -> DuckdbDdlUtil.normalizeCheckExpression(c.getClause())).sorted().toList();
         return !oldClauses.equals(newClauses);
     }
 
@@ -1658,7 +1890,84 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
 
     private String indexSignature(DBIndex index) {
         return (index.isUnique() ? "U:" : "N:") + (index.getColumns() == null ? "" : index.getColumns().stream()
-                .map(DBIndexColumn::getColumnName).collect(Collectors.joining(",")));
+                .map(column -> DuckdbDdlUtil.indexExpression(column.getColumnName()))
+                .collect(Collectors.joining(",")));
+    }
+
+    /**
+     * 追加触发器差异 SQL。DuckDB 不支持触发器重命名或在线替换定义，变更统一先 DROP 再 CREATE。
+     */
+    private void appendTriggerDiff(List<String> statements, String schema, String tableName,
+                                   List<? extends DBTrigger> triggers) {
+        if (CollectionUtil.isEmpty(triggers)) {
+            return;
+        }
+        Set<String> dropped = new HashSet<>();
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null) {
+                continue;
+            }
+            String currentTable = StringUtil.blankToDefault(trigger.getTableName(), tableName);
+            if (trigger.isDeleted()) {
+                String oldName = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
+                this.appendDropTrigger(statements, schema, currentTable, oldName, dropped);
+                continue;
+            }
+            boolean changed = trigger.isCreated() || trigger.isNameChanged() || trigger.isPolicyChanged()
+                    || trigger.isDefinitionChanged() || trigger.isTableNameChanged();
+            if (!changed) {
+                continue;
+            }
+            if (!trigger.isCreated()) {
+                String oldName = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
+                this.appendDropTrigger(statements, schema, currentTable, oldName, dropped);
+            }
+            trigger.setSchema(schema);
+            trigger.setTableName(currentTable);
+            String ddl = DuckdbDdlUtil.triggerDefinition(trigger, schema, currentTable);
+            if (StringUtil.isNotBlank(ddl)) {
+                statements.add(DuckdbDdlUtil.stripSemicolon(ddl));
+            }
+        }
+    }
+
+    /**
+     * 整表重建后追加全部未删除触发器创建语句。
+     */
+    private void appendTriggerCreates(List<String> statements, String schema, String oldTableName,
+                                      String newTableName, List<? extends DBTrigger> triggers) {
+        if (CollectionUtil.isEmpty(triggers)) {
+            return;
+        }
+        boolean renamed = StringUtil.isNotBlank(oldTableName)
+                && !StringUtil.equalsIgnoreCase(oldTableName, newTableName);
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null || trigger.isDeleted()) {
+                continue;
+            }
+            if (renamed && StringUtil.isNotBlank(trigger.getDefinition())) {
+                trigger.setDefinition(this.renameTableInSql(trigger.getDefinition(), schema, oldTableName, newTableName));
+            }
+            trigger.setSchema(schema);
+            trigger.setTableName(newTableName);
+            String ddl = DuckdbDdlUtil.triggerDefinition(trigger, schema, newTableName);
+            if (StringUtil.isNotBlank(ddl)) {
+                statements.add(DuckdbDdlUtil.stripSemicolon(ddl));
+            }
+        }
+    }
+
+    private void appendDropTrigger(List<String> statements, String schema, String tableName,
+                                   String triggerName, Set<String> dropped) {
+        if (StringUtil.isBlank(triggerName) || StringUtil.isBlank(tableName)) {
+            return;
+        }
+        String key = (schema + "." + tableName + "." + triggerName).toLowerCase(Locale.ROOT);
+        if (dropped != null && !dropped.add(key)) {
+            return;
+        }
+        statements.add("DROP TRIGGER IF EXISTS " + DuckdbDdlUtil.quote(triggerName)
+                + " ON " + DuckdbDdlUtil.qualified(schema, tableName));
     }
 
     private void appendIndexDiff(List<String> statements, String schema, String tableName,
@@ -1667,32 +1976,109 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         for (DuckdbIndex index : oldIndexes) {
             oldMap.put(index.getName().toLowerCase(Locale.ROOT), index);
         }
-        Set<String> kept = new HashSet<>();
+        List<String> dropStatements = new ArrayList<>();
+        List<String> createStatements = new ArrayList<>();
+        Set<String> retainedOld = new HashSet<>();
+        Set<String> droppedOld = new HashSet<>();
+        Set<String> usedOld = new HashSet<>();
+
         for (DBIndex index : newIndexes) {
-            if (index == null || index.isDeleted()) {
+            if (index == null) {
                 continue;
             }
-            String key = index.getName().toLowerCase(Locale.ROOT);
-            kept.add(key);
-            DuckdbIndex old = oldMap.get(key);
-            String sig = this.indexSignature(index);
-            if (old == null) {
-                String sql = DuckdbDdlUtil.indexDefinition(index, schema, tableName);
-                if (StringUtil.isNotBlank(sql)) {
-                    statements.add(sql);
+            if (index.isDeleted()) {
+                String oldName = StringUtil.blankToDefault(index.originalName(), index.getName());
+                this.appendDropIndex(dropStatements, schema, oldName, droppedOld);
+                continue;
+            }
+
+            DuckdbIndex old = this.findMatchingOldIndex(index, oldMap, oldIndexes, usedOld);
+            if (old != null) {
+                String oldKey = old.getName().toLowerCase(Locale.ROOT);
+                retainedOld.add(oldKey);
+                usedOld.add(oldKey);
+
+                boolean renamed = !StringUtil.equalsIgnoreCase(old.getName(), index.getName());
+                boolean structureChanged = !this.indexSignature(index).equals(this.indexSignature(old));
+                if (renamed || structureChanged) {
+                    this.appendDropIndex(dropStatements, schema, old.getName(), droppedOld);
+                    this.appendCreateIndex(createStatements, schema, tableName, index, old);
                 }
-            } else if (!sig.equals(this.indexSignature(old))) {
-                statements.add("DROP INDEX IF EXISTS " + DuckdbDdlUtil.qualified(schema, old.getName()));
-                String sql = DuckdbDdlUtil.indexDefinition(index, schema, tableName);
-                if (StringUtil.isNotBlank(sql)) {
-                    statements.add(sql);
+            } else {
+                this.appendCreateIndex(createStatements, schema, tableName, index, null);
+            }
+        }
+
+        for (DuckdbIndex old : oldIndexes) {
+            String key = old.getName().toLowerCase(Locale.ROOT);
+            if (!retainedOld.contains(key) && !droppedOld.contains(key)) {
+                this.appendDropIndex(dropStatements, schema, old.getName(), droppedOld);
+            }
+        }
+
+        // DuckDB 不允许同一组列上存在重复索引；改名/改列时必须先删全部旧索引，再创建新索引。
+        statements.addAll(dropStatements);
+        statements.addAll(createStatements);
+    }
+
+    private DuckdbIndex findMatchingOldIndex(DBIndex index, Map<String, DuckdbIndex> oldMap,
+                                             List<DuckdbIndex> oldIndexes, Set<String> usedOld) {
+        String currentKey = index.getName() == null ? null : index.getName().toLowerCase(Locale.ROOT);
+        if (currentKey != null) {
+            DuckdbIndex old = oldMap.get(currentKey);
+            if (old != null) {
+                return old;
+            }
+        }
+        if (StringUtil.isNotBlank(index.originalName())) {
+            DuckdbIndex old = oldMap.get(index.originalName().toLowerCase(Locale.ROOT));
+            if (old != null) {
+                return old;
+            }
+        }
+        // 复制模型可能未保留 originalData；改名且列结构未变时，用表名+唯一性+索引列兜底匹配。
+        if (!index.isCreated()) {
+            String newSignature = this.indexSignature(index);
+            for (DuckdbIndex old : oldIndexes) {
+                String key = old.getName().toLowerCase(Locale.ROOT);
+                if (usedOld.contains(key)) {
+                    continue;
+                }
+                if (StringUtil.isNotBlank(index.getTableName()) && StringUtil.isNotBlank(old.getTableName())
+                        && !StringUtil.equalsIgnoreCase(index.getTableName(), old.getTableName())) {
+                    continue;
+                }
+                if (newSignature.equals(this.indexSignature(old))) {
+                    return old;
                 }
             }
         }
-        for (DuckdbIndex old : oldIndexes) {
-            if (!kept.contains(old.getName().toLowerCase(Locale.ROOT))) {
-                statements.add("DROP INDEX IF EXISTS " + DuckdbDdlUtil.qualified(schema, old.getName()));
+        return null;
+    }
+
+    private void appendDropIndex(List<String> statements, String schema, String indexName,
+                                 Set<String> droppedNames) {
+        if (StringUtil.isBlank(indexName)) {
+            return;
+        }
+        String key = indexName.toLowerCase(Locale.ROOT);
+        if (droppedNames.add(key)) {
+            statements.add("DROP INDEX IF EXISTS " + DuckdbDdlUtil.qualified(schema, indexName));
+        }
+    }
+
+    private void appendCreateIndex(List<String> statements, String schema, String tableName,
+                                   DBIndex index, DuckdbIndex old) {
+        String sql = DuckdbDdlUtil.structuredIndexDefinition(index, schema, tableName);
+        if (StringUtil.isBlank(sql)) {
+            String definition = StringUtil.blankToDefault(index.getDefinition(),
+                    old == null ? null : old.getDefinition());
+            if (StringUtil.isNotBlank(definition)) {
+                sql = ShellIndexHelper.renameDefinition(definition, index.getName());
             }
+        }
+        if (StringUtil.isNotBlank(sql)) {
+            statements.add(DuckdbDdlUtil.stripSemicolon(sql) + ";");
         }
     }
 
@@ -1703,6 +2089,14 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                               List<? extends DBColumn> columns, List<? extends DBCheck> checks,
                               List<? extends DBForeignKey> foreignKeys, List<? extends DBIndex> indexes,
                               DBTable table) {
+        // 先清理此前重建失败遗留的临时表；它们可能仍通过外键引用原表，导致本次 DROP 原表被阻塞。
+        this.dropStaleRebuildTables(schema, originalName);
+        List<String> uniqueConstraints = this.uniqueConstraintDefinitions(schema, originalName, columns);
+        List<DBForeignKey> normalizedFks = this.normalizeForeignKeys(schema, originalName, newName, foreignKeys);
+        if (this.hasSelfReferencingForeignKey(normalizedFks, newName)) {
+            this.rebuildSelfReferencingTable(schema, originalName, newName, columns, checks, normalizedFks, indexes, table, uniqueConstraints);
+            return;
+        }
         List<String> statements = new ArrayList<>();
         String tempName = "__easyshell_tmp_" + originalName;
         tempName = tempName.replaceAll("[^A-Za-z0-9_]", "_");
@@ -1711,7 +2105,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         }
         statements.add("DROP TABLE IF EXISTS " + DuckdbDdlUtil.qualified(schema, tempName));
         // 用正式表名生成列定义（序列名基于正式表名）
-        List<String> createStatements = DuckdbDdlUtil.tableCreateStatements(schema, newName, columns, checks, foreignKeys);
+        List<String> createStatements = DuckdbDdlUtil.tableCreateStatements(schema, newName, columns, checks, normalizedFks, uniqueConstraints);
         String officialCreate = "CREATE TABLE " + DuckdbDdlUtil.qualified(schema, newName);
         String tempCreate = "CREATE TABLE " + DuckdbDdlUtil.qualified(schema, tempName);
         for (String sql : createStatements) {
@@ -1771,14 +2165,20 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             }
             statements.add(sql);
         }
-        // 索引重建
+        // 索引重建：必须按设计页当前名称/列生成，不能沿用对象上的旧 CREATE INDEX 文本。
         for (DBIndex index : indexes) {
             if (index == null || index.isDeleted()) {
                 continue;
             }
-            String sql = DuckdbDdlUtil.indexDefinition(index, schema, newName);
+            DuckdbIndex indexCopy = new DuckdbIndex();
+            indexCopy.copyIndex(index);
+            indexCopy.setTableName(newName);
+            String sql = DuckdbDdlUtil.structuredIndexDefinition(indexCopy, schema, newName);
+            if (StringUtil.isBlank(sql) && StringUtil.isNotBlank(index.getDefinition())) {
+                sql = ShellIndexHelper.renameDefinition(index.getDefinition(), indexCopy.getName());
+            }
             if (StringUtil.isNotBlank(sql)) {
-                statements.add(sql);
+                statements.add(DuckdbDdlUtil.stripSemicolon(sql) + ";");
             }
         }
         // 注释
@@ -1792,6 +2192,365 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             }
             throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
         }
+    }
+
+    /**
+     * 清理此前 DuckDB 表重建失败后遗留的临时表。
+     * <p>
+     * DuckDB 的自引用外键表在旧重建流程中会先生成引用原表的临时表，随后 DROP 原表失败，
+     * 临时表残留在库中并继续引用原表；不清理的话之后每次重建都会继续被它阻塞。
+     */
+    private void dropStaleRebuildTables(String schema, String originalName) {
+        List<String> names = new ArrayList<>();
+        String sql = "SELECT DISTINCT table_name FROM duckdb_constraints() WHERE database_name = current_database() "
+                + "AND schema_name = ? AND constraint_type = 'FOREIGN KEY' AND lower(referenced_table) = lower(?) "
+                + "AND table_name LIKE '__easyshell_tmp_%'";
+        try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, originalName);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String name = rs.getString(1);
+                    if (StringUtil.isNotBlank(name) && !StringUtil.equalsIgnoreCase(name, originalName)) {
+                        names.add(name);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Find stale DuckDB rebuild tables failed: {}", ex.getMessage());
+        }
+        // 残留临时表之间也可能存在引用，多轮尝试直到没有进展
+        boolean progress = true;
+        while (progress && !names.isEmpty()) {
+            progress = false;
+            for (int i = names.size() - 1; i >= 0; i--) {
+                String name = names.get(i);
+                try {
+                    this.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS " + DuckdbDdlUtil.qualified(schema, name));
+                    names.remove(i);
+                    progress = true;
+                } catch (Exception ex) {
+                    JulLog.debug("Drop stale DuckDB rebuild table {} failed: {}", name, ex.getMessage());
+                }
+            }
+        }
+    }
+
+    /**
+     * 读取原表的 UNIQUE 约束并转换为建表用的表级约束定义。
+     * DuckDB 的列级 UNIQUE 约束不在 duckdb_indexes 中，重建表时必须从 duckdb_constraints 回读并保留，
+     * 否则被外键引用的唯一列会丢失唯一约束导致重建后外键无法建立。
+     */
+    public List<String> uniqueConstraintDefinitions(String schema, String originalName,
+                                                    List<? extends DBColumn> columns) {
+        List<String> definitions = new ArrayList<>();
+        List<DBColumn> effective = DuckdbDdlUtil.effectiveColumns(columns);
+        String sql = "SELECT constraint_column_names FROM duckdb_constraints() WHERE database_name = current_database() "
+                + "AND schema_name = ? AND table_name = ? AND constraint_type = 'UNIQUE' ORDER BY constraint_index";
+        try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, originalName);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    List<String> oldNames = readStringArray(rs.getObject(1));
+                    List<String> mappedNames = new ArrayList<>();
+                    boolean valid = !oldNames.isEmpty();
+                    for (String oldName : oldNames) {
+                        DBColumn match = null;
+                        for (DBColumn column : effective) {
+                            if (column == null || column.isDeleted() || column.isGenerated()) {
+                                continue;
+                            }
+                            String columnOldName = StringUtil.isNotBlank(column.originalName())
+                                    ? column.originalName() : column.getName();
+                            if (StringUtil.equalsIgnoreCase(column.getName(), oldName)
+                                    || StringUtil.equalsIgnoreCase(columnOldName, oldName)) {
+                                match = column;
+                                break;
+                            }
+                        }
+                        if (match == null) {
+                            valid = false;
+                            break;
+                        }
+                        mappedNames.add(DuckdbDdlUtil.quote(match.getName()));
+                    }
+                    if (valid) {
+                        String definition = "UNIQUE (" + String.join(", ", mappedNames) + ")";
+                        if (!definitions.contains(definition)) {
+                            definitions.add(definition);
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Read DuckDB unique constraints failed: {}", ex.getMessage());
+        }
+        return definitions;
+    }
+
+    /**
+     * 复制外键列表，并把指向原表的外键（自引用）改写为指向目标表名。
+     */
+    private List<DBForeignKey> normalizeForeignKeys(String schema, String originalName, String newName,
+                                                    List<? extends DBForeignKey> foreignKeys) {
+        List<DBForeignKey> list = new ArrayList<>();
+        if (foreignKeys == null) {
+            return list;
+        }
+        for (DBForeignKey fk : foreignKeys) {
+            if (fk == null) {
+                continue;
+            }
+            DuckdbForeignKey copy = new DuckdbForeignKey();
+            if (fk instanceof DuckdbForeignKey duckdbForeignKey) {
+                copy.copy(duckdbForeignKey);
+            } else {
+                continue;
+            }
+            if (this.isSelfForeignKey(schema, originalName, copy)) {
+                copy.setReferencedTable(newName);
+            }
+            list.add(copy);
+        }
+        return list;
+    }
+
+    private boolean isSelfForeignKey(String schema, String tableName, DBForeignKey fk) {
+        if (fk == null || StringUtil.isBlank(tableName) || StringUtil.isBlank(fk.getReferencedTable())) {
+            return false;
+        }
+        if (!StringUtil.equalsIgnoreCase(fk.getReferencedTable(), tableName)) {
+            return false;
+        }
+        String refSchema = fk.getReferencedDatabase();
+        return StringUtil.isBlank(refSchema) || StringUtil.equalsIgnoreCase(refSchema, schema);
+    }
+
+    private boolean hasSelfReferencingForeignKey(List<? extends DBForeignKey> foreignKeys, String tableName) {
+        if (CollectionUtil.isEmpty(foreignKeys)) {
+            return false;
+        }
+        for (DBForeignKey fk : foreignKeys) {
+            if (fk == null || fk.isDeleted() || fk.isInvalid()) {
+                continue;
+            }
+            if (StringUtil.equalsIgnoreCase(fk.getReferencedTable(), tableName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 自引用外键表的整表重建。
+     * <p>
+     * DuckDB 的自引用外键一旦先把表建成临时名再 RENAME，约束文本不会跟随改名，表会损坏；
+     * 且带自引用外键的表不支持单条 INSERT 写入存在父子关系的多行数据。
+     * 因此这里改为：无约束暂存表保存数据 → 删除原表 → 直接按正式表名建表（自引用指向正式名）
+     * → 按自引用依赖分批写入数据。
+     */
+    private void rebuildSelfReferencingTable(String schema, String originalName, String newName,
+                                             List<? extends DBColumn> columns, List<? extends DBCheck> checks,
+                                             List<DBForeignKey> foreignKeys, List<? extends DBIndex> indexes,
+                                             DBTable table, List<String> uniqueConstraints) {
+        String stagingName = "__easyshell_tmp_" + originalName;
+        stagingName = stagingName.replaceAll("[^A-Za-z0-9_]", "_");
+        if (stagingName.length() > 50) {
+            stagingName = stagingName.substring(0, 50);
+        }
+        List<DBColumn> oldColumns = this.selectColumns(new DBColumnSelectParam(null, schema, originalName));
+        List<DBColumn> newColumns = DuckdbDdlUtil.effectiveColumns(columns);
+        List<String> targetCols = new ArrayList<>();
+        List<String> sourceCols = new ArrayList<>();
+        for (DBColumn column : newColumns) {
+            if (column.isGenerated()) {
+                continue;
+            }
+            String oldName = column.isNameChanged() && StringUtil.isNotBlank(column.originalName())
+                    ? column.originalName() : column.getName();
+            if (oldColumns.stream().anyMatch(c -> c.getName().equalsIgnoreCase(oldName))) {
+                targetCols.add(DuckdbDdlUtil.quote(column.getName()));
+                sourceCols.add(DuckdbDdlUtil.quote(oldName));
+            }
+        }
+        // 先生成建表语句：其中会为自增列回填序列名，后续同步序列最大值时依赖该名称
+        List<String> createStatements = DuckdbDdlUtil.tableCreateStatements(schema, newName, columns, checks, foreignKeys, uniqueConstraints);
+        List<String> sequenceSyncs = new ArrayList<>();
+        for (DBColumn column : newColumns) {
+            if (column.isAutoIncrement() && StringUtil.isNotBlank(column.getAutoIncrementSequenceName())) {
+                String oldColumn = column.isNameChanged() && StringUtil.isNotBlank(column.originalName())
+                        ? column.originalName() : column.getName();
+                Long max = this.selectMaxLong(schema, originalName, oldColumn);
+                if (max != null) {
+                    sequenceSyncs.add(this.sequenceSyncSql(schema, column.getAutoIncrementSequenceName(), max));
+                }
+            }
+        }
+        List<String> views = this.dependentViewSqls(schema, originalName);
+        List<String> pre = new ArrayList<>();
+        pre.add("DROP TABLE IF EXISTS " + DuckdbDdlUtil.qualified(schema, stagingName));
+        if (!targetCols.isEmpty()) {
+            StringBuilder select = new StringBuilder();
+            for (int i = 0; i < targetCols.size(); i++) {
+                if (i > 0) {
+                    select.append(", ");
+                }
+                select.append(sourceCols.get(i)).append(" AS ").append(targetCols.get(i));
+            }
+            pre.add("CREATE TABLE " + DuckdbDdlUtil.qualified(schema, stagingName) + " AS SELECT "
+                    + select + " FROM " + DuckdbDdlUtil.qualified(schema, originalName));
+        }
+        for (String viewSql : views) {
+            String viewName = this.viewNameOf(viewSql);
+            if (viewName != null) {
+                pre.add("DROP VIEW IF EXISTS " + DuckdbDdlUtil.qualified(schema, viewName));
+            }
+        }
+        pre.add("DROP TABLE " + DuckdbDdlUtil.qualified(schema, originalName));
+        pre.addAll(createStatements);
+        pre.addAll(sequenceSyncs);
+        try {
+            this.executeSqlList(null, schema, pre);
+        } catch (Exception ex) {
+            this.throwRebuildException(originalName, ex);
+        }
+        try {
+            if (!targetCols.isEmpty()) {
+                this.copyStagingRows(schema, stagingName, newName, targetCols, foreignKeys);
+            }
+            List<String> after = new ArrayList<>();
+            for (String viewSql : views) {
+                String sql = DuckdbDdlUtil.stripSemicolon(viewSql);
+                if (!StringUtil.equalsIgnoreCase(originalName, newName)) {
+                    sql = this.renameTableInSql(sql, schema, originalName, newName);
+                }
+                after.add(sql);
+            }
+            for (DBIndex index : indexes) {
+                if (index == null || index.isDeleted()) {
+                    continue;
+                }
+                DuckdbIndex indexCopy = new DuckdbIndex();
+                indexCopy.copyIndex(index);
+                indexCopy.setTableName(newName);
+                String sql = DuckdbDdlUtil.structuredIndexDefinition(indexCopy, schema, newName);
+                if (StringUtil.isBlank(sql) && StringUtil.isNotBlank(index.getDefinition())) {
+                    sql = ShellIndexHelper.renameDefinition(index.getDefinition(), indexCopy.getName());
+                }
+                if (StringUtil.isNotBlank(sql)) {
+                    after.add(DuckdbDdlUtil.stripSemicolon(sql) + ";");
+                }
+            }
+            after.addAll(DuckdbDdlUtil.commentStatements(schema, newName, this.tableComment(table), newColumns));
+            this.executeSqlList(null, schema, after);
+        } finally {
+            try {
+                this.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS " + DuckdbDdlUtil.qualified(schema, stagingName));
+            } catch (Exception ex) {
+                JulLog.debug("Drop DuckDB rebuild staging table failed: {}", ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 把暂存表数据写入带自引用外键的新表。
+     * DuckDB 不支持在单条 INSERT 中写入互相引用的行，这里每轮只写入其自引用父行已存在的记录。
+     */
+    private void copyStagingRows(String schema, String stagingName, String tableName,
+                                 List<String> targetCols, List<DBForeignKey> foreignKeys) {
+        List<String> conditions = new ArrayList<>();
+        for (DBForeignKey fk : foreignKeys) {
+            if (fk == null || fk.isDeleted() || fk.isInvalid()) {
+                continue;
+            }
+            if (!StringUtil.equalsIgnoreCase(fk.getReferencedTable(), tableName)) {
+                continue;
+            }
+            List<String> local = fk.getColumns();
+            List<String> ref = fk.getReferencedColumns();
+            if (CollectionUtil.isEmpty(local) || CollectionUtil.isEmpty(ref)) {
+                continue;
+            }
+            int size = Math.min(local.size(), ref.size());
+            List<String> nullChecks = new ArrayList<>();
+            List<String> matches = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                nullChecks.add("s." + DuckdbDdlUtil.quote(local.get(i)) + " IS NULL");
+                matches.add("p." + DuckdbDdlUtil.quote(ref.get(i)) + " = s." + DuckdbDdlUtil.quote(local.get(i)));
+            }
+            // MATCH SIMPLE 语义：任一外键列为 NULL 时该行不受此约束检查
+            conditions.add("(" + String.join(" OR ", nullChecks) + " OR EXISTS (SELECT 1 FROM "
+                    + DuckdbDdlUtil.qualified(schema, tableName) + " p WHERE "
+                    + String.join(" AND ", matches) + "))");
+        }
+        String finalTable = DuckdbDdlUtil.qualified(schema, tableName);
+        String stagingTable = DuckdbDdlUtil.qualified(schema, stagingName);
+        String columnList = String.join(", ", targetCols);
+        if (conditions.isEmpty()) {
+            this.executeSqlSimple(null, schema, "INSERT INTO " + finalTable + " (" + columnList + ") SELECT "
+                    + columnList + " FROM " + stagingTable);
+            return;
+        }
+        String batchName = "__easyshell_rebuild_batch";
+        String batchTable = DuckdbDdlUtil.quote(batchName);
+        String predicate = String.join(" AND ", conditions);
+        try {
+            while (true) {
+                this.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS " + batchTable);
+                this.executeSqlSimple(null, schema, "CREATE TEMP TABLE " + batchTable
+                        + " AS SELECT rowid AS __easyshell_rid, s.* FROM " + stagingTable + " s WHERE " + predicate);
+                long count = this.selectCountLong(null, batchName);
+                if (count == 0) {
+                    break;
+                }
+                this.executeSqlSimple(null, schema, "INSERT INTO " + finalTable + " (" + columnList + ") SELECT "
+                        + columnList + " FROM " + batchTable);
+                this.executeSqlSimple(null, schema, "DELETE FROM " + stagingTable
+                        + " WHERE rowid IN (SELECT __easyshell_rid FROM " + batchTable + ")");
+                this.executeSqlSimple(null, schema, "DROP TABLE " + batchTable);
+            }
+            if (this.selectCountLong(schema, stagingName) > 0) {
+                throw new ShellException("DuckDB 表 " + tableName
+                        + " 的自引用外键数据存在循环引用或无法按依赖顺序写入的行，重建未完成");
+            }
+        } finally {
+            try {
+                this.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS " + batchTable);
+            } catch (Exception ex) {
+                JulLog.debug("Drop DuckDB rebuild batch table failed: {}", ex.getMessage());
+            }
+        }
+    }
+
+    private long selectCountLong(String schema, String table) {
+        String sql = "SELECT COUNT(*) FROM " + (StringUtil.isBlank(schema) ? "" : DuckdbDdlUtil.qualified(schema, table));
+        if (StringUtil.isBlank(schema)) {
+            sql = "SELECT COUNT(*) FROM " + DuckdbDdlUtil.quote(table);
+        }
+        try (Statement statement = this.connection().createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+            if (rs.next()) {
+                Object value = rs.getObject(1);
+                if (value instanceof Number number) {
+                    return number.longValue();
+                }
+                if (value != null) {
+                    return Long.parseLong(value.toString());
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Read DuckDB table count failed: {}", ex.getMessage());
+        }
+        return 0;
+    }
+
+    private void throwRebuildException(String originalName, Exception ex) {
+        String message = ex.getMessage() == null ? "" : ex.getMessage();
+        if ((message.toLowerCase(Locale.ROOT).contains("foreign key constraint") || message.toLowerCase(Locale.ROOT).contains("main key table"))) {
+            throw new ShellException("DuckDB 表 " + originalName + " 被其他表的外键引用，无法重建；请先删除引用它的外键", ex);
+        }
+        throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
     }
 
     public List<String> dependentViewNames(String tableName) {
@@ -1859,6 +2618,8 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         String oldName = param.getName();
         String newName = param.getNewName();
         List<String> statements = new ArrayList<>();
+        // DuckDB 存在触发器依赖时 ALTER TABLE RENAME 会报 Dependency Error；先保留定义并删除，改名后重建。
+        List<DBTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(param.getDbName(), schema, oldName));
         List<String> views = this.dependentViewSqls(schema, oldName);
         for (String viewSql : views) {
             String viewName = this.viewNameOf(viewSql);
@@ -1866,9 +2627,49 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                 statements.add("DROP VIEW IF EXISTS " + DuckdbDdlUtil.qualified(schema, viewName));
             }
         }
+        // DuckDB 的索引在 catalog 中依赖所属表，存在索引时 ALTER TABLE RENAME 会报 Dependency Error；
+        // 先删除表上的索引，重命名后再按原索引名和新表名重建
+        List<DuckdbIndex> indexes = new ArrayList<>();
+        DBIndexSelectParam indexParam = new DBIndexSelectParam(param.getDbName(), schema, null);
+        indexParam.setTableName(oldName);
+        for (DBIndex old : this.<DBIndex>selectIndexes(indexParam)) {
+            DuckdbIndex copy = new DuckdbIndex();
+            copy.copyIndex(old);
+            copy.setSchema(schema);
+            copy.setTableName(newName);
+            copy.setDefinition(null);
+            indexes.add(copy);
+            statements.add("DROP INDEX IF EXISTS " + DuckdbDdlUtil.qualified(schema, old.getName()));
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger != null && StringUtil.isNotBlank(trigger.getName())) {
+                statements.add("DROP TRIGGER IF EXISTS " + DuckdbDdlUtil.quote(trigger.getName())
+                        + " ON " + DuckdbDdlUtil.qualified(schema, oldName));
+            }
+        }
         statements.add("ALTER TABLE " + DuckdbDdlUtil.qualified(schema, oldName) + " RENAME TO " + DuckdbDdlUtil.quote(newName));
         for (String viewSql : views) {
             statements.add(DuckdbDdlUtil.stripSemicolon(this.renameTableInSql(viewSql, schema, oldName, newName)));
+        }
+        for (DuckdbIndex index : indexes) {
+            String sql = DuckdbDdlUtil.indexDefinition(index, schema, newName);
+            if (StringUtil.isNotBlank(sql)) {
+                statements.add(DuckdbDdlUtil.stripSemicolon(sql));
+            }
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null || StringUtil.isBlank(trigger.getName())) {
+                continue;
+            }
+            if (StringUtil.isNotBlank(trigger.getDefinition())) {
+                trigger.setDefinition(this.renameTableInSql(trigger.getDefinition(), schema, oldName, newName));
+            }
+            trigger.setSchema(schema);
+            trigger.setTableName(newName);
+            String sql = DuckdbDdlUtil.triggerDefinition(trigger, schema, newName);
+            if (StringUtil.isNotBlank(sql)) {
+                statements.add(DuckdbDdlUtil.stripSemicolon(sql));
+            }
         }
         this.executeSqlList(null, schema, statements);
     }
@@ -1888,6 +2689,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         }
         List<DuckdbCheck> checks = this.selectChecks(new DBCheckSelectParam(param.getDbName(), schema, sourceName));
         List<DuckdbForeignKey> fks = this.selectForeignKeys(new DBForeignKeySelectParam(param.getDbName(), schema, sourceName));
+        List<String> uniqueConstraints = this.uniqueConstraintDefinitions(schema, sourceName, sourceColumns);
         List<DuckdbColumn> columns = new ArrayList<>();
         for (DuckdbColumn column : sourceColumns) {
             DuckdbColumn copy = new DuckdbColumn();
@@ -1898,7 +2700,8 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             copy.setAutoIncrementSequenceName(null);
             columns.add(copy);
         }
-        List<String> statements = new ArrayList<>(DuckdbDdlUtil.tableCreateStatements(schema, targetName, columns, checks, fks));
+        List<String> statements = new ArrayList<>(DuckdbDdlUtil.tableCreateStatements(
+                schema, targetName, columns, checks, fks, uniqueConstraints));
         if (param.isIncludeRecord()) {
             List<String> names = sourceColumns.stream().filter(c -> !c.isGenerated())
                     .map(c -> DuckdbDdlUtil.quote(c.getName())).toList();
@@ -1923,8 +2726,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
             copy.copyIndex(old);
             copy.setSchema(schema);
             copy.setTableName(targetName);
-            String base = targetName + "_" + old.getName();
-            copy.setName(base.length() > 60 ? base.substring(0, 60) : base);
+            copy.setName(this.cloneIndexName(targetName, old.getName()));
             copy.setDefinition(null);
             String sql = DuckdbDdlUtil.indexDefinition(copy, schema, targetName);
             if (StringUtil.isNotBlank(sql)) {
@@ -1933,6 +2735,26 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
         }
         this.executeSqlList(null, schema, statements);
         return targetName;
+    }
+
+    /**
+     * 生成克隆表的索引名。
+     * <p>
+     * DuckDB 的索引名在 schema 内唯一，且克隆链变长后“目标表名_源索引名”很容易超过长度上限；
+     * 若直接截断，多个共享前缀的源索引会被截成同一个名字，导致 CREATE INDEX 报已存在。
+     * 这里在超长时改为截断前缀并附加基于目标表名与源索引名的哈希后缀，保证唯一。
+     *
+     * @param targetName 目标表名
+     * @param sourceIndexName 源索引名
+     * @return 克隆后的索引名
+     */
+    private String cloneIndexName(String targetName, String sourceIndexName) {
+        String name = targetName + "_" + StringUtil.blankToDefault(sourceIndexName, "idx");
+        if (name.length() <= 60) {
+            return name;
+        }
+        String suffix = "_" + Integer.toUnsignedString((targetName + ":" + sourceIndexName).hashCode(), 36);
+        return name.substring(0, 60 - suffix.length()) + suffix;
     }
 
     @Override
@@ -2251,7 +3073,10 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                 sql.append(" RETURNING ").append(this.quote(param.getPrimaryKey().getColumnName()));
             }
             this.printSql(sql.toString());
-            try (PreparedStatement statement = this.connection().prepareStatement(sql.toString())) {
+            // 触发器主体、列默认表达式等可能使用未限定对象名，DML 前必须切换到表所在 schema，
+            // 否则 DuckDB 会按连接当前 schema 解析并报 Catalog Error。
+            try (PreparedStatement statement = this.connection(param.getDbName(), param.getSchema())
+                    .prepareStatement(sql.toString())) {
                 int index = 1;
                 for (DuckdbColumnValue value : values) {
                     statement.setObject(index++, value.value());
@@ -2259,7 +3084,9 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                 if (returnKey) {
                     try (ResultSet rs = statement.executeQuery()) {
                         Object key = rs.next() ? rs.getObject(1) : null;
-                        param.getPrimaryKey().setReturnData(key == null ? null : ((Number) key).longValue());
+                        // 主键未必是数值（如 UUID 默认值 gen_random_uuid()），只有数值才归一为 long，
+                        // 其余类型保留原对象，避免回查时直接抛类型转换异常。
+                        param.getPrimaryKey().setReturnData(key instanceof Number number ? number.longValue() : key);
                     }
                     return 1;
                 }
@@ -2301,7 +3128,8 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                     .collect(Collectors.joining(" AND ")));
             String sql = builder.toString();
             this.printSql(sql);
-            try (PreparedStatement statement = this.connection().prepareStatement(sql)) {
+            try (PreparedStatement statement = this.connection(param.getDbName(), param.getSchema())
+                    .prepareStatement(sql)) {
                 int index = 1;
                 for (DuckdbColumnValue value : values) {
                     statement.setObject(index++, value.value());
@@ -2342,7 +3170,8 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
                     .collect(Collectors.joining(" AND ")));
             String sql = builder.toString();
             this.printSql(sql);
-            try (PreparedStatement statement = this.connection().prepareStatement(sql)) {
+            try (PreparedStatement statement = this.connection(param.getDbName(), param.getSchema())
+                    .prepareStatement(sql)) {
                 int index = 1;
                 for (DuckdbColumnValue condition : conditions) {
                     if (condition.value() != null) {
@@ -2638,17 +3467,55 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient {
 
     @Override
     public String selectVersion() {
+        if (this.hasProperty("version")) {
+            return this.getProperty("version");
+        }
+        String version;
         try (Statement statement = this.connection().createStatement();
              ResultSet rs = statement.executeQuery("SELECT version()")) {
-            return rs.next() ? rs.getString(1) : "DuckDB";
+            version = rs.next() ? rs.getString(1) : "DuckDB";
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
+        this.putProperty("version", version);
+        return version;
     }
 
     @Override
     public boolean isSupportFeature(DBFeature feature) {
-        return feature == DBFeature.CHECK;
+        if (feature == DBFeature.CHECK) {
+            return true;
+        }
+        if (feature == DBFeature.TRIGGER) {
+            return this.isSupportTriggerFeature();
+        }
+        return false;
+    }
+
+    /**
+     * DuckDB 2.0.0 开始支持触发器。
+     * <p>
+     * {@code SELECT version()} 通常返回 {@code v2.0.1}，这里只提取数字版本号，
+     * 避免开发版后缀导致解析失败；版本查询失败时按不支持处理，不阻断界面初始化。
+     *
+     * @return 当前引擎是否具备触发器能力
+     */
+    @Override
+    public boolean isSupportTriggerFeature() {
+        try {
+            String version = this.selectVersion();
+            Matcher matcher = Pattern.compile("(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?").matcher(version);
+            if (!matcher.find()) {
+                return false;
+            }
+            int major = Integer.parseInt(matcher.group(1));
+            int minor = matcher.group(2) == null ? 0 : Integer.parseInt(matcher.group(2));
+            int patch = matcher.group(3) == null ? 0 : Integer.parseInt(matcher.group(3));
+            return major > 2 || (major == 2 && (minor > 0 || patch >= 0));
+        } catch (Exception ex) {
+            JulLog.warn("Check DuckDB trigger feature failed: {}", ex.getMessage());
+            return false;
+        }
     }
 
     @Override

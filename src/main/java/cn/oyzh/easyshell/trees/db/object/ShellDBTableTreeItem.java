@@ -111,7 +111,9 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FIELD));
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.INDEX));
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FOREIGN_KEY));
-        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.TRIGGER));
+        if (this.supportTrigger()) {
+            groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.TRIGGER));
+        }
         if (this.client() != null && this.supportCheck()) {
             groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.CHECK));
         }

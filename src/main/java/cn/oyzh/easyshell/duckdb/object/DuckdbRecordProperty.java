@@ -96,7 +96,10 @@ public class DuckdbRecordProperty extends DBRecordProperty {
 
     @Override
     public void setChanged(boolean changed) {
-        DBStatusListener listener = DBStatusListenerManager.getListener(this.column.getDbName() + ":" + this.column.getTableName());
+        // DuckDB 记录页的作用域是模式（schema），监听键与 ShellDBRecordTabController 保持一致，
+        // 优先取 schema，避免再拼 catalog 名导致监听不到、应用/保存按钮无法启用
+        String scope = StringUtil.isNotBlank(this.column.getSchema()) ? this.column.getSchema() : this.column.getDbName();
+        DBStatusListener listener = DBStatusListenerManager.getListener(scope + ":" + this.column.getTableName());
         if (listener != null) {
             listener.changed(null, null, null);
         }

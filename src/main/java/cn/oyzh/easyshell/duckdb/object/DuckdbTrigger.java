@@ -9,8 +9,10 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 /**
  * DuckDB 触发器（占位模型）。
  * <p>
- * Duckdb 宏/事件驱动不属于标准数据库触发器，UCanDuckdb 也不提供触发器元数据与 DDL；
- * 表设计页会隐藏触发器页签，本类只用于满足公共模型工厂的类型约束。
+ * DuckDB 2.0 引擎已支持触发器，并可通过 {@code duckdb_triggers()} 查询元数据；
+ * 但当前 EasyShell 适配器尚未完成专有 DDL 生成、删除重建和表设计保存链路。
+ * 在适配完成前通过 {@code supportTrigger=false} 隐藏表设计入口，
+ * 本类只用于满足公共模型工厂的类型约束。
  *
  * @author oyzh
  * @since 2026-12-19
