@@ -13,8 +13,10 @@ import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.tidb.generator.view.TidbViewAlertSqlGenerator;
+import cn.oyzh.easyshell.greatsql.generator.view.GreatsqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.tidb.generator.view.TidbViewCreateSqlGenerator;
+import cn.oyzh.easyshell.greatsql.generator.view.GreatsqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
@@ -29,6 +31,7 @@ import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.query.tidb.ShellTidbQueryEditor;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryEditor;
@@ -168,6 +171,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
             case TIDB -> new ShellTidbQueryEditor();
+            case GREATSQL -> new ShellGreatsqlQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case OPENGAUSS -> new ShellOpenGaussQueryEditor();
             case ORACLE -> new ShellOracleQueryEditor();
@@ -212,7 +216,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, H2, SQLITE, ACCESS -> false;
+            case MYSQL, MARIADB, TIDB, GREATSQL, H2, SQLITE, ACCESS -> false;
             default -> true;
         };
     }
@@ -227,6 +231,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> "/tabs/mysql/view/shellMysqlViewAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/view/shellMariadbViewAdvanced.fxml";
             case TIDB -> "/tabs/tidb/view/shellTidbViewAdvanced.fxml";
+            case GREATSQL -> "/tabs/greatsql/view/shellGreatsqlViewAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/view/shellOpenGaussViewAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/view/shellOracleViewAdvanced.fxml";
@@ -246,6 +251,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, MysqlViewCreateSqlGenerator.class);
             case MARIADB -> DBViewCreateSqlGenerator.generateSqlSingle(param, MariadbViewCreateSqlGenerator.class);
             case TIDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, TidbViewCreateSqlGenerator.class);
+            case GREATSQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, GreatsqlViewCreateSqlGenerator.class);
             case POSTGRESQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, PostgresqlViewCreateSqlGenerator.class);
             case OPENGAUSS -> DBViewCreateSqlGenerator.generateSqlSingle(param, OpenGaussViewCreateSqlGenerator.class);
             case ORACLE -> DBViewCreateSqlGenerator.generateSqlSingle(param, OracleViewCreateSqlGenerator.class);
@@ -272,6 +278,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, MysqlViewAlertSqlGenerator.class);
             case MARIADB -> DBViewAlertSqlGenerator.generateSqlSingle(param, MariadbViewAlertSqlGenerator.class);
             case TIDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, TidbViewAlertSqlGenerator.class);
+            case GREATSQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, GreatsqlViewAlertSqlGenerator.class);
             case POSTGRESQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, PostgresqlViewAlertSqlGenerator.class);
             case OPENGAUSS -> DBViewAlertSqlGenerator.generateSqlSingle(param, OpenGaussViewAlertSqlGenerator.class);
             case ORACLE -> DBViewAlertSqlGenerator.generateSqlSingle(param, OracleViewAlertSqlGenerator.class);

@@ -27,6 +27,7 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
@@ -2369,6 +2370,7 @@ public class ShellLLMTools implements LLMTools {
         return client instanceof ShellMysqlClient
                 || client instanceof ShellMariadbClient
                 || client instanceof ShellTidbClient
+                || client instanceof ShellGreatsqlClient
                 || client instanceof ShellDamengClient
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
@@ -2394,6 +2396,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellTidbClient tidbClient) {
                 return tidbClient.selectVersion();
+            }
+            if (client instanceof ShellGreatsqlClient greatsqlClient) {
+                return greatsqlClient.selectVersion();
             }
             if (client instanceof ShellDamengClient damengClient) {
                 return damengClient.selectVersion();

@@ -33,6 +33,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.GreatsqlSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph?>
@@ -488,6 +489,18 @@
                                                 <TidbSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="TiDB" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="greatsql" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <GreatsqlSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="GreatSQL" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

@@ -37,7 +37,7 @@ public class ForeignKeyFailureDialectMatrixTest {
 
     private static final List<DBDialect> DIALECTS = List.of(
             DBDialect.DAMENG, DBDialect.ORACLE, DBDialect.DB2,
-            DBDialect.POSTGRESQL, DBDialect.MYSQL, DBDialect.MARIADB, DBDialect.TIDB,
+            DBDialect.POSTGRESQL, DBDialect.MYSQL, DBDialect.MARIADB, DBDialect.TIDB, DBDialect.GREATSQL,
             DBDialect.SQLSERVER, DBDialect.SQLITE, DBDialect.H2);
 
     /**
@@ -112,7 +112,7 @@ public class ForeignKeyFailureDialectMatrixTest {
         CoverageMatrix matrix = new CoverageMatrix();
         for (DBDialect dialect : DIALECTS) {
             boolean wired = dialect == DBDialect.DAMENG || dialect == DBDialect.ORACLE
-                    || dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB;
+                    || dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL;
             if (!wired) {
                 matrix.record("fk-failure-restore", dialect.name(),
                         CoverageMatrix.Status.SKIP, "该方言无需 DROP 旧外键后重建，未接线失败补偿");

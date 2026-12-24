@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db.routine;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
@@ -61,6 +62,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
         return switch (dialect) {
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
+            case GREATSQL -> new ShellGreatsqlQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case OPENGAUSS -> new ShellOpenGaussQueryEditor();
             case ORACLE -> new ShellOracleQueryEditor();
@@ -122,7 +124,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
      */
     default boolean supportRoutineComment() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.GREATSQL;
     }
 
     /**
@@ -132,7 +134,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
      */
     default boolean showCharsetColumns() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.GREATSQL;
     }
 
     /**

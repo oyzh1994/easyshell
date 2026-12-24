@@ -154,6 +154,14 @@ import cn.oyzh.easyshell.tidb.object.TidbIndex;
 import cn.oyzh.easyshell.tidb.object.TidbTable;
 import cn.oyzh.easyshell.tidb.object.TidbTrigger;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlRoutineParam;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlCheck;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlColumn;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlForeignKey;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlIndex;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlTable;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlTrigger;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
@@ -622,6 +630,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlRoutineParam();
             case MARIADB -> new MariadbRoutineParam();
             case TIDB -> new TidbRoutineParam();
+            case GREATSQL -> new GreatsqlRoutineParam();
             case POSTGRESQL -> new PostgresqlRoutineParam();
             case OPENGAUSS -> new OpenGaussRoutineParam();
             case ORACLE -> new OracleRoutineParam();
@@ -646,6 +655,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof TidbRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellTidbClient) this.client());
+        } else if (param instanceof GreatsqlRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellGreatsqlClient) this.client());
         } else if (param instanceof SqlServerRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellSqlServerClient) this.client());
@@ -705,6 +717,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/function/shellMysqlFunctionAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml";
             case TIDB -> "/tabs/tidb/function/shellTidbFunctionAdvanced.fxml";
+            case GREATSQL -> "/tabs/greatsql/function/shellGreatsqlFunctionAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/function/shellOpenGaussFunctionAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/function/shellOracleFunctionAdvanced.fxml";
@@ -725,6 +738,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/procedure/shellMysqlProcedureAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/procedure/shellMariadbProcedureAdvanced.fxml";
             case TIDB -> "/tabs/tidb/procedure/shellTidbProcedureAdvanced.fxml";
+            case GREATSQL -> "/tabs/greatsql/procedure/shellGreatsqlProcedureAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/procedure/shellOpenGaussProcedureAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/procedure/shellOracleProcedureAdvanced.fxml";
@@ -988,6 +1002,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableOptions.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableOptions.fxml";
             case TIDB -> "/tabs/tidb/table/shellTidbTableOptions.fxml";
+            case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableOptions.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableOptions.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableOptions.fxml";
@@ -1007,6 +1022,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableColumnExtra.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml";
             case TIDB -> "/tabs/tidb/table/shellTidbTableColumnExtra.fxml";
+            case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableColumnExtra.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableColumnExtra.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableColumnExtra.fxml";
@@ -1034,6 +1050,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlTable();
             case MARIADB -> new MariadbTable();
             case TIDB -> new TidbTable();
+            case GREATSQL -> new GreatsqlTable();
             case POSTGRESQL -> new PostgresqlTable();
             case OPENGAUSS -> new OpenGaussTable();
             case ORACLE -> new OracleTable();
@@ -1053,6 +1070,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlColumn();
             case MARIADB -> new MariadbColumn();
             case TIDB -> new TidbColumn();
+            case GREATSQL -> new GreatsqlColumn();
             case POSTGRESQL -> new PostgresqlColumn();
             case OPENGAUSS -> new OpenGaussColumn();
             case ORACLE -> new OracleColumn();
@@ -1072,6 +1090,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlIndex();
             case MARIADB -> new MariadbIndex();
             case TIDB -> new TidbIndex();
+            case GREATSQL -> new GreatsqlIndex();
             case POSTGRESQL -> new PostgresqlIndex();
             case OPENGAUSS -> new OpenGaussIndex();
             case ORACLE -> new OracleIndex();
@@ -1091,6 +1110,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlForeignKey();
             case MARIADB -> new MariadbForeignKey();
             case TIDB -> new TidbForeignKey();
+            case GREATSQL -> new GreatsqlForeignKey();
             case POSTGRESQL -> new PostgresqlForeignKey();
             case OPENGAUSS -> new OpenGaussForeignKey();
             case ORACLE -> new OracleForeignKey();
@@ -1110,6 +1130,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlTrigger();
             case MARIADB -> new MariadbTrigger();
             case TIDB -> new TidbTrigger();
+            case GREATSQL -> new GreatsqlTrigger();
             case POSTGRESQL -> new PostgresqlTrigger();
             case OPENGAUSS -> new OpenGaussTrigger();
             case ORACLE -> new OracleTrigger();
@@ -1129,6 +1150,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlCheck();
             case MARIADB -> new MariadbCheck();
             case TIDB -> new TidbCheck();
+            case GREATSQL -> new GreatsqlCheck();
             case POSTGRESQL -> new PostgresqlCheck();
             case OPENGAUSS -> new OpenGaussCheck();
             case ORACLE -> new OracleCheck();
@@ -1174,6 +1196,12 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
                 item.setDbClient((ShellTidbClient) this.client());
+            }
+            case GREATSQL -> {
+                GreatsqlForeignKey item = (GreatsqlForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((ShellGreatsqlClient) this.client());
             }
             case POSTGRESQL -> {
                 PostgresqlForeignKey item = (PostgresqlForeignKey) foreignKey;

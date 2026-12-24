@@ -187,6 +187,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载GreatSQL类型连接
+     *
+     * @return GreatSQL类型连接
+     */
+    public List<ShellConnect> loadGreatsqlType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isGreatsqlType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载SQLite类型
      *
      * @return SQLite类型连接

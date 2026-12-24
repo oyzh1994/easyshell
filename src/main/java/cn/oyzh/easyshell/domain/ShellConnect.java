@@ -1365,6 +1365,15 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否GreatSQL类型
+     *
+     * @return 结果
+     */
+    public boolean isGreatsqlType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.GREATSQL);
+    }
+
+    /**
      * 是否SQLite类型
      *
      * @return 结果

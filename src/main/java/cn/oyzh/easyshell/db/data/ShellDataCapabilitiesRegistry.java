@@ -103,6 +103,9 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.MARIADB, new ShellDataCapabilities(DBDialect.MARIADB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
+        // GreatSQL 为 MySQL 8.x 分支，支持表、视图、函数、过程、触发器、事件、检查约束，不支持序列
+        map.put(DBDialect.GREATSQL, new ShellDataCapabilities(DBDialect.GREATSQL,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         // TiDB 支持表、视图、序列、外键，不支持存储过程/函数/触发器/事件/检查约束
         map.put(DBDialect.TIDB, new ShellDataCapabilities(DBDialect.TIDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS,

@@ -1,7 +1,10 @@
 package cn.oyzh.easyshell.db.event;
 
+import cn.oyzh.easyshell.greatsql.generator.event.GreatsqlEventAlertSqlGenerator;
+import cn.oyzh.easyshell.greatsql.generator.event.GreatsqlEventCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
@@ -24,7 +27,7 @@ import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
  * <p>
  * 统一事件设计页通过本契约完成作用域信息、事件对象创建、定义编辑器、补全绑定、CRUD 与
  * SQL 预览分派；各支持事件的方言作用域节点（库节点）实现本契约即可复用统一设计页。
- * 目前只有 MySQL/MariaDB 支持事件，新增方言时只需在此扩展分派分支。
+ * 目前 MySQL/MariaDB/GreatSQL 支持事件，新增方言时只需在此扩展分派分支。
  *
  * @author oyzh
  * @since 2026-12-15
@@ -95,6 +98,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
         return switch (dialect) {
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
+            case GREATSQL -> new ShellGreatsqlQueryEditor();
             default -> null;
         };
     }
@@ -166,6 +170,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
         return switch (this.getDialect()) {
             case MYSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, MysqlEventCreateSqlGenerator.class);
             case MARIADB -> DBEventCreateSqlGenerator.generateSqlSingle(param, MariadbEventCreateSqlGenerator.class);
+            case GREATSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, GreatsqlEventCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event create preview is not supported by " + this.getDialect());
         };
     }
@@ -180,6 +185,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
         return switch (this.getDialect()) {
             case MYSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, MysqlEventAlertSqlGenerator.class);
             case MARIADB -> DBEventAlertSqlGenerator.generateSqlSingle(param, MariadbEventAlertSqlGenerator.class);
+            case GREATSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, GreatsqlEventAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event alert preview is not supported by " + this.getDialect());
         };
     }

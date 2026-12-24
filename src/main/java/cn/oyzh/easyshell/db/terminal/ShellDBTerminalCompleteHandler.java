@@ -32,6 +32,11 @@ import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.tidb.object.TidbDatabase;
 import cn.oyzh.easyshell.tidb.object.TidbTable;
 import cn.oyzh.easyshell.tidb.object.TidbView;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryUtil;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlDatabase;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlTable;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlView;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleSchema;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
@@ -159,7 +164,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb", "tidb" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb", "greatsql" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -203,6 +208,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellTidbQueryUtil.updateIndex(c);
                 } else {
                     ShellTidbQueryUtil.useScope(c, scope);
+                }
+            }
+            case "greatsql" -> {
+                ShellGreatsqlClient c = (ShellGreatsqlClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellGreatsqlQueryUtil.updateIndex(c);
+                } else {
+                    ShellGreatsqlQueryUtil.useScope(c, scope);
                 }
             }
             case "mariadb" -> {
@@ -289,6 +302,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellTidbQueryUtil.getDatabases(connectId), TidbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellTidbQueryUtil.getTables(connectId, scope), TidbTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellTidbQueryUtil.getViews(connectId, scope), TidbView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "greatsql" -> combine(
+                    names(ShellGreatsqlQueryUtil.getDatabases(connectId), GreatsqlDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellGreatsqlQueryUtil.getTables(connectId, scope), GreatsqlTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellGreatsqlQueryUtil.getViews(connectId, scope), GreatsqlView::getName, DBSqlQueryPromptCategory.VIEW));
             case "mariadb" -> combine(
                     names(ShellMariadbQueryUtil.getDatabases(connectId), MariadbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellMariadbQueryUtil.getTables(connectId, scope), MariadbTable::getName, DBSqlQueryPromptCategory.TABLE),

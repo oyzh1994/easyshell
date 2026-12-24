@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -22,6 +23,7 @@ import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
@@ -67,6 +69,7 @@ public class DataExtremeLiveMatrixTest {
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
+        ShellGreatsqlColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
@@ -168,6 +171,22 @@ public class DataExtremeLiveMatrixTest {
             client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
             client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
             run(client, new Lane("tidb-live", DBDialect.TIDB, database, null, "`", true, true));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void greatsqlExtremeData() throws Throwable {
+        Endpoint ep = endpoint("GREATSQL", "127.0.0.1", 13307, "root", "mysql");
+        Assume.assumeTrue("GreatSQL endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_data_extreme_live";
+        ShellGreatsqlClient client = null;
+        try {
+            client = open(ep, ShellPrototype.GREATSQL, ShellGreatsqlClient::new);
+            client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+            client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
+            run(client, new Lane("greatsql-live", DBDialect.GREATSQL, database, null, "`", true, true));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }
