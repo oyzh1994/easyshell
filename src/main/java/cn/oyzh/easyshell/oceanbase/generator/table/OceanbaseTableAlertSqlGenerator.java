@@ -20,6 +20,7 @@ import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,6 +40,16 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     private boolean changeFlag;
 
     /**
+     * 约束删除语句，必须在普通变更之前执行
+     */
+    private final List<String> constraintDropSqlList = new ArrayList<>();
+
+    /**
+     * 约束新增语句，必须在普通变更之后执行
+     */
+    private final List<String> constraintAddSqlList = new ArrayList<>();
+
+    /**
      * 生成SQL片段
      *
      * @param param 修改表参数
@@ -46,14 +57,26 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     @Override
     protected void generateInner(DBTableAlertParam<?> param) {
         this.sqlList.clear();
+        this.constraintDropSqlList.clear();
+        this.constraintAddSqlList.clear();
         this.sqlBuilder.setLength(0);
         String dbName = param.dbName();
         String tableName = param.tableName();
         OceanbaseTable table = (OceanbaseTable) param.getTable();
         // 外键删除：独立语句，先于主 ALTER 执行，并且先于被引用字段的变更
-        int foreignKeyDropCount = 0;
         if (param.hasForeignKey()) {
-            foreignKeyDropCount = this.foreignKeyDropHandle(param);
+            this.foreignKeyDropHandle(param);
+        }
+        // OceanBase 单条 ALTER 只允许一个约束操作，也不能与字段/索引/表选项变更混用：
+        // 约束变更统一拆成独立 ALTER，删除放主语句前、新增放主语句后。
+        if (param.primaryKeyChanged()) {
+            this.primaryKeyHandle(param);
+        }
+        if (param.hasForeignKey()) {
+            this.foreignKeyHandle1(param);
+        }
+        if (param.hasCheck()) {
+            this.checkHandle(param);
         }
         this.sqlBuilder.append("ALTER TABLE ")
                 .append(DBUtil.wrap(dbName, tableName, this.getDialect()))
@@ -64,21 +87,9 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         if (param.columnChanged()) {
             this.columnHandle(this.sqlBuilder, param);
         }
-        // 主键
-        if (param.primaryKeyChanged()) {
-            this.primaryKeyHandle(this.sqlBuilder, param);
-        }
         // 索引
         if (param.hasIndex()) {
             this.indexHandle(this.sqlBuilder, param);
-        }
-        // 外键
-        if (param.hasForeignKey()) {
-            this.foreignKeyHandle1(this.sqlBuilder, param);
-        }
-        // 检查
-        if (param.hasCheck()) {
-            this.checkHandle(this.sqlBuilder, param);
         }
         // 表选项必须与前面的变更子句用逗号分隔：
         // 各子句都以 ",\n" 结尾，所以这里不能提前删掉末尾逗号，
@@ -124,22 +135,22 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             StringUtil.deleteLast(this.sqlBuilder, ",");
             this.changeFlag = false;
         }
-        // 只有表头没有任何子句时不生成空 ALTER：
-        // 删除外键等场景已经完全由独立语句表达，这里再发一条空语句会直接语法错误。
-        if (this.sqlBuilder.length() == headerLength) {
-            this.sqlBuilder.setLength(0);
-        } else {
+        // 只有表头没有任何子句时不生成空 ALTER
+        if (this.sqlBuilder.length() != headerLength) {
             this.sqlBuilder.append(";");
+        } else {
+            this.sqlBuilder.setLength(0);
         }
+        // 约束删除 → 主语句 → 约束新增
+        this.sqlList.addAll(this.constraintDropSqlList);
+        if (StringUtil.isNotEmpty(this.sqlBuilder)) {
+            this.sqlList.add(this.sqlBuilder.toString().trim());
+            this.sqlBuilder.setLength(0);
+        }
+        this.sqlList.addAll(this.constraintAddSqlList);
         // 表触发器
         if (param.hasTrigger()) {
             this.triggerHandle(param);
-        }
-        // 主语句插到外键删除语句之后、触发器语句之前：
-        // sqlList 的顺序就是执行顺序，避免同名外键先加后删。
-        if (StringUtil.isNotEmpty(this.sqlBuilder)) {
-            this.sqlList.add(foreignKeyDropCount, this.sqlBuilder.toString().trim());
-            this.sqlBuilder.setLength(0);
         }
     }
 
@@ -343,17 +354,15 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      * @param builder 语句
      * @param param   参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, DBTableAlertParam<?> param) {
-        // if (!builder.toString().endsWith(",")) {
-        //     builder.append(",");
-        // }
+    protected void primaryKeyHandle(DBTableAlertParam<?> param) {
+        String table = DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect());
         if (param.isExistPrimaryKey()) {
-            builder.append(" DROP PRIMARY KEY,\n");
-            this.changeFlag = true;
+            this.constraintDropSqlList.add("ALTER TABLE " + table + "\n DROP PRIMARY KEY;");
         }
         List<? extends DBColumn> keyList = param.primaryKeys();
         if (!keyList.isEmpty()) {
-            builder.append(" ADD PRIMARY KEY (");
+            StringBuilder builder = new StringBuilder();
+            builder.append("ALTER TABLE ").append(table).append("\n ADD PRIMARY KEY (");
             for (DBColumn column : keyList) {
                 builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
                 if (column.supportKeySize()) {
@@ -367,13 +376,10 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                 }
                 builder.append(",");
             }
-            // 删除最后一个字符
             StringUtil.deleteLast(builder, ",");
-            builder.append(") USING BTREE,\n");
-            this.changeFlag = true;
+            builder.append(") USING BTREE;");
+            this.constraintAddSqlList.add(builder.toString());
         }
-        // // 删除最后一个字符
-        // StringUtil.deleteLast(builder, ",");
     }
 
     /**
@@ -446,17 +452,16 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      * @param builder 语句
      * @param param   参数
      */
-    protected void foreignKeyHandle1(StringBuilder builder, DBTableAlertParam<?> param) {
+    protected void foreignKeyHandle1(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         if (!foreignKeys.hasCreated() && !foreignKeys.hasChanged()) {
             return;
         }
-        // if(!builder.toString().endsWith(",")){
-        //     builder.append(",");
-        // }
+        String table = DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect());
         for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_CHANGED, DBObjectList.TYPE_CREATED)) {
-            // 新增外键
-            builder.append(" ADD CONSTRAINT ")
+            StringBuilder builder = new StringBuilder();
+            builder.append("ALTER TABLE ").append(table)
+                    .append("\n ADD CONSTRAINT ")
                     .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
@@ -473,12 +478,10 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" ON DELETE ").append(foreignKey.getDeletePolicy())
-                    .append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
-            // 拼接,
-            builder.append(",\n");
-            this.changeFlag = true;
+                    .append(" ON UPDATE ").append(foreignKey.getUpdatePolicy())
+                    .append(";");
+            this.constraintAddSqlList.add(builder.toString());
         }
-        // StringUtil.deleteLast(builder, ",");
     }
 
     /**
@@ -552,34 +555,22 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      * @param builder 语句
      * @param param   修改表参数
      */
-    protected void checkHandle(StringBuilder builder, DBTableAlertParam<?> param) {
-        // if (!builder.toString().endsWith(",")) {
-        //     builder.append(",");
-        // }
+    protected void checkHandle(DBTableAlertParam<?> param) {
         DBChecks<? extends DBCheck> checks = param.getChecks();
-        // 删除、变更语句先执行，否则可能异常
+        String table = DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect());
         for (DBCheck check : checks) {
-            // 检查删除、变更
             if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
-                builder.append("DROP CONSTRAINT ")
-                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
-                        .append(",\n");
-                this.changeFlag = true;
+                String dropName = StringUtil.blankToDefault(check.originalName(), check.getName());
+                this.constraintDropSqlList.add("ALTER TABLE " + table + "\n DROP CONSTRAINT "
+                        + DBUtil.wrap(dropName, this.getDialect()) + ";");
             }
         }
         for (DBCheck check : checks) {
-            // 检查新增、变更
             if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
-                builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
-                        .append(" CHECK (")
-                        .append(check.getClause())
-                        .append(")");
-                // 拼接,
-                builder.append(",\n");
-                this.changeFlag = true;
+                this.constraintAddSqlList.add("ALTER TABLE " + table + "\n ADD CONSTRAINT "
+                        + DBUtil.wrap(check.getName(), this.getDialect())
+                        + " CHECK (" + check.getClause() + ");");
             }
         }
-        // StringUtil.deleteLast(builder, ",");
     }
 }

@@ -48,7 +48,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
@@ -132,6 +138,79 @@ public class OceanbaseClientContractIntegrationTest {
         assertTrue(client.tableSize(DATABASE, null) >= 1);
         client.dropTable(client.table(DATABASE, null, cloneName));
         client.dropTable(client.table(DATABASE, null, "contract_table_renamed"));
+    }
+
+    /**
+     * 带检查约束的表克隆后保留约束且可继续写入。
+     */
+    @Test
+    public void tableCloneWithCheckConstraint() {
+        String base = "contract_check_clone_base";
+        String clone = "contract_check_clone_copy";
+        client.dropTableIfExists(client.table(DATABASE, null, clone));
+        client.dropTableIfExists(client.table(DATABASE, null, base));
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + base + "` ("
+                + "`id` BIGINT NOT NULL AUTO_INCREMENT,"
+                + "`code` VARCHAR(32) NOT NULL COMMENT '编码',"
+                + "`name` VARCHAR(64) NOT NULL,"
+                + "`status` VARCHAR(16) NOT NULL DEFAULT 'NEW',"
+                + "`amount` DECIMAL(12,2) NOT NULL DEFAULT 0,"
+                + "`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+                + "PRIMARY KEY (`id`),"
+                + "UNIQUE KEY `uq_contract_code` (`code`),"
+                + "KEY `idx_contract_name` (`name`),"
+                + "CONSTRAINT `ck_contract_amount` CHECK (`amount` >= 0)"
+                + ") COMMENT = '检查约束克隆测试表'");
+        client.executeSqlSimple(DATABASE, null, "INSERT INTO `" + base + "` (`code`, `name`, `amount`) VALUES ('C1', 'n1', 10)");
+        String cloneName = client.cloneTable(new DBCloneParam(DATABASE, null, base, clone, true));
+        assertNotNull(cloneName);
+        String ddl = client.showCreateTable(client.table(DATABASE, null, clone));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CHECK"));
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + clone + "` (`code`, `name`, `amount`) VALUES ('C2', 'n2', 20)");
+        List<OceanbaseCheck> clonedChecks = client.selectChecks(new DBCheckSelectParam(DATABASE, null, clone));
+        assertTrue(clonedChecks.toString(), clonedChecks.stream()
+                .anyMatch(item -> item.getName() != null && item.getName().startsWith("ck_contract_amount")));
+        client.dropTable(client.table(DATABASE, null, clone));
+        client.dropTable(client.table(DATABASE, null, base));
+    }
+
+    /**
+     * 同批修改列与新增约束时，OceanBase 要求约束 DDL 拆分为独立 ALTER。
+     */
+    @Test
+    public void alertTableSplitsConstraintFromColumnChange() {
+        String tableName = "contract_alert_split";
+        client.dropTableIfExists(client.table(DATABASE, null, tableName));
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + tableName + "` ("
+                + "`id` BIGINT NOT NULL PRIMARY KEY,"
+                + "`name` VARCHAR(64) NOT NULL,"
+                + "`amount` DECIMAL(12,2) NOT NULL)");
+        OceanbaseTable table = client.selectTable(client.tableParam(DATABASE, null, tableName));
+        List<OceanbaseColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName));
+        OceanbaseColumn nameColumn = columns.stream()
+                .filter(item -> "name".equalsIgnoreCase(item.getName())).findFirst().orElseThrow();
+        nameColumn.setComment("更新注释");
+        OceanbaseCheck check = new OceanbaseCheck();
+        check.setName("ck_contract_alert_amount");
+        check.setClause("`amount` >= 0");
+        check.setDbName(DATABASE);
+        check.setTableName(tableName);
+        check.setCreated(true);
+        DBTableAlertParam<OceanbaseTable> param = new DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setColumns(new DBColumns<>(columns));
+        param.setIndexes(DBIndexs.of(List.of()));
+        param.setChecks(DBChecks.of(List.of(check)));
+        param.setTriggers(DBTriggers.of(List.of()));
+        param.setForeignKeys(DBForeignKeys.of(List.of()));
+        client.alertTable(param);
+        OceanbaseColumn updated = client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).stream()
+                .filter(item -> "name".equalsIgnoreCase(item.getName())).findFirst().orElseThrow();
+        assertEquals("更新注释", updated.getComment());
+        assertTrue(client.selectChecks(new DBCheckSelectParam(DATABASE, null, tableName)).stream()
+                .anyMatch(item -> "ck_contract_alert_amount".equalsIgnoreCase(item.getName())));
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
