@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -28,6 +29,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter MYSQL = new MysqlDataAdapter();
 
     private static final ShellDataAdapter MARIADB = new MariadbDataAdapter();
+
+    private static final ShellDataAdapter POLARDB = new PolardbDataAdapter();
 
     private static final ShellDataAdapter DAMENG = new DamengDataAdapter();
 
@@ -67,6 +70,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellMariadbClient) {
             return MARIADB;
+        }
+        if (client instanceof ShellPolardbClient) {
+            return POLARDB;
         }
         if (client instanceof ShellDamengClient) {
             return DAMENG;
@@ -116,6 +122,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.MARIADB) {
             return MARIADB;
+        }
+        if (dialect == DBDialect.POLARDB) {
+            return POLARDB;
         }
         if (dialect == DBDialect.DAMENG) {
             return DAMENG;
@@ -178,6 +187,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.MARIADB) {
             return ShellPrototype.MARIADB;
+        }
+        if (dialect == DBDialect.POLARDB) {
+            return ShellPrototype.POLARDB;
         }
         if (dialect == DBDialect.DAMENG) {
             return ShellPrototype.DAMENG;

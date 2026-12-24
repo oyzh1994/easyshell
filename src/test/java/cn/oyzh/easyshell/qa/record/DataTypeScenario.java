@@ -66,9 +66,24 @@ public class DataTypeScenario implements RecordScenario {
                     + driver.qualified(table) + " WHERE \"ID\"=1"), "改写布尔");
             RecordAssert.equals(null, driver.scalar("SELECT \"S\" AS v FROM "
                     + driver.qualified(table) + " WHERE \"ID\"=1"), "清空文本");
-            RecordAssert.equals(null, driver.scalar("SELECT \"DT\" AS v FROM "
-                    + driver.qualified(table) + " WHERE \"ID\"=1"), "清空日期时间");
         });
+
+        // 3) 日期时间列写入 NULL：TIMESTAMP 隐式 NOT NULL DEFAULT CURRENT_TIMESTAMP 的方言显式 SKIP
+        if (!driver.supportsNullableTimestamp()) {
+            RecordAssert.skip(driver, matrix, name(), "timestamp-null-update",
+                    "当前服务端 TIMESTAMP 隐式 NOT NULL DEFAULT CURRENT_TIMESTAMP，无法写入 NULL");
+        } else {
+            RecordAssert.check(driver, matrix, name(), "timestamp-null-update", () -> {
+                ShellRecordTarget target = driver.tableTarget(table);
+                DBRecord row = RecordOps.page(target, 0, 10, java.util.List.of())
+                        .dataList().stream()
+                        .filter(r -> RecordOps.sameId(r.getValue("ID"), 1))
+                        .findFirst().orElseThrow();
+                RecordOps.update(target, row, "DT", null);
+                RecordAssert.equals(null, driver.scalar("SELECT \"DT\" AS v FROM "
+                        + driver.qualified(table) + " WHERE \"ID\"=1"), "清空日期时间");
+            });
+        }
 
         driver.dropTable(table);
     }

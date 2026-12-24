@@ -24,6 +24,10 @@ import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
+import cn.oyzh.easyshell.polardb.object.PolardbColumn;
+import cn.oyzh.easyshell.polardb.object.PolardbRecord;
+import cn.oyzh.easyshell.polardb.object.PolardbRecordFilter;
+import cn.oyzh.easyshell.polardb.object.PolardbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
@@ -188,6 +192,7 @@ public final class ShellRecordTargets {
         return switch (dialect) {
             case MYSQL -> new MysqlRecord(columns(columns));
             case MARIADB -> new MariadbRecord(columns(columns));
+            case POLARDB -> new PolardbRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
@@ -210,6 +215,7 @@ public final class ShellRecordTargets {
         return switch (dialect) {
             case MYSQL -> new MysqlRecordFilter();
             case MARIADB -> new MariadbRecordFilter();
+            case POLARDB -> new PolardbRecordFilter();
             case DAMENG -> new DamengRecordFilter();
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();
@@ -285,6 +291,11 @@ public final class ShellRecordTargets {
             key.init(c, r);
             return key;
         }
+        if (record instanceof PolardbRecord r && column instanceof PolardbColumn c) {
+            PolardbRecordPrimaryKey key = new PolardbRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
         if (record instanceof DamengRecord r && column instanceof DamengColumn c) {
             DamengRecordPrimaryKey key = new DamengRecordPrimaryKey();
             key.init(c, r);
@@ -344,6 +355,9 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof MariadbColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof PolardbColumn c) {
             return c.getComment();
         }
         if (column instanceof DamengColumn c) {

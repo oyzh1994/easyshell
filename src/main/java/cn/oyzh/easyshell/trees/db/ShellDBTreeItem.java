@@ -30,6 +30,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
+import cn.oyzh.easyshell.polardb.object.PolardbRoutineParam;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
@@ -68,6 +69,12 @@ import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
+import cn.oyzh.easyshell.polardb.object.PolardbCheck;
+import cn.oyzh.easyshell.polardb.object.PolardbColumn;
+import cn.oyzh.easyshell.polardb.object.PolardbForeignKey;
+import cn.oyzh.easyshell.polardb.object.PolardbIndex;
+import cn.oyzh.easyshell.polardb.object.PolardbTable;
+import cn.oyzh.easyshell.polardb.object.PolardbTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
@@ -138,6 +145,7 @@ import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -605,6 +613,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlRoutineParam();
             case MARIADB -> new MariadbRoutineParam();
+            case POLARDB -> new PolardbRoutineParam();
             case POSTGRESQL -> new PostgresqlRoutineParam();
             case ORACLE -> new OracleRoutineParam();
             case SQLSERVER -> new SqlServerRoutineParam();
@@ -625,6 +634,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof MariadbRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellMariadbClient) this.client());
+        } else if (param instanceof PolardbRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellPolardbClient) this.client());
         } else if (param instanceof SqlServerRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellSqlServerClient) this.client());
@@ -681,6 +693,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/function/shellMysqlFunctionAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml";
+            case POLARDB -> "/tabs/polardb/function/shellPolardbFunctionAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/function/shellOracleFunctionAdvanced.fxml";
             case SQLSERVER -> "/tabs/sqlserver/function/shellSqlServerFunctionAdvanced.fxml";
@@ -699,6 +712,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/procedure/shellMysqlProcedureAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/procedure/shellMariadbProcedureAdvanced.fxml";
+            case POLARDB -> "/tabs/polardb/procedure/shellPolardbProcedureAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/procedure/shellOracleProcedureAdvanced.fxml";
             case SQLSERVER -> "/tabs/sqlserver/procedure/shellSqlServerProcedureAdvanced.fxml";
@@ -960,6 +974,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableOptions.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableOptions.fxml";
+            case POLARDB -> "/tabs/polardb/table/shellPolardbTableOptions.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableOptions.fxml";
             case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableOptions.fxml";
@@ -977,6 +992,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableColumnExtra.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml";
+            case POLARDB -> "/tabs/polardb/table/shellPolardbTableColumnExtra.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableColumnExtra.fxml";
             case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableColumnExtra.fxml";
@@ -1002,6 +1018,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlTable();
             case MARIADB -> new MariadbTable();
+            case POLARDB -> new PolardbTable();
             case POSTGRESQL -> new PostgresqlTable();
             case ORACLE -> new OracleTable();
             case SQLSERVER -> new SqlServerTable();
@@ -1019,6 +1036,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlColumn();
             case MARIADB -> new MariadbColumn();
+            case POLARDB -> new PolardbColumn();
             case POSTGRESQL -> new PostgresqlColumn();
             case ORACLE -> new OracleColumn();
             case SQLSERVER -> new SqlServerColumn();
@@ -1036,6 +1054,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlIndex();
             case MARIADB -> new MariadbIndex();
+            case POLARDB -> new PolardbIndex();
             case POSTGRESQL -> new PostgresqlIndex();
             case ORACLE -> new OracleIndex();
             case SQLSERVER -> new SqlServerIndex();
@@ -1053,6 +1072,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlForeignKey();
             case MARIADB -> new MariadbForeignKey();
+            case POLARDB -> new PolardbForeignKey();
             case POSTGRESQL -> new PostgresqlForeignKey();
             case ORACLE -> new OracleForeignKey();
             case SQLSERVER -> new SqlServerForeignKey();
@@ -1070,6 +1090,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlTrigger();
             case MARIADB -> new MariadbTrigger();
+            case POLARDB -> new PolardbTrigger();
             case POSTGRESQL -> new PostgresqlTrigger();
             case ORACLE -> new OracleTrigger();
             case SQLSERVER -> new SqlServerTrigger();
@@ -1087,6 +1108,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return switch (this.getDialect()) {
             case MYSQL -> new MysqlCheck();
             case MARIADB -> new MariadbCheck();
+            case POLARDB -> new PolardbCheck();
             case POSTGRESQL -> new PostgresqlCheck();
             case ORACLE -> new OracleCheck();
             case SQLSERVER -> new SqlServerCheck();
@@ -1125,6 +1147,12 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
                 item.setDbClient((ShellMariadbClient) this.client());
+            }
+            case POLARDB -> {
+                PolardbForeignKey item = (PolardbForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((ShellPolardbClient) this.client());
             }
             case POSTGRESQL -> {
                 PostgresqlForeignKey item = (PostgresqlForeignKey) foreignKey;

@@ -109,6 +109,33 @@
 			"autoDownload": true
 		},
 		{
+			"id": "polardb-mysql",
+			"name": "PolarDB MySQL",
+			"type": "POLARDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"polardb",
+				"polardb-mysql"
+			],
+			"default": true,
+			"maven": "com.mysql:mysql-connector-j:26.10.0",
+			"latestVersion": "26.10.0",
+			"minVersion": "8.0.0",
+			"jarFile": "mysql-connector-j-26.10.0.jar",
+			"driverClass": "com.mysql.cj.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:mysql://{host}:{port}/{database}"
+			],
+			"defaultPort": 3306,
+			"license": "GPL-2.0",
+			"autoDownload": true
+		},
+		{
 			"id": "mariadb-latest",
 			"name": "MariaDB",
 			"type": "MARIADB",

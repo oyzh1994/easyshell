@@ -103,6 +103,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.MARIADB, new ShellDataCapabilities(DBDialect.MARIADB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.POLARDB, new ShellDataCapabilities(DBDialect.POLARDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DAMENG, new ShellDataCapabilities(DBDialect.DAMENG,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,

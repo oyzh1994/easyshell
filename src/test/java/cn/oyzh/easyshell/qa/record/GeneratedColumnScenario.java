@@ -27,6 +27,13 @@ public class GeneratedColumnScenario implements RecordScenario {
 
     @Override
     public void run(RecordDriver driver, CoverageMatrix matrix) {
+        if (!driver.supportsGeneratedColumns()) {
+            for (String cell : List.of("generated-on-insert", "generated-recomputed-on-update",
+                    "generated-column-not-writable", "virtual-generated-column")) {
+                RecordAssert.skip(driver, matrix, name(), cell, "当前服务端不支持生成列（表达式按原样回读）");
+            }
+            return;
+        }
         driver.dropTable(TABLE);
         driver.createTable(TABLE, driver.autoIncrementColumnDdl()
                 + ", \"QTY\" INT, "

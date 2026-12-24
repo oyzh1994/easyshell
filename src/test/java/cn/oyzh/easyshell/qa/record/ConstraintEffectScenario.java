@@ -29,6 +29,14 @@ public class ConstraintEffectScenario implements RecordScenario {
 
     @Override
     public void run(RecordDriver driver, CoverageMatrix matrix) {
+        if (!driver.supportsReferentialConstraints()) {
+            for (String cell : List.of("foreign-key-insert", "foreign-key-insert-rejected",
+                    "check-update-rejected", "foreign-key-update-rejected", "parent-delete-restricted",
+                    "unique-rejected", "cascade-delete")) {
+                RecordAssert.skip(driver, matrix, name(), cell, "当前服务端不支持外键与 CHECK 约束");
+            }
+            return;
+        }
         this.dropAll(driver);
         if ("sqlite".equals(driver.id())) {
             driver.exec("PRAGMA foreign_keys = ON");

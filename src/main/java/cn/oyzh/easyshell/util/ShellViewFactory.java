@@ -20,6 +20,8 @@ import cn.oyzh.easyshell.controller.connect.wsl.ShellAddWslConnectController;
 import cn.oyzh.easyshell.controller.connect.wsl.ShellUpdateWslConnectController;
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellAddMariadbConnectController;
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellUpdateMariadbConnectController;
+import cn.oyzh.easyshell.controller.connect.polardb.ShellAddPolardbConnectController;
+import cn.oyzh.easyshell.controller.connect.polardb.ShellUpdatePolardbConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellAddMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellUpdateMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellAddMoshConnectController;
@@ -585,6 +587,22 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增PolarDB连接
+     *
+     * @param group 分组
+     */
+    public static void addPolardbConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddPolardbConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增MariaDB连接
      *
      * @param group 分组
@@ -1103,6 +1121,22 @@ public class ShellViewFactory {
     public static void updateH2Connect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateH2ConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改PolarDB连接
+     *
+     * @param connect 连接
+     */
+    public static void updatePolardbConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdatePolardbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

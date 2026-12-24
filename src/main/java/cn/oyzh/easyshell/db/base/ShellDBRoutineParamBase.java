@@ -70,7 +70,7 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
      */
     protected boolean functionParamsInputOnly() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.SQLSERVER;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.POLARDB || dialect == DBDialect.SQLSERVER;
     }
 
     /**

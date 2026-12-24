@@ -1,6 +1,6 @@
 terminalProtocols: SSH, Local, WSL, Telnet, Serial, RLogin, Rsh, Mosh
 fileProtocols: SSH/SFTP, FTP, S3/MinIO, WebDAV, SMB
-databaseProtocols: MySQL, MariaDB, Dameng
+databaseProtocols: MySQL, MariaDB, PolarDB, Dameng
 nosqlProtocols: Redis, MongoDB, ZooKeeper
 httpProtocols: HTTP
 remoteDesktopProtocols: RDP, VNC

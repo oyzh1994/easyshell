@@ -63,3 +63,39 @@ Before considering the adapter complete:
 - every advertised complex type has a live round trip;
 - DDL generated from metadata can recreate the fixture;
 - differences that cannot be implemented are documented with database error codes.
+
+## 6. PolarDB / PolarDB-X engine caveats
+
+PolarDB MySQL (Aliyun) behaves like MySQL 8, but PolarDB-X open source (version string
+`5.6.29-PXC-5.4.13-...`, product `Tddl Server (ALIBABA)`) is a distributed proxy whose
+catalog and DDL support differ. Detect it from `selectVersion()/selectProduct()`
+(`ShellPolardbClient.isPolardbxServer()`) and gate capabilities explicitly:
+
+- `information_schema.TABLES` does not list views: query `information_schema.VIEWS`
+  as the driving table in both `selectView` and `selectViews`;
+- `information_schema.VIEWS.IS_UPDATABLE` is always `NO` for simple views, so the
+  adapter marks views read-only and record-matrix lanes skip view-write cells;
+- `RENAME TABLE` on a view fails with `PXC-4642 Unknown table`; recreate from
+  `SHOW CREATE VIEW` with the new name and drop the old view instead;
+- `information_schema.check_constraints` is absent; `CHECK` in `CREATE TABLE` is
+  accepted but `SHOW CREATE TABLE` then throws `TddlNestableRuntimeException`, so
+  `isSupportFeature(CHECK)` must be false;
+- `CREATE FUNCTION/PROCEDURE/TRIGGER/EVENT` are rejected (`PXC-4998 ERR_NOT_SUPPORT`,
+  or `PXC-4614` when the body reaches the DN); `isSupportFeature(EVENT)` must be false;
+- foreign keys fail with `PXC-4500 Do not support foreign key`;
+- generated columns lose their expression in `SHOW CREATE TABLE` (only `STORED`
+  remains), so treat them as unsupported and skip generated-column fixtures;
+- `SHOW FULL COLUMNS` returns the literal string `NULL` as collation for view columns;
+  guard `parseCollation` against `"NULL"` and values without `_`;
+- `TIMESTAMP` columns are implicitly `NOT NULL DEFAULT CURRENT_TIMESTAMP`, so writing
+  `NULL` produces the current time; record-matrix has a separate skipped cell;
+- `SET GLOBAL sql_mode` is silently ignored and sessions are not pinned, so
+  `ANSI_QUOTES` cannot be relied on: the record driver rewrites `"` identifiers to
+  backticks in its SQL executor and scalar/count helpers;
+- TINYINT(1) boolean columns may come back as `byte[]`; normalize to `Boolean` in
+  `valueStandardization` before SQL literal formatting, otherwise INSERT SQL contains
+  `[B@...`;
+- Docker image `polardbx/polardb-x:2.1.0`: CN listens on 8527 (`polardbx_root/123456`);
+  GMS on 4886; DDL is very slow (30 s to minutes) so live tests need timeouts >= 300 s
+  via `-Dpolardb.timeout`, and both `Client.connectTimeOut` and `client.start(ms)` must
+  be raised (passing 5000 to `start` overrides it back to a 5 s socket timeout).

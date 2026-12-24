@@ -186,6 +186,34 @@ public interface RecordDriver {
     }
 
     /**
+     * 该方言是否支持生成列（GENERATED ALWAYS AS）的表达式回读与写入过滤。
+     *
+     * @return 支持返回 true
+     */
+    default boolean supportsGeneratedColumns() {
+        return true;
+    }
+
+    /**
+     * 该方言是否支持外键与 CHECK 约束（含级联删除）。
+     *
+     * @return 支持返回 true
+     */
+    default boolean supportsReferentialConstraints() {
+        return true;
+    }
+
+    /**
+     * TIMESTAMP 列是否允许显式写入 NULL。
+     * MySQL 在 explicit_defaults_for_timestamp=OFF 时 TIMESTAMP 隐式为 NOT NULL DEFAULT CURRENT_TIMESTAMP。
+     *
+     * @return 允许返回 true
+     */
+    default boolean supportsNullableTimestamp() {
+        return true;
+    }
+
+    /**
      * 字符串列类型。SQLServer 必须用 NVARCHAR 才能原样往返中文/emoji。
      *
      * @param length 长度

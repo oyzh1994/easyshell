@@ -1,0 +1,150 @@
+package cn.oyzh.easyshell.polardb;
+
+import cn.oyzh.easyshell.llm.tool.AbstractJdbcLLMTools;
+import dev.langchain4j.agent.tool.P;
+import dev.langchain4j.agent.tool.Tool;
+
+import java.util.List;
+
+/**
+ * LLM tools bound to a polardb connection.
+ */
+public class ShellPolardbLLMTools extends AbstractJdbcLLMTools<ShellPolardbClient> {
+
+    @Override
+    public void setClient(ShellPolardbClient client) {
+        super.setClient(client);
+    }
+
+    /**
+     * polardb_get_server_version
+     */
+    @Tool(name = "polardb_get_server_version", value = "Get the PolarDB database server version")
+    public String getServerVersion() {
+        return toolGetServerVersion();
+    }
+
+    /**
+     * polardb_get_current_scope
+     */
+    @Tool(name = "polardb_get_current_scope",
+            value = "Get the current database and scope used by the bound PolarDB connection; omitted database arguments use this scope")
+    public String getCurrentScope() {
+        return this.toolCurrentScope();
+    }
+
+    /**
+     * polardb_execute_sql
+     */
+    @Tool(name = "polardb_execute_sql", value = "Execute SQL on the bound PolarDB connection")
+    public String executeSql(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "sql", value = "SQL statement") String sql) {
+        return toolExecuteSql(database, sql);
+    }
+
+    /**
+     * polardb_execute_sql_default_database
+     */
+    @Tool(name = "polardb_execute_sql_default_database", value = "Execute SQL on the bound PolarDB connection")
+    public String executeSql(
+            @P(name = "sql", value = "SQL statement") String sql) {
+        return toolExecuteSqlDefault(sql);
+    }
+
+    /**
+     * polardb_execute_sql_raw
+     */
+    @Tool(name = "polardb_execute_sql_raw", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
+    public String executeSqlRaw(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "sql", value = "SQL statement") String sql) {
+        return toolExecuteSqlRaw(database, sql);
+    }
+
+    /**
+     * polardb_execute_sql_raw_default_database
+     */
+    @Tool(name = "polardb_execute_sql_raw_default_database", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
+    public String executeSqlRaw(
+            @P(name = "sql", value = "SQL statement") String sql) {
+        return toolExecuteSqlRawDefault(sql);
+    }
+
+    /**
+     * polardb_list_databases
+     */
+    @Tool(name = "polardb_list_databases", value = "List PolarDB databases on the bound connection")
+    public String listDatabases(
+            @P(name = "filter", value = "Optional case-insensitive database name filter") String filter,
+            @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
+        return toolListScope(filter, maxResults);
+    }
+
+    /**
+     * polardb_list_tables
+     */
+    @Tool(name = "polardb_list_tables", value = "List tables in a PolarDB database")
+    public String listTables(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "filter", value = "Optional case-insensitive table name filter") String filter,
+            @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
+        return toolListTables(database, filter, maxResults);
+    }
+
+    /**
+     * polardb_list_views
+     */
+    @Tool(name = "polardb_list_views", value = "List views in a PolarDB database")
+    public String listViews(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "filter", value = "Optional case-insensitive view name filter") String filter,
+            @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
+        return toolListViews(database, filter, maxResults);
+    }
+
+    /**
+     * polardb_show_create_table
+     */
+    @Tool(name = "polardb_show_create_table", value = "Get the CREATE TABLE statement for a PolarDB table")
+    public String showCreateTable(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "table", value = "Table name") String table) {
+        return toolShowCreateTable(database, table);
+    }
+
+    /**
+     * polardb_show_create_view
+     */
+    @Tool(name = "polardb_show_create_view", value = "Get the CREATE VIEW statement for a PolarDB view")
+    public String showCreateView(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "view", value = "View name") String view) {
+        return toolShowCreateView(database, view);
+    }
+
+    /**
+     * polardb_list_indexes
+     */
+    @Tool(name = "polardb_list_indexes", value = "List indexes for a PolarDB table")
+    public String listIndexes(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "table", value = "Table name") String table) {
+        return toolListIndexes(database, table);
+    }
+
+    /**
+     * polardb_explain_sql
+     */
+    @Tool(name = "polardb_explain_sql", value = "Explain a PolarDB SQL statement without executing its data changes")
+    public String explainSql(
+            @P(name = "database", value = "Optional PolarDB database name; omit to use the current database") String database,
+            @P(name = "sql", value = "SQL statement to explain") String sql) {
+        return toolExplainSql(database, sql);
+    }
+
+    @Override
+    protected String toolText() {
+        return "polardb_tool.txt";
+    }
+}

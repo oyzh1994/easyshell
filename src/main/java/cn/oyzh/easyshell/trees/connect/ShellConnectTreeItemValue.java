@@ -162,6 +162,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isMariadbType()) {
             return Color.valueOf("#00758F");
         }
+        if (this.item().isPolardbType()) {
+            return Color.valueOf("#1D4ED8");
+        }
         if (this.item().isMongoType()) {
             return Color.valueOf("#9F7AEA");
         }

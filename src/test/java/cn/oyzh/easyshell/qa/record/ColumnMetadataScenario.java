@@ -29,6 +29,15 @@ public class ColumnMetadataScenario implements RecordScenario {
 
     @Override
     public void run(RecordDriver driver, CoverageMatrix matrix) {
+        if (!driver.supportsGeneratedColumns() || !driver.supportsReferentialConstraints()) {
+            // 夹具同时包含生成列与 CHECK 约束，服务端缺任一能力时显式 SKIP 整个场景
+            for (String cell : List.of("column-order-and-position", "primary-key-and-identity",
+                    "generated-and-virtual", "default-and-not-null", "field-info-tags",
+                    "composite-key-and-special-names")) {
+                RecordAssert.skip(driver, matrix, name(), cell, "当前服务端不支持生成列或 CHECK 约束");
+            }
+            return;
+        }
         driver.dropTable(TABLE);
         this.createFixture(driver);
 

@@ -176,6 +176,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载PolarDB类型
+     *
+     * @return PolarDB类型连接
+     */
+    public List<ShellConnect> loadPolardbType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isPolardbType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载SQLite类型
      *
      * @return SQLite类型连接
