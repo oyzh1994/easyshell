@@ -65,6 +65,16 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.EVENT);
 
     /**
+     * OceanBase（MySQL兼容模式）传输对象：表/视图/函数/过程/触发器（事件调度在MySQL模式下不支持）
+     */
+    private static final List<ShellDataObjectType> OCEANBASE_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.FUNCTION,
+            ShellDataObjectType.PROCEDURE,
+            ShellDataObjectType.TRIGGER);
+
+    /**
      * SQLite传输对象：无序列，函数不可持久化，仅表与视图
      */
     private static final List<ShellDataObjectType> TABLE_OBJECTS = List.of(
@@ -110,6 +120,8 @@ public final class ShellDataCapabilitiesRegistry {
         map.put(DBDialect.TIDB, new ShellDataCapabilities(DBDialect.TIDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS,
                 List.of(ShellDataObjectType.TABLE, ShellDataObjectType.VIEW, ShellDataObjectType.SEQUENCE), "sql", "sql", false));
+        map.put(DBDialect.OCEANBASE, new ShellDataCapabilities(DBDialect.OCEANBASE,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, OCEANBASE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DAMENG, new ShellDataCapabilities(DBDialect.DAMENG,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,

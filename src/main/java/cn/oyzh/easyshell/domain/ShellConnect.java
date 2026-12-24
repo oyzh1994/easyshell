@@ -1356,6 +1356,7 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 是否TiDB类型
+     * 是否OceanBase类型
      *
      * @return 结果
      */
@@ -1371,6 +1372,9 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      */
     public boolean isGreatsqlType() {
         return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.GREATSQL);
+    }
+    public boolean isOceanbaseType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.OCEANBASE);
     }
 
     /**

@@ -30,6 +30,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseRoutineParam;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
@@ -64,11 +65,17 @@ import cn.oyzh.easyshell.mysql.object.MysqlIndex;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
 import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseCheck;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseForeignKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseIndex;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlCheck;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussCheck;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
@@ -145,6 +152,7 @@ import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.object.TidbRoutineParam;
 import cn.oyzh.easyshell.tidb.object.TidbCheck;
@@ -631,6 +639,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbRoutineParam();
             case TIDB -> new TidbRoutineParam();
             case GREATSQL -> new GreatsqlRoutineParam();
+            case OCEANBASE -> new OceanbaseRoutineParam();
             case POSTGRESQL -> new PostgresqlRoutineParam();
             case OPENGAUSS -> new OpenGaussRoutineParam();
             case ORACLE -> new OracleRoutineParam();
@@ -658,6 +667,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof GreatsqlRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellGreatsqlClient) this.client());
+        } else if (param instanceof OceanbaseRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellOceanbaseClient) this.client());
         } else if (param instanceof SqlServerRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellSqlServerClient) this.client());
@@ -718,6 +730,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml";
             case TIDB -> "/tabs/tidb/function/shellTidbFunctionAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/function/shellGreatsqlFunctionAdvanced.fxml";
+            case OCEANBASE -> "/tabs/oceanbase/function/shellOceanbaseFunctionAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/function/shellOpenGaussFunctionAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/function/shellOracleFunctionAdvanced.fxml";
@@ -739,6 +752,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> "/tabs/mariadb/procedure/shellMariadbProcedureAdvanced.fxml";
             case TIDB -> "/tabs/tidb/procedure/shellTidbProcedureAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/procedure/shellGreatsqlProcedureAdvanced.fxml";
+            case OCEANBASE -> "/tabs/oceanbase/procedure/shellOceanbaseProcedureAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/procedure/shellOpenGaussProcedureAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/procedure/shellOracleProcedureAdvanced.fxml";
@@ -1003,6 +1017,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableOptions.fxml";
             case TIDB -> "/tabs/tidb/table/shellTidbTableOptions.fxml";
             case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableOptions.fxml";
+            case OCEANBASE -> "/tabs/oceanbase/table/shellOceanbaseTableOptions.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableOptions.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableOptions.fxml";
@@ -1023,6 +1038,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml";
             case TIDB -> "/tabs/tidb/table/shellTidbTableColumnExtra.fxml";
             case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableColumnExtra.fxml";
+            case OCEANBASE -> "/tabs/oceanbase/table/shellOceanbaseTableColumnExtra.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableColumnExtra.fxml";
             case ORACLE -> "/tabs/oracle/table/shellOracleTableColumnExtra.fxml";
@@ -1051,6 +1067,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbTable();
             case TIDB -> new TidbTable();
             case GREATSQL -> new GreatsqlTable();
+            case OCEANBASE -> new OceanbaseTable();
             case POSTGRESQL -> new PostgresqlTable();
             case OPENGAUSS -> new OpenGaussTable();
             case ORACLE -> new OracleTable();
@@ -1071,6 +1088,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbColumn();
             case TIDB -> new TidbColumn();
             case GREATSQL -> new GreatsqlColumn();
+            case OCEANBASE -> new OceanbaseColumn();
             case POSTGRESQL -> new PostgresqlColumn();
             case OPENGAUSS -> new OpenGaussColumn();
             case ORACLE -> new OracleColumn();
@@ -1091,6 +1109,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbIndex();
             case TIDB -> new TidbIndex();
             case GREATSQL -> new GreatsqlIndex();
+            case OCEANBASE -> new OceanbaseIndex();
             case POSTGRESQL -> new PostgresqlIndex();
             case OPENGAUSS -> new OpenGaussIndex();
             case ORACLE -> new OracleIndex();
@@ -1111,6 +1130,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbForeignKey();
             case TIDB -> new TidbForeignKey();
             case GREATSQL -> new GreatsqlForeignKey();
+            case OCEANBASE -> new OceanbaseForeignKey();
             case POSTGRESQL -> new PostgresqlForeignKey();
             case OPENGAUSS -> new OpenGaussForeignKey();
             case ORACLE -> new OracleForeignKey();
@@ -1131,6 +1151,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbTrigger();
             case TIDB -> new TidbTrigger();
             case GREATSQL -> new GreatsqlTrigger();
+            case OCEANBASE -> new OceanbaseTrigger();
             case POSTGRESQL -> new PostgresqlTrigger();
             case OPENGAUSS -> new OpenGaussTrigger();
             case ORACLE -> new OracleTrigger();
@@ -1151,6 +1172,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MARIADB -> new MariadbCheck();
             case TIDB -> new TidbCheck();
             case GREATSQL -> new GreatsqlCheck();
+            case OCEANBASE -> new OceanbaseCheck();
             case POSTGRESQL -> new PostgresqlCheck();
             case OPENGAUSS -> new OpenGaussCheck();
             case ORACLE -> new OracleCheck();
@@ -1202,6 +1224,12 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
                 item.setDbClient((ShellGreatsqlClient) this.client());
+            }
+            case OCEANBASE -> {
+                OceanbaseForeignKey item = (OceanbaseForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((ShellOceanbaseClient) this.client());
             }
             case POSTGRESQL -> {
                 PostgresqlForeignKey item = (PostgresqlForeignKey) foreignKey;

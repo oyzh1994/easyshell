@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.h2.generator.function.H2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.oceanbase.generator.function.OceanbaseFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.oceanbase.generator.function.OceanbaseFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
@@ -71,7 +73,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      */
     default String newFunctionDefinition() {
         return switch (this.getDialect()) {
-            case MYSQL, MARIADB, GREATSQL -> """
+            case MYSQL, MARIADB, GREATSQL, OCEANBASE -> """
                     BEGIN
                         #Routine body goes here...
                     
@@ -260,6 +262,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
             case MARIADB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
             case GREATSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, GreatsqlFunctionCreateSqlGenerator.class);
+            case OCEANBASE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OceanbaseFunctionCreateSqlGenerator.class);
             case POSTGRESQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
             case OPENGAUSS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OpenGaussFunctionCreateSqlGenerator.class);
             case ORACLE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
@@ -283,6 +286,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MysqlFunctionAlertSqlGenerator.class);
             case MARIADB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MariadbFunctionAlertSqlGenerator.class);
             case GREATSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, GreatsqlFunctionAlertSqlGenerator.class);
+            case OCEANBASE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OceanbaseFunctionAlertSqlGenerator.class);
             case POSTGRESQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
             case OPENGAUSS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OpenGaussFunctionAlertSqlGenerator.class);
             case ORACLE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);

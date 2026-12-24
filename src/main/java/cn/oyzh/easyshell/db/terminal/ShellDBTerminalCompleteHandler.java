@@ -23,6 +23,10 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseDatabase;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseView;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
@@ -53,6 +57,7 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
+import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
@@ -164,7 +169,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb", "tidb", "greatsql" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -224,6 +229,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellMariadbQueryUtil.updateIndex(c);
                 } else {
                     ShellMariadbQueryUtil.useScope(c, scope);
+                }
+            }
+            case "oceanbase" -> {
+                ShellOceanbaseClient c = (ShellOceanbaseClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellOceanbaseQueryUtil.updateIndex(c);
+                } else {
+                    ShellOceanbaseQueryUtil.useScope(c, scope);
                 }
             }
             case "dameng" -> {
@@ -310,6 +323,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellMariadbQueryUtil.getDatabases(connectId), MariadbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellMariadbQueryUtil.getTables(connectId, scope), MariadbTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellMariadbQueryUtil.getViews(connectId, scope), MariadbView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "oceanbase" -> combine(
+                    names(ShellOceanbaseQueryUtil.getDatabases(connectId), OceanbaseDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellOceanbaseQueryUtil.getTables(connectId, scope), OceanbaseTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellOceanbaseQueryUtil.getViews(connectId, scope), OceanbaseView::getName, DBSqlQueryPromptCategory.VIEW));
             case "dameng" -> combine(
                     names(ShellDamengQueryUtil.getSchemas(connectId), DamengSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDamengQueryUtil.getTables(connectId, scope), DamengTable::getName, DBSqlQueryPromptCategory.TABLE),

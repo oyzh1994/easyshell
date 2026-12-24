@@ -66,6 +66,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -177,6 +178,10 @@ public class ShellIndexSharedTest {
 
         private final ShellTargetTestClient client;
 
+        private DBIndex definitionIndex;
+
+        private final List<String> executedSql = new ArrayList<>();
+
         TestTarget() {
             this(DBDialect.MYSQL, "demo");
         }
@@ -225,11 +230,13 @@ public class ShellIndexSharedTest {
 
         @Override
         public String selectIndexDefinition(DBIndex index) {
+            this.definitionIndex = index;
             return "CREATE INDEX IDX_NAME ON T_USER (C1)";
         }
 
         @Override
         public void executeIndexSql(List<String> sqlList) {
+            this.executedSql.addAll(sqlList);
         }
 
         @Override
@@ -295,6 +302,24 @@ public class ShellIndexSharedTest {
         assertEquals(2, calls.size());
         assertEquals("CREATE INDEX IDX_NEW ON T_USER (C1)", calls.get(0));
         assertEquals("DROP IDX_OLD", calls.get(1));
+    }
+
+    /**
+     * 克隆前必须补全作用域并保留所属表名，避免按同名索引回查到其他表。
+     */
+    @Test
+    public void cloneIndexStampsScopeAndKeepsTableName() {
+        TestTarget target = new TestTarget(DBDialect.MYSQL, "demo");
+        TestIndex index = new TestIndex("IDX_NAME", "T_USER");
+
+        target.cloneIndex(index, "IDX_CLONE");
+
+        assertSame(index, target.definitionIndex);
+        assertEquals("demo", target.definitionIndex.getDbName());
+        assertEquals("T_USER", target.definitionIndex.getTableName());
+        assertEquals(1, target.executedSql.size());
+        assertTrue(target.executedSql.get(0), target.executedSql.get(0).contains("IDX_CLONE"));
+        assertFalse(target.executedSql.get(0), target.executedSql.get(0).contains("IDX_NAME "));
     }
 
     /**

@@ -4,6 +4,9 @@ import cn.oyzh.easyshell.dameng.object.DamengTrigger;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussTrigger;
+import cn.oyzh.easyshell.oceanbase.generator.table.OceanbaseTableAlertSqlGenerator;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTrigger;
 import cn.oyzh.easyshell.oracle.object.OracleTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
@@ -71,6 +74,64 @@ public class ShellTriggerDefinitionViewTest {
             assertFalse(trigger.getDialect() + " 还原主体不应带 CREATE 头部: " + extracted,
                     extracted.toUpperCase().startsWith("CREATE"));
         }
+    }
+
+    /**
+     * OceanBase 部分版本的 ACTION_STATEMENT 带 TRIGGER 头部，加载和生成 DDL 时都应还原为主体。
+     */
+    @Test
+    public void oceanbaseActionStatementHeaderIsNormalized() {
+        OceanbaseTrigger trigger = new OceanbaseTrigger("trg_object_test_update");
+        trigger.setTableName("object_test");
+        trigger.setPolicy("AFTER UPDATE");
+        String actionStatement = "TRIGGER trg_object_test_update\n"
+                + "    AFTER UPDATE\n"
+                + "    ON object_test\n"
+                + "    FOR EACH ROW\n"
+                + "    INSERT INTO trigger_target (ref_id, action) VALUES (NEW.id, 'UPDATE')";
+
+        String body = ShellTriggerHelper.normalizeDefinition(trigger, actionStatement);
+
+        assertEquals("INSERT INTO trigger_target (ref_id, action) VALUES (NEW.id, 'UPDATE')", body);
+        assertFalse(body.toUpperCase().contains("TRIGGER trg_object_test_update"));
+        assertFalse(body.toUpperCase().contains("FOR EACH ROW"));
+    }
+
+    /**
+     * 表设计保存时，即使模型中残留 OceanBase 回读的完整头部，也不能拼出嵌套的 FOR EACH ROW TRIGGER。
+     */
+    @Test
+    public void oceanbaseAlertGeneratorDoesNotNestTriggerHeader() {
+        OceanbaseTrigger trigger = new OceanbaseTrigger("trg_object_test_update");
+        trigger.setDbName("demo");
+        trigger.setTableName("object_test");
+        trigger.setPolicy("AFTER UPDATE");
+        trigger.setCreated(true);
+        trigger.setDefinition("TRIGGER trg_object_test_update AFTER UPDATE ON object_test "
+                + "FOR EACH ROW INSERT INTO trigger_target (ref_id, action) VALUES (NEW.id, 'UPDATE')");
+
+        OceanbaseTable table = new OceanbaseTable();
+        table.setDbName("demo");
+        table.setName("object_test");
+
+        cn.oyzh.fx.db.param.DBTableAlertParam<OceanbaseTable> param =
+                new cn.oyzh.fx.db.param.DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setDbName("demo");
+        param.setTableName("object_test");
+        param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(java.util.List.of()));
+        param.setIndexes(cn.oyzh.fx.db.index.DBIndexs.of(java.util.List.of()));
+        param.setForeignKeys(cn.oyzh.fx.db.foreignKey.DBForeignKeys.of(java.util.List.of()));
+        param.setChecks(cn.oyzh.fx.db.check.DBChecks.of(java.util.List.of()));
+        param.setTriggers(cn.oyzh.fx.db.trigger.DBTriggers.of(java.util.List.of(trigger)));
+
+        java.util.List<String> sqlList = cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator.generateSql(
+                param, OceanbaseTableAlertSqlGenerator.class);
+        String sql = String.join("\n", sqlList);
+
+        assertTrue(sql, sql.contains("CREATE TRIGGER"));
+        assertTrue(sql, sql.contains("FOR EACH ROW INSERT INTO trigger_target"));
+        assertFalse("触发器头部被重复拼接: " + sql, sql.contains("FOR EACH ROW TRIGGER"));
     }
 
     /**

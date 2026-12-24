@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGene
 import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -48,8 +49,9 @@ public class FunctionParamModeTest {
         CountDownLatch latch = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                // MySQL/SQL Server 函数参数始终 IN，且下拉禁用
+                // MySQL/OceanBase/SQL Server 函数参数始终 IN，且下拉禁用
                 assertMode(new MysqlRoutineParam(), "OUT", "IN", List.of("IN"), true);
+                assertMode(new OceanbaseRoutineParam(), "OUT", "IN", List.of("IN"), true);
                 assertMode(new SqlServerRoutineParam(), "OUT", "IN", List.of("IN"), true);
 
                 // MariaDB 10.8+ 函数参数支持 IN/OUT/INOUT

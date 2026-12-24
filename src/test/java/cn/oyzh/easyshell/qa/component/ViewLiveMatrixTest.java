@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseView;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
@@ -31,6 +33,9 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.ShellOceanbaseTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oceanbase.view.ShellOceanbaseViewTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
@@ -41,6 +46,7 @@ import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -99,6 +105,7 @@ public class ViewLiveMatrixTest {
         ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
+        ShellOceanbaseColumnUtil.init();
         ShellOracleColumnUtil.init();
     }
 
@@ -236,6 +243,25 @@ public class ViewLiveMatrixTest {
                     ShellMariadbTreeView::new,
                     ViewLiveMatrixTest::mariadbView,
                     (view, tree) -> new ShellMariadbViewTreeItem((MariadbView) view, tree));
+            run(lane, client);
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
+        }
+    }
+
+    @Test
+    public void oceanbaseViewScenarios() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", null);
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_component_view_live";
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            recreateDatabase(client, database);
+            Lane lane = new Lane("oceanbase-live", DBDialect.OCEANBASE, database, null, "`",
+                    ShellOceanbaseTreeView::new,
+                    ViewLiveMatrixTest::oceanbaseView,
+                    (view, tree) -> new ShellOceanbaseViewTreeItem((OceanbaseView) view, tree));
             run(lane, client);
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS " + bt(database));
@@ -525,6 +551,10 @@ public class ViewLiveMatrixTest {
         return configure(new MariadbView(), lane, name, null);
     }
 
+    private static DBView oceanbaseView(Lane lane, String name) {
+        return configure(new OceanbaseView(), lane, name, null);
+    }
+
     private static void recreateSchema(DBClient client, String database, Schema schema) {
         try {
             client.executeSql(database, null, schema.dropSql);
@@ -560,9 +590,10 @@ public class ViewLiveMatrixTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(5);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 5;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(5000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }

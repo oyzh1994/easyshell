@@ -42,7 +42,7 @@ public class JdbcCompatManifestTest {
     public void compatTemplatesDeclared() {
         List<String> ids = ShellJdbcHelper.templates().stream().map(JdbcDriver::getId).toList();
         assertTrue(ids.containsAll(List.of(
-                "kingbase8-jdbc", "oceanbase-jdbc",
+                "kingbase8-jdbc",
                 "tidb-jdbc", "clickhouse-jdbc", "questdb-jdbc", "duckdb-jdbc", "hsqldb-jdbc",
                 "trino-jdbc", "taos-jdbcdriver", "derby-jdbc")));
         assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.containsAll(List.of(
@@ -120,7 +120,8 @@ public class JdbcCompatManifestTest {
         // 原生标准驱动全部补上标准标签
         for (String id : List.of("mysql-6-or-later", "mysql-5.x", "mariadb-latest", "mariadb-3.x",
                 "postgresql-42", "h2-2-to-2.4", "h2-2.5-or-later", "h2-1.x", "sqlite-3",
-                "oracle-23", "sqlserver-13", "db2-jcc", "dm-8-jre11", "opengauss-jdbc")) {
+                "oracle-23", "sqlserver-13", "db2-jcc", "dm-8-jre11",
+                "opengauss-jdbc", "oceanbase-jdbc")) {
             JdbcDriver driver = ShellJdbcDriverContext.MANAGER.list().stream()
                     .filter(item -> id.equals(item.getId()))
                     .findFirst().orElse(null);

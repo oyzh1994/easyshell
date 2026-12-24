@@ -415,7 +415,7 @@ public class JdbcClientContractIntegrationTest {
     public void driverTemplates() {
         List<JdbcDriver> templates = ShellJdbcHelper.templates();
         assertTrue(templates.stream().anyMatch(driver -> "kingbase8-jdbc".equals(driver.getId())));
-        // openGauss 已升级为专用协议标准驱动，不再作为通用 JDBC 兼容模板出现
+        // openGauss、OceanBase 均已升级为专用协议标准驱动，不再作为通用 JDBC 兼容模板出现
         assertFalse(templates.stream().anyMatch(driver -> "opengauss-jdbc".equals(driver.getId())));
         JdbcDriver opengauss = ShellJdbcDriverContext.MANAGER.list().stream()
                 .filter(driver -> "opengauss-jdbc".equals(driver.getId())).findFirst().orElse(null);
@@ -423,7 +423,14 @@ public class JdbcClientContractIntegrationTest {
         assertTrue(opengauss.hasTag(ShellJdbcHelper.TAG_STANDARD));
         assertFalse(opengauss.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("OPENGAUSS", opengauss.getType());
-        assertTrue(templates.stream().anyMatch(driver -> "oceanbase-jdbc".equals(driver.getId())));
+
+        assertFalse(templates.stream().anyMatch(driver -> "oceanbase-jdbc".equals(driver.getId())));
+        JdbcDriver oceanbase = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "oceanbase-jdbc".equals(driver.getId())).findFirst().orElse(null);
+        assertNotNull(oceanbase);
+        assertTrue(oceanbase.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertFalse(oceanbase.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("OCEANBASE", oceanbase.getType());
         JdbcDriver kingbase = templates.stream()
                 .filter(driver -> "kingbase8-jdbc".equals(driver.getId())).findFirst().orElse(null);
         assertNotNull(kingbase);

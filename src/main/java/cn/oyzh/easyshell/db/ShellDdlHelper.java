@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -16,6 +17,7 @@ import cn.oyzh.fx.db.object.DBObjectList;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -262,6 +264,24 @@ public class ShellDdlHelper {
     }
 
     /**
+     * 将外键动作归一化为 SQL 字面量。
+     * <p>
+     * OceanBase 的 information_schema.REFERENTIAL_CONSTRAINTS 会把
+     * {@code SET NULL}/{@code NO ACTION} 以下划线形式（{@code SET_NULL}、
+     * {@code NO_ACTION}）返回；直接拼接会产生非法 DDL。UI/缓存中也可能残留枚举式值，
+     * 因此所有外键重建 SQL 统一在这里转换。
+     *
+     * @param action 原始动作
+     * @return SQL 动作；入参为空时返回 {@code NO ACTION}
+     */
+    public static String normalizeForeignKeyAction(String action) {
+        if (StringUtil.isBlank(action)) {
+            return "NO ACTION";
+        }
+        return action.trim().toUpperCase(java.util.Locale.ROOT).replace('_', ' ');
+    }
+
+    /**
      * 构造外键的 ADD CONSTRAINT 语句（表级 schema/tableName 由调用方显式给出）。
      * <p>
      * 与 {@link #foreignKeyAddSql(DBForeignKey, DBDialect, boolean)} 的唯一区别是表名来源：
@@ -320,8 +340,8 @@ public class ShellDdlHelper {
             }
         }
         StringUtil.deleteLast(builder, ",");
-        builder.append(") ON DELETE ").append(deletePolicy)
-                .append(" ON UPDATE ").append(updatePolicy);
+        builder.append(") ON DELETE ").append(normalizeForeignKeyAction(deletePolicy))
+                .append(" ON UPDATE ").append(normalizeForeignKeyAction(updatePolicy));
         builder.append(";");
         return builder.toString();
     }
@@ -362,17 +382,37 @@ public class ShellDdlHelper {
     public static Map<String, String[]> captureDroppedForeignKeys(
             Collection<? extends DBForeignKey> foreignKeys, DBDialect dialect,
             String dbName, String schema, String tableName) {
-        Map<String, String[]> backup = new java.util.LinkedHashMap<>();
+        List<DBForeignKey> droppedForeignKeys = new ArrayList<>();
+        if (!CollectionUtil.isEmpty(foreignKeys)) {
+            for (DBForeignKey fk : foreignKeys) {
+                // 只有"被删除"或"被变更（先删后建）"的外键才可能在批次里被 DROP
+                if (fk != null && (DBObjectList.isDeleted(fk) || DBObjectList.isChanged(fk))) {
+                    droppedForeignKeys.add(fk);
+                }
+            }
+        }
+        return captureForeignKeys(droppedForeignKeys, dialect, dbName, schema, tableName);
+    }
+
+    /**
+     * 捕获指定外键集合的原始 ADD 语句，用于批次中临时删除外键后的失败补偿。
+     *
+     * @param foreignKeys 可能被删除的外键集合
+     * @param dialect     方言
+     * @param dbName      表所属库
+     * @param schema      表所属模式
+     * @param tableName   表名
+     * @return 外键原名 → [dbName, schema, oldAddSql] 的补偿快照
+     */
+    public static Map<String, String[]> captureForeignKeys(
+            Collection<? extends DBForeignKey> foreignKeys, DBDialect dialect,
+            String dbName, String schema, String tableName) {
+        Map<String, String[]> backup = new LinkedHashMap<>();
         if (CollectionUtil.isEmpty(foreignKeys)) {
             return backup;
         }
         for (DBForeignKey fk : foreignKeys) {
             if (fk == null) {
-                continue;
-            }
-            // 只有"被删除"或"被变更（先删后建）"的外键才可能在批次里被 DROP
-            boolean dropped = DBObjectList.isDeleted(fk) || DBObjectList.isChanged(fk);
-            if (!dropped) {
                 continue;
             }
             String name = StringUtil.isNotBlank(fk.originalName()) ? fk.originalName() : fk.getName();
@@ -392,6 +432,80 @@ public class ShellDdlHelper {
             }
         }
         return backup;
+    }
+
+    /**
+     * 找出会阻塞索引删除/重建的未变更外键。
+     * <p>
+     * MySQL/OceanBase 要求外键本地列存在以其为前缀的索引；直接 DROP/CHANGE 这类索引会报
+     * “used in a foreign key constraint”。外键自身已在本批次删除或变更时，生成器会先处理外键，
+     * 因此这里只返回保持不变、需要为索引重建临时摘除并恢复的外键。
+     *
+     * @param foreignKeys 表上的外键集合
+     * @param indexes     本次保存的索引集合
+     * @return 需要临时删除并在索引重建后恢复的外键（按名称去重、保持顺序）
+     */
+    public static List<DBForeignKey> foreignKeysBlockingIndexDrops(
+            Collection<? extends DBForeignKey> foreignKeys,
+            Collection<? extends DBIndex> indexes) {
+        Map<String, DBForeignKey> result = new LinkedHashMap<>();
+        if (CollectionUtil.isEmpty(foreignKeys) || CollectionUtil.isEmpty(indexes)) {
+            return List.of();
+        }
+        for (DBIndex index : indexes) {
+            if (index == null || (!DBObjectList.isDeleted(index) && !DBObjectList.isChanged(index))) {
+                continue;
+            }
+            List<String> indexColumns = originalIndexColumnNames(index);
+            if (indexColumns.isEmpty()) {
+                continue;
+            }
+            for (DBForeignKey fk : foreignKeys) {
+                if (fk == null || DBObjectList.isDeleted(fk) || DBObjectList.isChanged(fk)
+                        || DBObjectList.isCreated(fk)) {
+                    continue;
+                }
+                if (foreignKeyMatchesIndexPrefix(fk, indexColumns)) {
+                    String name = StringUtil.blankToDefault(fk.originalName(), fk.getName());
+                    if (StringUtil.isNotBlank(name)) {
+                        result.putIfAbsent(name, fk);
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(result.values());
+    }
+
+    private static List<String> originalIndexColumnNames(DBIndex index) {
+        List<DBIndexColumn> columns = index.originalColumns();
+        if (CollectionUtil.isEmpty(columns)) {
+            columns = index.getColumns();
+        }
+        if (CollectionUtil.isEmpty(columns)) {
+            return List.of();
+        }
+        List<String> names = new ArrayList<>(columns.size());
+        for (DBIndexColumn column : columns) {
+            if (column != null && StringUtil.isNotBlank(column.getColumnName())) {
+                names.add(column.getColumnName().trim().toUpperCase(java.util.Locale.ROOT));
+            }
+        }
+        return names;
+    }
+
+    private static boolean foreignKeyMatchesIndexPrefix(DBForeignKey fk, List<String> indexColumns) {
+        List<String> fkColumns = fk.getColumns();
+        if (CollectionUtil.isEmpty(fkColumns) || fkColumns.size() > indexColumns.size()) {
+            return false;
+        }
+        for (int i = 0; i < fkColumns.size(); i++) {
+            String fkColumn = fkColumns.get(i);
+            if (StringUtil.isBlank(fkColumn)
+                    || !fkColumn.trim().equalsIgnoreCase(indexColumns.get(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -722,8 +836,8 @@ public class ShellDdlHelper {
         }
         return switch (dialect) {
             case ORACLE -> 30;
-case POSTGRESQL, OPENGAUSS -> 63;
-            case MYSQL, MARIADB, TIDB, GREATSQL -> 64;
+            case POSTGRESQL, OPENGAUSS -> 63;
+            case MYSQL, MARIADB, TIDB, GREATSQL, OCEANBASE -> 64;
             case SQLSERVER, DB2, DAMENG -> 128;
             // Access/Jet 与 UCanAccess 标识符上限 64，留出历史重命名余量按 60 截断
             case ACCESS -> 60;

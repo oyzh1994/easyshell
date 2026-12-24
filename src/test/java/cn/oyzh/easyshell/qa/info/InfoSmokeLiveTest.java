@@ -8,6 +8,13 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseView;
+import cn.oyzh.easyshell.trees.oceanbase.ShellOceanbaseTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oceanbase.table.ShellOceanbaseTableTreeItem;
+import cn.oyzh.easyshell.trees.oceanbase.view.ShellOceanbaseViewTreeItem;
 import cn.oyzh.easyshell.mariadb.object.MariadbEvent;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlEvent;
@@ -270,6 +277,25 @@ public class InfoSmokeLiveTest {
     }
 
     @Test
+    public void oceanbaseInfo() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", "demo");
+        assume(ep);
+        ShellOceanbaseClient client = null;
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            Lane lane = new Lane("oceanbase", DBDialect.OCEANBASE, ep.database, null, client,
+                    ShellOceanbaseTreeView::new,
+                    (c, tree) -> new ShellOceanbaseDatabaseTreeItem(
+                            ((ShellOceanbaseClient) c).database(ep.database), tree));
+            run(lane, matrix);
+        } finally {
+            close(client);
+        }
+        finish(matrix);
+    }
+
+    @Test
     public void damengInfo() throws Throwable {
         Endpoint ep = endpoint("DAMENG", "127.0.0.1", 15237, "SYSDBA", "DAMENG");
         assume(ep);
@@ -494,6 +520,8 @@ public class InfoSmokeLiveTest {
                     (MysqlTable) table, tree);
             case MARIADB -> new ShellMariadbTableTreeItem(
                     (MariadbTable) table, tree);
+            case OCEANBASE -> new ShellOceanbaseTableTreeItem(
+                    (OceanbaseTable) table, tree);
             case ORACLE -> new ShellOracleTableTreeItem(
                     (OracleTable) table, tree);
             case DB2 -> new ShellDb2TableTreeItem(
@@ -532,6 +560,8 @@ public class InfoSmokeLiveTest {
                     (MysqlView) view, tree);
             case MARIADB -> new ShellMariadbViewTreeItem(
                     (MariadbView) view, tree);
+            case OCEANBASE -> new ShellOceanbaseViewTreeItem(
+                    (OceanbaseView) view, tree);
             case ORACLE -> new ShellOracleViewTreeItem(
                     (OracleView) view, tree);
             case DB2 -> new ShellDb2ViewTreeItem(
@@ -544,7 +574,7 @@ public class InfoSmokeLiveTest {
 
     // ---- infra ----
     private static String quoteOf(DBDialect dialect) {
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB ? "`" : "\"";
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.OCEANBASE ? "`" : "\"";
     }
 
     private static void assume(Endpoint ep) {
@@ -559,9 +589,10 @@ public class InfoSmokeLiveTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(5);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 5;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(5000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }

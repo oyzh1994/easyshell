@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.http.ShellHttpClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.local.ShellLocalClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mosh.ShellMoshClient;
 // SMB 客户端改由模块加载器创建，共享类常量池不再直接引用模块类，便于空闲时卸载
@@ -142,6 +143,8 @@ public class ShellClientUtil {
             client = new ShellTidbClient(connect);
         } else if (connect.isGreatsqlType()) {
             client = new ShellGreatsqlClient(connect);
+        } else if (connect.isOceanbaseType()) {
+            client = new ShellOceanbaseClient(connect);
         } else if (connect.isMongoType()) {
             client = new ShellMongoClient(connect);
         } else if (connect.isMoshType()) {

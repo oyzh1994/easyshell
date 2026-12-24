@@ -31,6 +31,10 @@ public class ShellRoutineCharacteristicUtilTest {
                 ShellRoutineCharacteristicUtil.fromMetadata("READS SQL DATA", "YES"));
         assertEquals("DETERMINISTIC MODIFIES SQL DATA",
                 ShellRoutineCharacteristicUtil.fromMetadata("modifies sql data", "yes"));
+        assertEquals("CONTAINS SQL",
+                ShellRoutineCharacteristicUtil.fromMetadata("CONTAINS_SQL", "NO"));
+        assertEquals("DETERMINISTIC MODIFIES SQL DATA",
+                ShellRoutineCharacteristicUtil.fromMetadata("MODIFIES_SQL_DATA", "YES"));
     }
 
     @Test

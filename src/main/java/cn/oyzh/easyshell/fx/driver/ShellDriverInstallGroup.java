@@ -68,6 +68,7 @@ public final class ShellDriverInstallGroup {
             Map.entry("MARIADB", "MariaDB"),
             Map.entry("TIDB", "TiDB"),
             Map.entry("GREATSQL", "GreatSQL"),
+            Map.entry("OCEANBASE", "OceanBase"),
             Map.entry("POSTGRESQL", "PostgreSQL"),
             Map.entry("H2", "H2"),
             Map.entry("SQLITE", "SQLite"),

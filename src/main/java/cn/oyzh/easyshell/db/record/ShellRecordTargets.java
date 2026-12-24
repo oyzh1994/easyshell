@@ -24,6 +24,10 @@ import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseColumn;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecord;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecordFilter;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
@@ -202,6 +206,7 @@ public final class ShellRecordTargets {
             case MARIADB -> new MariadbRecord(columns(columns));
             case TIDB -> new TidbRecord(columns(columns));
             case GREATSQL -> new GreatsqlRecord(columns(columns));
+            case OCEANBASE -> new OceanbaseRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
@@ -227,6 +232,7 @@ public final class ShellRecordTargets {
             case MARIADB -> new MariadbRecordFilter();
             case TIDB -> new TidbRecordFilter();
             case GREATSQL -> new GreatsqlRecordFilter();
+            case OCEANBASE -> new OceanbaseRecordFilter();
             case DAMENG -> new DamengRecordFilter();
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();
@@ -310,6 +316,9 @@ public final class ShellRecordTargets {
         }
         if (record instanceof GreatsqlRecord r && column instanceof GreatsqlColumn c) {
             GreatsqlRecordPrimaryKey key = new GreatsqlRecordPrimaryKey();
+        }
+        if (record instanceof OceanbaseRecord r && column instanceof OceanbaseColumn c) {
+            OceanbaseRecordPrimaryKey key = new OceanbaseRecordPrimaryKey();
             key.init(c, r);
             return key;
         }
@@ -383,6 +392,8 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof GreatsqlColumn c) {
+        }
+        if (column instanceof OceanbaseColumn c) {
             return c.getComment();
         }
         if (column instanceof DamengColumn c) {
@@ -481,7 +492,7 @@ public final class ShellRecordTargets {
         private final DBDialect dialect;
         private final String connectName;
         private final String scope;
-        private final String objectName;
+        private String objectName;
         private final boolean view;
         private final boolean editable;
         private final boolean importExport;
@@ -636,6 +647,11 @@ public final class ShellRecordTargets {
         }
 
         @Override
+        public void updateObjectName(String newName) {
+            this.objectName = newName;
+        }
+
+        @Override
         public boolean view() {
             return this.view;
         }
@@ -747,7 +763,7 @@ public final class ShellRecordTargets {
         public void exportData() {
             // 旧实现固定按表类别打开导出页，视图记录页会列出表而不是视图
             // ShellDataViewFactory.exportData(this.client, this.scope, this.objectName);
-            ShellDataViewFactory.exportData(this.client, this.dataScope(), this.objectName, 0, null, this.view);
+            ShellDataViewFactory.exportData(this.client, this.dataScope(), this.objectName(), 0, null, this.view);
         }
 
         /**

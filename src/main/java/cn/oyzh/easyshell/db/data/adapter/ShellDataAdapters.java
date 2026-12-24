@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
@@ -35,6 +36,7 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter TIDB = new TidbDataAdapter();
 
     private static final ShellDataAdapter GREATSQL = new GreatsqlDataAdapter();
+    private static final ShellDataAdapter OCEANBASE = new OceanbaseDataAdapter();
 
     private static final ShellDataAdapter DAMENG = new DamengDataAdapter();
 
@@ -82,6 +84,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellGreatsqlClient) {
             return GREATSQL;
+        }
+        if (client instanceof ShellOceanbaseClient) {
+            return OCEANBASE;
         }
         if (client instanceof ShellDamengClient) {
             return DAMENG;
@@ -140,6 +145,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.GREATSQL) {
             return GREATSQL;
+        }
+        if (dialect == DBDialect.OCEANBASE) {
+            return OCEANBASE;
         }
         if (dialect == DBDialect.DAMENG) {
             return DAMENG;
@@ -211,6 +219,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.GREATSQL) {
             return ShellPrototype.GREATSQL;
+        }
+        if (dialect == DBDialect.OCEANBASE) {
+            return ShellPrototype.OCEANBASE;
         }
         if (dialect == DBDialect.DAMENG) {
             return ShellPrototype.DAMENG;

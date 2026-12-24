@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -36,7 +37,9 @@ import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
+import cn.oyzh.easyshell.trees.oceanbase.ShellOceanbaseTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
@@ -204,6 +207,25 @@ public class QueryExecutionLiveMatrixTest {
         }
     }
 
+
+    @Test
+    public void oceanbaseQuery() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", "demo");
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_qe_" + randomSuffix();
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            execute(client, null, "CREATE DATABASE `" + database + "`");
+            run("oceanbase-live", DBDialect.OCEANBASE, client, database, null, "`",
+                    () -> new ShellOceanbaseTreeView(),
+                    (v, c) -> new ShellOceanbaseDatabaseTreeItem(
+                            ((ShellOceanbaseClient) c).database(database),
+                            (ShellOceanbaseTreeView) v));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
     @Test
     public void oracleQuery() throws Throwable {
         Endpoint ep = endpoint("ORACLE", "127.0.0.1", 31521, "SYSTEM", "FREEPDB1");
@@ -269,9 +291,10 @@ public class QueryExecutionLiveMatrixTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(10);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 10;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(10000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }

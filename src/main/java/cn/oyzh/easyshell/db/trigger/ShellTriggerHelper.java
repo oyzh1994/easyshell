@@ -293,6 +293,14 @@ public class ShellTriggerHelper {
             "(?is)\\bFOR\\s+EACH\\s+ROW\\b\\s*(.*)$");
 
     /**
+     * OceanBase {@code INFORMATION_SCHEMA.TRIGGERS.ACTION_STATEMENT} 异常返回完整触发器头时的前缀。
+     * <p>OceanBase MySQL 模式部分版本不按 MySQL 语义只返回触发器体，而是返回去掉
+     * {@code CREATE} 的 {@code TRIGGER ... FOR EACH ROW ...}，直接拼 DDL 会形成嵌套头部。</p>
+     */
+    private static final Pattern ACTION_HEADER_PATTERN = Pattern.compile(
+            "(?is)^\\s*(?:CREATE\\s+(?:DEFINER\\s*=\\s*\\S+\\s+)?)?TRIGGER\\s+");
+
+    /**
      * 完整触发器定义中 AS 之后的主体匹配模式
      */
     private static final Pattern CREATE_TRIGGER_AS_PATTERN = Pattern.compile(
@@ -400,7 +408,7 @@ public class ShellTriggerHelper {
                         + " " + policy + " ON " + DBUtil.wrap(tableName, dialect)
                         + " FOR EACH ROW\nBEGIN\n" + body + "\nEND;";
             }
-            case MYSQL, MARIADB, GREATSQL -> {
+            case MYSQL, MARIADB, GREATSQL, OCEANBASE -> {
                 String body = definition.strip();
                 if (!body.endsWith(";")) {
                     body += ";";
@@ -485,6 +493,28 @@ public class ShellTriggerHelper {
     }
 
     /**
+     * 归一化系统表回读的触发器主体。
+     * <p>
+     * OceanBase MySQL 模式的 {@code ACTION_STATEMENT} 在部分版本会包含
+     * {@code TRIGGER ... FOR EACH ROW} 头部；表设计生成器仍会统一拼接头部，
+     * 因此加载时需要提取真实主体，避免保存时生成嵌套的非法 DDL。
+     *
+     * @param trigger    触发器
+     * @param definition 系统表中的 ACTION_STATEMENT
+     * @return 可参与 DDL 拼接的触发器主体
+     */
+    public static String normalizeDefinition(DBTrigger trigger, String definition) {
+        if (definition == null) {
+            return null;
+        }
+        if (trigger != null && trigger.getDialect() == DBDialect.OCEANBASE
+                && ACTION_HEADER_PATTERN.matcher(definition).find()) {
+            return extractDefinition(trigger, definition);
+        }
+        return definition;
+    }
+
+    /**
      * 从编辑器中的完整触发器定义提取触发器主体。
      * <p>
      * 表格设计页的生成器按名称、策略和主体重新拼接 DDL，因此完整定义编辑后只需回写主体，
@@ -507,7 +537,7 @@ public class ShellTriggerHelper {
             case ORACLE -> ShellOracleHelper.normalizeTriggerBody(text);
             case DAMENG -> ShellDamengHelper.normalizeTriggerBody(text);
             case DB2 -> ShellDb2Helper.fixTiggerDefinition(text);
-            case MYSQL, MARIADB, GREATSQL -> {
+            case MYSQL, MARIADB, GREATSQL, OCEANBASE -> {
                 Matcher matcher = FOR_EACH_ROW_PATTERN.matcher(text);
                 String body = matcher.find() ? matcher.group(1) : text;
                 yield stripTrailingSemicolon(body);

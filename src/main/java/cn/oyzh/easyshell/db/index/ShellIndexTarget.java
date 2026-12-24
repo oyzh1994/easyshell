@@ -128,13 +128,13 @@ public interface ShellIndexTarget extends DBDialectObject {
      * @param newName 新索引名称
      */
     default void renameIndex(DBIndex index, String newName) {
+        // 查询定义前先补全作用域，避免按空库/模式回查元数据。
+        this.applyIndexScope(index);
         String definition = this.selectIndexDefinition(index);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Index definition not found: " + index.getName());
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
-        // 客户端按对象自带的库/模式拼 SQL，重命名前补全作用域
-        this.applyIndexScope(index);
         // DDL 编排统一委托给客户端：先建后删 + 失败补偿，改名时 oldName != newName
         this.client().rebuildIndex(index, newName, newDefinition);
     }
@@ -146,6 +146,8 @@ public interface ShellIndexTarget extends DBDialectObject {
      * @param newName 新索引名称
      */
     default void cloneIndex(DBIndex index, String newName) {
+        // 树节点通常已补全作用域，直接调用目标接口的链路仍可能传入未补全对象。
+        this.applyIndexScope(index);
         String definition = this.selectIndexDefinition(index);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Index definition not found: " + index.getName());

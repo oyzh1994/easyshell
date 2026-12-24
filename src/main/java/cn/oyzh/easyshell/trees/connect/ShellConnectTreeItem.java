@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.tidb.ShellTidbViewFactory;
@@ -165,6 +166,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isGreatsqlType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellGreatsqlViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isOceanbaseType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellOceanbaseViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isMongoType()) {
@@ -505,6 +511,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否OceanBase类型
+     *
+     * @return 结果
+     */
+    public boolean isOceanbaseType() {
+        return value.isOceanbaseType();
+    }
+
+    /**
      * 是否达梦类型
      *
      * @return 结果
@@ -665,6 +680,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateTidbConnect(this.value);
         } else if (this.isGreatsqlType()) {
             ShellViewFactory.updateGreatsqlConnect(this.value);
+        } else if (this.isOceanbaseType()) {
+            ShellViewFactory.updateOceanbaseConnect(this.value);
         } else if (this.isDamengType()) {
             ShellViewFactory.updateDamengConnect(this.value);
         } else if (this.isPostgresqlType()) {

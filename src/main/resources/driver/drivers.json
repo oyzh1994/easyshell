@@ -457,13 +457,13 @@
 		},
 		{
 			"id": "oceanbase-jdbc",
-			"name": "OceanBase (JDBC)",
+			"name": "OceanBase",
 			"type": "OCEANBASE",
 			"protocols": [
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"oceanbase",

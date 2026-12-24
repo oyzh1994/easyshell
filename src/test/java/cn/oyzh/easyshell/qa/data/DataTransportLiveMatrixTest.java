@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -21,6 +22,7 @@ import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
@@ -72,6 +74,7 @@ public class DataTransportLiveMatrixTest {
         ShellDb2ColumnUtil.init();
         ShellOracleColumnUtil.init();
         ShellDamengColumnUtil.init();
+        ShellOceanbaseColumnUtil.init();
     }
 
     @Test
@@ -210,6 +213,26 @@ public class DataTransportLiveMatrixTest {
             execute(client, null, "CREATE DATABASE `" + source + "`");
             execute(client, null, "CREATE DATABASE `" + target + "`");
             run("greatsql-live", DBDialect.GREATSQL, client, client,
+                    source, target, null, null, source, target, true, "`");
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
+                    "DROP DATABASE IF EXISTS `" + target + "`");
+        }
+    }
+
+    @Test
+    public void oceanbaseTransport() throws Throwable {
+        Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", "demo");
+        Assume.assumeTrue("OceanBase endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix().toLowerCase(Locale.ROOT);
+        String source = "easyshell_tr_s_" + suffix;
+        String target = "easyshell_tr_t_" + suffix;
+        ShellOceanbaseClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OCEANBASE, ShellOceanbaseClient::new);
+            execute(client, null, "CREATE DATABASE `" + source + "`");
+            execute(client, null, "CREATE DATABASE `" + target + "`");
+            run("oceanbase-live", DBDialect.OCEANBASE, client, client,
                     source, target, null, null, source, target, true, "`");
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
@@ -384,9 +407,10 @@ public class DataTransportLiveMatrixTest {
         connect.setUser(ep.user);
         connect.setPassword(ep.password);
         connect.setDatabase(ep.database);
-        connect.setConnectTimeOut(10);
+        int timeout = "Oceanbase".equalsIgnoreCase(prototype) ? 120 : 10;
+        connect.setConnectTimeOut(timeout);
         T client = factory.apply(connect);
-        client.start(10000);
+        client.start(timeout * 1000);
         assertTrue("真库连接失败: " + prototype, client.isConnected());
         return client;
     }
