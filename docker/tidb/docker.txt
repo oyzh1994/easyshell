@@ -39,7 +39,9 @@ docker run --rm -i --add-host=host.docker.internal:host-gateway mysql:5.7 \
   mysql -h host.docker.internal -P 14000 -u root -pTiDB@2026 --default-character-set=utf8mb4 < init.sql
 ```
 
-- 脚本可重复执行：测试表先 `DROP` 再重建。
+- 脚本可重复执行：测试对象先 `DROP` 再重建。
+- 对象结构对齐 `docker/mysql/init.sql`：包含 `object_test`（两条自引用外键）、`trigger_target`、`complex_types`（完整类型与虚拟/存储生成列）、3 个视图和 2 个序列，并附带正常值、负数边界、空串/null 与特殊字符样例数据。
+- TiDB 7.5 不支持的触发器、函数、过程、EVENT 和空间类型已在脚本注释中说明并省略；`CHECK` 约束仅保留 MySQL 兼容写法（TiDB 7.5 不持久化也不强制执行）；`trigger_target` 已手工补入与 MySQL 触发器结果等价的审计样例数据。
 - 若本机没有 `mysql:5.7` 镜像，可用任意 MySQL 客户端（`mysql` 命令行或 EasyShell 通用 JDBC 连接）执行 `init.sql`。
 
 ## 4. 连接
