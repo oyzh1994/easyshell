@@ -1,8 +1,10 @@
 -- OceanBase CE 4.x（MySQL 兼容模式）初始化脚本
 -- 不挂载文件，容器启动完成且日志出现 boot success! 后，以 root@test 连接 demo 库手动导入：
---   docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo < init.sql
+--   docker exec -i easyshell-oceanbase obclient --default-character-set=utf8mb4 -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo < init.sql
 -- 或先 docker cp init.sql easyshell-oceanbase:/root/init.sql 再 obclient -e "source /root/init.sql"
 -- 脚本可重复执行：先 DROP 再重建对象，样例数据随表重建。
+
+SET NAMES utf8mb4;
 
 DROP VIEW IF EXISTS v_object_test;
 DROP TABLE IF EXISTS complex_types;

@@ -35,7 +35,7 @@ docker logs -f easyshell-oceanbase | tail -1
 - **不挂载本地文件**，`init.sql` 不在启动时自动执行，待日志出现 `boot success!` 后经标准输入手动导入：
 
 ```bash
-docker exec -i easyshell-oceanbase obclient -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo < init.sql
+docker exec -i easyshell-oceanbase obclient --default-character-set=utf8mb4 -h127.0.0.1 -P2881 -uroot@test -pOceanBase@2026 -Ddemo < init.sql
 ```
 
 - 资源说明：compose 使用 `MODE=MINI`，当前实测配置为 `OB_MEMORY_LIMIT=10G`、`OB_SYSTEM_MEMORY=2G`、`OB_DATAFILE_SIZE=3G`、`OB_LOG_DISK_SIZE=5G`、`OB_TENANT_MEMORY_SIZE=4G`、`OB_TENANT_LOG_DISK_SIZE=2G`：
