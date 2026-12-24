@@ -1996,9 +1996,9 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 columns.add(column);
             }
             IOUtil.close(resultSet);
-            this.initViewGeneratedColumns(connection, schema, viewName, columns);
-            // 初始化自动递增
-            this.initAutoIncrement(connection, schema, viewName, columns, true);
+            // Kingbase 的 information_schema 视图列依赖在部分兼容模式下为空，
+            // 改为从视图重写规则和唯一基表继承主键、序列默认值、生成列等元数据。
+            this.initViewInheritedColumns(database, connection, schema, viewName, columns);
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
@@ -2291,47 +2291,208 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 初始化视图生成列。
-     * Kingbase 视图列不会保留基表的 ATTGENERATED 标记，需要从视图列依赖中补充。
+     * 从简单视图的唯一基表继承列元数据。
+     * <p>
+     * Kingbase 部分兼容模式下 {@code INFORMATION_SCHEMA.VIEW_COLUMN_USAGE} 为空，
+     * 视图自身也没有主键、序列默认值和生成列定义。这里通过视图重写规则确认唯一基表，
+     * 再按查询树中的输出列/基表列映射补齐数据页新增记录所需的元数据。
+     * </p>
      *
-     * @param connection 连接
-     * @param schema     模式
-     * @param viewName   视图名称
-     * @param columns    视图字段列表
-     * @throws SQLException 异常
+     * @param database    数据库名称
+     * @param connection  当前连接
+     * @param schema      模式名称
+     * @param viewName    视图名称
+     * @param viewColumns 视图字段列表
      */
-    private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
-                                          DBColumns<KingbaseColumn> columns) throws SQLException {
+    private void initViewInheritedColumns(String database, Connection connection, String schema, String viewName,
+                                          DBColumns<KingbaseColumn> viewColumns) {
+        try {
+            Long baseTableOid = this.findSingleViewBaseTableOid(connection, schema, viewName);
+            if (baseTableOid == null) {
+                return;
+            }
+
+            String baseSchema;
+            String baseTableName;
+            String baseTableSql = """
+                    SELECT
+                        N.NSPNAME AS "BASE_SCHEMA",
+                        C.RELNAME AS "BASE_TABLE"
+                    FROM
+                        PG_CATALOG.PG_CLASS C
+                    JOIN
+                        PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
+                    WHERE
+                        C.OID = ?
+                    """;
+            try (PreparedStatement statement = connection.prepareStatement(baseTableSql)) {
+                statement.setLong(1, baseTableOid);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (!resultSet.next()) {
+                        return;
+                    }
+                    baseSchema = resultSet.getString("BASE_SCHEMA");
+                    baseTableName = resultSet.getString("BASE_TABLE");
+                }
+            }
+
+            Map<Integer, Integer> columnMapping =
+                    this.findViewBaseColumnMapping(connection, schema, viewName, baseTableOid);
+            List<KingbaseColumn> baseColumns =
+                    this.selectColumns(new DBColumnSelectParam(database, baseSchema, baseTableName));
+            Map<Integer, KingbaseColumn> baseByPosition = new HashMap<>();
+            Map<String, KingbaseColumn> baseByName = new HashMap<>();
+            for (KingbaseColumn baseColumn : baseColumns) {
+                if (baseColumn.getPosition() != null) {
+                    baseByPosition.put(baseColumn.getPosition(), baseColumn);
+                }
+                if (StringUtil.isNotBlank(baseColumn.getName())) {
+                    baseByName.put(baseColumn.getName().toLowerCase(Locale.ROOT), baseColumn);
+                }
+            }
+
+            for (KingbaseColumn viewColumn : viewColumns) {
+                KingbaseColumn baseColumn = null;
+                Integer basePosition = columnMapping.get(viewColumn.getPosition());
+                if (basePosition != null) {
+                    baseColumn = baseByPosition.get(basePosition);
+                }
+                if (baseColumn == null && StringUtil.isNotBlank(viewColumn.getName())) {
+                    baseColumn = baseByName.get(viewColumn.getName().toLowerCase(Locale.ROOT));
+                }
+                if (baseColumn == null) {
+                    continue;
+                }
+
+                if (baseColumn.isPrimaryKey()) {
+                    viewColumn.setPrimaryKey(true);
+                }
+                if (baseColumn.isAutoIncrement()) {
+                    viewColumn.setAutoIncrement(true);
+                    if (StringUtil.isNotBlank(baseColumn.getAutoIncrementType())) {
+                        viewColumn.setAutoIncrementType(baseColumn.getAutoIncrementType());
+                    }
+                    if (StringUtil.isNotBlank(baseColumn.getAutoIncrementSequenceName())) {
+                        viewColumn.setAutoIncrementSequenceName(baseColumn.getAutoIncrementSequenceName());
+                    }
+                }
+                if (baseColumn.getDefaultValue() != null) {
+                    viewColumn.setDefaultValue(baseColumn.getDefaultValue());
+                }
+                if (baseColumn.isGenerated()) {
+                    viewColumn.setGenerated(true);
+                    viewColumn.setGeneratedExpression(baseColumn.getGeneratedExpression());
+                    viewColumn.setGeneratedStorage(baseColumn.getGeneratedStorage());
+                }
+            }
+        } catch (Exception ex) {
+            // 元数据继承失败不能阻断视图数据浏览；未识别的复杂视图保持原有行为。
+            JulLog.warn("init Kingbase view inherited columns error, view: {}.{}", schema, viewName, ex);
+        }
+    }
+
+    /**
+     * 查询简单视图依赖的唯一物理基表 OID。
+     * JOIN、多表、聚合等无法唯一映射时返回 {@code null}。
+     */
+    private Long findSingleViewBaseTableOid(Connection connection, String schema, String viewName) throws SQLException {
         String sql = """
                 SELECT DISTINCT
-                    U.COLUMN_NAME AS "COLUMN_NAME"
+                    BT.OID AS "BASE_TABLE_OID"
                 FROM
-                    INFORMATION_SCHEMA.VIEW_COLUMN_USAGE U
+                    PG_CATALOG.PG_REWRITE R
                 JOIN
-                    PG_CATALOG.PG_CLASS C ON C.RELNAME = U.TABLE_NAME
+                    PG_CATALOG.PG_CLASS V ON V.OID = R.EV_CLASS
                 JOIN
-                    PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE AND N.NSPNAME = U.TABLE_SCHEMA
+                    PG_CATALOG.PG_NAMESPACE VN ON VN.OID = V.RELNAMESPACE
                 JOIN
-                    PG_CATALOG.PG_ATTRIBUTE A ON A.ATTRELID = C.OID AND A.ATTNAME = U.COLUMN_NAME
+                    PG_CATALOG.PG_DEPEND D ON D.OBJID = R.OID
+                JOIN
+                    PG_CATALOG.PG_CLASS BT ON BT.OID = D.REFOBJID
+                        AND BT.RELKIND IN ('r', 'p')
                 WHERE
-                    U.VIEW_SCHEMA = ?
+                    VN.NSPNAME = ?
                 AND
-                    U.VIEW_NAME = ?
+                    V.RELNAME = ?
                 AND
-                    A.ATTGENERATED <> ''
+                    R.RULENAME = '_RETURN'
+                AND
+                    D.REFOBJSUBID > 0
                 """;
+        Set<Long> baseTableOids = new HashSet<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, schema);
             statement.setString(2, viewName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    KingbaseColumn column = columns.column(resultSet.getString("COLUMN_NAME"));
-                    if (column != null) {
-                        column.setGenerated(true);
-                    }
+                    baseTableOids.add(resultSet.getLong("BASE_TABLE_OID"));
                 }
             }
         }
+        return baseTableOids.size() == 1 ? baseTableOids.iterator().next() : null;
+    }
+
+    /**
+     * 从视图重写查询树中解析输出列 attnum 到基表列 attnum 的映射。
+     * 查询树中的 TARGETENTRY 保留了 {@code :resno}、{@code :resorigtbl} 和 {@code :resorigcol}，
+     * 因此可以识别 {@code base_column AS view_alias} 形式的简单投影。
+     */
+    private Map<Integer, Integer> findViewBaseColumnMapping(Connection connection, String schema, String viewName,
+                                                             Long baseTableOid) throws SQLException {
+        String sql = """
+                SELECT
+                    R.EV_ACTION AS "EV_ACTION"
+                FROM
+                    PG_CATALOG.PG_REWRITE R
+                JOIN
+                    PG_CATALOG.PG_CLASS V ON V.OID = R.EV_CLASS
+                JOIN
+                    PG_CATALOG.PG_NAMESPACE N ON N.OID = V.RELNAMESPACE
+                WHERE
+                    N.NSPNAME = ?
+                AND
+                    V.RELNAME = ?
+                AND
+                    R.RULENAME = '_RETURN'
+                LIMIT 1
+                """;
+        String action = null;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    action = resultSet.getString("EV_ACTION");
+                }
+            }
+        }
+        if (StringUtil.isBlank(action)) {
+            return Map.of();
+        }
+
+        Map<Integer, Integer> mapping = new HashMap<>();
+        int flags = Pattern.DOTALL | Pattern.CASE_INSENSITIVE;
+        Pattern targetEntryPattern = Pattern.compile("\\{TARGETENTRY\\b(.*?):RESJUNK\\b", flags);
+        Pattern resnoPattern = Pattern.compile(":RESNO\\s+(\\d+)", Pattern.CASE_INSENSITIVE);
+        Pattern originTablePattern = Pattern.compile(":RESORIGTBL\\s+(\\d+)", Pattern.CASE_INSENSITIVE);
+        Pattern originColumnPattern = Pattern.compile(":RESORIGCOL\\s+(\\d+)", Pattern.CASE_INSENSITIVE);
+        Matcher entries = targetEntryPattern.matcher(action);
+        while (entries.find()) {
+            String entry = entries.group(1);
+            Integer resno = findFirstInt(entry, resnoPattern);
+            Integer originTable = findFirstInt(entry, originTablePattern);
+            Integer originColumn = findFirstInt(entry, originColumnPattern);
+            if (resno != null && originTable != null && originColumn != null
+                    && baseTableOid.longValue() == originTable.longValue() && originColumn > 0) {
+                mapping.put(resno, originColumn);
+            }
+        }
+        return mapping;
+    }
+
+    private Integer findFirstInt(String text, Pattern pattern) {
+        Matcher matcher = pattern.matcher(text);
+        return matcher.find() ? Integer.valueOf(matcher.group(1)) : null;
     }
 
     @Override
@@ -2552,7 +2713,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             // 初始化自动递增
-            this.initAutoIncrement(connection, schema, tableName, columns, false);
+            this.initAutoIncrement(connection, schema, tableName, columns);
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
@@ -2627,20 +2788,16 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 初始化自动递增
+     * 初始化表字段自动递增信息。
      *
      * @param connection 连接
      * @param schema     模式
-     * @param name       名称
+     * @param name       表名称
      * @param columns    字段列表
-     * @param isView is视图
      * @throws SQLException 异常
      */
-    private void initAutoIncrement(Connection connection, String schema, String name, DBColumns<KingbaseColumn> columns, boolean isView) throws SQLException {
-        if (isView) {
-            this.initViewAutoIncrement(connection, schema, name, columns);
-            return;
-        }
+    private void initAutoIncrement(Connection connection, String schema, String name,
+                                   DBColumns<KingbaseColumn> columns) throws SQLException {
         String sql = """
                 SELECT
                     A.ATTNAME AS "COLUMN_NAME",
@@ -2683,7 +2840,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             KingbaseColumn column = columns.column(columnName);
             if (column != null && autoIncrement) {
                 column.setAutoIncrement(true);
-                if (!isView && StringUtil.isBlank(column.getAutoIncrementType())) {
+                if (StringUtil.isBlank(column.getAutoIncrementType())) {
                     if (StringUtil.equalsIgnoreCase(identity, "a")) {
                         column.setAutoIncrementType("GENERATED ALWAYS");
                     } else if (StringUtil.isBlank(identity) && StringUtil.isNotBlank(serialSequence)) {
@@ -2693,55 +2850,6 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                         column.setAutoIncrementType("GENERATED BY DEFAULT");
                     }
                 }
-            }
-        }
-        IOUtil.close(resultSet);
-        IOUtil.close(statement);
-    }
-
-    /**
-     * 初始化视图自动递增字段
-     * 视图自身不保留基表IDENTITY信息，需要从视图依赖的基表列中查找
-     *
-     * @param connection 连接
-     * @param schema     模式
-     * @param viewName   视图名称
-     * @param columns    视图字段列表
-     * @throws SQLException 异常
-     */
-    private void initViewAutoIncrement(Connection connection, String schema, String viewName, DBColumns<KingbaseColumn> columns) throws SQLException {
-        String sql = """
-                SELECT DISTINCT
-                    U.COLUMN_NAME AS "COLUMN_NAME"
-                FROM
-                    INFORMATION_SCHEMA.VIEW_COLUMN_USAGE U
-                JOIN
-                    PG_CATALOG.PG_CLASS C ON C.RELNAME = U.TABLE_NAME
-                JOIN
-                    PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE AND N.NSPNAME = U.TABLE_SCHEMA
-                JOIN
-                    PG_CATALOG.PG_ATTRIBUTE A ON A.ATTRELID = C.OID AND A.ATTNAME = U.COLUMN_NAME
-                LEFT JOIN
-                    PG_CATALOG.PG_ATTRDEF AD ON AD.ADRELID = A.ATTRELID AND AD.ADNUM = A.ATTNUM
-                WHERE
-                    U.VIEW_SCHEMA = ?
-                AND
-                    U.VIEW_NAME = ?
-                AND
-                    (
-                        A.ATTIDENTITY <> ''
-                        OR
-                        PG_CATALOG.PG_GET_EXPR(AD.ADBIN, AD.ADRELID) LIKE 'nextval(%'
-                    )
-                """;
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, schema);
-        statement.setString(2, viewName);
-        ResultSet resultSet = statement.executeQuery();
-        while (resultSet.next()) {
-            KingbaseColumn column = columns.column(resultSet.getString("COLUMN_NAME"));
-            if (column != null) {
-                column.setAutoIncrement(true);
             }
         }
         IOUtil.close(resultSet);
@@ -3772,9 +3880,10 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
         }
         String sequence = DBUtil.wrap(schema, sequenceName, this.getDialect());
         String sequenceLiteral = DBUtil.wrapData(sequence, this.getDialect()).toString();
-        // is_called=false 表示该值由下一次 nextval 返回
+        // is_called=false 表示该值由下一次 nextval 返回；Kingbase setval 数值参数为 int16
         this.executeSqlSimple(database, schema,
-                "SELECT setval(" + sequenceLiteral + "::regclass, " + nextValue + ", false);");
+                "SELECT setval(" + sequenceLiteral + "::regclass, "
+                        + ShellKingbaseUtil.castSequenceValue(nextValue.toString()) + ", false);");
     }
 
     @Override
@@ -5943,6 +6052,10 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 return "?::" + type + "(" + column.getSize() + ")";
             }
             if (StringUtil.equalsAnyIgnoreCase(type, "BIT", "BIT VARYING", "VARBIT")) {
+                return "?::" + type + "(" + column.getSize() + ")";
+            }
+            // SQLServer/MySQL 兼容模式下 binary/varbinary 不带长度会使用默认长度（1 或 30），可能截断数据
+            if (StringUtil.equalsAnyIgnoreCase(type, "BINARY", "VARBINARY", "BINARY VARYING")) {
                 return "?::" + type + "(" + column.getSize() + ")";
             }
         }

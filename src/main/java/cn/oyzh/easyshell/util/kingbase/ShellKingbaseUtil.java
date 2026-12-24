@@ -127,9 +127,25 @@ private ShellKingbaseUtil() {
                 "ALTER SEQUENCE " + sequence + " OWNED BY " + columnFullName + ";",
                 "ALTER TABLE " + fullName + " ALTER COLUMN " + column
                         + " SET DEFAULT nextval(" + sequenceLiteral + "::regclass);",
-                "SELECT setval(" + sequenceLiteral + "::regclass, COALESCE(MAX("
-                        + column + "), 1), MAX(" + column + ") IS NOT NULL) FROM " + fullName + ";"
+                "SELECT setval(" + sequenceLiteral + "::regclass, "
+                        + castSequenceValue("COALESCE(MAX(" + column + "), 1)")
+                        + ", MAX(" + column + ") IS NOT NULL) FROM " + fullName + ";"
         );
+    }
+
+    /**
+     * 将序列当前值表达式转换为 Kingbase setval 入参类型。
+     *
+     * <p>V9R4 SQLServer 兼容版的 setval 签名为
+     * {@code setval(regclass, pg_catalog.int16, boolean)}，而 MAX/COALESCE 对
+     * BIGINT 列推导为 bigint。该版本不能直接将 bigint 转换为 int16，需要经文本
+     * 输入函数完成转换。</p>
+     *
+     * @param valueExpression 序列值表达式
+     * @return 带类型转换的 SQL 表达式
+     */
+    public static String castSequenceValue(String valueExpression) {
+        return "(" + valueExpression + ")::pg_catalog.text::pg_catalog.int16";
     }
 
     /**

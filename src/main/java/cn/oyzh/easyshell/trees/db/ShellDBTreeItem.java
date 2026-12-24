@@ -641,8 +641,10 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellDb2Client) this.client());
         } else if (param instanceof PostgresqlRoutineParam p) {
+            p.setFunctionParam(functionParam);
             p.setDbClient((ShellPostgresqlClient) this.client());
         } else if (param instanceof KingbaseRoutineParam p) {
+            p.setFunctionParam(functionParam);
             p.setDbClient((ShellKingbaseClient) this.client());
         } else if (param instanceof OracleRoutineParam p) {
             p.setDbClient((ShellOracleClient) this.client());

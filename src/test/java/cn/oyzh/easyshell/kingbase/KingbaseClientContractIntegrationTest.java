@@ -8,13 +8,18 @@ import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
 import cn.oyzh.easyshell.kingbase.object.KingbaseFunction;
 import cn.oyzh.easyshell.kingbase.object.KingbaseIndex;
 import cn.oyzh.easyshell.kingbase.object.KingbaseProcedure;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRecord;
+import cn.oyzh.easyshell.kingbase.object.KingbaseRecordPrimaryKey;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRoutineParam;
 import cn.oyzh.easyshell.kingbase.object.KingbaseSchema;
 import cn.oyzh.easyshell.kingbase.object.KingbaseSequence;
 import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
 import cn.oyzh.easyshell.kingbase.object.KingbaseTypeDefinition;
 import cn.oyzh.easyshell.kingbase.object.KingbaseView;
+import cn.oyzh.easyshell.data.kingbase.file.ShellKingbaseDataFormatter;
+import cn.oyzh.easyshell.data.kingbase.file.ShellKingbaseDataImportHelper;
 import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseDataUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -28,7 +33,10 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -46,7 +54,9 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -178,6 +188,40 @@ public class KingbaseClientContractIntegrationTest {
     }
 
     /**
+     * SQLServer 兼容模式新增字段使用 {@code ADD name type}，不能带 COLUMN 关键字。
+     */
+    @Test
+    public void addColumnInSqlServerCompatibilityMode() {
+        String tableName = "contract_add_column";
+        client.createTable(table(tableName, "id", "name"));
+        try {
+            KingbaseColumn extra = new KingbaseColumn("extra");
+            extra.setType("INT");
+            extra.setNullable(true);
+            extra.setCreated(true);
+
+            KingbaseTable alertTable = new KingbaseTable();
+            alertTable.setDbName(DATABASE);
+            alertTable.setSchema(SCHEMA);
+            alertTable.setName(tableName);
+
+            DBColumns<KingbaseColumn> columns = new DBColumns<>();
+            columns.add(extra);
+            DBTableAlertParam<KingbaseTable> param = new DBTableAlertParam<>(alertTable);
+            param.setTable(alertTable);
+            param.setColumns(columns);
+            client.alertTable(param);
+
+            boolean exists = client.selectColumns(new DBColumnSelectParam(DATABASE, SCHEMA, tableName))
+                    .stream()
+                    .anyMatch(column -> "extra".equalsIgnoreCase(column.getName()));
+            assertTrue(exists);
+        } finally {
+            client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+        }
+    }
+
+    /**
      * 视图创建/查询/列/重命名/克隆/删除。
      */
     @Test
@@ -209,6 +253,73 @@ public class KingbaseClientContractIntegrationTest {
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
         client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+    }
+
+    /**
+     * 简单可更新视图应继承基表主键和序列默认值；新增未填写主键时不能显式插入 NULL。
+     */
+    @Test
+    public void simpleViewInheritsSequencePrimaryKeyAndInsert() {
+        String tableName = "contract_view_seq_base";
+        String viewName = "contract_view_seq";
+        String sequenceName = "contract_view_seq_id";
+        try {
+            client.executeSqlSimple(DATABASE, SCHEMA, "CREATE SEQUENCE " + SCHEMA + "." + sequenceName);
+            client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE " + SCHEMA + "." + tableName + " ("
+                    + "id BIGINT NOT NULL PRIMARY KEY DEFAULT nextval('"
+                    + SCHEMA + "." + sequenceName + "'::regclass), name VARCHAR(100))");
+
+            KingbaseView view = new KingbaseView();
+            view.setDbName(DATABASE);
+            view.setSchema(SCHEMA);
+            view.setName(viewName);
+            view.setDefinition("SELECT id AS view_id, name FROM " + SCHEMA + "." + tableName);
+            client.createView(new DBViewCreateParam<>(view));
+
+            List<KingbaseColumn> columns =
+                    client.viewColumns(new DBColumnSelectParam(DATABASE, SCHEMA, viewName));
+            KingbaseColumn idColumn = columns.stream()
+                    .filter(column -> "view_id".equalsIgnoreCase(column.getName()))
+                    .findFirst().orElseThrow();
+            KingbaseColumn nameColumn = columns.stream()
+                    .filter(column -> "name".equalsIgnoreCase(column.getName()))
+                    .findFirst().orElseThrow();
+
+            assertTrue(idColumn.isPrimaryKey());
+            assertTrue(idColumn.isAutoIncrement());
+            assertTrue(idColumn.isDefaultValueSequence());
+
+            KingbaseRecord record = new KingbaseRecord(columns);
+            // 模拟新增行中主键单元格存在但未填写，修复前会被显式绑定为 NULL。
+            record.putValue(idColumn, null);
+            record.putValue(nameColumn, "alice");
+
+            KingbaseRecordPrimaryKey primaryKey = new KingbaseRecordPrimaryKey();
+            primaryKey.init(idColumn, record);
+
+            DBRecordInsertParam<KingbaseRecordPrimaryKey> insertParam =
+                    new DBRecordInsertParam<>(DATABASE, SCHEMA);
+            insertParam.setTableName(viewName);
+            insertParam.setRecord(record.getRecordData());
+            insertParam.setPrimaryKey(primaryKey);
+
+            assertEquals(1, client.insertRecord(insertParam));
+            assertNotNull(primaryKey.getReturnData());
+        } finally {
+            try {
+                client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, viewName)));
+            } catch (Exception ignored) {
+            }
+            try {
+                client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+            } catch (Exception ignored) {
+            }
+            try {
+                client.executeSqlSimple(DATABASE, SCHEMA,
+                        "DROP SEQUENCE IF EXISTS " + SCHEMA + "." + sequenceName);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     /**
@@ -364,6 +475,77 @@ public class KingbaseClientContractIntegrationTest {
     }
 
     /**
+     * SQLServer 兼容模式的 binary/varbinary 列应识别为二进制类型，
+     * 导出的 SQL 字面量使用 0x 形式并能被批量执行回放，记录页 byte[] 写入可原样读回。
+     */
+    @Test
+    public void binaryTypesRoundTrip() {
+        String tableName = "contract_binary";
+        try {
+            client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE " + SCHEMA + "." + tableName
+                    + " (id BIGINT PRIMARY KEY, c_binary VARBINARY(16), c_varbinary VARBINARY(64), c_blob VARBINARY(64))");
+            DBColumns<KingbaseColumn> columns = new DBColumns<>(
+                    client.selectColumns(new DBColumnSelectParam(DATABASE, SCHEMA, tableName)));
+            KingbaseColumn binaryColumn = columns.column("c_binary");
+            KingbaseColumn varbinaryColumn = columns.column("c_varbinary");
+            KingbaseColumn blobColumn = columns.column("c_blob");
+            assertNotNull(binaryColumn);
+            assertTrue(binaryColumn.supportBinary());
+            assertTrue(varbinaryColumn.supportBinary());
+            assertTrue(blobColumn.supportBinary());
+
+            String binaryLiteral = ShellKingbaseDataImportHelper.toSqlLiteral(binaryColumn, new byte[]{1, 2, 3, 4});
+            assertEquals("0x01020304", binaryLiteral);
+            assertEquals("0x01020304", ShellKingbaseDataImportHelper.toSqlLiteral(binaryColumn, "\\x01020304"));
+            assertEquals("0x01020304", ShellKingbaseDataImportHelper.toSqlLiteral(binaryColumn, "0x01020304"));
+            assertEquals("0x01020304", ShellKingbaseDataUtil.parameterizedForSql(binaryColumn, new byte[]{1, 2, 3, 4}));
+            assertEquals("0x01020304", new ShellKingbaseDataFormatter().parameterizedSql(
+                    binaryColumn, new byte[]{1, 2, 3, 4}, null));
+            assertEquals("0x01020304", ShellKingbaseDataUtil.binaryText(binaryColumn, new byte[]{1, 2, 3, 4}));
+
+            // 模拟 SQL 转储文本被运行 SQL 文件批量执行
+            String insertSql = "INSERT INTO " + SCHEMA + "." + tableName
+                    + " (id, c_binary, c_varbinary, c_blob) VALUES (1, " + binaryLiteral
+                    + ", 0x000102FF, 0x)";
+            int inserted = client.insertBatch(DATABASE, SCHEMA, List.of(insertSql), false);
+            assertTrue("insertBatch result=" + inserted, inserted >= 1);
+
+            KingbaseRecord replay = client.selectRecords(
+                    new DBRecordSelectParam<>(DATABASE, SCHEMA, tableName)).get(0);
+            Map<String, Object> replayMap = replay.toMap();
+            assertArrayEquals(new byte[]{1, 2, 3, 4}, (byte[]) replayMap.get("c_binary"));
+            assertArrayEquals(new byte[]{0, 1, 2, (byte) 0xFF}, (byte[]) replayMap.get("c_varbinary"));
+            assertArrayEquals(new byte[0], (byte[]) replayMap.get("c_blob"));
+
+            // 记录页按字节数组写入：占位符需带 binary/varbinary 长度，避免默认长度截断
+            KingbaseRecord draft = new KingbaseRecord(columns);
+            draft.putValue(columns.column("id"), 2L);
+            byte[] longBinary = new byte[]{5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+            draft.putValue(binaryColumn, longBinary);
+            draft.putValue(varbinaryColumn, new byte[]{0, (byte) 0xFF});
+            draft.putValue(blobColumn, new byte[]{0x01, 0x02, 0x03});
+            DBRecordInsertParam<KingbaseRecordPrimaryKey> insertParam =
+                    new DBRecordInsertParam<>(DATABASE, SCHEMA);
+            insertParam.setTableName(tableName);
+            insertParam.setRecord(draft.getRecordData());
+            assertEquals(1, client.insertRecord(insertParam));
+
+            KingbaseRecord saved = client.selectRecords(new DBRecordSelectParam<>(DATABASE, SCHEMA, tableName))
+                    .stream().filter(row -> Long.valueOf(2L).equals(row.toMap().get("id"))).findFirst().orElse(null);
+            assertNotNull(saved);
+            Map<String, Object> savedMap = saved.toMap();
+            assertArrayEquals(longBinary, (byte[]) savedMap.get("c_binary"));
+            assertArrayEquals(new byte[]{0, (byte) 0xFF}, (byte[]) savedMap.get("c_varbinary"));
+            assertArrayEquals(new byte[]{0x01, 0x02, 0x03}, (byte[]) savedMap.get("c_blob"));
+        } finally {
+            try {
+                client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /**
      * 查不到对象时必须返回 null。
      *
      * <p>三级参数契约下 {@code existXxx} 模板依赖 {@code selectXxx} 的 null 语义：
@@ -403,6 +585,63 @@ public class KingbaseClientContractIntegrationTest {
 
         client.dropTable(client.table(DATABASE, SCHEMA, cloneName));
         client.dropTable(client.table(DATABASE, SCHEMA, tableName));
+    }
+
+    /**
+     * 含序列默认值的表克隆后，新序列按克隆表数据重置。
+     *
+     * <p>覆盖 Kingbase V9R4 SQLServer 兼容版 setval 数值参数为 int16 的方言差异，
+     * 同时验证有数据（is_called=true）和空表（is_called=false）两个分支。</p>
+     */
+    @Test
+    public void cloneTableWithSequenceDefaultResetsSequence() {
+        String sequenceName = "contract_clone_seq";
+        String tableName = "contract_clone_seq_src";
+        String dataCloneName = "contract_clone_seq_data";
+        String emptyCloneName = "contract_clone_seq_empty";
+        try {
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "CREATE SEQUENCE " + SCHEMA + "." + sequenceName);
+            client.executeSqlSimple(DATABASE, SCHEMA,
+                    "CREATE TABLE " + SCHEMA + "." + tableName + " ("
+                            + "id BIGINT NOT NULL DEFAULT nextval('" + SCHEMA + "." + sequenceName + "') PRIMARY KEY,"
+                            + "name VARCHAR(100))");
+            client.insertBatch(DATABASE, SCHEMA, List.of(
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (1, 'a')",
+                    "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (3, 'c')"), false);
+
+            assertEquals(dataCloneName, client.cloneTable(
+                    new DBCloneParam(DATABASE, SCHEMA, tableName, dataCloneName, true)));
+            assertEquals("2", client.queryString(DATABASE, SCHEMA,
+                    "SELECT COUNT(*) FROM " + SCHEMA + "." + dataCloneName));
+            assertEquals("4", client.queryString(DATABASE, SCHEMA,
+                    "SELECT nextval(pg_get_serial_sequence('" + SCHEMA + "." + dataCloneName + "', 'id'))"));
+
+            client.restartSequence(new DBSequenceRestartParam(
+                    DATABASE, SCHEMA, dataCloneName + "_id_seq", BigInteger.valueOf(100)));
+            assertEquals("100", client.queryString(DATABASE, SCHEMA,
+                    "SELECT nextval(pg_get_serial_sequence('" + SCHEMA + "." + dataCloneName + "', 'id'))"));
+
+            assertEquals(emptyCloneName, client.cloneTable(
+                    new DBCloneParam(DATABASE, SCHEMA, tableName, emptyCloneName, false)));
+            assertEquals("0", client.queryString(DATABASE, SCHEMA,
+                    "SELECT COUNT(*) FROM " + SCHEMA + "." + emptyCloneName));
+            assertEquals("1", client.queryString(DATABASE, SCHEMA,
+                    "SELECT nextval(pg_get_serial_sequence('" + SCHEMA + "." + emptyCloneName + "', 'id'))"));
+        } finally {
+            for (String name : List.of(dataCloneName, emptyCloneName, tableName)) {
+                try {
+                    client.executeSqlSimple(DATABASE, SCHEMA,
+                            "DROP TABLE IF EXISTS " + SCHEMA + "." + name + " CASCADE");
+                } catch (Exception ignored) {
+                }
+            }
+            try {
+                client.executeSqlSimple(DATABASE, SCHEMA,
+                        "DROP SEQUENCE IF EXISTS " + SCHEMA + "." + sequenceName);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     /**

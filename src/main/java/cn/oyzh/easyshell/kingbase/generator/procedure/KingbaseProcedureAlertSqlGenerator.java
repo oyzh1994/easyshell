@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.kingbase.object.KingbaseProcedure;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRoutineParam;
+import cn.oyzh.easyshell.util.db.ShellDBParamModeUtil;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.generator.DBProcedureAlertSqlGenerator;
@@ -103,8 +104,9 @@ public class KingbaseProcedureAlertSqlGenerator extends DBProcedureAlertSqlGener
                     continue;
                 }
                 String mode = param.getMode();
-                String upper = StringUtil.isBlank(mode) ? "IN" : mode.trim().toUpperCase(Locale.ROOT);
-                // OUT 参数不参与 Kingbase 过程身份
+                String upper = StringUtil.isBlank(mode)
+                        ? "IN" : ShellDBParamModeUtil.normalizeProcedureMode(this.getDialect(), mode);
+                // 其他方言的纯 OUT 参数不参与过程身份；Kingbase/PG 已兼容为 INOUT。
                 if (upper.contains("OUT") && !upper.contains("IN")) {
                     continue;
                 }
@@ -132,7 +134,7 @@ public class KingbaseProcedureAlertSqlGenerator extends DBProcedureAlertSqlGener
         StringBuilder builder = new StringBuilder();
         String mode = param.getMode();
         if (StringUtil.isNotBlank(mode)) {
-            String upper = mode.trim().toUpperCase(Locale.ROOT);
+            String upper = ShellDBParamModeUtil.normalizeProcedureMode(this.getDialect(), mode);
             if (upper.contains("IN") && upper.contains("OUT")) {
                 builder.append("INOUT ");
             } else if (upper.contains("OUT")) {

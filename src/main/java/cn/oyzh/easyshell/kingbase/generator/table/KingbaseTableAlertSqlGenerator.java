@@ -226,7 +226,8 @@ public class KingbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
-                        .append(" ADD COLUMN ")
+                        // SQLServer 兼容模式的 ADD 子句不接受 COLUMN 关键字
+                        .append(" ADD ")
                         .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 this.appendColumnType(builder, column, true);
                 builder.append(";");
@@ -240,13 +241,14 @@ public class KingbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                 KingbaseColumn pgColumn = (KingbaseColumn) column;
                 // 普通列与生成列互转、生成列存储方式变更都无法原地完成，只能删除后按新定义重建
                 if (pgColumn.requiresGeneratedColumnRebuild()) {
+                    String columnName = DBUtil.wrap(column.getName(), this.getDialect());
+                    // 删列和加列拆成独立语句，且 SQLServer 兼容模式的 ADD 不带 COLUMN
+                    this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN " + columnName + ";");
                     builder = new StringBuilder();
                     builder.append("ALTER TABLE ")
                             .append(fullName)
-                            .append(" DROP COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), this.getDialect()))
-                            .append(", ADD COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
+                            .append(" ADD ")
+                            .append(columnName);
                     this.appendColumnType(builder, column, true);
                     builder.append(";");
                     this.sqlList.add(builder.toString());

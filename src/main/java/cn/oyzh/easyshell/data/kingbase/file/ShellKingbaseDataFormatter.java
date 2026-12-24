@@ -1,9 +1,7 @@
 package cn.oyzh.easyshell.data.kingbase.file;
 
-import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.date.DateUtil;
-import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
@@ -57,13 +55,8 @@ public class ShellKingbaseDataFormatter extends ShellDBDataFormatter {
             return value.toString();
         }
         if (column.supportBinary()) {
-            // Kingbase bytea的十六进制文本格式
-            if (value instanceof byte[] bytes) {
-                if (ArrayUtil.isEmpty(bytes)) {
-                    return "";
-                }
-                return "\\x" + HexUtil.encodeHexStr(bytes, false);
-            }
+            // 二进制文本表示：bytea 为 \x...，binary/varbinary 为 0x...
+            return ShellKingbaseDataUtil.binaryText(column, value);
         }
         if (column.supportBoolean()) {
             // Kingbase布尔值为true/false
@@ -110,13 +103,8 @@ public class ShellKingbaseDataFormatter extends ShellDBDataFormatter {
             }
         }
         if (column.supportBinary()) {
-            // Kingbase bytea十六进制字面量
-            if (value instanceof byte[] bytes) {
-                if (ArrayUtil.isEmpty(bytes)) {
-                    return "NULL";
-                }
-                return "'\\x" + HexUtil.encodeHexStr(bytes, false) + "'::bytea";
-            }
+            // Kingbase 二进制字面量：bytea 为十六进制 bytea 字面量，binary/varbinary 为 0x 字面量
+            return ShellKingbaseDataUtil.binaryLiteral(column, value);
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {

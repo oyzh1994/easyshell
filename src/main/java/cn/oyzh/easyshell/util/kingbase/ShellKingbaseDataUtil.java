@@ -241,18 +241,9 @@ public class ShellKingbaseDataUtil {
         if (column.supportGeometry()) {
             return quote(value);
         }
-        // 二进制类型，使用bytea的十六进制字面量
+        // 二进制类型：bytea 使用十六进制 bytea 字面量，binary/varbinary 使用 0x 十六进制字面量
         if (column.supportBinary()) {
-            byte[] bytes;
-            if (value instanceof byte[] data) {
-                bytes = data;
-            } else {
-                bytes = value.toString().getBytes(StandardCharsets.UTF_8);
-            }
-            if (ArrayUtil.isEmpty(bytes)) {
-                return "NULL";
-            }
-            return "E'\\\\x" + HexUtil.encodeHexStr(bytes, false) + "'";
+            return binaryLiteral(column, value);
         }
         // 布尔类型，使用TRUE/FALSE
         if (column.supportBoolean()) {
@@ -283,6 +274,94 @@ public class ShellKingbaseDataUtil {
             return value;
         }
         return quote(value);
+    }
+
+    /**
+     * 二进制字段的 SQL 字面量。
+     * <p>
+     * Kingbase 在 SQLServer 兼容模式下使用 binary/varbinary 类型，必须用 {@code 0x...} 字面量；
+     * bytea 仍使用十六进制 bytea 字面量，二者不能混用。
+     *
+     * @param column 字段
+     * @param value  值
+     * @return SQL 字面量
+     */
+    public static String binaryLiteral(DBColumn column, Object value) {
+        if (value == null) {
+            return "NULL";
+        }
+        byte[] bytes = binaryBytes(value);
+        if (isByteaColumn(column)) {
+            if (ArrayUtil.isEmpty(bytes)) {
+                // 与原有行为保持一致：空字节数组输出 NULL，空文本输出空 bytea
+                return value instanceof byte[] ? "NULL" : "E'\\\\x'";
+            }
+            return "E'\\\\x" + HexUtil.encodeHexStr(bytes, false) + "'";
+        }
+        if (ArrayUtil.isEmpty(bytes)) {
+            return "0x";
+        }
+        return "0x" + HexUtil.encodeHexStr(bytes, false);
+    }
+
+    /**
+     * 二进制字段的文本表示，用于非 SQL 导出文件。
+     *
+     * @param column 字段
+     * @param value  值
+     * @return 文本表示
+     */
+    public static String binaryText(DBColumn column, Object value) {
+        if (value == null) {
+            return null;
+        }
+        byte[] bytes = binaryBytes(value);
+        if (ArrayUtil.isEmpty(bytes)) {
+            return "";
+        }
+        return (isByteaColumn(column) ? "\\x" : "0x") + HexUtil.encodeHexStr(bytes, false);
+    }
+
+    /**
+     * 判断字段是否为 bytea 类型。
+     *
+     * @param column 字段
+     * @return 是否为 bytea 类型
+     */
+    private static boolean isByteaColumn(DBColumn column) {
+        String type = column == null ? null : column.getType();
+        if (StringUtil.isBlank(type)) {
+            return true;
+        }
+        type = type.trim();
+        int index = type.indexOf('(');
+        if (index > 0) {
+            type = type.substring(0, index).trim();
+        }
+        return StringUtil.equalsIgnoreCase(type, "BYTEA");
+    }
+
+    /**
+     * 将二进制值规整为字节数组，兼容 byte[]、0x 十六进制文本和 \x 十六进制文本。
+     *
+     * @param value 值
+     * @return 字节数组
+     */
+    private static byte[] binaryBytes(Object value) {
+        if (value instanceof byte[] bytes) {
+            return bytes;
+        }
+        if (value == null) {
+            return new byte[0];
+        }
+        String text = value.toString();
+        if (StringUtil.startWithIgnoreCase(text, "0x") || StringUtil.startWithIgnoreCase(text, "\\x")) {
+            String hex = text.substring(2);
+            if ((hex.length() & 1) == 0 && hex.matches("[0-9a-fA-F]*")) {
+                return HexUtil.decodeHexStr(hex);
+            }
+        }
+        return text.getBytes(StandardCharsets.UTF_8);
     }
 
     /**

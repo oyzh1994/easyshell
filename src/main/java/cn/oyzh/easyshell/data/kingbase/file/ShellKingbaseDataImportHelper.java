@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.data.kingbase.file;
 
-import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.date.DateUtil;
 import com.alibaba.fastjson2.JSON;
-import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseDataUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRecord;
 import cn.oyzh.fx.db.DBDialect;
@@ -253,21 +253,7 @@ public class ShellKingbaseDataImportHelper {
             }
         }
         if (column.supportBinary()) {
-            // Kingbase bytea十六进制格式
-            if (value instanceof byte[] bytes) {
-                if (ArrayUtil.isEmpty(bytes)) {
-                    return "NULL";
-                }
-                return "'\\x" + HexUtil.encodeHexStr(bytes, false) + "'::bytea";
-            }
-            String str = value.toString();
-            if (StringUtil.startWithIgnoreCase(str, "\\x")) {
-                return "'" + str + "'::bytea";
-            }
-            if (StringUtil.startWithIgnoreCase(str, "0x")) {
-                return "'\\x" + str.substring(2) + "'::bytea";
-            }
-            return sqlStringLiteral(str) + "::bytea";
+            return ShellKingbaseDataUtil.binaryLiteral(column, value);
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
@@ -516,7 +502,8 @@ public class ShellKingbaseDataImportHelper {
             String columnRef = DBUtil.wrap(columnName, DBDialect.KINGBASE);
             String columnArg = "'" + columnName.replace("'", "''") + "'";
             String sql = "SELECT setval(pg_get_serial_sequence(" + sequenceTable + ", " + columnArg + "), "
-                    + "COALESCE(MAX(" + columnRef + "), 1), MAX(" + columnRef + ") IS NOT NULL) FROM " + table + ";";
+                    + ShellKingbaseUtil.castSequenceValue("COALESCE(MAX(" + columnRef + "), 1)")
+                    + ", MAX(" + columnRef + ") IS NOT NULL) FROM " + table + ";";
             sqlList.add(sql);
         }
         return sqlList;

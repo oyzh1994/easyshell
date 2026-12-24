@@ -236,6 +236,21 @@ public class ShellKingbaseColumnUtil {
         byteaField.supportDefaultValue = true;
         byteaField.exampleValue = "E'\\\\xDEADBEEF'";
 
+        // SQLServer/MySQL 兼容模式下的定长、变长二进制类型
+        DBColumnField binaryField = new DBColumnField("BINARY");
+        binaryField.suggestSize = 16;
+        binaryField.supportSize = true;
+        binaryField.supportBinary = true;
+        binaryField.supportDefaultValue = true;
+        binaryField.exampleValue = "0xDEADBEEF";
+
+        DBColumnField varbinaryField = new DBColumnField("VARBINARY");
+        varbinaryField.suggestSize = 255;
+        varbinaryField.supportSize = true;
+        varbinaryField.supportBinary = true;
+        varbinaryField.supportDefaultValue = true;
+        varbinaryField.exampleValue = "0xDEADBEEF";
+
         // ===== 几何类型 =====
         DBColumnField pointField = new DBColumnField("POINT");
         pointField.supportGeometry = true;
@@ -296,6 +311,8 @@ public class ShellKingbaseColumnUtil {
         putFiled(jsonbField);
         putFiled(jsonField);
         putFiled(byteaField);
+        putFiled(binaryField);
+        putFiled(varbinaryField);
 
         // 其他常用类型
         putFiled(integerField);
