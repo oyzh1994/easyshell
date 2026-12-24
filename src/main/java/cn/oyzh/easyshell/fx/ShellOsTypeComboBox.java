@@ -47,6 +47,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.TidbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.GreatsqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DuckdbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph;
@@ -105,6 +106,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.OCEANBASE);
         this.addItem(ShellPrototype.SQLITE);
         this.addItem(ShellPrototype.ACCESS);
+        this.addItem(ShellPrototype.DUCKDB);
         this.addItem(ShellPrototype.JDBC);
         this.addItem(ShellPrototype.H2);
         this.addItem(ShellPrototype.MONGO);
@@ -196,6 +198,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.SQLITE);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ACCESS)) {
             super.select(ShellPrototype.ACCESS);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.DUCKDB)) {
+            super.select(ShellPrototype.DUCKDB);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.JDBC)) {
             super.select(ShellPrototype.JDBC);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.H2)) {
@@ -274,6 +278,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "oceanbase" -> new OceanbaseSVGGlyph();
             case "sqlite" -> new SqliteSVGGlyph();
             case "access" -> new AccessSVGGlyph();
+            case "duckdb" -> new DuckdbSVGGlyph();
             case "jdbc", "generic-jdbc" -> new JdbcSVGGlyph();
             case "h2" -> new H2SVGGlyph();
             case "mongodb" -> new MongodbSVGGlyph();

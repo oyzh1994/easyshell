@@ -231,6 +231,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载 DuckDB 类型连接
+     *
+     * @return DuckDB 类型连接
+     */
+    public List<ShellConnect> loadDuckdbType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isDuckdbType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载通用 JDBC 类型连接
      *
      * @return 通用 JDBC 类型连接

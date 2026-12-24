@@ -1,0 +1,7 @@
+base|
+noeager|-Djdk.internal.lambda.disableEagerInitialization=true
+headless|-Djava.awt.headless=true
+fjp0|-Djava.util.concurrent.ForkJoinPool.common.parallelism=0
+base2|
+combo|-Djdk.internal.lambda.disableEagerInitialization=true -Djava.awt.headless=true -Djava.util.concurrent.ForkJoinPool.common.parallelism=0
+base3|

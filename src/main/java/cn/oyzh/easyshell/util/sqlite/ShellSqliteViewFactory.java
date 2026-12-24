@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -38,7 +38,7 @@ public final class ShellSqliteViewFactory {
      * @param exportTable export表
      */
     public static void exportData(ShellSqliteClient client, String tableName, int exportMode,
-                                  SQLiteDataExportTable exportTable) {
+                                  ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, null, tableName, exportMode, exportTable);
     }
 

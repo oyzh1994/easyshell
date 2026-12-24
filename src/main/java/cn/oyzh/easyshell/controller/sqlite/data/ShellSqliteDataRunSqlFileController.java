@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.common.system.SystemUtil;
 //import cn.oyzh.common.thread.ThreadUtil;
-//import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
+//import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -141,7 +141,7 @@
 //        this.execMsg.clear();
 //        // 生成sql处理器
 //        if (this.sqlFileHandler == null) {
-//            this.sqlFileHandler = new SQLiteDataRunSqlFileHandler(this.dbClient, this.database.getSelectedItem());
+//            this.sqlFileHandler = new ShellSqliteDataRunSqlFileHandler(this.dbClient, this.database.getSelectedItem());
 //            this.sqlFileHandler.setMessageHandler(str -> this.execMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {
 //                        this.counter.incr(count);

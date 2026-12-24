@@ -33,6 +33,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.AccessSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DuckdbSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.GreatsqlSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.JdbcSVGGlyph?>
@@ -574,6 +575,18 @@
                                                 <AccessSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="Access" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="duckdb" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <DuckdbSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="DuckDB" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

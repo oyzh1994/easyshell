@@ -1,0 +1,59 @@
+# DuckDB 测试环境
+
+DuckDB 是嵌入式单文件数据库，不需要 Docker 容器（没有 `docker-compose.yml`）。
+
+## 驱动与连接
+
+```text
+Maven：org.duckdb:duckdb_jdbc:2.0.1.0
+驱动类：org.duckdb.DuckDBDriver
+JDBC URL：jdbc:duckdb:<数据库文件绝对路径>（jdbc:duckdb: 为内存库）
+```
+
+## 1. 初始化
+
+在 `docker/duckdb` 目录执行（需本机有 DuckDB CLI）：
+
+```bash
+# DuckDB 2.0.1 / JDBC 2.0.1.x，包含触发器示例
+duckdb demo.duckdb < init-2.0.1.sql
+
+# 最新脚本（当前内容与 init-2.0.1.sql 一致）
+duckdb demo.duckdb < init.sql
+```
+
+也可以使用 EasyShell：
+
+1. 新建 DuckDB 连接，数据库文件选择 `demo.duckdb`（不存在时自动创建）；
+2. 使用「运行 SQL 文件」执行 `init-2.0.1.sql`（或最新的 `init.sql`）；
+3. 刷新模式节点（默认为 `main`，另含 `demo` 模式）。
+
+脚本可重复执行：先删除已有视图/索引/触发器/表/序列/类型再重建，样例数据随表重建。注意：会重建 `object_test`、`trigger_target`、`complex_types` 等脚本内测试表，不应直接用于需要保留数据的业务库。
+
+## 2. 测试对象
+
+- `object_test`：自增主键（序列 `seq_object_test` + `DEFAULT nextval(...)`）、唯一编码、两条自引用外键、两条检查约束、两条索引、表/字段注释
+- `trigger_target`：触发器审计表；`trg_object_test_insert/update/delete` 为 DuckDB 2.0 语句级触发器，并使用 `NEW/OLD TABLE` 过渡表
+- `complex_types`：数值（含 `HUGEINT`、`DECIMAL(30,10)`）、字符、二进制、日期时间（含 `TIMESTAMPTZ`、`INTERVAL`）、布尔、`JSON`、`UUID`、列表、结构体、映射、`ENUM`（`mood`），以及虚拟生成列 `c_virtual`；附正常值、负数边界、空串/NULL、特殊字符（中文、emoji、引号、斜杠、换行）三行样例
+- `demo.demo_note` / `demo.v_demo_note`：`demo` 模式下的多模式示例表与视图
+- `v_object_test`、`v_complex_types`：视图（只读）
+- `seq_object`、`seq_audit`：独立序列
+- `fn_add`、`fn_label`：宏函数
+
+DuckDB 2.0+ 支持触发器，但存储过程和事件对象仍不支持；视图为只读关系，生成列仅支持 `VIRTUAL`，不支持 `STORED`，自增使用「序列 + `DEFAULT nextval(...)`」。
+
+## 3. 验证
+
+```sql
+SELECT * FROM duckdb_tables();
+SELECT * FROM v_object_test;
+SELECT fn_add(2, 3), fn_label('abc');
+```
+
+## 4. 清理
+
+直接删除数据库文件即可：
+
+```bash
+rm -f demo.duckdb demo.duckdb.wal
+```

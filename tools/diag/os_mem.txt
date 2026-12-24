@@ -1,0 +1,1 @@
+﻿PWS_MB=68.22 WS_MB=128.95 Private_MB=76.14

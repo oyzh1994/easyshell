@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
@@ -459,6 +460,10 @@ public class ShellTriggerHelper {
                         + " AS\n" + body;
             }
             case DB2 -> ShellDb2Helper.buildTriggerDdl(schema, name, policy, tableName, definition);
+            case DUCKDB -> {
+                String ddl = DuckdbDdlUtil.triggerDefinition(trigger, schema, tableName);
+                yield ddl == null ? "" : ddl;
+            }
             case H2 -> trigger instanceof H2Trigger h2 ? h2.toCreateSql(tableName) : "";
             case SQLITE -> trigger instanceof SQLiteTrigger sqlite ? sqlite.toCreateSql(tableName) : "";
             default -> "";
@@ -566,6 +571,7 @@ public class ShellTriggerHelper {
                 String body = matcher.matches() ? matcher.group(1) : text;
                 yield ShellSqlServerHelper.normalizeTriggerBody(body, trigger.getPolicy());
             }
+            case DUCKDB -> DuckdbDdlUtil.extractTriggerBody(text);
             case H2 -> H2Trigger.extractTriggerBody(text);
             case SQLITE -> SQLiteTrigger.extractTriggerBody(text);
             default -> text;

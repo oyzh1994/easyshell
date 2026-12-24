@@ -1,6 +1,13 @@
 package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.easyshell.access.object.AccessCheck;
+import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
+import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
+import cn.oyzh.easyshell.duckdb.object.DuckdbForeignKey;
+import cn.oyzh.easyshell.duckdb.object.DuckdbIndex;
+import cn.oyzh.easyshell.duckdb.object.DuckdbTable;
+import cn.oyzh.easyshell.duckdb.object.DuckdbTrigger;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.access.object.AccessColumn;
 import cn.oyzh.easyshell.access.object.AccessForeignKey;
 import cn.oyzh.easyshell.access.object.AccessIndex;
@@ -1027,6 +1034,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
+            case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1048,6 +1056,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
+            case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1077,6 +1086,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> new H2Table();
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
+            case DUCKDB -> new DuckdbTable();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1098,6 +1108,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> new H2Column();
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
+            case DUCKDB -> new DuckdbColumn();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1119,6 +1130,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> new H2Index();
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
+            case DUCKDB -> new DuckdbIndex();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1140,6 +1152,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> new H2ForeignKey();
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
+            case DUCKDB -> new DuckdbForeignKey();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1161,6 +1174,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> new H2Trigger();
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
+            case DUCKDB -> new DuckdbTrigger();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1182,6 +1196,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> new H2Check();
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();
+            case DUCKDB -> new DuckdbCheck();
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -1298,6 +1313,15 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setColumnList(columns);
                 item.setDbClient((ShellAccessClient) this.client());
             }
+            case DUCKDB -> {
+                DuckdbForeignKey item = (DuckdbForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((ShellDuckdbClient) this.client());
+                if (StringUtil.isNotBlank(this.schema())) {
+                    item.setDbName(this.dbName());
+                    item.setSchema(this.schema());
+                }
+            }
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         }
     }
@@ -1307,6 +1331,10 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         // 与 initDesignIndex 同理：新增状态由表设计页的新增入口设置，
         // 这里只负责刷新上下文，避免已有触发器被误标为新增。
         trigger.setTableName(tableName);
+        if (this.getDialect() == DBDialect.DUCKDB) {
+            trigger.setDbName(this.dbName());
+            trigger.setSchema(this.schema());
+        }
     }
 
     @Override

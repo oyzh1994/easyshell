@@ -29,6 +29,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - Apache Derby：`derby/docker.txt`（纯 Java 嵌入式，无容器，内存库 `jdbc:derby:memory:compat_it;create=true`，初始化脚本：`derby/init.sql`）
 - Microsoft Access：`access/access.txt`（UCanAccess 纯 Java 驱动、单文件库、无容器，初始化脚本：`access/init.sql`）
 - SQLite：`sqlite/sqlite.txt`（初始化脚本：`sqlite/init.sql`）
+- DuckDB：`duckdb/duckdb.txt`（纯嵌入式单文件库、无容器，2.0.1 初始化脚本：`duckdb/init-2.0.1.sql`，最新脚本：`duckdb/init.sql`）
 - MongoDB：`mongo/docker.txt`（复杂 BSON 初始化脚本：`mongo/complex-init.js`）
 - Valkey：`valkey/README.md`（单节点、ACL、主从/哨兵、集群、TLS）
 - IPMI：`ipmi/README.md`（OpenIPMI ipmi_sim 模拟 BMC，Compose：`ipmi/docker-compose.yml`，UDP 623；支持 RMCP+ 会话、传感器/SEL/FRU/机箱状态、电源控制与识别灯、SOL 串口控制台）
@@ -41,8 +42,8 @@ Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。Microsoft Access 为单
 （经 EasyShell 视图设计页写入 MSysQueries，UCanAccess 不支持 SQL `CREATE VIEW`），触发器/函数/过程/序列/事件/独立类型均省略；
 `init.sql` 面向新建空库执行，重复初始化需删除 `.accdb` 文件或先删表（UCanAccess 的 `DROP TABLE IF EXISTS` 对已存在表清理不彻底）。
 已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
-KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。Apache Derby 为嵌入式引擎，无容器。
+KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。Apache Derby、SQLite、DuckDB 为嵌入式引擎，无容器。
 
-所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、SQL Server、DB2、Oracle 采用先删除再重建的方式；
+所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、DuckDB、SQL Server、DB2、Oracle 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。
 Microsoft Access 例外：`init.sql` 面向新建空库一次性初始化，重复执行需删除 `.accdb` 文件重建或先删表（见 `access/access.txt`）。

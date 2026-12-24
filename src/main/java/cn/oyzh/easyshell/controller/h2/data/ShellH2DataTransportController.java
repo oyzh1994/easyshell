@@ -5,7 +5,7 @@
 //import cn.oyzh.common.system.SystemUtil;
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+//import cn.oyzh.easyshell.data.h2.handler.ShellH2DataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
 //import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
@@ -247,7 +247,7 @@
 //    /**
 //     * 传输处理器
 //     */
-//    private H2DataTransportHandler transportHandler;
+//    private ShellH2DataTransportHandler transportHandler;
 //
 //    /**
 //     * 执行传输
@@ -261,7 +261,7 @@
 //        this.transportStatus.clear();
 //        // 生成传输处理器
 //        if (this.transportHandler == null) {
-//            this.transportHandler = new H2DataTransportHandler();
+//            this.transportHandler = new ShellH2DataTransportHandler();
 //            this.transportHandler.setMessageHandler(str -> this.transportMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {
 //                        this.counter.incr(count);

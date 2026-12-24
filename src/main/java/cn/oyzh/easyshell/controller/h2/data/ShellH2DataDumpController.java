@@ -6,7 +6,7 @@
 //import cn.oyzh.common.system.SystemUtil;
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
+//import cn.oyzh.easyshell.data.h2.handler.ShellH2DataDumpHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
 //import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -185,7 +185,7 @@
 //        this.dumpMsg.clear();
 //        // 生成转储处理器
 //        if (this.dumpHandler == null) {
-//            this.dumpHandler = new H2DataDumpHandler(this.dbClient, this.database.getText());
+//            this.dumpHandler = new ShellH2DataDumpHandler(this.dbClient, this.database.getText());
 //            this.dumpHandler.setQueryLimit(10_000)
 //                    .setMessageHandler(str -> this.dumpMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {

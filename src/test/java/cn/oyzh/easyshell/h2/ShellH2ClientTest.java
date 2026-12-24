@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataExportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Check;
 import cn.oyzh.easyshell.h2.object.H2Column;
@@ -45,8 +45,8 @@ import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
-import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataDumpHandler;
+import cn.oyzh.easyshell.data.h2.handler.ShellH2DataTransportHandler;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 
 /**
@@ -322,7 +322,7 @@ public class ShellH2ClientTest {
                     null, "APP", "SELECT * FROM ITEM");
             Assert.assertEquals("APP", result.dbName());
 
-            H2DataExportHandler export = new H2DataExportHandler(client, "APP");
+            ShellH2DataExportHandler export = new ShellH2DataExportHandler(client, "APP");
             Assert.assertEquals("APP", export.getSchema());
         } finally {
             client.close();
@@ -806,8 +806,8 @@ public class ShellH2ClientTest {
         source.executeSqlSimple(null, source.schema(), "INSERT INTO child VALUES(2, 1)");
 
         Path dumpFile = this.tempDir.resolve("foreign-key-dump.sql");
-        H2DataDumpHandler handler =
-                new H2DataDumpHandler(
+        ShellH2DataDumpHandler handler =
+                new ShellH2DataDumpHandler(
                         source, source.defaultDatabaseName());
         handler.dumpFile(dumpFile.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
         handler.doAction();
@@ -1119,7 +1119,7 @@ public class ShellH2ClientTest {
         ShellH2Client targetClient = new ShellH2Client(this.connect(target, false, true));
         targetClient.start(5);
 
-        H2DataTransportHandler handler = new H2DataTransportHandler();
+        ShellH2DataTransportHandler handler = new ShellH2DataTransportHandler();
         handler.setSourceClient(sourceClient);
         handler.setTargetClient(targetClient);
         List<DBDataTransportObject> tables = new java.util.ArrayList<>();

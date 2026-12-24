@@ -4,13 +4,13 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.easyshell.data.sqlite.SQLiteDataImportHelper;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
+import cn.oyzh.easyshell.data.sqlite.ShellSqliteDataImportHelper;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataExportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataImportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
@@ -203,8 +203,8 @@ public class SQLiteComplexDataIntegrationTest {
             resetRows(this.targetClient);
             try {
                 if ("sql".equals(format)) {
-                    SQLiteDataRunSqlFileHandler runHandler =
-                            new SQLiteDataRunSqlFileHandler(this.targetClient, "main");
+                    ShellSqliteDataRunSqlFileHandler runHandler =
+                            new ShellSqliteDataRunSqlFileHandler(this.targetClient, "main");
                     runHandler.setContinueWithErrors(false);
                     runHandler.file(file.toFile());
                     runHandler.doAction();
@@ -241,11 +241,11 @@ public class SQLiteComplexDataIntegrationTest {
                 "1","a;b","{""key"":""value;still-json""}","X'00FF27'"
                 """);
 
-        SQLiteDataImportFile importFile = new SQLiteDataImportFile();
+        ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setClient(this.targetClient);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName("legacy_csv");
-        SQLiteDataImportHandler handler = new SQLiteDataImportHandler(this.targetClient, "main");
+        ShellSqliteDataImportHandler handler = new ShellSqliteDataImportHandler(this.targetClient, "main");
         handler.setContinueWithErrors(false);
         handler.setFileType("csv");
         handler.setFiles(List.of(importFile));
@@ -280,7 +280,7 @@ public class SQLiteComplexDataIntegrationTest {
 
         DBDataTransportObject table = new DBDataTransportObject();
         table.setName(TABLE);
-        SQLiteDataTransportHandler handler = new SQLiteDataTransportHandler();
+        ShellSqliteDataTransportHandler handler = new ShellSqliteDataTransportHandler();
         handler.setContinueWithErrors(false);
         handler.setSourceClient(this.sourceClient);
         handler.setTargetClient(this.targetClient);
@@ -367,11 +367,11 @@ public class SQLiteComplexDataIntegrationTest {
      * @throws Exception 异常
      */
     private void export(String format, Path file) throws Exception {
-        SQLiteDataExportTable table = new SQLiteDataExportTable();
+        ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
         table.columns(this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, TABLE)));
-        SQLiteDataExportHandler handler = new SQLiteDataExportHandler(this.sourceClient, "main");
+        ShellSqliteDataExportHandler handler = new ShellSqliteDataExportHandler(this.sourceClient, "main");
         handler.setContinueWithErrors(false);
         handler.setFileType(format);
         handler.setQueryLimit(1);
@@ -388,12 +388,12 @@ public class SQLiteComplexDataIntegrationTest {
      * @throws Exception 异常
      */
     private void importFile(String format, Path file) throws Exception {
-        SQLiteDataImportFile importFile = new SQLiteDataImportFile();
+        ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setClient(this.targetClient);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(TABLE);
         List<String> importedSql = new ArrayList<>();
-        SQLiteDataImportHandler handler = new SQLiteDataImportHandler(this.targetClient, "main") {
+        ShellSqliteDataImportHandler handler = new ShellSqliteDataImportHandler(this.targetClient, "main") {
             @Override
             public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
                 importedSql.addAll(list);
@@ -419,7 +419,7 @@ public class SQLiteComplexDataIntegrationTest {
                 try (DBDataExcelTypeFileReader reader =
                              new DBDataExcelTypeFileReader(file.toFile(), config)) {
                     List<Map<String, Object>> records = reader.readRecords(2);
-                    List<String> sqlList = SQLiteDataImportHelper.toInsertSql(
+                    List<String> sqlList = ShellSqliteDataImportHelper.toInsertSql(
                             TABLE, this.targetClient.selectColumns(new DBColumnSelectParam(null, null, TABLE)), records);
                     throw new AssertionError(format + " handled SQL: " + importedSql
                             + "\ndebug SQL: " + sqlList + "\nrecords: " + records, ex);

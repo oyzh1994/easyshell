@@ -7,7 +7,7 @@
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
-//import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
+//import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataImportHandler;
 //import cn.oyzh.easyshell.data.sqlite.ui.SQLiteDataImportFileTableView;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
@@ -198,7 +198,7 @@
 //    /**
 //     * 导入处理器
 //     */
-//    private SQLiteDataImportHandler importHandler;
+//    private ShellSqliteDataImportHandler importHandler;
 //
 //    /**
 //     * 执行导入
@@ -211,7 +211,7 @@
 //        this.importMsg.clear();
 //        // 生成导入处理器
 //        if (this.importHandler == null) {
-//            this.importHandler = new SQLiteDataImportHandler(this.dbClient, "main");
+//            this.importHandler = new ShellSqliteDataImportHandler(this.dbClient, "main");
 //            this.importHandler.setMessageHandler(str -> this.importMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {
 //                        this.counter.incr(count);

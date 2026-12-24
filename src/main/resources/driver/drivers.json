@@ -586,6 +586,34 @@
 			"autoDownload": true
 		},
 		{
+			"id": "duckdb",
+			"name": "DuckDB",
+			"type": "DUCKDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"duckdb"
+			],
+			"default": true,
+			"maven": "org.duckdb:duckdb_jdbc:2.0.1.0",
+			"latestVersion": "2.0.1.0",
+			"versionPrefix": "2.",
+			"jarFile": "duckdb_jdbc-2.0.1.0.jar",
+			"driverClass": "org.duckdb.DuckDBDriver",
+			"urlPatterns": [
+				"jdbc:duckdb:{path}"
+			],
+			"defaultPort": null,
+			"license": "MIT",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
 			"id": "duckdb-jdbc",
 			"name": "DuckDB (JDBC)",
 			"type": "DUCKDB",
@@ -725,6 +753,9 @@
 			"type": "ACCESS",
 			"protocols": [
 				"jdbc"
+			],
+			"tags": [
+				"standard"
 			],
 			"aliases": [
 				"access",

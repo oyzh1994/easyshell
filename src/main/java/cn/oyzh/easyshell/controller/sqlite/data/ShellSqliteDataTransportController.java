@@ -5,7 +5,7 @@
 //import cn.oyzh.common.system.SystemUtil;
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
+//import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
 //import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
@@ -242,7 +242,7 @@
 //    /**
 //     * 传输处理器
 //     */
-//    private SQLiteDataTransportHandler transportHandler;
+//    private ShellSqliteDataTransportHandler transportHandler;
 //
 //    /**
 //     * 执行传输
@@ -256,7 +256,7 @@
 //        this.transportStatus.clear();
 //        // 生成传输处理器
 //        if (this.transportHandler == null) {
-//            this.transportHandler = new SQLiteDataTransportHandler();
+//            this.transportHandler = new ShellSqliteDataTransportHandler();
 //            this.transportHandler.setMessageHandler(str -> this.transportMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {
 //                        this.counter.incr(count);

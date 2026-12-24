@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
@@ -151,7 +151,7 @@ public class ShellSqliteUtilTest {
         assertEquals("\"a\"\"b\"", ShellSqliteUtil.quote("a\"b"));
 
         ShellSqliteViewFactory.class.getMethod("exportData", ShellSqliteClient.class,
-                String.class, int.class, SQLiteDataExportTable.class);
+                String.class, int.class, ShellDBDataExportTable.class);
         ShellSqliteViewFactory.class.getMethod("dumpData", ShellSqliteClient.class,
                 String.class, int.class, int.class);
         ShellSqliteViewFactory.class.getMethod("transportData", ShellConnect.class);

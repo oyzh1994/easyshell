@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.db.terminal;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
@@ -290,6 +292,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
             case "h2" -> ShellH2QueryUtil.updateIndex((ShellH2Client) client);
             case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
             case "access" -> ShellAccessQueryUtil.updateIndex((ShellAccessClient) client);
+            case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
             default -> {
             }
         }
@@ -363,6 +366,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellAccessQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellAccessQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellAccessQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "duckdb" -> combine(
+                    names(ShellDuckdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellDuckdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellDuckdbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "jdbc" -> {
                 // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取终端当前作用域的库/模式/表/视图
                 if (terminal.getClient() instanceof ShellJdbcClient jdbc) {

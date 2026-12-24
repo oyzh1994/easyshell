@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.db.view;
 
 import cn.oyzh.easyshell.access.generator.view.AccessViewAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.view.AccessViewCreateSqlGenerator;
+import cn.oyzh.easyshell.duckdb.generator.view.DuckdbViewAlertSqlGenerator;
+import cn.oyzh.easyshell.duckdb.generator.view.DuckdbViewCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
@@ -29,6 +31,7 @@ import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryEditor;
@@ -185,6 +188,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case H2 -> new ShellH2QueryEditor();
             case SQLITE -> new ShellSqliteQueryEditor();
             case ACCESS -> new ShellAccessQueryEditor();
+            case DUCKDB -> new ShellDuckdbQueryEditor();
             default -> null;
         };
     }
@@ -269,6 +273,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case H2 -> H2ViewCreateSqlGenerator.createViewPreview(param);
             case SQLITE -> DBViewCreateSqlGenerator.generateSqlSingle(param, SQLiteViewCreateSqlGenerator.class);
             case ACCESS -> DBViewCreateSqlGenerator.generateSqlSingle(param, AccessViewCreateSqlGenerator.class);
+            case DUCKDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, DuckdbViewCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
     }
@@ -297,6 +302,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case H2 -> H2ViewAlertSqlGenerator.alertViewPreview(param);
             case SQLITE -> DBViewAlertSqlGenerator.generateSqlSingle(param, SQLiteViewAlertSqlGenerator.class);
             case ACCESS -> DBViewAlertSqlGenerator.generateSqlSingle(param, AccessViewAlertSqlGenerator.class);
+            case DUCKDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, DuckdbViewAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };
     }

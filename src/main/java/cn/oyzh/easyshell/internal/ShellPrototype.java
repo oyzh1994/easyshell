@@ -176,6 +176,11 @@ public class ShellPrototype {
     public static final String ACCESS = "Access";
 
     /**
+     * DuckDB 连接类型（专有协议，单文件/内存数据库）
+     */
+    public static final String DUCKDB = "Duckdb";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

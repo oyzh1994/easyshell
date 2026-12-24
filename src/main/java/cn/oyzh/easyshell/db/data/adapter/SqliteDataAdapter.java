@@ -1,13 +1,11 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportColumn;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataDumpHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataDumpHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataImportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataTransportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataExportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -79,13 +77,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        List<SQLiteDataExportColumn> list = new ArrayList<>();
-        for (SQLiteColumn column : ((ShellSqliteClient) client).selectColumns(new DBColumnSelectParam(dbName, null, objectName))) {
-            SQLiteDataExportColumn exportColumn = new SQLiteDataExportColumn();
-            exportColumn.copy(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return ((ShellSqliteClient) client).selectColumns(new DBColumnSelectParam(dbName, null, objectName));
     }
 
     @Override
@@ -107,32 +99,32 @@ public class SqliteDataAdapter implements ShellDataAdapter {
 
     @Override
     public DataDumpHandler createDumpHandler(Object client, String dbName) {
-        return new SQLiteDataDumpHandler((ShellSqliteClient) client, dbName);
+        return new ShellSqliteDataDumpHandler((ShellSqliteClient) client, dbName);
     }
 
     @Override
     public DataExportHandler createExportHandler(Object client, String dbName) {
-        return new SQLiteDataExportHandler((ShellSqliteClient) client, dbName);
+        return new ShellSqliteDataExportHandler((ShellSqliteClient) client, dbName);
     }
 
     @Override
     public DataImportHandler createImportHandler(Object client, String dbName) {
-        return new SQLiteDataImportHandler((ShellSqliteClient) client, dbName);
+        return new ShellSqliteDataImportHandler((ShellSqliteClient) client, dbName);
     }
 
     @Override
     public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
-        return new SQLiteDataRunSqlFileHandler((ShellSqliteClient) client, dbName);
+        return new ShellSqliteDataRunSqlFileHandler((ShellSqliteClient) client, dbName);
     }
 
     @Override
     public DataTransportHandler createTransportHandler() {
-        return new SQLiteDataTransportHandler();
+        return new ShellSqliteDataTransportHandler();
     }
 
     @Override
     public void applyExportHandler(DataExportHandler handler, List<ShellDataExportTable> tables, ShellDataExportOptions options) {
-        SQLiteDataExportHandler exportHandler = (SQLiteDataExportHandler) handler;
+        ShellSqliteDataExportHandler exportHandler = (ShellSqliteDataExportHandler) handler;
         exportHandler.setFileType(options.getFileType());
         exportHandler.setTables(this.convertTables(tables));
         exportHandler.dateFormat(options.getDateFormat());
@@ -142,7 +134,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
         exportHandler.recordSeparator(options.getRecordSeparator());
         exportHandler.includeTitle(options.isIncludeTitle());
         exportHandler.txtIdentifier(options.getTxtIdentifier());
-        exportHandler.getConfig().setContinueWithError(options.isContinueWithError());
+        exportHandler.continueWithError(options.isContinueWithError());
     }
 
     /**
@@ -151,42 +143,21 @@ public class SqliteDataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Provider导出对象
      */
-    private List<SQLiteDataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<SQLiteDataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof SQLiteDataExportTable origin) {
-                // 先设扩展名再设路径：扩展名监听器会用「桌面 + 对象名」重置路径，反序会丢掉页面选定的文件
-                origin.setExtension(table.getExtension());
-                origin.setFilePath(table.getFilePath());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((SQLiteDataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setExtension(table.getExtension());
-            exportTable.setFilePath(table.getFilePath());
-            List<SQLiteDataExportColumn> columns = new ArrayList<>();
-            for (DBColumn column : table.getColumns()) {
-                columns.add((SQLiteDataExportColumn) column);
-            }
-            exportTable.columns(columns);
-            List<SQLiteDataExportColumn> copiedColumns = exportTable.getColumns();
-            for (int i = 0; i < copiedColumns.size(); i++) {
-                copiedColumns.get(i).setSelected(table.getColumnSelected().get(i));
-            }
-            list.add(exportTable);
         }
         return list;
     }
 
     @Override
     public void applyImportHandler(DataImportHandler handler, List<ShellDataImportFile> files, ShellDataImportOptions options) {
-        SQLiteDataImportHandler importHandler = (SQLiteDataImportHandler) handler;
+        ShellSqliteDataImportHandler importHandler = (ShellSqliteDataImportHandler) handler;
         importHandler.setFileType(options.getFileType());
-        importHandler.setFiles(this.convertFiles(files));
+        importHandler.setFiles(files);
         importHandler.fieldSeparator(options.getFieldSeparator());
         importHandler.recordSeparator(options.getRecordSeparator());
         importHandler.txtIdentifier(options.getTxtIdentifier());
@@ -199,24 +170,6 @@ public class SqliteDataAdapter implements ShellDataAdapter {
         importHandler.recordLabel(options.getRecordLabel());
     }
 
-    /**
-     * 转换导入文件
-     *
-     * @param files 通用导入文件
-     * @return Provider导入文件
-     */
-    private List<SQLiteDataImportFile> convertFiles(List<ShellDataImportFile> files) {
-        List<SQLiteDataImportFile> list = new ArrayList<>();
-        for (ShellDataImportFile file : files) {
-            SQLiteDataImportFile importFile = new SQLiteDataImportFile();
-            importFile.setClient((ShellSqliteClient) file.getClient());
-            importFile.setFile(file.getFile());
-            importFile.setTargetTableName(file.getTargetTableName());
-            list.add(importFile);
-        }
-        return list;
-    }
-
     @Override
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
@@ -225,7 +178,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
                                       String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
-        SQLiteDataTransportHandler transportHandler = (SQLiteDataTransportHandler) handler;
+        ShellSqliteDataTransportHandler transportHandler = (ShellSqliteDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellSqliteClient) sourceClient);
         transportHandler.setTargetClient((ShellSqliteClient) targetClient);
@@ -237,17 +190,8 @@ public class SqliteDataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        SQLiteDataExportTable exportTable = (SQLiteDataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        // 查询导出时源对象已预选，公共对象需同步选中状态，否则导出页第二步默认不勾选查询结果
-        table.setSelected(exportTable.isSelected());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

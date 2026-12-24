@@ -1,0 +1,11 @@
+# label | extra JVM args (base already has nodedup? NO - base has +UseStringDeduplication)
+# prism / rendering memory tuning (all with -XX:-UseStringDeduplication as new baseline)
+base_nodedup | -XX:-UseStringDeduplication
+prism_cacheimages_off | -XX:-UseStringDeduplication -Dprism.cacheimages=false
+prism_cachefonts_off | -XX:-UseStringDeduplication -Dprism.cachefonts=false
+prism_texture_small | -XX:-UseStringDeduplication -Dprism.maxTextureSize=512 -Dprism.textureCacheSize=8
+prism_dirtyopts_off | -XX:-UseStringDeduplication -Dprism.dirtyopts=false
+prism_vsync_off | -XX:-UseStringDeduplication -Dprism.vsync=false
+prism_maxvram | -XX:-UseStringDeduplication -Dprism.maxvram=64m
+javafx_pulse_low | -XX:-UseStringDeduplication -Djavafx.animation.pulse=12
+combo_best | -XX:-UseStringDeduplication -Xshare:auto -Dprism.cacheimages=false -Dprism.cachefonts=false

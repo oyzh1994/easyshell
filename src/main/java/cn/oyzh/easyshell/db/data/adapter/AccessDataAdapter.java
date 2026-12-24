@@ -1,16 +1,14 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.access.ShellAccessClient;
-import cn.oyzh.easyshell.access.object.AccessColumn;
 import cn.oyzh.easyshell.access.object.AccessTable;
 import cn.oyzh.easyshell.access.object.AccessView;
-import cn.oyzh.easyshell.data.access.dto.AccessDataExportColumn;
-import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
-import cn.oyzh.easyshell.data.access.handler.AccessDataDumpHandler;
-import cn.oyzh.easyshell.data.access.handler.AccessDataExportHandler;
-import cn.oyzh.easyshell.data.access.handler.AccessDataImportHandler;
-import cn.oyzh.easyshell.data.access.handler.AccessDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.access.handler.AccessDataTransportHandler;
+import cn.oyzh.easyshell.data.access.handler.ShellAccessDataDumpHandler;
+import cn.oyzh.easyshell.data.access.handler.ShellAccessDataImportHandler;
+import cn.oyzh.easyshell.data.access.handler.ShellAccessDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.access.handler.ShellAccessDataTransportHandler;
+import cn.oyzh.easyshell.data.access.handler.ShellAccessDataExportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -88,13 +86,7 @@ public class AccessDataAdapter implements ShellDataAdapter {
             // Access 查询（视图）的字段需回退到结果集元数据
             source = dbClient.viewColumns(param);
         }
-        List<AccessDataExportColumn> list = new ArrayList<>();
-        for (DBColumn column : source) {
-            AccessDataExportColumn exportColumn = new AccessDataExportColumn();
-            exportColumn.copyColumn(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return source;
     }
 
     @Override
@@ -122,33 +114,33 @@ public class AccessDataAdapter implements ShellDataAdapter {
 
     @Override
     public DataDumpHandler createDumpHandler(Object client, String dbName) {
-        return new AccessDataDumpHandler((ShellAccessClient) client, dbName);
+        return new ShellAccessDataDumpHandler((ShellAccessClient) client, dbName);
     }
 
     @Override
     public DataExportHandler createExportHandler(Object client, String dbName) {
-        return new AccessDataExportHandler((ShellAccessClient) client, dbName);
+        return new ShellAccessDataExportHandler((ShellAccessClient) client, dbName);
     }
 
     @Override
     public DataImportHandler createImportHandler(Object client, String dbName) {
-        return new AccessDataImportHandler((ShellAccessClient) client, dbName);
+        return new ShellAccessDataImportHandler((ShellAccessClient) client, dbName);
     }
 
     @Override
     public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
-        return new AccessDataRunSqlFileHandler((ShellAccessClient) client, dbName);
+        return new ShellAccessDataRunSqlFileHandler((ShellAccessClient) client, dbName);
     }
 
     @Override
     public DataTransportHandler createTransportHandler() {
-        return new AccessDataTransportHandler();
+        return new ShellAccessDataTransportHandler();
     }
 
     @Override
     public void applyExportHandler(DataExportHandler handler, List<ShellDataExportTable> tables,
                                    ShellDataExportOptions options) {
-        AccessDataExportHandler exportHandler = (AccessDataExportHandler) handler;
+        ShellAccessDataExportHandler exportHandler = (ShellAccessDataExportHandler) handler;
         exportHandler.setFileType(options.getFileType());
         exportHandler.setTables(this.convertTables(tables));
         exportHandler.dateFormat(options.getDateFormat());
@@ -158,7 +150,7 @@ public class AccessDataAdapter implements ShellDataAdapter {
         exportHandler.recordSeparator(options.getRecordSeparator());
         exportHandler.includeTitle(options.isIncludeTitle());
         exportHandler.txtIdentifier(options.getTxtIdentifier());
-        exportHandler.getConfig().setContinueWithError(options.isContinueWithError());
+        exportHandler.continueWithError(options.isContinueWithError());
     }
 
     /**
@@ -167,29 +159,12 @@ public class AccessDataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Access 导出对象
      */
-    private List<AccessDataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<AccessDataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof AccessDataExportTable origin) {
-                // 先设扩展名再设路径：扩展名监听器会用「桌面 + 对象名」重置路径，反序会丢掉页面选定的文件
-                origin.setExtension(table.getExtension());
-                origin.setFilePath(table.getFilePath());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((AccessDataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            AccessDataExportTable exportTable = new AccessDataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setExtension(table.getExtension());
-            exportTable.setFilePath(table.getFilePath());
-            exportTable.columns(table.getColumns());
-            List<AccessDataExportColumn> copiedColumns = exportTable.getColumns();
-            for (int i = 0; i < copiedColumns.size(); i++) {
-                copiedColumns.get(i).setSelected(table.getColumnSelected().get(i));
-            }
-            list.add(exportTable);
         }
         return list;
     }
@@ -197,7 +172,7 @@ public class AccessDataAdapter implements ShellDataAdapter {
     @Override
     public void applyImportHandler(DataImportHandler handler, List<ShellDataImportFile> files,
                                    ShellDataImportOptions options) {
-        AccessDataImportHandler importHandler = (AccessDataImportHandler) handler;
+        ShellAccessDataImportHandler importHandler = (ShellAccessDataImportHandler) handler;
         importHandler.setFileType(options.getFileType());
         importHandler.setFiles(files);
         importHandler.fieldSeparator(options.getFieldSeparator());
@@ -220,7 +195,7 @@ public class AccessDataAdapter implements ShellDataAdapter {
                                       String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
-        AccessDataTransportHandler transportHandler = (AccessDataTransportHandler) handler;
+        ShellAccessDataTransportHandler transportHandler = (ShellAccessDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellAccessClient) sourceClient);
         transportHandler.setTargetClient((ShellAccessClient) targetClient);
@@ -230,17 +205,8 @@ public class AccessDataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        AccessDataExportTable exportTable = (AccessDataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        // 查询导出时源对象已预选，公共对象需同步选中状态，否则导出页第二步默认不勾选查询结果
-        table.setSelected(exportTable.isSelected());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

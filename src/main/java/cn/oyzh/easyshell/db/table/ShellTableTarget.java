@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.db.table;
 
 import cn.oyzh.easyshell.access.generator.table.AccessTableAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.table.AccessTableCreateSqlGenerator;
+import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableAlertSqlGenerator;
+import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
@@ -287,6 +289,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case H2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
             case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
+            case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -313,6 +316,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case H2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
+            case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
         };
     }
@@ -432,13 +436,19 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     /**
      * 是否支持触发器页签。
      * <p>
-     * Access/Jet 不提供触发器对象；TiDB 7.5 不支持 CREATE TRIGGER，触发器和检查约束一样按能力隐藏页签与树分组，
-     * 避免编辑后无法保存。
+     * Access/Jet 不提供触发器对象；TiDB 7.5 不支持 CREATE TRIGGER，DuckDB 按引擎版本判断，
+     * 不支持的版本和数据库一样隐藏入口，避免编辑后无法保存。
      *
      * @return 是否支持
      */
     default boolean supportTrigger() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.ACCESS && dialect != DBDialect.TIDB;
+        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB) {
+            return false;
+        }
+        if (dialect == DBDialect.DUCKDB) {
+            return this.isSupportTriggerFeature();
+        }
+        return true;
     }
 }

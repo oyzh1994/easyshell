@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.db.terminal;
 
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.terminal.duckdb.ShellDuckdbTerminalPane;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -223,6 +225,11 @@ public final class ShellTerminalTargets {
                     return finish(pane);
                 }
                 // SQLite：数据库终端
+                if (item.getDialect() == DBDialect.DUCKDB) {
+                    ShellDuckdbTerminalPane pane = new ShellDuckdbTerminalPane();
+                    pane.init((ShellDuckdbClient) client, scope);
+                    return finish(pane);
+                }
                 ShellSqliteTerminalPane pane = new ShellSqliteTerminalPane();
                 pane.init((ShellSqliteClient) client, scope);
                 return finish(pane);

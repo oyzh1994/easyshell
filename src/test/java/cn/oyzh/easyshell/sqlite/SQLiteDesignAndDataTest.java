@@ -5,13 +5,13 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataDumpHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataDumpHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataExportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataImportHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.sqlite.handler.ShellSqliteDataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryPromptItem;
@@ -27,6 +27,7 @@ import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.object.SQLiteView;
@@ -905,12 +906,13 @@ public class SQLiteDesignAndDataTest {
                     + "amount REAL GENERATED ALWAYS AS (price * 2) VIRTUAL)");
             client.executeSqlSimple(null, null, "INSERT INTO generated (price) VALUES (3)");
             Path directory = Files.createTempDirectory("easyshell-sqlite-generated-output-");
-            SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
+            ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
             exportTable.setName("generated");
-            exportTable.columns(client.selectColumns(new DBColumnSelectParam(null, null, "generated")));
-            exportTable.setRecords(List.of(Map.of("id", 1, "price", 3.0, "amount", 6.0)));
+            List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "generated"));
+            exportTable.columns(columns);
+            exportTable.setRecords(List.of(SQLiteRecord.of(columns, Map.of("id", 1, "price", 3.0, "amount", 6.0))));
             exportTable.setFilePath(directory.resolve("generated.sql").toString());
-            SQLiteDataExportHandler exportHandler = new SQLiteDataExportHandler(client, "main");
+            ShellSqliteDataExportHandler exportHandler = new ShellSqliteDataExportHandler(client, "main");
             exportHandler.setFileType("sql");
             exportHandler.setTables(List.of(exportTable));
             exportHandler.doAction();
@@ -941,11 +943,11 @@ public class SQLiteDesignAndDataTest {
                     + "BEGIN INSERT INTO item(name) VALUES (NEW.name); END");
             client.executeSqlSimple(null, null, "INSERT INTO item (name) VALUES ('one'), ('two')");
             Path directory = Files.createTempDirectory("easyshell-sqlite-output-");
-            SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
+            ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
             exportTable.setName("item");
             exportTable.columns(client.selectColumns(new DBColumnSelectParam(null, null, "item")));
             exportTable.setFilePath(directory.resolve("item.sql").toString());
-            SQLiteDataExportHandler exportHandler = new SQLiteDataExportHandler(client, "main");
+            ShellSqliteDataExportHandler exportHandler = new ShellSqliteDataExportHandler(client, "main");
             exportHandler.setFileType("sql");
             exportHandler.setTables(List.of(exportTable));
             exportHandler.doAction();
@@ -956,11 +958,11 @@ public class SQLiteDesignAndDataTest {
             exportHandler.doAction();
             assertTrue(Files.readString(directory.resolve("item.csv")).contains("one"));
 
-            SQLiteDataExportTable viewExportTable = new SQLiteDataExportTable();
+            ShellDBDataExportTable viewExportTable = new ShellDBDataExportTable();
             viewExportTable.setName("item_view");
             viewExportTable.columns(client.selectColumns(new DBColumnSelectParam(null, null, "item_view")));
             viewExportTable.setFilePath(directory.resolve("item-view.csv").toString());
-            SQLiteDataExportHandler viewExportHandler = new SQLiteDataExportHandler(client, "main");
+            ShellSqliteDataExportHandler viewExportHandler = new ShellSqliteDataExportHandler(client, "main");
             viewExportHandler.setFileType("csv");
             viewExportHandler.setTables(List.of(viewExportTable));
             viewExportHandler.doAction();
@@ -969,11 +971,11 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple(null, null, "CREATE TABLE imported (id INTEGER PRIMARY KEY, name TEXT)");
             Path csv = directory.resolve("import.csv");
             Files.writeString(csv, "id,name\n3,three\n");
-            SQLiteDataImportFile importFile = new SQLiteDataImportFile();
+            ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setClient(client);
             importFile.setFile(csv.toFile());
             importFile.setTargetTableName("imported");
-            SQLiteDataImportHandler importHandler = new SQLiteDataImportHandler(client, "main");
+            ShellSqliteDataImportHandler importHandler = new ShellSqliteDataImportHandler(client, "main");
             importHandler.setFileType("csv");
             importHandler.setFiles(List.of(importFile));
             importHandler.importMode("insert");
@@ -984,7 +986,7 @@ public class SQLiteDesignAndDataTest {
             assertEquals(1, client.selectRowCount("imported"));
 
             Path dump = directory.resolve("dump.sql");
-            SQLiteDataDumpHandler dumpHandler = new SQLiteDataDumpHandler(client, "main");
+            ShellSqliteDataDumpHandler dumpHandler = new ShellSqliteDataDumpHandler(client, "main");
             dumpHandler.dumpFile(dump.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
             dumpHandler.doAction();
             String dumpSql = Files.readString(dump);
@@ -1009,7 +1011,7 @@ public class SQLiteDesignAndDataTest {
                     + "INSERT INTO run_sql_table(name) VALUES ('from script');"
                     + "INSERT INTO run_sql_table(name) VALUES ('from script 2');"
                     + "UPDATE item SET name='updated' WHERE id=1;");
-            SQLiteDataRunSqlFileHandler runHandler = new SQLiteDataRunSqlFileHandler(client, "main");
+            ShellSqliteDataRunSqlFileHandler runHandler = new ShellSqliteDataRunSqlFileHandler(client, "main");
             List<String> messages = new ArrayList<>();
             runHandler.setMessageHandler(messages::add);
             runHandler.file(script.toFile());
@@ -1050,7 +1052,7 @@ public class SQLiteDesignAndDataTest {
             source.executeSqlSimple(null, null, "CREATE TRIGGER item_audit AFTER INSERT ON item "
                     + "BEGIN INSERT INTO audit(message) VALUES (NEW.name); END");
             source.executeSqlSimple(null, null, "CREATE TABLE auto_item (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)");
-            SQLiteDataTransportHandler handler = new SQLiteDataTransportHandler();
+            ShellSqliteDataTransportHandler handler = new ShellSqliteDataTransportHandler();
             handler.setSourceClient(source);
             handler.setTargetClient(target);
             handler.setSourceDatabase("main");

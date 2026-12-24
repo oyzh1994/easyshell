@@ -6,6 +6,15 @@ import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcHelper;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
+import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryUtil;
+import cn.oyzh.easyshell.trees.duckdb.root.ShellDuckdbRootTreeItem;
+import cn.oyzh.easyshell.trees.duckdb.schema.ShellDuckdbSchemaTreeItem;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -17,10 +26,7 @@ import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.data.access.dto.AccessDataExportTable;
 import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.OpenGaussDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
@@ -1183,6 +1189,12 @@ public final class ShellQueryTargets {
                         ShellOceanbaseViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
         }
+        if (source instanceof ShellDuckdbSchemaTreeItem item) {
+            return duckdbTarget(item, item.parent(), item.dbName(), item.schema());
+        }
+        if (source instanceof ShellDuckdbRootTreeItem item) {
+            return duckdbTarget(item, item, item.dbName(), item.schema());
+        }
         if (source instanceof ShellH2SchemaTreeItem item) {
             // 旧实现：return of(item.parent());（把模式节点降级为根节点，保存维度变成 (库,null)，
             // 与查询分组的 (库,模式) 回读维度不一致，原文注释保留待清理）
@@ -1392,17 +1404,11 @@ public final class ShellQueryTargets {
                         return item.client().deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
-                        exportTable.setName("query_result");
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                         exportTable.columns(result.columnList());
-                        exportTable.setRecords(result.getRecords().stream().map(record -> {
-                            Map<String, Object> values = new LinkedHashMap<>();
-                            for (DBColumn column : result.getColumns()) {
-                                values.put(column.getName(), record.getValue(column));
-                            }
-                            return values;
-                        }).toList());
+                        exportTable.setRecords(records(result));
                         ShellSqliteViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
@@ -1489,23 +1495,128 @@ public final class ShellQueryTargets {
                         return item.client().deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        AccessDataExportTable exportTable = new AccessDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
-                        exportTable.setName("query_result");
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                         exportTable.columns(result.columnList());
-                        exportTable.setRecords(result.getRecords().stream().map(record -> {
-                            Map<String, Object> values = new LinkedHashMap<>();
-                            for (DBColumn column : result.getColumns()) {
-                                values.put(column.getName(), record.getValue(column));
-                            }
-                            return values;
-                        }).toList());
+                        exportTable.setRecords(records(result));
                         ShellAccessViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
         return null;
     }
 
+    private static ShellQueryTarget duckdbTarget(ShellDBTreeItem<?, ShellDuckdbClient> source,
+                                                 ShellDuckdbRootTreeItem root,
+                                                 String dbName,
+                                                 String schema) {
+        TargetBuilder target = builder(source, DBDialect.DUCKDB, root.connectName(), schema)
+                .indexScope(null)
+                .editor(ShellDuckdbQueryEditor::new)
+                .executor(sql -> root.executeSql(schema, sql))
+                .explainer(sql -> root.explainSql(schema, sql))
+                .singleExecutor(sql -> root.executeSingleSql(schema, sql))
+                .infoId(() -> root.connect().getId())
+                .indexReady(indexReady(() -> ShellDuckdbQueryUtil.index(root.connect().getId()), null))
+                .index(() -> ShellDuckdbQueryUtil.activateIndex(root.client()))
+                .refreshIndex(() -> ShellDuckdbQueryUtil.refreshIndex(root.client()))
+                .save(query -> {
+                    query.setDbName(dbName);
+                    query.setSchema(schema);
+                    query.setIid(root.connect().getId());
+                    boolean result;
+                    if (query.isNew()) {
+                        result = ShellQueryStore.INSTANCE.insert(query);
+                        if (result) {
+                            if (source instanceof ShellDuckdbSchemaTreeItem item) {
+                                item.upsertQuery(query);
+                            } else {
+                                root.upsertQuery(query);
+                            }
+                        }
+                    } else {
+                        result = ShellQueryStore.INSTANCE.update(query);
+                    }
+                    return result;
+                })
+                .insert((record, result) -> {
+                    DuckdbRecord r = (DuckdbRecord) record;
+                    DuckdbRecordPrimaryKey key = (DuckdbRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordInsertParam<DuckdbRecordPrimaryKey> param = new DBRecordInsertParam<>(targetDb, targetSchema);
+                    param.setRecord(r.getRecordData());
+                    param.setPrimaryKey(key);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    root.client().insertRecord(param);
+                    if (key != null) {
+                        DBRecordSelectParam<DuckdbColumn, DuckdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(targetDb, targetSchema);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(targetDb);
+                        selectParam.setSchema(targetSchema);
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    }
+                })
+                .update((record, result) -> {
+                    DuckdbRecord r = (DuckdbRecord) record;
+                    DuckdbRecordPrimaryKey key = (DuckdbRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordUpdateParam<DuckdbRecordPrimaryKey> param = new DBRecordUpdateParam<>(targetDb, targetSchema);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    if (key != null) {
+                        DBRecordData recordData = r.getChangedRecordData();
+                        if (!r.isColumnChanged(key.getColumnName())) {
+                            recordData.remove(key.getColumnName());
+                        }
+                        if (recordData.isEmpty()) {
+                            return;
+                        }
+                        param.setUpdateRecord(recordData);
+                        param.setPrimaryKey(key);
+                        root.client().updateRecord(param);
+                        DBRecordSelectParam<DuckdbColumn, DuckdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(targetDb, targetSchema);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(targetDb);
+                        selectParam.setSchema(targetSchema);
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    } else {
+                        param.setRecord(r.getOriginalRecordData());
+                        param.setUpdateRecord(r.getChangedRecordData());
+                        root.client().updateRecord(param);
+                    }
+                })
+                .delete((record, result) -> {
+                    DuckdbRecord r = (DuckdbRecord) record;
+                    DuckdbRecordPrimaryKey key = (DuckdbRecordPrimaryKey) primaryKey(result, r);
+                    String targetDb = StringUtil.isNotBlank(result.dbName()) ? result.dbName() : dbName;
+                    String targetSchema = StringUtil.isNotBlank(result.schema()) ? result.schema() : schema;
+                    DBRecordDeleteParam<DuckdbRecordPrimaryKey> param = new DBRecordDeleteParam<>(targetDb, targetSchema);
+                    param.setDbName(targetDb);
+                    param.setSchema(targetSchema);
+                    param.setTableName(result.tableName());
+                    param.setPrimaryKey(key);
+                    param.setRecord(r.getOriginalRecordData());
+                    return root.client().deleteRecord(param) == 1;
+                })
+                .export((result, name) -> {
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                    exportTable.setSelected(true);
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                    exportTable.columns(result.columnList());
+                    exportTable.setRecords(records(result));
+                    ShellDuckdbViewFactory.exportData(root.client(), schema, null, 1, exportTable);
+                });
+        return target;
+    }
     /**
      * 构造 H2 查询页目标。
      * <p>
@@ -1611,17 +1722,11 @@ public final class ShellQueryTargets {
                     return root.client().deleteRecord(param) == 1;
                 })
                 .export((result, name) -> {
-                    H2DataExportTable exportTable = new H2DataExportTable();
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                     exportTable.setSelected(true);
-                    exportTable.setName("query_result");
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
                     exportTable.columns(result.columnList());
-                    exportTable.setRecords(result.getRecords().stream().map(record -> {
-                        Map<String, Object> values = new LinkedHashMap<>();
-                        for (DBColumn column : result.getColumns()) {
-                            values.put(column.getName(), record.getValue(column));
-                        }
-                        return values;
-                    }).toList());
+                    exportTable.setRecords(records(result));
                     ShellH2ViewFactory.exportData(root.client(), schema, null, 1, exportTable);
                 });
         return target;

@@ -66,6 +66,8 @@ import cn.oyzh.easyshell.controller.connect.ssh.ShellUpdateSSHConnectController;
 import cn.oyzh.easyshell.controller.connect.jdbc.ShellAddJdbcConnectController;
 import cn.oyzh.easyshell.controller.connect.jdbc.ShellUpdateJdbcConnectController;
 import cn.oyzh.easyshell.controller.connect.access.ShellAddAccessConnectController;
+import cn.oyzh.easyshell.controller.connect.duckdb.ShellAddDuckdbConnectController;
+import cn.oyzh.easyshell.controller.connect.duckdb.ShellUpdateDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.access.ShellUpdateAccessConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
@@ -600,6 +602,22 @@ public class ShellViewFactory {
     public static void addAccessConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddAccessConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增DuckDB连接
+     *
+     * @param group 分组
+     */
+    public static void addDuckdbConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddDuckdbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1191,6 +1209,22 @@ public class ShellViewFactory {
     public static void updateAccessConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateAccessConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改DuckDB连接
+     *
+     * @param connect 连接
+     */
+    public static void updateDuckdbConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateDuckdbConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

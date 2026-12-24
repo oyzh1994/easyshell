@@ -81,7 +81,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -565,7 +565,7 @@ public class ShellH2ArchitectureTest {
                 ShellSequenceTarget.class));
         assertNotNull(ShellH2ViewFactory.class.getMethod(
                 "exportData", ShellH2Client.class, String.class, String.class,
-                int.class, H2DataExportTable.class));
+                int.class, ShellDBDataExportTable.class));
     }
 
     /**

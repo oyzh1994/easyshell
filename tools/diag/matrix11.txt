@@ -1,0 +1,7 @@
+base|
+headless|-Djava.awt.headless=true
+base2|
+headless2|-Djava.awt.headless=true
+base3|
+noeager|-Djdk.internal.lambda.disableEagerInitialization=true
+base4|

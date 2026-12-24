@@ -1,0 +1,7 @@
+# label | extra ZGC args
+base
+xmx96 -Xmx96m -XX:SoftMaxHeapSize=96m
+xmx64 -Xmx64m -XX:SoftMaxHeapSize=64m
+xmx48 -Xmx48m -XX:SoftMaxHeapSize=48m
+xmx64_int1 -Xmx64m -XX:SoftMaxHeapSize=64m -XX:ZCollectionInterval=1
+xmx64_nopro -Xmx64m -XX:SoftMaxHeapSize=64m -XX:-ZProactive
