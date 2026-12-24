@@ -253,6 +253,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载OpenGauss类型
+     *
+     * @return OpenGauss类型连接
+     */
+    public List<ShellConnect> loadOpenGaussType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isOpenGaussType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载SQL Server类型
      *
      * @return SQL Server类型连接

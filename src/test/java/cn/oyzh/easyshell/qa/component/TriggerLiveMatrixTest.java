@@ -63,6 +63,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.schema.ShellOpenGaussSchemaTreeItem;
 
 /**
  * 组件生命周期矩阵 · 触发器真库 lane（PG / SQLServer / DB2 / Oracle / 达梦 / MySQL / MariaDB）。
@@ -81,6 +85,7 @@ public class TriggerLiveMatrixTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -102,6 +107,28 @@ public class TriggerLiveMatrixTest {
                     ShellPostgresqlTreeView::new,
                     (c, tree) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(null, schema.name), tree));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void openGaussTriggerScenarios() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_trigger_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_trigger_live CASCADE",
+                "CREATE SCHEMA easyshell_component_trigger_live");
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("opengauss-live", "opengauss", DBDialect.OPENGAUSS, ep.database, schema.name,
+                    TriggerLiveMatrixTest::dq,
+                    ShellOpenGaussTreeView::new,
+                    (c, tree) -> new ShellOpenGaussSchemaTreeItem(
+                            ((ShellOpenGaussClient) c).schema(null, schema.name), tree));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);
@@ -251,7 +278,7 @@ public class TriggerLiveMatrixTest {
                     + lane.q.apply("NAME") + " VARCHAR(60))");
             driver.execute("CREATE TABLE " + tableRef(lane, audit) + " ("
                     + lane.q.apply("V") + " VARCHAR(60))");
-            if ("pg".equals(lane.dialectId)) {
+            if ("pg".equals(lane.dialectId) || "opengauss".equals(lane.dialectId)) {
                 createPgFunctions(client, lane, fnV1, fnV2, audit);
             }
 
@@ -408,7 +435,7 @@ public class TriggerLiveMatrixTest {
                     // 清理失败不掩盖测试结论
                 }
             }
-            if ("pg".equals(lane.dialectId)) {
+            if ("pg".equals(lane.dialectId) || "opengauss".equals(lane.dialectId)) {
                 for (String fn : List.of(fnV1, fnV2)) {
                     try {
                         client.executeSql(lane.database, lane.schema,
@@ -468,6 +495,9 @@ public class TriggerLiveMatrixTest {
         return switch (lane.dialectId) {
             case "pg" -> "CREATE TRIGGER " + trigger + " AFTER INSERT ON " + table
                     + " FOR EACH ROW EXECUTE FUNCTION " + lane.q.apply(lane.schema) + "."
+                    + lane.q.apply(pgFunction) + "()";
+            case "opengauss" -> "CREATE TRIGGER " + trigger + " AFTER INSERT ON " + table
+                    + " FOR EACH ROW EXECUTE PROCEDURE " + lane.q.apply(lane.schema) + "."
                     + lane.q.apply(pgFunction) + "()";
             case "sqlserver" -> "CREATE TRIGGER " + lane.q.apply(lane.schema) + "." + trigger
                     + " ON " + table + " AFTER INSERT AS BEGIN INSERT INTO " + auditRef

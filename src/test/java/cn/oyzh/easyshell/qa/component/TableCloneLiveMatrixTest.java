@@ -71,6 +71,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussTable;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.table.ShellOpenGaussTableTreeItem;
 
 /**
  * 组件生命周期矩阵 · 表真库 clone lane（PG / SQLServer / DB2 / Oracle / 达梦）。
@@ -89,6 +94,7 @@ public class TableCloneLiveMatrixTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -108,6 +114,26 @@ public class TableCloneLiveMatrixTest {
             Lane lane = new Lane("pg-live", DBDialect.POSTGRESQL, ep.database, schema.name, "\"",
                     ShellPostgresqlTreeView::new,
                     (table, tree) -> new ShellPostgresqlTableTreeItem((PostgresqlTable) table, tree));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void openGaussTableScenarios() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_table_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_table_live CASCADE",
+                "CREATE SCHEMA easyshell_component_table_live");
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("opengauss-live", DBDialect.OPENGAUSS, ep.database, schema.name, "\"",
+                    ShellOpenGaussTreeView::new,
+                    (table, tree) -> new ShellOpenGaussTableTreeItem((OpenGaussTable) table, tree));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);

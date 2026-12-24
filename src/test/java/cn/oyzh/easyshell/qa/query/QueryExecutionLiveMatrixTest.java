@@ -49,6 +49,9 @@ import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.schema.ShellOpenGaussSchemaTreeItem;
 
 /**
  * 查询执行完整矩阵 · 七方言真库。
@@ -82,6 +85,25 @@ public class QueryExecutionLiveMatrixTest {
                     (v, c) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(ep.database, schema),
                             (ShellPostgresqlTreeView) v));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    public void openGaussQuery() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        String schema = ("easyshell_qe_" + randomSuffix()).toLowerCase(Locale.ROOT);
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            execute(client, ep.database, "CREATE SCHEMA " + schema);
+            run("opengauss-live", DBDialect.OPENGAUSS, client, ep.database, schema, "\"",
+                    () -> new ShellOpenGaussTreeView(),
+                    (v, c) -> new ShellOpenGaussSchemaTreeItem(
+                            ((ShellOpenGaussClient) c).schema(ep.database, schema),
+                            (ShellOpenGaussTreeView) v));
         } finally {
             close(client, ep.database, "DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }

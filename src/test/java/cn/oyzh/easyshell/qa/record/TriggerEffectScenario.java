@@ -101,7 +101,7 @@ public class TriggerEffectScenario implements RecordScenario {
                 + "$qa$ LANGUAGE plpgsql");
         driver.exec("CREATE TRIGGER \"QA_TRG\" AFTER INSERT OR UPDATE OR DELETE ON "
                 + driver.qualified(BASE)
-                + " FOR EACH ROW EXECUTE FUNCTION \"" + schema + "\".qa_trigger_fn()");
+                + " FOR EACH ROW " + driver.triggerExecuteKeyword() + " \"" + schema + "\".qa_trigger_fn()");
     }
 
     /**
@@ -114,7 +114,11 @@ public class TriggerEffectScenario implements RecordScenario {
             driver.exec("DROP TRIGGER IF EXISTS \"QA_TRG_D\"");
         } else if (driver.supportsSqlTrigger()) {
             String schema = driver.db().schema();
-            driver.exec("DROP TRIGGER IF EXISTS \"QA_TRG\" ON " + driver.qualified(BASE));
+            try {
+                driver.exec("DROP TRIGGER IF EXISTS \"QA_TRG\" ON " + driver.qualified(BASE));
+            } catch (RuntimeException ignored) {
+                // 基表尚不存在时 openGauss 的 DROP TRIGGER IF EXISTS ... ON 仍会报错，清理阶段忽略
+            }
             driver.exec("DROP FUNCTION IF EXISTS \"" + schema + "\".qa_trigger_fn()");
         }
         driver.dropTable(BASE);

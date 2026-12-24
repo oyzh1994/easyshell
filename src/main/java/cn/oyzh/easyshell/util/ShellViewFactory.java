@@ -28,6 +28,8 @@ import cn.oyzh.easyshell.controller.connect.mysql.ShellAddMysqlConnectController
 import cn.oyzh.easyshell.controller.connect.mysql.ShellUpdateMysqlConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellAddOracleConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellUpdateOracleConnectController;
+import cn.oyzh.easyshell.controller.connect.opengauss.ShellAddOpenGaussConnectController;
+import cn.oyzh.easyshell.controller.connect.opengauss.ShellUpdateOpenGaussConnectController;
 import cn.oyzh.easyshell.controller.connect.postgresql.ShellAddPostgresqlConnectController;
 import cn.oyzh.easyshell.controller.connect.postgresql.ShellUpdatePostgresqlConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectController;
@@ -665,6 +667,22 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增OpenGauss连接
+     *
+     * @param group 分组
+     */
+    public static void addOpenGaussConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddOpenGaussConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增SQL Server连接
      *
      * @param group 分组
@@ -1183,6 +1201,22 @@ public class ShellViewFactory {
     public static void updatePostgresqlConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdatePostgresqlConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改OpenGauss连接
+     *
+     * @param connect 连接
+     */
+    public static void updateOpenGaussConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateOpenGaussConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

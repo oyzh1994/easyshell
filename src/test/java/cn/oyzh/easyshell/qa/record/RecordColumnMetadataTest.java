@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
+import cn.oyzh.easyshell.opengauss.object.OpenGaussColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
@@ -50,6 +51,7 @@ public class RecordColumnMetadataTest {
         columns.put("db2", new Db2Column());
         columns.put("oracle", new OracleColumn());
         columns.put("postgresql", new PostgresqlColumn());
+        columns.put("opengauss", new OpenGaussColumn());
         columns.put("sqlserver", new SqlServerColumn());
         columns.put("h2", new H2Column());
         columns.put("sqlite", new SQLiteColumn());

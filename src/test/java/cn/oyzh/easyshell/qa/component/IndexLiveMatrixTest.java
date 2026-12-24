@@ -64,6 +64,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
+import cn.oyzh.easyshell.trees.opengauss.ShellOpenGaussTreeView;
+import cn.oyzh.easyshell.trees.opengauss.schema.ShellOpenGaussSchemaTreeItem;
 
 /**
  * 组件生命周期矩阵 · 索引真库 lane（PG / SQLServer / DB2 / Oracle / 达梦 / MySQL / MariaDB）。
@@ -82,6 +86,7 @@ public class IndexLiveMatrixTest {
         JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();
+        ShellOpenGaussColumnUtil.init();
         ShellDb2ColumnUtil.init();
         ShellDamengColumnUtil.init();
         ShellOracleColumnUtil.init();
@@ -103,6 +108,28 @@ public class IndexLiveMatrixTest {
                     ShellPostgresqlTreeView::new,
                     (c, tree) -> new ShellPostgresqlSchemaTreeItem(
                             ((ShellPostgresqlClient) c).schema(null, schema.name), tree));
+            run(lane, client);
+        } finally {
+            close(client, ep.database, schema.dropSql);
+        }
+    }
+
+    @Test
+    public void openGaussIndexScenarios() throws Throwable {
+        Endpoint ep = endpoint("OPENGUASS", "127.0.0.1", 15434, "gaussdb", "gaussdb");
+        Assume.assumeTrue("openGauss endpoint is not reachable", isReachable(ep.host, ep.port));
+        Schema schema = new Schema("easyshell_component_index_live",
+                "DROP SCHEMA IF EXISTS easyshell_component_index_live CASCADE",
+                "CREATE SCHEMA easyshell_component_index_live");
+        ShellOpenGaussClient client = null;
+        try {
+            client = open(ep, ShellPrototype.OPENGAUSS, ShellOpenGaussClient::new);
+            recreateSchema(client, ep.database, schema);
+            Lane lane = new Lane("opengauss-live", "opengauss", DBDialect.OPENGAUSS, ep.database, schema.name,
+                    IndexLiveMatrixTest::dq,
+                    ShellOpenGaussTreeView::new,
+                    (c, tree) -> new ShellOpenGaussSchemaTreeItem(
+                            ((ShellOpenGaussClient) c).schema(null, schema.name), tree));
             run(lane, client);
         } finally {
             close(client, ep.database, schema.dropSql);

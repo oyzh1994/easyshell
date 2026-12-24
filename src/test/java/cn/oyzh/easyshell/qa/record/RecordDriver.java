@@ -186,6 +186,15 @@ public interface RecordDriver {
     }
 
     /**
+     * 创建 SQL 触发器时调用触发器函数的执行关键字。
+     *
+     * @return EXECUTE FUNCTION 或 EXECUTE PROCEDURE
+     */
+    default String triggerExecuteKeyword() {
+        return "EXECUTE FUNCTION";
+    }
+
+    /**
      * 字符串列类型。SQLServer 必须用 NVARCHAR 才能原样往返中文/emoji。
      *
      * @param length 长度

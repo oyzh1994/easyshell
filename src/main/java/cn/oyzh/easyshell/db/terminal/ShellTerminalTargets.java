@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -21,6 +22,7 @@ import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
 import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
 import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
+import cn.oyzh.easyshell.terminal.opengauss.OpenGaussTerminalPane;
 import cn.oyzh.easyshell.terminal.jdbc.ShellJdbcTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
@@ -164,6 +166,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.POSTGRESQL) {
                     PostgresqlTerminalPane pane = new PostgresqlTerminalPane();
                     pane.init((ShellPostgresqlClient) client, this.database(), scope);
+                    return finish(pane);
+                }
+                // OpenGauss：模式终端
+                if (item.getDialect() == DBDialect.OPENGAUSS) {
+                    OpenGaussTerminalPane pane = new OpenGaussTerminalPane();
+                    pane.init((ShellOpenGaussClient) client, this.database(), scope);
                     return finish(pane);
                 }
                 // SQLServer：模式终端

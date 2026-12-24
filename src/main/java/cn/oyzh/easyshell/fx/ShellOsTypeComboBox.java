@@ -37,6 +37,7 @@ import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgresqlSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.OpenGuassSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
@@ -104,6 +105,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.MOSH);
         this.addItem(ShellPrototype.DAMENG);
         this.addItem(ShellPrototype.POSTGRESQL);
+        this.addItem(ShellPrototype.OPENGAUSS);
         this.addItem(ShellPrototype.SQLSERVER);
         this.addItem(ShellPrototype.ORACLE);
         this.addItem(ShellPrototype.DB2);
@@ -194,6 +196,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.DAMENG);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.POSTGRESQL)) {
             super.select(ShellPrototype.POSTGRESQL);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.OPENGAUSS)) {
+            super.select(ShellPrototype.OPENGAUSS);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.SQLSERVER)) {
             super.select(ShellPrototype.SQLSERVER);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ORACLE)) {
@@ -261,6 +265,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "mosh" -> new MoshSVGGlyph();
             case "dameng" -> new DamengSVGGlyph();
             case "postgresql" -> new PostgresqlSVGGlyph();
+            case "opengauss" -> new OpenGuassSVGGlyph();
             case "sqlserver" -> new SqlServerSVGGlyph();
             case "oracle" -> new OracleSVGGlyph();
             case "db2" -> new DB2SVGGlyph();
