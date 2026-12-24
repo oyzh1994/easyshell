@@ -392,7 +392,7 @@ public class ShellTriggerHelper {
                         + " " + policy + " ON " + DBUtil.wrap(tableName, dialect)
                         + " FOR EACH ROW\nBEGIN\n" + body + "\nEND;";
             }
-            case MYSQL, MARIADB -> {
+            case MYSQL, MARIADB, GREATSQL -> {
                 String body = definition.strip();
                 if (!body.endsWith(";")) {
                     body += ";";
@@ -484,7 +484,7 @@ public class ShellTriggerHelper {
             case ORACLE -> ShellOracleHelper.normalizeTriggerBody(text);
             case DAMENG -> ShellDamengHelper.normalizeTriggerBody(text);
             case DB2 -> ShellDb2Helper.fixTiggerDefinition(text);
-            case MYSQL, MARIADB -> {
+            case MYSQL, MARIADB, GREATSQL -> {
                 Matcher matcher = FOR_EACH_ROW_PATTERN.matcher(text);
                 String body = matcher.find() ? matcher.group(1) : text;
                 yield stripTrailingSemicolon(body);
@@ -527,7 +527,7 @@ public class ShellTriggerHelper {
     /**
      * 生成启用/禁用触发器 SQL。
      * <p>
-     * MySQL/MariaDB、DB2、H2、SQLite 不提供原生启用/禁用能力，返回 null，界面状态仅保留不落 SQL。
+     * MySQL/MariaDB/GreatSQL、DB2、H2、SQLite 不提供原生启用/禁用能力，返回 null，界面状态仅保留不落 SQL。
      *
      * @param dialect     方言
      * @param schema      模式名称

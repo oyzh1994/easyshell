@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.db.routine;
 
+import cn.oyzh.easyshell.greatsql.object.GreatsqlFunction;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlProcedure;
+import cn.oyzh.easyshell.greatsql.object.GreatsqlRoutineParam;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
@@ -8,6 +11,10 @@ import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTabController;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
@@ -110,7 +117,8 @@ public class ShellDBRoutineDesignUiTest {
     public void paramColumnsFollowDialect() throws Throwable {
         for (DBDialect dialect : dialects()) {
             assertNotNull(dialect.name(), target(dialect).newDefinitionEditor());
-            boolean charset = dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+            boolean charset = dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+                    || dialect == DBDialect.GREATSQL;
             assertEquals(dialect.name(), charset, target(dialect).showCharsetColumns());
         }
         FXMLResult result = runOnFx(() -> FXMLLoaderExt.loadFromUrl("/tabs/db/routine/shellDBFunctionDesignTab.fxml"));
@@ -132,7 +140,8 @@ public class ShellDBRoutineDesignUiTest {
             assertTrue(dialect.name() + " 缺少默认函数体", function.contains("Routine body goes here..."));
             assertTrue(dialect.name() + " 缺少默认过程体", procedure.contains("Routine body goes here..."));
             assertTrue(dialect.name() + " 函数默认体缺少 RETURN", function.contains("RETURN 0;"));
-            if (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB) {
+            if (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+                    || dialect == DBDialect.GREATSQL) {
                 assertTrue("MySQL 函数注释应为 #", function.contains("#Routine"));
                 assertFalse("MySQL 过程默认体不应带 RETURN", procedure.contains("RETURN;"));
             } else {
@@ -149,6 +158,7 @@ public class ShellDBRoutineDesignUiTest {
     public void routineCommentCapabilityFollowsDialect() {
         assertTrue("MySQL 应支持例程注释", target(DBDialect.MYSQL).supportRoutineComment());
         assertTrue("MariaDB 应支持例程注释", target(DBDialect.MARIADB).supportRoutineComment());
+        assertTrue("GreatSQL 应支持例程注释", target(DBDialect.GREATSQL).supportRoutineComment());
         for (DBDialect dialect : List.of(DBDialect.POSTGRESQL, DBDialect.ORACLE,
                 DBDialect.SQLSERVER, DBDialect.DB2, DBDialect.DAMENG,
                 DBDialect.H2, DBDialect.SQLITE)) {
@@ -266,6 +276,58 @@ public class ShellDBRoutineDesignUiTest {
         assertTrue(procedure, procedure.contains("void execute(String value)"));
         assertTrue(procedure, procedure.contains("System.out.println(value);"));
         assertNotNull("H2 必须提供定义编辑器，否则默认模板无法显示", target(DBDialect.H2).newDefinitionEditor());
+    }
+
+    /**
+     * GreatSQL 函数/过程设计页的创建/修改 SQL 预览必须分派到 GreatSQL 专用生成器，
+     * 且定义体不能因为编辑器缺失被拼成字面量 null。
+     */
+    @Test
+    public void greatsqlRoutinePreviewDispatchesToGreatsqlGenerators() {
+        ShellFunctionTarget<?> target = target(DBDialect.GREATSQL);
+        String functionDefinition = "BEGIN\n    RETURN 1;\nEND";
+        GreatsqlFunction function = new GreatsqlFunction();
+        function.setDbName("db");
+        function.setName("fn_preview");
+        function.setDefinition(functionDefinition);
+        GreatsqlRoutineParam returnParam = new GreatsqlRoutineParam();
+        returnParam.setType("INT");
+        function.setReturnParam(returnParam);
+
+        DBFunctionCreateParam<GreatsqlFunction> functionCreateParam = new DBFunctionCreateParam<>("db", null);
+        functionCreateParam.setFunction(function);
+        String functionCreateSql = target.createFunctionSql(functionCreateParam);
+        assertTrue(functionCreateSql, functionCreateSql.contains("CREATE"));
+        assertTrue(functionCreateSql, functionCreateSql.contains(functionDefinition));
+        assertFalse(functionCreateSql, functionCreateSql.endsWith("\nnull"));
+
+        DBFunctionAlertParam<GreatsqlFunction> functionAlertParam = new DBFunctionAlertParam<>("db", null);
+        functionAlertParam.setFunction(function);
+        String functionAlertSql = target.alertFunctionSql(functionAlertParam);
+        assertTrue(functionAlertSql, functionAlertSql.contains("DROP FUNCTION IF EXISTS"));
+        assertTrue(functionAlertSql, functionAlertSql.contains(functionDefinition));
+        assertFalse(functionAlertSql, functionAlertSql.endsWith("\nnull"));
+
+        ShellProcedureTarget<?> procedureTarget = target(DBDialect.GREATSQL);
+        String procedureDefinition = "BEGIN\n    SELECT 1;\nEND";
+        GreatsqlProcedure procedure = new GreatsqlProcedure();
+        procedure.setDbName("db");
+        procedure.setName("sp_preview");
+        procedure.setDefinition(procedureDefinition);
+
+        DBProcedureCreateParam<GreatsqlProcedure> procedureCreateParam = new DBProcedureCreateParam<>("db", null);
+        procedureCreateParam.setProcedure(procedure);
+        String procedureCreateSql = procedureTarget.createProcedureSql(procedureCreateParam);
+        assertTrue(procedureCreateSql, procedureCreateSql.contains("CREATE"));
+        assertTrue(procedureCreateSql, procedureCreateSql.contains(procedureDefinition));
+        assertFalse(procedureCreateSql, procedureCreateSql.endsWith("\nnull"));
+
+        DBProcedureAlertParam<GreatsqlProcedure> procedureAlertParam = new DBProcedureAlertParam<>("db", null);
+        procedureAlertParam.setProcedure(procedure);
+        String procedureAlertSql = procedureTarget.alertProcedureSql(procedureAlertParam);
+        assertTrue(procedureAlertSql, procedureAlertSql.contains("DROP PROCEDURE IF EXISTS"));
+        assertTrue(procedureAlertSql, procedureAlertSql.contains(procedureDefinition));
+        assertFalse(procedureAlertSql, procedureAlertSql.endsWith("\nnull"));
     }
 
     /**
@@ -387,7 +449,7 @@ public class ShellDBRoutineDesignUiTest {
     }
 
     private static List<DBDialect> dialects() {
-        return List.of(DBDialect.MYSQL, DBDialect.MARIADB, DBDialect.POSTGRESQL,
+        return List.of(DBDialect.MYSQL, DBDialect.MARIADB, DBDialect.GREATSQL, DBDialect.POSTGRESQL,
                 DBDialect.ORACLE, DBDialect.SQLSERVER, DBDialect.DB2, DBDialect.DAMENG);
     }
 
@@ -399,6 +461,7 @@ public class ShellDBRoutineDesignUiTest {
         return switch (dialect) {
             case "mysql" -> "Mysql";
             case "mariadb" -> "Mariadb";
+            case "greatsql" -> "Greatsql";
             case "postgresql" -> "Postgresql";
             case "oracle" -> "Oracle";
             case "sqlserver" -> "SqlServer";

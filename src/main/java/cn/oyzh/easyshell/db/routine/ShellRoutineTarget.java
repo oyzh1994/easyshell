@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db.routine;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
+import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
@@ -60,6 +61,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
         return switch (dialect) {
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
+            case GREATSQL -> new ShellGreatsqlQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case ORACLE -> new ShellOracleQueryEditor();
             case SQLSERVER -> new ShellSqlServerQueryEditor();

@@ -35,8 +35,8 @@ public class ShellDBParamModeUtil {
             return items;
         }
         switch (dialect) {
-            // MySQL 函数仅 IN（由 inputOnly 控制）；MariaDB 10.8+ 函数支持 IN/OUT/INOUT
-            case MYSQL, MARIADB -> {
+            // MySQL/MariaDB/GreatSQL 函数仅 IN（由 inputOnly 控制）；MariaDB 10.8+ 函数支持 IN/OUT/INOUT
+            case MYSQL, MARIADB, GREATSQL -> {
                 items.add("OUT");
                 items.add("INOUT");
             }

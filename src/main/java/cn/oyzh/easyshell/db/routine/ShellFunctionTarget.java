@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.db.routine;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.greatsql.generator.function.GreatsqlFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.greatsql.generator.function.GreatsqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionAlertSqlGenerator;
@@ -65,7 +67,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      */
     default String newFunctionDefinition() {
         return switch (this.getDialect()) {
-            case MYSQL, MARIADB -> """
+            case MYSQL, MARIADB, GREATSQL -> """
                     BEGIN
                         #Routine body goes here...
                     
@@ -243,6 +245,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         return switch (this.getDialect()) {
             case MYSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
             case MARIADB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
+            case GREATSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, GreatsqlFunctionCreateSqlGenerator.class);
             case POSTGRESQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
             case ORACLE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OracleFunctionCreateSqlGenerator.class);
             case SQLSERVER -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, SqlServerFunctionCreateSqlGenerator.class);
@@ -264,6 +267,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         return switch (this.getDialect()) {
             case MYSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MysqlFunctionAlertSqlGenerator.class);
             case MARIADB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MariadbFunctionAlertSqlGenerator.class);
+            case GREATSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, GreatsqlFunctionAlertSqlGenerator.class);
             case POSTGRESQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
             case ORACLE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OracleFunctionAlertSqlGenerator.class);
             case SQLSERVER -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, SqlServerFunctionAlertSqlGenerator.class);
