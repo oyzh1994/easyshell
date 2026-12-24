@@ -29,8 +29,8 @@ public class OceanbaseFunctionCreateSqlGenerator extends DBFunctionCreateSqlGene
      */
     @Override
     protected void generateInner(DBFunctionCreateParam<?> param) {
-        String dbName = param.getDbName();
         OceanbaseFunction function = (OceanbaseFunction) param.getFunction();
+        String dbName = StringUtil.blankToDefault(param.getDbName(), function.getDbName());
         this.sqlBuilder.append("CREATE ");
         // 定义者
         if (StringUtil.isNotBlank(function.getDefiner())) {
@@ -48,8 +48,8 @@ public class OceanbaseFunctionCreateSqlGenerator extends DBFunctionCreateSqlGene
                     continue;
                 }
                 this.sqlBuilder.append("\n")
-                        // OceanBase 10.8+ 函数参数支持 OUT/INOUT（默认 IN 省略关键字以兼容旧版本）
-                        .append(routineParam.getDefinition(!StringUtil.equalsIgnoreCase(routineParam.getMode(), "IN")))
+                        // OceanBase MySQL 模式函数参数不支持 OUT/INOUT，统一省略 IN 关键字。
+                        .append(routineParam.getDefinition(false))
                         .append(",");
             }
         }

@@ -54,7 +54,10 @@ public class ShellRoutineCharacteristicUtil {
     public static String fromMetadata(String sqlDataAccess, String isDeterministic) {
         String access = StringUtil.isBlank(sqlDataAccess)
                 ? CONTAINS_SQL
-                : sqlDataAccess.trim().toUpperCase(Locale.ROOT);
+                : sqlDataAccess.trim()
+                        .replace('_', ' ')
+                        .replaceAll("\\s+", " ")
+                        .toUpperCase(Locale.ROOT);
         if ("YES".equalsIgnoreCase(isDeterministic)) {
             return DETERMINISTIC + " " + access;
         }

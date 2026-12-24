@@ -11,6 +11,7 @@ import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
@@ -128,7 +129,7 @@ public class OceanbaseTableCreateSqlGenerator extends DBTableCreateSqlGenerator 
                     .append(" ON ")
                     .append(DBUtil.wrap(param.tableName(), this.getDialect()))
                     .append(" FOR EACH ROW ")
-                    .append(trigger.getDefinition())
+                    .append(ShellTriggerHelper.normalizeDefinition(trigger, trigger.getDefinition()))
                     .append(";");
             this.sqlList.add(builder.toString());
         }

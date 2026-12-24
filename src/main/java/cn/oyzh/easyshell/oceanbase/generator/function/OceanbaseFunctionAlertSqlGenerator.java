@@ -29,8 +29,9 @@ public class OceanbaseFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
      */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
-        String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), this.getDialect());
         OceanbaseFunction function = (OceanbaseFunction) param.getFunction();
+        String dbName = StringUtil.blankToDefault(param.getDbName(), function.getDbName());
+        String fullName = DBUtil.wrap(dbName, param.getFunctionName(), this.getDialect());
 
         // 删除
         StringBuilder builder = new StringBuilder("DROP FUNCTION IF EXISTS ");
@@ -56,8 +57,8 @@ public class OceanbaseFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
                     continue;
                 }
                 builder.append("\n")
-                        // OceanBase 10.8+ 函数参数支持 OUT/INOUT（默认 IN 省略关键字以兼容旧版本）
-                        .append(routineParam.getDefinition(!StringUtil.equalsIgnoreCase(routineParam.getMode(), "IN")))
+                        // OceanBase MySQL 模式函数参数不支持 OUT/INOUT，统一省略 IN 关键字。
+                        .append(routineParam.getDefinition(false))
                         .append(",");
             }
         }

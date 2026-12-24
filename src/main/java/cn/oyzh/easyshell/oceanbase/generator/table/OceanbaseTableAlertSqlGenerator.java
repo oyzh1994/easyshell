@@ -13,6 +13,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -50,6 +51,26 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     private final List<String> constraintAddSqlList = new ArrayList<>();
 
     /**
+     * 索引删除语句，必须在普通变更之前执行
+     */
+    private final List<String> indexDropSqlList = new ArrayList<>();
+
+    /**
+     * 索引新增语句，必须在普通变更之后执行
+     */
+    private final List<String> indexAddSqlList = new ArrayList<>();
+
+    /**
+     * 因索引重建而临时摘除的外键删除语句，必须先于索引删除执行。
+     */
+    private final List<String> dependencyFkDropSqlList = new ArrayList<>();
+
+    /**
+     * 索引重建完成后恢复的外键新增语句。
+     */
+    private final List<String> dependencyFkAddSqlList = new ArrayList<>();
+
+    /**
      * 生成SQL片段
      *
      * @param param 修改表参数
@@ -59,6 +80,10 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         this.sqlList.clear();
         this.constraintDropSqlList.clear();
         this.constraintAddSqlList.clear();
+        this.indexDropSqlList.clear();
+        this.indexAddSqlList.clear();
+        this.dependencyFkDropSqlList.clear();
+        this.dependencyFkAddSqlList.clear();
         this.sqlBuilder.setLength(0);
         String dbName = param.dbName();
         String tableName = param.tableName();
@@ -141,12 +166,16 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         } else {
             this.sqlBuilder.setLength(0);
         }
-        // 约束删除 → 主语句 → 约束新增
+        // 外键删除 → 其他约束删除 → 索引删除 → 主语句 → 索引新增 → 外键恢复 → 约束新增
+        this.sqlList.addAll(this.dependencyFkDropSqlList);
         this.sqlList.addAll(this.constraintDropSqlList);
+        this.sqlList.addAll(this.indexDropSqlList);
         if (StringUtil.isNotEmpty(this.sqlBuilder)) {
             this.sqlList.add(this.sqlBuilder.toString().trim());
             this.sqlBuilder.setLength(0);
         }
+        this.sqlList.addAll(this.indexAddSqlList);
+        this.sqlList.addAll(this.dependencyFkAddSqlList);
         this.sqlList.addAll(this.constraintAddSqlList);
         // 表触发器
         if (param.hasTrigger()) {
@@ -181,7 +210,7 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                         .append(" ON ")
                         .append(DBUtil.wrap(param.tableName(), this.getDialect()))
                         .append(" FOR EACH ROW ")
-                        .append(trigger.getDefinition())
+                        .append(ShellTriggerHelper.normalizeDefinition(trigger, trigger.getDefinition()))
                         .append(";\n");
                 this.sqlList.add(builder.toString());
             }
@@ -389,61 +418,64 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      * @param param   参数
      */
     protected void indexHandle(StringBuilder builder, DBTableAlertParam<?> param) {
-        // if(!builder.toString().endsWith(",")){
-        //     builder.append(",");
-        // }
+        // OceanBase 不允许同一条 ALTER 中同时 DROP INDEX 和 ADD INDEX（高风险操作），
+        // 因此索引删除与新增必须各自生成独立 ALTER，删除放主语句前、新增放主语句后。
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        // 删除、变更的语句先执行，否则可能异常
+        String table = DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect());
+        // 被外键用作本地列前缀的索引不能直接 DROP/CHANGE。外键本身未变更时，
+        // 先临时摘除并在新索引建立后按原定义恢复。
+        List<DBForeignKey> temporaryForeignKeys =
+                ShellDdlHelper.foreignKeysBlockingIndexDrops(param.getForeignKeys(), indexes);
+        for (DBForeignKey foreignKey : temporaryForeignKeys) {
+            String fkName = StringUtil.blankToDefault(foreignKey.originalName(), foreignKey.getName());
+            this.dependencyFkDropSqlList.add("ALTER TABLE " + table + "\n DROP FOREIGN KEY "
+                    + DBUtil.wrap(fkName, this.getDialect()) + ";");
+            this.dependencyFkAddSqlList.add(ShellDdlHelper.foreignKeyAddSql(
+                    param.getSchema(), param.tableName(), foreignKey, this.getDialect(), true));
+        }
         for (DBIndex index : indexes) {
-            // 索引删除、变更
+            // 索引删除、变更：先按原名删除
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
-                builder.append("DROP INDEX ")
-                        .append(DBUtil.wrap(index.originalName(), this.getDialect()))
-                        .append(",\n");
-                this.changeFlag = true;
+                String dropName = StringUtil.blankToDefault(index.originalName(), index.getName());
+                this.indexDropSqlList.add("ALTER TABLE " + table + "\n DROP INDEX "
+                        + DBUtil.wrap(dropName, this.getDialect()) + ";");
             }
         }
         for (DBIndex index : indexes) {
-            // 索引新增、变更
+            // 索引新增、变更：删除完成后再按新定义新增
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
-                // 新增索引
-                builder.append(" ADD");
+                StringBuilder sql = new StringBuilder();
+                sql.append("ALTER TABLE ").append(table).append("\n ADD");
                 // 类型名称
                 if (index.isUnique()) {
-                    builder.append(" UNIQUE");
+                    sql.append(" UNIQUE");
                 }
                 if (index.typeName() != null) {
-                    builder.append(" ").append(index.typeName());
+                    sql.append(" ").append(index.typeName());
                 }
-                builder.append(" INDEX ")
+                sql.append(" INDEX ")
                         .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
+                    sql.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     if (column.getSubPart() != null && column.getSubPart() > 0) {
-                        builder.append("(").append(column.getSubPart()).append(")");
+                        sql.append("(").append(column.getSubPart()).append(")");
                     }
-                    builder.append(",");
+                    sql.append(",");
                 }
-                // 删除最后一个字符
-                StringUtil.deleteLast(builder, ",");
-                builder.append(") ");
+                StringUtil.deleteLast(sql, ",");
+                sql.append(") ");
                 // 方法名称
                 if (index.methodName() != null) {
-                    builder.append(" USING ").append(index.methodName());
+                    sql.append(" USING ").append(index.methodName());
                 }
                 if (index.getComment() != null) {
-                    builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.getDialect()));
+                    sql.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.getDialect()));
                 }
-                // 拼接,
-                builder.append(",\n");
-                this.changeFlag = true;
+                sql.append(";");
+                this.indexAddSqlList.add(sql.toString());
             }
         }
-        // // 删除最后一个字符
-        // if (builder.toString().endsWith(",")) {
-        //     builder.deleteCharAt(builder.length() - 1);
-        // }
     }
 
     /**
@@ -477,8 +509,8 @@ public class OceanbaseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
-                    .append(" ON DELETE ").append(foreignKey.getDeletePolicy())
-                    .append(" ON UPDATE ").append(foreignKey.getUpdatePolicy())
+                    .append(" ON DELETE ").append(ShellDdlHelper.normalizeForeignKeyAction(foreignKey.getDeletePolicy()))
+                    .append(" ON UPDATE ").append(ShellDdlHelper.normalizeForeignKeyAction(foreignKey.getUpdatePolicy()))
                     .append(";");
             this.constraintAddSqlList.add(builder.toString());
         }

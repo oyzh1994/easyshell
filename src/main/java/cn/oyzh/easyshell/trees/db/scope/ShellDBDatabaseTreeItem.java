@@ -345,7 +345,13 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public String selectIndexDefinition(DBIndex index) {
-        return this.client().selectIndexDefinition(this.client().index(this.scopeName(), null, index.getName()));
+        if (index == null) {
+            return null;
+        }
+        DBIndex query = this.client().index(this.scopeName(), null, index.getName());
+        // 必须保留所属表名：索引名只在表内唯一，同库不同表可能存在同名索引。
+        query.setTableName(index.getTableName());
+        return this.client().selectIndexDefinition(query);
     }
 
     @Override

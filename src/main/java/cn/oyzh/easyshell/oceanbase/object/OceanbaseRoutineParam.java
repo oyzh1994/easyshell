@@ -24,12 +24,8 @@ public class OceanbaseRoutineParam extends ShellDBRoutineParamBase {
         super(DBDialect.OCEANBASE);
     }
 
-    // OceanBase 10.8+（MDEV-10654）起函数参数支持 IN/OUT/INOUT/IN OUT，不再覆盖为仅输入；
-    // 旧代码沿用 MySQL 的「函数参数只能 IN」限制，属于过时假设，已由基类按方言判断。
-    // @Override
-    // protected boolean modeInputOnly() {
-    //     return this.isFunctionParam();
-    // }
+    // OceanBase MySQL 模式的存储函数参数仅支持 IN；OUT/INOUT 仅适用于存储过程。
+    // 输入限制由 ShellDBRoutineParamBase#functionParamsInputOnly 按方言统一处理。
 
     private ShellOceanbaseCollationComboBox collationControl;
 

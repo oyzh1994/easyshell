@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseColumn;
+import cn.oyzh.easyshell.oceanbase.object.OceanbaseForeignKey;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseCheck;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseDatabase;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseIndex;
@@ -214,6 +215,69 @@ public class OceanbaseClientContractIntegrationTest {
     }
 
     /**
+     * 索引修改/新增与其他表变更同批保存时，OceanBase 不允许同一条 ALTER 同时删除和新增索引，
+     * 生成器必须拆成独立语句并按「删索引 → 主语句 → 加索引」顺序执行。
+     */
+    @Test
+    public void alertTableSplitsIndexDropAndAdd() {
+        String tableName = "contract_alert_index_split";
+        client.dropTableIfExists(client.table(DATABASE, null, tableName));
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + tableName + "` ("
+                + "`id` BIGINT NOT NULL PRIMARY KEY,"
+                + "`name` VARCHAR(64) NOT NULL,"
+                + "`qty` INT NOT NULL DEFAULT 0,"
+                + "KEY `idx_contract_split_name` (`name`))");
+        OceanbaseTable table = client.selectTable(client.tableParam(DATABASE, null, tableName));
+        List<OceanbaseColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName));
+        OceanbaseColumn qtyColumn = columns.stream()
+                .filter(item -> "qty".equalsIgnoreCase(item.getName())).findFirst().orElseThrow();
+        qtyColumn.setComment("数量");
+
+        OceanbaseIndex changed = new OceanbaseIndex();
+        changed.setDbName(DATABASE);
+        changed.setTableName(tableName);
+        changed.setName("idx_contract_split_name");
+        changed.setOriginalName("idx_contract_split_name");
+        changed.setUnique(false);
+        changed.setType("NORMAL");
+        changed.setMethod("BTREE");
+        changed.addColumn("qty");
+        changed.setChanged(true);
+
+        OceanbaseIndex created = new OceanbaseIndex();
+        created.setDbName(DATABASE);
+        created.setTableName(tableName);
+        created.setName("idx_contract_split_new");
+        created.setUnique(false);
+        created.setType("NORMAL");
+        created.setMethod("BTREE");
+        created.addColumn("name");
+        created.setCreated(true);
+
+        DBTableAlertParam<OceanbaseTable> param = new DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setColumns(new DBColumns<>(columns));
+        param.setIndexes(DBIndexs.of(List.of(changed, created)));
+        param.setChecks(DBChecks.of(List.of()));
+        param.setTriggers(DBTriggers.of(List.of()));
+        param.setForeignKeys(DBForeignKeys.of(List.of()));
+        client.alertTable(param);
+
+        assertTrue(client.existIndex(client.index(DATABASE, null, "idx_contract_split_name")));
+        assertTrue(client.existIndex(client.index(DATABASE, null, "idx_contract_split_new")));
+        StringBuilder indexColumns = new StringBuilder();
+        DBIndexSelectParam indexParam = new DBIndexSelectParam(DATABASE, null, "idx_contract_split_name");
+        indexParam.setTableName(tableName);
+        client.selectIndexes(indexParam).forEach(item -> {
+            if (item.getColumns() != null) {
+                item.getColumns().forEach(column -> indexColumns.append(column.getColumnName()).append(","));
+            }
+        });
+        assertTrue(indexColumns.toString(), indexColumns.toString().contains("qty"));
+        client.dropTable(client.table(DATABASE, null, tableName));
+    }
+
+    /**
      * 视图创建/查询/列/重命名/克隆/删除。
      */
     @Test
@@ -301,6 +365,61 @@ public class OceanbaseClientContractIntegrationTest {
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, null, child)).isEmpty());
         assertFalse(client.selectChecks(new DBCheckSelectParam(DATABASE, null, child)).isEmpty());
+
+        client.dropTable(client.table(DATABASE, null, child));
+        client.dropTable(client.table(DATABASE, null, parent));
+    }
+
+    /**
+     * OceanBase 外键规则元数据返回 SET_NULL 下划线形式，保存变更时必须归一化为
+     * {@code SET NULL}，否则 DROP 后重建会因 ADD 语法错误导致外键丢失，重复保存再报
+     * {@code Can't DROP ...}。
+     */
+    @Test
+    public void alertChangedForeignKeyNormalizesUnderscorePolicy() {
+        String parent = "contract_fk_policy_parent";
+        String child = "contract_fk_policy_child";
+        client.dropTableIfExists(client.table(DATABASE, null, child));
+        client.dropTableIfExists(client.table(DATABASE, null, parent));
+        client.createTable(table(parent, "id", "name"));
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + child + "` ("
+                + "`id` BIGINT NOT NULL AUTO_INCREMENT,"
+                + "`parent_id` BIGINT NULL,"
+                + "PRIMARY KEY (`id`),"
+                + "KEY `idx_contract_fk_policy_parent_id` (`parent_id`),"
+                + "CONSTRAINT `fk_contract_fk_policy` FOREIGN KEY (`parent_id`) REFERENCES `"
+                + parent + "` (`id`) ON DELETE SET NULL ON UPDATE CASCADE)");
+
+        OceanbaseForeignKey loaded = client.selectForeignKeys(
+                        new DBForeignKeySelectParam(DATABASE, null, child)).stream()
+                .filter(item -> "fk_contract_fk_policy".equalsIgnoreCase(item.getName()))
+                .findFirst().orElseThrow();
+        assertEquals("SET NULL", loaded.getDeletePolicy());
+        assertEquals("CASCADE", loaded.getUpdatePolicy());
+
+        OceanbaseTable table = client.selectTable(client.tableParam(DATABASE, null, child));
+        List<OceanbaseColumn> columns = client.selectColumns(
+                new DBColumnSelectParam(DATABASE, null, child));
+
+        loaded.putOriginalData("deletePolicy", loaded.getDeletePolicy());
+        loaded.putOriginalData("updatePolicy", loaded.getUpdatePolicy());
+        loaded.setDeletePolicy("CASCADE");
+        loaded.setChanged(true);
+
+        DBTableAlertParam<OceanbaseTable> param = new DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setColumns(new DBColumns<>(columns));
+        param.setIndexes(DBIndexs.of(List.of()));
+        param.setChecks(DBChecks.of(List.of()));
+        param.setTriggers(DBTriggers.of(List.of()));
+        param.setForeignKeys(DBForeignKeys.of(List.of(loaded)));
+        client.alertTable(param);
+
+        OceanbaseForeignKey changed = client.selectForeignKeys(
+                        new DBForeignKeySelectParam(DATABASE, null, child)).stream()
+                .filter(item -> "fk_contract_fk_policy".equalsIgnoreCase(item.getName()))
+                .findFirst().orElseThrow();
+        assertEquals("CASCADE", changed.getDeletePolicy());
 
         client.dropTable(client.table(DATABASE, null, child));
         client.dropTable(client.table(DATABASE, null, parent));

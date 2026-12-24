@@ -7,6 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -57,6 +58,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -772,6 +774,12 @@ public class ShellOceanbaseClient implements ShellBaseClient, DBClient {
         Map<String, String[]> fkBackup = ShellDdlHelper.captureDroppedForeignKeys(
                 param.getForeignKeys(), this.getDialect(),
                 param.dbName(), param.getSchema(), param.tableName());
+        // 索引重建可能临时摘除仍被外键使用的约束；这些外键状态本身未变更，也需要失败补偿快照。
+        List<DBForeignKey> indexDependencyForeignKeys = ShellDdlHelper.foreignKeysBlockingIndexDrops(
+                param.getForeignKeys(), param.getIndexes());
+        fkBackup.putAll(ShellDdlHelper.captureForeignKeys(
+                indexDependencyForeignKeys, this.getDialect(),
+                param.dbName(), param.getSchema(), param.tableName()));
         try {
             List<String> sqlList = DBTableAlertSqlGenerator.generateSql(param, OceanbaseTableAlertSqlGenerator.class);
             // 无变化
@@ -2040,8 +2048,9 @@ public class ShellOceanbaseClient implements ShellBaseClient, DBClient {
                     String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new OceanbaseForeignKey();
                     foreignKey.setName(fkName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase(Locale.ROOT));
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase(Locale.ROOT));
+                    // OceanBase 可能返回 SET_NULL/NO_ACTION 等下划线形式，需归一化为 SQL/UI 使用的空格形式
+                    foreignKey.setUpdatePolicy(ShellDdlHelper.normalizeForeignKeyAction(updateRule));
+                    foreignKey.setDeletePolicy(ShellDdlHelper.normalizeForeignKeyAction(deleteRule));
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
                     foreignKeyMap.put(fkName, foreignKey);
@@ -2221,7 +2230,10 @@ public class ShellOceanbaseClient implements ShellBaseClient, DBClient {
         String indexName = object.getName();
         String dbName = this.scopeOf(database, schema);
         try {
-            List<OceanbaseIndex> indexes = this.selectIndexes(new DBIndexSelectParam(dbName, dbName, indexName));
+            DBIndexSelectParam selectParam = new DBIndexSelectParam(dbName, dbName, indexName);
+            // 索引名仅表内唯一，回查时必须按源索引所属表过滤，避免命中其他表的同名索引。
+            selectParam.setTableName(object.getTableName());
+            List<OceanbaseIndex> indexes = this.selectIndexes(selectParam);
             if (CollectionUtil.isEmpty(indexes)) {
                 return null;
             }
@@ -2416,7 +2428,9 @@ public class ShellOceanbaseClient implements ShellBaseClient, DBClient {
                 trigger.setDbName(dbName);
                 trigger.setName(name);
                 trigger.setTableName(tableName);
-                trigger.setDefinition(actionStatement);
+                // OceanBase 4.x MySQL 模式的 ACTION_STATEMENT 可能返回完整 TRIGGER 头部，
+                // 生成器会再次拼接 CREATE TRIGGER ... FOR EACH ROW，需先还原为触发器体。
+                trigger.setDefinition(ShellTriggerHelper.normalizeDefinition(trigger, actionStatement));
                 trigger.setPolicy(timing, manipulation);
                 if (param.isFull()) {
                     trigger.setCreateDefinition(this.showCreateTrigger(this.trigger(dbName, null, name)));
@@ -2881,12 +2895,24 @@ public class ShellOceanbaseClient implements ShellBaseClient, DBClient {
     //     }
     // }
 
+    private String resolveFunctionScope(DBFunctionCreateParam<?> param) {
+        String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+        if (StringUtil.isBlank(dbName) && param.getFunction() != null) {
+            dbName = this.scopeOf(param.getFunction().getDbName(), param.getFunction().getSchema());
+        }
+        if (StringUtil.isNotBlank(dbName)) {
+            param.setDbName(dbName);
+        }
+        return dbName;
+    }
+
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
+            String dbName = this.resolveFunctionScope(param);
             String sql = DBFunctionCreateSqlGenerator.generateSqlSingle(param, OceanbaseFunctionCreateSqlGenerator.class);
             this.printSql(sql);
-            Statement statement = this.connection(param.getDbName(), null).createStatement();
+            Statement statement = this.connection(dbName, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -2913,7 +2939,8 @@ public class ShellOceanbaseClient implements ShellBaseClient, DBClient {
     public void alertFunction(DBFunctionAlertParam<?> param) {
         Connection connection = null;
         try {
-            connection = this.connection(param.getDbName(), null);
+            String dbName = this.resolveFunctionScope(param);
+            connection = this.connection(dbName, null);
             connection.setAutoCommit(false);
             List<String> list = DBFunctionAlertSqlGenerator.generateSql(param, OceanbaseFunctionAlertSqlGenerator.class);
             Statement statement = connection.createStatement();
