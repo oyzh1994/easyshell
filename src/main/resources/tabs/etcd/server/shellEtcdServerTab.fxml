@@ -1,86 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.plus.gui.label.SystemLabel?>
+<?import cn.oyzh.easyshell.fx.etcd.ShellEtcdServerMonitorPane?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.toggle.SwitchToggleSwitch?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
-<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
-<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTabController"
         flexWidth="100%" flexHeight="100%">
-    <FXHBox realHeight="34" flexWidth="100%">
-        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refresh">
+    <FXHBox realHeight="38" flexWidth="100%" alignment="CENTER_LEFT" spacing="10">
+        <padding>
+            <Insets left="8" right="10"/>
+        </padding>
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refresh"/>
+        <SwitchToggleSwitch fx:id="refreshBtn" selected="true"
+                            selectedText="%base.enableRefresh" unselectedText="%base.disableRefresh"/>
+        <FXLabel fx:id="endpointLabel" styleClass="etcd-toolbar-meta"/>
+        <FXLabel fx:id="updatedLabel" styleClass="etcd-toolbar-meta">
             <HBox.margin>
-                <Insets left="8" top="8"/>
+                <Insets left="8"/>
             </HBox.margin>
-        </RefreshSVGGlyph>
+        </FXLabel>
     </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="version" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.version"/>
-        <SystemLabel fx:id="clusterVersion" flexWidth="50%" realHeight="24"
-                     tipText="%shell.etcd.server.clusterVersion"/>
-    </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="clusterId" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.clusterId"/>
-        <SystemLabel fx:id="memberId" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.memberId"/>
-    </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="revision" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.revision"/>
-        <SystemLabel fx:id="raftTerm" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.raftTerm"/>
-    </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="raftIndex" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.raftIndex"/>
-        <SystemLabel fx:id="raftAppliedIndex" flexWidth="50%" realHeight="24"
-                     tipText="%shell.etcd.server.raftAppliedIndex"/>
-    </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="leader" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.leader"/>
-        <SystemLabel fx:id="learner" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.learner"/>
-    </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="dbSize" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.dbSize"/>
-        <SystemLabel fx:id="dbSizeInUse" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.dbSizeInUse"/>
-    </FXHBox>
-    <FXHBox realHeight="26" flexWidth="100%">
-        <padding>
-            <Insets left="8"/>
-        </padding>
-        <SystemLabel fx:id="authStatus" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.authStatus"/>
-        <SystemLabel fx:id="alarms" flexWidth="50%" realHeight="24" tipText="%shell.etcd.server.alarms"/>
-    </FXHBox>
-    <SystemLabel text="%shell.etcd.server.members" realHeight="28" style="-fx-font-weight: bold;">
-        <padding>
-            <Insets left="8" top="8"/>
-        </padding>
-    </SystemLabel>
-    <FXTableView fx:id="memberTable" flexWidth="100%" flexHeight="100%">
-        <columns>
-            <FXTableColumn text="%shell.etcd.server.member.id" valueName="id" flexWidth="18%"/>
-            <FXTableColumn text="%base.name" valueName="name" flexWidth="12%"/>
-            <FXTableColumn text="%shell.etcd.server.member.peerUrls" valueName="peerUrls" flexWidth="26%"/>
-            <FXTableColumn text="%shell.etcd.server.member.clientUrls" valueName="clientUrls" flexWidth="26%"/>
-            <FXTableColumn text="%shell.etcd.server.member.leader" valueName="leader" flexWidth="9%"/>
-            <FXTableColumn text="%shell.etcd.server.member.learner" valueName="learner" flexWidth="9%"/>
-        </columns>
-    </FXTableView>
+    <ShellEtcdServerMonitorPane fx:id="monitorPane" flexWidth="100%" realHeight="136"/>
+    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 176">
+        <fx:include fx:id="monitor" source="shellEtcdMonitorTab.fxml"/>
+        <fx:include fx:id="info" source="shellEtcdInfoTab.fxml"/>
+        <fx:include fx:id="cluster" source="shellEtcdClusterTab.fxml"/>
+        <fx:include fx:id="alarms" source="shellEtcdAlarmTab.fxml"/>
+    </FXTabPane>
 </FXVBox>

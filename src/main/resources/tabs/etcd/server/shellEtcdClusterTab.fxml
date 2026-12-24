@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdClusterTabController"
+          text="%shell.etcd.server.tab.cluster">
+    <FXVBox flexWidth="100%" flexHeight="100%">
+        <FXHBox realHeight="36" flexWidth="100%" alignment="CENTER_LEFT">
+            <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshCluster">
+                <HBox.margin>
+                    <Insets left="8"/>
+                </HBox.margin>
+            </RefreshSVGGlyph>
+            <FXLabel fx:id="summary" styleClass="etcd-toolbar-meta">
+                <HBox.margin>
+                    <Insets left="10"/>
+                </HBox.margin>
+            </FXLabel>
+        </FXHBox>
+        <FXTableView fx:id="memberTable" flexWidth="100%" flexHeight="100% - 36">
+            <columns>
+                <FXTableColumn text="%shell.etcd.server.member.id" valueName="id" flexWidth="20%"/>
+                <FXTableColumn text="%base.name" valueName="name" flexWidth="12%"/>
+                <FXTableColumn text="%shell.etcd.server.member.peerUrls" valueName="peerUrls" flexWidth="24%"/>
+                <FXTableColumn text="%shell.etcd.server.member.clientUrls" valueName="clientUrls" flexWidth="24%"/>
+                <FXTableColumn text="%shell.etcd.server.member.leader" valueName="leader" flexWidth="10%"/>
+                <FXTableColumn text="%shell.etcd.server.member.learner" valueName="learner" flexWidth="10%"/>
+            </columns>
+        </FXTableView>
+    </FXVBox>
+</FixedTab>

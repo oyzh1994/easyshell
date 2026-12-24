@@ -97,6 +97,44 @@ public final class ShellEtcdUtil {
     }
 
     /**
+     * 字节转展示文本（可打印的UTF-8直接展示，二进制或控制字符转义展示）
+     *
+     * @param bytes 原始字节
+     * @return 展示文本
+     */
+    public static String display(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            return "";
+        }
+        String text = new String(bytes, StandardCharsets.UTF_8);
+        boolean printable = text.indexOf('\uFFFD') < 0;
+        if (printable) {
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c < 0x20 || c == 0x7F) {
+                    printable = false;
+                    break;
+                }
+            }
+        }
+        if (printable) {
+            return text;
+        }
+        StringBuilder builder = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            int value = b & 0xff;
+            if (value == 0) {
+                builder.append("\\0");
+            } else if (value >= 0x20 && value < 0x7f) {
+                builder.append((char) value);
+            } else {
+                builder.append(String.format("\\x%02x", value));
+            }
+        }
+        return builder.toString();
+    }
+
+    /**
      * 文本转字节
      *
      * @param text 文本
@@ -107,6 +145,37 @@ public final class ShellEtcdUtil {
             return new byte[0];
         }
         return text.getBytes(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 解析新增键的完整键名
+     *
+     * @param parentPrefix 父目录前缀（以 "/" 结尾，可为空）
+     * @param input        输入的键名或相对路径
+     * @return 完整键名（输入为空返回空字符串）
+     */
+    public static String resolveKey(String parentPrefix, String input) {
+        if (input == null) {
+            return "";
+        }
+        String key = input.trim();
+        if (key.isEmpty()) {
+            return "";
+        }
+        if (parentPrefix == null || parentPrefix.isEmpty()) {
+            return key;
+        }
+        // 父目录下输入的键名按相对路径处理，避免出现重复斜杠
+        while (key.startsWith("/")) {
+            key = key.substring(1);
+        }
+        if (key.isEmpty()) {
+            return "";
+        }
+        if (!parentPrefix.endsWith("/")) {
+            parentPrefix = parentPrefix + "/";
+        }
+        return parentPrefix + key;
     }
 
     /**

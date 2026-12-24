@@ -4,12 +4,13 @@
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.zk.history.ShellZKHistoryDataController"
         prefHeight="480" prefWidth="800">
     <FXHeaderBar/>
-    <FXHBox flexHeight="100% - 30">
+    <FXHBox flexHeight="100% - 54" flexWidth="100%">
         <ShellZKHistoryDataTableView flexHeight="100%" flexWidth="50%" fx:id="listTable">
             <columns>
                 <FXTableColumn realWidth="200" text="%base.saveTime" valueName="saveTimeFormated"/>
@@ -20,5 +21,6 @@
 
         </ShellDataEditor>
     </FXHBox>
+    <FXLabel fx:id="historyTip" realHeight="24" flexWidth="100%"/>
 </FXVBox>
 

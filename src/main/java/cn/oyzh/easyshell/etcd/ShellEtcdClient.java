@@ -9,10 +9,16 @@ import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdHeader;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHistoryData;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHistoryResult;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdLease;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMetrics;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdPermission;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdRole;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdUser;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
@@ -28,10 +34,16 @@ import io.etcd.jetcd.ByteSequence;
 import io.etcd.jetcd.Client;
 import io.etcd.jetcd.ClientBuilder;
 import io.etcd.jetcd.KeyValue;
+import io.etcd.jetcd.Watch;
 import io.etcd.jetcd.Response;
+import io.etcd.jetcd.auth.AuthRoleGetResponse;
+import io.etcd.jetcd.auth.AuthRoleListResponse;
+import io.etcd.jetcd.auth.AuthUserGetResponse;
 import io.etcd.jetcd.auth.AuthUserListResponse;
+import io.etcd.jetcd.auth.Permission;
 import io.etcd.jetcd.cluster.Member;
 import io.etcd.jetcd.cluster.MemberListResponse;
+import io.etcd.jetcd.common.exception.CompactedException;
 import io.etcd.jetcd.common.exception.EtcdException;
 import io.etcd.jetcd.kv.DeleteResponse;
 import io.etcd.jetcd.kv.GetResponse;
@@ -46,6 +58,9 @@ import io.etcd.jetcd.options.DeleteOption;
 import io.etcd.jetcd.options.GetOption;
 import io.etcd.jetcd.options.LeaseOption;
 import io.etcd.jetcd.options.PutOption;
+import io.etcd.jetcd.options.WatchOption;
+import io.etcd.jetcd.watch.WatchEvent;
+import io.etcd.jetcd.watch.WatchResponse;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -66,9 +81,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -503,11 +520,73 @@ public class ShellEtcdClient implements ShellBaseClient {
      * @return 版本信息
      */
     private ShellEtcdVersion httpVersion() {
+        String body = this.httpGet("/version", this.executeTimeout());
+        if (body == null) {
+            return null;
+        }
+        try {
+            return ShellEtcdVersion.parse(JSON.parseObject(body));
+        } catch (Exception ex) {
+            JulLog.debug("etcd http version parse failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 读取运行时监控指标（读取失败返回null）
+     *
+     * @return 监控指标
+     */
+    public ShellEtcdMetrics metrics() {
+        if (!this.isConnected()) {
+            return null;
+        }
+        String body = this.httpGet("/metrics", Math.min(this.executeTimeout(), 2000));
+        if (StringUtil.isBlank(body)) {
+            return null;
+        }
+        try {
+            ShellEtcdMetrics metrics = ShellEtcdMetrics.from(body);
+            return metrics.isAvailable() ? metrics : null;
+        } catch (Exception ex) {
+            JulLog.debug("etcd metrics parse failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 读取服务端HTTP文本（失败返回null）
+     *
+     * @param path    路径
+     * @param timeout 超时（毫秒）
+     * @return 响应文本
+     */
+    private String httpGet(String path, long timeout) {
+        HttpResponse<String> response = this.httpRequest("GET", path, null, timeout);
+        if (response == null) {
+            return null;
+        }
+        int status = response.statusCode();
+        if (status >= 200 && status < 300) {
+            return response.body();
+        }
+        return null;
+    }
+
+    /**
+     * 发送etcd HTTP网关请求（失败返回null）
+     *
+     * @param method  请求方法（GET/POST）
+     * @param path    路径
+     * @param body    请求体（GET时为null）
+     * @param timeout 超时（毫秒）
+     * @return 响应，请求失败返回null
+     */
+    private HttpResponse<String> httpRequest(String method, String path, String body, long timeout) {
         String endpoint = this.endpoint;
         if (endpoint == null) {
             return null;
         }
-        long timeout = this.executeTimeout();
         try {
             HttpClient.Builder builder = HttpClient.newBuilder()
                     .version(HttpClient.Version.HTTP_1_1)
@@ -523,22 +602,21 @@ public class ShellEtcdClient implements ShellBaseClient {
                 builder.sslParameters(parameters);
             }
             try (HttpClient httpClient = builder.build()) {
-                HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint + "/version"))
-                        .timeout(Duration.ofMillis(timeout))
-                        .GET()
-                        .build();
-                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                int status = response.statusCode();
-                String body = response.body();
-                if (status >= 200 && status < 300 && StringUtil.isNotBlank(body)) {
-                    return ShellEtcdVersion.parse(JSON.parseObject(body));
+                HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create(endpoint + path))
+                        .timeout(Duration.ofMillis(timeout));
+                if ("POST".equals(method)) {
+                    requestBuilder.header("Content-Type", "application/json");
+                    requestBuilder.POST(HttpRequest.BodyPublishers.ofString(body == null ? "{}" : body, StandardCharsets.UTF_8));
+                } else {
+                    requestBuilder.GET();
                 }
+                return httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            JulLog.debug("etcd http version read interrupted");
+            JulLog.debug("etcd http request interrupted: {}", path);
         } catch (Exception ex) {
-            JulLog.debug("etcd http version read failed: {}", ex.getMessage());
+            JulLog.debug("etcd http request failed: {} ({})", path, ex.getMessage());
         }
         return null;
     }
@@ -593,14 +671,18 @@ public class ShellEtcdClient implements ShellBaseClient {
     /**
      * 认证是否启用
      *
-     * <p>jetcd 0.8.8 未提供 AuthStatus 接口，这里用用户列表的返回/错误推断：
-     * 认证未启用时任何客户端都能列出用户（空列表）；启用后该接口需要管理员权限，
-     * 返回非空用户列表（至少有一个 root）或被拒绝（未认证/无权限）都说明认证已开启。</p>
+     * <p>优先通过HTTP网关的 <code>/v3/auth/status</code> 判断：认证未启用时匿名请求直接返回（无 enabled 字段）；
+     * 认证启用后该接口需要认证，匿名请求返回 <code>user name is empty</code> 等认证相关错误。
+     * HTTP 网关不可用时回退到用户列表接口推断（jetcd 0.8.8 未生成 AuthStatus RPC）。</p>
      *
      * @return 是否启用
      */
     public boolean authEnabled() {
         Client current = this.requireClient();
+        Boolean enabled = this.httpAuthEnabled();
+        if (enabled != null) {
+            return enabled;
+        }
         try {
             AuthUserListResponse response = this.await(current.getAuthClient().userList(), "auth status");
             List<String> users = response.getUsers();
@@ -611,6 +693,297 @@ public class ShellEtcdClient implements ShellBaseClient {
             }
             throw ex;
         }
+    }
+
+    /**
+     * 通过HTTP网关读取认证状态（无法判断时返回null）
+     *
+     * @return 认证是否启用，无法判断返回null
+     */
+    private Boolean httpAuthEnabled() {
+        HttpResponse<String> response = this.httpRequest("POST", "/v3/auth/status", "{}", Math.min(this.executeTimeout(), 3000));
+        if (response == null) {
+            return null;
+        }
+        String body = response.body();
+        if (StringUtil.isBlank(body)) {
+            return null;
+        }
+        try {
+            JSONObject json = JSON.parseObject(body);
+            if (json == null) {
+                return null;
+            }
+            if (json.containsKey("enabled")) {
+                return json.getBooleanValue("enabled");
+            }
+            String error = json.getString("error");
+            if (StringUtil.isNotBlank(error)) {
+                String message = json.getString("message");
+                message = StringUtil.isBlank(message) ? error : message;
+                String lower = message.toLowerCase(Locale.ROOT);
+                if (lower.contains("authentication is not enabled")) {
+                    return Boolean.FALSE;
+                }
+                if (lower.contains("authentication failed") || lower.contains("user name is empty")
+                        || lower.contains("invalid auth token") || lower.contains("unauthenticated")
+                        || lower.contains("permission denied") || lower.contains("auth: ")) {
+                    return Boolean.TRUE;
+                }
+                return null;
+            }
+            // proto3 JSON 省略默认值：返回header但没有 enabled 字段表示认证未开启
+            return json.containsKey("header") ? Boolean.FALSE : null;
+        } catch (Exception ex) {
+            JulLog.debug("etcd auth status parse failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 启用认证
+     *
+     * <p>etcd 要求先创建 root 用户并授予 root 角色，且调用方需具有 root 权限。</p>
+     */
+    public void authEnable() {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().authEnable(), "auth enable");
+    }
+
+    /**
+     * 关闭认证
+     */
+    public void authDisable() {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().authDisable(), "auth disable");
+    }
+
+    /**
+     * 获取用户名列表
+     *
+     * @return 用户名列表
+     */
+    public List<String> userNames() {
+        Client current = this.requireClient();
+        AuthUserListResponse response = this.await(current.getAuthClient().userList(), "user list");
+        List<String> users = response.getUsers();
+        return users == null ? new ArrayList<>() : new ArrayList<>(users);
+    }
+
+    /**
+     * 获取用户（包含已授予的角色）
+     *
+     * @param name 用户名
+     * @return 用户
+     */
+    public ShellEtcdUser user(String name) {
+        Client current = this.requireClient();
+        AuthUserGetResponse response = this.await(current.getAuthClient().userGet(utf8(name)), "user get");
+        return ShellEtcdUser.from(name, response);
+    }
+
+    /**
+     * 获取全部用户（包含已授予的角色）
+     *
+     * @return 用户列表
+     */
+    public List<ShellEtcdUser> users() {
+        List<ShellEtcdUser> users = new ArrayList<>();
+        for (String name : this.userNames()) {
+            users.add(this.user(name));
+        }
+        return users;
+    }
+
+    /**
+     * 添加用户
+     *
+     * @param user     用户名
+     * @param password 密码
+     */
+    public void userAdd(String user, String password) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().userAdd(utf8(user), utf8(StringUtil.blankToDefault(password, ""))), "user add");
+    }
+
+    /**
+     * 删除用户
+     *
+     * @param user 用户名
+     */
+    public void userDelete(String user) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().userDelete(utf8(user)), "user delete");
+    }
+
+    /**
+     * 修改用户密码
+     *
+     * @param user     用户名
+     * @param password 新密码
+     */
+    public void userChangePassword(String user, String password) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().userChangePassword(utf8(user), utf8(StringUtil.blankToDefault(password, ""))), "user change password");
+    }
+
+    /**
+     * 授予用户角色
+     *
+     * @param user 用户名
+     * @param role 角色名
+     */
+    public void userGrantRole(String user, String role) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().userGrantRole(utf8(user), utf8(role)), "user grant role");
+    }
+
+    /**
+     * 撤销用户角色
+     *
+     * @param user 用户名
+     * @param role 角色名
+     */
+    public void userRevokeRole(String user, String role) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().userRevokeRole(utf8(user), utf8(role)), "user revoke role");
+    }
+
+    /**
+     * 获取角色名列表（不含内置root角色）
+     *
+     * @return 角色名列表
+     */
+    public List<String> roleNames() {
+        Client current = this.requireClient();
+        AuthRoleListResponse response = this.await(current.getAuthClient().roleList(), "role list");
+        List<String> roles = response.getRoles();
+        return roles == null ? new ArrayList<>() : new ArrayList<>(roles);
+    }
+
+    /**
+     * 获取角色（包含权限），内置root角色返回全部键的读写权限
+     *
+     * @param name 角色名
+     * @return 角色
+     */
+    public ShellEtcdRole role(String name) {
+        if (ShellEtcdRole.isRoot(name)) {
+            return ShellEtcdRole.root();
+        }
+        Client current = this.requireClient();
+        AuthRoleGetResponse response = this.await(current.getAuthClient().roleGet(utf8(name)), "role get");
+        return ShellEtcdRole.from(name, response);
+    }
+
+    /**
+     * 获取全部角色（包含内置root角色与权限）
+     *
+     * @return 角色列表
+     */
+    public List<ShellEtcdRole> roles() {
+        List<ShellEtcdRole> roles = new ArrayList<>();
+        roles.add(ShellEtcdRole.root());
+        for (String name : this.roleNames()) {
+            if (ShellEtcdRole.isRoot(name)) {
+                continue;
+            }
+            roles.add(this.role(name));
+        }
+        return roles;
+    }
+
+    /**
+     * 添加角色
+     *
+     * @param role 角色名
+     */
+    public void roleAdd(String role) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().roleAdd(utf8(role)), "role add");
+    }
+
+    /**
+     * 删除角色
+     *
+     * @param role 角色名
+     */
+    public void roleDelete(String role) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().roleDelete(utf8(role)), "role delete");
+    }
+
+    /**
+     * 授予角色权限
+     *
+     * @param role     角色名
+     * @param key      键
+     * @param prefix   是否前缀匹配（true为前缀下全部键，false为单个键）
+     * @param permType 权限类型（READ / WRITE / READWRITE）
+     */
+    public void roleGrantPermission(String role, String key, boolean prefix, String permType) {
+        byte[] keyBytes = ShellEtcdUtil.bytes(key);
+        byte[] rangeEnd = prefix ? ShellEtcdUtil.prefixEnd(keyBytes) : new byte[0];
+        this.roleGrantPermission(role, keyBytes, rangeEnd, permType);
+    }
+
+    /**
+     * 授予角色权限
+     *
+     * @param role     角色名
+     * @param key      键（原始字节）
+     * @param rangeEnd 键范围结束值（原始字节，空表示单个键）
+     * @param permType 权限类型（READ / WRITE / READWRITE）
+     */
+    public void roleGrantPermission(String role, byte[] key, byte[] rangeEnd, String permType) {
+        this.checkWritable();
+        String type = ShellEtcdPermission.normalizeType(permType);
+        if (type == null) {
+            throw new ShellException("Invalid permission type: " + permType);
+        }
+        Permission.Type permissionType = switch (type) {
+            case ShellEtcdPermission.READ -> Permission.Type.READ;
+            case ShellEtcdPermission.WRITE -> Permission.Type.WRITE;
+            default -> Permission.Type.READWRITE;
+        };
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().roleGrantPermission(utf8(role),
+                ByteSequence.from(key == null ? new byte[0] : key),
+                ByteSequence.from(rangeEnd == null ? new byte[0] : rangeEnd), permissionType), "role grant permission");
+    }
+
+    /**
+     * 撤销角色权限
+     *
+     * @param role     角色名
+     * @param key      键（原始字节）
+     * @param rangeEnd 键范围结束值（原始字节，空表示单个键）
+     */
+    public void roleRevokePermission(String role, byte[] key, byte[] rangeEnd) {
+        this.checkWritable();
+        Client current = this.requireClient();
+        this.await(current.getAuthClient().roleRevokePermission(utf8(role),
+                ByteSequence.from(key == null ? new byte[0] : key),
+                ByteSequence.from(rangeEnd == null ? new byte[0] : rangeEnd)), "role revoke permission");
+    }
+
+    /**
+     * 文本转UTF-8字节序列
+     *
+     * @param text 文本
+     * @return 字节序列
+     */
+    private static ByteSequence utf8(String text) {
+        return ByteSequence.from(ShellEtcdUtil.bytes(text));
     }
 
     /**
@@ -657,6 +1030,46 @@ public class ShellEtcdClient implements ShellBaseClient {
     }
 
     /**
+     * 获取键值列表（包含值）
+     *
+     * @param prefix 键前缀（空表示全部）
+     * @param limit  最大数量（小于等于0表示不限制）
+     * @return 键值列表
+     */
+    public List<ShellEtcdKV> entries(String prefix, int limit) {
+        Client current = this.requireClient();
+        boolean all = StringUtil.isEmpty(prefix);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
+        GetOption.Builder builder = GetOption.newBuilder()
+                .withRange(ByteSequence.from(end));
+        if (limit > 0) {
+            builder.withLimit(limit);
+        }
+        GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(start), builder.build()), "get");
+        List<ShellEtcdKV> result = new ArrayList<>();
+        List<KeyValue> kvs = response.getKvs();
+        if (kvs != null) {
+            for (KeyValue kv : kvs) {
+                ShellEtcdKV item = ShellEtcdKV.from(kv);
+                if (item != null) {
+                    result.add(item);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 获取实际连接端点
+     *
+     * @return 端点地址
+     */
+    public String endpoint() {
+        return this.endpoint;
+    }
+
+    /**
      * 按键前缀计数
      *
      * @param prefix 键前缀（空表示全部）
@@ -689,6 +1102,172 @@ public class ShellEtcdClient implements ShellBaseClient {
             return null;
         }
         return ShellEtcdKV.from(kvs.get(0));
+    }
+
+    /**
+     * 获取键的历史版本（基于etcd MVCC版本历史，通过watch历史回放读取）
+     *
+     * @param key 键
+     * @return 历史版本结果
+     */
+    public ShellEtcdHistoryResult keyHistory(String key) {
+        Client current = this.requireClient();
+        ByteSequence keySequence = ByteSequence.from(ShellEtcdUtil.bytes(key));
+        // 先取当前revision作为快照上限，避免读取过程中新产生的变更混入本次历史
+        GetResponse response = this.await(current.getKVClient().get(keySequence, GetOption.newBuilder().withKeysOnly(true).build()), "key history");
+        long endRevision = response.getHeader().getRevision();
+        long startRevision = 1;
+        boolean compacted = false;
+        long compactedRevision = 0;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            HistoryWatchResult result = this.watchHistory(current, keySequence, startRevision, endRevision);
+            if (result.compactedRevision > 0) {
+                compacted = true;
+                compactedRevision = result.compactedRevision;
+                startRevision = compactedRevision + 1;
+                // 全部历史均已被压缩
+                if (startRevision > endRevision) {
+                    return new ShellEtcdHistoryResult(new ArrayList<>(), false, compactedRevision);
+                }
+                continue;
+            }
+            return new ShellEtcdHistoryResult(result.histories, compacted && isHistoryTruncated(result.histories, compactedRevision), compactedRevision);
+        }
+        return new ShellEtcdHistoryResult(new ArrayList<>(), false, compactedRevision);
+    }
+
+    /**
+     * 历史版本是否确实被压缩截断（最早可用版本的创建版本不晚于压缩点）
+     *
+     * @param histories         历史版本（revision倒序）
+     * @param compactedRevision 压缩点版本
+     * @return 结果
+     */
+    private static boolean isHistoryTruncated(List<ShellEtcdHistoryData> histories, long compactedRevision) {
+        if (histories == null || histories.isEmpty()) {
+            return false;
+        }
+        ShellEtcdHistoryData earliest = histories.get(histories.size() - 1);
+        return earliest.getCreateRevision() <= compactedRevision;
+    }
+
+    /**
+     * 通过watch历史回放读取键的历史事件
+     *
+     * @param current       客户端
+     * @param keySequence   键
+     * @param startRevision 起始版本
+     * @param endRevision   快照上限版本
+     * @return watch结果
+     */
+    private HistoryWatchResult watchHistory(Client current, ByteSequence keySequence, long startRevision, long endRevision) {
+        BlockingQueue<Object> queue = new LinkedBlockingQueue<>();
+        Object completed = new Object();
+        Watch.Listener listener = new Watch.Listener() {
+            @Override
+            public void onNext(WatchResponse response) {
+                queue.offer(response);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                queue.offer(throwable == null ? completed : throwable);
+            }
+
+            @Override
+            public void onCompleted() {
+                queue.offer(completed);
+            }
+        };
+        Watch.Watcher watcher = current.getWatchClient().watch(keySequence,
+                WatchOption.newBuilder().withRevision(startRevision).withCreateNotify(true).build(), listener);
+        try {
+            List<WatchEvent> events = new ArrayList<>();
+            boolean created = false;
+            // 创建watch响应的等待上限
+            long deadline = System.currentTimeMillis() + this.executeTimeout();
+            // 首个历史事件回放响应的空闲等待时间
+            long idleTimeout = 800;
+            while (true) {
+                long wait = created ? idleTimeout : Math.max(deadline - System.currentTimeMillis(), 0);
+                if (wait <= 0) {
+                    break;
+                }
+                Object item = queue.poll(wait, TimeUnit.MILLISECONDS);
+                if (item == null || item == completed) {
+                    break;
+                }
+                if (item instanceof Throwable throwable) {
+                    CompactedException compacted = findCompacted(throwable);
+                    HistoryWatchResult result = new HistoryWatchResult();
+                    if (compacted != null) {
+                        result.compactedRevision = compacted.getCompactedRevision();
+                        return result;
+                    }
+                    throw this.requestException("key history", throwable);
+                }
+                WatchResponse watchResponse = (WatchResponse) item;
+                if (watchResponse.isCreatedNotify()) {
+                    created = true;
+                    continue;
+                }
+                List<WatchEvent> watchEvents = watchResponse.getEvents();
+                if (watchEvents != null && !watchEvents.isEmpty()) {
+                    events.addAll(watchEvents);
+                    created = true;
+                    // 历史事件回放通常在一个响应中返回，短暂等待后续分片响应
+                    idleTimeout = 150;
+                }
+            }
+            List<ShellEtcdHistoryData> histories = new ArrayList<>(events.size());
+            for (WatchEvent event : events) {
+                KeyValue kv = event.getKeyValue();
+                if (kv == null || kv.getModRevision() > endRevision) {
+                    continue;
+                }
+                ShellEtcdHistoryData history = new ShellEtcdHistoryData();
+                history.setRevision(kv.getModRevision());
+                history.setCreateRevision(kv.getCreateRevision());
+                history.setVersion(kv.getVersion());
+                history.setLease(kv.getLease() == 0 ? null : Long.toUnsignedString(kv.getLease()));
+                boolean deleted = event.getEventType() == WatchEvent.EventType.DELETE;
+                history.setDeleted(deleted);
+                history.setData(deleted ? null : (kv.getValue() == null ? new byte[0] : kv.getValue().getBytes()));
+                histories.add(history);
+            }
+            // 最新版本在前
+            histories.sort((left, right) -> Long.compare(right.getRevision(), left.getRevision()));
+            HistoryWatchResult result = new HistoryWatchResult();
+            result.histories = histories;
+            return result;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new ShellException("etcd request interrupted", ex);
+        } finally {
+            try {
+                watcher.close();
+            } catch (Exception ex) {
+                JulLog.debug("etcd history watcher close failed: {}", ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 查找异常链中的压缩异常
+     *
+     * @param throwable 异常
+     * @return 压缩异常，不存在返回null
+     */
+    private static CompactedException findCompacted(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof CompactedException compacted) {
+                return compacted;
+            }
+            Throwable cause = current.getCause();
+            current = cause == current ? null : cause;
+        }
+        return null;
     }
 
     /**
@@ -826,5 +1405,21 @@ public class ShellEtcdClient implements ShellBaseClient {
         }
         String message = throwable.getMessage();
         return StringUtil.isBlank(message) ? throwable.getClass().getSimpleName() : message;
+    }
+
+    /**
+     * watch历史回放结果
+     */
+    private static class HistoryWatchResult {
+
+        /**
+         * 历史版本
+         */
+        private List<ShellEtcdHistoryData> histories = new ArrayList<>();
+
+        /**
+         * 压缩点版本（大于0表示起始版本已被压缩）
+         */
+        private long compactedRevision;
     }
 }

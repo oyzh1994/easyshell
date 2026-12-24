@@ -1002,6 +1002,8 @@ public class ShellSetting extends AppSetting {
             //            this.authMode = setting.authMode;
             this.nodeLoadLimit = setting.nodeLoadLimit;
             this.zkContentViewport = setting.zkContentViewport;
+            // etcd
+            this.etcdViewport = setting.etcdViewport;
             // xserver
             this.x11Glx = setting.x11Glx;
             this.x11Port = setting.x11Port;
@@ -1526,6 +1528,14 @@ public class ShellSetting extends AppSetting {
     private Byte viewport;
 
     /**
+     * etcd 节点视图
+     * 0|null 节点名称
+     * 1 节点路径
+     */
+    @Column
+    private Byte etcdViewport;
+
+    /**
      * zookeeper 内容视图
      * 0|null list
      * 1 tree
@@ -1597,6 +1607,26 @@ public class ShellSetting extends AppSetting {
     }
 
     /**
+     * etcd 是否显示节点名称
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isShowEtcdNodeName() {
+        return this.etcdViewport != null && this.etcdViewport == 0;
+    }
+
+    /**
+     * etcd 是否显示节点路径
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isShowEtcdNodePath() {
+        return this.etcdViewport == null || this.etcdViewport == 1;
+    }
+
+    /**
      * zookeeper 是否加载一级节点
      *
      * @return 结果
@@ -1656,6 +1686,24 @@ public class ShellSetting extends AppSetting {
      */
     public void setViewport(Byte viewport) {
         this.viewport = viewport;
+    }
+
+    /**
+     * 获取etcd节点视图
+     *
+     * @return 结果
+     */
+    public Byte getEtcdViewport() {
+        return etcdViewport;
+    }
+
+    /**
+     * 设置etcd节点视图
+     *
+     * @param etcdViewport 参数
+     */
+    public void setEtcdViewport(Byte etcdViewport) {
+        this.etcdViewport = etcdViewport;
     }
 
     /**

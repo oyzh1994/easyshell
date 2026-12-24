@@ -1,24 +1,23 @@
 package cn.oyzh.easyshell.trees.etcd.root;
 
-import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
 import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeItem;
 import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeView;
-import cn.oyzh.easyshell.trees.etcd.folder.ShellEtcdFolderTreeItem;
-import cn.oyzh.easyshell.trees.etcd.key.ShellEtcdKeyTreeItem;
+import cn.oyzh.easyshell.trees.etcd.auth.ShellEtcdAuthTreeItem;
+import cn.oyzh.easyshell.trees.etcd.keys.ShellEtcdKeysTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueriesTreeItem;
+import cn.oyzh.easyshell.trees.etcd.server.ShellEtcdServerTreeItem;
+import cn.oyzh.easyshell.trees.etcd.terminal.ShellEtcdTerminalTreeItem;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
-import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * etcd键空间根节点
+ * etcd树根节点
  *
  * @author oyzh
  * @since 2026-12-24
@@ -26,17 +25,14 @@ import java.util.Map;
 public class ShellEtcdRootTreeItem extends ShellEtcdTreeItem<ShellEtcdRootTreeItemValue> {
 
     /**
-     * 键总数
-     */
-    private int keyCount;
-
-    /**
-     * 构造etcd键空间根节点
+     * 构造etcd树根节点
      *
      * @param treeView 树视图
      */
     public ShellEtcdRootTreeItem(ShellEtcdTreeView treeView) {
         super(treeView);
+        super.setFilterable(true);
+        super.setSortable(false);
         this.setValue(new ShellEtcdRootTreeItemValue(this));
     }
 
@@ -46,7 +42,8 @@ public class ShellEtcdRootTreeItem extends ShellEtcdTreeItem<ShellEtcdRootTreeIt
      * @return 键总数
      */
     public int getKeyCount() {
-        return keyCount;
+        ShellEtcdKeysTreeItem keysItem = this.getKeysChild();
+        return keysItem == null ? 0 : keysItem.getKeyCount();
     }
 
     @Override
@@ -61,70 +58,85 @@ public class ShellEtcdRootTreeItem extends ShellEtcdTreeItem<ShellEtcdRootTreeIt
 
     @Override
     public void loadChild() {
-        try {
-            this.setLoading(true);
-            // 全量扫描键空间
-            List<ShellEtcdKV> kvs = this.client().keys("");
-            this.keyCount = kvs.size();
-            // 在后台线程构造节点关系
-            List<TreeItem<?>> rootItems = new ArrayList<>(kvs.size());
-            Map<ShellEtcdTreeItem<?>, List<TreeItem<?>>> childrenMap = new IdentityHashMap<>();
-            Map<String, ShellEtcdFolderTreeItem> folders = new HashMap<>();
-            for (ShellEtcdKV kv : kvs) {
-                String key = kv.keyText();
-                ShellEtcdTreeItem<?> parent = null;
-                int from = 0;
-                while (true) {
-                    int idx = key.indexOf('/', from);
-                    if (idx < 0) {
-                        break;
-                    }
-                    String prefix = key.substring(0, idx + 1);
-                    ShellEtcdFolderTreeItem folder = folders.get(prefix);
-                    if (folder == null) {
-                        folder = new ShellEtcdFolderTreeItem(this.getTreeView(), prefix);
-                        folders.put(prefix, folder);
-                        if (parent == null) {
-                            rootItems.add(folder);
-                        } else {
-                            childrenMap.computeIfAbsent(parent, k -> new ArrayList<>()).add(folder);
-                        }
-                    }
-                    parent = folder;
-                    from = idx + 1;
-                }
-                ShellEtcdKeyTreeItem keyItem = new ShellEtcdKeyTreeItem(this.getTreeView(), kv);
-                if (parent == null) {
-                    rootItems.add(keyItem);
-                } else {
-                    childrenMap.computeIfAbsent(parent, k -> new ArrayList<>()).add(keyItem);
-                }
-            }
-            // 在FX线程一次性挂载节点
-            FXUtil.runWait(() -> {
-                this.attachChildren(rootItems, childrenMap);
-                this.setChild(rootItems);
-            });
-            this.setLoaded(true);
-        } finally {
-            this.setLoading(false);
-        }
+        List<TreeItem<?>> items = new ArrayList<>(5);
+        items.add(new ShellEtcdKeysTreeItem(this.getTreeView()));
+        items.add(new ShellEtcdQueriesTreeItem(this.getTreeView()));
+        items.add(new ShellEtcdAuthTreeItem(this.getTreeView()));
+        items.add(new ShellEtcdTerminalTreeItem(this.getTreeView()));
+        items.add(new ShellEtcdServerTreeItem(this.getTreeView()));
+        this.setChild(items);
+        this.expend();
+        super.loadChild();
     }
 
     /**
-     * 递归挂载子节点
+     * 获取键空间分类节点
      *
-     * @param items       节点列表
-     * @param childrenMap 子节点映射
+     * @return 键空间分类节点
      */
-    private void attachChildren(List<TreeItem<?>> items, Map<ShellEtcdTreeItem<?>, List<TreeItem<?>>> childrenMap) {
-        for (TreeItem<?> item : items) {
-            List<TreeItem<?>> children = childrenMap.get(item);
-            if (children != null && item instanceof ShellEtcdFolderTreeItem folder) {
-                folder.setChild(children);
-                this.attachChildren(children, childrenMap);
+    public ShellEtcdKeysTreeItem getKeysChild() {
+        for (RichTreeItem<?> child : this.richChildren()) {
+            if (child instanceof ShellEtcdKeysTreeItem item) {
+                return item;
             }
         }
+        return null;
+    }
+
+    /**
+     * 获取查询分类节点
+     *
+     * @return 查询分类节点
+     */
+    public ShellEtcdQueriesTreeItem getQueriesChild() {
+        for (RichTreeItem<?> child : this.richChildren()) {
+            if (child instanceof ShellEtcdQueriesTreeItem item) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取用户管理节点
+     *
+     * @return 用户管理节点
+     */
+    public ShellEtcdAuthTreeItem getAuthChild() {
+        for (RichTreeItem<?> child : this.richChildren()) {
+            if (child instanceof ShellEtcdAuthTreeItem item) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取终端节点
+     *
+     * @return 终端节点
+     */
+    public ShellEtcdTerminalTreeItem getTerminalChild() {
+        for (RichTreeItem<?> child : this.richChildren()) {
+            if (child instanceof ShellEtcdTerminalTreeItem item) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取服务节点
+     *
+     * @return 服务节点
+     */
+    public ShellEtcdServerTreeItem getServerChild() {
+        for (RichTreeItem<?> child : this.richChildren()) {
+            if (child instanceof ShellEtcdServerTreeItem item) {
+                return item;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -133,7 +145,7 @@ public class ShellEtcdRootTreeItem extends ShellEtcdTreeItem<ShellEtcdRootTreeIt
         FXMenuItem addKey = MenuItemHelper.addKey(this::addKey);
         items.add(addKey);
         items.add(MenuItemHelper.separator());
-        FXMenuItem refresh = MenuItemHelper.refreshData(this::reloadChild);
+        FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().reloadAllAsync());
         items.add(refresh);
         FXMenuItem expandAll = MenuItemHelper.expandAll(this::expandAllChildren);
         items.add(expandAll);
@@ -144,11 +156,8 @@ public class ShellEtcdRootTreeItem extends ShellEtcdTreeItem<ShellEtcdRootTreeIt
 
     @Override
     public void onPrimaryDoubleClick() {
-        if (this.isExpanded()) {
-            this.collapse();
-        } else {
-            this.expend();
-        }
+        // JavaFX TreeCell 默认会在双击时切换展开/收起，这里不再手动切换
+        super.onPrimaryDoubleClick();
     }
 
     /**
@@ -169,9 +178,6 @@ public class ShellEtcdRootTreeItem extends ShellEtcdTreeItem<ShellEtcdRootTreeIt
      * 新增键
      */
     private void addKey() {
-        String key = this.getTreeView().promptAddKey(null);
-        if (key != null) {
-            this.getTreeView().addKey(key);
-        }
+        this.getTreeView().addKey(null);
     }
 }

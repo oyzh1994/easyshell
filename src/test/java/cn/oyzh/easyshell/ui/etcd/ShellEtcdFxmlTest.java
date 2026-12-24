@@ -2,10 +2,36 @@ package cn.oyzh.easyshell.ui.etcd;
 
 import cn.oyzh.easyshell.controller.connect.etcd.ShellAddEtcdConnectController;
 import cn.oyzh.easyshell.controller.connect.etcd.ShellUpdateEtcdConnectController;
+import cn.oyzh.easyshell.controller.etcd.auth.ShellEtcdPermissionAddController;
+import cn.oyzh.easyshell.controller.etcd.auth.ShellEtcdRoleAddController;
+import cn.oyzh.easyshell.controller.etcd.auth.ShellEtcdUserAddController;
+import cn.oyzh.easyshell.controller.etcd.auth.ShellEtcdUserPasswordController;
+import cn.oyzh.easyshell.controller.etcd.auth.ShellEtcdUserRoleController;
+import cn.oyzh.easyshell.controller.etcd.history.ShellEtcdHistoryDataController;
+import cn.oyzh.easyshell.controller.etcd.node.ShellEtcdAddKeyController;
+import cn.oyzh.easyshell.controller.etcd.node.ShellEtcdKeyTTLController;
 import cn.oyzh.easyshell.tabs.etcd.ShellEtcdTabController;
+import cn.oyzh.easyshell.tabs.etcd.auth.ShellEtcdAuthTabController;
 import cn.oyzh.easyshell.tabs.etcd.home.ShellEtcdHomeTabController;
+import cn.oyzh.easyshell.tabs.etcd.node.ShellEtcdKeyDataTabController;
+import cn.oyzh.easyshell.tabs.etcd.node.ShellEtcdKeyHexTabController;
 import cn.oyzh.easyshell.tabs.etcd.node.ShellEtcdKeyTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryAlarmTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryDataTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryInfoTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryKeysTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryLeaseTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryMemberTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryMsgTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryStatTabController;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryTabController;
+import cn.oyzh.easyshell.tabs.etcd.terminal.ShellEtcdTerminalTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdAlarmTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdClusterTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdMonitorTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTabController;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
@@ -86,7 +112,20 @@ public class ShellEtcdFxmlTest {
      */
     @Test
     public void serverTabLoads() throws Throwable {
-        verify("/tabs/etcd/server/shellEtcdServerTab.fxml", ShellEtcdServerTabController.class, "version", "clusterVersion", "clusterId", "memberId", "revision", "raftTerm", "raftIndex", "raftAppliedIndex", "leader", "learner", "dbSize", "dbSizeInUse", "authStatus", "alarms", "memberTable");
+        verify("/tabs/etcd/server/shellEtcdServerTab.fxml", ShellEtcdServerTabController.class, "refreshBtn", "endpointLabel", "updatedLabel", "tabPane", "monitorPane", "monitorController", "infoController", "clusterController", "alarmsController");
+    }
+
+    /**
+     * 校验etcd服务端监控子标签页加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void serverMonitorTabsLoad() throws Throwable {
+        verify("/tabs/etcd/server/shellEtcdMonitorTab.fxml", ShellEtcdMonitorTabController.class, "dbChart", "revisionChart", "raftChart", "writeChart");
+        verify("/tabs/etcd/server/shellEtcdInfoTab.fxml", ShellEtcdInfoTabController.class, "infoVersion", "infoClusterVersion", "infoClusterId", "infoMemberId", "infoEndpoint", "infoAuth", "infoRevision", "infoKeys", "infoDbUsed", "infoDbTotal", "infoDbRatio", "infoLeader", "infoMemberCount", "infoLearner", "infoRaftTerm", "infoRaftIndex", "infoRaftApplied", "infoRaftLag", "infoLatency", "infoWalFsync", "infoBackendCommit", "infoMemory", "infoCpu", "infoAlarms");
+        verify("/tabs/etcd/server/shellEtcdClusterTab.fxml", ShellEtcdClusterTabController.class, "summary", "memberTable");
+        verify("/tabs/etcd/server/shellEtcdAlarmTab.fxml", ShellEtcdAlarmTabController.class, "emptyLabel", "alarmTable");
     }
 
     /**
@@ -96,7 +135,94 @@ public class ShellEtcdFxmlTest {
      */
     @Test
     public void keyTabLoads() throws Throwable {
-        verify("/tabs/etcd/node/shellEtcdKeyTab.fxml", ShellEtcdKeyTabController.class, "format", "dataSave", "dataUndo", "dataRedo", "keyData", "ttl", "dataSize", "loadTime", "createRevision", "modRevision", "version", "lease");
+        verify("/tabs/etcd/node/shellEtcdKeyTab.fxml", ShellEtcdKeyTabController.class, "tabPane", "dataTabController", "hexTabController");
+        verify("/tabs/etcd/node/shellEtcdKeyDataTab.fxml", ShellEtcdKeyDataTabController.class, "format", "dataSave", "dataUndo", "dataRedo", "keyData", "ttl", "dataSize", "loadTime", "createRevision", "modRevision", "version", "lease");
+        verify("/tabs/etcd/node/shellEtcdKeyHexTab.fxml", ShellEtcdKeyHexTabController.class, "hexView", "statusLabel");
+    }
+
+    /**
+     * 校验etcd新增键表单加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void addKeyDialogLoads() throws Throwable {
+        verify("/fxml/etcd/node/shellEtcdAddKey.fxml", ShellEtcdAddKeyController.class, "parentPrefixBox", "parentPrefix", "keyPath", "ttl", "keyData", "keyPathPreview");
+    }
+
+    /**
+     * 校验etcd修改TTL表单加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void keyTtlDialogLoads() throws Throwable {
+        verify("/fxml/etcd/node/shellEtcdKeyTTL.fxml", ShellEtcdKeyTTLController.class, "ttl", "expirePreview");
+    }
+
+    /**
+     * 校验etcd键历史版本窗口加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void historyDialogLoads() throws Throwable {
+        verify("/fxml/etcd/history/shellEtcdHistoryData.fxml", ShellEtcdHistoryDataController.class, "listTable", "editor", "historyTip");
+    }
+
+    /**
+     * 校验etcd查询标签页加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void queryTabLoads() throws Throwable {
+        verify("/tabs/etcd/query/shellEtcdQueryTab.fxml", ShellEtcdQueryTabController.class, "content", "splitPane", "resultTabPane");
+        verify("/tabs/etcd/query/shellEtcdQueryMsgTab.fxml", ShellEtcdQueryMsgTabController.class, "msg");
+        verify("/tabs/etcd/query/shellEtcdQueryDataTab.fxml", ShellEtcdQueryDataTabController.class, "save", "undo", "redo", "filter", "data", "format");
+        verify("/tabs/etcd/query/shellEtcdQueryStatTab.fxml", ShellEtcdQueryStatTabController.class, "statTable");
+        verify("/tabs/etcd/query/shellEtcdQueryKeysTab.fxml", ShellEtcdQueryKeysTabController.class, "keyTable");
+        verify("/tabs/etcd/query/shellEtcdQueryInfoTab.fxml", ShellEtcdQueryInfoTabController.class, "infoTable");
+        verify("/tabs/etcd/query/shellEtcdQueryMemberTab.fxml", ShellEtcdQueryMemberTabController.class, "memberTable");
+        verify("/tabs/etcd/query/shellEtcdQueryAlarmTab.fxml", ShellEtcdQueryAlarmTabController.class, "emptyLabel", "alarmTable");
+        verify("/tabs/etcd/query/shellEtcdQueryLeaseTab.fxml", ShellEtcdQueryLeaseTabController.class, "leaseTable", "keyTable");
+    }
+
+    /**
+     * 校验etcd终端标签页加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void terminalTabLoads() throws Throwable {
+        verify("/tabs/etcd/terminal/shellEtcdTerminalTab.fxml", ShellEtcdTerminalTabController.class, "terminal");
+    }
+
+    /**
+     * 校验etcd用户管理标签页加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void authTabLoads() throws Throwable {
+        verify("/tabs/etcd/auth/shellEtcdAuthTab.fxml", ShellEtcdAuthTabController.class,
+                "authSwitch", "userSearch", "addUserGlyph", "deleteUserGlyph", "copyUserGlyph",
+                "rolesUserGlyph", "passwordUserGlyph", "userTable", "roleSearch", "addRoleGlyph", "deleteRoleGlyph",
+                "roleTable", "grantPermGlyph", "revokePermGlyph", "permTable");
+    }
+
+    /**
+     * 校验etcd用户管理弹窗加载
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void authDialogsLoad() throws Throwable {
+        verify("/fxml/etcd/auth/shellEtcdUserAdd.fxml", ShellEtcdUserAddController.class, "user", "password", "confirmPassword", "roleList");
+        verify("/fxml/etcd/auth/shellEtcdUserPassword.fxml", ShellEtcdUserPasswordController.class, "user", "password", "confirmPassword");
+        verify("/fxml/etcd/auth/shellEtcdUserRole.fxml", ShellEtcdUserRoleController.class, "user", "roleList");
+        verify("/fxml/etcd/auth/shellEtcdPermissionAdd.fxml", ShellEtcdPermissionAddController.class, "role", "permType", "keyType", "key", "preview");
+        verify("/fxml/etcd/auth/shellEtcdRoleAdd.fxml", ShellEtcdRoleAddController.class, "role", "key", "keyType", "permType", "preview");
     }
 
     /**
@@ -127,7 +253,7 @@ public class ShellEtcdFxmlTest {
         }
         FXMLResult result = ref.get();
         assertNotNull("FXML加载失败：" + fxml, result);
-        assertTrue("根节点类型错误：" + fxml, result.getNode() instanceof Parent);
+        assertTrue("根节点类型错误：" + fxml + ", 实际节点=" + result.getNode(), result.getNode() instanceof Parent || result.getNode() instanceof FXTab);
         assertTrue("控制器类型错误：" + fxml, controller.isInstance(result.getController()));
         for (String fieldName : fields) {
             Field field = findField(controller, fieldName);

@@ -58,33 +58,6 @@
                         </HBox.margin>
                     </PortTextField>
                 </FXHBox>
-                <InfoLabel text="%base.options">
-                    <VBox.margin>
-                        <Insets left="30" top="10"/>
-                    </VBox.margin>
-                </InfoLabel>
-                <FXHBox>
-                    <FXCheckBox fx:id="readonlyMode" text="%base.readonlyMode">
-                        <HBox.margin>
-                            <Insets left="30" top="5"/>
-                        </HBox.margin>
-                    </FXCheckBox>
-                    <FXCheckBox fx:id="enableSSL" text="%base.enableSSL">
-                        <HBox.margin>
-                            <Insets left="20" top="5"/>
-                        </HBox.margin>
-                    </FXCheckBox>
-                </FXHBox>
-            </FXVBox>
-        </FixedTab>
-        <FixedTab text="%base.auth" fx:id="authTab">
-            <FXVBox flexWidth="100%" flexHeight="100%">
-                <FXText fx:id="authTip" text="%shell.etcd.authTip" enableTheme="false" style="-fx-fill: #AD0EB5B2;"
-                        realHeight="22" flexWidth="100% - 60">
-                    <VBox.margin>
-                        <Insets left="30" top="12"/>
-                    </VBox.margin>
-                </FXText>
                 <InfoLabel text="%base.userName">
                     <VBox.margin>
                         <Insets left="30" top="12"/>
@@ -107,6 +80,23 @@
                         <Insets left="30" top="5"/>
                     </VBox.margin>
                 </PasswordTextField>
+                <InfoLabel text="%base.options">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <FXCheckBox fx:id="readonlyMode" text="%base.readonlyMode">
+                        <HBox.margin>
+                            <Insets left="30" top="5"/>
+                        </HBox.margin>
+                    </FXCheckBox>
+                    <FXCheckBox fx:id="enableSSL" text="%base.enableSSL">
+                        <HBox.margin>
+                            <Insets left="20" top="5"/>
+                        </HBox.margin>
+                    </FXCheckBox>
+                </FXHBox>
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.extra">

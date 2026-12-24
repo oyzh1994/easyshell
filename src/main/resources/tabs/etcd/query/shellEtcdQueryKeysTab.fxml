@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1" flexWidth="100% - 15" flexHeight="100%"
+        fx:controller="cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryKeysTabController">
+    <FXTableView fx:id="keyTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columns>
+            <FXTableColumn valueName="index" flexWidth="6%" text="%base.index"/>
+            <FXTableColumn valueName="key" flexWidth="22%" text="%base.key"/>
+            <FXTableColumn valueName="value" flexWidth="24%" text="%base.value"/>
+            <FXTableColumn valueName="size" flexWidth="10%" text="%shell.etcd.query.valueSize"/>
+            <FXTableColumn valueName="createRevision" flexWidth="10%" text="%shell.etcd.key.createRevision"/>
+            <FXTableColumn valueName="modRevision" flexWidth="10%" text="%shell.etcd.key.modRevision"/>
+            <FXTableColumn valueName="version" flexWidth="8%" text="%shell.etcd.key.version"/>
+            <FXTableColumn valueName="lease" flexWidth="10%" text="%shell.etcd.key.lease"/>
+        </columns>
+        <VBox.margin>
+            <Insets left="10" top="5"/>
+        </VBox.margin>
+    </FXTableView>
+</FXVBox>

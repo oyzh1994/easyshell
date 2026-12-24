@@ -1,32 +1,47 @@
 package cn.oyzh.easyshell.tabs.etcd.server;
 
 import cn.oyzh.common.log.JulLog;
-import cn.oyzh.easyshell.dto.etcd.ShellEtcdHeader;
+import cn.oyzh.common.thread.ExecutorUtil;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
-import cn.oyzh.easyshell.dto.etcd.ShellEtcdMemberItem;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMetrics;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdServerSnapshot;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
 import cn.oyzh.easyshell.etcd.ShellEtcdClient;
-import cn.oyzh.easyshell.etcd.ShellEtcdUtil;
+import cn.oyzh.easyshell.fx.etcd.ShellEtcdServerMonitorPane;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.plus.controls.table.FXTableView;
-import cn.oyzh.fx.plus.gui.label.SystemLabel;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
+import cn.oyzh.fx.plus.controls.tab.FXTabPane;
+import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
-import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.gui.toggle.SwitchToggleSwitch;
+import cn.oyzh.fx.plus.thread.BackgroundService;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.fx.plus.window.StageManager;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * etcd服务端标签页控制器
+ * etcd服务端监控标签页控制器
  *
  * @author oyzh
- * @since 2026-12-24
+ * @since 2026-12-25
  */
-public class ShellEtcdServerTabController extends RichTabController {
+public class ShellEtcdServerTabController extends ParentTabController {
+
+    /**
+     * 刷新间隔（毫秒）
+     */
+    private static final long REFRESH_INTERVAL = 3_000;
 
     /**
      * etcd客户端
@@ -34,94 +49,108 @@ public class ShellEtcdServerTabController extends RichTabController {
     private ShellEtcdClient client;
 
     /**
-     * 服务端版本
+     * 自动刷新开关
      */
     @FXML
-    private SystemLabel version;
+    private SwitchToggleSwitch refreshBtn;
 
     /**
-     * 集群版本
+     * 端点地址标签
      */
     @FXML
-    private SystemLabel clusterVersion;
+    private FXLabel endpointLabel;
 
     /**
-     * 集群id
+     * 最后更新标签
      */
     @FXML
-    private SystemLabel clusterId;
+    private FXLabel updatedLabel;
 
     /**
-     * 成员id
+     * 标签面板
      */
     @FXML
-    private SystemLabel memberId;
+    private FXTabPane tabPane;
 
     /**
-     * 当前版本
+     * 指标卡面板
      */
     @FXML
-    private SystemLabel revision;
+    private ShellEtcdServerMonitorPane monitorPane;
 
     /**
-     * raft任期
+     * 实时监控子标签页
      */
     @FXML
-    private SystemLabel raftTerm;
+    private ShellEtcdMonitorTabController monitorController;
 
     /**
-     * raft索引
+     * 端点信息子标签页
      */
     @FXML
-    private SystemLabel raftIndex;
+    private ShellEtcdInfoTabController infoController;
 
     /**
-     * 已应用raft索引
+     * 集群成员子标签页
      */
     @FXML
-    private SystemLabel raftAppliedIndex;
+    private ShellEtcdClusterTabController clusterController;
 
     /**
-     * 领导者
+     * 告警子标签页
      */
     @FXML
-    private SystemLabel leader;
+    private ShellEtcdAlarmTabController alarmsController;
 
     /**
-     * 是否学习者
+     * 刷新任务
      */
-    @FXML
-    private SystemLabel learner;
+    private Future<?> refreshTask;
 
     /**
-     * 数据库大小
+     * 是否正在采样
      */
-    @FXML
-    private SystemLabel dbSize;
+    private final AtomicBoolean refreshing = new AtomicBoolean(false);
 
     /**
-     * 数据库已用大小
+     * 缓存的版本信息
      */
-    @FXML
-    private SystemLabel dbSizeInUse;
+    private ShellEtcdVersion cachedVersion;
 
     /**
-     * 认证状态
+     * 缓存的认证状态
      */
-    @FXML
-    private SystemLabel authStatus;
+    private Boolean cachedAuth;
 
     /**
-     * 告警数量
+     * 采样次数
      */
-    @FXML
-    private SystemLabel alarms;
+    private long sampleCount;
 
     /**
-     * 集群成员表格
+     * 指标读取冷却周期数
      */
-    @FXML
-    private FXTableView<ShellEtcdMemberItem> memberTable;
+    private int metricsCooldown;
+
+    /**
+     * 上一次指标
+     */
+    private ShellEtcdMetrics previousMetrics;
+
+    /**
+     * 上一次指标时间
+     */
+    private long previousMetricsTime;
+
+    /**
+     * 日期格式化
+     */
+    private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
+
+    /**
+     * 是否已销毁
+     */
+    private volatile boolean destroyed;
 
     /**
      * 初始化
@@ -130,96 +159,272 @@ public class ShellEtcdServerTabController extends RichTabController {
      */
     public void init(ShellEtcdClient client) {
         this.client = client;
-        this.refresh();
+        if (this.endpointLabel != null && client != null) {
+            this.endpointLabel.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdEndpoint(), client.endpoint()));
+        }
+        if (this.getTab() != null && this.getTab().isSelected()) {
+            this.initRefreshTask();
+        }
     }
 
     /**
-     * 刷新服务端信息
+     * 异步手动刷新
      */
-    @FXML
-    private void refresh() {
+    public void refreshAsync() {
         if (this.client == null || !this.client.isConnected()) {
             return;
         }
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                ShellEtcdVersion versionInfo = this.client.version();
-                ShellEtcdStatus status = this.client.status();
-                List<ShellEtcdMember> members = this.client.members();
-                boolean authEnabled = false;
-                try {
-                    authEnabled = this.client.authEnabled();
-                } catch (Exception ex) {
-                    JulLog.warn("etcd auth status error", ex);
-                }
-                int alarmCount = 0;
-                try {
-                    alarmCount = this.client.alarms().size();
-                } catch (Exception ex) {
-                    JulLog.warn("etcd alarms error", ex);
-                }
-                boolean finalAuthEnabled = authEnabled;
-                int finalAlarmCount = alarmCount;
-                FXUtil.runWait(() -> this.applyData(versionInfo, status, members, finalAuthEnabled, finalAlarmCount));
-            } catch (Exception ex) {
-                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
-            }
-        });
+        BackgroundService.submit(this::renderPane);
     }
 
     /**
-     * 应用服务端信息到界面
-     *
-     * @param versionInfo  版本信息
-     * @param status       端点状态
-     * @param members      集群成员
-     * @param authEnabled  认证是否启用
-     * @param alarmCount   告警数量
+     * 手动刷新
      */
-    private void applyData(ShellEtcdVersion versionInfo, ShellEtcdStatus status, List<ShellEtcdMember> members,
-                           boolean authEnabled, int alarmCount) {
-        ShellEtcdHeader header = status == null ? null : status.getHeader();
-        String leaderId = status == null ? null : status.getLeader();
-        this.version.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdServerVersion(),
-                status == null ? null : status.getVersion()));
-        this.clusterVersion.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdClusterVersion(),
-                versionInfo == null ? null : versionInfo.getClusterVersion()));
-        this.clusterId.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdClusterId(),
-                header == null ? null : header.getClusterId()));
-        this.memberId.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdMemberId(),
-                header == null ? null : header.getMemberId()));
-        this.revision.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdRevision(),
-                header == null ? null : header.getRevision()));
-        this.raftTerm.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdRaftTerm(),
-                status == null ? null : status.getRaftTerm()));
-        this.raftIndex.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdRaftIndex(),
-                status == null ? null : status.getRaftIndex()));
-        this.raftAppliedIndex.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdRaftAppliedIndex(),
-                status == null ? null : status.getRaftAppliedIndex()));
-        this.leader.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdLeader(), leaderId));
-        this.learner.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdLearner(),
-                status == null ? null : (status.isLearner() ? ShellI18nHelper.etcdYes() : ShellI18nHelper.etcdNo())));
-        this.dbSize.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdDbSize(),
-                status == null ? null : ShellEtcdUtil.formatSize(status.getDbSize())));
-        this.dbSizeInUse.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdDbSizeInUse(),
-                status == null ? null : ShellEtcdUtil.formatSize(status.getDbSizeInUse())));
-        this.authStatus.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdAuthStatus(),
-                authEnabled ? ShellI18nHelper.etcdEnabled() : ShellI18nHelper.etcdDisabled()));
-        this.alarms.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdAlarms(), alarmCount));
-        // 成员表格
-        String yes = ShellI18nHelper.etcdYes();
-        String no = ShellI18nHelper.etcdNo();
-        List<ShellEtcdMemberItem> items = new ArrayList<>(members.size());
-        for (ShellEtcdMember member : members) {
-            ShellEtcdMemberItem item = new ShellEtcdMemberItem();
-            item.setId(member.getId());
-            item.setName(member.getName());
-            item.setPeerUrls(String.join(", ", member.getPeerURLs()));
-            item.setClientUrls(String.join(", ", member.getClientURLs()));
-            item.setLearner(member.isLearner() ? yes : no);
-            item.setLeader(member.isLeader(leaderId) ? yes : no);
-            items.add(item);
+    @FXML
+    private void refresh() {
+        this.refreshAsync();
+    }
+
+    /**
+     * 初始化自动刷新任务
+     */
+    private void initRefreshTask() {
+        if (this.refreshTask != null) {
+            return;
         }
-        this.memberTable.getItems().setAll(items);
+        try {
+            this.refreshTask = ExecutorUtil.start(this::renderPane, 0, REFRESH_INTERVAL);
+            if (JulLog.isDebugEnabled()) {
+                JulLog.debug("etcd server refresh task started.");
+            }
+        } catch (Exception ex) {
+            JulLog.error("init etcd server refresh task error", ex);
+        }
+    }
+
+    /**
+     * 关闭自动刷新任务
+     */
+    public void closeRefreshTask() {
+        try {
+            ExecutorUtil.cancel(this.refreshTask);
+            this.refreshTask = null;
+            if (JulLog.isDebugEnabled()) {
+                JulLog.debug("etcd server refresh task closed.");
+            }
+        } catch (Exception ex) {
+            JulLog.error("close etcd server refresh task error", ex);
+        }
+    }
+
+    /**
+     * 采样并渲染服务端监控
+     */
+    private void renderPane() {
+        if (this.destroyed || this.client == null || !this.client.isConnected()) {
+            return;
+        }
+        if (!this.refreshing.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            ShellEtcdServerSnapshot snapshot = this.collectSnapshot();
+            FXUtil.runWait(() -> this.applySnapshot(snapshot));
+        } catch (Exception ex) {
+            if (JulLog.isDebugEnabled()) {
+                JulLog.debug("collect etcd server monitor failed: {}", ex.getMessage());
+            }
+        } finally {
+            this.refreshing.set(false);
+        }
+    }
+
+    /**
+     * 采集服务端监控快照
+     *
+     * @return 快照
+     */
+    private ShellEtcdServerSnapshot collectSnapshot() {
+        ShellEtcdServerSnapshot snapshot = new ShellEtcdServerSnapshot();
+        snapshot.setEndpoint(this.client.endpoint());
+        // 状态接口同时用于测量接口延迟
+        long start = System.nanoTime();
+        ShellEtcdStatus status = this.client.status();
+        long elapsed = System.nanoTime() - start;
+        snapshot.setStatus(status);
+        snapshot.setStatusLatencyMillis(elapsed / 1_000_000.0);
+        // 版本信息读取成本较高且变化少，成功一次后缓存
+        if (this.cachedVersion == null) {
+            try {
+                this.cachedVersion = this.client.version();
+            } catch (Exception ex) {
+                JulLog.debug("read etcd version failed: {}", ex.getMessage());
+            }
+        }
+        snapshot.setVersion(this.cachedVersion);
+        List<ShellEtcdMember> members = this.client.members();
+        snapshot.setMembers(members);
+        try {
+            List<ShellEtcdAlarm> alarms = this.client.alarms();
+            snapshot.setAlarms(alarms);
+        } catch (Exception ex) {
+            JulLog.debug("read etcd alarms failed: {}", ex.getMessage());
+            snapshot.setAlarms(new ArrayList<>());
+        }
+        // 认证状态变化较少，降低查询频率
+        this.sampleCount++;
+        if (this.cachedAuth == null || this.sampleCount % 5 == 0) {
+            try {
+                this.cachedAuth = this.client.authEnabled();
+            } catch (Exception ex) {
+                JulLog.debug("read etcd auth status failed: {}", ex.getMessage());
+                if (this.cachedAuth == null) {
+                    this.cachedAuth = false;
+                }
+            }
+        }
+        snapshot.setAuthEnabled(Boolean.TRUE.equals(this.cachedAuth));
+        // 运行时指标读取失败时短暂冷却，避免阻塞采样
+        ShellEtcdMetrics metrics = null;
+        if (this.metricsCooldown <= 0) {
+            metrics = this.client.metrics();
+            if (metrics == null) {
+                this.metricsCooldown = 4;
+            }
+        } else {
+            this.metricsCooldown--;
+        }
+        snapshot.setMetrics(metrics);
+        long now = System.currentTimeMillis();
+        snapshot.setTimestamp(now);
+        this.calculateRates(snapshot, metrics, now);
+        if (metrics != null) {
+            this.previousMetrics = metrics;
+            this.previousMetricsTime = now;
+        }
+        return snapshot;
+    }
+
+    /**
+     * 计算速率指标
+     *
+     * @param snapshot 快照
+     * @param metrics  当前指标
+     * @param now      当前时间
+     */
+    private void calculateRates(ShellEtcdServerSnapshot snapshot, ShellEtcdMetrics metrics, long now) {
+        snapshot.setAppliedRate(0);
+        snapshot.setFailedRate(0);
+        snapshot.setCpuPercent(null);
+        if (metrics == null || this.previousMetrics == null || this.previousMetricsTime <= 0) {
+            return;
+        }
+        double seconds = (now - this.previousMetricsTime) / 1000.0;
+        if (seconds <= 0) {
+            return;
+        }
+        Long applied = metrics.getProposalsApplied();
+        Long previousApplied = this.previousMetrics.getProposalsApplied();
+        if (applied != null && previousApplied != null) {
+            snapshot.setAppliedRate(Math.max(0, applied - previousApplied) / seconds);
+        }
+        Long failed = metrics.getProposalsFailed();
+        Long previousFailed = this.previousMetrics.getProposalsFailed();
+        if (failed != null && previousFailed != null) {
+            snapshot.setFailedRate(Math.max(0, failed - previousFailed) / seconds);
+        }
+        Double cpu = metrics.getProcessCpuSeconds();
+        Double previousCpu = this.previousMetrics.getProcessCpuSeconds();
+        if (cpu != null && previousCpu != null) {
+            snapshot.setCpuPercent(Math.max(0, (cpu - previousCpu) / seconds * 100));
+        }
+    }
+
+    /**
+     * 应用快照到界面
+     *
+     * @param snapshot 快照
+     */
+    private void applySnapshot(ShellEtcdServerSnapshot snapshot) {
+        if (snapshot == null || this.destroyed) {
+            return;
+        }
+        if (this.monitorPane != null) {
+            this.monitorPane.update(snapshot);
+        }
+        if (this.monitorController != null) {
+            this.monitorController.update(snapshot);
+        }
+        if (this.infoController != null) {
+            this.infoController.update(snapshot);
+        }
+        if (this.clusterController != null) {
+            this.clusterController.update(snapshot);
+        }
+        if (this.alarmsController != null) {
+            this.alarmsController.update(snapshot);
+        }
+        if (this.endpointLabel != null) {
+            this.endpointLabel.text(ShellI18nHelper.etcdMeta(ShellI18nHelper.etcdEndpoint(), snapshot.getEndpoint()));
+        }
+        if (this.updatedLabel != null) {
+            String time = this.timeFormat.format(new Date(snapshot.getTimestamp()));
+            String cost = String.format(Locale.ROOT, "%.0f", snapshot.getStatusLatencyMillis());
+            this.updatedLabel.text(ShellI18nHelper.etcdLastUpdated(time, cost));
+        }
+    }
+
+    @Override
+    public void onTabInit(FXTab tab) {
+        super.onTabInit(tab);
+        tab.selectedProperty().subscribe((oldValue, newValue) -> {
+            if (newValue) {
+                if (this.refreshBtn == null || this.refreshBtn.isSelected()) {
+                    this.initRefreshTask();
+                } else {
+                    this.refreshAsync();
+                }
+            } else {
+                this.closeRefreshTask();
+            }
+        });
+        if (this.refreshBtn != null) {
+            this.refreshBtn.selectedChanged((observable, oldValue, newValue) -> {
+                if (newValue) {
+                    if (tab.isSelected()) {
+                        this.initRefreshTask();
+                    }
+                } else {
+                    this.closeRefreshTask();
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onTabClosed(Event event) {
+        this.closeRefreshTask();
+        super.onTabClosed(event);
+    }
+
+    @Override
+    public List<? extends RichTabController> getSubControllers() {
+        return List.of(this.monitorController, this.infoController, this.clusterController, this.alarmsController);
+    }
+
+    @Override
+    public void destroy() {
+        this.destroyed = true;
+        this.closeRefreshTask();
+        super.destroy();
+    }
+
+    /**
+     * 获取etcd客户端
+     *
+     * @return 客户端
+     */
+    public ShellEtcdClient getClient() {
+        return this.client;
     }
 }

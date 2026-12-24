@@ -2,6 +2,10 @@ package cn.oyzh.easyshell.trees.etcd;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
+import cn.oyzh.easyshell.trees.etcd.keys.ShellEtcdKeysTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueriesTreeItem;
+import cn.oyzh.easyshell.trees.etcd.server.ShellEtcdServerTreeItem;
+import cn.oyzh.easyshell.trees.etcd.terminal.ShellEtcdTerminalTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemFilter;
 
@@ -16,8 +20,12 @@ public class ShellEtcdTreeItemFilter extends RichTreeItemFilter {
     @Override
     public boolean test(RichTreeItem<?> item) {
         if (item instanceof ShellEtcdTreeItem<?> treeItem) {
-            // 根节点直接展示
-            if (treeItem.isRootItem()) {
+            // 根节点与分类节点直接展示
+            if (treeItem.isRootItem()
+                    || treeItem instanceof ShellEtcdKeysTreeItem
+                    || treeItem instanceof ShellEtcdQueriesTreeItem
+                    || treeItem instanceof ShellEtcdTerminalTreeItem
+                    || treeItem instanceof ShellEtcdServerTreeItem) {
                 return true;
             }
             String kw = this.getKw();

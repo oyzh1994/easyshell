@@ -4,16 +4,23 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
 import cn.oyzh.easyshell.etcd.ShellEtcdClient;
+import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.tabs.etcd.ShellEtcdTabPane;
-import cn.oyzh.easyshell.trees.etcd.key.ShellEtcdKeyTreeItem;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryTab;
+import cn.oyzh.easyshell.trees.etcd.keys.ShellEtcdKeysTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueriesTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueryTreeItem;
 import cn.oyzh.easyshell.trees.etcd.root.ShellEtcdRootTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.etcd.ShellEtcdViewFactory;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeLifeCycle;
+import cn.oyzh.fx.plus.thread.BackgroundService;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.fx.plus.window.StageAdapter;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
@@ -114,6 +121,12 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
         FXUtil.runWait(this::disable);
         try {
             this.root().loadChild();
+            this.root().expend();
+            ShellEtcdKeysTreeItem keysItem = this.root().getKeysChild();
+            if (keysItem != null) {
+                // 加载键空间以展示键总数，但默认不展开键空间节点
+                keysItem.loadChild();
+            }
         } finally {
             FXUtil.runWait(this::enable);
         }
@@ -125,11 +138,47 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
     public void reloadAll() {
         FXUtil.runWait(this::disable);
         try {
-            this.root().reloadChild();
-            this.root().expend();
+            ShellEtcdRootTreeItem root = this.root();
+            ShellEtcdKeysTreeItem keysItem = root == null ? null : root.getKeysChild();
+            if (keysItem != null) {
+                keysItem.reloadChild();
+                // 仅保证根节点展开，键空间节点保持用户当前展开/折叠状态
+                FXUtil.runWait(() -> {
+                    root.expend();
+                    keysItem.refresh();
+                });
+            } else {
+                root.reloadChild();
+                root.expend();
+            }
         } finally {
             FXUtil.runWait(this::enable);
         }
+    }
+
+    /**
+     * 异步重新加载全部键
+     */
+    public void reloadAllAsync() {
+        this.reloadAllAsync(null);
+    }
+
+    /**
+     * 异步重新加载全部键
+     *
+     * @param selectKey 加载完成后需要选中的键（可为null）
+     */
+    public void reloadAllAsync(String selectKey) {
+        BackgroundService.submit(() -> {
+            try {
+                this.reloadAll();
+                if (StringUtil.isNotEmpty(selectKey)) {
+                    this.selectKey(selectKey);
+                }
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            }
+        });
     }
 
     @Override
@@ -158,13 +207,13 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
      * @param key 键
      * @return 键节点
      */
-    public ShellEtcdKeyTreeItem findKeyItem(String key) {
+    public ShellEtcdTreeItem<?> findKeyItem(String key) {
         if (StringUtil.isEmpty(key)) {
             return null;
         }
         for (TreeItem<?> item : this.getAllItem()) {
-            if (item instanceof ShellEtcdKeyTreeItem keyItem && key.equals(keyItem.key())) {
-                return keyItem;
+            if (item instanceof ShellEtcdTreeItem<?> treeItem && treeItem.hasKey() && key.equals(treeItem.key())) {
+                return treeItem;
             }
         }
         return null;
@@ -177,67 +226,95 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
      */
     public void selectKey(String key) {
         FXUtil.runWait(() -> {
-            ShellEtcdKeyTreeItem item = this.findKeyItem(key);
+            ShellEtcdTreeItem<?> item = this.findKeyItem(key);
             if (item != null) {
+                // 逐级展开父节点，确保新增或定位的键真实可见
+                TreeItem<?> parent = item.getParent();
+                while (parent != null) {
+                    if (parent instanceof RichTreeItem<?> richItem) {
+                        richItem.expend();
+                    }
+                    parent = parent.getParent();
+                }
                 FXUtil.runPulse(() -> this.selectAndScroll(item));
             }
         });
     }
 
     /**
-     * 提示输入新增键名
+     * 新增键（弹出新增键表单，提交后写入并刷新键树）
      *
-     * @param prefix 键前缀（可为null）
-     * @return 键名，取消或非法返回null
+     * @param prefix 父目录前缀（可为null）
      */
-    public String promptAddKey(String prefix) {
-        String key = MessageBox.prompt(ShellI18nHelper.etcdNewKeyTitle(), prefix == null ? "" : prefix, this.getWindow());
-        if (key == null) {
-            return null;
-        }
-        key = key.trim();
-        if (StringUtil.isEmpty(key)) {
-            MessageBox.warn(ShellI18nHelper.etcdKeyEmpty(), this.getWindow());
-            return null;
-        }
-        return key;
-    }
-
-    /**
-     * 新增键（打开键标签页进行编辑）
-     *
-     * @param key 键名
-     */
-    public void addKey(String key) {
-        if (StringUtil.isEmpty(key)) {
+    public void addKey(String prefix) {
+        if (this.client == null || !this.client.isConnected()) {
             return;
         }
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                ShellEtcdKV kv = this.client.get(key);
-                FXUtil.runWait(() -> {
-                    if (kv != null) {
-                        MessageBox.warn(ShellI18nHelper.etcdKeyExists(key), this.getWindow());
-                        return;
-                    }
-                    if (this.tabPane != null) {
-                        this.tabPane.openNewKey(key);
-                    }
-                });
-            } catch (Exception ex) {
-                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
-            }
-        });
+        if (this.connect().isReadonly()) {
+            MessageBox.warn(new ShellReadonlyOperationException().getMessage(), this.getWindow());
+            return;
+        }
+        StageAdapter adapter = ShellEtcdViewFactory.addKey(prefix, this.client);
+        if (adapter == null) {
+            return;
+        }
+        String addedKey = adapter.getProp("addedKey");
+        if (StringUtil.isEmpty(addedKey)) {
+            return;
+        }
+        this.reloadAllAsync(addedKey);
+        MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
     }
 
     /**
      * 打开键标签页
      *
-     * @param item 键节点
+     * @param item 键节点（键节点或承载键的目录节点）
      */
-    public void openKey(ShellEtcdKeyTreeItem item) {
-        if (this.tabPane != null) {
+    public void openKey(ShellEtcdTreeItem<?> item) {
+        if (this.tabPane != null && item != null && item.hasKey()) {
             this.tabPane.openKey(item);
+        }
+    }
+
+    /**
+     * 刷新键标签页的TTL展示
+     *
+     * @param key 键
+     */
+    public void refreshKeyTtl(String key) {
+        if (this.tabPane != null) {
+            this.tabPane.refreshKeyTtl(key);
+        }
+    }
+
+    /**
+     * 刷新键节点的键值信息（用于更新租约图标等展示）
+     *
+     * @param key 键
+     * @param kv  最新键值信息
+     */
+    public void refreshKeyNode(String key, ShellEtcdKV kv) {
+        if (kv == null) {
+            return;
+        }
+        FXUtil.runWait(() -> {
+            ShellEtcdTreeItem<?> item = this.findKeyItem(key);
+            if (item != null) {
+                item.kv(kv);
+                item.refresh();
+            }
+        });
+    }
+
+    /**
+     * 重新加载键标签页的数据
+     *
+     * @param key 键
+     */
+    public void refreshKeyData(String key) {
+        if (this.tabPane != null) {
+            this.tabPane.refreshKeyData(key);
         }
     }
 
@@ -259,5 +336,81 @@ public class ShellEtcdTreeView extends RichTreeView implements NodeLifeCycle {
         if (this.tabPane != null) {
             this.tabPane.openServer();
         }
+    }
+
+    /**
+     * 打开终端标签页
+     */
+    public void openTerminal() {
+        if (this.tabPane != null) {
+            this.tabPane.openTerminal();
+        }
+    }
+
+    /**
+     * 打开用户管理标签页
+     */
+    public void openAuth() {
+        if (this.tabPane != null) {
+            this.tabPane.openAuth();
+        }
+    }
+
+    /**
+     * 打开查询标签页
+     *
+     * @param item 查询节点
+     */
+    public void openQuery(ShellEtcdQueryTreeItem item) {
+        if (this.tabPane != null) {
+            this.tabPane.openQuery(item);
+        }
+    }
+
+    /**
+     * 新增查询标签页
+     *
+     * @param queriesItem 查询分类节点
+     */
+    public void openNewQuery(ShellEtcdQueriesTreeItem queriesItem) {
+        if (this.tabPane != null) {
+            this.tabPane.openNewQuery(queriesItem);
+        }
+    }
+
+    /**
+     * 重命名查询标签页
+     *
+     * @param queryId 查询id
+     * @param name    查询名称
+     */
+    public void renameQueryTab(String queryId, String name) {
+        if (this.tabPane != null) {
+            this.tabPane.renameQueryTab(queryId, name);
+        }
+    }
+
+    /**
+     * 关闭查询标签页
+     *
+     * @param queryId 查询id
+     */
+    public void closeQueryTab(String queryId) {
+        if (this.tabPane != null) {
+            this.tabPane.closeQueryTab(queryId);
+        }
+    }
+
+    /**
+     * 获取查询标签页
+     *
+     * @param queryId 查询id
+     * @return 查询标签页
+     */
+    public ShellEtcdQueryTab getQueryTab(String queryId) {
+        if (this.tabPane != null) {
+            return this.tabPane.getQueryTab(queryId);
+        }
+        return null;
     }
 }

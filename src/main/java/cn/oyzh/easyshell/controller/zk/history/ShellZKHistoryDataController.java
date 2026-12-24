@@ -3,9 +3,11 @@ package cn.oyzh.easyshell.controller.zk.history;
 import cn.oyzh.easyshell.dto.zk.ShellZKHistoryData;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.fx.zk.ShellZKHistoryDataTableView;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.zk.ShellZKDataUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
@@ -41,11 +43,22 @@ public class ShellZKHistoryDataController extends StageController {
     @FXML
     private ShellDataEditor editor;
 
+    /**
+     * 提示信息
+     */
+    @FXML
+    private FXLabel historyTip;
+
     @Override
     protected void bindListeners() {
         super.bindListeners();
         this.listTable.selectedItemChanged((observable, oldValue, newValue) -> {
             this.showData(newValue);
+        });
+        this.listTable.setOnLoaded(count -> {
+            if (count != null) {
+                this.historyTip.text(ShellI18nHelper.zkHistoryTip(count));
+            }
         });
     }
 

@@ -66,4 +66,20 @@ public class ShellEtcdUtilTest {
         assertTrue(ShellEtcdUtil.decode("5Lit5paH").length > 0);
         assertEquals("中文", ShellEtcdUtil.text(ShellEtcdUtil.decode("5Lit5paH")));
     }
+
+    /**
+     * 新增键的完整键名应按父目录前缀与相对路径拼接
+     */
+    @Test
+    public void resolveKeyJoinsParentPrefixAndInput() {
+        assertEquals("/aa/bb", ShellEtcdUtil.resolveKey("/aa/", "bb"));
+        assertEquals("/aa/bb/c", ShellEtcdUtil.resolveKey("/aa/", "bb/c"));
+        assertEquals("/aa/bb", ShellEtcdUtil.resolveKey("/aa/", "/bb"));
+        assertEquals("/aa/bb", ShellEtcdUtil.resolveKey("/aa/", "  /bb  "));
+        assertEquals("aa/bb", ShellEtcdUtil.resolveKey(null, "aa/bb"));
+        assertEquals("/aa/cc", ShellEtcdUtil.resolveKey("", "/aa/cc"));
+        assertEquals("", ShellEtcdUtil.resolveKey("/aa/", ""));
+        assertEquals("", ShellEtcdUtil.resolveKey("/aa/", "   "));
+        assertEquals("", ShellEtcdUtil.resolveKey("/aa/", "/"));
+    }
 }

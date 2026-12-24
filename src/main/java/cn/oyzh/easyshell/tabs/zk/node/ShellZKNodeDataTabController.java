@@ -15,7 +15,7 @@ import cn.oyzh.fx.plus.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
-import cn.oyzh.fx.plus.controls.text.FXText;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
@@ -58,13 +58,13 @@ public class ShellZKNodeDataTabController extends SubTabController {
      * 数据大小
      */
     @FXML
-    private FXText dataSize;
+    private FXLabel dataSize;
 
     /**
      * 加载耗时
      */
     @FXML
-    private FXText loadTime;
+    private FXLabel loadTime;
 
     //    /**
     //     * 节点路径

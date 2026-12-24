@@ -18,7 +18,7 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.svg.SVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
-<?import cn.oyzh.fx.plus.controls.text.FXText?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <FixedTab text="%base.data" fx:id="dataTab" xmlns:fx="http://javafx.com/fxml/1"
@@ -107,19 +107,19 @@
                     <Insets left="5" top="3"/>
                 </HBox.margin>
             </CharsetComboBox>
-            <FXText enableTheme="false" tipText="%base.dataSize" fx:id="dataSize"
-                    style="-fx-fill: #AD0EB5B2;"
-                    realHeight="22">
+            <FXLabel enableTheme="false" tipText="%base.dataSize" fx:id="dataSize"
+                     style="-fx-text-fill: #AD0EB5B2;"
+                     realHeight="22">
                 <HBox.margin>
-                    <Insets left="5" top="5"/>
+                    <Insets left="5" top="3"/>
                 </HBox.margin>
-            </FXText>
-            <FXText enableTheme="false" tipText="%base.loadCost" fx:id="loadTime" style="-fx-fill: #009933;"
-                    realHeight="22">
+            </FXLabel>
+            <FXLabel enableTheme="false" tipText="%base.loadCost" fx:id="loadTime" style="-fx-text-fill: #009933;"
+                     realHeight="22">
                 <HBox.margin>
-                    <Insets left="5" top="5"/>
+                    <Insets left="5" top="3"/>
                 </HBox.margin>
-            </FXText>
+            </FXLabel>
             <!-- <FXText fx:id="nodePath" realHeight="22"> -->
             <!--     <HBox.margin> -->
             <!--         <Insets left="5" top="5"/> -->

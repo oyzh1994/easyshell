@@ -8363,6 +8363,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取etcd标题
+     *
+     * @return 结果字符串
+     */
+    public static String etcdTitle() {
+        return text("shell.etcd.title");
+    }
+
+    /**
      * 获取etcd键空间
      *
      * @return 结果字符串
@@ -8396,6 +8405,15 @@ public class ShellI18nHelper {
      */
     public static String etcdKeyEmpty() {
         return text("shell.etcd.keyEmpty");
+    }
+
+    /**
+     * 获取etcd键路径非法提示
+     *
+     * @return 结果字符串
+     */
+    public static String etcdKeyPathInvalid() {
+        return text("shell.etcd.keyPathInvalid");
     }
 
     /**
@@ -8455,6 +8473,34 @@ public class ShellI18nHelper {
      */
     public static String etcdTtlInvalid() {
         return text("shell.etcd.ttlInvalid");
+    }
+
+    /**
+     * 获取etcd修改键TTL标题
+     *
+     * @return 文本
+     */
+    public static String etcdKeyTtlUpdateTitle() {
+        return text("shell.etcd.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取etcd键TTL展示文本
+     *
+     * @param ttl TTL
+     * @return 文本
+     */
+    public static String etcdKeyTtlDisplay(Object ttl) {
+        return text("shell.etcd.key.ttlDisplay", ttl);
+    }
+
+    /**
+     * 获取etcd TTL设置为0确认提示
+     *
+     * @return 文本
+     */
+    public static String etcdTtlExpireConfirm() {
+        return text("shell.etcd.ttl.tip1");
     }
 
     /**
@@ -8684,5 +8730,939 @@ public class ShellI18nHelper {
      */
     public static String etcdNo() {
         return text("shell.etcd.no");
+    }
+    /**
+     * 获取etcd实时监控标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdServerTabMonitor() {
+        return text("shell.etcd.server.tab.monitor");
+    }
+
+    /**
+     * 获取etcd端点信息标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdServerTabInfo() {
+        return text("shell.etcd.server.tab.info");
+    }
+
+    /**
+     * 获取etcd集群成员标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdServerTabCluster() {
+        return text("shell.etcd.server.tab.cluster");
+    }
+
+    /**
+     * 获取etcd告警标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdServerTabAlarms() {
+        return text("shell.etcd.server.tab.alarms");
+    }
+
+    /**
+     * 获取etcd集群健康
+     *
+     * @return 结果字符串
+     */
+    public static String etcdClusterHealth() {
+        return text("shell.etcd.server.health");
+    }
+
+    /**
+     * 获取etcd正常
+     *
+     * @return 结果字符串
+     */
+    public static String etcdHealthy() {
+        return text("shell.etcd.server.healthy");
+    }
+
+    /**
+     * 获取etcd告警
+     *
+     * @return 结果字符串
+     */
+    public static String etcdWarning() {
+        return text("shell.etcd.server.warning");
+    }
+
+    /**
+     * 获取etcd异常
+     *
+     * @return 结果字符串
+     */
+    public static String etcdUnhealthy() {
+        return text("shell.etcd.server.unhealthy");
+    }
+
+    /**
+     * 获取etcd数据库使用
+     *
+     * @return 结果字符串
+     */
+    public static String etcdDbUsage() {
+        return text("shell.etcd.server.dbUsage");
+    }
+
+    /**
+     * 获取etcd总量文本
+     *
+     * @param total 参数
+     * @return 结果字符串
+     */
+    public static String etcdDbTotal(Object total) {
+        return text("shell.etcd.server.dbTotal", total);
+    }
+
+    /**
+     * 获取etcd键数量文本
+     *
+     * @param total 参数
+     * @return 结果字符串
+     */
+    public static String etcdKeysTotal(Object total) {
+        return text("shell.etcd.server.keysTotal", total);
+    }
+
+    /**
+     * 获取etcdRaft同步
+     *
+     * @return 结果字符串
+     */
+    public static String etcdRaftSync() {
+        return text("shell.etcd.server.raftSync");
+    }
+
+    /**
+     * 获取etcd已同步
+     *
+     * @return 结果字符串
+     */
+    public static String etcdRaftSynced() {
+        return text("shell.etcd.server.raftSynced");
+    }
+
+    /**
+     * 获取etcdRaft落后文本
+     *
+     * @param lag 参数
+     * @return 结果字符串
+     */
+    public static String etcdRaftLag(Object lag) {
+        return text("shell.etcd.server.raftLag", lag);
+    }
+
+    /**
+     * 获取etcdRaft元数据文本
+     *
+     * @param term 参数
+     * @param index 参数
+     * @return 结果字符串
+     */
+    public static String etcdRaftMeta(Object term, Object index) {
+        return text("shell.etcd.server.raftMeta", term, index);
+    }
+
+    /**
+     * 获取etcd健康信息文本
+     *
+     * @param leader 参数
+     * @param members 参数
+     * @return 结果字符串
+     */
+    public static String etcdHealthMeta(Object leader, Object members) {
+        return text("shell.etcd.server.healthMeta", leader, members);
+    }
+
+    /**
+     * 获取etcd成员数量文本
+     *
+     * @param count 参数
+     * @return 结果字符串
+     */
+    public static String etcdMemberCount(Object count) {
+        return text("shell.etcd.server.memberCount", count);
+    }
+
+    /**
+     * 获取etcd写入吞吐
+     *
+     * @return 结果字符串
+     */
+    public static String etcdWriteRate() {
+        return text("shell.etcd.server.writeRate");
+    }
+
+    /**
+     * 获取etcd每秒速率文本
+     *
+     * @param rate 参数
+     * @return 结果字符串
+     */
+    public static String etcdPerSecond(Object rate) {
+        return text("shell.etcd.server.perSecond", rate);
+    }
+
+    /**
+     * 获取etcd失败文本
+     *
+     * @param failed 参数
+     * @return 结果字符串
+     */
+    public static String etcdFailedTotal(Object failed) {
+        return text("shell.etcd.server.failedTotal", failed);
+    }
+
+    /**
+     * 获取etcdWAL落盘P99
+     *
+     * @return 结果字符串
+     */
+    public static String etcdWalFsync() {
+        return text("shell.etcd.server.walFsync");
+    }
+
+    /**
+     * 获取etcd提交P99文本
+     *
+     * @param value 参数
+     * @return 结果字符串
+     */
+    public static String etcdBackendCommit(Object value) {
+        return text("shell.etcd.server.backendCommit", value);
+    }
+
+    /**
+     * 获取etcd进程内存
+     *
+     * @return 结果字符串
+     */
+    public static String etcdMemory() {
+        return text("shell.etcd.server.memory");
+    }
+
+    /**
+     * 获取etcdCPU文本
+     *
+     * @param value 参数
+     * @return 结果字符串
+     */
+    public static String etcdCpu(Object value) {
+        return text("shell.etcd.server.cpu", value);
+    }
+
+    /**
+     * 获取etcd指标不可用
+     *
+     * @return 结果字符串
+     */
+    public static String etcdMetricsUnavailable() {
+        return text("shell.etcd.server.metricsUnavailable");
+    }
+
+    /**
+     * 获取etcd端点地址
+     *
+     * @return 结果字符串
+     */
+    public static String etcdEndpoint() {
+        return text("shell.etcd.server.endpoint");
+    }
+
+    /**
+     * 获取etcd接口延迟
+     *
+     * @return 结果字符串
+     */
+    public static String etcdStatusLatency() {
+        return text("shell.etcd.server.statusLatency");
+    }
+
+    /**
+     * 获取etcdRaft延迟标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdRaftLagLabel() {
+        return text("shell.etcd.server.raftLagLabel");
+    }
+
+    /**
+     * 获取etcdRaft延迟数量文本
+     *
+     * @param lag 参数
+     * @return 结果字符串
+     */
+    public static String etcdRaftLagCount(Object lag) {
+        return text("shell.etcd.server.raftLagCount", lag);
+    }
+
+    /**
+     * 获取etcd无告警提示
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAlarmsEmpty() {
+        return text("shell.etcd.server.alarmsEmpty");
+    }
+
+    /**
+     * 获取etcd集群汇总文本
+     *
+     * @param members 参数
+     * @param learners 参数
+     * @return 结果字符串
+     */
+    public static String etcdClusterSummary(Object members, Object learners) {
+        return text("shell.etcd.server.clusterSummary", members, learners);
+    }
+
+    /**
+     * 获取etcd最后更新时间文本
+     *
+     * @param time 参数
+     * @param cost 参数
+     * @return 结果字符串
+     */
+    public static String etcdLastUpdated(Object time, Object cost) {
+        return text("shell.etcd.server.lastUpdated", time, cost);
+    }
+
+    /**
+     * 获取etcd告警类型
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAlarmType() {
+        return text("shell.etcd.server.alarm.type");
+    }
+
+    /**
+     * 获取etcd基本信息分组
+     *
+     * @return 结果字符串
+     */
+    public static String etcdInfoBasic() {
+        return text("shell.etcd.server.info.basic");
+    }
+
+    /**
+     * 获取etcd存储与版本分组
+     *
+     * @return 结果字符串
+     */
+    public static String etcdInfoStorage() {
+        return text("shell.etcd.server.info.storage");
+    }
+
+    /**
+     * 获取etcdRaft与集群分组
+     *
+     * @return 结果字符串
+     */
+    public static String etcdInfoRaft() {
+        return text("shell.etcd.server.info.raft");
+    }
+
+    /**
+     * 获取etcd运行时指标分组
+     *
+     * @return 结果字符串
+     */
+    public static String etcdInfoRuntime() {
+        return text("shell.etcd.server.info.runtime");
+    }
+
+    /**
+     * 获取etcd已用占比
+     *
+     * @return 结果字符串
+     */
+    public static String etcdDbRatio() {
+        return text("shell.etcd.server.dbRatio");
+    }
+
+    /**
+     * 获取etcd总大小图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartDbTotal() {
+        return text("shell.etcd.server.chart.dbTotal");
+    }
+
+    /**
+     * 获取etcd已用图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartDbUsed() {
+        return text("shell.etcd.server.chart.dbUsed");
+    }
+
+    /**
+     * 获取etcdRevision图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartRevision() {
+        return text("shell.etcd.server.chart.revision");
+    }
+
+    /**
+     * 获取etcdRaft索引图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartRaftIndex() {
+        return text("shell.etcd.server.chart.raftIndex");
+    }
+
+    /**
+     * 获取etcd已应用索引图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartRaftApplied() {
+        return text("shell.etcd.server.chart.raftApplied");
+    }
+
+    /**
+     * 获取etcd已应用每秒图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartWriteApplied() {
+        return text("shell.etcd.server.chart.writeApplied");
+    }
+
+    /**
+     * 获取etcd失败每秒图表名
+     *
+     * @return 结果字符串
+     */
+    public static String etcdChartWriteFailed() {
+        return text("shell.etcd.server.chart.writeFailed");
+    }
+    /**
+     * 获取etcd键数量标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdKeyCount() {
+        return text("shell.etcd.server.keyCount");
+    }
+
+    /**
+     * 获取etcd磁盘提交延迟标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdBackendCommitLabel() {
+        return text("shell.etcd.server.backendCommitLabel");
+    }
+
+    /**
+     * 获取etcd查询键列表标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdQueryTabKeys() {
+        return text("shell.etcd.query.tab.keys");
+    }
+
+    /**
+     * 获取etcd查询租约标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdQueryTabLease() {
+        return text("shell.etcd.query.tab.lease");
+    }
+
+    /**
+     * 获取etcd查询值大小标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdQueryValueSize() {
+        return text("shell.etcd.query.valueSize");
+    }
+
+    /**
+     * 获取etcd查询剩余TTL标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdQueryRemainingTtl() {
+        return text("shell.etcd.query.remainingTtl");
+    }
+
+    /**
+     * 获取etcd查询授予TTL标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdQueryGrantedTtl() {
+        return text("shell.etcd.query.grantedTtl");
+    }
+
+    /**
+     * 获取etcd查询关联键标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdQueryLeaseKeys() {
+        return text("shell.etcd.query.lease.keys");
+    }
+
+    /**
+     * 获取etcd查询结果页标题
+     *
+     * @param title  标题
+     * @param target 目标
+     * @return 结果字符串
+     */
+    public static String etcdQueryTabTitle(Object title, Object target) {
+        if (target == null || target.toString().isEmpty()) {
+            return String.valueOf(title);
+        }
+        return text("shell.etcd.query.tabTitle", title, target);
+    }
+
+    /**
+     * 获取etcd用户管理树节点名称
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthNode() {
+        return text("shell.etcd.auth.node");
+    }
+
+    /**
+     * 获取etcd用户管理页标题
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthTitle() {
+        return text("shell.etcd.auth.title");
+    }
+
+    /**
+     * 获取etcd打开用户管理菜单文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdOpenAuth() {
+        return text("shell.etcd.auth.open");
+    }
+
+    /**
+     * 获取etcd认证状态文案
+     *
+     * @param status 状态文本
+     * @return 结果字符串
+     */
+    public static String etcdAuthStatus(Object status) {
+        return text("shell.etcd.auth.status", status);
+    }
+
+    /**
+     * 获取etcd认证已开启文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthStatusEnabled() {
+        return text("shell.etcd.auth.enabled");
+    }
+
+    /**
+     * 获取etcd认证未开启文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthStatusDisabled() {
+        return text("shell.etcd.auth.disabled");
+    }
+
+    /**
+     * 获取etcd启用认证文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdEnableAuth() {
+        return text("shell.etcd.auth.enable");
+    }
+
+    /**
+     * 获取etcd启用认证确认文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdEnableAuthConfirm() {
+        return text("shell.etcd.auth.enableConfirm");
+    }
+
+    /**
+     * 获取etcd关闭认证文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdDisableAuth() {
+        return text("shell.etcd.auth.disable");
+    }
+
+    /**
+     * 获取etcd关闭认证确认文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdDisableAuthConfirm() {
+        return text("shell.etcd.auth.disableConfirm");
+    }
+
+    /**
+     * 获取etcd认证已启用提示
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthEnabledToast() {
+        return text("shell.etcd.auth.enabledToast");
+    }
+
+    /**
+     * 获取etcd认证已关闭提示
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthDisabledToast() {
+        return text("shell.etcd.auth.disabledToast");
+    }
+
+    /**
+     * 获取etcd认证启用但连接未配置凭据提示
+     *
+     * @return 结果字符串
+     */
+    public static String etcdAuthNoCredentialTip() {
+        return text("shell.etcd.auth.noCredentialTip");
+    }
+
+    /**
+     * 获取etcd新增用户文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdUserAddTitle() {
+        return text("shell.etcd.auth.user.add");
+    }
+
+    /**
+     * 获取etcd修改密码文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdUserPasswordTitle() {
+        return text("shell.etcd.auth.user.password");
+    }
+
+    /**
+     * 获取etcd修改密码菜单文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdUserPassword() {
+        return text("shell.etcd.auth.user.password");
+    }
+
+    /**
+     * 获取etcd授予权限菜单文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermGrant() {
+        return text("shell.etcd.auth.perm.grant");
+    }
+
+    /**
+     * 获取etcd撤销权限菜单文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermRevoke() {
+        return text("shell.etcd.auth.perm.revoke");
+    }
+
+    /**
+     * 获取etcd角色授权文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdUserRolesTitle() {
+        return text("shell.etcd.auth.user.rolesTitle");
+    }
+
+    /**
+     * 获取etcd新增角色文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdRoleAddTitle() {
+        return text("shell.etcd.auth.role.add");
+    }
+
+    /**
+     * 获取etcd授予权限文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermGrantTitle() {
+        return text("shell.etcd.auth.perm.grantTitle");
+    }
+
+    /**
+     * 获取etcd删除用户确认文案
+     *
+     * @param user 用户名
+     * @return 结果字符串
+     */
+    public static String etcdDeleteUserConfirm(Object user) {
+        return text("shell.etcd.auth.user.deleteConfirm", user);
+    }
+
+    /**
+     * 获取etcd用户已存在文案
+     *
+     * @param user 用户名
+     * @return 结果字符串
+     */
+    public static String etcdUserExists(Object user) {
+        return text("shell.etcd.auth.user.exists", user);
+    }
+
+    /**
+     * 获取etcd密码不一致文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPasswordMismatch() {
+        return text("shell.etcd.auth.passwordMismatch");
+    }
+
+    /**
+     * 获取etcd密码已修改文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPasswordChanged() {
+        return text("shell.etcd.auth.passwordChanged");
+    }
+
+    /**
+     * 获取etcd角色已存在文案
+     *
+     * @param role 角色名
+     * @return 结果字符串
+     */
+    public static String etcdRoleExists(Object role) {
+        return text("shell.etcd.auth.role.exists", role);
+    }
+
+    /**
+     * 获取etcd删除角色确认文案
+     *
+     * @param role 角色名
+     * @return 结果字符串
+     */
+    public static String etcdDeleteRoleConfirm(Object role) {
+        return text("shell.etcd.auth.role.deleteConfirm", role);
+    }
+
+    /**
+     * 获取etcd内置root角色提示
+     *
+     * @return 结果字符串
+     */
+    public static String etcdRoleBuiltinTip() {
+        return text("shell.etcd.auth.role.builtinTip");
+    }
+
+    /**
+     * 获取etcd权限键不能为空文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermKeyEmpty() {
+        return text("shell.etcd.auth.perm.keyEmpty");
+    }
+
+    /**
+     * 获取etcd全部键权限文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermAllKeys() {
+        return text("shell.etcd.auth.perm.allKeys");
+    }
+
+    /**
+     * 获取etcd单个键权限文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermSingleKey() {
+        return text("shell.etcd.auth.perm.singleKey");
+    }
+
+    /**
+     * 获取etcd前缀权限文案
+     *
+     * @param key 键前缀
+     * @return 结果字符串
+     */
+    public static String etcdPermPrefix(Object key) {
+        return text("shell.etcd.auth.perm.prefixText", key);
+    }
+
+    /**
+     * 获取etcd键范围权限文案
+     *
+     * @param key      起始键
+     * @param rangeEnd 结束键
+     * @return 结果字符串
+     */
+    public static String etcdPermRange(Object key, Object rangeEnd) {
+        return text("shell.etcd.auth.perm.rangeText", key, rangeEnd);
+    }
+
+    /**
+     * 获取etcd权限生效范围文案
+     *
+     * @param scope 范围文本
+     * @return 结果字符串
+     */
+    public static String etcdPermPreview(Object scope) {
+        return text("shell.etcd.auth.perm.preview", scope);
+    }
+
+    /**
+     * 获取etcd撤销权限确认文案
+     *
+     * @param role 角色名
+     * @param perm 权限描述
+     * @return 结果字符串
+     */
+    public static String etcdPermRevokeConfirm(Object role, Object perm) {
+        return text("shell.etcd.auth.perm.revokeConfirm", role, perm);
+    }
+
+    /**
+     * 获取etcd历史版本提示文案
+     *
+     * @param count     历史版本数量
+     * @param compacted 是否有较早历史已被压缩
+     * @return 结果字符串
+     */
+    public static String etcdHistoryTip(int count, boolean compacted) {
+        return text(compacted ? "shell.etcd.history.tipCompacted" : "shell.etcd.history.tip", count);
+    }
+
+    /**
+     * 获取zk历史版本提示文案
+     *
+     * @param count 历史版本数量
+     * @return 结果字符串
+     */
+    public static String zkHistoryTip(int count) {
+        return text("shell.zk.history.tip", count);
+    }
+
+    /**
+     * 获取etcd键类型：所有键文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermKeyTypeAll() {
+        return text("shell.etcd.auth.perm.keyType.all");
+    }
+
+    /**
+     * 获取etcd键类型：前缀文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermKeyTypePrefix() {
+        return text("shell.etcd.auth.perm.keyType.prefix");
+    }
+
+    /**
+     * 获取etcd键类型：精确键文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermKeyTypeExact() {
+        return text("shell.etcd.auth.perm.keyType.exact");
+    }
+
+    /**
+     * 获取etcd权限类型：只读文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermTypeRead() {
+        return text("shell.etcd.auth.perm.type.read");
+    }
+
+    /**
+     * 获取etcd权限类型：只写文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermTypeWrite() {
+        return text("shell.etcd.auth.perm.type.write");
+    }
+
+    /**
+     * 获取etcd权限类型：读写文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermTypeReadWrite() {
+        return text("shell.etcd.auth.perm.type.readwrite");
+    }
+
+    /**
+     * 获取etcd初始权限标题文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermInitial() {
+        return text("shell.etcd.auth.perm.initial");
+    }
+
+    /**
+     * 获取etcd初始权限提示文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdPermInitialTip() {
+        return text("shell.etcd.auth.perm.initialTip");
+    }
+
+    /**
+     * 获取etcd创建角色标题文案
+     *
+     * @return 结果字符串
+     */
+    public static String etcdRoleCreateTitle() {
+        return text("shell.etcd.auth.role.create");
     }
 }

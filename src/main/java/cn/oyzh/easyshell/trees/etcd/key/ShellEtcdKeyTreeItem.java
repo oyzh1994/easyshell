@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
 import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeItem;
 import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.etcd.ShellEtcdViewFactory;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -47,17 +48,14 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
      *
      * @return 键值信息
      */
+    @Override
     public ShellEtcdKV kv() {
         return this.kv;
     }
 
-    /**
-     * 获取键
-     *
-     * @return 键
-     */
-    public String key() {
-        return this.kv.keyText();
+    @Override
+    public void kv(ShellEtcdKV kv) {
+        this.kv = kv;
     }
 
     /**
@@ -65,15 +63,22 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
      *
      * @return 显示名称
      */
+    @Override
     public String displayName() {
         String key = this.key();
         int idx = key.lastIndexOf('/');
-        return idx < 0 ? key : key.substring(idx + 1);
+        String name = idx < 0 ? key : key.substring(idx + 1);
+        return name.isEmpty() ? key : name;
     }
 
     @Override
     public String filterText() {
         return this.key();
+    }
+
+    @Override
+    public void onPrimarySingleClick() {
+        this.openKey();
     }
 
     @Override
@@ -91,9 +96,20 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
         FXMenuItem deleteKey = MenuItemHelper.deleteKey(this::deleteKey);
         items.add(deleteKey);
         items.add(MenuItemHelper.separator());
+        FXMenuItem updateTtl = MenuItemHelper.updateTtl(this::updateTtl);
+        items.add(updateTtl);
         FXMenuItem refresh = MenuItemHelper.refreshData(this::refreshKey);
         items.add(refresh);
+        FXMenuItem dataHistory = MenuItemHelper.dataHistory(this::dataHistory);
+        items.add(dataHistory);
         return items;
+    }
+
+    /**
+     * 数据历史
+     */
+    private void dataHistory() {
+        ShellEtcdViewFactory.historyData(this.client(), this.key(), this.getTreeView());
     }
 
     /**
@@ -122,7 +138,11 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
                     FXUtil.runWait(() -> {
                         MessageBox.warn(ShellI18nHelper.etcdKeyNotFound(this.key()), this.getWindow());
                         this.getTreeView().closeKeyTab(this.key());
+                        this.changeParentKeyCount(-1);
                         this.remove();
+                        if (this.getTreeView().root() != null && this.getTreeView().root().getKeysChild() != null) {
+                            this.getTreeView().root().getKeysChild().changeKeyCount(-1);
+                        }
                         this.getTreeView().refresh();
                     });
                     return;
@@ -148,8 +168,13 @@ public class ShellEtcdKeyTreeItem extends ShellEtcdTreeItem<ShellEtcdKeyTreeItem
                 FXUtil.runWait(() -> {
                     // 关闭已打开的键标签页
                     this.getTreeView().closeKeyTab(this.key());
-                    // 从树中移除
+                    // 同步父目录键数量
+                    this.changeParentKeyCount((int) -deleted);
+                    // 从树中移除并同步键总数
                     this.remove();
+                    if (this.getTreeView().root() != null && this.getTreeView().root().getKeysChild() != null) {
+                        this.getTreeView().root().getKeysChild().changeKeyCount((int) -deleted);
+                    }
                     this.getTreeView().refresh();
                     MessageBox.okToast(ShellI18nHelper.etcdDeletedKeys(deleted), this.getWindow());
                 });

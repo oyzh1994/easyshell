@@ -793,6 +793,31 @@
                         </VBox.margin>
                     </NumberTextField>
                 </FXVBox>
+                <FXVBox managedBindVisible="true" visible="false" fx:id="etcd_box" flexWidth="100%" flexHeight="100%"
+                        groupId="setting_item">
+                    <InfoLabel text="%base.nodeViewport">
+                        <VBox.margin>
+                            <Insets left="30"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <fx:define>
+                        <FXToggleGroup fx:id="etcdViewport"/>
+                    </fx:define>
+                    <FXHBox>
+                        <FXRadioButton toggleGroup="$etcdViewport" text="%base.nodeName"
+                                       realHeight="25" selected="true" fx:id="etcdViewport0" userData="0">
+                            <HBox.margin>
+                                <Insets left="30" top="5"/>
+                            </HBox.margin>
+                        </FXRadioButton>
+                        <FXRadioButton toggleGroup="$etcdViewport" text="%base.nodePath"
+                                       realHeight="25" fx:id="etcdViewport1" userData="1">
+                            <HBox.margin>
+                                <Insets left="10" top="5"/>
+                            </HBox.margin>
+                        </FXRadioButton>
+                    </FXHBox>
+                </FXVBox>
                 <FXVBox managedBindVisible="true" visible="false" fx:id="font_general_box" flexWidth="100%"
                         flexHeight="100%" groupId="setting_item">
                     <InfoLabel text="%base.fontName">

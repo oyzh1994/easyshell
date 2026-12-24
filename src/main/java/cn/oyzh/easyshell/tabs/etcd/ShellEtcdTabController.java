@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.etcd.ShellEtcdClient;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.tabs.etcd.node.ShellEtcdKeyTab;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryTab;
 import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeView;
 import cn.oyzh.easyshell.trees.etcd.folder.ShellEtcdFolderTreeItem;
 import cn.oyzh.easyshell.trees.etcd.key.ShellEtcdKeyTreeItem;
@@ -135,6 +136,10 @@ public class ShellEtcdTabController extends ShellBaseTabController {
                 unsaved = true;
                 break;
             }
+            if (tab instanceof ShellEtcdQueryTab queryTab && queryTab.isUnsaved()) {
+                unsaved = true;
+                break;
+            }
         }
         if (unsaved && !MessageBox.confirm(I18nHelper.unsavedAndContinue(), this.getWindow())) {
             event.consume();
@@ -187,10 +192,7 @@ public class ShellEtcdTabController extends ShellBaseTabController {
      */
     @FXML
     private void addKey() {
-        String key = this.treeView.promptAddKey(this.currentPrefix());
-        if (key != null) {
-            this.treeView.addKey(key);
-        }
+        this.treeView.addKey(this.currentPrefix());
     }
 
     /**
@@ -223,14 +225,6 @@ public class ShellEtcdTabController extends ShellBaseTabController {
     @FXML
     private void positionNode() {
         this.treeView.positionItem();
-    }
-
-    /**
-     * 打开服务端标签页
-     */
-    @FXML
-    private void openServer() {
-        this.treeView.openServer();
     }
 
     /**

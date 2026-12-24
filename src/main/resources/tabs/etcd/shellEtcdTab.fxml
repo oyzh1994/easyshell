@@ -7,7 +7,6 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.PositioningSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.ServerSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.FilterTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
@@ -53,11 +52,6 @@
                     <Insets left="5" top="5"/>
                 </HBox.margin>
             </PositioningSVGGlyph>
-            <ServerSVGGlyph tipText="%shell.etcd.server" onMousePrimaryClicked="#openServer">
-                <HBox.margin>
-                    <Insets left="5" top="5"/>
-                </HBox.margin>
-            </ServerSVGGlyph>
         </FXHBox>
     </FXVBox>
     <ShellEtcdTabPane fx:id="tabPane" side="BOTTOM" tabClosingPolicy="ALL_TABS" tabMinHeight="30"

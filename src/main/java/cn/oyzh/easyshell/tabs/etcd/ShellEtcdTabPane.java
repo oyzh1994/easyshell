@@ -2,12 +2,18 @@ package cn.oyzh.easyshell.tabs.etcd;
 
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.etcd.ShellEtcdClient;
+import cn.oyzh.easyshell.tabs.etcd.auth.ShellEtcdAuthTab;
 import cn.oyzh.easyshell.tabs.etcd.home.ShellEtcdHomeTab;
 import cn.oyzh.easyshell.tabs.etcd.node.ShellEtcdKeyTab;
+import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryTab;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTab;
+import cn.oyzh.easyshell.tabs.etcd.terminal.ShellEtcdTerminalTab;
+import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeItem;
 import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeView;
-import cn.oyzh.easyshell.trees.etcd.key.ShellEtcdKeyTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueriesTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueryTreeItem;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import javafx.beans.property.SimpleObjectProperty;
@@ -150,29 +156,17 @@ public class ShellEtcdTabPane extends RichTabPane {
     /**
      * 打开键标签页
      *
-     * @param item 键节点
+     * @param item 键节点（键节点或承载键的目录节点）
      */
-    public void openKey(ShellEtcdKeyTreeItem item) {
+    public void openKey(ShellEtcdTreeItem<?> item) {
+        if (item == null || !item.hasKey()) {
+            return;
+        }
         ShellEtcdKeyTab tab = this.getKeyTab(item.key());
         if (tab == null) {
             tab = new ShellEtcdKeyTab();
             this.addTab(tab);
             tab.init(item.client(), item.key(), this.treeView);
-        }
-        this.select(tab);
-    }
-
-    /**
-     * 打开新键标签页
-     *
-     * @param key 键
-     */
-    public void openNewKey(String key) {
-        ShellEtcdKeyTab tab = this.getKeyTab(key);
-        if (tab == null) {
-            tab = new ShellEtcdKeyTab();
-            this.addTab(tab);
-            tab.init(this.getClient(), key, this.treeView);
         }
         this.select(tab);
     }
@@ -190,6 +184,30 @@ public class ShellEtcdTabPane extends RichTabPane {
             }
         }
         return null;
+    }
+
+    /**
+     * 刷新键标签页的TTL展示
+     *
+     * @param key 键
+     */
+    public void refreshKeyTtl(String key) {
+        ShellEtcdKeyTab tab = this.getKeyTab(key);
+        if (tab != null && tab.controller() != null) {
+            tab.controller().refreshTtl();
+        }
+    }
+
+    /**
+     * 重新加载键标签页的数据
+     *
+     * @param key 键
+     */
+    public void refreshKeyData(String key) {
+        ShellEtcdKeyTab tab = this.getKeyTab(key);
+        if (tab != null && tab.controller() != null) {
+            tab.controller().reloadData(true);
+        }
     }
 
     /**
@@ -218,5 +236,109 @@ public class ShellEtcdTabPane extends RichTabPane {
             tab.init(this.getClient());
         }
         this.select(tab);
+    }
+
+    /**
+     * 打开终端标签页
+     */
+    public void openTerminal() {
+        if (this.getClient() == null) {
+            return;
+        }
+        ShellEtcdTerminalTab tab = this.getTab(ShellEtcdTerminalTab.class);
+        if (tab == null) {
+            tab = new ShellEtcdTerminalTab();
+            this.addTab(tab);
+            tab.init(this.getClient());
+        }
+        this.select(tab);
+    }
+
+    /**
+     * 打开用户管理标签页
+     */
+    public void openAuth() {
+        if (this.getClient() == null) {
+            return;
+        }
+        ShellEtcdAuthTab tab = this.getTab(ShellEtcdAuthTab.class);
+        if (tab == null) {
+            tab = new ShellEtcdAuthTab();
+            this.addTab(tab);
+            tab.init(this.getClient());
+        }
+        this.select(tab);
+    }
+
+    /**
+     * 打开查询标签页
+     *
+     * @param item 查询节点
+     */
+    public void openQuery(ShellEtcdQueryTreeItem item) {
+        ShellQuery query = item.value();
+        ShellEtcdQueryTab tab = this.getQueryTab(query.getUid());
+        if (tab == null) {
+            tab = new ShellEtcdQueryTab();
+            this.addTab(tab);
+            tab.init(query, item.parent());
+        }
+        this.select(tab);
+    }
+
+    /**
+     * 新增查询标签页
+     *
+     * @param queriesItem 查询分类节点
+     */
+    public void openNewQuery(ShellEtcdQueriesTreeItem queriesItem) {
+        ShellQuery query = new ShellQuery();
+        ShellEtcdQueryTab tab = new ShellEtcdQueryTab();
+        this.addTab(tab);
+        tab.init(query, queriesItem);
+        this.select(tab);
+    }
+
+    /**
+     * 获取查询标签页
+     *
+     * @param queryId 查询id
+     * @return 查询标签页
+     */
+    public ShellEtcdQueryTab getQueryTab(String queryId) {
+        if (StringUtil.isBlank(queryId)) {
+            return null;
+        }
+        for (Tab tab : this.getTabs()) {
+            if (tab instanceof ShellEtcdQueryTab queryTab && StringUtil.equals(queryId, queryTab.queryId())) {
+                return queryTab;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 重命名查询标签页
+     *
+     * @param queryId 查询id
+     * @param name    查询名称
+     */
+    public void renameQueryTab(String queryId, String name) {
+        ShellEtcdQueryTab tab = this.getQueryTab(queryId);
+        if (tab != null) {
+            tab.rename(name);
+        }
+    }
+
+    /**
+     * 关闭查询标签页
+     *
+     * @param queryId 查询id
+     */
+    public void closeQueryTab(String queryId) {
+        ShellEtcdQueryTab tab = this.getQueryTab(queryId);
+        if (tab != null) {
+            tab.closeTab();
+        }
     }
 }

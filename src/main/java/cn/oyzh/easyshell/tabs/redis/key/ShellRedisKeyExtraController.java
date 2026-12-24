@@ -4,7 +4,6 @@ import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
-import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import javafx.fxml.FXML;
 
@@ -26,13 +25,13 @@ public class ShellRedisKeyExtraController extends SubTabController {
      * 加载耗时
      */
     @FXML
-    private FXText loadTime;
+    private FXLabel loadTime;
 
     /**
      * 内存占用
      */
     @FXML
-    private FXText memoryUsage;
+    private FXLabel memoryUsage;
 
     /**
      * redis键节点
