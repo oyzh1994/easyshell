@@ -299,11 +299,11 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
             if (sequence.getIncrementBy() != null) {
                 this.incrementBy.setValue(sequence.getIncrementBy());
             }
-            this.order.setSelected(sequence.isOrder());
-            this.cycle.setSelected(sequence.isCycle());
+            this.order.selected(sequence.isOrder());
+            this.cycle.selected(sequence.isCycle());
         } else {
-            this.order.setSelected(false);
-            this.cycle.setSelected(false);
+            this.order.selected(false);
+            this.cycle.selected(false);
         }
         this.applyFieldSupport();
     }

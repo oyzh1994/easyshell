@@ -101,7 +101,7 @@ public class ShellMongoDataExportCollection implements DBName {
      */
     public FXCheckBox getSelectedControl() {
         FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isSelected());
+        checkBox.selected(this.isSelected());
         AtomicBoolean ignoreChanged = new AtomicBoolean(false);
         checkBox.selectedChanged((observable, oldValue, newValue) -> {
             ignoreChanged.set(true);
@@ -110,7 +110,7 @@ public class ShellMongoDataExportCollection implements DBName {
         });
         this.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (!ignoreChanged.get()) {
-                checkBox.setSelected(newValue);
+                checkBox.selected(newValue);
             }
         });
         TableViewUtil.selectRowOnMouseClicked(checkBox);

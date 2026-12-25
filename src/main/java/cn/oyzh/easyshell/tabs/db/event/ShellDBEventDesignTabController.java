@@ -401,17 +401,17 @@ public class ShellDBEventDesignTabController extends RichTabController {
 
         // 清理旧设置
         this.onetime.clear();
-        this.onetimeInterval.setSelected(false);
+        this.onetimeInterval.selected(false);
         this.onetimeIntervalValue.clear();
         this.onetimeIntervalType.selectFirst();
-        this.loopStart.setSelected(false);
+        this.loopStart.selected(false);
         this.loopStartTime.clear();
-        this.loopStartInterval.setSelected(false);
+        this.loopStartInterval.selected(false);
         this.loopStartIntervalValue.clear();
         this.loopStartIntervalType.selectFirst();
-        this.loopEnd.setSelected(false);
+        this.loopEnd.selected(false);
         this.loopEndTime.clear();
-        this.loopEndInterval.setSelected(false);
+        this.loopEndInterval.selected(false);
         this.loopEndIntervalValue.clear();
         this.loopEndIntervalType.selectFirst();
 
@@ -435,19 +435,19 @@ public class ShellDBEventDesignTabController extends RichTabController {
 
         // 处理时间
         if (this.event.isRecurringType()) {
-            this.loopType.setSelected(true);
+            this.loopType.selected(true);
             this.loopIntervalType.select(this.event.getIntervalField());
             this.loopIntervalValue.setValue(this.event.getIntervalValue());
             if (this.event.getStarts() != null) {
-                this.loopStart.setSelected(true);
+                this.loopStart.selected(true);
                 this.loopStartTime.setValue(this.event.getStarts());
             }
             if (this.event.getEnds() != null) {
-                this.loopEnd.setSelected(true);
+                this.loopEnd.selected(true);
                 this.loopEndTime.setValue(this.event.getEnds());
             }
         } else {
-            this.onetimeType.setSelected(true);
+            this.onetimeType.selected(true);
             if (this.event.getExecuteAt() != null) {
                 this.onetime.setValue(this.event.getExecuteAt());
             } else {
