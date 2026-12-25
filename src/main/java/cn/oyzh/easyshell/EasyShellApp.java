@@ -255,7 +255,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.TIDB, ShellTidbColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.OCEANBASE, ShellOceanbaseColumnUtil::init);
-        DBColumnFieldManager.registerInitializer(DBDialect.POLARDB, ShellPolardbxColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.POLARDBX, ShellPolardbxColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.OPENGAUSS, ShellOpenGaussColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.KINGBASE, ShellKingbaseColumnUtil::init);

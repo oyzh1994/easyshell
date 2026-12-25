@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  */
 public class PolardbxViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
     public PolardbxViewAlertSqlGenerator( ) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

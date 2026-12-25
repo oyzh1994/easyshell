@@ -42,7 +42,7 @@ public class ShellPolardbxHelper {
     }
 
     //public static String getFunctionDefinition(Connection connection, String functionName) throws Exception {
-    //    String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, DBDialect.POLARDB);
+    //    String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, DBDialect.POLARDBX);
     //    Statement statement = connection.createStatement();
     //    // 执行SQL查询并获取结果集
     //    ResultSet resultSet = statement.executeQuery(sql);
@@ -263,7 +263,7 @@ public class ShellPolardbxHelper {
     //        info.put("CHECK_OPTION", resultSet.getString("CHECK_OPTION"));
     //        info.put("SECURITY_TYPE", resultSet.getString("SECURITY_TYPE"));
     //    }
-    //    String createView = showCreateView(connection, DBUtil.wrap(dbName, viewName, DBDialect.POLARDB));
+    //    String createView = showCreateView(connection, DBUtil.wrap(dbName, viewName, DBDialect.POLARDBX));
     //    String[] arr = createView.split(" ");
     //    for (String string : arr) {
     //        if (StringUtil.startWithIgnoreCase(string, "DEFINER=")) {
@@ -559,7 +559,7 @@ public class ShellPolardbxHelper {
                 }
             }
         } catch (Exception ex) {
-            JulLog.debug("Init polardb view primary key failed: {}", ex.getMessage());
+            JulLog.debug("Init polardbx view primary key failed: {}", ex.getMessage());
         }
     }
 
@@ -649,7 +649,7 @@ public class ShellPolardbxHelper {
      * @throws Exception 异常
      */
     public static String showCreateView(Connection connection, String viewName) throws Exception {
-        String sql = "SHOW CREATE VIEW " + DBUtil.wrap(viewName, DBDialect.POLARDB);
+        String sql = "SHOW CREATE VIEW " + DBUtil.wrap(viewName, DBDialect.POLARDBX);
         Statement statement = connection.createStatement();
         // 执行SQL查询并获取结果集
         ResultSet resultSet = statement.executeQuery(sql);

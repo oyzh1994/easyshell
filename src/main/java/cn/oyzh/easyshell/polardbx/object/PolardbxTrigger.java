@@ -19,7 +19,7 @@ public class PolardbxTrigger extends ShellDBTriggerBase implements DBTrigger, Ob
      * 构造触发器
      */
     public PolardbxTrigger() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

@@ -80,13 +80,13 @@ import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
  */
 public class PolardbxDataWorkflowUiIntegrationTest {
 
-    private static final String HOST = property("polardb.host", "POLARDB_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("polardb.port", "POLARDB_PORT", "33308"));
-    private static final String USER = property("polardb.user", "POLARDB_USER", "polardbx_root");
-    private static final String PASSWORD = property("polardb.password", "POLARDB_PASSWORD", "123456");
+    private static final String HOST = property("polardbx.host", "POLARDBX_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("polardbx.port", "POLARDBX_PORT", "33308"));
+    private static final String USER = property("polardbx.user", "POLARDBX_USER", "polardbx_root");
+    private static final String PASSWORD = property("polardbx.password", "POLARDBX_PASSWORD", "123456");
 
-    private static final String DATABASE = "easyshell_polardb_ui_it";
-    private static final String TARGET_DATABASE = "easyshell_polardb_ui_it_t";
+    private static final String DATABASE = "easyshell_polardbx_ui_it";
+    private static final String TARGET_DATABASE = "easyshell_polardbx_ui_it_t";
     private static final String TABLE = "t_order";
     private static final String VIEW = "v_order";
 
@@ -108,7 +108,7 @@ public class PolardbxDataWorkflowUiIntegrationTest {
         } catch (ClassNotFoundException ignored) {
         }
         ShellPolardbxColumnUtil.init();
-        workDirectory = Files.createTempDirectory("easyshell-polardb-ui-");
+        workDirectory = Files.createTempDirectory("easyshell-polardbx-ui-");
         client = openClient();
         adapter = ShellDataAdapters.of(client);
         assertNotNull("PolarDB-X data adapter is not registered", adapter);
@@ -148,7 +148,7 @@ public class PolardbxDataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveDatabase() {
-        assertEquals(DBDialect.POLARDB, adapter.getDialect());
+        assertEquals(DBDialect.POLARDBX, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.EVENT));
         assertFalse("PolarDB-X has no sequence", capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));
@@ -849,15 +849,15 @@ public class PolardbxDataWorkflowUiIntegrationTest {
      */
     private static ShellPolardbxClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
-        connect.setName("polardb-ui-it");
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setName("polardbx-ui-it");
+        connect.setType(ShellPrototype.POLARDBX);
         connect.setHost(HOST + ":" + PORT);
         connect.setUser(USER);
         connect.setPassword(PASSWORD);
         connect.setSSLMode(false);
-        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        connect.setConnectTimeOut(Integer.getInteger("polardbx.timeout", 300));
         ShellPolardbxClient shellClient = new ShellPolardbxClient(connect);
-        shellClient.start(Integer.getInteger("polardb.timeout", 300) * 1000);
+        shellClient.start(Integer.getInteger("polardbx.timeout", 300) * 1000);
         if (!shellClient.isConnected()) {
             throw new IllegalStateException("PolarDB-X client is not connected");
         }

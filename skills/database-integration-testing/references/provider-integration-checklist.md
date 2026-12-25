@@ -97,5 +97,5 @@ PolarDB-X 是分布式代理，目录与 DDL 支持存在自身限制。Detect i
   `[B@...`;
 - Docker image `polardbx/polardb-x:2.x` (test fixture currently 2.4.2): CN listens on 8527 (`polardbx_root/123456`);
   GMS on 4886; DDL is very slow (30 s to minutes) so live tests need timeouts >= 300 s
-  via `-Dpolardb.timeout`, and both `Client.connectTimeOut` and `client.start(ms)` must
+  via `-Dpolardbx.timeout`, and both `Client.connectTimeOut` and `client.start(ms)` must
   be raised (passing 5000 to `start` overrides it back to a 5 s socket timeout).

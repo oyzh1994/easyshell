@@ -7,7 +7,7 @@ import dev.langchain4j.agent.tool.Tool;
 import java.util.List;
 
 /**
- * LLM tools bound to a polardb connection.
+ * LLM tools bound to a polardbx connection.
  */
 public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxClient> {
 
@@ -17,26 +17,26 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_get_server_version
+     * polardbx_get_server_version
      */
-    @Tool(name = "polardb_get_server_version", value = "Get the PolarDB-X database server version")
+    @Tool(name = "polardbx_get_server_version", value = "Get the PolarDB-X database server version")
     public String getServerVersion() {
         return toolGetServerVersion();
     }
 
     /**
-     * polardb_get_current_scope
+     * polardbx_get_current_scope
      */
-    @Tool(name = "polardb_get_current_scope",
+    @Tool(name = "polardbx_get_current_scope",
             value = "Get the current database and scope used by the bound PolarDB-X connection; omitted database arguments use this scope")
     public String getCurrentScope() {
         return this.toolCurrentScope();
     }
 
     /**
-     * polardb_execute_sql
+     * polardbx_execute_sql
      */
-    @Tool(name = "polardb_execute_sql", value = "Execute SQL on the bound PolarDB-X connection")
+    @Tool(name = "polardbx_execute_sql", value = "Execute SQL on the bound PolarDB-X connection")
     public String executeSql(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "sql", value = "SQL statement") String sql) {
@@ -44,18 +44,18 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_execute_sql_default_database
+     * polardbx_execute_sql_default_database
      */
-    @Tool(name = "polardb_execute_sql_default_database", value = "Execute SQL on the bound PolarDB-X connection")
+    @Tool(name = "polardbx_execute_sql_default_database", value = "Execute SQL on the bound PolarDB-X connection")
     public String executeSql(
             @P(name = "sql", value = "SQL statement") String sql) {
         return toolExecuteSqlDefault(sql);
     }
 
     /**
-     * polardb_execute_sql_raw
+     * polardbx_execute_sql_raw
      */
-    @Tool(name = "polardb_execute_sql_raw", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
+    @Tool(name = "polardbx_execute_sql_raw", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
     public String executeSqlRaw(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "sql", value = "SQL statement") String sql) {
@@ -63,18 +63,18 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_execute_sql_raw_default_database
+     * polardbx_execute_sql_raw_default_database
      */
-    @Tool(name = "polardb_execute_sql_raw_default_database", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
+    @Tool(name = "polardbx_execute_sql_raw_default_database", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
     public String executeSqlRaw(
             @P(name = "sql", value = "SQL statement") String sql) {
         return toolExecuteSqlRawDefault(sql);
     }
 
     /**
-     * polardb_list_databases
+     * polardbx_list_databases
      */
-    @Tool(name = "polardb_list_databases", value = "List PolarDB-X databases on the bound connection")
+    @Tool(name = "polardbx_list_databases", value = "List PolarDB-X databases on the bound connection")
     public String listDatabases(
             @P(name = "filter", value = "Optional case-insensitive database name filter") String filter,
             @P(name = "maxResults", value = "Maximum results, default 200 and capped at 1000") int maxResults) {
@@ -82,9 +82,9 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_list_tables
+     * polardbx_list_tables
      */
-    @Tool(name = "polardb_list_tables", value = "List tables in a PolarDB-X database")
+    @Tool(name = "polardbx_list_tables", value = "List tables in a PolarDB-X database")
     public String listTables(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive table name filter") String filter,
@@ -93,9 +93,9 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_list_views
+     * polardbx_list_views
      */
-    @Tool(name = "polardb_list_views", value = "List views in a PolarDB-X database")
+    @Tool(name = "polardbx_list_views", value = "List views in a PolarDB-X database")
     public String listViews(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "filter", value = "Optional case-insensitive view name filter") String filter,
@@ -104,9 +104,9 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_show_create_table
+     * polardbx_show_create_table
      */
-    @Tool(name = "polardb_show_create_table", value = "Get the CREATE TABLE statement for a PolarDB-X table")
+    @Tool(name = "polardbx_show_create_table", value = "Get the CREATE TABLE statement for a PolarDB-X table")
     public String showCreateTable(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
@@ -114,9 +114,9 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_show_create_view
+     * polardbx_show_create_view
      */
-    @Tool(name = "polardb_show_create_view", value = "Get the CREATE VIEW statement for a PolarDB-X view")
+    @Tool(name = "polardbx_show_create_view", value = "Get the CREATE VIEW statement for a PolarDB-X view")
     public String showCreateView(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "view", value = "View name") String view) {
@@ -124,9 +124,9 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_list_indexes
+     * polardbx_list_indexes
      */
-    @Tool(name = "polardb_list_indexes", value = "List indexes for a PolarDB-X table")
+    @Tool(name = "polardbx_list_indexes", value = "List indexes for a PolarDB-X table")
     public String listIndexes(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "table", value = "Table name") String table) {
@@ -134,9 +134,9 @@ public class ShellPolardbxLLMTools extends AbstractJdbcLLMTools<ShellPolardbxCli
     }
 
     /**
-     * polardb_explain_sql
+     * polardbx_explain_sql
      */
-    @Tool(name = "polardb_explain_sql", value = "Explain a PolarDB-X SQL statement without executing its data changes")
+    @Tool(name = "polardbx_explain_sql", value = "Explain a PolarDB-X SQL statement without executing its data changes")
     public String explainSql(
             @P(name = "database", value = "Optional PolarDB-X database name; omit to use the current database") String database,
             @P(name = "sql", value = "SQL statement to explain") String sql) {

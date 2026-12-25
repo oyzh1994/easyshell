@@ -40,7 +40,7 @@ public final class ShellDataAdapters {
 
     private static final ShellDataAdapter GREATSQL = new GreatsqlDataAdapter();
     private static final ShellDataAdapter OCEANBASE = new OceanbaseDataAdapter();
-    private static final ShellDataAdapter POLARDB = new PolardbxDataAdapter();
+    private static final ShellDataAdapter POLARDBX = new PolardbxDataAdapter();
 
     private static final ShellDataAdapter DAMENG = new DamengDataAdapter();
 
@@ -97,7 +97,7 @@ public final class ShellDataAdapters {
             return OCEANBASE;
         }
         if (client instanceof ShellPolardbxClient) {
-            return POLARDB;
+            return POLARDBX;
         }
         if (client instanceof ShellDamengClient) {
             return DAMENG;
@@ -166,8 +166,8 @@ public final class ShellDataAdapters {
         if (dialect == DBDialect.OCEANBASE) {
             return OCEANBASE;
         }
-        if (dialect == DBDialect.POLARDB) {
-            return POLARDB;
+        if (dialect == DBDialect.POLARDBX) {
+            return POLARDBX;
         }
         if (dialect == DBDialect.DAMENG) {
             return DAMENG;
@@ -252,8 +252,8 @@ public final class ShellDataAdapters {
         if (dialect == DBDialect.OCEANBASE) {
             return ShellPrototype.OCEANBASE;
         }
-        if (dialect == DBDialect.POLARDB) {
-            return ShellPrototype.POLARDB;
+        if (dialect == DBDialect.POLARDBX) {
+            return ShellPrototype.POLARDBX;
         }
         if (dialect == DBDialect.DAMENG) {
             return ShellPrototype.DAMENG;

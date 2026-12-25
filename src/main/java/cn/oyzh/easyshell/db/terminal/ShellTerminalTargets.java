@@ -181,7 +181,7 @@ public final class ShellTerminalTargets {
                     return finish(pane);
                 }
                 // PolarDB-X：数据库终端
-                if (item.getDialect() == DBDialect.POLARDB) {
+                if (item.getDialect() == DBDialect.POLARDBX) {
                     PolardbxTerminalPane pane = new PolardbxTerminalPane();
                     pane.init((ShellPolardbxClient) client, scope);
                     return finish(pane);

@@ -51,7 +51,7 @@ import java.util.List;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
- * polardb数据库节点
+ * polardbx数据库节点
  * <p>
  * 库与模式扁平：库节点自身就是作用域，表、视图、索引、触发器、函数、过程、事件、查询等对象的
  * 增删改查由 {@link ShellDBDatabaseTreeItem} 与 {@code ShellDBScopeTarget} 的模板方法统一提供，
@@ -326,7 +326,7 @@ public class ShellPolardbxDatabaseTreeItem extends ShellDBDatabaseTreeItem<Shell
 //import java.util.List;
 //
 ///**
-// * polardb数据库节点
+// * polardbx数据库节点
 // *
 // * @author oyzh
 // * @since 2025-11-06

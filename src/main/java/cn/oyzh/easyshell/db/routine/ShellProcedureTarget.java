@@ -70,7 +70,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
      */
     default String newProcedureDefinition() {
         return switch (this.getDialect()) {
-            case MYSQL, MARIADB, GREATSQL, OCEANBASE, POLARDB -> """
+            case MYSQL, MARIADB, GREATSQL, OCEANBASE, POLARDBX -> """
                     BEGIN
                         #Routine body goes here...
 
@@ -191,7 +191,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case MARIADB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, MariadbProcedureCreateSqlGenerator.class);
             case GREATSQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, GreatsqlProcedureCreateSqlGenerator.class);
             case OCEANBASE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OceanbaseProcedureCreateSqlGenerator.class);
-            case POLARDB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PolardbxProcedureCreateSqlGenerator.class);
+            case POLARDBX -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PolardbxProcedureCreateSqlGenerator.class);
             case POSTGRESQL -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, PostgresqlProcedureCreateSqlGenerator.class);
             case OPENGAUSS -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, OpenGaussProcedureCreateSqlGenerator.class);
             case KINGBASE -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, KingbaseProcedureCreateSqlGenerator.class);
@@ -216,7 +216,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case MARIADB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, MariadbProcedureAlertSqlGenerator.class);
             case GREATSQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, GreatsqlProcedureAlertSqlGenerator.class);
             case OCEANBASE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OceanbaseProcedureAlertSqlGenerator.class);
-            case POLARDB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PolardbxProcedureAlertSqlGenerator.class);
+            case POLARDBX -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PolardbxProcedureAlertSqlGenerator.class);
             case POSTGRESQL -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, PostgresqlProcedureAlertSqlGenerator.class);
             case OPENGAUSS -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, OpenGaussProcedureAlertSqlGenerator.class);
             case KINGBASE -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, KingbaseProcedureAlertSqlGenerator.class);

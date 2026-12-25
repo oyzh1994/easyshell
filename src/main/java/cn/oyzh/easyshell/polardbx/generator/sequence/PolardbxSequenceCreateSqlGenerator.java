@@ -22,7 +22,7 @@ import java.math.BigInteger;
 public class PolardbxSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
 
     public PolardbxSequenceCreateSqlGenerator() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     @Override

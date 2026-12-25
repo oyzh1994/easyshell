@@ -44,7 +44,7 @@ Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。Microsoft Access 为单
 （经 EasyShell 视图设计页写入 MSysQueries，UCanAccess 不支持 SQL `CREATE VIEW`），触发器/函数/过程/序列/事件/独立类型均省略；
 `init.sql` 面向新建空库执行，重复初始化需删除 `.accdb` 文件或先删表（UCanAccess 的 `DROP TABLE IF EXISTS` 对已存在表清理不彻底）。
 已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
-KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。PolarDB-X 的 compose 通过 `polardb/Dockerfile` 将 `start.sh`、`init.sql` 打入镜像，首次启动自动完成 GMS/CN 初始化并导入 `init.sql`（见 `polardb/docker.txt`）。Apache Derby、SQLite、DuckDB 为嵌入式引擎，无容器。
+KingbaseES / openGauss / OceanBase / TiDB / ClickHouse / QuestDB / Trino / TDengine 的 compose 不挂载本地文件，`init.sql` 在容器就绪后经标准输入或 CLI 导入（见各自 `docker.txt`）。PolarDB-X 的 compose 通过 `polardbx/Dockerfile` 将 `start.sh`、`init.sql` 打入镜像，首次启动自动完成 GMS/CN 初始化并导入 `init.sql`（见 `polardbx/docker.txt`）。Apache Derby、SQLite、DuckDB 为嵌入式引擎，无容器。
 
 所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、DuckDB、SQL Server、DB2、Oracle 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。

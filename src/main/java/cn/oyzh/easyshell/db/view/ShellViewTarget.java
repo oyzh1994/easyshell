@@ -185,7 +185,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case TIDB -> new ShellTidbQueryEditor();
             case GREATSQL -> new ShellGreatsqlQueryEditor();
             case OCEANBASE -> new ShellOceanbaseQueryEditor();
-            case POLARDB -> new ShellPolardbxQueryEditor();
+            case POLARDBX -> new ShellPolardbxQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case OPENGAUSS -> new ShellOpenGaussQueryEditor();
             case KINGBASE -> new ShellKingbaseQueryEditor();
@@ -232,7 +232,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDB -> false;
+            case MYSQL, MARIADB, TIDB, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX -> false;
             default -> true;
         };
     }
@@ -249,7 +249,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case TIDB -> "/tabs/tidb/view/shellTidbViewAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/view/shellGreatsqlViewAdvanced.fxml";
             case OCEANBASE -> "/tabs/oceanbase/view/shellOceanbaseViewAdvanced.fxml";
-            case POLARDB -> "/tabs/polardbx/view/shellPolardbxViewAdvanced.fxml";
+            case POLARDBX -> "/tabs/polardbx/view/shellPolardbxViewAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/view/shellOpenGaussViewAdvanced.fxml";
             case KINGBASE -> "/tabs/kingbase/view/shellKingbaseViewAdvanced.fxml";
@@ -272,7 +272,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case TIDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, TidbViewCreateSqlGenerator.class);
             case GREATSQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, GreatsqlViewCreateSqlGenerator.class);
             case OCEANBASE -> DBViewCreateSqlGenerator.generateSqlSingle(param, OceanbaseViewCreateSqlGenerator.class);
-            case POLARDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, PolardbxViewCreateSqlGenerator.class);
+            case POLARDBX -> DBViewCreateSqlGenerator.generateSqlSingle(param, PolardbxViewCreateSqlGenerator.class);
             case POSTGRESQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, PostgresqlViewCreateSqlGenerator.class);
             case OPENGAUSS -> DBViewCreateSqlGenerator.generateSqlSingle(param, OpenGaussViewCreateSqlGenerator.class);
             case KINGBASE -> DBViewCreateSqlGenerator.generateSqlSingle(param, KingbaseViewCreateSqlGenerator.class);
@@ -303,7 +303,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case TIDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, TidbViewAlertSqlGenerator.class);
             case GREATSQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, GreatsqlViewAlertSqlGenerator.class);
             case OCEANBASE -> DBViewAlertSqlGenerator.generateSqlSingle(param, OceanbaseViewAlertSqlGenerator.class);
-            case POLARDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, PolardbxViewAlertSqlGenerator.class);
+            case POLARDBX -> DBViewAlertSqlGenerator.generateSqlSingle(param, PolardbxViewAlertSqlGenerator.class);
             case POSTGRESQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, PostgresqlViewAlertSqlGenerator.class);
             case OPENGAUSS -> DBViewAlertSqlGenerator.generateSqlSingle(param, OpenGaussViewAlertSqlGenerator.class);
             case KINGBASE -> DBViewAlertSqlGenerator.generateSqlSingle(param, KingbaseViewAlertSqlGenerator.class);

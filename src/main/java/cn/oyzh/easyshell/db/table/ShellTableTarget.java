@@ -284,7 +284,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case TIDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, TidbTableCreateSqlGenerator.class);
             case GREATSQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, GreatsqlTableCreateSqlGenerator.class);
             case OCEANBASE -> DBTableCreateSqlGenerator.generateSqlSingle(param, OceanbaseTableCreateSqlGenerator.class);
-            case POLARDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, PolardbxTableCreateSqlGenerator.class);
+            case POLARDBX -> DBTableCreateSqlGenerator.generateSqlSingle(param, PolardbxTableCreateSqlGenerator.class);
             case POSTGRESQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
             case OPENGAUSS -> DBTableCreateSqlGenerator.generateSqlSingle(param, OpenGaussTableCreateSqlGenerator.class);
             case KINGBASE -> DBTableCreateSqlGenerator.generateSqlSingle(param, KingbaseTableCreateSqlGenerator.class);
@@ -313,7 +313,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case TIDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, TidbTableAlertSqlGenerator.class);
             case GREATSQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, GreatsqlTableAlertSqlGenerator.class);
             case OCEANBASE -> DBTableAlertSqlGenerator.generateSqlSingle(param, OceanbaseTableAlertSqlGenerator.class);
-            case POLARDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, PolardbxTableAlertSqlGenerator.class);
+            case POLARDBX -> DBTableAlertSqlGenerator.generateSqlSingle(param, PolardbxTableAlertSqlGenerator.class);
             case POSTGRESQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
             case OPENGAUSS -> DBTableAlertSqlGenerator.generateSqlSingle(param, OpenGaussTableAlertSqlGenerator.class);
             case KINGBASE -> DBTableAlertSqlGenerator.generateSqlSingle(param, KingbaseTableAlertSqlGenerator.class);
@@ -381,7 +381,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean showIndexType() {
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB
-                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.H2;
     }
 
@@ -393,7 +393,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean showIndexMethod() {
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB
-                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.OPENGAUSS || dialect == DBDialect.KINGBASE || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
                 || dialect == DBDialect.DAMENG;
@@ -411,7 +411,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean showIndexComment() {
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB
-                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDB;
+                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX;
     }
 
     /**

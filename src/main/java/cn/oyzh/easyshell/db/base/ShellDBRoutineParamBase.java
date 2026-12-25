@@ -94,7 +94,7 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
         return dialect == DBDialect.MYSQL
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
-                || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.SQLSERVER;
     }
 

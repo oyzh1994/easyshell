@@ -58,7 +58,7 @@ public class ShellPolardbxQueryEditor extends ShellQueryEditor {
         super.initNode();
         this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
 //        this.setFormatType(EditorFormatType.SQL);
-        this.setDialect(DBDialect.POLARDB);
+        this.setDialect(DBDialect.POLARDBX);
     }
 
 //    @Override

@@ -56,18 +56,18 @@ public class ShellPolardbxTableOptionsController implements ShellDBTableOptions 
         this.tableCharset.init(client);
         if (newData) {
             this.tableEngine.select("innoDB");
-        } else if (table instanceof PolardbxTable polardb) {
-            this.tableEngine.select(polardb.getEngine());
-            this.tableCharset.select(polardb.getCharset());
-            this.tableCollation.init(polardb.getCharset(), client);
-            this.tableCollation.select(polardb.getCollation());
-            if (polardb.isInnoDB()) {
+        } else if (table instanceof PolardbxTable polardbx) {
+            this.tableEngine.select(polardbx.getEngine());
+            this.tableCharset.select(polardbx.getCharset());
+            this.tableCollation.init(polardbx.getCharset(), client);
+            this.tableCollation.select(polardbx.getCollation());
+            if (polardbx.isInnoDB()) {
                 this.tableRowFormatBox.display();
-                this.tableRowFormat.select(polardb.getRowFormat());
+                this.tableRowFormat.select(polardbx.getRowFormat());
             }
-            if (polardb.hasAutoIncrement()) {
+            if (polardbx.hasAutoIncrement()) {
                 this.tableAutoIncrementBox.display();
-                this.tableAutoIncrement.setValue(polardb.getAutoIncrement());
+                this.tableAutoIncrement.setValue(polardbx.getAutoIncrement());
             }
         }
         if (!this.bound) {
@@ -91,31 +91,31 @@ public class ShellPolardbxTableOptionsController implements ShellDBTableOptions 
 
     @Override
     public void apply(DBTable table) {
-        if (!(table instanceof PolardbxTable polardb)) {
+        if (!(table instanceof PolardbxTable polardbx)) {
             return;
         }
         String engine = this.tableEngine.getSelectedItem();
-        if (!StringUtil.equalsIgnoreCase(engine, polardb.getEngine())) {
-            polardb.setEngine(engine);
+        if (!StringUtil.equalsIgnoreCase(engine, polardbx.getEngine())) {
+            polardbx.setEngine(engine);
         }
         String charset = this.tableCharset.getSelectedItem();
-        if (!StringUtil.equalsIgnoreCase(charset, polardb.getCharset())) {
-            polardb.setCharset(charset);
+        if (!StringUtil.equalsIgnoreCase(charset, polardbx.getCharset())) {
+            polardbx.setCharset(charset);
         }
         String collation = this.tableCollation.getSelectedItem();
-        if (!StringUtil.equalsIgnoreCase(collation, polardb.getCollation())) {
-            polardb.setCollation(collation);
+        if (!StringUtil.equalsIgnoreCase(collation, polardbx.getCollation())) {
+            polardbx.setCollation(collation);
         }
         if (this.tableRowFormatBox.isVisible()) {
             String rowFormat = this.tableRowFormat.getValue();
-            if (!StringUtil.equalsIgnoreCase(rowFormat, polardb.getRowFormat())) {
-                polardb.setRowFormat(rowFormat);
+            if (!StringUtil.equalsIgnoreCase(rowFormat, polardbx.getRowFormat())) {
+                polardbx.setRowFormat(rowFormat);
             }
         }
         if (this.tableAutoIncrementBox.isVisible()) {
             Long autoIncrement = this.tableAutoIncrement.getLongValue();
-            if (!Objects.equals(autoIncrement, polardb.getAutoIncrement())) {
-                polardb.setAutoIncrement(autoIncrement);
+            if (!Objects.equals(autoIncrement, polardbx.getAutoIncrement())) {
+                polardbx.setAutoIncrement(autoIncrement);
             }
         }
     }

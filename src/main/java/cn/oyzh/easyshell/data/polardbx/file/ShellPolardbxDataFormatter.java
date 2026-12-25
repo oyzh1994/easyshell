@@ -27,7 +27,7 @@ public class ShellPolardbxDataFormatter extends ShellDBDataFormatter {
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     @Override
@@ -135,6 +135,6 @@ public class ShellPolardbxDataFormatter extends ShellDBDataFormatter {
         //        if (column.supportEnum()) {
         //            return "'" + value + "'";
         //        }
-        return DBUtil.wrapData(value, DBDialect.POLARDB);
+        return DBUtil.wrapData(value, DBDialect.POLARDBX);
     }
 }

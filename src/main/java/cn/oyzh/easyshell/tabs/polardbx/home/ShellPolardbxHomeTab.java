@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.polardbx.home;
 
-import cn.oyzh.fx.plus.gui.svg.glyph.database.PolarDBSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.PolardbxSVGGlyph;
 import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.i18n.I18nHelper;
@@ -26,9 +26,9 @@ public class ShellPolardbxHomeTab extends RichTab {
 
     @Override
     public void flushGraphic() {
-        PolarDBSVGGlyph graphic = (PolarDBSVGGlyph) this.getGraphic();
+        PolardbxSVGGlyph graphic = (PolardbxSVGGlyph) this.getGraphic();
         if (graphic == null) {
-            graphic = new PolarDBSVGGlyph();
+            graphic = new PolardbxSVGGlyph();
             graphic.setCursor(Cursor.DEFAULT);
             this.setGraphic(graphic);
         }

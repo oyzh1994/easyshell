@@ -37,7 +37,7 @@ public class PolardbxRecordDriver implements RecordDriver {
         this.database = database;
         // PolarDB-X 不支持 SET GLOBAL sql_mode 且连接不固定，ANSI_QUOTES 无法生效；
         // 场景 SQL 中双引号包裹的标识符由执行器统一转换为反引号
-        this.db = new SimpleLiveDbDriver("polardb-live", DBDialect.POLARDB, client, database, null, "\"",
+        this.db = new SimpleLiveDbDriver("polardbx-live", DBDialect.POLARDBX, client, database, null, "\"",
                 sql -> client.executeSql(database, null, toBacktickQuotes(sql)));
     }
 
@@ -48,7 +48,7 @@ public class PolardbxRecordDriver implements RecordDriver {
 
     @Override
     public String id() {
-        return "polardb-live";
+        return "polardbx-live";
     }
 
     private void ensureTree() {

@@ -70,11 +70,11 @@ import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
  */
 public class PolardbxClientContractIntegrationTest {
 
-    private static final String HOST = property("polardb.host", "POLARDB_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("polardb.port", "POLARDB_PORT", "33308"));
-    private static final String USER = property("polardb.user", "POLARDB_USER", "polardbx_root");
-    private static final String PASSWORD = property("polardb.password", "POLARDB_PASSWORD", "123456");
-    private static final String DATABASE = "easyshell_polardb_contract_it";
+    private static final String HOST = property("polardbx.host", "POLARDBX_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("polardbx.port", "POLARDBX_PORT", "33308"));
+    private static final String USER = property("polardbx.user", "POLARDBX_USER", "polardbx_root");
+    private static final String PASSWORD = property("polardbx.password", "POLARDBX_PASSWORD", "123456");
+    private static final String DATABASE = "easyshell_polardbx_contract_it";
 
     private static ShellPolardbxClient client;
 
@@ -542,14 +542,14 @@ public class PolardbxClientContractIntegrationTest {
      */
     private static ShellPolardbxClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setType(ShellPrototype.POLARDBX);
         connect.setHost(HOST + ":" + PORT);
         connect.setUser(USER);
         connect.setPassword(PASSWORD);
         connect.setSSLMode(false);
-        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        connect.setConnectTimeOut(Integer.getInteger("polardbx.timeout", 300));
         ShellPolardbxClient shellClient = new ShellPolardbxClient(connect);
-        shellClient.start(Integer.getInteger("polardb.timeout", 300) * 1000);
+        shellClient.start(Integer.getInteger("polardbx.timeout", 300) * 1000);
         assertTrue(shellClient.isConnected());
         return shellClient;
     }

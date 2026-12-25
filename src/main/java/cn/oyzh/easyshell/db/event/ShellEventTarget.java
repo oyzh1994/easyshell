@@ -102,7 +102,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
             case GREATSQL -> new ShellGreatsqlQueryEditor();
-            case POLARDB -> new ShellPolardbxQueryEditor();
+            case POLARDBX -> new ShellPolardbxQueryEditor();
             default -> null;
         };
     }
@@ -175,7 +175,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
             case MYSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, MysqlEventCreateSqlGenerator.class);
             case MARIADB -> DBEventCreateSqlGenerator.generateSqlSingle(param, MariadbEventCreateSqlGenerator.class);
             case GREATSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, GreatsqlEventCreateSqlGenerator.class);
-            case POLARDB -> DBEventCreateSqlGenerator.generateSqlSingle(param, PolardbxEventCreateSqlGenerator.class);
+            case POLARDBX -> DBEventCreateSqlGenerator.generateSqlSingle(param, PolardbxEventCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event create preview is not supported by " + this.getDialect());
         };
     }
@@ -191,7 +191,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
             case MYSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, MysqlEventAlertSqlGenerator.class);
             case MARIADB -> DBEventAlertSqlGenerator.generateSqlSingle(param, MariadbEventAlertSqlGenerator.class);
             case GREATSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, GreatsqlEventAlertSqlGenerator.class);
-            case POLARDB -> DBEventAlertSqlGenerator.generateSqlSingle(param, PolardbxEventAlertSqlGenerator.class);
+            case POLARDBX -> DBEventAlertSqlGenerator.generateSqlSingle(param, PolardbxEventAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event alert preview is not supported by " + this.getDialect());
         };
     }

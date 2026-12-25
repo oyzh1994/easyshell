@@ -131,7 +131,7 @@ public class ShellPrototype {
     /**
      * PolarDB-X连接类型
      */
-    public static final String POLARDB = "Polardb";
+    public static final String POLARDBX = "Polardbx";
 
     /**
      * SQLite 连接类型

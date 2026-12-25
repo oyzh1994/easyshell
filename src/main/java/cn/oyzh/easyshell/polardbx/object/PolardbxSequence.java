@@ -40,7 +40,7 @@ public class PolardbxSequence extends DBObject implements DBSequence {
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     /**

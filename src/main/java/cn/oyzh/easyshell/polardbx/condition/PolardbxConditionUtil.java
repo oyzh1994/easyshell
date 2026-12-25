@@ -32,34 +32,34 @@ public class PolardbxConditionUtil {
      * 确保条件初始化器已注册
      */
     public static void ensureRegistered() {
-        DBConditionManager.registerInitializer(DBDialect.POLARDB, PolardbxConditionUtil::init);
+        DBConditionManager.registerInitializer(DBDialect.POLARDBX, PolardbxConditionUtil::init);
     }
 
     /**
      * 初始化
      */
     public static void init() {
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBContainsCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotContainsCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBEqCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotEqCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBGtCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBGtEqCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBLtEqCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBLtCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNullCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotNullCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBEmptyCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotEmptyCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBInListCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotInListCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBBetweenCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotBetweenCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBStartWithCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotStartWithCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBEndWithCondition.of(DBDialect.POLARDB));
-        //DBConditionManager.putCondition(DBDialect.POLARDB, DBNotEndWithCondition.of(DBDialect.POLARDB));
-        DBConditionUtil.init(DBDialect.POLARDB);
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBContainsCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotContainsCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBEqCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotEqCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBGtCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBGtEqCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBLtEqCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBLtCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNullCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotNullCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBEmptyCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotEmptyCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBInListCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotInListCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBBetweenCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotBetweenCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBStartWithCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotStartWithCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBEndWithCondition.of(DBDialect.POLARDBX));
+        //DBConditionManager.putCondition(DBDialect.POLARDBX, DBNotEndWithCondition.of(DBDialect.POLARDBX));
+        DBConditionUtil.init(DBDialect.POLARDBX);
     }
 
 //    /**
@@ -78,7 +78,7 @@ public class PolardbxConditionUtil {
 //            PolardbxRecordFilter filter = filters.get(i);
 //            String condition = filter.condition();
 //            if (StringUtil.isNotBlank(condition)) {
-//                conditions.append(DBUtil.wrap(filter.column(), DBDialect.POLARDB))
+//                conditions.append(DBUtil.wrap(filter.column(), DBDialect.POLARDBX))
 //                        .append(" ")
 //                        .append(condition)
 //                        .append(" ");
@@ -118,7 +118,7 @@ public class PolardbxConditionUtil {
      * @return 节点
      */
     public static List<Node> generateNode(PolardbxColumn column, DBCondition condition) {
-        condition = condition == null ? DBConditionManager.conditions(DBDialect.POLARDB).getFirst() : condition;
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.POLARDBX).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

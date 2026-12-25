@@ -105,7 +105,7 @@ public class PolardbxRecordFilter extends DBRecordFilter {
      */
     public DBConditionComboBox getConditionControl() {
         PolardbxConditionUtil.ensureRegistered();
-        DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.POLARDB);
+        DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.POLARDBX);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             this.condition = newValue;
             this.updateValueControl();

@@ -17,7 +17,7 @@ public class PolardbxEvent extends DBObject implements DBEvent, ObjectCopier<Pol
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     @Override

@@ -77,7 +77,7 @@ public class PolardbxTerminalPane extends DBTerminalPane {
     /**
      * 终端名称
      */
-    public static final String TERMINAL_NAME = "polardb";
+    public static final String TERMINAL_NAME = "polardbx";
 
     static {
         TerminalManager.setLoadHandler(TERMINAL_NAME, PolardbxTerminalManager::registerHandlers);

@@ -152,7 +152,7 @@ public class DatabaseSchemaDialogMatrixTest {
             connect.setUser("tester");
             DBClient client = (DBClient) constructor.newInstance(connect);
             String dialect = clz.getSimpleName().replace("Shell", "").replace("Client", "");
-            boolean mysqlFamily = List.of("Mysql", "Mariadb", "Greatsql", "Tidb", "Oceanbase", "Polardb").contains(dialect);
+            boolean mysqlFamily = List.of("Mysql", "Mariadb", "Greatsql", "Tidb", "Oceanbase", "Polardbx").contains(dialect);
             boolean pgFamily = List.of("Postgresql", "Kingbase", "OpenGauss").contains(dialect);
             boolean db2 = "Db2".equals(dialect);
             boolean oracle = "Oracle".equals(dialect);

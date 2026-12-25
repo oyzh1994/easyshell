@@ -21,7 +21,7 @@ import java.util.Objects;
 public class PolardbxRoutineParam extends ShellDBRoutineParamBase {
 
     public PolardbxRoutineParam() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     // 函数参数模式由基类按方言判断，不再沿用「函数参数只能 IN」的旧假设。
@@ -44,36 +44,36 @@ public class PolardbxRoutineParam extends ShellDBRoutineParamBase {
             definition += this.getMode() + " ";
         }
         if (StringUtil.isNotBlank(this.getName())) {
-            definition += DBUtil.wrap(this.getName(), DBDialect.POLARDB);
+            definition += DBUtil.wrap(this.getName(), DBDialect.POLARDBX);
         }
         definition += " " + this.getType();
         definition += " (";
         // 与建表列一致：字符串/二进制类型未填长度时回退推荐长度，
         // 否则会生成 PolarDB-X 不接受的 VARCHAR（无长度）参数定义。
         Integer size = this.getSize();
-        if (size == null && DBColumnFieldManager.supportSize(DBDialect.POLARDB, this.getType())
-                && (DBColumnFieldManager.supportString(DBDialect.POLARDB, this.getType())
-                || DBColumnFieldManager.supportBinary(DBDialect.POLARDB, this.getType()))) {
-            size = DBColumnFieldManager.suggestSize(DBDialect.POLARDB, this.getType());
+        if (size == null && DBColumnFieldManager.supportSize(DBDialect.POLARDBX, this.getType())
+                && (DBColumnFieldManager.supportString(DBDialect.POLARDBX, this.getType())
+                || DBColumnFieldManager.supportBinary(DBDialect.POLARDBX, this.getType()))) {
+            size = DBColumnFieldManager.suggestSize(DBDialect.POLARDBX, this.getType());
         }
-        if (DBColumnFieldManager.supportSize(DBDialect.POLARDB, this.getType()) && size != null) {
+        if (DBColumnFieldManager.supportSize(DBDialect.POLARDBX, this.getType()) && size != null) {
             definition += size;
-            if (DBColumnFieldManager.supportDigits(DBDialect.POLARDB, this.getType()) && this.getDigits() != null) {
+            if (DBColumnFieldManager.supportDigits(DBDialect.POLARDBX, this.getType()) && this.getDigits() != null) {
                 definition += "," + this.getDigits();
             }
         }
-        if (DBColumnFieldManager.supportValue(DBDialect.POLARDB, this.getType()) && this.getValue() != null) {
+        if (DBColumnFieldManager.supportValue(DBDialect.POLARDBX, this.getType()) && this.getValue() != null) {
             definition += this.getValue();
         }
         definition += ")";
         definition = definition.replaceFirst("\\(\\)", "");
         // 字符集、排序：按例程参数语法使用 CHARACTER SET/COLLATE 字符串字面量。
-        if (DBColumnFieldManager.supportCharset(DBDialect.POLARDB, this.getType())) {
+        if (DBColumnFieldManager.supportCharset(DBDialect.POLARDBX, this.getType())) {
             if (StringUtil.isNotBlank(this.getCharset())) {
-                definition += " CHARACTER SET " + DBUtil.wrapString(this.getCharset(), DBDialect.POLARDB);
+                definition += " CHARACTER SET " + DBUtil.wrapString(this.getCharset(), DBDialect.POLARDBX);
             }
             if (StringUtil.isNotBlank(this.getCollation())) {
-                definition += " COLLATE " + DBUtil.wrapString(this.getCollation(), DBDialect.POLARDB);
+                definition += " COLLATE " + DBUtil.wrapString(this.getCollation(), DBDialect.POLARDBX);
             }
         }
         return definition;

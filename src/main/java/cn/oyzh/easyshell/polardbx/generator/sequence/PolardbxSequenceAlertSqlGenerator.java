@@ -22,7 +22,7 @@ import java.util.Objects;
 public class PolardbxSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerator {
 
     public PolardbxSequenceAlertSqlGenerator() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     @Override

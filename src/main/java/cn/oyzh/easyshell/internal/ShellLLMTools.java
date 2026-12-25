@@ -898,7 +898,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, greatsql, oceanbase, polardb, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
+            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, greatsql, oceanbase, polardbx, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -1242,7 +1242,7 @@ public class ShellLLMTools implements LLMTools {
                 .append(this.packageVersion("org.mariadb.jdbc.Driver")).append('\n');
         result.append("oceanbase: type=SQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("com.oceanbase.jdbc.Driver")).append('\n');
-        result.append("polardb: type=SQL | liveVersionAvailable=true | driverVersion=")
+        result.append("polardbx: type=SQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("com.mysql.cj.conf.PropertyDefinitions")).append('\n');
         result.append("dameng: type=SQL | liveVersionAvailable=true | driverVersion=")
                 .append(this.packageVersion("dm.jdbc.driver.DmDriver")).append('\n');
@@ -2186,7 +2186,7 @@ public class ShellLLMTools implements LLMTools {
             case "mysql" -> "mysql";
             case "maria", "mariadb" -> "mariadb";
             case "ob", "oceanbase" -> "oceanbase";
-            case "polardb", "polar", "polardb-mysql", "polardbx", "polardbx-jdbc" -> "polardb";
+            case "polardb", "polar", "polardb-mysql", "polardbx", "polardbx-jdbc" -> "polardbx";
             case "dm", "dameng" -> "dameng";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
@@ -2417,8 +2417,8 @@ public class ShellLLMTools implements LLMTools {
             if (client instanceof ShellOceanbaseClient oceanbaseClient) {
                 return oceanbaseClient.selectVersion();
             }
-            if (client instanceof ShellPolardbxClient polardbClient) {
-                return polardbClient.selectVersion();
+            if (client instanceof ShellPolardbxClient polardbxClient) {
+                return polardbxClient.selectVersion();
             }
             if (client instanceof ShellDamengClient damengClient) {
                 return damengClient.selectVersion();

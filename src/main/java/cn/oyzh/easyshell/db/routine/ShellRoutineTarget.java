@@ -67,7 +67,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
             case MARIADB -> new ShellMariadbQueryEditor();
             case GREATSQL -> new ShellGreatsqlQueryEditor();
             case OCEANBASE -> new ShellOceanbaseQueryEditor();
-            case POLARDB -> new ShellPolardbxQueryEditor();
+            case POLARDBX -> new ShellPolardbxQueryEditor();
             case POSTGRESQL -> new ShellPostgresqlQueryEditor();
             case OPENGAUSS -> new ShellOpenGaussQueryEditor();
             case KINGBASE -> new ShellKingbaseQueryEditor();
@@ -131,7 +131,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
     default boolean supportRoutineComment() {
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDB;
+                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX;
     }
 
     /**
@@ -142,7 +142,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
     default boolean showCharsetColumns() {
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDB;
+                || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX;
     }
 
     /**

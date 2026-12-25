@@ -82,7 +82,7 @@ public class ShellPolardbxDataTransportHandler extends DBDataTransportHandler<St
      * 构造 Polardbx数据传输处理器
      */
     public ShellPolardbxDataTransportHandler() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     @Override

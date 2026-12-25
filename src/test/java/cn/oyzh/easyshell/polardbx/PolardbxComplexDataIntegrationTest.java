@@ -53,12 +53,12 @@ import static org.junit.Assert.assertTrue;
  */
 public class PolardbxComplexDataIntegrationTest {
 
-    private static final String HOST = property("polardb.host", "POLARDB_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("polardb.port", "POLARDB_PORT", "33308"));
-    private static final String USER = property("polardb.user", "POLARDB_USER", "polardbx_root");
-    private static final String PASSWORD = property("polardb.password", "POLARDB_PASSWORD", "123456");
-    private static final String SOURCE_DB = "easyshell_polardb_complex_it";
-    private static final String TARGET_DB = "easyshell_polardb_complex_target";
+    private static final String HOST = property("polardbx.host", "POLARDBX_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("polardbx.port", "POLARDBX_PORT", "33308"));
+    private static final String USER = property("polardbx.user", "POLARDBX_USER", "polardbx_root");
+    private static final String PASSWORD = property("polardbx.password", "POLARDBX_PASSWORD", "123456");
+    private static final String SOURCE_DB = "easyshell_polardbx_complex_it";
+    private static final String TARGET_DB = "easyshell_polardbx_complex_target";
     private static final String TABLE = "complex_types";
 
     private static final String CREATE_TABLE = """
@@ -131,7 +131,7 @@ public class PolardbxComplexDataIntegrationTest {
         Assume.assumeFalse("PolarDB-X 不支持生成列表达式回读", sourceClient.isPolardbxServer());
         recreateDatabase(sourceClient, SOURCE_DB);
         recreateDatabase(targetClient, TARGET_DB);
-        workDirectory = Files.createTempDirectory("easyshell-polardb-complex-");
+        workDirectory = Files.createTempDirectory("easyshell-polardbx-complex-");
     }
 
     /**
@@ -691,14 +691,14 @@ public class PolardbxComplexDataIntegrationTest {
      */
     private static ShellPolardbxClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setType(ShellPrototype.POLARDBX);
         connect.setHost(HOST + ":" + PORT);
         connect.setUser(USER);
         connect.setPassword(PASSWORD);
         connect.setSSLMode(false);
-        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        connect.setConnectTimeOut(Integer.getInteger("polardbx.timeout", 300));
         ShellPolardbxClient client = new ShellPolardbxClient(connect);
-        client.start(Integer.getInteger("polardb.timeout", 300) * 1000);
+        client.start(Integer.getInteger("polardbx.timeout", 300) * 1000);
         assertTrue(client.isConnected());
         return client;
     }
@@ -711,10 +711,10 @@ public class PolardbxComplexDataIntegrationTest {
      */
     private static void recreateDatabase(ShellPolardbxClient client, String database) {
         dropDatabase(client, database);
-        PolardbxDatabase polardbDatabase = new PolardbxDatabase();
-        polardbDatabase.setName(database);
-        polardbDatabase.setCharset("utf8mb4");
-        client.createDatabase(polardbDatabase);
+        PolardbxDatabase polardbxDatabase = new PolardbxDatabase();
+        polardbxDatabase.setName(database);
+        polardbxDatabase.setCharset("utf8mb4");
+        client.createDatabase(polardbxDatabase);
     }
 
     /**

@@ -91,7 +91,7 @@ public class ShellPolardbxDataImportHelper {
             if (StringUtil.startWithIgnoreCase(text.strip(), "ST_GEOMFROMTEXT(")) {
                 return text;
             }
-            return "ST_GeomFromText(" + DBUtil.wrapString(text, DBDialect.POLARDB) + ")";
+            return "ST_GeomFromText(" + DBUtil.wrapString(text, DBDialect.POLARDBX) + ")";
         }
         if (column.supportBit()) {
             String bits = text.strip();
@@ -116,7 +116,7 @@ public class ShellPolardbxDataImportHelper {
             return "0x" + HexUtil.bytesToHex(text.getBytes(java.nio.charset.StandardCharsets.UTF_8), false);
         }
         if (column.supportJson()) {
-            return DBUtil.wrapString(DBDataUtil.normalizeJson(text), DBDialect.POLARDB);
+            return DBUtil.wrapString(DBDataUtil.normalizeJson(text), DBDialect.POLARDBX);
         }
         if (column.isYearType() && text.matches("\\d{4}.*")) {
             return text.substring(0, 4);
@@ -127,7 +127,7 @@ public class ShellPolardbxDataImportHelper {
                 && StringUtil.equalsIgnoreCase(column.getType(), "TINYINT")))) {
             return Boolean.parseBoolean(text) ? "1" : "0";
         }
-        return DBUtil.wrapString(text, DBDialect.POLARDB);
+        return DBUtil.wrapString(text, DBDialect.POLARDBX);
     }
 
     /**
@@ -143,13 +143,13 @@ public class ShellPolardbxDataImportHelper {
         List<String> insertSql = new ArrayList<>();
         for (PolardbxRecord record : records) {
             StringBuilder sql = new StringBuilder("INSERT INTO ");
-            sql.append(DBUtil.wrap(columns.tableName(), DBDialect.POLARDB));
+            sql.append(DBUtil.wrap(columns.tableName(), DBDialect.POLARDBX));
             sql.append("(");
             for (PolardbxColumn column : columns) {
                 if (column.isGenerated()) {
                     continue;
                 }
-                sql.append(DBUtil.wrap(column.getName(), DBDialect.POLARDB)).append(", ");
+                sql.append(DBUtil.wrap(column.getName(), DBDialect.POLARDBX)).append(", ");
             }
             sql.deleteCharAt(sql.length() - 2);
             sql.append(") VALUES (");
@@ -160,7 +160,7 @@ public class ShellPolardbxDataImportHelper {
                 Object val = record.getValue(column.getName());
                 if (!(val instanceof CharSequence text && text.isEmpty()
                         && (column.supportString() || column.supportText()))) {
-                    val = DBUtil.unwrapData(val, DBDialect.POLARDB);
+                    val = DBUtil.unwrapData(val, DBDialect.POLARDBX);
                 }
                 sql.append(toSqlLiteral(column, val, config)).append(", ");
             }

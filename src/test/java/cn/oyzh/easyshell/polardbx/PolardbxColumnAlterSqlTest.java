@@ -30,7 +30,7 @@ public class PolardbxColumnAlterSqlTest {
      */
     @BeforeClass
     public static void initFields() {
-        DBColumnFieldManager.registerInitializer(DBDialect.POLARDB, ShellPolardbxColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.POLARDBX, ShellPolardbxColumnUtil::init);
     }
 
     /**

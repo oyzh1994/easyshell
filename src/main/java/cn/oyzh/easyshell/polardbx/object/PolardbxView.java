@@ -22,7 +22,7 @@ public class PolardbxView extends DBObject implements DBView, ObjectCopier<Polar
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     /**

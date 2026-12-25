@@ -43,7 +43,7 @@ public class PolardbxDataAdapter implements ShellDataAdapter {
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     @Override

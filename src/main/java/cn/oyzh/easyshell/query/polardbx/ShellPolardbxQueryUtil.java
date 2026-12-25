@@ -211,7 +211,7 @@ public class ShellPolardbxQueryUtil {
                 index.databases().addAll(databases);
                 index.setDatabasesLoaded(true);
             } catch (Exception ex) {
-                logRefreshError("Refresh polardb database query index failed", client, ex);
+                logRefreshError("Refresh polardbx database query index failed", client, ex);
             }
         });
     }
@@ -252,7 +252,7 @@ public class ShellPolardbxQueryUtil {
                 index.tables(database).clear();
                 index.tables(database).addAll(tables);
             } catch (Exception ex) {
-                logRefreshError("Refresh polardb table query index failed", client, ex);
+                logRefreshError("Refresh polardbx table query index failed", client, ex);
             }
         });
     }
@@ -278,7 +278,7 @@ public class ShellPolardbxQueryUtil {
                 index.views(database).clear();
                 index.views(database).addAll(views);
             } catch (Exception ex) {
-                logRefreshError("Refresh polardb view query index failed", client, ex);
+                logRefreshError("Refresh polardbx view query index failed", client, ex);
             }
         });
     }
@@ -304,7 +304,7 @@ public class ShellPolardbxQueryUtil {
                 index.functions(database).clear();
                 index.functions(database).addAll(functions);
             } catch (Exception ex) {
-                logRefreshError("Refresh polardb function query index failed", client, ex);
+                logRefreshError("Refresh polardbx function query index failed", client, ex);
             }
         });
     }
@@ -330,7 +330,7 @@ public class ShellPolardbxQueryUtil {
                 index.procedures(database).clear();
                 index.procedures(database).addAll(procedures);
             } catch (Exception ex) {
-                logRefreshError("Refresh polardb procedure query index failed", client, ex);
+                logRefreshError("Refresh polardbx procedure query index failed", client, ex);
             }
         });
     }
@@ -356,7 +356,7 @@ public class ShellPolardbxQueryUtil {
                 index.events(database).clear();
                 index.events(database).addAll(events);
             } catch (Exception ex) {
-                logRefreshError("Refresh polardb event query index failed", client, ex);
+                logRefreshError("Refresh polardbx event query index failed", client, ex);
             }
         });
     }
@@ -399,7 +399,7 @@ public class ShellPolardbxQueryUtil {
                 index.setDatabasesLoaded(true);
             }
         } catch (Exception ex) {
-            logRefreshError("Update polardb query index failed", client, ex);
+            logRefreshError("Update polardbx query index failed", client, ex);
         }
     }
 

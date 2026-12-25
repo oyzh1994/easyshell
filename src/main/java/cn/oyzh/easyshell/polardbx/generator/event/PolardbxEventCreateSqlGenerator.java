@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  */
 public class PolardbxEventCreateSqlGenerator extends DBEventCreateSqlGenerator {
     public PolardbxEventCreateSqlGenerator( ) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**
@@ -114,10 +114,10 @@ public class PolardbxEventCreateSqlGenerator extends DBEventCreateSqlGenerator {
      */
     public static String generateCloneSql(String createSql, String dbName, String eventName, String newName) {
         String sql = createSql;
-        sql = sql.replace("EVENT " + DBUtil.wrap(eventName, DBDialect.POLARDB),
-                "EVENT " + DBUtil.wrap(newName, DBDialect.POLARDB));
-        sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, DBDialect.POLARDB),
-                "EVENT " + DBUtil.wrap(dbName, newName, DBDialect.POLARDB));
+        sql = sql.replace("EVENT " + DBUtil.wrap(eventName, DBDialect.POLARDBX),
+                "EVENT " + DBUtil.wrap(newName, DBDialect.POLARDBX));
+        sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, DBDialect.POLARDBX),
+                "EVENT " + DBUtil.wrap(dbName, newName, DBDialect.POLARDBX));
         return sql;
     }
 }

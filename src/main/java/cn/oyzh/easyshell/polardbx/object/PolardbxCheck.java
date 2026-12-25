@@ -19,7 +19,7 @@ public class PolardbxCheck extends ShellDBCheckBase implements DBCheck, ObjectCo
      * 构造检查约束
      */
     public PolardbxCheck() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
 
     }
 

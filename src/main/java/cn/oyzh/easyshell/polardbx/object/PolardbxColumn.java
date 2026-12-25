@@ -22,7 +22,7 @@ public class PolardbxColumn extends ShellDBColumnBase implements DBColumn, Objec
      * 构造字段
      */
     public PolardbxColumn() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
 
     }
 

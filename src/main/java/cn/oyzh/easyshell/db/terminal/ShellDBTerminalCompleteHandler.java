@@ -182,7 +182,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardb" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardbx" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -253,7 +253,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellOceanbaseQueryUtil.useScope(c, scope);
                 }
             }
-            case "polardb" -> {
+            case "polardbx" -> {
                 ShellPolardbxClient c = (ShellPolardbxClient) client;
                 if (StringUtil.isBlank(scope)) {
                     ShellPolardbxQueryUtil.updateIndex(c);
@@ -358,7 +358,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellOceanbaseQueryUtil.getDatabases(connectId), OceanbaseDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellOceanbaseQueryUtil.getTables(connectId, scope), OceanbaseTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellOceanbaseQueryUtil.getViews(connectId, scope), OceanbaseView::getName, DBSqlQueryPromptCategory.VIEW));
-            case "polardb" -> combine(
+            case "polardbx" -> combine(
                     names(ShellPolardbxQueryUtil.getDatabases(connectId), PolardbxDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellPolardbxQueryUtil.getTables(connectId, scope), PolardbxTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellPolardbxQueryUtil.getViews(connectId, scope), PolardbxView::getName, DBSqlQueryPromptCategory.VIEW));

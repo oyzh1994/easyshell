@@ -186,7 +186,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     @Override
@@ -271,7 +271,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         int port = Integer.parseInt(host.split(":")[1]);
         // 连接配置
         DBConnConfig connConfig = new DBConnConfig();
-        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "POLARDB");
+        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "POLARDBX");
         connConfig.setHost(ip);
         connConfig.setPort(port);
         connConfig.setUser(this.shellConnect.getUser());
@@ -403,8 +403,8 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
      */
     private static Object valueForBinding(DBRecordData recordData, String columnName) {
         var column = recordData.column(columnName);
-        if (column instanceof PolardbxColumn polardbColumn) {
-            return ShellPolardbxDataUtil.valueStandardization(polardbColumn,
+        if (column instanceof PolardbxColumn polardbxColumn) {
+            return ShellPolardbxDataUtil.valueStandardization(polardbxColumn,
                     recordData.value(columnName));
         }
         return recordData.value(columnName);
@@ -527,7 +527,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
             Object lock = new Object();
             Exception[] error = new Exception[1];
             // PolarDB-X 建库时库元数据会很快可见，但客户端要等待所有物理分片库预热完成后才收到成功响应，这里并发检查库是否已存在
-            Thread createThread = Thread.ofVirtual().name("polardb-create-database").start(() -> {
+            Thread createThread = Thread.ofVirtual().name("polardbx-create-database").start(() -> {
                 try {
                     createStatement.execute(sql);
                     if (state.compareAndSet(0, 1)) {
@@ -620,7 +620,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
      * @param createConn      建库连接
      */
     private void cancelDatabaseCreate(Thread createThread, Statement createStatement, Connection createConn) {
-        Thread.ofVirtual().name("polardb-create-database-cancel").start(() -> {
+        Thread.ofVirtual().name("polardbx-create-database-cancel").start(() -> {
             try {
                 createStatement.cancel();
             } catch (Exception ignored) {
@@ -1627,7 +1627,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            JulLog.debug("Init polardb view primary key failed: {}", ex.getMessage());
+            JulLog.debug("Init polardbx view primary key failed: {}", ex.getMessage());
         }
         return columns;
     }
@@ -2864,7 +2864,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         // 否则界面会“成功移除节点、刷新后又从 SHOW SEQUENCES 查回”。
         try (Statement statement = this.connection(dbName, null).createStatement()) {
             if (StringUtil.isNotBlank(dbName)) {
-                statement.execute("USE " + DBUtil.wrap(dbName, DBDialect.POLARDB));
+                statement.execute("USE " + DBUtil.wrap(dbName, DBDialect.POLARDBX));
             }
             statement.executeUpdate(buildDropSequenceSql(name));
         } catch (SQLException ex) {
@@ -2916,7 +2916,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         if (isBareDropSafeName(sequenceName)) {
             return "DROP SEQUENCE " + sequenceName;
         }
-        return "DROP SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.POLARDB);
+        return "DROP SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.POLARDBX);
     }
 
     /**
@@ -3537,10 +3537,10 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             this.cloneFunction(new DBRenameParam(dbName, null, oldFunctionName, newFunctionName));
-            PolardbxFunction polardbFunction = new PolardbxFunction();
-            polardbFunction.setDbName(dbName);
-            polardbFunction.setName(oldFunctionName);
-            this.dropFunction(polardbFunction);
+            PolardbxFunction polardbxFunction = new PolardbxFunction();
+            polardbxFunction.setDbName(dbName);
+            polardbxFunction.setName(oldFunctionName);
+            this.dropFunction(polardbxFunction);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -3556,10 +3556,10 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             this.cloneProcedure(new DBRenameParam(dbName, null, oldProcedureName, newProcedureName));
-            PolardbxProcedure polardbProcedure = new PolardbxProcedure();
-            polardbProcedure.setDbName(dbName);
-            polardbProcedure.setName(oldProcedureName);
-            this.dropProcedure(polardbProcedure);
+            PolardbxProcedure polardbxProcedure = new PolardbxProcedure();
+            polardbxProcedure.setDbName(dbName);
+            polardbxProcedure.setName(oldProcedureName);
+            this.dropProcedure(polardbxProcedure);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);

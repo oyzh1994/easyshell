@@ -31,7 +31,7 @@ public class ShellPolardbxFunctionAdvancedController implements ShellDBRoutineAd
 
     @Override
     public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
-        this.securityType.init(DBDialect.POLARDB);
+        this.securityType.init(DBDialect.POLARDBX);
         if (newData) {
             this.definer.text("`root`@`%`");
             this.characteristic.select(ShellRoutineCharacteristicUtil.CONTAINS_SQL);

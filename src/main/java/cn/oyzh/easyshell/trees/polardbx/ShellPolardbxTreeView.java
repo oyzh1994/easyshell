@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.polardbx.root.ShellPolardbxRootTreeItem;
 
 /**
- * polardb树视图
+ * polardbx树视图
  *
  * @author oyzh
  * @since 2026-10-09
@@ -15,10 +15,10 @@ import cn.oyzh.easyshell.trees.polardbx.root.ShellPolardbxRootTreeItem;
 public class ShellPolardbxTreeView extends ShellDBTreeView<ShellPolardbxClient> {
 
     /**
-     * 构造polardb树视图
+     * 构造PolarDB-X树视图
      */
     public ShellPolardbxTreeView() {
-        this.dragContent = "polardb_tree_drag";
+        this.dragContent = "polardbx_tree_drag";
     }
 
     @Override

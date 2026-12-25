@@ -451,10 +451,10 @@ public final class LLMDBToolsUtil {
                 && !oceanbaseResult.getRecords().isEmpty()) {
             return formatRows(oceanbaseResult.columnList(), oceanbaseResult.getRecords(), result);
         }
-        if (result instanceof ShellPolardbxQueryResult polardbResult
-                && polardbResult.getRecords() != null
-                && !polardbResult.getRecords().isEmpty()) {
-            return formatRows(polardbResult.columnList(), polardbResult.getRecords(), result);
+        if (result instanceof ShellPolardbxQueryResult polardbxResult
+                && polardbxResult.getRecords() != null
+                && !polardbxResult.getRecords().isEmpty()) {
+            return formatRows(polardbxResult.columnList(), polardbxResult.getRecords(), result);
         }
         if (result instanceof ShellDamengQueryResult damengResult
                 && damengResult.getRecords() != null

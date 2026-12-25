@@ -34,20 +34,20 @@ import static org.junit.Assert.assertTrue;
 /**
  * 生成供人工执行 PolarDB-X 导入、导出和传输测试的持久数据。
  *
- * <p>默认不执行，使用 {@code -Dpolardb.complex.fixture=true} 生成。
+ * <p>默认不执行，使用 {@code -Dpolardbx.complex.fixture=true} 生成。
  * 该测试不会删除生成后的数据库和表。</p>
  */
 public class PolardbxComplexDataFixtureTest {
 
-    static final String SOURCE_DB = "demo_polardb_complex";
-    static final String TARGET_DB = "demo_polardb_complex_target";
+    static final String SOURCE_DB = "demo_polardbx_complex";
+    static final String TARGET_DB = "demo_polardbx_complex_target";
     static final String TABLE = "complex_types";
     static final String IMPORT_TABLE = "complex_types_import";
 
-    private static final String HOST = property("polardb.host", "POLARDB_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("polardb.port", "POLARDB_PORT", "33308"));
-    private static final String USER = property("polardb.user", "POLARDB_USER", "polardbx_root");
-    private static final String PASSWORD = property("polardb.password", "POLARDB_PASSWORD", "123456");
+    private static final String HOST = property("polardbx.host", "POLARDBX_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("polardbx.port", "POLARDBX_PORT", "33308"));
+    private static final String USER = property("polardbx.user", "POLARDBX_USER", "polardbx_root");
+    private static final String PASSWORD = property("polardbx.password", "POLARDBX_PASSWORD", "123456");
 
     static final String COMPLEX_TABLE_DDL = """
             CREATE TABLE `complex_types` (
@@ -104,8 +104,8 @@ public class PolardbxComplexDataFixtureTest {
      */
     @BeforeClass
     public static void setUp() {
-        Assume.assumeTrue("Set -Dpolardb.complex.fixture=true to create persistent fixture data",
-                Boolean.getBoolean("polardb.complex.fixture"));
+        Assume.assumeTrue("Set -Dpolardbx.complex.fixture=true to create persistent fixture data",
+                Boolean.getBoolean("polardbx.complex.fixture"));
         Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(HOST, PORT));
         ShellPolardbxColumnUtil.init();
     }
@@ -130,9 +130,9 @@ public class PolardbxComplexDataFixtureTest {
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
             List<PolardbxColumn> columns = client.selectColumns(new DBColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
-            DBColumns<PolardbxColumn> polardbColumns = new DBColumns<>(columns);
+            DBColumns<PolardbxColumn> polardbxColumns = new DBColumns<>(columns);
             for (int i = 1; i <= 10; i++) {
-                insertRow(client, polardbColumns, i);
+                insertRow(client, polardbxColumns, i);
             }
 
             DBRecordSelectParam<PolardbxColumn, PolardbxRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(SOURCE_DB, null);
@@ -270,14 +270,14 @@ public class PolardbxComplexDataFixtureTest {
      */
     private static ShellPolardbxClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setType(ShellPrototype.POLARDBX);
         connect.setHost(HOST + ":" + PORT);
         connect.setUser(USER);
         connect.setPassword(PASSWORD);
         connect.setSSLMode(false);
-        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        connect.setConnectTimeOut(Integer.getInteger("polardbx.timeout", 300));
         ShellPolardbxClient client = new ShellPolardbxClient(connect);
-        client.start(Integer.getInteger("polardb.timeout", 300) * 1000);
+        client.start(Integer.getInteger("polardbx.timeout", 300) * 1000);
         assertTrue(client.isConnected());
         return client;
     }
@@ -290,10 +290,10 @@ public class PolardbxComplexDataFixtureTest {
      */
     private static void recreateDatabase(ShellPolardbxClient client, String database) {
         client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
-        PolardbxDatabase polardbDatabase = new PolardbxDatabase();
-        polardbDatabase.setName(database);
-        polardbDatabase.setCharset("utf8mb4");
-        client.createDatabase(polardbDatabase);
+        PolardbxDatabase polardbxDatabase = new PolardbxDatabase();
+        polardbxDatabase.setName(database);
+        polardbxDatabase.setCharset("utf8mb4");
+        client.createDatabase(polardbxDatabase);
     }
 
     /**

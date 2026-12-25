@@ -59,10 +59,10 @@ public class MysqlFamilyRecordLiveTest {
     private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33307"));
     private static final String MARIA_USER = property("mariadb.user", "MARIADB_USER", "root");
     private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", QaDefaults.password("MARIADB"));
-    private static final String POLAR_HOST = property("polardb.host", "POLARDB_HOST", "127.0.0.1");
-    private static final int POLAR_PORT = Integer.parseInt(property("polardb.port", "POLARDB_PORT", "33308"));
-    private static final String POLAR_USER = property("polardb.user", "POLARDB_USER", "polardbx_root");
-    private static final String POLAR_PASSWORD = property("polardb.password", "POLARDB_PASSWORD", "123456");
+    private static final String POLAR_HOST = property("polardbx.host", "POLARDBX_HOST", "127.0.0.1");
+    private static final int POLAR_PORT = Integer.parseInt(property("polardbx.port", "POLARDBX_PORT", "33308"));
+    private static final String POLAR_USER = property("polardbx.user", "POLARDBX_USER", "polardbx_root");
+    private static final String POLAR_PASSWORD = property("polardbx.password", "POLARDBX_PASSWORD", "123456");
 
     @BeforeClass
     public static void setUp() throws Throwable {
@@ -121,9 +121,9 @@ public class MysqlFamilyRecordLiveTest {
     }
 
     @Test
-    public void polardbRecordScenarios() throws Throwable {
+    public void polardbxRecordScenarios() throws Throwable {
         Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(POLAR_HOST, POLAR_PORT));
-        String database = "easyshell_polardb_record_live";
+        String database = "easyshell_polardbx_record_live";
         ShellPolardbxClient client = null;
         try {
             client = openPolardbx();
@@ -235,14 +235,14 @@ public class MysqlFamilyRecordLiveTest {
 
     private static ShellPolardbxClient openPolardbx() throws Throwable {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setType(ShellPrototype.POLARDBX);
         connect.setHost(POLAR_HOST + ":" + POLAR_PORT);
         connect.setUser(POLAR_USER);
         connect.setPassword(POLAR_PASSWORD);
         connect.setDatabase("mysql");
-        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        connect.setConnectTimeOut(Integer.getInteger("polardbx.timeout", 300));
         ShellPolardbxClient client = new ShellPolardbxClient(connect);
-        client.start(Integer.getInteger("polardb.timeout", 300) * 1000);
+        client.start(Integer.getInteger("polardbx.timeout", 300) * 1000);
         assertTrue(client.isConnected());
         return client;
     }

@@ -111,7 +111,7 @@
 		{
 			"id": "polardbx-jdbc",
 			"name": "PolarDB-X",
-			"type": "POLARDB",
+			"type": "POLARDBX",
 			"protocols": [
 				"jdbc"
 			],

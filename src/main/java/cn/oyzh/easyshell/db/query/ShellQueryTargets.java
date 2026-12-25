@@ -1302,7 +1302,7 @@ public final class ShellQueryTargets {
         }
 
         if (source instanceof ShellPolardbxDatabaseTreeItem item) {
-            return builder(item, DBDialect.POLARDB, item.connectName(), item.dbName())
+            return builder(item, DBDialect.POLARDBX, item.connectName(), item.dbName())
                     .editor(ShellPolardbxQueryEditor::new)
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
@@ -2334,7 +2334,7 @@ public final class ShellQueryTargets {
                 return StringUtil.isNotBlank(result.schema()) ? result.schema() : result.dbName();
             }
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB
-                    || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDB
+                    || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDBX
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
                     || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();

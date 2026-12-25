@@ -424,7 +424,7 @@ public class ShellPolardbxDataUtil {
         List<PolardbxColumn> columnList = columns.sortOfPosition();
         boolean includeColumnNames = includeFields
                 || columnList.stream().anyMatch(PolardbxColumn::isGenerated);
-        final String sqlBase = "INSERT INTO " + DBUtil.wrap(tableName, DBDialect.POLARDB) + " ";
+        final String sqlBase = "INSERT INTO " + DBUtil.wrap(tableName, DBDialect.POLARDBX) + " ";
         for (PolardbxRecord record : records) {
             StringBuilder sql = new StringBuilder(sqlBase);
             if (includeColumnNames) {
@@ -433,7 +433,7 @@ public class ShellPolardbxDataUtil {
                     if (dbColumn.isGenerated()) {
                         continue;
                     }
-                    sql.append(DBUtil.wrap(dbColumn.getName(), DBDialect.POLARDB)).append(", ");
+                    sql.append(DBUtil.wrap(dbColumn.getName(), DBDialect.POLARDBX)).append(", ");
                 }
                 if (sql.toString().endsWith(", ")) {
                     sql.delete(sql.length() - 2, sql.length());
@@ -447,7 +447,7 @@ public class ShellPolardbxDataUtil {
                 }
                 Object value = record.getValue(dbColumn.getName());
                 value = valueStandardization(dbColumn, value);
-                value = DBDataUtil.parameterizedForSql(dbColumn, value, DBDialect.POLARDB);
+                value = DBDataUtil.parameterizedForSql(dbColumn, value, DBDialect.POLARDBX);
                 sql.append(value).append(", ");
             }
             if (sql.toString().endsWith(", ")) {
@@ -471,7 +471,7 @@ public class ShellPolardbxDataUtil {
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();
         builder.append("UPDATE ")
-                .append(DBUtil.wrap(columns.dbName(), tableName, DBDialect.POLARDB))
+                .append(DBUtil.wrap(columns.dbName(), tableName, DBDialect.POLARDBX))
                 .append(" SET ");
         boolean doSet = false;
         for (PolardbxColumn column : columns) {
@@ -483,8 +483,8 @@ public class ShellPolardbxDataUtil {
             }
             Object value = record.getValue(column.getName());
             value = valueStandardization(column, value);
-            value = DBDataUtil.parameterizedForSql(column, value, DBDialect.POLARDB);
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.POLARDB));
+            value = DBDataUtil.parameterizedForSql(column, value, DBDialect.POLARDBX);
+            builder.append(DBUtil.wrap(column.getName(), DBDialect.POLARDBX));
             builder.append(" = ");
             if (column.isGeometryType()) {
                 builder.append(" ST_GeomFromText(").append(value).append(")");
@@ -507,19 +507,19 @@ public class ShellPolardbxDataUtil {
                 } else {
                     builder.append(" AND ");
                 }
-                builder.append(DBUtil.wrap(column.getName(), DBDialect.POLARDB));
+                builder.append(DBUtil.wrap(column.getName(), DBDialect.POLARDBX));
                 builder.append(" = ");
                 Object value = record.getValue(column.getName());
                 value = valueStandardization(column, value);
-                value = DBDataUtil.parameterizedForSql(column, value, DBDialect.POLARDB);
+                value = DBDataUtil.parameterizedForSql(column, value, DBDialect.POLARDBX);
                 builder.append(value);
             }
             builder.append(" LIMIT 1");
         } else {
-            builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POLARDB));
+            builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POLARDBX));
             builder.append(" = ");
             Object value = valueStandardization(primaryKey.getColumn(), primaryKey.getData());
-            value = DBDataUtil.parameterizedForSql(primaryKey.getColumn(), value, DBDialect.POLARDB);
+            value = DBDataUtil.parameterizedForSql(primaryKey.getColumn(), value, DBDialect.POLARDBX);
             builder.append(value);
         }
         builder.append(";");

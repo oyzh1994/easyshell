@@ -30,7 +30,7 @@ import java.util.List;
  */
 public class PolardbxTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
     public PolardbxTableAlertSqlGenerator( ) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

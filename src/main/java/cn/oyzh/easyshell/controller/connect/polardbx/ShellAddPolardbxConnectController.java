@@ -175,7 +175,7 @@ public class ShellAddPolardbxConnectController extends StageController {
             // 创建连接信息
             ShellConnect shellConnect = new ShellConnect();
             this.driverPane.applyTo(shellConnect);
-            shellConnect.setType(ShellPrototype.POLARDB);
+            shellConnect.setType(ShellPrototype.POLARDBX);
             shellConnect.setHost(host);
             shellConnect.setConnectTimeOut(timeout);
             // 环境
@@ -248,7 +248,7 @@ public class ShellAddPolardbxConnectController extends StageController {
             shellConnect.setProxyConfig(this.proxyPane.getConfig(null));
             shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
             // 分组及类型
-            shellConnect.setType(ShellPrototype.POLARDB);
+            shellConnect.setType(ShellPrototype.POLARDBX);
             shellConnect.setGroupId(this.group == null ? null : this.group.getGid());
             // 保存数据
             if (this.connectStore.insert(shellConnect)) {
@@ -285,9 +285,9 @@ public class ShellAddPolardbxConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setType("POLARDB");
+        this.driverPane.setType("POLARDBX");
         this.group = this.getProp("group");
-        this.osType.selectType(ShellPrototype.POLARDB);
+        this.osType.selectType(ShellPrototype.POLARDBX);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

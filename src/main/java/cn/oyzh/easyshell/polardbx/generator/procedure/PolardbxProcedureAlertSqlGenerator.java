@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class PolardbxProcedureAlertSqlGenerator extends DBProcedureAlertSqlGenerator {
     public PolardbxProcedureAlertSqlGenerator( ) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class PolardbxFunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator {
     public PolardbxFunctionCreateSqlGenerator( ) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

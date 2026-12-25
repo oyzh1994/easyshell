@@ -46,7 +46,7 @@ public class ShellPolardbxDataExportHandler extends ShellDBDataExportHandler {
      * @param dbName   数据库名称
      */
     public ShellPolardbxDataExportHandler(ShellPolardbxClient dbClient, String dbName) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
         this.dbName = dbName;
         this.dbClient = dbClient;
     }

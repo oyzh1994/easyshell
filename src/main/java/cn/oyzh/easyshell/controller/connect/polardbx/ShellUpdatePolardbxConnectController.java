@@ -170,7 +170,7 @@ public class ShellUpdatePolardbxConnectController extends StageController {
             // 创建连接信息
             ShellConnect shellConnect = new ShellConnect();
             this.driverPane.applyTo(shellConnect);
-            shellConnect.setType(ShellPrototype.POLARDB);
+            shellConnect.setType(ShellPrototype.POLARDBX);
             shellConnect.setHost(host);
             shellConnect.setConnectTimeOut(timeout);
             shellConnect.setId(this.shellConnect.getId());
@@ -277,9 +277,9 @@ public class ShellUpdatePolardbxConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setType("POLARDB");
+        this.driverPane.setType("POLARDBX");
         this.shellConnect = this.getProp("shellConnect");
-        this.driverPane.configure("POLARDB", this.shellConnect);
+        this.driverPane.configure("POLARDBX", this.shellConnect);
         this.name.setText(this.shellConnect.getName());
         this.hostIp.setText(this.shellConnect.hostIp());
         this.remark.setText(this.shellConnect.getRemark());

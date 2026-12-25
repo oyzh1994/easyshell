@@ -22,7 +22,7 @@ public class PolardbxIndex extends ShellDBIndexBase implements DBIndex, ObjectCo
      * 构造PolardbxIndex实例
      */
     public PolardbxIndex() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

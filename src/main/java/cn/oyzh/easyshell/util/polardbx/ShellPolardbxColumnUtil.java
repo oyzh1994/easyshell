@@ -315,7 +315,7 @@ public class ShellPolardbxColumnUtil {
      * @param columnField 列字段
      */
     private static void putFiled(DBColumnField columnField) {
-        DBColumnFieldManager.putFiled(DBDialect.POLARDB, columnField);
+        DBColumnFieldManager.putFiled(DBDialect.POLARDBX, columnField);
     }
 
     /**
@@ -395,20 +395,20 @@ public class ShellPolardbxColumnUtil {
      * @return 处理结果
      */
     public static Object defaultValue(String type) {
-        if (DBColumnFieldManager.supportDefaultValue(DBDialect.POLARDB, type)) {
-            if (DBColumnFieldManager.supportDigits(DBDialect.POLARDB, type)) {
+        if (DBColumnFieldManager.supportDefaultValue(DBDialect.POLARDBX, type)) {
+            if (DBColumnFieldManager.supportDigits(DBDialect.POLARDBX, type)) {
                 return 0.0;
             }
-            if (DBColumnFieldManager.supportInteger(DBDialect.POLARDB, type)) {
+            if (DBColumnFieldManager.supportInteger(DBDialect.POLARDBX, type)) {
                 return 0;
             }
-            if (DBColumnFieldManager.supportString(DBDialect.POLARDB, type)) {
+            if (DBColumnFieldManager.supportString(DBDialect.POLARDBX, type)) {
                 return "";
             }
-            if (DBColumnFieldManager.supportJson(DBDialect.POLARDB, type)) {
+            if (DBColumnFieldManager.supportJson(DBDialect.POLARDBX, type)) {
                 return "{'a':1}";
             }
-            if (DBColumnFieldManager.supportBinary(DBDialect.POLARDB, type)) {
+            if (DBColumnFieldManager.supportBinary(DBDialect.POLARDBX, type)) {
                 return new byte[]{};
             }
         }

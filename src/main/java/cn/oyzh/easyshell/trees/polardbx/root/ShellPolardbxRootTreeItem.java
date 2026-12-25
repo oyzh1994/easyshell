@@ -18,7 +18,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 /**
- * polardb树根节点
+ * polardbx树根节点
  *
  * @author oyzh
  * @since 2025-11-06
@@ -26,7 +26,7 @@ import javafx.scene.control.TreeItem;
 public class ShellPolardbxRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellPolardbxClient> implements ShellDBScopeItem {
 
     /**
-     * 构造polardb树根节点
+     * 构造PolarDB-X树根节点
      *
      * @param treeView 树视图
      */

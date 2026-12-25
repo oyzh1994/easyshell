@@ -53,7 +53,7 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
  */
 public class PolardbxClientIntegrationTest {
 
-    private static final String DB_NAME = "easyshell_polardb_it";
+    private static final String DB_NAME = "easyshell_polardbx_it";
     private static ShellPolardbxClient client;
 
     /**
@@ -63,20 +63,20 @@ public class PolardbxClientIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
-        String host = System.getProperty("polardb.host", System.getenv().getOrDefault("POLARDB_HOST", "127.0.0.1"));
-        int port = Integer.parseInt(System.getProperty("polardb.port", System.getenv().getOrDefault("POLARDB_PORT", "33308")));
-        String user = System.getProperty("polardb.user", System.getenv().getOrDefault("POLARDB_USER", "polardbx_root"));
-        String password = System.getProperty("polardb.password", System.getenv().getOrDefault("POLARDB_PASSWORD", "123456"));
+        String host = System.getProperty("polardbx.host", System.getenv().getOrDefault("POLARDBX_HOST", "127.0.0.1"));
+        int port = Integer.parseInt(System.getProperty("polardbx.port", System.getenv().getOrDefault("POLARDBX_PORT", "33308")));
+        String user = System.getProperty("polardbx.user", System.getenv().getOrDefault("POLARDBX_USER", "polardbx_root"));
+        String password = System.getProperty("polardbx.password", System.getenv().getOrDefault("POLARDBX_PASSWORD", "123456"));
         Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(host, port));
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setType(ShellPrototype.POLARDBX);
         connect.setHost(host + ":" + port);
         connect.setUser(user);
         connect.setPassword(password);
         connect.setSSLMode(false);
-        connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
+        connect.setConnectTimeOut(Integer.getInteger("polardbx.timeout", 300));
         client = new ShellPolardbxClient(connect);
-        client.start(Integer.getInteger("polardb.timeout", 300) * 1000);
+        client.start(Integer.getInteger("polardbx.timeout", 300) * 1000);
         assertTrue(client.isConnected());
     }
 
@@ -91,16 +91,16 @@ public class PolardbxClientIntegrationTest {
             return;
         }
         try {
-            client.executeSqlSimple(DB_NAME, null, "DROP TRIGGER IF EXISTS `polardb_it_trigger`");
-            client.executeSqlSimple(DB_NAME, null, "DROP EVENT IF EXISTS `polardb_it_event`");
-            client.executeSqlSimple(DB_NAME, null, "DROP PROCEDURE IF EXISTS `polardb_it_procedure`");
+            client.executeSqlSimple(DB_NAME, null, "DROP TRIGGER IF EXISTS `polardbx_it_trigger`");
+            client.executeSqlSimple(DB_NAME, null, "DROP EVENT IF EXISTS `polardbx_it_event`");
+            client.executeSqlSimple(DB_NAME, null, "DROP PROCEDURE IF EXISTS `polardbx_it_procedure`");
             if (client.isPolardbxServer()) {
                 // PolarDB-X 函数为实例级，存放在 mysql 库
-                client.dropFunction(client.function(DB_NAME, null, "polardb_it_function"));
+                client.dropFunction(client.function(DB_NAME, null, "polardbx_it_function"));
             } else {
-                client.executeSqlSimple(DB_NAME, null, "DROP FUNCTION IF EXISTS `polardb_it_function`");
+                client.executeSqlSimple(DB_NAME, null, "DROP FUNCTION IF EXISTS `polardbx_it_function`");
             }
-            client.executeSqlSimple(DB_NAME, null, "DROP VIEW IF EXISTS `polardb_it_view`");
+            client.executeSqlSimple(DB_NAME, null, "DROP VIEW IF EXISTS `polardbx_it_view`");
         } catch (Exception ignored) {
             // Best effort cleanup keeps the integration test repeatable.
         }
@@ -199,23 +199,23 @@ public class PolardbxClientIntegrationTest {
         records = client.selectRecords(selectParam);
         assertEquals("updated", records.get(0).getValue("name"));
 
-        PolardbxView view = view("polardb_it_view");
+        PolardbxView view = view("polardbx_it_view");
         view.setDefinition("SELECT `id`, `name` FROM `items`");
         DBViewCreateParam<PolardbxView> viewParam = new DBViewCreateParam<>(view);
         viewParam.setDbName(DB_NAME);
         viewParam.setView(view);
         client.createView(viewParam);
-        assertTrue(client.existView(client.view(DB_NAME, null, "polardb_it_view")));
+        assertTrue(client.existView(client.view(DB_NAME, null, "polardbx_it_view")));
         DBRecordSelectParam<PolardbxColumn, PolardbxRecordPrimaryKey> viewParam2 =
                 new DBRecordSelectParam<>(DB_NAME, null);
-        viewParam2.setTableName("polardb_it_view");
+        viewParam2.setTableName("polardbx_it_view");
         viewParam2.setStart(0L);
         viewParam2.setLimit(10L);
         assertEquals(1, client.viewRecords(viewParam2).size());
 
         if (polardbx) {
             // PolarDB-X 5.4.19 已支持函数与过程（函数为实例级、存放在 mysql 库），仅触发器/事件仍不支持
-            PolardbxFunction function = function("polardb_it_function");
+            PolardbxFunction function = function("polardbx_it_function");
             function.setDefinition("RETURN 42");
             function.setCharacteristic("DETERMINISTIC");
             PolardbxRoutineParam returnParam = new PolardbxRoutineParam();
@@ -225,20 +225,20 @@ public class PolardbxClientIntegrationTest {
             functionParam.setDbName(DB_NAME);
             functionParam.setFunction(function);
             client.createFunction(functionParam);
-            assertNotNull(client.selectFunction(client.functionParam(DB_NAME, null, "polardb_it_function")));
+            assertNotNull(client.selectFunction(client.functionParam(DB_NAME, null, "polardbx_it_function")));
 
-            PolardbxProcedure procedure = procedure("polardb_it_procedure");
+            PolardbxProcedure procedure = procedure("polardbx_it_procedure");
             procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
             procedure.setCharacteristic("DETERMINISTIC");
             DBProcedureCreateParam<PolardbxProcedure> procedureParam = new DBProcedureCreateParam<>(DB_NAME, null);
             procedureParam.setDbName(DB_NAME);
             procedureParam.setProcedure(procedure);
             client.createProcedure(procedureParam);
-            assertNotNull(client.selectProcedure(client.procedureParam(DB_NAME, null, "polardb_it_procedure")));
+            assertNotNull(client.selectProcedure(client.procedureParam(DB_NAME, null, "polardbx_it_procedure")));
 
-            assertServiceNotSupported("CREATE TRIGGER", () -> client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `polardb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @polardb_trigger_seen = NEW.id"));
+            assertServiceNotSupported("CREATE TRIGGER", () -> client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `polardbx_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @polardbx_trigger_seen = NEW.id"));
 
-            PolardbxEvent event = event("polardb_it_event");
+            PolardbxEvent event = event("polardbx_it_event");
             event.setType("ONE TIME");
             event.setExecuteAt(Date.from(Instant.now().plus(1, ChronoUnit.DAYS)));
             event.setOnCompletion("NOT PRESERVE");
@@ -248,7 +248,7 @@ public class PolardbxClientIntegrationTest {
             assertFalse("PolarDB-X 不应声明支持事件", client.isSupportFeature(DBFeature.EVENT));
             assertServiceNotSupported("CREATE EVENT", () -> client.createEvent(eventParam));
         } else {
-        PolardbxFunction function = function("polardb_it_function");
+        PolardbxFunction function = function("polardbx_it_function");
         function.setDefinition("RETURN 42");
         function.setCharacteristic("DETERMINISTIC");
         PolardbxRoutineParam returnParam = new PolardbxRoutineParam();
@@ -258,21 +258,21 @@ public class PolardbxClientIntegrationTest {
         functionParam.setDbName(DB_NAME);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        assertNotNull(client.selectFunction(client.functionParam(DB_NAME, null, "polardb_it_function")));
+        assertNotNull(client.selectFunction(client.functionParam(DB_NAME, null, "polardbx_it_function")));
 
-        PolardbxProcedure procedure = procedure("polardb_it_procedure");
+        PolardbxProcedure procedure = procedure("polardbx_it_procedure");
         procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
         procedure.setCharacteristic("DETERMINISTIC");
         DBProcedureCreateParam<PolardbxProcedure> procedureParam = new DBProcedureCreateParam<>(DB_NAME, null);
         procedureParam.setDbName(DB_NAME);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        assertNotNull(client.selectProcedure(client.procedureParam(DB_NAME, null, "polardb_it_procedure")));
+        assertNotNull(client.selectProcedure(client.procedureParam(DB_NAME, null, "polardbx_it_procedure")));
 
-        client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `polardb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @polardb_trigger_seen = NEW.id");
+        client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `polardbx_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @polardbx_trigger_seen = NEW.id");
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DB_NAME, null, null)).isEmpty());
 
-        PolardbxEvent event = event("polardb_it_event");
+        PolardbxEvent event = event("polardbx_it_event");
         event.setType("ONE TIME");
         event.setExecuteAt(Date.from(Instant.now().plus(1, ChronoUnit.DAYS)));
         event.setOnCompletion("NOT PRESERVE");
@@ -280,7 +280,7 @@ public class PolardbxClientIntegrationTest {
         DBEventCreateParam<PolardbxEvent> eventParam = new DBEventCreateParam<>(DB_NAME, null);
         eventParam.setEvent(event);
         client.createEvent(eventParam);
-        assertNotNull(client.selectEvent(client.eventParam(DB_NAME, null, "polardb_it_event")));
+        assertNotNull(client.selectEvent(client.eventParam(DB_NAME, null, "polardbx_it_event")));
         }
 
         DBQueryResults<ShellPolardbxExecuteResult> queryResults = client.executeSql(DB_NAME,null,

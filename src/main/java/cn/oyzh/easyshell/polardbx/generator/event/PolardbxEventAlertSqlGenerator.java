@@ -17,7 +17,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  */
 public class PolardbxEventAlertSqlGenerator extends DBEventAlertSqlGenerator {
     public PolardbxEventAlertSqlGenerator( ) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**
@@ -112,8 +112,8 @@ public class PolardbxEventAlertSqlGenerator extends DBEventAlertSqlGenerator {
      * @return SQL 语句
      */
     public static String generateRenameSql(String dbName, String oldName, String newName) {
-        return "ALTER EVENT " + DBUtil.wrap(dbName, oldName, DBDialect.POLARDB)
-                + " RENAME TO " + DBUtil.wrap(dbName, newName, DBDialect.POLARDB);
+        return "ALTER EVENT " + DBUtil.wrap(dbName, oldName, DBDialect.POLARDBX)
+                + " RENAME TO " + DBUtil.wrap(dbName, newName, DBDialect.POLARDBX);
     }
 
     /**
@@ -123,6 +123,6 @@ public class PolardbxEventAlertSqlGenerator extends DBEventAlertSqlGenerator {
      * @return SQL 语句
      */
     public static String generateDropSql(DBEvent event) {
-        return "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), DBDialect.POLARDB);
+        return "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), DBDialect.POLARDBX);
     }
 }

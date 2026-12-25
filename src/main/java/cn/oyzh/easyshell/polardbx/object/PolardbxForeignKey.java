@@ -19,7 +19,7 @@ public class PolardbxForeignKey extends ShellDBForeignKeyBase implements DBForei
      * 构造外键
      */
     public PolardbxForeignKey() {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
     }
 
     /**

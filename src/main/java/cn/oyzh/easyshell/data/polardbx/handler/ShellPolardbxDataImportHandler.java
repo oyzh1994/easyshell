@@ -55,7 +55,7 @@ public class ShellPolardbxDataImportHandler extends DBDataImportHandler<String> 
      * @param dbName   数据库名称
      */
     public ShellPolardbxDataImportHandler(ShellPolardbxClient dbClient, String dbName) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
         this.dbName = dbName;
         this.dbClient = dbClient;
         this.config = new DBDataImportConfig();

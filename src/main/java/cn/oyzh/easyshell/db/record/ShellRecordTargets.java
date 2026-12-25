@@ -219,7 +219,7 @@ public final class ShellRecordTargets {
             case TIDB -> new TidbRecord(columns(columns));
             case GREATSQL -> new GreatsqlRecord(columns(columns));
             case OCEANBASE -> new OceanbaseRecord(columns(columns));
-            case POLARDB -> new PolardbxRecord(columns(columns));
+            case POLARDBX -> new PolardbxRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
@@ -248,7 +248,7 @@ public final class ShellRecordTargets {
             case TIDB -> new TidbRecordFilter();
             case GREATSQL -> new GreatsqlRecordFilter();
             case OCEANBASE -> new OceanbaseRecordFilter();
-            case POLARDB -> new PolardbxRecordFilter();
+            case POLARDBX -> new PolardbxRecordFilter();
             case DAMENG -> new DamengRecordFilter();
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();

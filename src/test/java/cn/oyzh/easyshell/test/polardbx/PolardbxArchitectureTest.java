@@ -44,7 +44,7 @@ public class PolardbxArchitectureTest {
     @Test
     public void polardbxTypeDispatchesToOwnClient() throws Exception {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.POLARDB);
+        connect.setType(ShellPrototype.POLARDBX);
         assertTrue(connect.isPolardbxType());
         ShellBaseClient client = ShellClientUtil.newClient(connect);
         assertTrue(client instanceof ShellPolardbxClient);
@@ -58,8 +58,8 @@ public class PolardbxArchitectureTest {
     public void polardbxBusinessRegistriesUseOwnDialect() {
         PolardbxConditionUtil.init();
         ShellPolardbxColumnUtil.init();
-        assertFalse(DBConditionManager.conditions(DBDialect.POLARDB).isEmpty());
-        assertFalse(DBColumnFieldManager.fields(DBDialect.POLARDB).isEmpty());
+        assertFalse(DBConditionManager.conditions(DBDialect.POLARDBX).isEmpty());
+        assertFalse(DBColumnFieldManager.fields(DBDialect.POLARDBX).isEmpty());
     }
 
     /**
@@ -174,7 +174,7 @@ public class PolardbxArchitectureTest {
         return value.replace(" fx:id=\"addButton\"", "")
                 .replace("value=\"8527\"", "value=\"3306\"")
                 .replace("PolarDB", "MySQL")
-                .replace("POLARDB", "MYSQL")
+                .replace("POLARDBX", "MYSQL")
                 .replace("Polardbx", "Mysql")
                 .replace("polardbx", "mysql");
     }

@@ -118,7 +118,7 @@ public class PolardbxFunctionReturnParamTest {
         PolardbxFunction missing = new PolardbxFunction();
         missing.setName("fn_add_clone_b0493");
         assertNotNull("PolarDB-X 缺少返回类型应返回校验提示",
-                ShellFunctionTarget.validateRequiredReturn(DBDialect.POLARDB, missing));
+                ShellFunctionTarget.validateRequiredReturn(DBDialect.POLARDBX, missing));
         assertNotNull(ShellFunctionTarget.validateRequiredReturn(DBDialect.MYSQL, missing));
         assertNotNull(ShellFunctionTarget.validateRequiredReturn(DBDialect.MARIADB, missing));
 
@@ -127,7 +127,7 @@ public class PolardbxFunctionReturnParamTest {
         returnParam.setType("INT");
         ok.setReturnParam(returnParam);
         assertNull("已设置返回类型时应通过",
-                ShellFunctionTarget.validateRequiredReturn(DBDialect.POLARDB, ok));
+                ShellFunctionTarget.validateRequiredReturn(DBDialect.POLARDBX, ok));
 
         assertNull("PostgreSQL 允许 OUT/表函数，不应强制标量返回类型",
                 ShellFunctionTarget.validateRequiredReturn(DBDialect.POSTGRESQL, missing));

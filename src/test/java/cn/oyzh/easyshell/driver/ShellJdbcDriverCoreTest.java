@@ -703,7 +703,7 @@ public class ShellJdbcDriverCoreTest {
         assertEquals("polardbx-jdbc", ShellDBProviderConfig.driverId(connect));
 
         DBConnConfig config = new DBConnConfig();
-        ShellDBProviderConfig.apply(config, connect, "POLARDB");
+        ShellDBProviderConfig.apply(config, connect, "POLARDBX");
         assertEquals("polardbx-jdbc", config.getDriverId());
         assertNull(config.getDriverVersion());
         assertNull(config.getDriverSource());

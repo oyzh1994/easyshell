@@ -46,8 +46,8 @@ public final class ShellDBDatabaseInfoUtil {
             info.charset(mysql.getCharset()).collation(mysql.getCollation());
         } else if (object instanceof MariadbDatabase mariadb) {
             info.charset(mariadb.getCharset()).collation(mariadb.getCollation());
-        } else if (object instanceof PolardbxDatabase polardb) {
-            info.charset(polardb.getCharset()).collation(polardb.getCollation());
+        } else if (object instanceof PolardbxDatabase polardbx) {
+            info.charset(polardbx.getCharset()).collation(polardbx.getCollation());
         } else if (object instanceof PostgresqlDatabase postgres) {
             List<String> details = new ArrayList<>();
             append(details, "collate", postgres.getCollate());

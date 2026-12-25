@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.trees.polardbx.database.ShellPolardbxDatabaseTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
- * polardb终端树节点
+ * polardbx终端树节点
  *
  * @author oyzh
  * @since 2026-10-09

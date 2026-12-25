@@ -55,10 +55,10 @@ public class ShellPolardbxViewAdvancedController implements ShellDBViewAdvanced 
             this.definer.text("`root`@`%`");
             return;
         }
-        if (view instanceof PolardbxView polardb) {
-            this.definer.text(polardb.getDefiner());
-            this.algorithm.select(polardb.getAlgorithm());
-            this.checkOption.select(polardb.getCheckOption());
+        if (view instanceof PolardbxView polardbx) {
+            this.definer.text(polardbx.getDefiner());
+            this.algorithm.select(polardbx.getAlgorithm());
+            this.checkOption.select(polardbx.getCheckOption());
         }
         this.securityType.select(view.getSecurityType());
     }
@@ -69,10 +69,10 @@ public class ShellPolardbxViewAdvancedController implements ShellDBViewAdvanced 
         String algorithm = this.algorithm.getSelectedItem();
         String checkOption = this.checkOption.getSelectedItem();
         String securityType = this.securityType.getSelectedItem();
-        if (view instanceof PolardbxView polardb) {
-            polardb.setDefiner(definer);
-            polardb.setAlgorithm(algorithm);
-            polardb.setCheckOption(checkOption);
+        if (view instanceof PolardbxView polardbx) {
+            polardbx.setDefiner(definer);
+            polardbx.setAlgorithm(algorithm);
+            polardbx.setCheckOption(checkOption);
         }
         view.setSecurityType(securityType);
     }

@@ -20,7 +20,7 @@ public class PolardbxTable extends DBObject implements DBTable, ObjectCopier<Pol
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
     /*

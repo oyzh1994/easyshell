@@ -16,7 +16,7 @@ public class PolardbxRoutine extends DBObject implements DBRoutine, ObjectCompar
 
     @Override
     public DBDialect getDialect() {
-        return DBDialect.POLARDB;
+        return DBDialect.POLARDBX;
     }
 
 //    /**

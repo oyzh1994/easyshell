@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 
 /**
- * polardb表节点
+ * polardbx表节点
  *
  * @author oyzh
  * @since 2025-11-06
@@ -58,9 +58,9 @@ public class ShellPolardbxTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
     //    /**
-    //     * 获取polardb信息
+    //     * 获取PolarDB-X信息
     //     *
-    //     * @return polardb信息
+    //     * @return polardbx信息
     //     */
     //    public ShellConnect info() {
     //        return this.parent().info();
@@ -157,8 +157,8 @@ public class ShellPolardbxTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
 //         try {
 //             String cloneTable = this.cloneName();
 //             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
-//             PolardbxTable polardbTable = this.dbItem().selectTable(cloneTable);
-//             this.dbItem().getTableTypeChild().addTable(polardbTable);
+//             PolardbxTable polardbxTable = this.dbItem().selectTable(cloneTable);
+//             this.dbItem().getTableTypeChild().addTable(polardbxTable);
 //         } catch (Exception ex) {
 //             MessageBox.exception(ex, this.getWindow());
 //         }
@@ -175,7 +175,7 @@ public class ShellPolardbxTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
         if (table == null) {
             return null;
         }
-        ShellInfoTable data = ShellInfoTable.of(DBDialect.POLARDB, table.getName())
+        ShellInfoTable data = ShellInfoTable.of(DBDialect.POLARDBX, table.getName())
                 .comment(table.getComment())
                 .engine(table.getEngine())
                 .charset(table.getCharset())

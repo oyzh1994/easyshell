@@ -30,7 +30,7 @@ public class ShellPolardbxDataRunSqlFileHandler extends DBDataRunFileHandler<Str
      * @param dbName   数据库名称
      */
     public ShellPolardbxDataRunSqlFileHandler(ShellPolardbxClient dbClient, String dbName) {
-        super(DBDialect.POLARDB);
+        super(DBDialect.POLARDBX);
         this.dbName = dbName;
         this.dbClient = dbClient;
     }
