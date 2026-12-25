@@ -36,14 +36,31 @@ public class JdbcCompatManifestTest {
     }
 
     /**
+     * 读取指定 ID 的标准驱动
+     *
+     * @param id 驱动 ID
+     * @return 驱动
+     */
+    private static JdbcDriver standard(String id) {
+        JdbcDriver driver = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(item -> id.equals(item.getId()))
+                .findFirst().orElse(null);
+        assertNotNull("missing standard driver: " + id, driver);
+        assertTrue(id, driver.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertTrue(id, !driver.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        return driver;
+    }
+
+    /**
      * 新增兼容驱动均已声明模板与类型。
      */
     @Test
     public void compatTemplatesDeclared() {
         List<String> ids = ShellJdbcHelper.templates().stream().map(JdbcDriver::getId).toList();
         assertTrue(ids.containsAll(List.of(
-                "clickhouse-jdbc", "questdb-jdbc", "duckdb-jdbc", "hsqldb-jdbc",
+                "clickhouse-jdbc", "questdb-jdbc", "hsqldb-jdbc",
                 "trino-jdbc", "taos-jdbcdriver", "derby-jdbc")));
+        assertTrue(!ids.contains("duckdb-jdbc"));
         assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.containsAll(List.of(
                 "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
                 "TRINO", "TDENGINE", "DERBY")));
@@ -54,14 +71,14 @@ public class JdbcCompatManifestTest {
         assertEquals("TIDB", tidb.getType());
         assertEquals("CLICKHOUSE", template("clickhouse-jdbc").getType());
         assertEquals("QUESTDB", template("questdb-jdbc").getType());
-        assertEquals("DUCKDB", template("duckdb-jdbc").getType());
+        assertEquals("DUCKDB", standard("duckdb-jdbc").getType());
         assertEquals("HSQLDB", template("hsqldb-jdbc").getType());
         assertEquals("TRINO", template("trino-jdbc").getType());
         assertEquals("TDENGINE", template("taos-jdbcdriver").getType());
         assertEquals("DERBY", template("derby-jdbc").getType());
         assertTrue(template("clickhouse-jdbc").isVersionVerified());
         assertEquals("com.clickhouse.jdbc.ClickHouseDriver", template("clickhouse-jdbc").getDriverClass());
-        assertEquals("org.duckdb.DuckDBDriver", template("duckdb-jdbc").getDriverClass());
+        assertEquals("org.duckdb.DuckDBDriver", standard("duckdb-jdbc").getDriverClass());
         assertEquals("org.hsqldb.jdbc.JDBCDriver", template("hsqldb-jdbc").getDriverClass());
 
         assertEquals("org.postgresql.Driver", template("questdb-jdbc").getDriverClass());
@@ -124,7 +141,7 @@ public class JdbcCompatManifestTest {
         for (String id : List.of("mysql-6-or-later", "mysql-5.x", "mariadb-latest", "mariadb-3.x",
                 "postgresql-42", "h2-2-to-2.4", "h2-2.5-or-later", "h2-1.x", "sqlite-3",
                 "oracle-23", "sqlserver-13", "db2-jcc", "dm-8-jre11",
-                "opengauss-jdbc", "oceanbase-jdbc")) {
+                "opengauss-jdbc", "oceanbase-jdbc", "duckdb-jdbc", "greatsql-jdbc")) {
             JdbcDriver driver = ShellJdbcDriverContext.MANAGER.list().stream()
                     .filter(item -> id.equals(item.getId()))
                     .findFirst().orElse(null);
@@ -142,7 +159,7 @@ public class JdbcCompatManifestTest {
                 ShellJdbcHelper.templateUrl(template("clickhouse-jdbc")));
         assertEquals("jdbc:postgresql://127.0.0.1:8812/database",
                 ShellJdbcHelper.templateUrl(template("questdb-jdbc")));
-        assertEquals("jdbc:duckdb:./data", ShellJdbcHelper.templateUrl(template("duckdb-jdbc")));
+        assertEquals("jdbc:duckdb:./data", ShellJdbcHelper.templateUrl(standard("duckdb-jdbc")));
         assertEquals("jdbc:hsqldb:hsql://127.0.0.1:9001/database",
                 ShellJdbcHelper.templateUrl(template("hsqldb-jdbc")));
         assertEquals("jdbc:trino://127.0.0.1:8080/database",

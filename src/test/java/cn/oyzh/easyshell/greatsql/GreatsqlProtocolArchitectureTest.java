@@ -91,7 +91,7 @@ public class GreatsqlProtocolArchitectureTest {
         List<String> urlPatterns = greatsql.getList("urlPatterns", String.class);
         assertEquals(List.of("jdbc:mysql://{host}:{port}/{database}"), urlPatterns);
         List<String> tags = greatsql.getList("tags", String.class);
-        assertEquals(List.of("compat"), tags);
+        assertEquals(List.of("standard"), tags);
         List<String> protocols = greatsql.getList("protocols", String.class);
         assertEquals(List.of("jdbc"), protocols);
         List<String> aliases = greatsql.getList("aliases", String.class);

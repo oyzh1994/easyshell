@@ -5,8 +5,9 @@
 - 目标：把 DuckDB 作为与 SQLite、Access、H2 同级的一等数据库协议接入 EasyShell，使用
   `ShellPrototype.DUCKDB` / `DBDialect.DUCKDB` 自有客户端、树节点、标签页、连接页与数据工作流，
   **不复用通用 JDBC 兼容协议的渲染与执行路径**。
-- 驱动：`org.duckdb:duckdb_jdbc:2.0.1.0`（`org.duckdb.DuckDBDriver`），以独立驱动条目
-  `id=duckdb`、`type=DUCKDB` 注册；原 `duckdb-jdbc` 兼容模板保留，不破坏通用 JDBC 协议已有能力与测试。
+- 驱动：`org.duckdb:duckdb_jdbc:2.0.1.0`（`org.duckdb.DuckDBDriver`），复用原驱动条目
+  `id=duckdb-jdbc`、`type=DUCKDB` 并将标签由 `compat` 改为 `standard`（同一数据库不存在原生的
+  标准驱动与兼容驱动两种模式，驱动 ID 保持不变以兼容已有连接）。
 - 非目标：DuckDB 无触发器、无存储过程，因此不提供触发器/过程树与设计页；DuckDB 视图为只读
   关系（`information_schema.views.is_updatable=false`），视图记录页保持只读；函数（宏）暂不纳入
   设计页，仅由 SQL 编辑器/终端执行。
