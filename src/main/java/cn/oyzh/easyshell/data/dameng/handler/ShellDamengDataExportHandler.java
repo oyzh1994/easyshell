@@ -107,7 +107,7 @@ public class ShellDamengDataExportHandler extends ShellDBDataExportHandler {
                             long end1 = System.currentTimeMillis();
                             JulLog.info("查询耗时: {}ms", (end1 - start1));
                         } else {// 查询导出
-                            records = (List<DamengRecord>) (List<?>) table.getRecordList();
+                            records = table.getRecordList();
                             stop = true;
                         }
                         // 写入记录

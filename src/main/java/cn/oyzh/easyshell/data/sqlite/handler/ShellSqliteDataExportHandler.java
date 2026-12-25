@@ -94,7 +94,7 @@ public class ShellSqliteDataExportHandler extends ShellDBDataExportHandler {
             }
             writer.writeHeader();
             if (table.getRecords() != null) {
-                List<SQLiteRecord> records = (List<SQLiteRecord>) (List<?>) table.getRecordList();
+                List<SQLiteRecord> records = table.getRecordList();
                 for (SQLiteRecord record : records) {
                     this.checkInterrupt();
                     try {

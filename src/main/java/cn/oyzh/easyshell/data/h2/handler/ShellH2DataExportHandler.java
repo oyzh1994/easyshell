@@ -96,7 +96,7 @@ public class ShellH2DataExportHandler extends ShellDBDataExportHandler {
             }
             writer.writeHeader();
             if (table.getRecords() != null) {
-                List<H2Record> records = (List<H2Record>) (List<?>) table.getRecordList();
+                List<H2Record> records = table.getRecordList();
                 for (H2Record record : records) {
                     this.checkInterrupt();
                     try {
