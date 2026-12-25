@@ -11,7 +11,7 @@
 4. 如非特别有必要，尽量不要使用反射。
 5. 通用工具方法优先使用 `base-common` 的现成方法，尽量不要自己创建（除非方法不通用）；若 `base-common` 没有但该方法确实通用，则补齐到 `base-common`。
 6. 日志类统一使用 `base-common` 的 `JulLog`，不引入第三方日志类；如无必要，不要用系统控制台打印日志（`System.out` / `System.err`）。
-7. 旧代码不删除：Java 整段 `//` 注释、FXML 用 `<!-- -->` 注释并写取代说明；整文件停用的源码须移出 `src/main/java`，避免遮蔽同名 jar 类（历史多次强调）。
+7. 旧代码不删除：过时/停用的整文件（全文注释的 Java、FXML、CSS）统一按原相对路径归档到仓库 `legacy/` 目录（如 `legacy/src/main/java/...`、`legacy/src/main/resources/...`、`legacy/src/test/...`），不再单设停用目录，不得滞留在 `src/` 的编译或资源路径中；活动文件内的局部旧实现仍用 `//` 整段注释、FXML 用 `<!-- -->` 注释并写取代说明。
 8. 项目整体国际化：代码、清单说明、异常信息不写硬编码中文，异常信息统一英文；文案走 `I18nHelper` / `ShellI18nHelper` 并同步 8 个语言包，单字进 `base_i18n_*`、组合词进 `base_compound_*`。
 9. 通用能力下沉到 `base` 系列模块（如 `base-common`/`base-mongodb`/`base-zookeeper`），不在 easyshell 做特例化实现；公共 API/页面/基类优先统一，禁止子类重复声明父类已有同作用的重载（客户端公开方法对齐 `DBClient`），不过度逐节点特例参数。
 10. 文件选择器统一走 `FXChooserHelper`，不直接调用原生选择器或重复实例化 `FXFilePicker`（与第 1 条配套）。
@@ -24,7 +24,7 @@
 ## 硬性规则
 - **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。macOS 基线见 `agents/performance-baseline-macos.md`（脚本 `tools/perf-baseline-macos.sh`，基于 libproc + 外部 jcmd，2026-12-23 新包+调参后稳定 Footprint 233.22MB / 峰值 301.55MB / 6563 类 / Metaspace 32.69MB，阈值 >250MB 需排查）。
 - 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；commit/push 遵守第 12 条（未明确说明不提交，明确要求提交也须先审查再提交，默认不 push）。
-- 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
+- 不删旧代码：`legacy/` 是唯一旧版归档目录，所有代码、FXML 及其他过时文件（含停用 Java/FXML）都必须按原组织结构（原相对路径）放入 `legacy/`，例如 `legacy/src/main/java/...`、`legacy/src/main/resources/...`、`legacy/src/test/...`，不再单设停用目录；`legacy/` 不参与编译、打包与资源加载。活动文件内的旧实现整段 `//` 注释并写取代说明；架构断言前 stripComments，涉及归档文件的守卫测试须指向 `legacy/` 对应原路径。
 - 改 base → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。
 - 注意 fx-plus 依赖链**不含 fx-db**：DBConnManager/DBClient 在 fx-db 模块，改了 fx-db 必须额外 `mvn -o -pl fx-db -am -DskipTests install`，否则 easyshell 编译报 recordScope/currentDatabase 等找不到符号。LLM 作用域相关改动涉及 fx-db。
 - IDEA JPS 与 Maven 争 `target/classes`，源码改完串行 compile；反向验证须精确 expected/actual 失败后恢复全绿。

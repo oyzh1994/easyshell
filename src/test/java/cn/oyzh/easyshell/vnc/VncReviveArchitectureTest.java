@@ -206,9 +206,9 @@ public class VncReviveArchitectureTest {
     public void legacyVncDisabledAndSettingsApplied() throws Exception {
         // 旧 vnc1 三个 Java 文件全文注释（每行均为 // 注释，无活代码）
         for (String rel : new String[]{
-                "src/main/java/cn/oyzh/easyshell/vnc1/ShellVNCClient.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/vnc1/ShellVNCTab.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/vnc1/ShellVNCTabController.java"}) {
+                "legacy/src/main/java/cn/oyzh/easyshell/vnc1/ShellVNCClient.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/vnc1/ShellVNCTab.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/vnc1/ShellVNCTabController.java"}) {
             String src = read(EASYSHELL.resolve(rel));
             assertTrue(rel + " 应有停用标记", src.contains("[DISABLED]"));
             for (String line : src.split("\n")) {
@@ -219,9 +219,9 @@ public class VncReviveArchitectureTest {
             }
         }
         // 旧 vnc1 FXML 整段注释
-        String fxml = read(EASYSHELL.resolve("src/main/resources/tabs/vnc1/shellVNCTab.fxml"));
+        String fxml = read(EASYSHELL.resolve("legacy/src/main/resources/tabs/vnc1/shellVNCTab.fxml"));
         assertTrue("vnc1 FXML 应有停用标记", fxml.contains("[DISABLED]"));
-        assertTrue("vnc1 FXML 应整段包裹在注释中", fxml.contains("<!--\n"));
+        assertTrue("vnc1 FXML 应整段包裹在注释中", fxml.contains("<!--\n") || fxml.contains("<!--\r\n"));
         // fx-vnc 旧实现全文注释（抽样 com.glavsoft 与 cn.oyzh.fx.vnc 旧类）
         for (String rel : new String[]{
                 "com/glavsoft/rfb/protocol/Protocol.java",

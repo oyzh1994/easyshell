@@ -78,7 +78,7 @@ public class SQLiteRecordColumnTest {
         assertTrue(base.contains("ShellRecordHeaderUtil.showComment()"));
 
         String source = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/sqlite/record/ShellSqliteRecordColumn.java"));
+                "legacy/src/main/java/cn/oyzh/easyshell/fx/sqlite/record/ShellSqliteRecordColumn.java"));
         assertTrue(source.contains("extends ShellRecordColumn<SQLiteRecord>"));
 
         // 查询结果表同样使用记录列（统一走通用 ShellDBRecordColumn，方言列仅提供元数据）

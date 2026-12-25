@@ -11,6 +11,8 @@ import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -92,12 +94,13 @@ public class ShellDBFxmlBindingTest {
     }
 
     /**
-     * 已停用的方言设计页必须保持全文注释，避免误加载
+     * 已归档停用的方言设计页必须保持全文注释，避免误加载
      */
     @Test
     public void retiredDesignFxmlRemainsCommented() throws Exception {
         for (String path : retiredFxmlPaths()) {
-            String source = readResource(path);
+            String source = Files.readString(
+                    Path.of("legacy/src/main/resources" + path), StandardCharsets.UTF_8);
             assertEquals(path + " 不应存在未注释的 fx:controller", -1,
                     stripXmlComments(source).indexOf("fx:controller"));
             assertTrue(path + " 应保留历史注释", source.contains("已停用"));

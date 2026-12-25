@@ -264,24 +264,31 @@ public class ShellDBTableDesignUiTest {
     }
 
     /**
-     * 旧方言表设计页 Java/FXML 必须原路径全文注释保留
+     * 旧方言表设计页 Java/FXML 必须归档到 legacy 并按原结构全文注释保留
      */
     @Test
     public void legacyDesignFilesRemainFullyCommented() throws Exception {
         for (String db : dialectNames()) {
             String name = className(db);
             for (String suffix : List.of("TableDesignTab", "TableDesignTabController")) {
-                String path = "src/main/java/cn/oyzh/easyshell/tabs/" + db + "/table/Shell"
+                String path = "legacy/src/main/java/cn/oyzh/easyshell/tabs/" + db + "/table/Shell"
                         + name + suffix + ".java";
                 assertCommented(path, "//");
             }
-            String fxml = "src/main/resources/tabs/" + db + "/table/shell" + name + "TableDesignTab.fxml";
+            String fxml = "legacy/src/main/resources/tabs/" + db + "/table/shell" + name + "TableDesignTab.fxml";
             assertCommented(fxml, "<!--");
         }
     }
 
     private static void assertCommented(String path, String prefix) throws Exception {
         assertTrue("方言旧文件缺失: " + path, Files.isRegularFile(Paths.get(path)));
+        if ("<!--".equals(prefix)) {
+            String text = Files.readString(Paths.get(path)).strip();
+            assertTrue("文件未全文注释: " + path, text.startsWith("<!--"));
+            assertTrue("注释外不得保留 XML 声明或根节点: " + path,
+                    text.replaceAll("(?s)<!--.*?-->", "").isBlank());
+            return;
+        }
         for (String line : Files.readAllLines(Paths.get(path))) {
             if (line.isBlank()) {
                 continue;

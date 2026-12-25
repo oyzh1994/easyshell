@@ -26,7 +26,7 @@ import static org.junit.Assert.fail;
  * etcd客户端健壮性测试（jetcd gRPC 路径：不可达端点、握手挂起超时、失败后状态保护、关闭幂等与租约ID校验）
  * <p>
  * 不使用伪HTTP服务端：jetcd 走 gRPC（HTTP/2），与旧版HTTP/JSON网关的协议差异较大，
- * 旧版健壮性测试已归档到 src/test/java-disabled/cn/oyzh/easyshell/etcd/ShellEtcdClientRobustnessTest.java。
+ * 旧版健壮性测试已归档到 legacy/src/test/java/cn/oyzh/easyshell/etcd/ShellEtcdClientRobustnessTest.java。
  *
  * @author oyzh
  * @since 2026-12-24

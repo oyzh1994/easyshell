@@ -583,7 +583,7 @@ jfxvnc/fx-vnc 原先带 netty 4.1.142（fx-vnc 注释「netty 4.2 与 jfxvnc 二
 与新增/编辑表单「测试连接」前置门控同时生效；严格模式（`-Deasyshell.driver.strict=true`）下未装驱动直接拦截并打开安装页。
 
 **能力取舍**（jetcd 0.8.8 边界）：无 `LeaseLeases`/`AuthStatus` RPC，客户端移除租约列表、认证是否启用用
-`userList()` 成功/失败推断；无网关前缀概念，旧 `ShellEtcdOptions`（`etcdApiPrefix`）归档到 `../src/main/java-disabled`，
+`userList()` 成功/失败推断；无网关前缀概念，旧 `ShellEtcdOptions`（`etcdApiPrefix`）归档到 `../legacy/src/main/java`，
 历史连接 extras 中的该字段自动忽略；代理复用 `ShellDBProxyTunnel` 本地隧道，跳板仍走 `SSHJumpForwarder`；
 `version()` 优先 HTTP `GET /version` 取集群版本，失败回退 gRPC `statusMember`。
 

@@ -102,25 +102,25 @@ public class ShellDBEventDesignUiTest {
     }
 
     /**
-     * 旧 MySQL/MariaDB 事件设计页与控件已在原路径全文注释（防回退）
+     * 旧 MySQL/MariaDB 事件设计页与控件已归档到 legacy 并按原结构全文注释（防回退）
      */
     @Test
     public void oldEventDesignFilesFullyCommented() throws Exception {
         String[] javaPaths = {
-                "src/main/java/cn/oyzh/easyshell/tabs/mysql/event/ShellMysqlEventDesignTab.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/mysql/event/ShellMysqlEventDesignTabController.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/mariadb/event/ShellMariadbEventDesignTab.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/mariadb/event/ShellMariadbEventDesignTabController.java",
-                "src/main/java/cn/oyzh/easyshell/fx/mysql/event/ShellMysqlEventIntervalTypeCombobox.java",
-                "src/main/java/cn/oyzh/easyshell/fx/mariadb/event/ShellMariadbEventStatusCombobox.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/mysql/event/ShellMysqlEventDesignTab.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/mysql/event/ShellMysqlEventDesignTabController.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/mariadb/event/ShellMariadbEventDesignTab.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/mariadb/event/ShellMariadbEventDesignTabController.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/fx/mysql/event/ShellMysqlEventIntervalTypeCombobox.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/fx/mariadb/event/ShellMariadbEventStatusCombobox.java",
         };
         for (String path : javaPaths) {
             String firstLine = Files.readAllLines(Paths.get(path)).get(0);
             assertTrue(path + " 未全文注释", firstLine.startsWith("// 已停用：事件设计页"));
         }
         String[] fxmlPaths = {
-                "src/main/resources/tabs/mysql/event/shellMysqlEventDesignTab.fxml",
-                "src/main/resources/tabs/mariadb/event/shellMariadbEventDesignTab.fxml",
+                "legacy/src/main/resources/tabs/mysql/event/shellMysqlEventDesignTab.fxml",
+                "legacy/src/main/resources/tabs/mariadb/event/shellMariadbEventDesignTab.fxml",
         };
         for (String path : fxmlPaths) {
             String firstLine = Files.readAllLines(Paths.get(path)).get(0);

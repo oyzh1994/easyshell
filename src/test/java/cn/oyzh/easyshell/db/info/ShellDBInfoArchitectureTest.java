@@ -88,7 +88,7 @@ public class ShellDBInfoArchitectureTest {
     }
 
     /**
-     * 方言 Info 页面与 data 页面保留，但整体注释，不再参与编译与解析
+     * 方言 Info 页面与 data 页面已归档到 legacy 并整体注释，不再参与编译与解析
      */
     @Test
     public void dialectInfoAndDataPagesAreCommentedOut() throws Exception {
@@ -97,7 +97,7 @@ public class ShellDBInfoArchitectureTest {
         int dataFxml = 0;
         int dataController = 0;
         for (String dialect : DIALECTS) {
-            Path fxmlRoot = Path.of("src/main/resources/fxml", dialect);
+            Path fxmlRoot = Path.of("legacy/src/main/resources/fxml", dialect);
             try (Stream<Path> stream = Files.walk(fxmlRoot)) {
                 for (Path file : stream.filter(Files::isRegularFile).toList()) {
                     String name = file.getFileName().toString();
@@ -115,7 +115,7 @@ public class ShellDBInfoArchitectureTest {
                     }
                 }
             }
-            Path controllerRoot = Path.of("src/main/java/cn/oyzh/easyshell/controller", dialect);
+            Path controllerRoot = Path.of("legacy/src/main/java/cn/oyzh/easyshell/controller", dialect);
             try (Stream<Path> stream = Files.walk(controllerRoot)) {
                 for (Path file : stream.filter(Files::isRegularFile).toList()) {
                     String name = file.getFileName().toString();
@@ -281,7 +281,7 @@ public class ShellDBInfoArchitectureTest {
                 }
             }
         }
-        assertEquals(40, count);
+        assertEquals(18, count);
     }
 
     /**

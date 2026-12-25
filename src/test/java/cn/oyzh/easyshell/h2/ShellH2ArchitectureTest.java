@@ -124,16 +124,10 @@ public class ShellH2ArchitectureTest {
             "/tabs/db/query/shellDBQueryInfoTab.fxml",
             "/tabs/db/query/shellDBQuerySelectTab.fxml",
             "/tabs/db/query/shellDBQueryExplainTab.fxml",
-            "/tabs/h2/terminal/shellH2TerminalTab.fxml",
             "/fxml/db/schema/shellDBSchemaAdd.fxml",
             "/fxml/db/schema/shellDBSchemaUpdate.fxml",
-            "/tabs/h2/function/shellH2FunctionDesignTab.fxml",
-            "/tabs/h2/sequence/shellH2SequenceDesignTab.fxml",
-            "/tabs/h2/table/shellH2TableDesignTab.fxml",
             "/tabs/h2/table/shellH2TableColumnExtra.fxml",
-            "/tabs/h2/table/shellH2TableRecordTab.fxml",
             "/tabs/db/view/shellDBViewDesignTab.fxml",
-            "/tabs/h2/view/shellH2ViewRecordTab.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml"
     };
@@ -956,7 +950,8 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testH2TablePagesMatchSqliteStructure() throws Exception {
-        String design = this.resourceText("/tabs/h2/table/shellH2TableDesignTab.fxml");
+        String design = Files.readString(
+                Path.of("legacy/src/main/resources/tabs/h2/table/shellH2TableDesignTab.fxml"));
         assertTrue(design.contains("DBStatusTableView"));
         assertTrue(design.contains("fx:id=\"columnTable\""));
         assertTrue(design.contains("fx:id=\"indexTable\""));

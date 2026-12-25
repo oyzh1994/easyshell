@@ -256,9 +256,9 @@ public class H2SequenceDesignUnificationTest {
     @Test
     public void legacyH2SequenceDesignSourcesStayFullyCommented() throws Exception {
         String[] oldSources = {
-                "src/main/java/cn/oyzh/easyshell/tabs/h2/sequence/ShellH2SequenceDesignTab.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/h2/sequence/ShellH2SequenceDesignTabController.java",
-                "src/main/resources/tabs/h2/sequence/shellH2SequenceDesignTab.fxml"
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/h2/sequence/ShellH2SequenceDesignTab.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/h2/sequence/ShellH2SequenceDesignTabController.java",
+                "legacy/src/main/resources/tabs/h2/sequence/shellH2SequenceDesignTab.fxml"
         };
         for (String source : oldSources) {
             List<String> lines = Files.readAllLines(Path.of(source));

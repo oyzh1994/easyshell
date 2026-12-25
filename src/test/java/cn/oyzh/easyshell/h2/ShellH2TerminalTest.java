@@ -82,12 +82,12 @@ public class ShellH2TerminalTest {
     public void testUseHandlerSwitchesTerminalSchema() throws Exception {
         // H2 中 use 命令切换终端 schema，避免沿用 sqlite 的 ATTACH 语义
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/terminal/h2/basic/H2UseTerminalCommandHandler.java"));
+                "legacy/src/main/java/cn/oyzh/easyshell/terminal/h2/basic/H2UseTerminalCommandHandler.java"));
         assertTrue(source.contains("setDbName"));
         assertTrue(source.contains("selectSchemas"));
 
         String showSource = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/terminal/h2/basic/H2ShowDatabasesTerminalCommandHandler.java"));
+                "legacy/src/main/java/cn/oyzh/easyshell/terminal/h2/basic/H2ShowDatabasesTerminalCommandHandler.java"));
         assertTrue(showSource.contains("selectSchemas"));
         assertTrue(!showSource.contains("databaseNames"));
     }

@@ -106,12 +106,8 @@ public class ShellSqliteArchitectureTest {
             "/tabs/db/query/shellDBQueryInfoTab.fxml",
             "/tabs/db/query/shellDBQuerySelectTab.fxml",
             "/tabs/db/query/shellDBQueryExplainTab.fxml",
-            "/tabs/sqlite/terminal/shellSqliteTerminalTab.fxml",
-            "/tabs/sqlite/table/shellSqliteTableDesignTab.fxml",
             "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml",
-            "/tabs/sqlite/table/shellSqliteTableRecordTab.fxml",
             "/tabs/db/view/shellDBViewDesignTab.fxml",
-            "/tabs/sqlite/view/shellSqliteViewRecordTab.fxml",
             "/tabs/sqlite/function/shellSqliteFunctionDesignTab.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml",
@@ -786,7 +782,8 @@ public class ShellSqliteArchitectureTest {
      */
     @Test
     public void testSqliteTablePagesMatchMysqlStructure() throws Exception {
-        String design = this.resourceText("/tabs/sqlite/table/shellSqliteTableDesignTab.fxml");
+        String design = Files.readString(
+                Path.of("legacy/src/main/resources/tabs/sqlite/table/shellSqliteTableDesignTab.fxml"));
         assertTrue(design.contains("DBStatusTableView"));
         assertTrue(design.contains("fx:id=\"columnTable\""));
         assertTrue(design.contains("fx:id=\"indexTable\""));
@@ -1040,8 +1037,9 @@ public class ShellSqliteArchitectureTest {
      */
     @Test
     public void testSqliteTableDesignControllerMatchesMysqlAndDamengFlow() throws Exception {
-        String controller = this.sourceText(
-                "cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java");
+        String controller = Files.readString(Path.of(
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java"),
+                StandardCharsets.UTF_8);
         assertTrue(controller.contains("this.newData = table == null || StringUtil.isBlank(table.getName());"));
         assertTrue(controller.contains("protected void initInfo()"));
         assertTrue(controller.contains("protected void initNew()"));

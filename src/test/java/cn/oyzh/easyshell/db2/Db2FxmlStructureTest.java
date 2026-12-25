@@ -43,6 +43,8 @@ public class Db2FxmlStructureTest {
 
     private static final Path RESOURCE_ROOT = Path.of("src/main/resources");
 
+    private static final Path LEGACY_RESOURCE_ROOT = Path.of("legacy/src/main/resources");
+
     private static final String FX_NAMESPACE = "http://javafx.com/fxml";
 
     private static final List<String> DB2_DIRECTORIES = List.of(
@@ -52,9 +54,20 @@ public class Db2FxmlStructureTest {
      * 收集全部 DB2 的 FXML 资源
      */
     private static List<Path> db2FxmlFiles() throws IOException {
+        return db2FxmlFiles(RESOURCE_ROOT);
+    }
+
+    /**
+     * 收集指定资源根下全部 DB2 的 FXML 资源
+     *
+     * @param resourceRoot 资源根目录
+     * @return 文件列表
+     * @throws IOException 异常
+     */
+    private static List<Path> db2FxmlFiles(Path resourceRoot) throws IOException {
         List<Path> result = new ArrayList<>();
         for (String directory : DB2_DIRECTORIES) {
-            Path path = RESOURCE_ROOT.resolve(directory);
+            Path path = resourceRoot.resolve(directory);
             if (!Files.isDirectory(path)) {
                 continue;
             }
@@ -73,13 +86,15 @@ public class Db2FxmlStructureTest {
      */
     @Test
     public void testDb2FxmlExists() throws IOException {
-        List<Path> files = db2FxmlFiles();
+        List<Path> files = new ArrayList<>(db2FxmlFiles());
+        List<Path> legacyFiles = db2FxmlFiles(LEGACY_RESOURCE_ROOT);
+        files.addAll(legacyFiles);
         assertFalse("未找到 DB2 的 FXML 资源", files.isEmpty());
         assertTrue("DB2 的 FXML 资源数量异常：" + files.size(), files.size() >= 20);
         assertTrue(files.stream().anyMatch(file -> file.getFileName().toString().equals("shellAddDb2Connect.fxml")));
         assertTrue(files.stream().anyMatch(file -> file.getFileName().toString().equals("shellUpdateDb2Connect.fxml")));
-        // 方言 Info / data 页已由公共模板取代，原页面整体注释保留
-        List<Path> infoFiles = files.stream()
+        // 方言 Info / data 页已由公共模板取代，旧页面归档到 legacy 并整体注释保留
+        List<Path> infoFiles = legacyFiles.stream()
                 .filter(file -> file.getFileName().toString().endsWith("Info.fxml"))
                 .toList();
         assertFalse("DB2 的 Info 页面不应缺失", infoFiles.isEmpty());

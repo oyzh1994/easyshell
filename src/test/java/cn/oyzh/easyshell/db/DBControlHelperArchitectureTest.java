@@ -96,14 +96,14 @@ public class DBControlHelperArchitectureTest {
     }
 
     /**
-     * 原方言控件类已停用（整段注释保留），不得再被引用
+     * 原方言控件类已归档到 legacy（整段注释保留），不得再被引用
      */
     @Test
     public void controlsAreRetired() throws Exception {
         int count = 0;
         for (String dialect : DIALECTS) {
             for (String[] category : CATEGORIES) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell", dialect, category[0]);
+                Path dir = Path.of("legacy/src/main/java/cn/oyzh/easyshell", dialect, category[0]);
                 if (!Files.isDirectory(dir)) {
                     continue;
                 }

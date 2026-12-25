@@ -236,7 +236,7 @@ public class I18nResourceIntegrityTest {
      */
     @Test
     public void legacyResourcesAreArchivedButNotLoaded() throws IOException {
-        Path archive = projectDir().resolve("resource/i18n-legacy");
+        Path archive = projectDir().resolve("legacy/i18n");
         assertEquals(22, countProperties(archive.resolve("easyshell")));
         // base-i18n 归档已移除，legacy 资源仅保留 easyshell 自身归档
         assertTrue(Files.exists(archive.resolve("README.md")));

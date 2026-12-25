@@ -41,10 +41,11 @@ public class ShellEventArchitectureTest {
     @Test
     public void dialectEventPackagesAreArchived() throws Exception {
         List<Path> sources = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/event"))) {
+        Path legacyEvent = Path.of("legacy/src/main/java/cn/oyzh/easyshell/event");
+        try (Stream<Path> stream = Files.walk(legacyEvent)) {
             stream.filter(p -> p.toString().endsWith(".java"))
                     .filter(p -> {
-                        Path relative = Path.of("src/main/java/cn/oyzh/easyshell/event").relativize(p);
+                        Path relative = legacyEvent.relativize(p);
                         return relative.getNameCount() > 1 && DIALECTS.contains(relative.getName(0).toString());
                     })
                     .forEach(sources::add);
@@ -146,7 +147,7 @@ public class ShellEventArchitectureTest {
     public void dialectEventUtilsAreArchived() throws Exception {
         Pattern method = Pattern.compile("public\\s+static\\s+\\w+\\s+\\w+\\s*\\(");
         for (String dialect : DIALECTS) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/event", dialect);
+            Path dir = Path.of("legacy/src/main/java/cn/oyzh/easyshell/event", dialect);
             for (Path file : this.list(dir, "EventUtil.java")) {
                 String source = stripComments(Files.readString(file));
                 assertFalse(file + " 仍保留方言事件方法", method.matcher(source).find());

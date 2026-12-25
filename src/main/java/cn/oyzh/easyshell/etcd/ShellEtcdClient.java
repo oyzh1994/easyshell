@@ -1377,7 +1377,7 @@ public class ShellEtcdClient implements ShellBaseClient {
 
     // 获取租约列表已由 jetcd 0.8.8 的能力范围取代：jetcd 未生成 LeaseLeases RPC，
     // 客户端不再提供 leases() 方法（界面未使用；HTTP/JSON 网关的旧实现见
-    // src/main/java-disabled/cn/oyzh/easyshell/etcd/ShellEtcdClient.java）。
+    // legacy/src/main/java/cn/oyzh/easyshell/etcd/ShellEtcdClient.java）。
 
     /**
      * 解析租约id

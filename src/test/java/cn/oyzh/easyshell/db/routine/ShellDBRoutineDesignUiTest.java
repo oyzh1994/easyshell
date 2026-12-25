@@ -388,26 +388,26 @@ public class ShellDBRoutineDesignUiTest {
     }
 
     /**
-     * 旧方言函数/过程设计页 Java/FXML 必须原路径全文注释保留
+     * 旧方言函数/过程设计页 Java/FXML 必须归档到 legacy 并按原结构全文注释保留
      */
     @Test
     public void legacyDesignFilesRemainFullyCommented() throws Exception {
         for (String dialect : dialectNames()) {
             for (String type : List.of("function", "procedure")) {
                 for (String suffix : List.of("DesignTab", "DesignTabController")) {
-                    String path = "src/main/java/cn/oyzh/easyshell/tabs/" + dialect + "/" + type
+                    String path = "legacy/src/main/java/cn/oyzh/easyshell/tabs/" + dialect + "/" + type
                             + "/Shell" + className(dialect) + (type.equals("function") ? "Function" : "Procedure")
                             + suffix + ".java";
                     assertCommented(path, "//");
                 }
-                String fxml = "src/main/resources/tabs/" + dialect + "/" + type + "/shell"
+                String fxml = "legacy/src/main/resources/tabs/" + dialect + "/" + type + "/shell"
                         + className(dialect) + (type.equals("function") ? "Function" : "Procedure")
                         + "DesignTab.fxml";
                 assertCommented(fxml, "<!--");
             }
         }
         assertTrue("H2 旧函数页不应参与本次改造",
-                Files.readString(Paths.get("src/main/java/cn/oyzh/easyshell/tabs/h2/function/ShellH2FunctionDesignTabController.java"))
+                Files.readString(Paths.get("legacy/src/main/java/cn/oyzh/easyshell/tabs/h2/function/ShellH2FunctionDesignTabController.java"))
                         .contains("class ShellH2FunctionDesignTabController"));
         assertTrue("SQLite 旧函数页不应参与本次改造",
                 Files.readString(Paths.get("src/main/java/cn/oyzh/easyshell/tabs/sqlite/function/ShellSqliteFunctionDesignTabController.java"))
@@ -440,6 +440,13 @@ public class ShellDBRoutineDesignUiTest {
 
     private static void assertCommented(String path, String prefix) throws Exception {
         assertTrue("方言旧文件缺失: " + path, Files.isRegularFile(Paths.get(path)));
+        if ("<!--".equals(prefix)) {
+            String text = Files.readString(Paths.get(path)).strip();
+            assertTrue("文件未全文注释: " + path, text.startsWith("<!--"));
+            assertTrue("注释外不得保留 XML 声明或根节点: " + path,
+                    text.replaceAll("(?s)<!--.*?-->", "").isBlank());
+            return;
+        }
         for (String line : Files.readAllLines(Paths.get(path))) {
             if (line.isBlank()) {
                 continue;

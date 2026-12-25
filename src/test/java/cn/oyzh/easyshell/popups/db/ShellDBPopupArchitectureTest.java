@@ -113,6 +113,11 @@ public class ShellDBPopupArchitectureTest {
     private static final Path ROOT = Path.of("src/main/java/cn/oyzh/easyshell");
 
     /**
+     * 归档源码根目录
+     */
+    private static final Path LEGACY_ROOT = Path.of("legacy/src/main/java/cn/oyzh/easyshell");
+
+    /**
      * 资源根目录
      */
     private static final Path RESOURCES = Path.of("src/main/resources");
@@ -137,16 +142,16 @@ public class ShellDBPopupArchitectureTest {
     }
 
     /**
-     * 旧方言弹窗与列表组件全部停用
+     * 旧方言弹窗与列表组件全部停用并归档到 legacy
      */
     @Test
     public void dialectPopupsAreDeprecated() throws Exception {
         for (String item : OLD_CONTROLLERS) {
-            String content = Files.readString(ROOT.resolve(item));
+            String content = Files.readString(LEGACY_ROOT.resolve(item));
             assertTrue(item + " 未停用", content.startsWith("// 已停用"));
         }
         for (String item : OLD_LIST_VIEWS) {
-            String content = Files.readString(ROOT.resolve(item));
+            String content = Files.readString(LEGACY_ROOT.resolve(item));
             assertTrue(item + " 未停用", content.startsWith("// 已停用"));
         }
     }

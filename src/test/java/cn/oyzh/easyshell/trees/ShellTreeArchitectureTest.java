@@ -66,6 +66,13 @@ public class ShellTreeArchitectureTest {
             new String[]{"sequence", "Sequence", "Sequences"});
 
     /**
+     * 活动源码与归档源码的树节点根目录
+     */
+    private static final List<Path> TREE_ROOTS = List.of(
+            Path.of("src/main/java/cn/oyzh/easyshell/trees"),
+            Path.of("legacy/src/main/java/cn/oyzh/easyshell/trees"));
+
+    /**
      * 已移除的统一对象抽象
      */
     private static final List<String> REMOVED_ABSTRACTIONS = List.of(
@@ -220,21 +227,23 @@ public class ShellTreeArchitectureTest {
     @Test
     public void leafNodesExtendTypedBases() throws Exception {
         int count = 0;
-        for (String dialect : DIALECTS) {
-            for (String[] kind : KINDS) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, kind[0]);
-                if (!Files.isDirectory(dir)) {
-                    continue;
-                }
-                try (Stream<Path> stream = Files.list(dir)) {
-                    for (Path file : stream.filter(Files::isRegularFile).toList()) {
-                        String name = file.getFileName().toString();
-                        if (!name.endsWith("TreeItem.java") || name.endsWith("sTreeItem.java")) {
-                            continue;
+        for (Path treeRoot : TREE_ROOTS) {
+            for (String dialect : DIALECTS) {
+                for (String[] kind : KINDS) {
+                    Path dir = treeRoot.resolve(dialect).resolve(kind[0]);
+                    if (!Files.isDirectory(dir)) {
+                        continue;
+                    }
+                    try (Stream<Path> stream = Files.list(dir)) {
+                        for (Path file : stream.filter(Files::isRegularFile).toList()) {
+                            String name = file.getFileName().toString();
+                            if (!name.endsWith("TreeItem.java") || name.endsWith("sTreeItem.java")) {
+                                continue;
+                            }
+                            String content = Files.readString(file);
+                            assertTrue(file.toString(), content.contains("extends ShellDB" + kind[1] + "TreeItem<"));
+                            count++;
                         }
-                        String content = Files.readString(file);
-                        assertTrue(file.toString(), content.contains("extends ShellDB" + kind[1] + "TreeItem<"));
-                        count++;
                     }
                 }
             }
@@ -248,27 +257,29 @@ public class ShellTreeArchitectureTest {
     @Test
     public void groupNodesExtendTypedGroupBases() throws Exception {
         int count = 0;
-        for (String dialect : DIALECTS) {
-            for (String[] kind : KINDS) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, kind[0]);
-                if (!Files.isDirectory(dir)) {
-                    continue;
-                }
-                try (Stream<Path> stream = Files.list(dir)) {
-                    for (Path file : stream.filter(Files::isRegularFile).toList()) {
-                        String name = file.getFileName().toString();
-                        if (!name.endsWith("sTreeItem.java")) {
-                            continue;
+        for (Path treeRoot : TREE_ROOTS) {
+            for (String dialect : DIALECTS) {
+                for (String[] kind : KINDS) {
+                    Path dir = treeRoot.resolve(dialect).resolve(kind[0]);
+                    if (!Files.isDirectory(dir)) {
+                        continue;
+                    }
+                    try (Stream<Path> stream = Files.list(dir)) {
+                        for (Path file : stream.filter(Files::isRegularFile).toList()) {
+                            String name = file.getFileName().toString();
+                            if (!name.endsWith("sTreeItem.java")) {
+                                continue;
+                            }
+                            String content = Files.readString(file);
+                            // 整体注释停用的方言文件已归档到 legacy，不参与编译，只校验其停用标注
+                            String stripped = content.replaceAll("(?m)^//.*$", "").strip();
+                            if (stripped.isEmpty()) {
+                                assertTrue(file.toString(), content.contains("已停用"));
+                            } else {
+                                assertTrue(file.toString(), content.contains("extends ShellDB" + kind[2] + "TreeItem<"));
+                            }
+                            count++;
                         }
-                        String content = Files.readString(file);
-                        // 整体注释停用的方言文件不参与编译，只校验其停用标注
-                        String stripped = content.replaceAll("(?m)^//.*$", "").strip();
-                        if (stripped.isEmpty()) {
-                            assertTrue(file.toString(), content.contains("已停用"));
-                        } else {
-                            assertTrue(file.toString(), content.contains("extends ShellDB" + kind[2] + "TreeItem<"));
-                        }
-                        count++;
                     }
                 }
             }
@@ -415,8 +426,8 @@ public class ShellTreeArchitectureTest {
         assertTrue(scopeItem.toString(), content.contains("default String dbName()"));
         assertTrue(scopeItem.toString(), content.contains("default String schema()"));
 
-        // 只服务 H2/SQLite 的补丁接口已被接口维度方法取代：文件按约定整段注释保留，不得再声明或实现
-        Path legacyScopeItem = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBDatabaseScopeItem.java");
+        // 只服务 H2/SQLite 的补丁接口已被接口维度方法取代：文件按约定归档到 legacy 并整段注释保留，不得再声明或实现
+        Path legacyScopeItem = Path.of("legacy/src/main/java/cn/oyzh/easyshell/trees/db/ShellDBDatabaseScopeItem.java");
         assertTrue("ShellDBDatabaseScopeItem 应保留为注释", Files.exists(legacyScopeItem));
         assertFalse("ShellDBDatabaseScopeItem 不得再声明接口",
                 stripComments(Files.readString(legacyScopeItem)).contains("interface ShellDBDatabaseScopeItem"));
@@ -651,8 +662,9 @@ public class ShellTreeArchitectureTest {
                 tableGroupBase.contains("ShellDBScopeItem scope"));
         // 方言表分组已全部停用，表分组只剩公共实现一份
         int disabledGroups = 0;
+        Path legacyTrees = Path.of("legacy/src/main/java/cn/oyzh/easyshell/trees");
         for (String dialect : List.of("mysql", "mariadb", "postgresql", "oracle", "sqlserver", "db2", "dameng", "h2", "sqlite")) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees/" + dialect + "/table");
+            Path dir = legacyTrees.resolve(dialect).resolve("table");
             if (!Files.isDirectory(dir)) {
                 continue;
             }
@@ -1237,25 +1249,27 @@ public class ShellTreeArchitectureTest {
      */
     private List<Path> commentedFiles() throws IOException {
         List<Path> files = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
-            for (Path file : stream.filter(Files::isRegularFile).toList()) {
-                // 统一成正斜杠再判断，避免 Windows 下路径分隔符为反斜杠时匹配不到
-                String relative = file.toString().replace('\\', '/');
-                // 仅检查 JDBC 方言目录
-                if (DIALECTS.stream().noneMatch(dialect -> relative.contains("/trees/" + dialect + "/"))) {
-                    continue;
+        for (Path treeRoot : TREE_ROOTS) {
+            try (Stream<Path> stream = Files.walk(treeRoot)) {
+                for (Path file : stream.filter(Files::isRegularFile).toList()) {
+                    // 统一成正斜杠再判断，避免 Windows 下路径分隔符为反斜杠时匹配不到
+                    String relative = file.toString().replace('\\', '/');
+                    // 仅检查 JDBC 方言目录
+                    if (DIALECTS.stream().noneMatch(dialect -> relative.contains("/trees/" + dialect + "/"))) {
+                        continue;
+                    }
+                    String name = file.getFileName().toString();
+                    if (!name.endsWith("TreeItemValue.java")
+                            && !name.endsWith("TreeItemFilter.java")
+                            && !name.matches("Shell(Mysql|Mariadb|H2)TreeItem\\.java")) {
+                        continue;
+                    }
+                    String content = Files.readString(file);
+                    // 整体注释：去掉注释行后为空
+                    String stripped = content.replaceAll("(?m)^//.*$", "").strip();
+                    assertTrue(file.toString(), stripped.isEmpty());
+                    files.add(file);
                 }
-                String name = file.getFileName().toString();
-                if (!name.endsWith("TreeItemValue.java")
-                        && !name.endsWith("TreeItemFilter.java")
-                        && !name.matches("Shell(Mysql|Mariadb|H2)TreeItem\\.java")) {
-                    continue;
-                }
-                String content = Files.readString(file);
-                // 整体注释：去掉注释行后为空
-                String stripped = content.replaceAll("(?m)^//.*$", "").strip();
-                assertTrue(file.toString(), stripped.isEmpty());
-                files.add(file);
             }
         }
         return files;

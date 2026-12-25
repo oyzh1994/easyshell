@@ -135,8 +135,8 @@ public class H2RoutineDesignUnificationTest {
     @Test
     public void oldDesignTabSourcesStayFullyCommented() throws Exception {
         String[] oldSources = {
-                "src/main/java/cn/oyzh/easyshell/tabs/h2/function/ShellH2FunctionDesignTab.java",
-                "src/main/java/cn/oyzh/easyshell/tabs/h2/function/ShellH2FunctionDesignTabController.java"
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/h2/function/ShellH2FunctionDesignTab.java",
+                "legacy/src/main/java/cn/oyzh/easyshell/tabs/h2/function/ShellH2FunctionDesignTabController.java"
         };
         for (String source : oldSources) {
             List<String> lines = Files.readAllLines(Paths.get(source));
@@ -213,7 +213,7 @@ public class H2RoutineDesignUnificationTest {
         assertEquals(2, DBProcedureAlertSqlGenerator.generateSql(pAlert, H2ProcedureAlertSqlGenerator.class).size());
 
         List<String> oldSource = Files.readAllLines(Paths.get(
-                "src/main/java/cn/oyzh/easyshell/h2/generator/function/H2FunctionSqlGenerator.java"));
+                "legacy/src/main/java/cn/oyzh/easyshell/h2/generator/function/H2FunctionSqlGenerator.java"));
         for (String line : oldSource) {
             if (line.isBlank() || line.stripLeading().startsWith("//")) {
                 continue;

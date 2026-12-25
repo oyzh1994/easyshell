@@ -7,7 +7,7 @@
 >
 > 演进说明：首版基于 JDK `HttpClient` 直连 grpc-gateway（HTTP/JSON，零外置驱动），已按外置协议驱动规范改为官方 Java 客户端
 > `jetcd`（gRPC，`io.etcd:jetcd-core`，Maven 中央仓库最新稳定版 `0.8.8`）。旧 HTTP/JSON 客户端与 `ShellEtcdOptions`
-> 已整文件归档到 `../src/main/java-disabled/cn/oyzh/easyshell/etcd`（及 `src/test/java-disabled/.../ShellEtcdClientRobustnessTest.java`），
+> 已整文件归档到 `../legacy/src/main/java/cn/oyzh/easyshell/etcd`（及 `legacy/src/test/java/.../ShellEtcdClientRobustnessTest.java`），
 > 仅作备查，不再参与编译。
 
 ## 1. 协议调研
@@ -183,7 +183,7 @@ cn.oyzh.easyshell.util.etcd
 cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph（fx-svg/protol/etcd.svg，来自 fx-plus）
 ```
 
-归档（不参与编译）：`../src/main/java-disabled/cn/oyzh/easyshell/etcd/ShellEtcdClient.java`（旧 HTTP/JSON 客户端）、
+归档（不参与编译）：`../legacy/src/main/java/cn/oyzh/easyshell/etcd/ShellEtcdClient.java`（旧 HTTP/JSON 客户端）、
 `ShellEtcdOptions.java`（旧 `etcdApiPrefix` 扩展项）。
 
 ## 4. 接入点清单

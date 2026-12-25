@@ -107,7 +107,7 @@ public class DatabaseSchemaDialogMatrixTest {
                 assertFalse(file + " 仍引用旧的模式控制器", source.contains("controller." + dialect + ".schema."));
             }
         }
-        Path controllerRoot = Path.of("src/main/java/cn/oyzh/easyshell/controller");
+        Path controllerRoot = Path.of("legacy/src/main/java/cn/oyzh/easyshell/controller");
         List<Path> legacy = Files.walk(controllerRoot)
                 .filter(Files::isRegularFile)
                 .filter(path -> path.toString().endsWith(".java"))
@@ -123,7 +123,7 @@ public class DatabaseSchemaDialogMatrixTest {
             assertFalse(file + " 必须整文件注释保留", content.isEmpty());
             assertTrue(file + " 首行必须已注释", content.get(0).startsWith("//"));
         }
-        Path fxmlRoot = Path.of("src/main/resources/fxml");
+        Path fxmlRoot = Path.of("legacy/src/main/resources/fxml");
         List<Path> legacyFxml = Files.walk(fxmlRoot)
                 .filter(Files::isRegularFile)
                 .filter(path -> path.toString().endsWith(".fxml"))

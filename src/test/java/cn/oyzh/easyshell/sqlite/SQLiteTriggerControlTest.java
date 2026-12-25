@@ -133,7 +133,7 @@ public class SQLiteTriggerControlTest {
     @Test
     public void testTableDesignerMatchesMysqlAndDamengColumns() throws Exception {
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/resources/tabs/sqlite/table/shellSqliteTableDesignTab.fxml"));
+                "legacy/src/main/resources/tabs/sqlite/table/shellSqliteTableDesignTab.fxml"));
         int indexStart = source.indexOf("<FixedTab text=\"%base.indexes\"");
         int foreignKeyStart = source.indexOf("<FixedTab text=\"%base.foreignKeys\"");
         int triggerStart = source.indexOf("<FixedTab text=\"%base.triggers\"");
