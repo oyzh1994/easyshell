@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.h2.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.ShellDBDataExportHandler;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
@@ -169,7 +170,11 @@ public class ShellH2DataExportHandler extends ShellDBDataExportHandler {
      * @param value 值
      */
     public void dateFormat(String value) {
-        this.config.setDateFormat(value);
+        if (StringUtil.isBlank(value)) {
+            this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
+        } else {
+            this.config.setDateFormat(value);
+        }
     }
 
     /**

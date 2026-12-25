@@ -158,6 +158,12 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
                         this.processed(records.size());
                     } catch (Exception ex) {
                         this.handleFailure(ex, this.config.isContinueWithError());
+                        // 防御性兜底：遇错继续时推进分页，避免同一页反复失败导致死循环
+                        if (table.getRecords() == null) {
+                            start += this.queryLimit;
+                        } else {
+                            stop = true;
+                        }
                     }
                 }
             }
