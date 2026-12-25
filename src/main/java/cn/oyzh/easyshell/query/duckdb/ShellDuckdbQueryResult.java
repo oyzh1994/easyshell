@@ -1,9 +1,9 @@
-package cn.oyzh.easyshell.access.query;
+package cn.oyzh.easyshell.query.duckdb;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.access.object.AccessRecord;
-import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
-import cn.oyzh.easyshell.util.access.ShellAccessDataUtil;
+import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnBase;
@@ -19,14 +19,14 @@ import java.sql.Types;
 import java.util.List;
 
 /**
- * Microsoft Access 查询结果。
+ * DuckDB 查询结果。
  * <p>
  * 字段信息全部来自 {@link ResultSetMetaData}。
  *
  * @author oyzh
  * @since 2026-12-15
  */
-public abstract class AccessQueryResult extends DBExecuteResult<DBColumn, AccessRecord> {
+public abstract class ShellDuckdbQueryResult extends DBExecuteResult<DBColumn, DuckdbRecord> {
 
     @Override
     public DBColumns<DBColumn> getColumns() {
@@ -34,8 +34,8 @@ public abstract class AccessQueryResult extends DBExecuteResult<DBColumn, Access
     }
 
     @Override
-    public List<AccessRecord> getRecords() {
-        return (List<AccessRecord>) super.getRecords();
+    public List<DuckdbRecord> getRecords() {
+        return (List<DuckdbRecord>) super.getRecords();
     }
 
     @Override
@@ -43,7 +43,7 @@ public abstract class AccessQueryResult extends DBExecuteResult<DBColumn, Access
         DBColumns<DBColumn> columns = new DBColumns<>();
         ResultSetMetaData metaData = resultSet.getMetaData();
         for (int index = 1; index <= metaData.getColumnCount(); index++) {
-            DBColumnBase column = new DBColumnBase(DBDialect.ACCESS);
+            DBColumnBase column = new DBColumnBase(DBDialect.DUCKDB);
             String label = metaData.getColumnLabel(index);
             if (StringUtil.isBlank(label)) {
                 label = metaData.getColumnName(index);
@@ -52,11 +52,11 @@ public abstract class AccessQueryResult extends DBExecuteResult<DBColumn, Access
             int jdbcType = metaData.getColumnType(index);
             column.setName(label);
             if (StringUtil.isBlank(typeName)) {
-                typeName = ShellAccessColumnUtil.normalizeJdbcType(jdbcType);
+                typeName = ShellDuckdbColumnUtil.normalizeJdbcType(jdbcType);
             }
-            column.setType(ShellAccessColumnUtil.normalizeType(typeName));
+            column.setType(ShellDuckdbColumnUtil.normalizeType(typeName));
             column.setTypeCode(String.valueOf(jdbcType));
-            Integer size = ShellAccessColumnUtil.parseSize(typeName);
+            Integer size = ShellDuckdbColumnUtil.parseSize(typeName);
             if (size == null && metaData.getPrecision(index) > 0) {
                 size = metaData.getPrecision(index);
             }
@@ -92,8 +92,8 @@ public abstract class AccessQueryResult extends DBExecuteResult<DBColumn, Access
     }
 
     @Override
-    protected AccessRecord createRecord(DBColumns<DBColumn> columns, boolean readonly) {
-        return new AccessRecord(columns, readonly);
+    protected DuckdbRecord createRecord(DBColumns<DBColumn> columns, boolean readonly) {
+        return new DuckdbRecord(columns, readonly);
     }
 
     /**
@@ -155,6 +155,6 @@ public abstract class AccessQueryResult extends DBExecuteResult<DBColumn, Access
 
     @Override
     protected Object normalizeValue(java.sql.Connection connection, DBColumn column, Object value) {
-        return ShellAccessDataUtil.valueStandardization(value);
+        return ShellDuckdbDataUtil.valueStandardization(value);
     }
 }

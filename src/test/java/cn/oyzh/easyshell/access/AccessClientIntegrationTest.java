@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.access.object.AccessRecord;
 import cn.oyzh.easyshell.access.object.AccessTable;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.access.object.AccessRecordProperty;
+import cn.oyzh.easyshell.query.access.ShellAccessExecuteResult;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.access.object.AccessForeignKey;
 import cn.oyzh.fx.db.DBDialect;
@@ -30,7 +31,6 @@ import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
-import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.table.DBTableBase;
@@ -49,7 +49,6 @@ import org.junit.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -145,9 +144,9 @@ public class AccessClientIntegrationTest {
         return table;
     }
 
-    private static DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult> exec(
+    private static DBQueryResults<ShellAccessExecuteResult> exec(
             ShellAccessClient client, String sql) {
-        return (DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult>) client.executeSql(null, null, sql);
+        return (DBQueryResults<ShellAccessExecuteResult>) client.executeSql(null, null, sql);
     }
 
     private static cn.oyzh.easyshell.access.object.AccessView findView(ShellAccessClient client, String name) {
@@ -803,7 +802,7 @@ public class AccessClientIntegrationTest {
                     .getRecords().getFirst().getValue("code"));
 
             // 约束错误与后续恢复
-            DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult> bad =
+            DBQueryResults<ShellAccessExecuteResult> bad =
                     exec(client, "INSERT INTO no_such_table (x) VALUES (1)");
             assertFalse(bad.isSuccess());
             assertNotNull(bad.getErrMsg());
@@ -855,7 +854,7 @@ public class AccessClientIntegrationTest {
         try (ShellAccessClient client = open(file, true, false)) {
             assertTrue(client.isReadonly());
             assertTrue(exec(client, "SELECT * FROM ro_t").isSuccess());
-            DBQueryResults<cn.oyzh.easyshell.access.query.AccessExecuteResult> blocked =
+            DBQueryResults<ShellAccessExecuteResult> blocked =
                     exec(client, "INSERT INTO ro_t (v) VALUES ('y')");
             assertFalse(blocked.isSuccess());
             assertTrue(blocked.getErrMsg(), blocked.getErrMsg().contains("read-only"));

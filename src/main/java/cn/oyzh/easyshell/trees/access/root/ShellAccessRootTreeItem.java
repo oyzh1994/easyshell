@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.access.object.AccessIndex;
 import cn.oyzh.easyshell.access.object.AccessView;
-import cn.oyzh.easyshell.access.query.AccessExecuteResult;
+import cn.oyzh.easyshell.query.access.ShellAccessExecuteResult;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -124,8 +124,8 @@ public class ShellAccessRootTreeItem extends ShellAccessTreeItem<ShellDBRootTree
      * @return 执行结果
      */
     @SuppressWarnings("unchecked")
-    public DBQueryResults<AccessExecuteResult> executeSql(String sql) {
-        return (DBQueryResults<AccessExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
+    public DBQueryResults<ShellAccessExecuteResult> executeSql(String sql) {
+        return (DBQueryResults<ShellAccessExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -134,7 +134,7 @@ public class ShellAccessRootTreeItem extends ShellAccessTreeItem<ShellDBRootTree
      * @param sql SQL
      * @return 执行结果
      */
-    public AccessExecuteResult executeSingleSql(String sql) {
+    public ShellAccessExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
@@ -145,8 +145,8 @@ public class ShellAccessRootTreeItem extends ShellAccessTreeItem<ShellDBRootTree
      * @return 解释结果
      */
     @SuppressWarnings("unchecked")
-    public DBQueryResults<AccessExecuteResult> explainSql(String sql) {
-        return (DBQueryResults<AccessExecuteResult>) this.client().explainSql(this.dbName(), this.schema(), sql);
+    public DBQueryResults<ShellAccessExecuteResult> explainSql(String sql) {
+        return (DBQueryResults<ShellAccessExecuteResult>) this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
     /**

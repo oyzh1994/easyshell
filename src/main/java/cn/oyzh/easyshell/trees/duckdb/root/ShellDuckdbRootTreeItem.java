@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.duckdb.object.DuckdbSchema;
-import cn.oyzh.easyshell.duckdb.query.DuckdbExecuteResult;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbExecuteResult;
 import cn.oyzh.easyshell.tabs.duckdb.ShellDuckdbTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
@@ -15,7 +15,6 @@ import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DuckdbSVGGlyph;
-import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
@@ -67,27 +66,27 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
     }
 
     @SuppressWarnings("unchecked")
-    public DBQueryResults<DuckdbExecuteResult> executeSql(String sql) {
-        return (DBQueryResults<DuckdbExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
+    public DBQueryResults<ShellDuckdbExecuteResult> executeSql(String sql) {
+        return (DBQueryResults<ShellDuckdbExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
     }
 
-    public DBQueryResults<DuckdbExecuteResult> executeSql(String schema, String sql) {
-        return (DBQueryResults<DuckdbExecuteResult>) this.client().executeSql(this.dbName(), schema, sql);
+    public DBQueryResults<ShellDuckdbExecuteResult> executeSql(String schema, String sql) {
+        return (DBQueryResults<ShellDuckdbExecuteResult>) this.client().executeSql(this.dbName(), schema, sql);
     }
 
-    public DuckdbExecuteResult executeSingleSql(String sql) {
+    public ShellDuckdbExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
-    public DuckdbExecuteResult executeSingleSql(String schema, String sql) {
+    public ShellDuckdbExecuteResult executeSingleSql(String schema, String sql) {
         return this.client().executeSingleSql(this.dbName(), schema, sql);
     }
 
-    public DBQueryResults<DuckdbExecuteResult> explainSql(String sql) {
+    public DBQueryResults<ShellDuckdbExecuteResult> explainSql(String sql) {
         return this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
-    public DBQueryResults<DuckdbExecuteResult> explainSql(String schema, String sql) {
+    public DBQueryResults<ShellDuckdbExecuteResult> explainSql(String schema, String sql) {
         return this.client().explainSql(this.dbName(), schema, sql);
     }
 

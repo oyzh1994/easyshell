@@ -6,7 +6,6 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -24,7 +23,7 @@ import cn.oyzh.easyshell.access.object.AccessIndex;
 import cn.oyzh.easyshell.access.object.AccessRecord;
 import cn.oyzh.easyshell.access.object.AccessTable;
 import cn.oyzh.easyshell.access.object.AccessView;
-import cn.oyzh.easyshell.access.query.AccessExecuteResult;
+import cn.oyzh.easyshell.query.access.ShellAccessExecuteResult;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.access.ShellAccessDataUtil;
 import cn.oyzh.easyshell.util.access.ShellAccessViewUtil;
@@ -32,7 +31,6 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.event.DBEvent;
@@ -54,11 +52,8 @@ import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
-import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
 import cn.oyzh.fx.db.index.DBIndex;
-import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
@@ -75,9 +70,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.routine.DBFunction;
-import cn.oyzh.fx.db.routine.DBFunctionBase;
 import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.routine.DBProcedureBase;
 import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.type.DBTypeBase;
@@ -88,12 +81,9 @@ import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.table.DBTableBase;
 import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.view.DBView;
-import cn.oyzh.fx.db.view.DBViewBase;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -112,7 +102,6 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -2552,15 +2541,15 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     // ===== SQL 执行 =====
 
     @Override
-    public AccessExecuteResult executeSingleSql(String dbName, String schema, String sql) {
-        DBQueryResults<AccessExecuteResult> results = (DBQueryResults<AccessExecuteResult>) this.executeSql(dbName, schema, sql);
+    public ShellAccessExecuteResult executeSingleSql(String dbName, String schema, String sql) {
+        DBQueryResults<ShellAccessExecuteResult> results = (DBQueryResults<ShellAccessExecuteResult>) this.executeSql(dbName, schema, sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
         if (CollectionUtil.isEmpty(results.getResults())) {
             return null;
         }
-        for (AccessExecuteResult result : results.getResults()) {
+        for (ShellAccessExecuteResult result : results.getResults()) {
             if (result.isSuccess()) {
                 return result;
             }
@@ -2574,7 +2563,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         if (this.isReadonly()) {
             for (String item : rawSqlList) {
                 if (StringUtil.isNotBlank(item) && !SqlAnalyzer.isQuery(item, SqlDatabase.ACCESS)) {
-                    DBQueryResults<AccessExecuteResult> readonlyResults = new DBQueryResults<>();
+                    DBQueryResults<ShellAccessExecuteResult> readonlyResults = new DBQueryResults<>();
                     readonlyResults.setErrMsg("Access connection is read-only: " + item.trim());
                     return readonlyResults;
                 }
@@ -2604,7 +2593,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         if (!this.isReadonly() && !dropTableNames.isEmpty()) {
             this.detachTableRelationshipsBeforeDrop(dropTableNames);
         }
-        DBQueryResults<AccessExecuteResult> results = new DBQueryResults<>();
+        DBQueryResults<ShellAccessExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         Statement statement = null;
         boolean oldAutoCommit = true;
@@ -2623,7 +2612,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             for (String item : sqlList) {
                 String execSql = item;
                 failedSql = item;
-                AccessExecuteResult result = new AccessExecuteResult();
+                ShellAccessExecuteResult result = new ShellAccessExecuteResult();
                 result.setContent(item);
                 long startTime = System.nanoTime();
                 try {
@@ -2701,9 +2690,9 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
      * @param sqlList  已规整的语句列表
      * @return 执行结果
      */
-    private DBQueryResults<AccessExecuteResult> executeSqlWithViews(String database, String schema,
-                                                                    List<String> sqlList) {
-        DBQueryResults<AccessExecuteResult> results = new DBQueryResults<>();
+    private DBQueryResults<ShellAccessExecuteResult> executeSqlWithViews(String database, String schema,
+                                                                              List<String> sqlList) {
+        DBQueryResults<ShellAccessExecuteResult> results = new DBQueryResults<>();
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
                 continue;
@@ -2713,7 +2702,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 AccessSqlUtil.CreateViewStatement createView = AccessSqlUtil.parseCreateView(statement);
                 AccessSqlUtil.DropViewStatement dropView = createView == null
                         ? AccessSqlUtil.parseDropView(statement) : null;
-                AccessExecuteResult result = new AccessExecuteResult();
+                ShellAccessExecuteResult result = new ShellAccessExecuteResult();
                 result.setContent(statement);
                 if (createView != null) {
                     if (createView.replace() && this.clientSelectView(createView.name()) != null) {
@@ -2734,14 +2723,14 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                         this.dropView(view);
                     }
                 } else {
-                    DBQueryResults<AccessExecuteResult> subResults =
-                            (DBQueryResults<AccessExecuteResult>) this.executeSql(database, schema, statement);
+                    DBQueryResults<ShellAccessExecuteResult> subResults =
+                            (DBQueryResults<ShellAccessExecuteResult>) this.executeSql(database, schema, statement);
                     if (!subResults.isSuccess()) {
                         results.setErrMsg(subResults.getErrMsg());
                         return results;
                     }
                     if (subResults.getResults() != null) {
-                        for (AccessExecuteResult sub : subResults.getResults()) {
+                        for (ShellAccessExecuteResult sub : subResults.getResults()) {
                             results.addResult(sub);
                         }
                     }
@@ -2851,8 +2840,8 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBQueryResults<AccessExecuteResult> explainSql(String dbName, String schema, String sql) {
-        DBQueryResults<AccessExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellAccessExecuteResult> explainSql(String dbName, String schema, String sql) {
+        DBQueryResults<ShellAccessExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
@@ -2868,10 +2857,10 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             } else {
                 explain = "EXPLAIN PLAN FOR " + trimmed;
             }
-            DBQueryResults<AccessExecuteResult> one =
-                    (DBQueryResults<AccessExecuteResult>) this.executeSql(dbName, schema, explain);
+            DBQueryResults<ShellAccessExecuteResult> one =
+                    (DBQueryResults<ShellAccessExecuteResult>) this.executeSql(dbName, schema, explain);
             if (one.getResults() != null) {
-                for (AccessExecuteResult result : one.getResults()) {
+                for (ShellAccessExecuteResult result : one.getResults()) {
                     result.setContent(statement);
                     results.addResult(result);
                 }

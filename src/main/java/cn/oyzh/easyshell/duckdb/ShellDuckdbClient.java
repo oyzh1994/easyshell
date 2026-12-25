@@ -12,17 +12,15 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
-import cn.oyzh.easyshell.duckdb.object.DuckdbDatabase;
 import cn.oyzh.easyshell.duckdb.object.DuckdbForeignKey;
 import cn.oyzh.easyshell.duckdb.object.DuckdbIndex;
 import cn.oyzh.easyshell.duckdb.object.DuckdbRecord;
-import cn.oyzh.easyshell.duckdb.object.DuckdbRecordPrimaryKey;
 import cn.oyzh.easyshell.duckdb.object.DuckdbSchema;
 import cn.oyzh.easyshell.duckdb.object.DuckdbSequence;
 import cn.oyzh.easyshell.duckdb.object.DuckdbTable;
 import cn.oyzh.easyshell.duckdb.object.DuckdbTrigger;
 import cn.oyzh.easyshell.duckdb.object.DuckdbView;
-import cn.oyzh.easyshell.duckdb.query.DuckdbExecuteResult;
+import cn.oyzh.easyshell.query.duckdb.ShellDuckdbExecuteResult;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -88,7 +86,6 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -3214,7 +3211,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
     }
 
     @Override
-    public DuckdbExecuteResult executeSingleSql(String dbName, String schema, String sql) {
+    public ShellDuckdbExecuteResult executeSingleSql(String dbName, String schema, String sql) {
         DBQueryResults<? extends DBQueryResult> results = this.executeSql(dbName, schema, sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
@@ -3223,7 +3220,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
             return null;
         }
         for (DBQueryResult result : results.getResults()) {
-            if (result instanceof DuckdbExecuteResult duckResult) {
+            if (result instanceof ShellDuckdbExecuteResult duckResult) {
                 return duckResult;
             }
         }
@@ -3243,7 +3240,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
             }
         }
         this.printSql(sql);
-        DBQueryResults<DuckdbExecuteResult> results = new DBQueryResults<>();
+        DBQueryResults<ShellDuckdbExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         boolean oldAutoCommit = true;
         boolean transactional = false;
@@ -3263,7 +3260,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
                 }
                 String execSql = item.trim();
                 failedSql = execSql;
-                DuckdbExecuteResult result = new DuckdbExecuteResult();
+                ShellDuckdbExecuteResult result = new ShellDuckdbExecuteResult();
                 result.setContent(execSql);
                 long startTime = System.nanoTime();
                 try {
@@ -3335,7 +3332,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
     }
 
     private DBQueryResults<? extends DBQueryResult> readonlyError(String sql) {
-        DBQueryResults<DuckdbExecuteResult> results = new DBQueryResults<>();
+        DBQueryResults<ShellDuckdbExecuteResult> results = new DBQueryResults<>();
         results.setErrMsg("DuckDB connection is read-only: " + sql.trim());
         return results;
     }
@@ -3399,9 +3396,9 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
     }
 
     @Override
-    public DBQueryResults<DuckdbExecuteResult> explainSql(String dbName, String schema, String sql) {
+    public DBQueryResults<ShellDuckdbExecuteResult> explainSql(String dbName, String schema, String sql) {
         String scope = this.schemaName(dbName, schema);
-        DBQueryResults<DuckdbExecuteResult> results = new DBQueryResults<>();
+        DBQueryResults<ShellDuckdbExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
@@ -3414,7 +3411,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
             if (one.getResults() != null) {
                 for (DBQueryResult result : one.getResults()) {
                     result.setContent(statement);
-                    if (result instanceof DuckdbExecuteResult duckResult) {
+                    if (result instanceof ShellDuckdbExecuteResult duckResult) {
                         results.addResult(duckResult);
                     }
                 }

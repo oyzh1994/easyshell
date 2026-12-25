@@ -179,7 +179,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
   ShellAccessConnConfig extends DBConnConfig（自持 url/filePath/createIfMissing/readOnly）
   ShellAccessHelper（连接配置构建、URL/路径校验、环境解析）
   access/object: AccessRecord / AccessRecordProperty / AccessRecordPrimaryKey / AccessRecordFilter
-  access/query:  AccessQueryResult / AccessExecuteResult
+  query/access:  ShellAccessQueryResult / ShellAccessExecuteResult
   util/access:   ShellAccessColumnUtil / ShellAccessConditionUtil / ShellAccessDataUtil /
                  ShellAccessNodeUtil / ShellAccessRecordUtil
         │
@@ -301,7 +301,8 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 | --- | --- |
 | `cn.oyzh.fx.db`（fx-db） | `DBDialect.ACCESS`；`DBBaseSqlParser`→`SqlDatabase.ACCESS`；`DBUtil.wrap` 反引号、`isSqlDialect`、`unwrapData`；`DBColumnUtil` 日期/时间/布尔类型分支；`DBDataUtil.escapeQuotes` |
 | `cn.oyzh.common.db`（base-common） | `SqlDatabase.ACCESS`、`SqlLexicalProfile.ACCESS`（方括号/反引号标识符）、`AccessSqlDialect`、`SqlDialects.parse("ACCESS"/"UCANACCESS"/"MSACCESS")` |
-| `cn.oyzh.easyshell.access` | `ShellAccessClient`、`ShellAccessConnManager`、`ShellAccessConnConfig`、`ShellAccessHelper`、`ShellAccessLLMTools`；`object/`（`AccessRecord`/`AccessRecordProperty`/`AccessRecordPrimaryKey`/`AccessRecordFilter`）；`query/`（`AccessQueryResult`/`AccessExecuteResult`） |
+| `cn.oyzh.easyshell.access` | `ShellAccessClient`、`ShellAccessConnManager`、`ShellAccessConnConfig`、`ShellAccessHelper`、`ShellAccessLLMTools`；`object/`（`AccessRecord`/`AccessRecordProperty`/`AccessRecordPrimaryKey`/`AccessRecordFilter`） |
+| `cn.oyzh.easyshell.query.access` | `ShellAccessQueryResult`、`ShellAccessExecuteResult` |
 | `cn.oyzh.easyshell.util.access` | `ShellAccessColumnUtil`（`init()` 注册 ACCESS 列类型能力）、`ShellAccessConditionUtil`、`ShellAccessDataUtil`、`ShellAccessNodeUtil`、`ShellAccessRecordUtil` |
 | `cn.oyzh.easyshell.tabs.access` / `trees.access` / `terminal.access` / `query.access` | 原生 Access 标签页/主页/树/终端/查询编辑器与补全 |
 | `cn.oyzh.easyshell.fx.access` | `AccessDatabaseFileField`（文件选择，过滤 `*.accdb;*.mdb`） |
@@ -382,7 +383,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 - `ShellAccessClient implements ShellBaseClient, DBClient`：不继承 `ShellJdbcClient`，不再依赖其 `newConnManager()/connConfig()` 钩子；元数据/表/视图/列/索引/外键/记录 CRUD/SQL 执行/事务/只读校验/有限 DDL 均为自身实现。
 - `ShellAccessConnConfig extends DBConnConfig`：自持 `url/filePath/createIfMissing/readOnly`。
 - `ShellAccessConnManager extends DBConnManager`：文件路径校验、父目录创建、按需建库、`isValid` 元数据探针。
-- 独立对象与查询结果：`access/object/AccessRecord|AccessRecordProperty|AccessRecordPrimaryKey|AccessRecordFilter`、`access/query/AccessQueryResult|AccessExecuteResult`。
+- 独立对象与查询结果：`access/object/AccessRecord|AccessRecordProperty|AccessRecordPrimaryKey|AccessRecordFilter`、`query/access/ShellAccessQueryResult|ShellAccessExecuteResult`。
 - 独立工具：`util/access/ShellAccessColumnUtil|ShellAccessConditionUtil|ShellAccessDataUtil|ShellAccessNodeUtil|ShellAccessRecordUtil`；`EasyShellApp` 注册 `DBColumnFieldManager.registerInitializer(DBDialect.ACCESS, ShellAccessColumnUtil::init)`。
 
 ### 12.2 独立 UI 栈
@@ -405,7 +406,7 @@ UI 层（原生 Access 栈，与 H2/SQLite 平级，不依赖 ShellJdbc*）
 ### 12.4 JDBC 兼容模式去污染
 
 - `tabs/jdbc`、`trees/jdbc`、`ShellJdbcClient`、`ShellJdbcColumnUtil`、`EasyShellApp` 中的 `ShellAccessClient/AccessSVGGlyph/initAccess` 分支与三元条件全部移除；`ShellJdbcTabPane`/`ShellJdbcHomeTab`/`ShellJdbcRootTreeItem` 恢复为纯净的通用 JDBC 兼容实现。
-- 测试同步：`ShellAccessArchitectureTest` 改为断言原生类与「不继承 `ShellJdbc*`」；`AccessClientIntegrationTest` 改用 `AccessRecord/AccessRecordPrimaryKey/AccessExecuteResult`；`Tests run: 32, Failures: 0`。
+- 测试同步：`ShellAccessArchitectureTest` 改为断言原生类与「不继承 `ShellJdbc*`」；`AccessClientIntegrationTest` 改用 `AccessRecord/AccessRecordPrimaryKey/ShellAccessExecuteResult`；`Tests run: 32, Failures: 0`。
 
 ## 13. 功能对齐：原生级表/视图/索引设计器（2026-12-19）
 
