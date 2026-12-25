@@ -75,13 +75,13 @@ public class MariadbArchitectureTest {
         try (Stream<Path> stream = Files.walk(javaRoot)) {
             stream.filter(Files::isRegularFile)
                     .filter(MariadbArchitectureTest::isSourceFile)
-                    .filter(path -> path.toString().contains("/mariadb/"))
+                    .filter(path -> path.toString().replace('\\', '/').contains("/mariadb/"))
                     .forEach(mariadbFiles::add);
         }
         try (Stream<Path> stream = Files.walk(resourceRoot)) {
             stream.filter(Files::isRegularFile)
                     .filter(MariadbArchitectureTest::isSourceFile)
-                    .filter(path -> path.toString().contains("/mariadb/"))
+                    .filter(path -> path.toString().replace('\\', '/').contains("/mariadb/"))
                     .forEach(mariadbFiles::add);
         }
         assertFalse(mariadbFiles.isEmpty());
@@ -118,7 +118,7 @@ public class MariadbArchitectureTest {
         try (Stream<Path> stream = Files.walk(javaRoot)) {
             stream.filter(Files::isRegularFile)
                     .filter(MariadbArchitectureTest::isSourceFile)
-                    .filter(path -> path.toString().contains("/mariadb/"))
+                    .filter(path -> path.toString().replace('\\', '/').contains("/mariadb/"))
                     .forEach(files::add);
         }
         for (Path file : files) {
@@ -145,7 +145,7 @@ public class MariadbArchitectureTest {
         try (Stream<Path> stream = Files.walk(resourceRoot)) {
             mariadbFxml = stream.filter(Files::isRegularFile)
                     .filter(path -> path.toString().endsWith(".fxml"))
-                    .filter(path -> path.toString().contains("/mariadb/"))
+                    .filter(path -> path.toString().replace('\\', '/').contains("/mariadb/"))
                     .toList();
         }
         assertTrue("未找到 MariaDB FXML 资源", mariadbFxml.size() >= 30);

@@ -72,11 +72,11 @@ public class RoutineLiveMatrixTest {
     private static final String AUDIT = "QA_COMP_ROUTINE_AUDIT";
 
     private static final String MYSQL_HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
-    private static final int MYSQL_PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
+    private static final int MYSQL_PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "33306"));
     private static final String MYSQL_USER = property("mysql.user", "MYSQL_USER", "root");
     private static final String MYSQL_PASSWORD = property("mysql.password", "MYSQL_PASSWORD", QaDefaults.password("MYSQL"));
     private static final String MARIA_HOST = property("mariadb.host", "MARIADB_HOST", "127.0.0.1");
-    private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
+    private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33307"));
     private static final String MARIA_USER = property("mariadb.user", "MARIADB_USER", "root");
     private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", QaDefaults.password("MARIADB"));
     private static final String DB2_HOST = property("db2.host", "DB2_HOST", "127.0.0.1");

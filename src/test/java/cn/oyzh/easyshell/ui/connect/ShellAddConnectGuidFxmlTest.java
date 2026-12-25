@@ -175,18 +175,8 @@ public class ShellAddConnectGuidFxmlTest {
                         "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
                         "vnc", "webdav", "wsl", "zookeeper")
                 .stream().sorted().toList();
-                        "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial", "sftp", "smb",
-                        "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey", "vnc", "webdav", "wsl", "zookeeper")
-                .stream().sorted().toList();
         List<String> cardIds = allCards(sectionBox).stream()
                 .map(node -> (String) node.getUserData()).sorted().toList();
-        List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcd", "ftp", "greatsql", "h2",
-                        "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
-                        "mysql", "oceanbase", "opengauss", "oracle", "polardb", "postgresql", "rdp", "redis",
-                        "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
-                        "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
-                        "vnc", "webdav", "wsl", "zookeeper")
-                .stream().sorted().toList();
         assertEquals(expectedIds, cardIds);
 
         List<String> sectionCategories = sectionBox.lookupAll(".connect-guide-section").stream()

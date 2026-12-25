@@ -56,7 +56,7 @@ public class PostgresqlRecordLiveTest {
     private static final String HOST = property("pg.host", "PG_HOST", "127.0.0.1");
     private static final int PORT = Integer.parseInt(property("pg.port", "PG_PORT", "15432"));
     private static final String USER = property("pg.user", "PG_USER", "postgres");
-    private static final String PASSWORD = property("pg.password", "PG_PASSWORD", "");
+    private static final String PASSWORD = property("pg.password", "PG_PASSWORD", "postgres@2026");
     private static final String DATABASE = property("pg.database", "PG_DATABASE", "postgres");
     private static final String SCHEMA = "easyshell_pg_record_live";
 

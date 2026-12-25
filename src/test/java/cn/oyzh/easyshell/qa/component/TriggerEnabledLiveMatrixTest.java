@@ -373,7 +373,7 @@ public class TriggerEnabledLiveMatrixTest {
 
     @Test
     public void mysqlTriggerEnabledLive() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", null);
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", null);
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_trg_en_live";
         ShellMysqlClient client = null;
@@ -391,7 +391,7 @@ public class TriggerEnabledLiveMatrixTest {
 
     @Test
     public void mariadbTriggerEnabledLive() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", null);
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33307, "root", null);
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_trg_en_live";
         ShellMariadbClient client = null;

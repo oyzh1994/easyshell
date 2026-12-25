@@ -57,10 +57,10 @@ public class TidbUiIntegrationTest {
                 "cn.oyzh.easyshell.controller.connect.tidb.ShellAddTidbConnectController");
         pages.put("/fxml/connect/tidb/shellUpdateTidbConnect.fxml",
                 "cn.oyzh.easyshell.controller.connect.tidb.ShellUpdateTidbConnectController");
-        pages.put("/fxml/tidb/database/shellTidbDatabaseAdd.fxml",
-                "cn.oyzh.easyshell.controller.tidb.database.ShellTidbDatabaseAddController");
-        pages.put("/fxml/tidb/database/shellTidbDatabaseUpdate.fxml",
-                "cn.oyzh.easyshell.controller.tidb.database.ShellTidbDatabaseUpdateController");
+        pages.put("/fxml/db/database/shellDBDatabaseAdd.fxml",
+                "cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController");
+        pages.put("/fxml/db/database/shellDBDatabaseUpdate.fxml",
+                "cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController");
         pages.put("/tabs/tidb/shellTidbTab.fxml",
                 "cn.oyzh.easyshell.tabs.tidb.ShellTidbTabController");
         pages.put("/tabs/tidb/home/shellTidbHomeTab.fxml",

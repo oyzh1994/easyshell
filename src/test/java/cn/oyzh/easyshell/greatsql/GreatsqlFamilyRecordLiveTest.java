@@ -54,7 +54,7 @@ public class GreatsqlFamilyRecordLiveTest {
     private static final String GREATSQL_USER = property("greatsql.user", "GREATSQL_USER", "root");
     private static final String GREATSQL_PASSWORD = property("greatsql.password", "GREATSQL_PASSWORD", QaDefaults.password("GREATSQL"));
     private static final String MARIA_HOST = property("mariadb.host", "MARIADB_HOST", "127.0.0.1");
-    private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
+    private static final int MARIA_PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33307"));
     private static final String MARIA_USER = property("mariadb.user", "MARIADB_USER", "root");
     private static final String MARIA_PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", QaDefaults.password("MARIADB"));
 

@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.polardb.ShellPolardbClient;
 import cn.oyzh.easyshell.polardb.object.PolardbDatabase;
@@ -101,6 +102,7 @@ public class PolardbDataWorkflowUiIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(HOST, PORT));
+        JavaFxToolkitSupport.ensureStarted();
         try {
             Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
         } catch (ClassNotFoundException ignored) {
@@ -162,8 +164,10 @@ public class PolardbDataWorkflowUiIntegrationTest {
             assertTrue(names(adapter.objects(client, DATABASE, ShellDataObjectType.TRIGGER)).contains("trg_order"));
             assertTrue(names(adapter.objects(client, DATABASE, ShellDataObjectType.EVENT)).contains("ev_order"));
         } else {
-            // PolarDB-X 不创建例程/触发器/事件夹具，目录查询应返回空列表而不是抛异常
-            assertTrue(adapter.objects(client, DATABASE, ShellDataObjectType.FUNCTION).isEmpty());
+            // PolarDB-X 的函数为实例级、存放在 mysql 库，目录查询应按实例级函数返回而非误判为空；
+            // 过程按当前库过滤，未创建过程夹具时应返回空列表；触发器/事件不支持，应返回空列表而不抛异常
+            assertFalse("PolarDB-X 应返回实例级函数列表",
+                    adapter.objects(client, DATABASE, ShellDataObjectType.FUNCTION).isEmpty());
             assertTrue(adapter.objects(client, DATABASE, ShellDataObjectType.PROCEDURE).isEmpty());
             assertTrue(adapter.objects(client, DATABASE, ShellDataObjectType.TRIGGER).isEmpty());
             assertTrue(adapter.objects(client, DATABASE, ShellDataObjectType.EVENT).isEmpty());

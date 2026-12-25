@@ -617,7 +617,7 @@ public class H2DesignAndDataTest {
         try {
             client.executeSqlSimple(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
             client.executeSqlSimple(null, client.schema(), "CREATE INDEX idx_name ON t(name)");
-            client.executeSqlSimple(null, client.schema(), "INSERT INTO t(name) VALUES ('dup'), ('dup')");
+            client.executeSqlSimple(null, client.schema(), "INSERT INTO t(id, name) VALUES (1, 'dup'), (2, 'dup')");
             Assert.assertEquals(1, client.selectIndexes(client.indexesParam(null, client.schema(), "t")).size());
 
             H2Index index = new H2Index();

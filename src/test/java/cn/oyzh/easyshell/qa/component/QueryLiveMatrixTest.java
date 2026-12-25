@@ -129,7 +129,7 @@ public class QueryLiveMatrixTest {
 
     @Test
     public void mysqlQueryScenarios() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "mysql");
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", "mysql");
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_component_query_live";
         ShellMysqlClient client = null;

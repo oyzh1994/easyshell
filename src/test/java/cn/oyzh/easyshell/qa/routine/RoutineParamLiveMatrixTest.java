@@ -153,7 +153,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void mysqlParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "123456", "mysql");
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", "mysql@2026", "mysql");
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_routine_param_live";
         ShellMysqlClient client = null;
@@ -173,7 +173,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void mariadbParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", "123456", "mysql");
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33307, "root", "mariadb@2026", "mysql");
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_routine_param_live";
         ShellMariadbClient client = null;
@@ -259,7 +259,7 @@ public class RoutineParamLiveMatrixTest {
 
     @Test
     public void damengParamScenarios() throws Throwable {
-        Endpoint ep = endpoint("DAMENG", "127.0.0.1", 15237, "SYSDBA", "SYSDBA", null);
+        Endpoint ep = endpoint("DAMENG", "127.0.0.1", 15237, "SYSDBA", "SYSDBA001", null);
         Assume.assumeTrue("达梦 endpoint is not reachable", isReachable(ep.host, ep.port));
         ShellDamengClient client = null;
         try {

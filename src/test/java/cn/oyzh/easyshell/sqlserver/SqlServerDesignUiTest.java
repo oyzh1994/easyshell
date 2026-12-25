@@ -231,7 +231,8 @@ public class SqlServerDesignUiTest {
         SqlServerTrigger trigger = new SqlServerTrigger();
         trigger.setName("TRG_TRIGGER_TEST");
         trigger.setPolicy("AFTER INSERT");
-        trigger.setDefinition("BEGIN INSERT INTO [LOG] ([VALUE]) VALUES ('a'); END;;");
+        trigger.setDefinition("BEGIN INSERT INTO [LOG] ([VALUE]) VALUES ('a'); END;");
+        trigger.commitCurrentData();
 
         DBTableCreateParam<SqlServerTable> createParam = new DBTableCreateParam<>(table);
         createParam.setTable(table);
@@ -241,6 +242,7 @@ public class SqlServerDesignUiTest {
         assertTrue(createSql.contains("END;"));
         assertFalse(createSql.contains("END;;"));
 
+        trigger.setDefinition("BEGIN INSERT INTO [LOG] ([VALUE]) VALUES ('a'); END;;");
         trigger.setChanged(true);
         DBTableAlertParam<SqlServerTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);

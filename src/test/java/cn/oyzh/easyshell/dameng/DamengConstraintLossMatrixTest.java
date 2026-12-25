@@ -304,6 +304,8 @@ public class DamengConstraintLossMatrixTest {
             trigger.setTableName(table);
             trigger.setSchema(SCHEMA);
             trigger.setPolicy("BEFORE INSERT");
+            trigger.setDefinition(":NEW.\"VAL\" := 1;");
+            trigger.commitCurrentData();
             trigger.setDefinition("THIS IS NOT VALID PLSQL");
             trigger.setChanged(true);
             DBTableAlertParam<DamengTable> param = baseAlertParam(table);

@@ -198,6 +198,8 @@ public class OracleIndexLossMatrixTest {
             t.setSchema(SCHEMA);
             t.setPolicy("BEFORE INSERT");
             t.setDefinition("BEGIN NULL; END;");
+            t.commitCurrentData();
+            t.setDefinition("BEGIN NULL; NULL; END;");
             t.setChanged(true);
             DBTableAlertParam<OracleTable> param = baseAlertParam("T");
             param.setTriggers(DBTriggers.of(List.of(t)));

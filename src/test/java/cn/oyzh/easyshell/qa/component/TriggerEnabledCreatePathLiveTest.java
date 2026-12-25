@@ -146,7 +146,7 @@ public class TriggerEnabledCreatePathLiveTest {
 
     @Test
     public void damengCreateTableDisabledTriggerLive() throws Throwable {
-        Endpoint ep = endpoint("DAMENG", "127.0.0.1", 25237, "SYSDBA", null);
+        Endpoint ep = endpoint("DAMENG", "127.0.0.1", 15237, "SYSDBA", null);
         Assume.assumeTrue("达梦 endpoint is not reachable", isReachable(ep.host, ep.port));
         String schema = "EASYSHELL_TRG_CRT_LIVE";
         String tableName = "BASE_TRG";

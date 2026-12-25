@@ -226,7 +226,7 @@ public class InfoSmokeLiveTest {
 
     @Test
     public void mysqlInfo() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "mysql");
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", "mysql");
         assume(ep);
         ShellMysqlClient client = null;
         CoverageMatrix matrix = new CoverageMatrix();
@@ -245,7 +245,7 @@ public class InfoSmokeLiveTest {
 
     @Test
     public void mariadbInfo() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", "mysql");
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33307, "root", "mysql");
         assume(ep);
         ShellMariadbClient client = null;
         CoverageMatrix matrix = new CoverageMatrix();

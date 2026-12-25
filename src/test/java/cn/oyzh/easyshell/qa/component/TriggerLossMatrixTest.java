@@ -100,6 +100,8 @@ public class TriggerLossMatrixTest {
             t.setDbName(mysqlDb);
             t.setTableName(table);
             t.setPolicy("BEFORE INSERT");
+            t.setDefinition("SET NEW.NAME='old'");
+            t.commitCurrentData();
             t.setDefinition("THIS IS INVALID SQL"); // 触发 CREATE 失败
             t.setChanged(true);
             DBTableAlertParam<MysqlTable> param = baseMysqlParam(table, mysqlDb);
@@ -133,6 +135,8 @@ public class TriggerLossMatrixTest {
             t.setDbName(mariaDb);
             t.setTableName(table);
             t.setPolicy("BEFORE INSERT");
+            t.setDefinition("SET NEW.NAME='old'");
+            t.commitCurrentData();
             t.setDefinition("THIS IS INVALID SQL");
             t.setChanged(true);
             DBTableAlertParam<MariadbTable> param = baseMariaParam(table, mariaDb);
@@ -191,16 +195,16 @@ public class TriggerLossMatrixTest {
         return c;
     }
     private static ShellMysqlClient openMysql() throws Throwable {
-        if (!reachable("127.0.0.1", 13306)) return null;
-        String pw = prop("mysql.password", "MYSQL_PASSWORD", "123456");
-        ShellMysqlClient c = new ShellMysqlClient(conn("MySQL", "127.0.0.1", 13306, "root", pw, mysqlDb));
+        if (!reachable("127.0.0.1", 33306)) return null;
+        String pw = prop("mysql.password", "MYSQL_PASSWORD", "mysql@2026");
+        ShellMysqlClient c = new ShellMysqlClient(conn("MySQL", "127.0.0.1", 33306, "root", pw, mysqlDb));
         c.start(10000);
         return c.isConnected() ? c : null;
     }
     private static ShellMariadbClient openMaria() throws Throwable {
-        if (!reachable("127.0.0.1", 33306)) return null;
-        String pw = prop("mariadb.password", "MARIADB_PASSWORD", "123456");
-        ShellMariadbClient c = new ShellMariadbClient(conn("MariaDB", "127.0.0.1", 33306, "root", pw, mariaDb));
+        if (!reachable("127.0.0.1", 33307)) return null;
+        String pw = prop("mariadb.password", "MARIADB_PASSWORD", "mariadb@2026");
+        ShellMariadbClient c = new ShellMariadbClient(conn("MariaDB", "127.0.0.1", 33307, "root", pw, mariaDb));
         c.start(10000);
         return c.isConnected() ? c : null;
     }

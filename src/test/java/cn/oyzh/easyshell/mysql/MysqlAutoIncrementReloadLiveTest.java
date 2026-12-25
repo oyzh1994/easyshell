@@ -36,11 +36,11 @@ public class MysqlAutoIncrementReloadLiveTest {
 
     private static final String HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
 
-    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
+    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "33306"));
 
     private static final String USER = property("mysql.user", "MYSQL_USER", "root");
 
-    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "123456");
+    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "mysql@2026");
 
     private static final String DATABASE = "easyshell_mysql_auto_increment_it";
 
@@ -97,6 +97,7 @@ public class MysqlAutoIncrementReloadLiveTest {
         MysqlTable change = new MysqlTable();
         change.setDbName(DATABASE);
         change.setName(TABLE);
+        change.setAutoIncrement(before.getAutoIncrement());
         change.setAutoIncrement(12L);
         DBTableAlertParam<MysqlTable> alertParam = new DBTableAlertParam<>(change);
         client.alertTable(alertParam);

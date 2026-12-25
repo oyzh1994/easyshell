@@ -40,9 +40,9 @@ import static org.junit.Assert.assertTrue;
 public class MysqlInitScriptDeepLiveTest {
 
     private static final String HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
+    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "33306"));
     private static final String USER = property("mysql.user", "MYSQL_USER", "root");
-    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "123456");
+    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "mysql@2026");
     private static final String DATABASE = "easyshell_mysql_init_deep";
     private static final String TABLE = "object_test";
 

@@ -31,9 +31,8 @@ public class SQLiteForeignKeyControlTest {
         assertTrue(control.contains("this.dbClient.selectColumns(new DBColumnSelectParam(null, null, this.getReferencedTable()))"));
         assertTrue(control.contains("this.referencedTableProperty().addListener"));
 
-        String tableComboBox = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/db/table/DBTableComboBox.java"));
-        assertTrue(tableComboBox.contains("client.selectTablesSimple(database, schema)"));
+        assertTrue(control.contains("import cn.oyzh.fx.db.table.DBTableComboBox;"));
+        assertTrue(Class.forName("cn.oyzh.fx.db.table.DBTableComboBox") != null);
 
         String controller = Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java"));

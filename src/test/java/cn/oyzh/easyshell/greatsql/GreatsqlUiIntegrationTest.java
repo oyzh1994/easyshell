@@ -85,10 +85,10 @@ public class GreatsqlUiIntegrationTest {
                 "cn.oyzh.easyshell.controller.connect.greatsql.ShellAddGreatsqlConnectController");
         pages.put("/fxml/connect/greatsql/shellUpdateGreatsqlConnect.fxml",
                 "cn.oyzh.easyshell.controller.connect.greatsql.ShellUpdateGreatsqlConnectController");
-        pages.put("/fxml/greatsql/database/shellGreatsqlDatabaseAdd.fxml",
-                "cn.oyzh.easyshell.controller.greatsql.database.ShellGreatsqlDatabaseAddController");
-        pages.put("/fxml/greatsql/database/shellGreatsqlDatabaseUpdate.fxml",
-                "cn.oyzh.easyshell.controller.greatsql.database.ShellGreatsqlDatabaseUpdateController");
+        pages.put("/fxml/db/database/shellDBDatabaseAdd.fxml",
+                "cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController");
+        pages.put("/fxml/db/database/shellDBDatabaseUpdate.fxml",
+                "cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController");
         pages.put("/tabs/greatsql/shellGreatsqlTab.fxml",
                 "cn.oyzh.easyshell.tabs.greatsql.ShellGreatsqlTabController");
         pages.put("/tabs/greatsql/home/shellGreatsqlHomeTab.fxml",

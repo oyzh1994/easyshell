@@ -79,9 +79,9 @@ import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 public class MariadbDataWorkflowUiIntegrationTest {
 
     private static final String HOST = property("mariadb.host", "MARIADB_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
+    private static final int PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33307"));
     private static final String USER = property("mariadb.user", "MARIADB_USER", "root");
-    private static final String PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", "123456");
+    private static final String PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", "mariadb@2026");
 
     private static final String DATABASE = "easyshell_mariadb_ui_it";
     private static final String TARGET_DATABASE = "easyshell_mariadb_ui_it_t";

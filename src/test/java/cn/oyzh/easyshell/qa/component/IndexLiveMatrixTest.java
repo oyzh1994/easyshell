@@ -250,7 +250,7 @@ public class IndexLiveMatrixTest {
 
     @Test
     public void mysqlIndexScenarios() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", null);
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", null);
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_component_index_live";
         ShellMysqlClient client = null;
@@ -270,7 +270,7 @@ public class IndexLiveMatrixTest {
 
     @Test
     public void mariadbIndexScenarios() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", null);
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33307, "root", null);
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_component_index_live";
         ShellMariadbClient client = null;

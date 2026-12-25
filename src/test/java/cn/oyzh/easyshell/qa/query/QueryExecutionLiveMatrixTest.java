@@ -155,7 +155,7 @@ public class QueryExecutionLiveMatrixTest {
 
     @Test
     public void mysqlQuery() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "mysql");
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", "mysql");
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_qe_" + randomSuffix();
         ShellMysqlClient client = null;
@@ -174,7 +174,7 @@ public class QueryExecutionLiveMatrixTest {
 
     @Test
     public void mariadbQuery() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", "mysql");
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33307, "root", "mysql");
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(ep.host, ep.port));
         String database = "easyshell_qe_" + randomSuffix();
         ShellMariadbClient client = null;

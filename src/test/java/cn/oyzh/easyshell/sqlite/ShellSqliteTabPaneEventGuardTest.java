@@ -63,7 +63,7 @@ public class ShellSqliteTabPaneEventGuardTest {
         // 不再走 openTableDesign(this.treeView.root()) 旧路径。
         assertTrue(tableDesign.contains("target.getDialect() != this.getDialect()"));
         assertTrue(tableDesign.contains("ShellDBTableDesignTabUtil.find("));
-        assertTrue(tableDesign.contains("tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target)"));
+        assertTrue(tableDesign.contains("tab.init((DBTable) event.data(), target)"));
         assertFalse(tableDesign.contains("this.treeView.root()"));
 
         String viewDesign = this.methodBody(src, "private void onViewDesign(");

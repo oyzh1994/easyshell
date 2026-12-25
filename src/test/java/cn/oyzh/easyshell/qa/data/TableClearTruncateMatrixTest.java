@@ -95,13 +95,13 @@ public class TableClearTruncateMatrixTest {
 
     @Test
     public void mysqlClearTruncate() throws Throwable {
-        live("MYSQL", "127.0.0.1", 13306, "root", "mysql", null,
+        live("MYSQL", "127.0.0.1", 33306, "root", "mysql", null,
                 ShellPrototype.MYSQL, ShellMysqlClient::new, true, "mysql");
     }
 
     @Test
     public void mariadbClearTruncate() throws Throwable {
-        live("MARIADB", "127.0.0.1", 33306, "root", "mysql", null,
+        live("MARIADB", "127.0.0.1", 33307, "root", "mysql", null,
                 ShellPrototype.MARIADB, ShellMariadbClient::new, true, "mariadb");
     }
 

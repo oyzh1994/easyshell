@@ -94,7 +94,12 @@ public class PolardbClientIntegrationTest {
             client.executeSqlSimple(DB_NAME, null, "DROP TRIGGER IF EXISTS `polardb_it_trigger`");
             client.executeSqlSimple(DB_NAME, null, "DROP EVENT IF EXISTS `polardb_it_event`");
             client.executeSqlSimple(DB_NAME, null, "DROP PROCEDURE IF EXISTS `polardb_it_procedure`");
-            client.executeSqlSimple(DB_NAME, null, "DROP FUNCTION IF EXISTS `polardb_it_function`");
+            if (client.isPolardbxServer()) {
+                // PolarDB-X 函数为实例级，存放在 mysql 库
+                client.dropFunction(client.function(DB_NAME, null, "polardb_it_function"));
+            } else {
+                client.executeSqlSimple(DB_NAME, null, "DROP FUNCTION IF EXISTS `polardb_it_function`");
+            }
             client.executeSqlSimple(DB_NAME, null, "DROP VIEW IF EXISTS `polardb_it_view`");
         } catch (Exception ignored) {
             // Best effort cleanup keeps the integration test repeatable.
@@ -209,7 +214,7 @@ public class PolardbClientIntegrationTest {
         assertEquals(1, client.viewRecords(viewParam2).size());
 
         if (polardbx) {
-            // PolarDB-X 不支持函数/过程/触发器/事件：显式断言服务端以 ERR_NOT_SUPPORT 拒绝，而非静默跳过
+            // PolarDB-X 5.4.19 已支持函数与过程（函数为实例级、存放在 mysql 库），仅触发器/事件仍不支持
             PolardbFunction function = function("polardb_it_function");
             function.setDefinition("RETURN 42");
             function.setCharacteristic("DETERMINISTIC");
@@ -219,7 +224,8 @@ public class PolardbClientIntegrationTest {
             DBFunctionCreateParam<PolardbFunction> functionParam = new DBFunctionCreateParam<>(DB_NAME, null);
             functionParam.setDbName(DB_NAME);
             functionParam.setFunction(function);
-            assertServiceNotSupported("CREATE FUNCTION", () -> client.createFunction(functionParam));
+            client.createFunction(functionParam);
+            assertNotNull(client.selectFunction(client.functionParam(DB_NAME, null, "polardb_it_function")));
 
             PolardbProcedure procedure = procedure("polardb_it_procedure");
             procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
@@ -227,7 +233,8 @@ public class PolardbClientIntegrationTest {
             DBProcedureCreateParam<PolardbProcedure> procedureParam = new DBProcedureCreateParam<>(DB_NAME, null);
             procedureParam.setDbName(DB_NAME);
             procedureParam.setProcedure(procedure);
-            assertServiceNotSupported("CREATE PROCEDURE", () -> client.createProcedure(procedureParam));
+            client.createProcedure(procedureParam);
+            assertNotNull(client.selectProcedure(client.procedureParam(DB_NAME, null, "polardb_it_procedure")));
 
             assertServiceNotSupported("CREATE TRIGGER", () -> client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `polardb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @polardb_trigger_seen = NEW.id"));
 

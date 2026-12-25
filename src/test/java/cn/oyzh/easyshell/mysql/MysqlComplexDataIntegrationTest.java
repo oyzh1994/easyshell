@@ -54,9 +54,9 @@ import static org.junit.Assert.assertTrue;
 public class MysqlComplexDataIntegrationTest {
 
     private static final String HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
+    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "33306"));
     private static final String USER = property("mysql.user", "MYSQL_USER", "root");
-    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "123456");
+    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "mysql@2026");
     private static final String SOURCE_DB = "easyshell_mysql_complex_it";
     private static final String TARGET_DB = "easyshell_mysql_complex_target";
     private static final String TABLE = "complex_types";

@@ -1,12 +1,17 @@
 package cn.oyzh.easyshell.jdbc;
 
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.jdbc.object.JdbcColumn;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordProperty;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult;
+import cn.oyzh.easyshell.trees.jdbc.ShellJdbcTreeView;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
+import org.junit.BeforeClass;
 import cn.oyzh.easyshell.trees.jdbc.schema.ShellJdbcSchemaTreeItem;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -30,6 +35,11 @@ import static org.junit.Assert.assertNotNull;
  */
 public class JdbcQueryScopeTest {
 
+    @BeforeClass
+    public static void startToolkit() {
+        JavaFxToolkitSupport.ensureStarted();
+    }
+
     /**
      * 构造一个带单字段的查询结果
      *
@@ -38,6 +48,20 @@ public class JdbcQueryScopeTest {
      * @param tableName 表名
      * @return 查询结果
      */
+/**
+     * 构造挂载了 JDBC 树视图客户端的模式节点，查询目标按树视图客户端解析方言
+     *
+     * @param schema 模式
+     * @return 模式节点
+     */
+    private static ShellJdbcSchemaTreeItem schemaItem(JdbcSchema schema) {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.JDBC);
+        ShellJdbcTreeView treeView = new ShellJdbcTreeView();
+        treeView.setClient(new ShellJdbcClient(connect));
+        return new ShellJdbcSchemaTreeItem(schema, treeView);
+    }
+
     private static ShellJdbcExecuteResult result(String dbName, String schema, String tableName) {
         JdbcColumn column = new JdbcColumn(Types.INTEGER);
         column.setName("id");
@@ -56,7 +80,7 @@ public class JdbcQueryScopeTest {
      */
     private static void assertQueryResultEditNotifiesApply(ShellJdbcExecuteResult result) {
         JdbcSchema schema = new JdbcSchema(result.dbName(), result.schema());
-        ShellJdbcSchemaTreeItem item = new ShellJdbcSchemaTreeItem(schema, null);
+        ShellJdbcSchemaTreeItem item = schemaItem(schema);
         ShellQueryTarget target = ShellQueryTargets.of(item);
         assertNotNull("JDBC 模式节点应生成查询目标", target);
 
@@ -85,8 +109,7 @@ public class JdbcQueryScopeTest {
     @Test
     public void queryResultScopeUsesSchema() {
         ShellJdbcExecuteResult result = result("postgres", "demo", "complex_types");
-        ShellJdbcSchemaTreeItem item = new ShellJdbcSchemaTreeItem(
-                new JdbcSchema("postgres", "demo"), null);
+        ShellJdbcSchemaTreeItem item = schemaItem(new JdbcSchema("postgres", "demo"));
         ShellQueryTarget target = ShellQueryTargets.of(item);
         assertNotNull(target);
         assertEquals("查询结果作用域应优先模式名", "demo", target.scope(result));
@@ -99,8 +122,7 @@ public class JdbcQueryScopeTest {
     @Test
     public void queryResultScopeFallsBackToDbNameWithoutSchema() {
         ShellJdbcExecuteResult result = result("mydb", null, "demo_table");
-        ShellJdbcSchemaTreeItem item = new ShellJdbcSchemaTreeItem(
-                new JdbcSchema("mydb", null), null);
+        ShellJdbcSchemaTreeItem item = schemaItem(new JdbcSchema("mydb", null));
         ShellQueryTarget target = ShellQueryTargets.of(item);
         assertNotNull(target);
         assertEquals("schema 为空时作用域应回退库名", "mydb", target.scope(result));

@@ -18,6 +18,7 @@ import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.record.DBRecordProperty;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -37,6 +38,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * H2 表记录/视图记录页 UI 冒烟：真实加载 {@code shellDBRecordTab.fxml}，
@@ -123,9 +125,13 @@ public class H2RecordUiSmokeTest {
             DBRecord fresh = this.items(controller).getLast();
             fresh.putValue("NAME", "ui-new");
             fresh.putValue("AGE", 42);
-            invoke(controller, "apply");
             return null;
         });
+        runOnFx(() -> {
+            invoke(this.holder.controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(this.holder.controller);
 
         assertEquals("apply 应写入新行", 1L, this.driver.count("SELECT COUNT(*) AS v FROM "
                 + this.driver.qualified(TABLE) + " WHERE \"NAME\"='ui-new'"));
@@ -171,10 +177,13 @@ public class H2RecordUiSmokeTest {
             DBRecord root = this.items(controller).getLast();
             root.putValue("CODE", "ROOT-1");
             root.putValue("PARENT_CODE", null);
-
-            invoke(controller, "apply");
             return null;
         });
+        runOnFx(() -> {
+            invoke(this.holder.controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(this.holder.controller);
 
         assertEquals("父子两条新增记录都应写入", 2L, this.driver.count(
                 "SELECT COUNT(*) AS v FROM " + qualifiedTable));
@@ -208,14 +217,35 @@ public class H2RecordUiSmokeTest {
 
             assertFalse("编辑已有行后 apply 应启用", apply.isDisable());
             assertTrue("记录应标记为已变更", row.isChanged());
-
-            invoke(controller, "apply");
-            assertTrue("保存后 apply 应恢复禁用", apply.isDisable());
             return null;
         });
+        runOnFx(() -> {
+            invoke(this.holder.controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(this.holder.controller);
 
         assertEquals("编辑应落到真实库", "ui-edited", this.driver.scalar(
                 "SELECT \"NAME\" AS v FROM " + this.driver.qualified(TABLE) + " WHERE \"ID\"=1"));
+    }
+
+    /**
+     * 等待 apply 遮罩任务执行完成（apply 按钮恢复禁用）。
+     *
+     * @param controller 记录页控制器
+     * @throws Throwable 异常
+     */
+    private void waitApplyFinished(ShellDBRecordTabController controller) throws Throwable {
+        long deadline = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < deadline) {
+            boolean finished = Boolean.TRUE.equals(runOnFx(() ->
+                    ((Node) getField(controller, "apply")).isDisable()));
+            if (finished) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        fail("apply 未在超时时间内完成");
     }
 
     /**

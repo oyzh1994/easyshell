@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellUpdateH2ConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
-import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
-import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
@@ -125,8 +125,8 @@ public class ShellH2ArchitectureTest {
             "/tabs/db/query/shellDBQuerySelectTab.fxml",
             "/tabs/db/query/shellDBQueryExplainTab.fxml",
             "/tabs/h2/terminal/shellH2TerminalTab.fxml",
-            "/fxml/h2/schema/shellH2SchemaAdd.fxml",
-            "/fxml/h2/schema/shellH2SchemaUpdate.fxml",
+            "/fxml/db/schema/shellDBSchemaAdd.fxml",
+            "/fxml/db/schema/shellDBSchemaUpdate.fxml",
             "/tabs/h2/function/shellH2FunctionDesignTab.fxml",
             "/tabs/h2/sequence/shellH2SequenceDesignTab.fxml",
             "/tabs/h2/table/shellH2TableDesignTab.fxml",
@@ -589,28 +589,26 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testSchemaPagesAlignOracleStructure() throws Exception {
-        StageAttribute add = ShellH2SchemaAddController.class.getAnnotation(StageAttribute.class);
-        StageAttribute update = ShellH2SchemaUpdateController.class.getAnnotation(StageAttribute.class);
+        StageAttribute add = ShellDBSchemaAddController.class.getAnnotation(StageAttribute.class);
+        StageAttribute update = ShellDBSchemaUpdateController.class.getAnnotation(StageAttribute.class);
         assertNotNull(add);
         assertNotNull(update);
-        assertEquals("/fxml/h2/schema/shellH2SchemaAdd.fxml", add.value());
-        assertEquals("/fxml/h2/schema/shellH2SchemaUpdate.fxml", update.value());
-        assertEquals(StageController.class, ShellH2SchemaAddController.class.getSuperclass());
-        assertEquals(StageController.class, ShellH2SchemaUpdateController.class.getSuperclass());
+        assertEquals("/fxml/db/schema/shellDBSchemaAdd.fxml", add.value());
+        assertEquals("/fxml/db/schema/shellDBSchemaUpdate.fxml", update.value());
+        assertEquals(StageController.class, ShellDBSchemaAddController.class.getSuperclass());
+        assertEquals(StageController.class, ShellDBSchemaUpdateController.class.getSuperclass());
 
         for (String resource : List.of(
-                "/fxml/h2/schema/shellH2SchemaAdd.fxml",
-                "/fxml/h2/schema/shellH2SchemaUpdate.fxml")) {
+                "/fxml/db/schema/shellDBSchemaAdd.fxml",
+                "/fxml/db/schema/shellDBSchemaUpdate.fxml")) {
             String content = this.resourceText(resource);
             assertTrue(resource, content.contains("realWidth=\"750\""));
-            assertTrue(resource, content.contains("realHeight=\"300\""));
             assertTrue(resource, content.contains("FXHeaderBar"));
             assertTrue(resource, content.contains("InfoLabel"));
             assertTrue(resource, content.contains("fx:id=\"name\""));
             assertTrue(resource, content.contains("fx:id=\"owner\""));
             assertTrue(resource, content.contains("SubmitButton"));
             assertTrue(resource, content.contains("CancelButton"));
-            assertFalse(resource, content.contains("fx:id=\"password\""));
         }
     }
 

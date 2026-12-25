@@ -66,14 +66,14 @@ public class JdbcJsonRecordLiveTest {
         connect.setType(ShellPrototype.JDBC);
         connect.setName("json-record-it-mysql");
         connect.setUser("root");
-        connect.setPassword("123456");
+        connect.setPassword("mysql@2026");
         connect.setSSLMode(false);
         connect.setConnectTimeOut(5);
         if (database != null) {
             connect.setDatabase(database);
         }
         ShellJdbcHelper.setUrl(connect,
-                "jdbc:mysql://127.0.0.1:13306/?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8");
+                "jdbc:mysql://127.0.0.1:33306/?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8");
         ShellDBProviderConfig.select(connect, "mysql-6-or-later", "26.10.0", "remote");
         ShellJdbcClient client = new ShellJdbcClient(connect);
         client.start(10000);
@@ -87,7 +87,7 @@ public class JdbcJsonRecordLiveTest {
      */
     @Test
     public void mysqlJsonColumnUpdateAndInsert() throws Throwable {
-        Assume.assumeTrue("MySQL not reachable", reachable(13306));
+        Assume.assumeTrue("MySQL not reachable", reachable(33306));
         String database = "easyshell_jdbc_json_it";
         String table = "json_record_it";
         try (ShellJdbcClient client = open(database)) {

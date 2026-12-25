@@ -42,13 +42,16 @@ public class JdbcCompatManifestTest {
     public void compatTemplatesDeclared() {
         List<String> ids = ShellJdbcHelper.templates().stream().map(JdbcDriver::getId).toList();
         assertTrue(ids.containsAll(List.of(
-                "kingbase8-jdbc",
-                "tidb-jdbc", "clickhouse-jdbc", "questdb-jdbc", "duckdb-jdbc", "hsqldb-jdbc",
+                "clickhouse-jdbc", "questdb-jdbc", "duckdb-jdbc", "hsqldb-jdbc",
                 "trino-jdbc", "taos-jdbcdriver", "derby-jdbc")));
         assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.containsAll(List.of(
                 "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
                 "TRINO", "TDENGINE", "DERBY")));
-        assertEquals("TIDB", template("tidb-jdbc").getType());
+        JdbcDriver tidb = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> "tidb-jdbc".equals(item.getId())).findFirst().orElse(null);
+        assertNotNull("missing standard tidb driver", tidb);
+        assertTrue(tidb.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertTrue(!tidb.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("TIDB", tidb.getType());
         assertEquals("CLICKHOUSE", template("clickhouse-jdbc").getType());
         assertEquals("QUESTDB", template("questdb-jdbc").getType());
         assertEquals("DUCKDB", template("duckdb-jdbc").getType());
@@ -60,7 +63,7 @@ public class JdbcCompatManifestTest {
         assertEquals("com.clickhouse.jdbc.ClickHouseDriver", template("clickhouse-jdbc").getDriverClass());
         assertEquals("org.duckdb.DuckDBDriver", template("duckdb-jdbc").getDriverClass());
         assertEquals("org.hsqldb.jdbc.JDBCDriver", template("hsqldb-jdbc").getDriverClass());
-        assertEquals("com.mysql.cj.jdbc.Driver", template("tidb-jdbc").getDriverClass());
+
         assertEquals("org.postgresql.Driver", template("questdb-jdbc").getDriverClass());
         assertEquals("io.trino.jdbc.TrinoDriver", template("trino-jdbc").getDriverClass());
         assertEquals("com.taosdata.jdbc.ws.WebSocketDriver", template("taos-jdbcdriver").getDriverClass());
@@ -135,7 +138,6 @@ public class JdbcCompatManifestTest {
      */
     @Test
     public void templateUrls() {
-        assertEquals("jdbc:mysql://127.0.0.1:4000/database", ShellJdbcHelper.templateUrl(template("tidb-jdbc")));
         assertEquals("jdbc:clickhouse://127.0.0.1:8123/database?compress=0",
                 ShellJdbcHelper.templateUrl(template("clickhouse-jdbc")));
         assertEquals("jdbc:postgresql://127.0.0.1:8812/database",

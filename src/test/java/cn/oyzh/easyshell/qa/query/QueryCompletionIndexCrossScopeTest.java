@@ -139,7 +139,7 @@ public class QueryCompletionIndexCrossScopeTest {
 
     @Test
     public void mysql() throws Throwable {
-        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 13306, "root", "mysql");
+        Endpoint ep = endpoint("MYSQL", "127.0.0.1", 33306, "root", "mysql");
         Assume.assumeTrue(reachable(ep));
         String a = "qci_a_" + suffix();
         String b = "qci_b_" + suffix();
@@ -163,7 +163,7 @@ public class QueryCompletionIndexCrossScopeTest {
 
     @Test
     public void mariadb() throws Throwable {
-        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33306, "root", "mysql");
+        Endpoint ep = endpoint("MARIADB", "127.0.0.1", 33307, "root", "mysql");
         Assume.assumeTrue(reachable(ep));
         String a = "qci_a_" + suffix();
         String b = "qci_b_" + suffix();

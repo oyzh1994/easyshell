@@ -3614,7 +3614,14 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
     public void dropFunction(DBFunction function) throws Exception {
         String dbName = this.scopeOf(function.getDbName(), function.getSchema());
         try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.getDialect());
+            String sql;
+            if (this.isPolardbxServer()) {
+                // PolarDB-X 自定义函数为实例级，统一存于 mysql 库，必须按 mysql.函数名 删除
+                String functionName = this.normalizePolardbxFunctionName(function.getName());
+                sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap("mysql", functionName, this.getDialect());
+            } else {
+                sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.getDialect());
+            }
             this.printSql(sql);
             Statement statement = this.connection(dbName, null).createStatement();
             statement.executeUpdate(sql);

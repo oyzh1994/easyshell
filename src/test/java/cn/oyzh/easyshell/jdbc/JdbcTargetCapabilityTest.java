@@ -43,7 +43,11 @@ public class JdbcTargetCapabilityTest {
     @Test
     public void queryTargetSupportsExport() {
         JdbcSchema schema = new JdbcSchema("demo", "public");
-        ShellJdbcSchemaTreeItem item = new ShellJdbcSchemaTreeItem(schema, null);
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.JDBC);
+        ShellJdbcTreeView treeView = new ShellJdbcTreeView();
+        treeView.setClient(new ShellJdbcClient(connect));
+        ShellJdbcSchemaTreeItem item = new ShellJdbcSchemaTreeItem(schema, treeView);
         ShellQueryTarget target = ShellQueryTargets.of(item);
         assertNotNull("JDBC 模式节点应生成查询目标", target);
         assertTrue("通用 JDBC 查询结果应显示导出入口", target.exportable());

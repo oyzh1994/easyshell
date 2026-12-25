@@ -101,12 +101,12 @@ public class JdbcYearRecordLiveTest {
      */
     @Test
     public void mysqlYearColumnDisplayAndUpdate() throws Throwable {
-        Assume.assumeTrue("MySQL not reachable", reachable(13306));
+        Assume.assumeTrue("MySQL not reachable", reachable(33306));
         String database = "easyshell_jdbc_year_it";
         String table = "year_record_it";
         try (ShellJdbcClient client = open(
-                "jdbc:mysql://127.0.0.1:13306/?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8",
-                "root", "123456", database)) {
+                "jdbc:mysql://127.0.0.1:33306/?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8",
+                "root", "mysql@2026", database)) {
             client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
             client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "` CHARACTER SET utf8mb4");
             try {

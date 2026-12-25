@@ -323,11 +323,11 @@ public class Db2FxmlStructureTest {
                 Db2FxmlStructureTest.class.getResource("/fx-svg/database/DB2.svg"));
         // 连接指引卡片使用官方图标，不再使用工程内自定义图标
         String fxml = Files.readString(RESOURCE_ROOT.resolve("fxml/connect/shellAddConnectGuid.fxml"));
-        assertTrue(fxml, fxml.contains("cn.oyzh.fx.plus.database.glyph.svg.gui.DB2SVGGlyph"));
+        assertTrue(fxml, fxml.contains("cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph"));
         assertFalse(fxml, fxml.contains("easyshell.fx.svg.glyph.database.Db2SVGGlyph"));
         // 主页标签页同样使用官方图标
         String homeTab = Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/tabs/db2/home/ShellDb2HomeTab.java"));
-        assertTrue(homeTab, homeTab.contains("import cn.oyzh.fx.plus.database.glyph.svg.gui.DB2SVGGlyph;"));
+        assertTrue(homeTab, homeTab.contains("import cn.oyzh.fx.plus.gui.svg.glyph.database.DB2SVGGlyph;"));
     }
 }

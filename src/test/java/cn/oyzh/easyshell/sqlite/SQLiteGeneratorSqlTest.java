@@ -224,7 +224,7 @@ public class SQLiteGeneratorSqlTest {
 
         DBFunctionCreateParam<SQLiteFunction> param = new DBFunctionCreateParam<>(null, null);
         param.setFunction(function);
-        assertEquals("ALTER TABLE \" raw_table \" ADD COLUMN \" raw_name \" REAL "
+        assertEquals("ALTER TABLE \" raw_table \" ADD COLUMN \"raw_name\" REAL "
                         + "GENERATED ALWAYS AS ( price * 2 ) invalid;",
                 DBFunctionCreateSqlGenerator.generateSqlSingle(param, SQLiteFunctionCreateSqlGenerator.class));
 

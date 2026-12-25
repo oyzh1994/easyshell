@@ -132,7 +132,7 @@ public class InfoSmokeAdditionalLiveTest {
     @Test
     public void mysqlAdditionalInfo() throws Throwable {
         String db = env("MYSQL_DATABASE", "mysql");
-        caseOf("MYSQL", "127.0.0.1", 13306, "root", db, null,
+        caseOf("MYSQL", "127.0.0.1", 33306, "root", db, null,
                 ShellPrototype.MYSQL, ShellMysqlClient::new, DBDialect.MYSQL, "mysql",
                 (c, tree) -> new ShellMysqlDatabaseTreeItem(
                         ((ShellMysqlClient) c).database(db), tree),
@@ -142,7 +142,7 @@ public class InfoSmokeAdditionalLiveTest {
     @Test
     public void mariadbAdditionalInfo() throws Throwable {
         String db = env("MARIADB_DATABASE", "mysql");
-        caseOf("MARIADB", "127.0.0.1", 33306, "root", db, null,
+        caseOf("MARIADB", "127.0.0.1", 33307, "root", db, null,
                 ShellPrototype.MARIADB, ShellMariadbClient::new, DBDialect.MARIADB, "mariadb",
                 (c, tree) -> new ShellMariadbDatabaseTreeItem(
                         ((ShellMariadbClient) c).database(db), tree),

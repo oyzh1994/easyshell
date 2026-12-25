@@ -59,11 +59,11 @@ public class JdbcClientContractIntegrationTest {
 
     private static final String HOST = property("mysql.host", "MYSQL_HOST", "127.0.0.1");
 
-    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "13306"));
+    private static final int PORT = Integer.parseInt(property("mysql.port", "MYSQL_PORT", "33306"));
 
     private static final String USER = property("mysql.user", "MYSQL_USER", "root");
 
-    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "123456");
+    private static final String PASSWORD = property("mysql.password", "MYSQL_PASSWORD", "mysql@2026");
 
     private static final String DATABASE = "easyshell_jdbc_contract_it";
 
@@ -408,14 +408,20 @@ public class JdbcClientContractIntegrationTest {
         assertNull(client.selectRecord(oneParam));
     }
 
-    /**
+/**
      * 驱动清单中的通用 JDBC 模板与 URL 推断。
      */
     @Test
     public void driverTemplates() {
         List<JdbcDriver> templates = ShellJdbcHelper.templates();
-        assertTrue(templates.stream().anyMatch(driver -> "kingbase8-jdbc".equals(driver.getId())));
-        // openGauss、OceanBase 均已升级为专用协议标准驱动，不再作为通用 JDBC 兼容模板出现
+        // openGauss、OceanBase、Kingbase、TiDB 均已升级为专用协议标准驱动，不再作为通用 JDBC 兼容模板出现
+        JdbcDriver kingbase = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "kingbase8-jdbc".equals(driver.getId())).findFirst().orElse(null);
+        assertNotNull(kingbase);
+        assertTrue(kingbase.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertFalse(kingbase.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("KINGBASE", kingbase.getType());
+        assertFalse(templates.stream().anyMatch(driver -> "kingbase8-jdbc".equals(driver.getId())));
         assertFalse(templates.stream().anyMatch(driver -> "opengauss-jdbc".equals(driver.getId())));
         JdbcDriver opengauss = ShellJdbcDriverContext.MANAGER.list().stream()
                 .filter(driver -> "opengauss-jdbc".equals(driver.getId())).findFirst().orElse(null);
@@ -423,7 +429,6 @@ public class JdbcClientContractIntegrationTest {
         assertTrue(opengauss.hasTag(ShellJdbcHelper.TAG_STANDARD));
         assertFalse(opengauss.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("OPENGAUSS", opengauss.getType());
-
         assertFalse(templates.stream().anyMatch(driver -> "oceanbase-jdbc".equals(driver.getId())));
         JdbcDriver oceanbase = ShellJdbcDriverContext.MANAGER.list().stream()
                 .filter(driver -> "oceanbase-jdbc".equals(driver.getId())).findFirst().orElse(null);
@@ -431,29 +436,37 @@ public class JdbcClientContractIntegrationTest {
         assertTrue(oceanbase.hasTag(ShellJdbcHelper.TAG_STANDARD));
         assertFalse(oceanbase.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("OCEANBASE", oceanbase.getType());
-        JdbcDriver kingbase = templates.stream()
-                .filter(driver -> "kingbase8-jdbc".equals(driver.getId())).findFirst().orElse(null);
-        assertNotNull(kingbase);
-        String url = ShellJdbcHelper.templateUrl(kingbase);
-        assertEquals("jdbc:kingbase8://127.0.0.1:54321/database", url);
+        JdbcDriver tidb = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "tidb-jdbc".equals(driver.getId())).findFirst().orElse(null);
+        assertNotNull(tidb);
+        assertTrue(tidb.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertFalse(tidb.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("TIDB", tidb.getType());
+        assertFalse(templates.stream().anyMatch(driver -> "tidb-jdbc".equals(driver.getId())));
+        // 兼容模板继续用于通用 JDBC 兼容模式
+        JdbcDriver clickhouse = templates.stream()
+                .filter(driver -> "clickhouse-jdbc".equals(driver.getId())).findFirst().orElse(null);
+        assertNotNull(clickhouse);
+        String url = ShellJdbcHelper.templateUrl(clickhouse);
+        assertEquals("jdbc:clickhouse://127.0.0.1:8123/database?compress=0", url);
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers(url).stream()
-                .anyMatch(driver -> "kingbase8-jdbc".equals(driver.getId())));
+                .anyMatch(driver -> "clickhouse-jdbc".equals(driver.getId())));
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.JDBC);
         ShellJdbcHelper.setUrl(connect, url);
         ShellJdbcConnConfig config = ShellJdbcHelper.connConfig(connect);
-        assertEquals("kingbase8-jdbc", config.getDriverId());
+        assertEquals("clickhouse-jdbc", config.getDriverId());
         // MySQL URL 走通用 JDBC 模式时按 URL 推断出已安装的 MySQL 驱动
         ShellConnect mysqlConnect = new ShellConnect();
         mysqlConnect.setType(ShellPrototype.JDBC);
-        ShellJdbcHelper.setUrl(mysqlConnect, "jdbc:mysql://127.0.0.1:13306/test");
+        ShellJdbcHelper.setUrl(mysqlConnect, "jdbc:mysql://127.0.0.1:33306/test");
         assertEquals("mysql-6-or-later", ShellJdbcHelper.connConfig(mysqlConnect).getDriverId());
         // 兼容只是驱动声明上的标签：协议标签固定 jdbc，附加标签走 i18n 显示
-        assertEquals(List.of(ShellJdbcHelper.TAG_COMPAT), kingbase.getTags());
+        assertEquals(List.of(ShellJdbcHelper.TAG_COMPAT), clickhouse.getTags());
         assertEquals(List.of("jdbc", ShellJdbcHelper.TAG_COMPAT),
-                ShellDriverItem.ofJdbcGroup(List.of(kingbase)).getTagIds());
+                ShellDriverItem.ofJdbcGroup(List.of(clickhouse)).getTagIds());
         assertEquals(List.of("jdbc", ShellI18nHelper.driverTag(ShellJdbcHelper.TAG_COMPAT)),
-                ShellDriverItem.ofJdbcGroup(List.of(kingbase)).getTags());
+                ShellDriverItem.ofJdbcGroup(List.of(clickhouse)).getTags());
         // 标准驱动带 standard 标签，显示为 jdbc + 标准
         JdbcDriver mysqlLine = ShellJdbcDriverContext.MANAGER.list().stream()
                 .filter(driver -> "mysql-6-or-later".equals(driver.getId())).findFirst().orElse(null);
@@ -507,8 +520,8 @@ public class JdbcClientContractIntegrationTest {
      */
     @Test
     public void urlWithDatabase() {
-        assertEquals("jdbc:mysql://127.0.0.1:13306/db2?useSSL=false",
-                ShellJdbcHelper.urlWithDatabase("jdbc:mysql://127.0.0.1:13306/db1?useSSL=false", "db2"));
+        assertEquals("jdbc:mysql://127.0.0.1:33306/db2?useSSL=false",
+                ShellJdbcHelper.urlWithDatabase("jdbc:mysql://127.0.0.1:33306/db1?useSSL=false", "db2"));
         assertEquals("jdbc:postgresql://127.0.0.1:5432/test",
                 ShellJdbcHelper.urlWithDatabase("jdbc:postgresql://127.0.0.1:5432/postgres", "test"));
         assertEquals("jdbc:sqlserver://127.0.0.1:1433;databaseName=demo;encrypt=false",

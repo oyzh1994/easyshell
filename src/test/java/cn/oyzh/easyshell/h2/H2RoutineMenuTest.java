@@ -48,23 +48,25 @@ public class H2RoutineMenuTest {
     @Test
     public void procedureNodeUsesProcedureMenu() throws Throwable {
         List<String> texts = procedureMenuTexts();
-        assertEquals(6, texts.size());
+        assertEquals(8, texts.size());
         assertEquals(I18nHelper.designProcedure(), texts.get(0));
         assertEquals(I18nHelper.renameProcedure(), texts.get(1));
         assertEquals(I18nHelper.deleteProcedure(), texts.get(2));
         assertEquals(I18nHelper.cloneProcedure(), texts.get(4));
         assertEquals(I18nHelper.procedureInfo(), texts.get(5));
+        assertEquals(I18nHelper.copy(), texts.get(7));
     }
 
     @Test
     public void functionNodeUsesFunctionMenu() throws Throwable {
         List<String> texts = functionMenuTexts();
-        assertEquals(6, texts.size());
+        assertEquals(8, texts.size());
         assertEquals(I18nHelper.designFunction(), texts.get(0));
         assertEquals(I18nHelper.renameFunction(), texts.get(1));
         assertEquals(I18nHelper.deleteFunction(), texts.get(2));
         assertEquals(I18nHelper.cloneFunction(), texts.get(4));
         assertEquals(I18nHelper.functionInfo(), texts.get(5));
+        assertEquals(I18nHelper.copy(), texts.get(7));
     }
 
     @Test

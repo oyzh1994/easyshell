@@ -45,9 +45,9 @@ public class MariadbComplexDataFixtureTest {
     static final String IMPORT_TABLE = "complex_types_import";
 
     private static final String HOST = property("mariadb.host", "MARIADB_HOST", "127.0.0.1");
-    private static final int PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33306"));
+    private static final int PORT = Integer.parseInt(property("mariadb.port", "MARIADB_PORT", "33307"));
     private static final String USER = property("mariadb.user", "MARIADB_USER", "root");
-    private static final String PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", "123456");
+    private static final String PASSWORD = property("mariadb.password", "MARIADB_PASSWORD", "mariadb@2026");
 
     static final String COMPLEX_TABLE_DDL = """
             CREATE TABLE `complex_types` (

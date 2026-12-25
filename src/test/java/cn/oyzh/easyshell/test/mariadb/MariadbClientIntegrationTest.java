@@ -62,9 +62,9 @@ public class MariadbClientIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         String host = System.getProperty("mariadb.host", System.getenv().getOrDefault("MARIADB_HOST", "127.0.0.1"));
-        int port = Integer.parseInt(System.getProperty("mariadb.port", System.getenv().getOrDefault("MARIADB_PORT", "33306")));
+        int port = Integer.parseInt(System.getProperty("mariadb.port", System.getenv().getOrDefault("MARIADB_PORT", "33307")));
         String user = System.getProperty("mariadb.user", System.getenv().getOrDefault("MARIADB_USER", "root"));
-        String password = System.getProperty("mariadb.password", System.getenv().getOrDefault("MARIADB_PASSWORD", "123456"));
+        String password = System.getProperty("mariadb.password", System.getenv().getOrDefault("MARIADB_PASSWORD", "mariadb@2026"));
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(host, port));
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.MARIADB);
