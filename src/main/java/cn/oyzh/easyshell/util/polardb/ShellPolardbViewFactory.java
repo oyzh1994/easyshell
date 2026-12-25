@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.polardb;
 
-import cn.oyzh.easyshell.controller.polardb.database.ShellPolardbDatabaseAddController;
-import cn.oyzh.easyshell.controller.polardb.database.ShellPolardbDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -84,7 +84,7 @@ public class ShellPolardbViewFactory {
      */
     public static void databaseUpdate(PolardbDatabase database, ShellPolardbRootTreeItem treeItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellPolardbDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("connectItem", treeItem);
             adapter.display();
@@ -112,7 +112,7 @@ public class ShellPolardbViewFactory {
      */
     public static StageAdapter addDatabase(ShellPolardbRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellPolardbDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;

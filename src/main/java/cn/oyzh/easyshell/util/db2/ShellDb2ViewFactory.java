@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.util.db2;
 
-import cn.oyzh.easyshell.controller.db2.database.ShellDb2DatabaseAddController;
-import cn.oyzh.easyshell.controller.db2.database.ShellDb2DatabaseUpdateController;
-import cn.oyzh.easyshell.controller.db2.schema.ShellDb2SchemaAddController;
-import cn.oyzh.easyshell.controller.db2.schema.ShellDb2SchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db2.object.Db2Database;
@@ -98,7 +98,7 @@ public class ShellDb2ViewFactory {
      */
     public static StageAdapter addDatabase(ShellDb2RootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDb2DatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -117,7 +117,7 @@ public class ShellDb2ViewFactory {
      */
     public static void updateDatabase(Db2Database database, ShellDb2DatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDb2DatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("dbItem", dbItem);
             adapter.display();
@@ -135,7 +135,7 @@ public class ShellDb2ViewFactory {
      */
     public static String addSchema(ShellDb2DatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDb2SchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("dbItem", dbItem);
             adapter.showAndWait();
             return adapter.getProp("schemaName");
@@ -154,7 +154,7 @@ public class ShellDb2ViewFactory {
      */
     public static void updateSchema(Db2Schema schema, ShellDb2DatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDb2SchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("dbItem", dbItem);
             adapter.display();

@@ -569,6 +569,32 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     /**
+     * 模式重命名后的节点与页面同步
+     * <p>默认按新名称刷新模式节点；存在额外副作用（如关闭旧模式页签、迁移查询）的方言覆写此方法。</p>
+     *
+     * @param oldName 原名称
+     * @param newName 新名称
+     */
+    public void schemaRenamed(String oldName, String newName) {
+        this.refreshSchema(newName);
+    }
+
+    /**
+     * 刷新指定模式节点
+     *
+     * @param schemaName 模式名称
+     */
+    public void refreshSchema(String schemaName) {
+        for (TreeItem<?> child : this.unfilteredChildren()) {
+            if (child instanceof ShellDBTreeItem<?, ?> item && item instanceof ShellDBScopeItem scope
+                    && StringUtil.equals(scope.schema(), schemaName)) {
+                item.refresh();
+                return;
+            }
+        }
+    }
+
+    /**
      * 新增库节点
      * <p>
      * 方言钩子：有库层级的方言按名称挂载库节点，无库层级的方言保持空实现。

@@ -540,6 +540,26 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
+    public DBDatabase newDatabase() {
+        return new Db2Database();
+    }
+
+    @Override
+    public DBSchema newSchema() {
+        return new Db2Schema();
+    }
+
+    @Override
+    public boolean supportDatabaseComment() {
+        return true;
+    }
+
+    @Override
+    public boolean supportSchemaPassword() {
+        return true;
+    }
+
+    @Override
     public void createDatabase(DBDatabase database) {
         throw new ShellException("DB2 does not support creating databases via a database connection; use the CREATE DATABASE command on the server");
     }
@@ -1883,6 +1903,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    @Override
+    public boolean existSchema(String database, String schema) {
+        return this.existSchema(schema);
     }
 
     /**

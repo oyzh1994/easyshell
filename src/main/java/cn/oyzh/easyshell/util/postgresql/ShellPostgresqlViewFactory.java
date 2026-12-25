@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.util.postgresql;
 
-import cn.oyzh.easyshell.controller.postgresql.database.ShellPostgresqlDatabaseAddController;
-import cn.oyzh.easyshell.controller.postgresql.database.ShellPostgresqlDatabaseUpdateController;
-import cn.oyzh.easyshell.controller.postgresql.schema.ShellPostgresqlSchemaAddController;
-import cn.oyzh.easyshell.controller.postgresql.schema.ShellPostgresqlSchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
@@ -98,7 +98,7 @@ public class ShellPostgresqlViewFactory {
      */
     public static StageAdapter addDatabase(ShellPostgresqlRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellPostgresqlDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -117,7 +117,7 @@ public class ShellPostgresqlViewFactory {
      */
     public static void updateDatabase(PostgresqlDatabase database, ShellPostgresqlDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellPostgresqlDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("dbItem", dbItem);
             adapter.display();
@@ -135,7 +135,7 @@ public class ShellPostgresqlViewFactory {
      */
     public static String addSchema(ShellPostgresqlDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellPostgresqlSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("dbItem", dbItem);
             adapter.showAndWait();
             return adapter.getProp("schemaName");
@@ -154,7 +154,7 @@ public class ShellPostgresqlViewFactory {
      */
     public static void updateSchema(PostgresqlSchema schema, ShellPostgresqlDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellPostgresqlSchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("dbItem", dbItem);
             adapter.display();

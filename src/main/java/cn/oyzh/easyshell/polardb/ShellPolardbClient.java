@@ -485,6 +485,26 @@ public class ShellPolardbClient implements ShellBaseClient, DBClient {
      * @param database 数据库
      */
     @Override
+    public DBDatabase newDatabase() {
+        return new PolardbDatabase();
+    }
+
+    @Override
+    public boolean supportDatabaseCharset() {
+        return true;
+    }
+
+    @Override
+    public boolean supportDatabaseCollation() {
+        return true;
+    }
+
+    @Override
+    public List<String> collations(String charset) {
+        return this.collation(charset);
+    }
+
+    @Override
     public void createDatabase(DBDatabase database) {
         PolardbDatabase db = (PolardbDatabase) database;
         String dbName = db.getName();

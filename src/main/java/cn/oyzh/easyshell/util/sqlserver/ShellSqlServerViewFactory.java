@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.util.sqlserver;
 
-import cn.oyzh.easyshell.controller.sqlserver.database.ShellSqlServerDatabaseAddController;
-import cn.oyzh.easyshell.controller.sqlserver.database.ShellSqlServerDatabaseUpdateController;
-import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaAddController;
-import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
@@ -98,7 +98,7 @@ public class ShellSqlServerViewFactory {
      */
     public static StageAdapter addDatabase(ShellSqlServerRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellSqlServerDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -117,7 +117,7 @@ public class ShellSqlServerViewFactory {
      */
     public static void updateDatabase(SqlServerDatabase database, ShellSqlServerDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellSqlServerDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("dbItem", dbItem);
             adapter.display();
@@ -135,7 +135,7 @@ public class ShellSqlServerViewFactory {
      */
     public static String addSchema(ShellSqlServerDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellSqlServerSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("dbItem", dbItem);
             adapter.showAndWait();
             return adapter.getProp("schemaName");
@@ -154,7 +154,7 @@ public class ShellSqlServerViewFactory {
      */
     public static void updateSchema(SqlServerSchema schema, ShellSqlServerDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellSqlServerSchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("dbItem", dbItem);
             adapter.display();

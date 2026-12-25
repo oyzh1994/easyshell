@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
+import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
@@ -347,11 +348,30 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
     }
 
     /**
-     * 重命名模式
+     * 重命名模式后的节点与页面同步
+     * <p>H2 的模式即页签与查询的归属维度：需要关闭旧模式页签、迁移查询记录并刷新节点。</p>
      *
-     * @param originalName 原名称
-     * @param targetName   新名称
+     * @param oldName 原名称
+     * @param newName 新名称
      */
+    @Override
+    public void schemaRenamed(String oldName, String newName) {
+        List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(
+                this.connect().getId(), oldName);
+        this.tabPane().closeSchemaTabs(oldName);
+        ShellH2SchemaTreeItem item = this.schemaGroup(newName);
+        if (item != null) {
+            item.setSchemaName(newName);
+        }
+        if (queries != null) {
+            for (ShellQuery query : queries) {
+                query.setDbName(newName);
+                ShellQueryStore.INSTANCE.update(query);
+            }
+        }
+        this.doSort();
+    }
+
     public void renameSchema(String originalName, String targetName) {
         this.client().renameSchema(originalName, targetName);
     }

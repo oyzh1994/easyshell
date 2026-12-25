@@ -262,13 +262,25 @@ public class H2SequenceDesignUnificationTest {
         };
         for (String source : oldSources) {
             List<String> lines = Files.readAllLines(Path.of(source));
+            boolean inXmlComment = false;
             for (String line : lines) {
                 String stripped = line.stripLeading();
-                if (stripped.isBlank() || stripped.startsWith("//") || stripped.startsWith("<!--")) {
+                if (inXmlComment) {
+                    if (stripped.contains("-->")) {
+                        inXmlComment = false;
+                    }
+                    continue;
+                }
+                if (stripped.isBlank() || stripped.startsWith("//")) {
+                    continue;
+                }
+                if (stripped.startsWith("<!--")) {
+                    inXmlComment = !stripped.contains("-->");
                     continue;
                 }
                 fail(source + " 存在未注释代码，统一改造后旧页必须全文保留注释：" + line);
             }
+            assertFalse(source + " 的 XML 块注释未闭合", inXmlComment);
         }
         String tabPane = Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/tabs/h2/ShellH2TabPane.java"));

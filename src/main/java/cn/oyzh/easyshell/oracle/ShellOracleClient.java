@@ -419,6 +419,16 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
+    public DBSchema newSchema() {
+        return new OracleSchema();
+    }
+
+    @Override
+    public boolean supportSchemaPassword() {
+        return true;
+    }
+
+    @Override
     public void createSchema(DBSchema schema) {
         try {
             OracleSchema oracleSchema = (OracleSchema) schema;
@@ -1192,6 +1202,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    @Override
+    public boolean existSchema(String database, String schema) {
+        return this.existSchema(schema);
     }
 
     /**

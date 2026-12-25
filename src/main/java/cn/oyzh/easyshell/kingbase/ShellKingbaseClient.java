@@ -593,6 +593,41 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
         }
     }
 
+    @Override
+    public DBDatabase newDatabase() {
+        return new KingbaseDatabase();
+    }
+
+    @Override
+    public DBSchema newSchema() {
+        return new KingbaseSchema();
+    }
+
+    @Override
+    public boolean supportDatabaseOwner() {
+        return true;
+    }
+
+    @Override
+    public boolean supportDatabaseEncoding() {
+        return true;
+    }
+
+    @Override
+    public boolean supportDatabaseComment() {
+        return true;
+    }
+
+    @Override
+    public boolean supportDatabaseCommentUpdate() {
+        return true;
+    }
+
+    @Override
+    public boolean supportSchemaRename() {
+        return true;
+    }
+
     /**
      * 创建库
      *

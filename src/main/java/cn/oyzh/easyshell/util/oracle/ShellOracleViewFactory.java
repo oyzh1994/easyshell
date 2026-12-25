@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.oracle;
 
-import cn.oyzh.easyshell.controller.oracle.schema.ShellOracleSchemaAddController;
-import cn.oyzh.easyshell.controller.oracle.schema.ShellOracleSchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.oracle.object.OracleSchema;
@@ -94,7 +94,7 @@ public class ShellOracleViewFactory {
      */
     public static StageAdapter addSchema(ShellOracleRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOracleSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -113,7 +113,7 @@ public class ShellOracleViewFactory {
      */
     public static void updateSchema(OracleSchema schema, ShellOracleRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOracleSchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("connectItem", connectItem);
             adapter.display();

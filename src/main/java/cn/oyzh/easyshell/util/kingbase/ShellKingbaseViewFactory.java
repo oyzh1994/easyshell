@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.util.kingbase;
 
-import cn.oyzh.easyshell.controller.kingbase.database.ShellKingbaseDatabaseAddController;
-import cn.oyzh.easyshell.controller.kingbase.database.ShellKingbaseDatabaseUpdateController;
-import cn.oyzh.easyshell.controller.kingbase.schema.ShellKingbaseSchemaAddController;
-import cn.oyzh.easyshell.controller.kingbase.schema.ShellKingbaseSchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.kingbase.object.KingbaseDatabase;
@@ -98,7 +98,7 @@ public class ShellKingbaseViewFactory {
      */
     public static StageAdapter addDatabase(ShellKingbaseRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellKingbaseDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -117,7 +117,7 @@ public class ShellKingbaseViewFactory {
      */
     public static void updateDatabase(KingbaseDatabase database, ShellKingbaseDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellKingbaseDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("dbItem", dbItem);
             adapter.display();
@@ -135,7 +135,7 @@ public class ShellKingbaseViewFactory {
      */
     public static String addSchema(ShellKingbaseDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellKingbaseSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("dbItem", dbItem);
             adapter.showAndWait();
             return adapter.getProp("schemaName");
@@ -154,7 +154,7 @@ public class ShellKingbaseViewFactory {
      */
     public static void updateSchema(KingbaseSchema schema, ShellKingbaseDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellKingbaseSchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("dbItem", dbItem);
             adapter.display();

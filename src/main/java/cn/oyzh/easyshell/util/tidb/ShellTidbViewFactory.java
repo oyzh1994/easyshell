@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.tidb;
 
-import cn.oyzh.easyshell.controller.tidb.database.ShellTidbDatabaseAddController;
-import cn.oyzh.easyshell.controller.tidb.database.ShellTidbDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -84,7 +84,7 @@ public class ShellTidbViewFactory {
      */
     public static void databaseUpdate(TidbDatabase database, ShellTidbRootTreeItem treeItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellTidbDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("connectItem", treeItem);
             adapter.display();
@@ -112,7 +112,7 @@ public class ShellTidbViewFactory {
      */
     public static StageAdapter addDatabase(ShellTidbRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellTidbDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;

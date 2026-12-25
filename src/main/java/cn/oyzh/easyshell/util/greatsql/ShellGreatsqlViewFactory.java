@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.greatsql;
 
-import cn.oyzh.easyshell.controller.greatsql.database.ShellGreatsqlDatabaseAddController;
-import cn.oyzh.easyshell.controller.greatsql.database.ShellGreatsqlDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -84,7 +84,7 @@ public class ShellGreatsqlViewFactory {
      */
     public static void databaseUpdate(GreatsqlDatabase database, ShellGreatsqlRootTreeItem treeItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellGreatsqlDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("connectItem", treeItem);
             adapter.display();
@@ -112,7 +112,7 @@ public class ShellGreatsqlViewFactory {
      */
     public static StageAdapter addDatabase(ShellGreatsqlRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellGreatsqlDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;

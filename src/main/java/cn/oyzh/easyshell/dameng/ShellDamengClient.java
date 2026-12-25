@@ -453,6 +453,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
+    public DBSchema newSchema() {
+        return new DamengSchema();
+    }
+
+    @Override
     public void createSchema(DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
@@ -915,6 +920,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    @Override
+    public boolean existSchema(String database, String schema) {
+        return this.existSchema(schema);
     }
 
     /**

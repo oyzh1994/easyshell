@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.util.h2;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
-import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -179,7 +179,7 @@ public final class ShellH2ViewFactory {
     public static StageAdapter addSchema(ShellH2RootTreeItem connectItem) {
         try {
             StageAdapter adapter = StageManager.parseStage(
-                    ShellH2SchemaAddController.class, StageManager.getPrimaryStage());
+                    ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -199,7 +199,7 @@ public final class ShellH2ViewFactory {
     public static void updateSchema(H2Schema schema, ShellH2RootTreeItem connectItem) {
         try {
             StageAdapter adapter = StageManager.parseStage(
-                    ShellH2SchemaUpdateController.class, StageManager.getPrimaryStage());
+                    ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("connectItem", connectItem);
             adapter.display();

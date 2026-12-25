@@ -411,6 +411,11 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return null;
     }
 
+    @Override
+    public boolean existSchema(String database, String schema) {
+        return this.existSchema(schema);
+    }
+
     public boolean existSchema(String name) {
         return this.findSchema(name) != null;
     }
@@ -433,6 +438,17 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
             throw new ShellException(ex);
         }
         return schemas;
+    }
+
+    @Override
+    public DBSchema newSchema() {
+        return new DuckdbSchema();
+    }
+
+    @Override
+    public boolean supportSchemaRename() {
+        // DuckDB 不提供原生重命名模式语句，编辑页允许输入名称后由 alterSchema 给出明确的不支持提示
+        return true;
     }
 
     @Override

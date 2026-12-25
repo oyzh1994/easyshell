@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.util.opengauss;
 
-import cn.oyzh.easyshell.controller.opengauss.database.ShellOpenGaussDatabaseAddController;
-import cn.oyzh.easyshell.controller.opengauss.database.ShellOpenGaussDatabaseUpdateController;
-import cn.oyzh.easyshell.controller.opengauss.schema.ShellOpenGaussSchemaAddController;
-import cn.oyzh.easyshell.controller.opengauss.schema.ShellOpenGaussSchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussDatabase;
@@ -98,7 +98,7 @@ public class ShellOpenGaussViewFactory {
      */
     public static StageAdapter addDatabase(ShellOpenGaussRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOpenGaussDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -117,7 +117,7 @@ public class ShellOpenGaussViewFactory {
      */
     public static void updateDatabase(OpenGaussDatabase database, ShellOpenGaussDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOpenGaussDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("dbItem", dbItem);
             adapter.display();
@@ -135,7 +135,7 @@ public class ShellOpenGaussViewFactory {
      */
     public static String addSchema(ShellOpenGaussDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOpenGaussSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("dbItem", dbItem);
             adapter.showAndWait();
             return adapter.getProp("schemaName");
@@ -154,7 +154,7 @@ public class ShellOpenGaussViewFactory {
      */
     public static void updateSchema(OpenGaussSchema schema, ShellOpenGaussDatabaseTreeItem dbItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOpenGaussSchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("dbItem", dbItem);
             adapter.display();

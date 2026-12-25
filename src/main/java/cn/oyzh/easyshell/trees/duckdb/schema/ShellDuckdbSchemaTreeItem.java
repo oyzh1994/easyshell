@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.trees.duckdb.root.ShellDuckdbRootTreeItem;
 import cn.oyzh.easyshell.trees.duckdb.table.ShellDuckdbTableTreeItem;
 import cn.oyzh.easyshell.trees.duckdb.terminal.ShellDuckdbTerminalTreeItem;
 import cn.oyzh.easyshell.trees.duckdb.view.ShellDuckdbViewTreeItem;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -77,20 +78,7 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public void editDB() {
-        try {
-            String newName = MessageBox.prompt("重命名模式", this.schema(), this.getWindow());
-            if (StringUtil.isBlank(newName) || StringUtil.equalsIgnoreCase(newName.trim(), this.schema())) {
-                return;
-            }
-            newName = newName.trim();
-            DuckdbSchema schema = new DuckdbSchema(newName);
-            schema.setDbName(this.dbName());
-            schema.setOriginalName(this.schema());
-            this.client().alterSchema(schema);
-            this.setSchemaName(newName);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+        ShellDuckdbViewFactory.updateSchema(this.value(), this.parent());
     }
 
     public void setSchemaName(String name) {

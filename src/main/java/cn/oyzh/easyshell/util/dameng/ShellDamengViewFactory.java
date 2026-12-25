@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.dameng;
 
-import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaAddController;
-import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaUpdateController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.dameng.object.DamengSchema;
@@ -94,7 +94,7 @@ public class ShellDamengViewFactory {
      */
     public static StageAdapter addSchema(ShellDamengRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDamengSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -113,7 +113,7 @@ public class ShellDamengViewFactory {
      */
     public static void updateSchema(DamengSchema schema, ShellDamengRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDamengSchemaUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
             adapter.setProp("connectItem", connectItem);
             adapter.display();

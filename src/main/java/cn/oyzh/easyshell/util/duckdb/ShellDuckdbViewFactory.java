@@ -1,10 +1,17 @@
 package cn.oyzh.easyshell.util.duckdb;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
+import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.duckdb.object.DuckdbSchema;
+import cn.oyzh.easyshell.trees.duckdb.root.ShellDuckdbRootTreeItem;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageAdapter;
+import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * Duckdb 数据视图工厂。
@@ -89,6 +96,43 @@ public final class ShellDuckdbViewFactory {
 
     public static void dumpData(ShellDuckdbClient client, String tableName, int dumpType, int dataType) {
         ShellDataViewFactory.dumpData(client, null, tableName, dumpType, dataType);
+    }
+
+    /**
+     * 新增模式
+     *
+     * @param connectItem 连接节点
+     * @return 模式名称
+     */
+    public static String addSchema(ShellDuckdbRootTreeItem connectItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(
+                    ShellDBSchemaAddController.class, StageManager.getPrimaryStage());
+            adapter.setProp("connectItem", connectItem);
+            adapter.showAndWait();
+            return adapter.getProp("databaseName");
+        } catch (Exception ex) {
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+        return null;
+    }
+
+    /**
+     * 编辑模式
+     *
+     * @param schema      模式
+     * @param connectItem 连接节点
+     */
+    public static void updateSchema(DuckdbSchema schema, ShellDuckdbRootTreeItem connectItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(
+                    ShellDBSchemaUpdateController.class, StageManager.getPrimaryStage());
+            adapter.setProp("database", schema);
+            adapter.setProp("connectItem", connectItem);
+            adapter.display();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
     }
 
     /**

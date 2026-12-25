@@ -463,6 +463,26 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return result;
     }
 
+    @Override
+    public DBDatabase newDatabase() {
+        return new MysqlDatabase();
+    }
+
+    @Override
+    public boolean supportDatabaseCharset() {
+        return true;
+    }
+
+    @Override
+    public boolean supportDatabaseCollation() {
+        return true;
+    }
+
+    @Override
+    public List<String> collations(String charset) {
+        return this.collation(charset);
+    }
+
     /**
      * 创建数据库
      *

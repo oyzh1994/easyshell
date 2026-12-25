@@ -612,6 +612,26 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
+    @Override
+    public DBDatabase newDatabase() {
+        return new SqlServerDatabase();
+    }
+
+    @Override
+    public DBSchema newSchema() {
+        return new SqlServerSchema();
+    }
+
+    @Override
+    public boolean supportDatabaseCollation() {
+        return true;
+    }
+
+    @Override
+    public boolean supportDatabaseOwner() {
+        return true;
+    }
+
     /**
      * 创建数据库
      *

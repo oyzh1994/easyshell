@@ -427,6 +427,31 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
+    public DBSchema newSchema() {
+        return new H2Schema();
+    }
+
+    @Override
+    public boolean supportSchemaOwner() {
+        return true;
+    }
+
+    @Override
+    public boolean supportSchemaRename() {
+        return true;
+    }
+
+    @Override
+    public String schemaDefaultOwner() {
+        return this.h2Config() == null ? null : this.h2Config().getUser();
+    }
+
+    @Override
+    public boolean existSchema(String database, String schema) {
+        return this.findSchema(schema) != null;
+    }
+
+    @Override
     public void createSchema(DBSchema schema) {
         if (schema == null || StringUtil.isBlank(schema.getName())) {
             throw new IllegalArgumentException("H2 schema name is empty");

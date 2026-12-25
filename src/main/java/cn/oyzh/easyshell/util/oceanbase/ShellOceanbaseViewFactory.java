@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.oceanbase;
 
-import cn.oyzh.easyshell.controller.oceanbase.database.ShellOceanbaseDatabaseAddController;
-import cn.oyzh.easyshell.controller.oceanbase.database.ShellOceanbaseDatabaseUpdateController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
+import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -84,7 +84,7 @@ public class ShellOceanbaseViewFactory {
      */
     public static void databaseUpdate(OceanbaseDatabase database, ShellOceanbaseRootTreeItem treeItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOceanbaseDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", database);
             adapter.setProp("connectItem", treeItem);
             adapter.display();
@@ -112,7 +112,7 @@ public class ShellOceanbaseViewFactory {
      */
     public static StageAdapter addDatabase(ShellOceanbaseRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellOceanbaseDatabaseAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDBDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;

@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.duckdb.ShellDuckdbTreeItem;
 import cn.oyzh.easyshell.trees.duckdb.ShellDuckdbTreeView;
 import cn.oyzh.easyshell.trees.duckdb.schema.ShellDuckdbSchemaTreeItem;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DuckdbSVGGlyph;
@@ -103,7 +104,7 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
     }
 
     protected String showAddScope() {
-        return MessageBox.prompt("新增模式", this.getWindow());
+        return ShellDuckdbViewFactory.addSchema(this);
     }
 
     @Override
@@ -139,19 +140,7 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
     protected void addScope() {
         String name = this.showAddScope();
         if (StringUtil.isNotBlank(name)) {
-            try {
-                name = name.trim();
-                if (this.client().existSchema(name)) {
-                    MessageBox.warn("模式已存在：" + name, this.getWindow());
-                    return;
-                }
-                DuckdbSchema schema = new DuckdbSchema(name);
-                schema.setDbName(this.dbName());
-                this.client().createSchema(schema);
-                this.addScopeNode(name);
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
+            this.addScopeNode(name);
         }
     }
 
