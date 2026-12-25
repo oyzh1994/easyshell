@@ -345,8 +345,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addGreatsqlConnect(group);
             } else if (ShellPrototype.OCEANBASE.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addOceanbaseConnect(group);
-            } else if (ShellPrototype.POLARDB.equalsIgnoreCase(userData)) {
-                ShellViewFactory.addPolardbConnect(group);
+            } else if ("polardbx".equalsIgnoreCase(userData)) {
+                ShellViewFactory.addPolardbxConnect(group);
             } else if (ShellPrototype.SQLITE.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addSqliteConnect(group);
             } else if (ShellPrototype.ACCESS.equalsIgnoreCase(userData)) {

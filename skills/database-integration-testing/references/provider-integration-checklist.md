@@ -69,7 +69,7 @@ Before considering the adapter complete:
 PolarDB MySQL (Aliyun) behaves like MySQL 8, but PolarDB-X open source (version string
 `5.6.29-PXC-5.4.13-...`, product `Tddl Server (ALIBABA)`) is a distributed proxy whose
 catalog and DDL support differ. Detect it from `selectVersion()/selectProduct()`
-(`ShellPolardbClient.isPolardbxServer()`) and gate capabilities explicitly:
+(`ShellPolardbxClient.isPolardbxServer()`) and gate capabilities explicitly:
 
 - `information_schema.TABLES` does not list views: query `information_schema.VIEWS`
   as the driving table in both `selectView` and `selectViews`;

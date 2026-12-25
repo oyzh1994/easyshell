@@ -554,13 +554,13 @@
                                     </graphic>
                                 </FXRadioButton>
                                 <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
-                                               userData="polardb" onMouseClicked="#onCardClicked">
+                                               userData="polardbx" onMouseClicked="#onCardClicked">
                                     <graphic>
                                         <FXVBox spacing="5" alignment="CENTER_LEFT">
                                             <FXStackPane styleClass="connect-card-icon">
                                                 <PolarDBSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
-                                            <FXLabel text="PolarDB" styleClass="connect-card-name"/>
+                                            <FXLabel text="PolarDB-X" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

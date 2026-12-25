@@ -170,7 +170,7 @@ public class ShellAddConnectGuidFxmlTest {
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
         List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcd", "ftp", "greatsql", "h2",
                         "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
-                        "mysql", "oceanbase", "opengauss", "oracle", "polardb", "postgresql", "rdp", "redis",
+                        "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
                         "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
                         "vnc", "webdav", "wsl", "zookeeper")

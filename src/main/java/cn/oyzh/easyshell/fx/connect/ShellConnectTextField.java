@@ -146,7 +146,7 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
         } else if (ShellPrototype.OCEANBASE.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadOceanbaseType();
         } else if (ShellPrototype.POLARDB.equalsIgnoreCase(this.filterMode)) {
-            this.connects = store.loadPolardbType();
+            this.connects = store.loadPolardbxType();
         } else if (ShellPrototype.SQLITE.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadSqliteType();
         } else if (ShellPrototype.ACCESS.equalsIgnoreCase(this.filterMode)) {

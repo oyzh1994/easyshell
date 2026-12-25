@@ -20,8 +20,8 @@ import cn.oyzh.easyshell.qa.record.InsertScenario;
 import cn.oyzh.easyshell.qa.record.MariadbRecordDriver;
 import cn.oyzh.easyshell.qa.record.MultiDeleteFailureScenario;
 import cn.oyzh.easyshell.qa.record.MysqlRecordDriver;
-import cn.oyzh.easyshell.qa.record.PolardbRecordDriver;
-import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.qa.record.PolardbxRecordDriver;
+import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.qa.record.NoPrimaryKeyScenario;
 import cn.oyzh.easyshell.qa.record.PagingScenario;
 import cn.oyzh.easyshell.qa.record.RecordScenario;
@@ -124,11 +124,11 @@ public class MysqlFamilyRecordLiveTest {
     public void polardbRecordScenarios() throws Throwable {
         Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(POLAR_HOST, POLAR_PORT));
         String database = "easyshell_polardb_record_live";
-        ShellPolardbClient client = null;
+        ShellPolardbxClient client = null;
         try {
-            client = openPolardb();
+            client = openPolardbx();
             prepare(client, database);
-            PolardbRecordDriver driver = new PolardbRecordDriver(client, database);
+            PolardbxRecordDriver driver = new PolardbxRecordDriver(client, database);
             CoverageMatrix matrix = new CoverageMatrix();
             runScenarios(driver, matrix);
             System.out.println(matrix.render());
@@ -145,7 +145,7 @@ public class MysqlFamilyRecordLiveTest {
         }
     }
 
-    private static void prepare(ShellPolardbClient client, String database) {
+    private static void prepare(ShellPolardbxClient client, String database) {
         client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
         client.executeSqlSimple(null, null,
                 "CREATE DATABASE `" + database + "` CHARACTER SET utf8mb4");
@@ -233,7 +233,7 @@ public class MysqlFamilyRecordLiveTest {
         return client;
     }
 
-    private static ShellPolardbClient openPolardb() throws Throwable {
+    private static ShellPolardbxClient openPolardbx() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.POLARDB);
         connect.setHost(POLAR_HOST + ":" + POLAR_PORT);
@@ -241,7 +241,7 @@ public class MysqlFamilyRecordLiveTest {
         connect.setPassword(POLAR_PASSWORD);
         connect.setDatabase("mysql");
         connect.setConnectTimeOut(Integer.getInteger("polardb.timeout", 300));
-        ShellPolardbClient client = new ShellPolardbClient(connect);
+        ShellPolardbxClient client = new ShellPolardbxClient(connect);
         client.start(Integer.getInteger("polardb.timeout", 300) * 1000);
         assertTrue(client.isConnected());
         return client;

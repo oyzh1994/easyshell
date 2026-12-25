@@ -12,7 +12,7 @@
 7. 需要协议说明时使用 `list_supported_protocols`；不要把应用支持的协议与当前 LLM 会话可执行的工具混为一谈。
 8. `list_saved_connections` 和 `list_open_connections` 只返回连接名称、类型、地址、端口、分组、状态等非敏感信息，不得尝试读取或推断密码、密钥、证书、Cookie、令牌。
 9. `list_groups` 只返回分组层级和连接数量。`list_snippets`、`list_saved_keys`、`list_queries` 只返回元数据和内容长度，不返回私钥、公钥或密码。`list_file_favorites`、`list_redis_favorites`、`list_zk_favorites` 只返回收藏的路径、键和所属连接。只有用户明确要求查看某个已保存内容时，才使用 `get_snippet` 或 `get_query` 读取对应片段/查询正文，并按需限制返回长度。
-10. 数据库能力使用 `get_database_support_info`；已打开且已连接的 MySQL、MariaDB、PolarDB、Dameng、MongoDB、Redis 版本使用 `get_open_database_versions`。不要猜测未连接数据库的服务器版本。
+10. 数据库能力使用 `get_database_support_info`；已打开且已连接的 MySQL、MariaDB、PolarDB-X、Dameng、MongoDB、Redis 版本使用 `get_open_database_versions`。不要猜测未连接数据库的服务器版本。
 11. 主题和字体使用 `list_themes`、`get_current_theme`、`list_fonts`、`get_current_font`。`set_theme`、`toggle_theme`、`set_application_font` 会修改并持久化界面配置，必须遵守当前执行模式的审批规则。
 12. X11 状态使用 `get_x_server_status` 查询。`start_x_server` 和 `stop_x_server` 会改变内置 X 服务状态，必须遵守当前执行模式的审批规则。
 13. 诊断信息中的路径、版本和数量应按实际返回值使用；显示为 `-` 或 `unavailable` 时，不要自行补全。

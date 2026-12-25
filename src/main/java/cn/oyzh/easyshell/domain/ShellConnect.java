@@ -1390,7 +1390,7 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      * @return 结果
      */
     @JSONField(serialize = false, deserialize = false)
-    public boolean isPolardbType() {
+    public boolean isPolardbxType() {
         return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.POLARDB);
     }
 

@@ -693,6 +693,23 @@ public class ShellJdbcDriverCoreTest {
     }
 
     /**
+     * 旧版 PolarDB-X 驱动 ID 应兼容映射到新驱动 ID。
+     */
+    @Test
+    public void legacyPolardbxDriverIdResolvesToNewDriverId() {
+        ShellConnect connect = new ShellConnect();
+        ShellDBProviderConfig.select(connect, "polardbx-jdbc", "26.10.0", JdbcDriverVersion.SOURCE_REMOTE);
+        connect.putExtra(ShellDBProviderConfig.EXTRA_DRIVER_ID, "polardb-mysql");
+        assertEquals("polardbx-jdbc", ShellDBProviderConfig.driverId(connect));
+
+        DBConnConfig config = new DBConnConfig();
+        ShellDBProviderConfig.apply(config, connect, "POLARDB");
+        assertEquals("polardbx-jdbc", config.getDriverId());
+        assertNull(config.getDriverVersion());
+        assertNull(config.getDriverSource());
+    }
+
+    /**
      * 执行providerLoadsEachInstalledH2版本InItsOwn类Loader处理
      *
      * @throws Exception 异常

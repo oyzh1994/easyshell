@@ -16,6 +16,8 @@ public final class ShellDBProviderConfig {
     public static final String EXTRA_DRIVER_ID = "jdbc.driver.id";
     public static final String EXTRA_DRIVER_VERSION = "jdbc.driver.version";
     public static final String EXTRA_DRIVER_SOURCE = "jdbc.driver.source";
+    private static final String POLARDBX_DRIVER_ID = "polardbx-jdbc";
+    private static final String LEGACY_POLARDBX_DRIVER_ID = "polardb-mysql";
 
     /**
      * 构造ShellDBProviderConfig实例
@@ -35,6 +37,11 @@ public final class ShellDBProviderConfig {
         if (connect == null) {
             return;
         }
+        if (LEGACY_POLARDBX_DRIVER_ID.equals(driverId)) {
+            driverId = POLARDBX_DRIVER_ID;
+            version = null;
+            source = null;
+        }
         connect.putExtra(EXTRA_DRIVER_ID, driverId);
         connect.putExtra(EXTRA_DRIVER_VERSION, version);
         connect.putExtra(EXTRA_DRIVER_SOURCE, source);
@@ -47,7 +54,11 @@ public final class ShellDBProviderConfig {
      * @return 结果字符串
      */
     public static String driverId(ShellConnect connect) {
-        return connect == null ? null : connect.getExtra(EXTRA_DRIVER_ID);
+        if (connect == null) {
+            return null;
+        }
+        String driverId = connect.getExtra(EXTRA_DRIVER_ID);
+        return LEGACY_POLARDBX_DRIVER_ID.equals(driverId) ? POLARDBX_DRIVER_ID : driverId;
     }
 
     /**
@@ -85,6 +96,10 @@ public final class ShellDBProviderConfig {
         String driverId = driverId(connect);
         String version = driverVersion(connect);
         String source = driverSource(connect);
+        if (LEGACY_POLARDBX_DRIVER_ID.equals(connect.getExtra(EXTRA_DRIVER_ID))) {
+            version = null;
+            source = null;
+        }
         if (StringUtil.isBlank(driverId)) {
             // 连接跟着「自动选择」走：用户在驱动列表设的默认版本 → 清单声明的版本（装了才算）
             // → 已装最高版本。JDBC 每套 jar 有独立类加载器，这里钉一下，下一次连接就换过去。

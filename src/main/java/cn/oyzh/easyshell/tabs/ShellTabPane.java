@@ -37,7 +37,7 @@ import cn.oyzh.easyshell.tabs.local.ShellLocalTab;
 import cn.oyzh.easyshell.tabs.wsl.ShellWslTab;
 import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTab;
 import cn.oyzh.easyshell.tabs.oceanbase.ShellOceanbaseTab;
-import cn.oyzh.easyshell.tabs.polardb.ShellPolardbTab;
+import cn.oyzh.easyshell.tabs.polardbx.ShellPolardbxTab;
 import cn.oyzh.easyshell.tabs.message.ShellMessageTab;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoTab;
 import cn.oyzh.easyshell.tabs.mosh.ShellMoshTab;
@@ -453,8 +453,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellGreatsqlTab.of(connect);
             } else if (connect.isOceanbaseType()) {
                 tab = ShellOceanbaseTab.of(connect);
-            } else if (connect.isPolardbType()) {
-                tab = ShellPolardbTab.of(connect);
+            } else if (connect.isPolardbxType()) {
+                tab = ShellPolardbxTab.of(connect);
             } else if (connect.isMongoType()) {
                 tab = ShellMongoTab.of(connect);
             } else if (connect.isMoshType()) {

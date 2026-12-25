@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.db2.object.Db2Database;
 import cn.oyzh.easyshell.duckdb.object.DuckdbDatabase;
 import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
-import cn.oyzh.easyshell.polardb.object.PolardbDatabase;
+import cn.oyzh.easyshell.polardbx.object.PolardbxDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussDatabase;
@@ -46,7 +46,7 @@ public final class ShellDBDatabaseInfoUtil {
             info.charset(mysql.getCharset()).collation(mysql.getCollation());
         } else if (object instanceof MariadbDatabase mariadb) {
             info.charset(mariadb.getCharset()).collation(mariadb.getCollation());
-        } else if (object instanceof PolardbDatabase polardb) {
+        } else if (object instanceof PolardbxDatabase polardb) {
             info.charset(polardb.getCharset()).collation(polardb.getCollation());
         } else if (object instanceof PostgresqlDatabase postgres) {
             List<String> details = new ArrayList<>();

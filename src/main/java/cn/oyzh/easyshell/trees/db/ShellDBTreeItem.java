@@ -38,7 +38,7 @@ import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseRoutineParam;
-import cn.oyzh.easyshell.polardb.object.PolardbRoutineParam;
+import cn.oyzh.easyshell.polardbx.object.PolardbxRoutineParam;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
@@ -85,12 +85,12 @@ import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTrigger;
-import cn.oyzh.easyshell.polardb.object.PolardbCheck;
-import cn.oyzh.easyshell.polardb.object.PolardbColumn;
-import cn.oyzh.easyshell.polardb.object.PolardbForeignKey;
-import cn.oyzh.easyshell.polardb.object.PolardbIndex;
-import cn.oyzh.easyshell.polardb.object.PolardbTable;
-import cn.oyzh.easyshell.polardb.object.PolardbTrigger;
+import cn.oyzh.easyshell.polardbx.object.PolardbxCheck;
+import cn.oyzh.easyshell.polardbx.object.PolardbxColumn;
+import cn.oyzh.easyshell.polardbx.object.PolardbxForeignKey;
+import cn.oyzh.easyshell.polardbx.object.PolardbxIndex;
+import cn.oyzh.easyshell.polardbx.object.PolardbxTable;
+import cn.oyzh.easyshell.polardbx.object.PolardbxTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlCheck;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussCheck;
 import cn.oyzh.easyshell.kingbase.object.KingbaseCheck;
@@ -174,7 +174,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
-import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.object.TidbRoutineParam;
 import cn.oyzh.easyshell.tidb.object.TidbCheck;
@@ -689,7 +689,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbRoutineParam();
             case GREATSQL -> new GreatsqlRoutineParam();
             case OCEANBASE -> new OceanbaseRoutineParam();
-            case POLARDB -> new PolardbRoutineParam();
+            case POLARDB -> new PolardbxRoutineParam();
             case POSTGRESQL -> new PostgresqlRoutineParam();
             case OPENGAUSS -> new OpenGaussRoutineParam();
             case KINGBASE -> new KingbaseRoutineParam();
@@ -721,9 +721,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof OceanbaseRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellOceanbaseClient) this.client());
-        } else if (param instanceof PolardbRoutineParam p) {
+        } else if (param instanceof PolardbxRoutineParam p) {
             p.setFunctionParam(functionParam);
-            p.setDbClient((ShellPolardbClient) this.client());
+            p.setDbClient((ShellPolardbxClient) this.client());
         } else if (param instanceof SqlServerRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellSqlServerClient) this.client());
@@ -790,7 +790,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> "/tabs/tidb/function/shellTidbFunctionAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/function/shellGreatsqlFunctionAdvanced.fxml";
             case OCEANBASE -> "/tabs/oceanbase/function/shellOceanbaseFunctionAdvanced.fxml";
-            case POLARDB -> "/tabs/polardb/function/shellPolardbFunctionAdvanced.fxml";
+            case POLARDB -> "/tabs/polardbx/function/shellPolardbxFunctionAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/function/shellOpenGaussFunctionAdvanced.fxml";
             case KINGBASE -> "/tabs/kingbase/function/shellKingbaseFunctionAdvanced.fxml";
@@ -814,7 +814,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> "/tabs/tidb/procedure/shellTidbProcedureAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/procedure/shellGreatsqlProcedureAdvanced.fxml";
             case OCEANBASE -> "/tabs/oceanbase/procedure/shellOceanbaseProcedureAdvanced.fxml";
-            case POLARDB -> "/tabs/polardb/procedure/shellPolardbProcedureAdvanced.fxml";
+            case POLARDB -> "/tabs/polardbx/procedure/shellPolardbxProcedureAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
             case OPENGAUSS -> "/tabs/opengauss/procedure/shellOpenGaussProcedureAdvanced.fxml";
             case KINGBASE -> "/tabs/kingbase/procedure/shellKingbaseProcedureAdvanced.fxml";
@@ -1081,7 +1081,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> "/tabs/tidb/table/shellTidbTableOptions.fxml";
             case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableOptions.fxml";
             case OCEANBASE -> "/tabs/oceanbase/table/shellOceanbaseTableOptions.fxml";
-            case POLARDB -> "/tabs/polardb/table/shellPolardbTableOptions.fxml";
+            case POLARDB -> "/tabs/polardbx/table/shellPolardbxTableOptions.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableOptions.fxml";
             case KINGBASE -> "/tabs/kingbase/table/shellKingbaseTableOptions.fxml";
@@ -1105,7 +1105,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> "/tabs/tidb/table/shellTidbTableColumnExtra.fxml";
             case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableColumnExtra.fxml";
             case OCEANBASE -> "/tabs/oceanbase/table/shellOceanbaseTableColumnExtra.fxml";
-            case POLARDB -> "/tabs/polardb/table/shellPolardbTableColumnExtra.fxml";
+            case POLARDB -> "/tabs/polardbx/table/shellPolardbxTableColumnExtra.fxml";
             case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
             case OPENGAUSS -> "/tabs/opengauss/table/shellOpenGaussTableColumnExtra.fxml";
             case KINGBASE -> "/tabs/kingbase/table/shellKingbaseTableColumnExtra.fxml";
@@ -1137,7 +1137,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbTable();
             case GREATSQL -> new GreatsqlTable();
             case OCEANBASE -> new OceanbaseTable();
-            case POLARDB -> new PolardbTable();
+            case POLARDB -> new PolardbxTable();
             case POSTGRESQL -> new PostgresqlTable();
             case OPENGAUSS -> new OpenGaussTable();
             case KINGBASE -> new KingbaseTable();
@@ -1161,7 +1161,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbColumn();
             case GREATSQL -> new GreatsqlColumn();
             case OCEANBASE -> new OceanbaseColumn();
-            case POLARDB -> new PolardbColumn();
+            case POLARDB -> new PolardbxColumn();
             case POSTGRESQL -> new PostgresqlColumn();
             case OPENGAUSS -> new OpenGaussColumn();
             case KINGBASE -> new KingbaseColumn();
@@ -1185,7 +1185,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbIndex();
             case GREATSQL -> new GreatsqlIndex();
             case OCEANBASE -> new OceanbaseIndex();
-            case POLARDB -> new PolardbIndex();
+            case POLARDB -> new PolardbxIndex();
             case POSTGRESQL -> new PostgresqlIndex();
             case OPENGAUSS -> new OpenGaussIndex();
             case KINGBASE -> new KingbaseIndex();
@@ -1209,7 +1209,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbForeignKey();
             case GREATSQL -> new GreatsqlForeignKey();
             case OCEANBASE -> new OceanbaseForeignKey();
-            case POLARDB -> new PolardbForeignKey();
+            case POLARDB -> new PolardbxForeignKey();
             case POSTGRESQL -> new PostgresqlForeignKey();
             case OPENGAUSS -> new OpenGaussForeignKey();
             case KINGBASE -> new KingbaseForeignKey();
@@ -1233,7 +1233,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbTrigger();
             case GREATSQL -> new GreatsqlTrigger();
             case OCEANBASE -> new OceanbaseTrigger();
-            case POLARDB -> new PolardbTrigger();
+            case POLARDB -> new PolardbxTrigger();
             case POSTGRESQL -> new PostgresqlTrigger();
             case OPENGAUSS -> new OpenGaussTrigger();
             case KINGBASE -> new KingbaseTrigger();
@@ -1257,7 +1257,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case TIDB -> new TidbCheck();
             case GREATSQL -> new GreatsqlCheck();
             case OCEANBASE -> new OceanbaseCheck();
-            case POLARDB -> new PolardbCheck();
+            case POLARDB -> new PolardbxCheck();
             case POSTGRESQL -> new PostgresqlCheck();
             case OPENGAUSS -> new OpenGaussCheck();
             case KINGBASE -> new KingbaseCheck();
@@ -1319,10 +1319,10 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setDbClient((ShellOceanbaseClient) this.client());
             }
             case POLARDB -> {
-                PolardbForeignKey item = (PolardbForeignKey) foreignKey;
+                PolardbxForeignKey item = (PolardbxForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
-                item.setDbClient((ShellPolardbClient) this.client());
+                item.setDbClient((ShellPolardbxClient) this.client());
             }
             case POSTGRESQL -> {
                 PostgresqlForeignKey item = (PostgresqlForeignKey) foreignKey;

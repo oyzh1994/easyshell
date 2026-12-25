@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
-import cn.oyzh.easyshell.query.polardb.ShellPolardbQueryEditor;
+import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 import cn.oyzh.fx.db.DBClient;
@@ -18,8 +18,8 @@ import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
-import cn.oyzh.easyshell.polardb.generator.event.PolardbEventAlertSqlGenerator;
-import cn.oyzh.easyshell.polardb.generator.event.PolardbEventCreateSqlGenerator;
+import cn.oyzh.easyshell.polardbx.generator.event.PolardbxEventAlertSqlGenerator;
+import cn.oyzh.easyshell.polardbx.generator.event.PolardbxEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.fx.db.generator.DBEventAlertSqlGenerator;
@@ -102,7 +102,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
             case GREATSQL -> new ShellGreatsqlQueryEditor();
-            case POLARDB -> new ShellPolardbQueryEditor();
+            case POLARDB -> new ShellPolardbxQueryEditor();
             default -> null;
         };
     }
@@ -175,7 +175,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
             case MYSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, MysqlEventCreateSqlGenerator.class);
             case MARIADB -> DBEventCreateSqlGenerator.generateSqlSingle(param, MariadbEventCreateSqlGenerator.class);
             case GREATSQL -> DBEventCreateSqlGenerator.generateSqlSingle(param, GreatsqlEventCreateSqlGenerator.class);
-            case POLARDB -> DBEventCreateSqlGenerator.generateSqlSingle(param, PolardbEventCreateSqlGenerator.class);
+            case POLARDB -> DBEventCreateSqlGenerator.generateSqlSingle(param, PolardbxEventCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event create preview is not supported by " + this.getDialect());
         };
     }
@@ -191,7 +191,7 @@ public interface ShellEventTarget<C extends ShellBaseClient & DBClient> extends 
             case MYSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, MysqlEventAlertSqlGenerator.class);
             case MARIADB -> DBEventAlertSqlGenerator.generateSqlSingle(param, MariadbEventAlertSqlGenerator.class);
             case GREATSQL -> DBEventAlertSqlGenerator.generateSqlSingle(param, GreatsqlEventAlertSqlGenerator.class);
-            case POLARDB -> DBEventAlertSqlGenerator.generateSqlSingle(param, PolardbEventAlertSqlGenerator.class);
+            case POLARDB -> DBEventAlertSqlGenerator.generateSqlSingle(param, PolardbxEventAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Event alert preview is not supported by " + this.getDialect());
         };
     }

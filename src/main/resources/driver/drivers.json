@@ -109,8 +109,8 @@
 			"autoDownload": true
 		},
 		{
-			"id": "polardb-mysql",
-			"name": "PolarDB MySQL",
+			"id": "polardbx-jdbc",
+			"name": "PolarDB-X",
 			"type": "POLARDB",
 			"protocols": [
 				"jdbc"
@@ -119,6 +119,7 @@
 				"standard"
 			],
 			"aliases": [
+				"polardbx",
 				"polardb",
 				"polardb-mysql"
 			],

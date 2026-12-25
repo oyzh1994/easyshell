@@ -22,8 +22,8 @@ import cn.oyzh.easyshell.controller.connect.mariadb.ShellAddMariadbConnectContro
 import cn.oyzh.easyshell.controller.connect.mariadb.ShellUpdateMariadbConnectController;
 import cn.oyzh.easyshell.controller.connect.oceanbase.ShellAddOceanbaseConnectController;
 import cn.oyzh.easyshell.controller.connect.oceanbase.ShellUpdateOceanbaseConnectController;
-import cn.oyzh.easyshell.controller.connect.polardb.ShellAddPolardbConnectController;
-import cn.oyzh.easyshell.controller.connect.polardb.ShellUpdatePolardbConnectController;
+import cn.oyzh.easyshell.controller.connect.polardbx.ShellAddPolardbxConnectController;
+import cn.oyzh.easyshell.controller.connect.polardbx.ShellUpdatePolardbxConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellAddMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mongo.ShellUpdateMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellAddMoshConnectController;
@@ -669,9 +669,9 @@ public class ShellViewFactory {
      *
      * @param group 分组
      */
-    public static void addPolardbConnect(ShellGroup group) {
+    public static void addPolardbxConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddPolardbConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddPolardbxConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1324,9 +1324,9 @@ public class ShellViewFactory {
      *
      * @param connect 连接
      */
-    public static void updatePolardbConnect(ShellConnect connect) {
+    public static void updatePolardbxConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdatePolardbConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdatePolardbxConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

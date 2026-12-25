@@ -14,8 +14,8 @@ import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGener
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.oceanbase.generator.function.OceanbaseFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.oceanbase.generator.function.OceanbaseFunctionCreateSqlGenerator;
-import cn.oyzh.easyshell.polardb.generator.function.PolardbFunctionAlertSqlGenerator;
-import cn.oyzh.easyshell.polardb.generator.function.PolardbFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.polardbx.generator.function.PolardbxFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.polardbx.generator.function.PolardbxFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
@@ -308,7 +308,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MARIADB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
             case GREATSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, GreatsqlFunctionCreateSqlGenerator.class);
             case OCEANBASE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OceanbaseFunctionCreateSqlGenerator.class);
-            case POLARDB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PolardbFunctionCreateSqlGenerator.class);
+            case POLARDB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PolardbxFunctionCreateSqlGenerator.class);
             case POSTGRESQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PostgresqlFunctionCreateSqlGenerator.class);
             case OPENGAUSS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OpenGaussFunctionCreateSqlGenerator.class);
             case KINGBASE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, KingbaseFunctionCreateSqlGenerator.class);
@@ -334,7 +334,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MARIADB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MariadbFunctionAlertSqlGenerator.class);
             case GREATSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, GreatsqlFunctionAlertSqlGenerator.class);
             case OCEANBASE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OceanbaseFunctionAlertSqlGenerator.class);
-            case POLARDB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PolardbFunctionAlertSqlGenerator.class);
+            case POLARDB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PolardbxFunctionAlertSqlGenerator.class);
             case POSTGRESQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PostgresqlFunctionAlertSqlGenerator.class);
             case OPENGAUSS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OpenGaussFunctionAlertSqlGenerator.class);
             case KINGBASE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, KingbaseFunctionAlertSqlGenerator.class);

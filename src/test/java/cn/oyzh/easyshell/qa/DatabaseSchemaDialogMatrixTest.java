@@ -47,7 +47,7 @@ public class DatabaseSchemaDialogMatrixTest {
             "cn.oyzh.easyshell.greatsql.ShellGreatsqlClient",
             "cn.oyzh.easyshell.tidb.ShellTidbClient",
             "cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient",
-            "cn.oyzh.easyshell.polardb.ShellPolardbClient",
+            "cn.oyzh.easyshell.polardbx.ShellPolardbxClient",
             "cn.oyzh.easyshell.postgresql.ShellPostgresqlClient",
             "cn.oyzh.easyshell.kingbase.ShellKingbaseClient",
             "cn.oyzh.easyshell.opengauss.ShellOpenGaussClient",

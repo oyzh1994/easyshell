@@ -23,7 +23,7 @@ import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
 import cn.oyzh.easyshell.jdbc.object.JdbcSchema;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
@@ -31,9 +31,9 @@ import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseDatabase;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseTable;
 import cn.oyzh.easyshell.oceanbase.object.OceanbaseView;
-import cn.oyzh.easyshell.polardb.object.PolardbDatabase;
-import cn.oyzh.easyshell.polardb.object.PolardbTable;
-import cn.oyzh.easyshell.polardb.object.PolardbView;
+import cn.oyzh.easyshell.polardbx.object.PolardbxDatabase;
+import cn.oyzh.easyshell.polardbx.object.PolardbxTable;
+import cn.oyzh.easyshell.polardbx.object.PolardbxView;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
@@ -69,7 +69,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryUtil;
-import cn.oyzh.easyshell.query.polardb.ShellPolardbQueryUtil;
+import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
@@ -254,11 +254,11 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                 }
             }
             case "polardb" -> {
-                ShellPolardbClient c = (ShellPolardbClient) client;
+                ShellPolardbxClient c = (ShellPolardbxClient) client;
                 if (StringUtil.isBlank(scope)) {
-                    ShellPolardbQueryUtil.updateIndex(c);
+                    ShellPolardbxQueryUtil.updateIndex(c);
                 } else {
-                    ShellPolardbQueryUtil.useScope(c, scope);
+                    ShellPolardbxQueryUtil.useScope(c, scope);
                 }
             }
             case "dameng" -> {
@@ -359,9 +359,9 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellOceanbaseQueryUtil.getTables(connectId, scope), OceanbaseTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellOceanbaseQueryUtil.getViews(connectId, scope), OceanbaseView::getName, DBSqlQueryPromptCategory.VIEW));
             case "polardb" -> combine(
-                    names(ShellPolardbQueryUtil.getDatabases(connectId), PolardbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
-                    names(ShellPolardbQueryUtil.getTables(connectId, scope), PolardbTable::getName, DBSqlQueryPromptCategory.TABLE),
-                    names(ShellPolardbQueryUtil.getViews(connectId, scope), PolardbView::getName, DBSqlQueryPromptCategory.VIEW));
+                    names(ShellPolardbxQueryUtil.getDatabases(connectId), PolardbxDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellPolardbxQueryUtil.getTables(connectId, scope), PolardbxTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellPolardbxQueryUtil.getViews(connectId, scope), PolardbxView::getName, DBSqlQueryPromptCategory.VIEW));
             case "dameng" -> combine(
                     names(ShellDamengQueryUtil.getSchemas(connectId), DamengSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDamengQueryUtil.getTables(connectId, scope), DamengTable::getName, DBSqlQueryPromptCategory.TABLE),

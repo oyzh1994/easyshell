@@ -25,7 +25,7 @@ import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
-import cn.oyzh.easyshell.polardb.ShellPolardbClient;
+import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
@@ -2186,7 +2186,7 @@ public class ShellLLMTools implements LLMTools {
             case "mysql" -> "mysql";
             case "maria", "mariadb" -> "mariadb";
             case "ob", "oceanbase" -> "oceanbase";
-            case "polardb", "polar", "polardb-mysql" -> "polardb";
+            case "polardb", "polar", "polardb-mysql", "polardbx", "polardbx-jdbc" -> "polardb";
             case "dm", "dameng" -> "dameng";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
@@ -2383,7 +2383,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellTidbClient
                 || client instanceof ShellGreatsqlClient
                 || client instanceof ShellOceanbaseClient
-                || client instanceof ShellPolardbClient
+                || client instanceof ShellPolardbxClient
                 || client instanceof ShellDamengClient
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
@@ -2417,7 +2417,7 @@ public class ShellLLMTools implements LLMTools {
             if (client instanceof ShellOceanbaseClient oceanbaseClient) {
                 return oceanbaseClient.selectVersion();
             }
-            if (client instanceof ShellPolardbClient polardbClient) {
+            if (client instanceof ShellPolardbxClient polardbClient) {
                 return polardbClient.selectVersion();
             }
             if (client instanceof ShellDamengClient damengClient) {

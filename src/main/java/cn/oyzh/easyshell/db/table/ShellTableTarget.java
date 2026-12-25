@@ -16,8 +16,8 @@ import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oceanbase.generator.table.OceanbaseTableAlertSqlGenerator;
 import cn.oyzh.easyshell.oceanbase.generator.table.OceanbaseTableCreateSqlGenerator;
-import cn.oyzh.easyshell.polardb.generator.table.PolardbTableAlertSqlGenerator;
-import cn.oyzh.easyshell.polardb.generator.table.PolardbTableCreateSqlGenerator;
+import cn.oyzh.easyshell.polardbx.generator.table.PolardbxTableAlertSqlGenerator;
+import cn.oyzh.easyshell.polardbx.generator.table.PolardbxTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.tidb.generator.table.TidbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.greatsql.generator.table.GreatsqlTableAlertSqlGenerator;
@@ -284,7 +284,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case TIDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, TidbTableCreateSqlGenerator.class);
             case GREATSQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, GreatsqlTableCreateSqlGenerator.class);
             case OCEANBASE -> DBTableCreateSqlGenerator.generateSqlSingle(param, OceanbaseTableCreateSqlGenerator.class);
-            case POLARDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, PolardbTableCreateSqlGenerator.class);
+            case POLARDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, PolardbxTableCreateSqlGenerator.class);
             case POSTGRESQL -> DBTableCreateSqlGenerator.generateSqlSingle(param, PostgresqlTableCreateSqlGenerator.class);
             case OPENGAUSS -> DBTableCreateSqlGenerator.generateSqlSingle(param, OpenGaussTableCreateSqlGenerator.class);
             case KINGBASE -> DBTableCreateSqlGenerator.generateSqlSingle(param, KingbaseTableCreateSqlGenerator.class);
@@ -313,7 +313,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case TIDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, TidbTableAlertSqlGenerator.class);
             case GREATSQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, GreatsqlTableAlertSqlGenerator.class);
             case OCEANBASE -> DBTableAlertSqlGenerator.generateSqlSingle(param, OceanbaseTableAlertSqlGenerator.class);
-            case POLARDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, PolardbTableAlertSqlGenerator.class);
+            case POLARDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, PolardbxTableAlertSqlGenerator.class);
             case POSTGRESQL -> DBTableAlertSqlGenerator.generateSqlSingle(param, PostgresqlTableAlertSqlGenerator.class);
             case OPENGAUSS -> DBTableAlertSqlGenerator.generateSqlSingle(param, OpenGaussTableAlertSqlGenerator.class);
             case KINGBASE -> DBTableAlertSqlGenerator.generateSqlSingle(param, KingbaseTableAlertSqlGenerator.class);

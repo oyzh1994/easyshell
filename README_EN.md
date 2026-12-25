@@ -33,7 +33,7 @@ EasyShell weaves them into one place — connect, inspect, and act, all on a sin
 
 **Connect**　SSH, Telnet, RLogin, Rsh, Mosh, WSL, serial, IPMI and local terminals; SFTP, FTP, SMB, WebDAV, S3; RDP and VNC.
 
-**Data**　MySQL, PostgreSQL, Oracle, SQL Server, MongoDB, MariaDB, PolarDB, Dameng, SQLite, H2; Redis, Valkey, ZooKeeper; HTTP request collections, keys and snippets.
+**Data**　MySQL, PostgreSQL, Oracle, SQL Server, MongoDB, MariaDB, PolarDB-X, Dameng, SQLite, H2; Redis, Valkey, ZooKeeper; HTTP request collections, keys and snippets.
 
 **Intelligence**　AI at the core. Agent orchestration, MCP services and Skill extensions span local and remote protocols — query data, diagnose containers, and edit files in natural language.
 
