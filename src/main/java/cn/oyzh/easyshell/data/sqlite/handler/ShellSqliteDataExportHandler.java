@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.sqlite.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.ShellDBDataExportHandler;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
@@ -93,7 +94,7 @@ public class ShellSqliteDataExportHandler extends ShellDBDataExportHandler {
             }
             writer.writeHeader();
             if (table.getRecords() != null) {
-                List<SQLiteRecord> records = (List<SQLiteRecord>) (List<?>) table.getRecordList();
+                List<SQLiteRecord> records = table.getRecordList();
                 for (SQLiteRecord record : records) {
                     this.checkInterrupt();
                     try {
@@ -167,7 +168,11 @@ public class ShellSqliteDataExportHandler extends ShellDBDataExportHandler {
      * @param value 值
      */
     public void dateFormat(String value) {
-        this.config.setDateFormat(value);
+        if (StringUtil.isBlank(value)) {
+            this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
+        } else {
+            this.config.setDateFormat(value);
+        }
     }
 
     /**

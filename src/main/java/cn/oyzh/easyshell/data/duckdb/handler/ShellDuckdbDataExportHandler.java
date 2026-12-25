@@ -102,7 +102,7 @@ public class ShellDuckdbDataExportHandler extends ShellDBDataExportHandler {
             }
             writer.writeHeader();
             if (table.getRecords() != null) {
-                List<DuckdbRecord> records = (List<DuckdbRecord>) (List<?>) table.getRecordList();
+                List<DuckdbRecord> records = table.getRecordList();
                 for (DuckdbRecord record : records) {
                     this.checkInterrupt();
                     try {
@@ -193,7 +193,11 @@ public class ShellDuckdbDataExportHandler extends ShellDBDataExportHandler {
      * @param value 值
      */
     public void dateFormat(String value) {
-        this.config.setDateFormat(value);
+        if (StringUtil.isBlank(value)) {
+            this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
+        } else {
+            this.config.setDateFormat(value);
+        }
     }
 
     /**

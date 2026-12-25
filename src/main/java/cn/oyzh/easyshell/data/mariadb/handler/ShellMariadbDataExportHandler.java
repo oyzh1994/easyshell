@@ -106,7 +106,7 @@ public class ShellMariadbDataExportHandler extends ShellDBDataExportHandler {
                             long end1 = System.currentTimeMillis();
                             JulLog.info("查询耗时: {}ms", (end1 - start1));
                         } else {// 查询导出
-                            records = (List<MariadbRecord>) (List<?>) table.getRecordList();
+                            records = table.getRecordList();
                             stop = true;
                         }
                         // 写入记录
@@ -118,6 +118,12 @@ public class ShellMariadbDataExportHandler extends ShellDBDataExportHandler {
                         this.processed(records.size());
                     } catch (Exception ex) {
                         this.handleFailure(ex, this.config.isContinueWithError());
+                        // 防御性兜底：遇错继续时推进分页，避免同一页反复失败导致死循环
+                        if (table.getRecords() == null) {
+                            start += this.queryLimit;
+                        } else {
+                            stop = true;
+                        }
                     }
                 }
             }

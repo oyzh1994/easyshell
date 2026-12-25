@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.access.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.access.object.AccessColumn;
 import cn.oyzh.easyshell.access.object.AccessRecord;
@@ -189,7 +190,11 @@ public class ShellAccessDataExportHandler extends ShellDBDataExportHandler {
      * @param value 值
      */
     public void dateFormat(String value) {
-        this.config.setDateFormat(value);
+        if (StringUtil.isBlank(value)) {
+            this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
+        } else {
+            this.config.setDateFormat(value);
+        }
     }
 
     /**
