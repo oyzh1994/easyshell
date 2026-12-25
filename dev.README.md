@@ -58,6 +58,7 @@ Linux（X11/Wayland 的 XWayland）下 JavaFX 走 GTK 输入法模块，中文�
 ```
 .github    -> GitHub Actions 配置文件
 .workbuddy    -> .workbudd记录
+agents    -> Agent相关文档
 changes    -> 每个版本的更新清单
 docker     -> Docker 配置文件
 docs       -> 文档相关资源

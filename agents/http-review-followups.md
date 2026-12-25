@@ -9,7 +9,7 @@
   - 已改为写入项目缓存目录 `ShellConst.getCachePath()`，通过 `ShellFileUtil.getTempFile()` 生成路径。
   - 应用退出时由 `EasyShellApp.stop()` 统一清理缓存目录。
   - HTML 预览文件也改为使用同一缓存目录。
-  - 涉及：`src/main/java/cn/oyzh/easyshell/http/ShellHttpClient.java`、`src/main/java/cn/oyzh/easyshell/http/ShellHttpUtil.java`
+  - 涉及：`../src/main/java/cn/oyzh/easyshell/http/ShellHttpClient.java`、`src/main/java/cn/oyzh/easyshell/http/ShellHttpUtil.java`
   - 验证：集成测试确认二进制响应临时文件位于项目缓存目录。
 
 - [x] **大响应缺少大小上限**
@@ -26,7 +26,7 @@
   - 已引入 `org.brotli:dec` 纯 Java 解码器。
   - `ShellHttpUtil.decompress` 支持 `Content-Encoding: br`，并继续遵守最大响应大小限制。
   - Mock Server 新增 `/brotli` 接口。
-  - 涉及：`pom.xml`、`ShellHttpUtil.java`、`ShellHttpMockServer.java`
+  - 涉及：`../pom.xml`、`ShellHttpUtil.java`、`ShellHttpMockServer.java`
   - 验证：集成测试请求 `/brotli`，确认正文正确解压。
 
 - [x] **常见认证类型补充**
@@ -41,7 +41,7 @@
 - [x] **HTTP/2 只有配置入口，缺少集成验证**
   - 已新增基于 TLS + ALPN 的 HTTP/2 集成测试。
   - 使用 MockWebServer3 + okhttp-tls 测试证书，验证请求级 HTTP/2 覆盖全局 HTTP/1.1 设置。
-  - 涉及：`pom.xml`、`src/test/java/cn/oyzh/easyshell/http/ShellHttp2IntegrationTest.java`
+  - 涉及：`../pom.xml`、`src/test/java/cn/oyzh/easyshell/http/ShellHttp2IntegrationTest.java`
   - 验证：服务端记录到的协议版本为 `HTTP/2`，响应状态码和正文正确。
 
 ## P2：请求脚本
@@ -57,7 +57,7 @@
   - 已补充 `pm.response.to.be.ok/success/clientError/serverError/error/redirect`。
   - 已扩充 `pm.expect`：`equal/eql/a/an/include/contain/property/lengthOf/above/below/match/not/true/false/null/ok`。
   - 仍未覆盖：`pm.sendRequest`、`pm.collectionVariables`、`pm.globals`、完整 Postman Sandbox。
-  - 涉及：`src/main/java/cn/oyzh/easyshell/http/script/ShellHttpScriptApi.java`
+  - 涉及：`../src/main/java/cn/oyzh/easyshell/http/script/ShellHttpScriptApi.java`
   - 验证：脚本引擎测试覆盖新增 API 和断言链。
 
 ## P2：UI 统一
@@ -84,7 +84,7 @@
   - 缓存上限设为 8。
   - 使用引用计数避免淘汰正在请求中的客户端；超过上限时只清理空闲客户端。
   - 使用访问顺序 `LinkedHashMap`，优先淘汰最久未使用的空闲客户端。
-  - 涉及：`src/main/java/cn/oyzh/easyshell/http/ShellHttpClient.java`
+  - 涉及：`../src/main/java/cn/oyzh/easyshell/http/ShellHttpClient.java`
   - 验证：集成测试连续使用 16 个不同超时设置，缓存数量保持在 8 以内。
 
 ## P3：暂缓功能

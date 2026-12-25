@@ -27,7 +27,7 @@
 - 公钥认证已在 Ubuntu 和 UOS 虚拟机完成矩阵回归：RSA（普通/带口令）、ECDSA 256/384/521、Ed25519 的密钥管理器认证、Exec 和 SFTP 全部通过；证书文件路径覆盖普通 RSA、带口令 RSA 和 Ed25519，未授权密钥约 150 ms 内拒绝。
 - 密钥与 Agent 初始化回归通过。
 - Docker 临时容器、镜像、卷和归档清理验证通过，主机无测试资源残留。
-- 已将 `src/main/java/cn/oyzh/easyshell/ssh2` 和 `sftp2` 的 40 个主源码文件整体注释；`ssh1`、`sftp1` 及 `base-ssh` 未修改。测试代码按用户要求保持原样。
+- 已将 `../src/main/java/cn/oyzh/easyshell/ssh2` 和 `sftp2` 的 40 个主源码文件整体注释；`ssh1`、`sftp1` 及 `base-ssh` 未修改。测试代码按用户要求保持原样。
 
 ## 2. 迁移方案
 
@@ -522,11 +522,11 @@ Docker 功能仍沿用原有业务模型：通过 SSH Exec 通道执行远端 Do
 
 本次涉及的 JSch 活跃文件：
 
-- `src/main/java/cn/oyzh/easyshell/ssh/docker/ShellDockerExec.java`
-- `src/main/java/cn/oyzh/easyshell/ssh/docker/ShellDockerParser.java`
-- `src/main/java/cn/oyzh/easyshell/controller/docker/ShellDockerResourceController.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchDockerRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchDockerReadOnlyRegression.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/docker/ShellDockerExec.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/docker/ShellDockerParser.java`
+- `../src/main/java/cn/oyzh/easyshell/controller/docker/ShellDockerResourceController.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchDockerRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchDockerReadOnlyRegression.java`
 
 ### 10.2 Docker 功能对照与覆盖
 
@@ -594,7 +594,7 @@ Windows 真机复验结果：`zookeeper` 命令字段由 `"/docker-entrypoint.�
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchDockerReadOnlyRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchDockerReadOnlyRegression.java`
 
 测试命令示例：
 
@@ -618,10 +618,10 @@ java -Dtest.hosts.file='<local-hosts-file>' -Dtest.docker.readonly.host.index=4 
 
 涉及的活跃实现文件：
 
-- `src/main/java/cn/oyzh/easyshell/ssh/ShellBaseSSHClient.java`
-- `src/main/java/cn/oyzh/easyshell/ssh/ShellSSHClient.java`
-- `src/main/java/cn/oyzh/easyshell/ssh/ShellSSHUtil.java`
-- `src/main/java/cn/oyzh/easyshell/ssh/server/ShellServerExec.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/ShellBaseSSHClient.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/ShellSSHClient.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/ShellSSHUtil.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/server/ShellServerExec.java`
 - `base-ssh/src/main/java/cn/oyzh/ssh/jump/SSHJumpForwarder.java`
 - `base-ssh/src/main/java/cn/oyzh/ssh/util/JschUtil.java`
 
@@ -676,9 +676,9 @@ JSch 的 `zlib@openssh.com` 是延迟压缩，只有认证完成后才启用压�
 
 旧算法回归使用临时 OpenSSH 容器，服务端只开放 `diffie-hellman-group14-sha1`、`ssh-rsa` 主机密钥和 `ssh-rsa` 公钥算法。修复前直连和跳板均稳定复现 `JSchAlgoNegoFailException: kex`；修复后正常协商仍使用现代算法，失败后才追加旧算法重试一次。测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchLegacyAlgorithmRegression.java`
-- `docker/ssh/legacy/test-legacy-algorithms.sh`
-- `docker/ssh/legacy/README.md`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchLegacyAlgorithmRegression.java`
+- `../docker/ssh/legacy/test-legacy-algorithms.sh`
+- `../docker/ssh/legacy/README.md`
 
 ### 11.4 HTTP CONNECT 与 SOCKS5 代理（含认证）
 
@@ -773,7 +773,7 @@ JSch 版 `ShellSFTPChannel.lsFile()` 在目录列举时对每个 `isLink()` 条�
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchSftpLinkPerformanceRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchSftpLinkPerformanceRegression.java`
 
 测试命令示例：
 
@@ -821,7 +821,7 @@ JSch Shell 与 MINA sshd 的流创建时序不同：
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchShellBannerRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchShellBannerRegression.java`
 
 测试命令示例：
 
@@ -850,8 +850,8 @@ java -Dtest.hosts.file='<local-hosts-file>' -Dtest.host.index=1 \
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchJumpRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchPortForwardingRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchJumpRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchPortForwardingRegression.java`
 
 测试命令示例：
 
@@ -893,7 +893,7 @@ JSch 的 `UserAuthPassword` 在服务端返回认证失败后会循环使用同�
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchAuthFailureRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchAuthFailureRegression.java`
 
 测试命令示例：
 
@@ -952,7 +952,7 @@ JSch public key authentication regression passed
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchPublicKeyAuthRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchPublicKeyAuthRegression.java`
 
 测试命令：
 
@@ -967,7 +967,7 @@ java -Dtest.hosts.file='<local-hosts-file>' -Dtest.pubkey.host.index=3 \
 
 #### 测试环境
 
-- 环境目录：`docker/ssh/2fa`，基础镜像与既有 SSH 测试环境保持一致。
+- 环境目录：`../docker/ssh/2fa`，基础镜像与既有 SSH 测试环境保持一致。
 - 容器：`easyshell-ssh-2fa`，镜像 `easyshell/ssh-2fa:local`，宿主机端口 `2224`。
 - 持久卷：`easyshell-ssh-2fa-root`。
 - 服务端：OpenSSH + PAM `pam_google_authenticator.so`，仅允许
@@ -1041,11 +1041,11 @@ bash docker/ssh/2fa/test-2fa.sh
 
 #### 测试入口
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchTwoFactorAuthRegression.java`
-- `docker/ssh/2fa/Dockerfile`
-- `docker/ssh/2fa/entrypoint.sh`
-- `docker/ssh/2fa/docker-compose.yml`
-- `docker/ssh/2fa/test-2fa.sh`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchTwoFactorAuthRegression.java`
+- `../docker/ssh/2fa/Dockerfile`
+- `../docker/ssh/2fa/entrypoint.sh`
+- `../docker/ssh/2fa/docker-compose.yml`
+- `../docker/ssh/2fa/test-2fa.sh`
 
 #### 兼容性说明
 
@@ -1111,9 +1111,9 @@ JSch agent authentication regression passed
 
 #### 测试入口
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchAgentAuthRegression.java`
-- `docker/ssh/agent/test-agent.sh`
-- `docker/ssh/agent/README.md`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchAgentAuthRegression.java`
+- `../docker/ssh/agent/test-agent.sh`
+- `../docker/ssh/agent/README.md`
 
 测试命令：
 
@@ -1198,9 +1198,9 @@ JSch agent forwarding and environment regression passed
 
 #### 测试入口
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchAgentForwardingRegression.java`
-- `docker/ssh/agent/test-agent-forwarding.sh`
-- `docker/ssh/agent/README.md`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchAgentForwardingRegression.java`
+- `../docker/ssh/agent/test-agent-forwarding.sh`
+- `../docker/ssh/agent/README.md`
 
 测试命令：
 
@@ -1294,11 +1294,11 @@ classpath 下重新执行，不是仅在完整 Maven 依赖下通过。
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchHostKeyRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchProxyRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchConcurrentRegression.java`
-- `docker/ssh/hostkey/test-host-key.sh`
-- `docker/ssh/hostkey/README.md`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchHostKeyRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchProxyRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchConcurrentRegression.java`
+- `../docker/ssh/hostkey/test-host-key.sh`
+- `../docker/ssh/hostkey/README.md`
 
 兼容性说明：
 
@@ -1336,7 +1336,7 @@ Windows 虚拟机和 Windows 真机均因无 Unix `stty` 不纳入该自动化�
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchTerminalResizeRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchTerminalResizeRegression.java`
 
 日志：
 
@@ -1401,9 +1401,9 @@ type "C:\Windows\System32\drivers\etc\hosts"
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchWindowsEncodingRegression.java`
-- `src/test/java/cn/oyzh/easyshell/ssh/ShellWindowsBomReaderRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchTtyConnectorReadRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchWindowsEncodingRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/ssh/ShellWindowsBomReaderRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchTtyConnectorReadRegression.java`
 
 日志：
 
@@ -1462,7 +1462,7 @@ type "C:\Windows\System32\drivers\etc\hosts"
 
 压力测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchExecStressRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchExecStressRegression.java`
 
 运行参数：
 
@@ -1524,9 +1524,9 @@ JSch 路径首次打开 SSH 终端时，首屏 MOTD 偶尔只显示约 60%，随
 
 测试入口：
 
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchShellBannerRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchTerminalResizeRegression.java`
-- `src/test/java/cn/oyzh/easyshell/test/ShellJSchTtyConnectorReadRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchShellBannerRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchTerminalResizeRegression.java`
+- `../src/test/java/cn/oyzh/easyshell/test/ShellJSchTtyConnectorReadRegression.java`
 
 测试命令示例：
 
@@ -1562,8 +1562,8 @@ Exec 按 BOM 解码并移除 BOM，普通无 BOM 输出仍回退 GBK；交互式
 
 ## 13. MINA sshd 主源码屏蔽记录
 
-- `src/main/java/cn/oyzh/easyshell/ssh2`：34 个 Java 文件整体注释。
-- `src/main/java/cn/oyzh/easyshell/sftp2`：6 个 Java 文件整体注释。
+- `../src/main/java/cn/oyzh/easyshell/ssh2`：34 个 Java 文件整体注释。
+- `../src/main/java/cn/oyzh/easyshell/sftp2`：6 个 Java 文件整体注释。
 - 注释文件仅保留注释内容，不再声明 package/class，因此不产生 class 文件。
 - 主源码中已无有效的 `org.apache.sshd`、`org.eclipse.jgit`、`cn.oyzh.easyshell.ssh2` 或 `cn.oyzh.easyshell.sftp2` 引用。
 - 同步注释 About 页面中的 MINA sshd/JGit 依赖链接，避免展示已停用依赖。

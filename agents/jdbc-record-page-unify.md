@@ -13,7 +13,7 @@
 
 本次按要求：
 
-- 新页面放在 `src/main/resources/tabs/db/record/`。
+- 新页面放在 `../src/main/resources/tabs/db/record`。
 - **旧页面、旧 Controller、旧 TabPane、旧 TreeItem 均不改动、不注释、不删除**。
 - 通过新入口工厂显式打开新页，等待用户测试与审查后再决定旧代码处理方案。
 
@@ -59,7 +59,7 @@
 
 ### 3.1 页面资源
 
-- `src/main/resources/tabs/db/record/shellDBRecordTab.fxml`
+- `../src/main/resources/tabs/db/record/shellDBRecordTab.fxml`
 
 以 MySQL 表记录页为模板，仅做如下变化：
 
@@ -137,7 +137,7 @@ mvn -q -f /Users/oyzh/IdeaProjects/oyzh/easyshell/pom.xml -Dtest=ShellDBRecordFx
 
 新增测试：
 
-- `src/test/java/cn/oyzh/easyshell/ui/db/ShellDBRecordFxmlTest.java`
+- `../src/test/java/cn/oyzh/easyshell/ui/db/ShellDBRecordFxmlTest.java`
   - 校验新 FXML 可装载且控制器为统一控制器。
   - 校验不支持的节点返回 `null`。
   - 校验主键/序列检测逻辑。

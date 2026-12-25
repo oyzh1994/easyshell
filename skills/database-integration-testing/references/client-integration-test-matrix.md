@@ -687,3 +687,31 @@ confirm the real database endpoint was reached.
     cleanup needs `DROP OWNED BY <role>` before `DROP ROLE`; check per-result
     `DBQueryResult.isSuccess()/getMsg()` because `DBQueryResults.isSuccess()`
     only reflects top-level `errMsg`.
+
+## 2026-12-25 统一数据库/模式弹窗、QA 端点对齐与全量回归
+
+- 统一弹窗矩阵：`qa/DatabaseSchemaDialogMatrixTest` 覆盖 4 个统一页面
+  （数据库新增/编辑、模式新增/编辑），动态差异化区块通过 fx-db `DBClient`
+  能力开关显示/隐藏；旧方言页面与控制器全文注释保留。
+- QA live matrix 端点必须与真实容器一致：MySQL 33306 / mysql@2026，
+  MariaDB 33307 / mariadb@2026，Dameng 15237 / SYSDBA001；修正了多处
+  `endpoint()` 硬编码旧端口/旧密码，避免“连错服务 Assume skip”或
+  `Access denied` 被误判为产品失败。
+- 变更检测失败路径夹具：先写入旧定义并 `commitCurrentData()`，再写新定义；
+  否则新建对象的 `originalData` 缺键，生成器静默无 SQL，失败路径测试假通过。
+- Oracle：slim/lite 镜像缺 libxdb，`DBMS_METADATA`/XMLTYPE 触发
+  ORA-00600 并断连；改用完整镜像 `container-registry.oracle.com/database/free:23.5.0.0`
+  （31521 / FREEPDB1，手工导入 `docker/oracle/init-23c.sql`）后恢复。完整镜像下若
+  Oracle provider `depFiles` 为空，XMLTYPE 列读取会因类加载器隔离抛
+  `VerifyError: Bad return type`，需把同版本 `xdb-23.26.4.0.0.jar`、
+  `xmlparserv2-23.26.4.0.0.jar` 加入 `~/.easyshell_dev/drivers/oracle-23-remote-23.26.4.0.0/`
+  并写入 `meta.json.depFiles`。
+- openGauss：从华为 SWR 镜像 `swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/enmotech/opengauss-lite:latest`
+  拉取（实际 openGauss-lite 5.0.3），tag `enmotech/opengauss-lite:5.1.0` 后启动
+  `easyshell-opengauss`（15434），用容器内 `/usr/local/opengauss/bin/gsql` 导入
+  `docker/opengauss/init.sql`；本地需有
+  `~/.easyshell_dev/drivers/opengauss-jdbc-remote-7.0.0-og/{jar,meta.json}`，否则
+  live 测试报 `JDBC provider not installed` 并触发 JavaFX `Toolkit not initialized`。
+  验证结果：契约 17/17、记录 1/1、QA 12 lane 全通过。
+- PostgreSQL 虚拟生成列测试使用 PG18（15435）；PolarDB-X 实例级函数删除需
+  ``DROP FUNCTION IF EXISTS `mysql`.`fn` ``。

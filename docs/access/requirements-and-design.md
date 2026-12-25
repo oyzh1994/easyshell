@@ -4,7 +4,7 @@
 
 本文档记录 Microsoft Access（`.accdb` / `.mdb`）经 UCanAccess JDBC 驱动接入 EasyShell 的能力调研结论、功能范围、架构设计、UI 显隐规则、异常策略、测试矩阵与验收标准。
 
-Access 是**文件型桌面数据库**，与 SQLite 同属单文件单连接模型，但其 SQL 方言、对象模型和驱动能力与 SQLite/MySQL 差异很大。设计以 `docs/sqlite/requirements-and-design.md` 与通用 JDBC 兼容模式（`docs/jdbc-driver-extension-backlog.md`、`cn.oyzh.easyshell.jdbc`）为参照，**只展示完整支持的能力，不完整支持的设计器/管理入口一律隐藏**。
+Access 是**文件型桌面数据库**，与 SQLite 同属单文件单连接模型，但其 SQL 方言、对象模型和驱动能力与 SQLite/MySQL 差异很大。设计以 `docs/sqlite/requirements-and-design.md` 与通用 JDBC 兼容模式（`../../agents/jdbc-driver-extension-backlog.md`、`cn.oyzh.easyshell.jdbc`）为参照，**只展示完整支持的能力，不完整支持的设计器/管理入口一律隐藏**。
 
 > 阅读提示：§2/§4.5 记录的是 UCanAccess JDBC 公开 API 的初步实测结论，§5 表格部分行为说明也源自该阶段；Access 自 §12 起改为独立原生协议，§13 起表/视图/索引设计器与数据工作流已对齐 H2/SQLite，冲突之处以 §13 为准（例如「视图只读」「无设计器」等早期结论已不成立）。遗留改进项与收尾清单见 `docs/access/cleanup-checklist.md`。
 

@@ -7,7 +7,7 @@
 > 1. `xxxSelectParam` 入口必须完整兑现参数语义，空字段表示「不收窄」，非空字段按 AND 组合；
 > 2. 业务层不得手写 DDL/DML 去改数据库结构，统一调用具体客户端方法；
 > 3. 客户端缺失的能力先补方法，能通用的上提 `DBClient`；
-> 4. 按 `skills/database-integration-testing` 的要求补测试与技能说明。
+> 4. 按 `../skills/database-integration-testing` 的要求补测试与技能说明。
 
 ## 1. 排查方法
 
@@ -24,7 +24,7 @@ MySQL 的参数实现完整，作为本轮其他方言的对齐基准。
 
 ### 1.2 业务层裸 SQL 扫描
 
-在 `src/main/java` 中排除 9 个客户端目录后，检索：
+在 `../src/main/java` 中排除 9 个客户端目录后，检索：
 
 - `executeSql* / executeSqlList / executeUpdate / prepareStatement / createStatement`
 - 字面量 DDL/DML：`CREATE / DROP / ALTER / TRUNCATE / SELECT / INSERT / UPDATE / DELETE / SET`
@@ -151,7 +151,7 @@ param.setCheckName("ck_age");
 | P0 | 37 个参数入口补名称/表名收窄，MariaDB 检查约束空表名缺陷 | 源码扫描零缺口；H2/SQLite 契约测试实跑；各方言补 1 个参数语义用例 |
 | P1 | 传输 handler 的 DROP/SET 改客户端方法；H2 导入 DELETE 改 `clearTable` | 业务层执行型裸 SQL 归零（SQL 文件生成/用户 SQL 执行除外） |
 | P2 | 补 `dropTableIfExists/dropViewIfExists/setForeignKeyChecks` 等模板与方言覆写 | `DBClient` 默认实现 + 方言按能力覆写 |
-| P3 | 更新 skill：参数语义矩阵、业务层 SQL 禁令、回归命令 | `skills/database-integration-testing` 增补 reference |
+| P3 | 更新 skill：参数语义矩阵、业务层 SQL 禁令、回归命令 | `../skills/database-integration-testing` 增补 reference |
 
 ## 5. 测试要求（对齐 skill）
 
@@ -250,7 +250,7 @@ H2 / SQLite 的对象族入口对齐（表、库、视图、函数、过程、�
 [db-client-h2-sqlite-audit.md](db-client-h2-sqlite-audit.md)，本轮补充的
 「契约默认空实现未覆写」检查也来源于该专项。
 
-### 7.7 复用工具（`tools/dbclient-param-audit.py`）
+### 7.7 复用工具（`../tools/dbclient-param-audit.py`）
 
 本轮排查用的临时脚本已整理为仓库工具，路径不写死、按脚本位置推导仓库根：
 

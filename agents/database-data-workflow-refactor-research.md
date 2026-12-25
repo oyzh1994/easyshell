@@ -36,7 +36,7 @@
 - `src/main/java/cn/oyzh/easyshell/data/*/dto/*.java`
 - `src/main/java/cn/oyzh/easyshell/data/*/ui/*.java`
 - `src/main/java/cn/oyzh/easyshell/util/*/Shell*ViewFactory.java`
-- `src/main/java/cn/oyzh/easyshell/db`
+- `../src/main/java/cn/oyzh/easyshell/db`
 - `fx-base/fx-db/src/main/java/cn/oyzh/fx/db/data`
 
 重复度采用归一化文本比较：去除注释、压缩空白，并统一替换数据库类型名，然后计算相似度。该数值用于判断重复规模，不等同于功能覆盖率。
@@ -388,7 +388,7 @@ H2/SQLite 的 Dump 会在表对象之外自动写入：
 
 目标目录：
 
-`src/main/resources/fxml/db/data`
+`../src/main/resources/fxml/db/data`
 
 建议核心页面：
 

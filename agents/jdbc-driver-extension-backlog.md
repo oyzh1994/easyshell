@@ -585,7 +585,7 @@ JDBC 专用的「坐标、镜像、依赖解析、下载、隔离加载、版本
 分别实现 `DriverDefinition` / `DriverVersionEntry`、复用 `DriverLayout`、`DriverLeaseTracker`、`DriverClassLoader`。
 数据库类型推断（`inferType`）属于 JDBC 语义，已移入 `JdbcDriverUtil`。
 
-多协议清单、内置/外置分类、版本一致性策略与提醒方式见 `docs/protocol-driver-abstraction.md`。
+多协议清单、内置/外置分类、版本一致性策略与提醒方式见 `protocol-driver-abstraction.md`。
 
 字段约定（2026-12-08 调整）：清单只有 `drivers`（JDBC）与 `protocols`（其他协议）两段，都使用
 `protocols` 列表与 `driverClass` 字段，不再有单数 `protocol`，也**不再按「包」声明**。

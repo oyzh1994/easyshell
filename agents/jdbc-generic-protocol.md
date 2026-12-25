@@ -2,7 +2,7 @@
 
 > 日期：2026-12-20
 > 适用范围：连接类型 `ShellPrototype.JDBC`（`DBDialect.JDBC`）
-> 待办与收尾记录：`docs/jdbc-generic-protocol-closeout.md`
+> 待办与收尾记录：`jdbc-generic-protocol-closeout.md`
 
 ## 1. 定位
 
@@ -42,7 +42,7 @@
 
 ## 4. 驱动清单与自动解析
 
-- 驱动清单：`src/main/resources/driver/drivers.json`；类型过滤见 `ShellJdbcDriverContext.SUPPORTED_TYPES`。
+- 驱动清单：`../src/main/resources/driver/drivers.json`；类型过滤见 `ShellJdbcDriverContext.SUPPORTED_TYPES`。
 - 显式指定驱动：连接 `extras` 中保存 `jdbc.driver.id` / `jdbc.driver.version` / `jdbc.driver.source`（`ShellDBProviderConfig`）。
 - 自动选择（`ShellJdbcHelper.connConfig` → `selectDriverId`），同一 URL 命中多条驱动线时按优先级：
   1. 已安装活跃版本的驱动线（其中默认驱动优先）；
@@ -54,15 +54,15 @@
 
 ## 5. 关键代码位置
 
-- 客户端与连接：`src/main/java/cn/oyzh/easyshell/jdbc/ShellJdbcClient.java`、`ShellJdbcConnManager.java`、`ShellJdbcHelper.java`
-- 对象树：`src/main/java/cn/oyzh/easyshell/trees/jdbc/`
-- 页面：`src/main/java/cn/oyzh/easyshell/tabs/jdbc/`、`src/main/resources/tabs/jdbc/`
-- 查询与补全：`src/main/java/cn/oyzh/easyshell/query/jdbc/`、`src/main/java/cn/oyzh/easyshell/util/jdbc/ShellJdbcQueryUtil.java`
-- 记录与查询目标适配：`src/main/java/cn/oyzh/easyshell/db/record/ShellRecordTargets.java`、`src/main/java/cn/oyzh/easyshell/db/query/ShellQueryTargets.java`
-- 运行 SQL 文件：`src/main/java/cn/oyzh/easyshell/db/data/adapter/JdbcDataAdapter.java`、`src/main/java/cn/oyzh/easyshell/data/jdbc/handler/ShellJdbcDataRunSqlFileHandler.java`、`src/main/java/cn/oyzh/easyshell/util/jdbc/ShellJdbcViewFactory.java`
-- 数据导入/导出：`src/main/java/cn/oyzh/easyshell/db/data/adapter/JdbcDataAdapter.java`、`src/main/java/cn/oyzh/easyshell/data/jdbc/handler/ShellJdbcDataExportHandler.java`、`ShellJdbcDataImportHandler.java`、`src/main/java/cn/oyzh/easyshell/data/jdbc/file/ShellJdbcDataFormatter.java`、`src/main/java/cn/oyzh/easyshell/jdbc/ShellJdbcClient.java`（`qualifiedTableName`/`insertRow`）
-- LLM 工具：`src/main/java/cn/oyzh/easyshell/jdbc/ShellJdbcLLMTools.java`、`src/main/resources/llm/jdbc_tool.txt`、`src/main/java/cn/oyzh/easyshell/tabs/jdbc/ShellJdbcTab.java`
-- 终端补全：`src/main/java/cn/oyzh/easyshell/db/terminal/ShellDBTerminalCompleteHandler.java`（`jdbcObjects`）
+- 客户端与连接：`../src/main/java/cn/oyzh/easyshell/jdbc/ShellJdbcClient.java`、`ShellJdbcConnManager.java`、`ShellJdbcHelper.java`
+- 对象树：`../src/main/java/cn/oyzh/easyshell/trees/jdbc`
+- 页面：`../src/main/java/cn/oyzh/easyshell/tabs/jdbc`、`src/main/resources/tabs/jdbc/`
+- 查询与补全：`../src/main/java/cn/oyzh/easyshell/query/jdbc`、`src/main/java/cn/oyzh/easyshell/util/jdbc/ShellJdbcQueryUtil.java`
+- 记录与查询目标适配：`../src/main/java/cn/oyzh/easyshell/db/record/ShellRecordTargets.java`、`src/main/java/cn/oyzh/easyshell/db/query/ShellQueryTargets.java`
+- 运行 SQL 文件：`../src/main/java/cn/oyzh/easyshell/db/data/adapter/JdbcDataAdapter.java`、`src/main/java/cn/oyzh/easyshell/data/jdbc/handler/ShellJdbcDataRunSqlFileHandler.java`、`src/main/java/cn/oyzh/easyshell/util/jdbc/ShellJdbcViewFactory.java`
+- 数据导入/导出：`../src/main/java/cn/oyzh/easyshell/db/data/adapter/JdbcDataAdapter.java`、`src/main/java/cn/oyzh/easyshell/data/jdbc/handler/ShellJdbcDataExportHandler.java`、`ShellJdbcDataImportHandler.java`、`src/main/java/cn/oyzh/easyshell/data/jdbc/file/ShellJdbcDataFormatter.java`、`src/main/java/cn/oyzh/easyshell/jdbc/ShellJdbcClient.java`（`qualifiedTableName`/`insertRow`）
+- LLM 工具：`../src/main/java/cn/oyzh/easyshell/jdbc/ShellJdbcLLMTools.java`、`src/main/resources/llm/jdbc_tool.txt`、`src/main/java/cn/oyzh/easyshell/tabs/jdbc/ShellJdbcTab.java`
+- 终端补全：`../src/main/java/cn/oyzh/easyshell/db/terminal/ShellDBTerminalCompleteHandler.java`（`jdbcObjects`）
 
 ## 6. 测试入口与覆盖
 

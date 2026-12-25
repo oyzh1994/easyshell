@@ -2,7 +2,7 @@
 
 > 状态基线：2026-12-18（IPMI 功能迭代、P1 能力与 P2 能力已落地；P1 已提交 `688d5ed66`，P2 见 `changes/v1.2.8.md`）。
 > 对标产品：`ipmitool` / FreeIPMI（命令行运维）、Supermicro IPMIView、Dell iDRAC / HPE iLO / 通用 iBMC Web 控制台。
-> 关联实现：`src/main/java/cn/oyzh/easyshell/ipmi`、`src/main/java/cn/oyzh/easyshell/tabs/ipmi`、`docker/ipmi`、`changes/v1.2.8.md`。
+> 关联实现：`../src/main/java/cn/oyzh/easyshell/ipmi`、`src/main/java/cn/oyzh/easyshell/tabs/ipmi`、`docker/ipmi`、`changes/v1.2.8.md`。
 
 ## 1. 当前已具备能力（首版）
 

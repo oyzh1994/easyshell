@@ -34,9 +34,9 @@
 
 证据：
 
-- `src/main/java/cn/oyzh/easyshell/llm/LLMUtil.java`
-- `src/main/java/cn/oyzh/easyshell/llm/tool/LLMToolAccessMode.java`
-- `docs/llm-agent-tool-scope-improvement-tasks.md` 中 T5
+- `../src/main/java/cn/oyzh/easyshell/llm/LLMUtil.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/tool/LLMToolAccessMode.java`
+- `llm-agent-tool-scope-improvement-tasks.md` 中 T5
 
 目标：
 
@@ -82,7 +82,7 @@
 
 证据：
 
-- `src/main/java/cn/oyzh/easyshell/fx/llm/LLMView.java`
+- `../src/main/java/cn/oyzh/easyshell/fx/llm/LLMView.java`
 - `src/main/java/cn/oyzh/easyshell/controller/llm/ChatController.java`
 
 目标：
@@ -135,7 +135,7 @@
 证据：
 
 - `src/main/java/cn/oyzh/easyshell/controller/llm/ChatController.java`
-- `src/main/java/cn/oyzh/easyshell/llm/LLMParameterUtil.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/LLMParameterUtil.java`
 
 目标：
 
@@ -178,9 +178,9 @@
 
 证据：
 
-- `src/main/java/cn/oyzh/easyshell/llm/provider/LLMProvider.java`
-- `src/main/java/cn/oyzh/easyshell/llm/LLMFileContentUtil.java`
-- `src/main/java/cn/oyzh/easyshell/llm/LLMUtil.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/provider/LLMProvider.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/LLMFileContentUtil.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/LLMUtil.java`
 
 目标：
 
@@ -224,8 +224,8 @@
 
 证据：
 
-- `src/main/java/cn/oyzh/easyshell/llm/tool/LLMToolAudit.java`
-- `src/main/java/cn/oyzh/easyshell/llm/provider/LLMProvider.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/tool/LLMToolAudit.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/provider/LLMProvider.java`
 
 目标：
 

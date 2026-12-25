@@ -2,7 +2,7 @@
 
 > 本文记录 EasyShell Windows 打包版的启动资源占用基准，作为后续版本回归对比的基线。
 > macOS / Linux 需在对应机器用同一方法另测，勿套用本文数值。
-> 采样脚本：`tools/perf-baseline.ps1`；原始数据（Markdown 表格）：`tools/perf-baseline-windows.md`（也完整嵌入本文第 6 节）。
+> 采样脚本：`../tools/perf-baseline.ps1`；原始数据（Markdown 表格）：`tools/perf-baseline-windows.md`（也完整嵌入本文第 6 节）。
 
 ## 1. 测试对象与环境
 
@@ -17,7 +17,7 @@
 | 更新提醒 | 关闭（默认 `versionCheckReminder=off`；开启会因 HttpClient/TLS 多加载类而抬高启动期占用） |
 | 更新检查状态 | 已做延迟处理 |
 
-### JVM 参数（`app/EasyShell.cfg`，与 `resource/vmArgs.windows.txt` 一致，仅 `app.env=prod`、少 `-XX:+PrintFlagsFinal`）
+### JVM 参数（`app/EasyShell.cfg`，与 `../resource/vmArgs.windows.txt` 一致，仅 `app.env=prod`、少 `-XX:+PrintFlagsFinal`）
 
 ```
 -Xss256k  -Xmx2G  -Xshare:off  -XX:SoftMaxHeapSize=512m
@@ -151,4 +151,4 @@ JVM 列（后 4 列）每 5 秒采一次，其余秒留空。
 | 29 | 67.47 | 128.95 | 75.19 | 47 | 2.25 |  |  |  |  |
 | 30 | 67.47 | 128.95 | 75.19 | 47 | 2.25 | 64 | 64 | 33.02 | 6656 |
 
-同一份数据另存于 `tools/perf-baseline-windows.md`，便于复刻脚本直接对照。
+同一份数据另存于 `../tools/perf-baseline-windows.md`，便于复刻脚本直接对照。

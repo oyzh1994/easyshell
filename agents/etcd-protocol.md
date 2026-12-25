@@ -7,7 +7,7 @@
 >
 > 演进说明：首版基于 JDK `HttpClient` 直连 grpc-gateway（HTTP/JSON，零外置驱动），已按外置协议驱动规范改为官方 Java 客户端
 > `jetcd`（gRPC，`io.etcd:jetcd-core`，Maven 中央仓库最新稳定版 `0.8.8`）。旧 HTTP/JSON 客户端与 `ShellEtcdOptions`
-> 已整文件归档到 `src/main/java-disabled/cn/oyzh/easyshell/etcd/`（及 `src/test/java-disabled/.../ShellEtcdClientRobustnessTest.java`），
+> 已整文件归档到 `../src/main/java-disabled/cn/oyzh/easyshell/etcd`（及 `src/test/java-disabled/.../ShellEtcdClientRobustnessTest.java`），
 > 仅作备查，不再参与编译。
 
 ## 1. 协议调研
@@ -21,13 +21,13 @@ etcd v3 以 gRPC 为原生协议，同时在内置的 grpc-gateway 中暴露 HTT
 | gRPC（官方 Java 客户端 `jetcd`） | jetcd-core 及其传递的 grpc-java、vertx、protobuf、netty、guava 等 | **采用**：与 ZK/Redis/Mongo 一致走外置协议驱动，由 `drivers.json` 声明、`ShellProtocolDriverGuard` 门控，安装后按需追加到应用类加载器 |
 | HTTP/JSON（grpc-gateway） | JDK `HttpClient` + 项目已内置的 fastjson2 | 首版方案；缺少 gRPC 原生能力且与项目外置协议体系统一，已归档 |
 
-etcd 在 `src/main/resources/driver/drivers.json` 的 `protocols` 段声明为外置协议驱动：
+etcd 在 `../src/main/resources/driver/drivers.json` 的 `protocols` 段声明为外置协议驱动：
 
 - `id/protocols`：`etcd`；`version`：`0.8.8`；`maven`：`io.etcd:jetcd-core:{version}`；`dependencyMode`：`pom`；
 - `driverClass`：`io.etcd.jetcd.Client`（锚点类，发行包里只有装好驱动才能加载到）；
 - `libraries`：显式列全 34 个运行期制品（jetcd 4、grpc 8、vertx 2、netty 15、protobuf/guava/failsafe/perfmark/proto-google-common-protos），
   共享的 slf4j-api 由应用内置，不随 etcd 驱动安装；
-- `pom.xml` 中以 `compile` 声明 `io.etcd:jetcd-core:${etcd.version}`（开发态构建类路径可用），
+- `../pom.xml` 中以 `compile` 声明 `io.etcd:jetcd-core:${etcd.version}`（开发态构建类路径可用），
   同时把 jetcd/grpc/vertx/perfmark/proto-google-common-protos/failsafe 以及 4.2 拆分出的 netty 制品写进
   `spring-boot-maven-plugin` 的 `<excludes>`，发行包不携带；
 - 连接前门控：`ShellEventUtil.connectionOpened → ShellProtocolDriverGuard.verifyBeforeConnect(connect.getType(), ...)`
@@ -183,7 +183,7 @@ cn.oyzh.easyshell.util.etcd
 cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph（fx-svg/protol/etcd.svg，来自 fx-plus）
 ```
 
-归档（不参与编译）：`src/main/java-disabled/cn/oyzh/easyshell/etcd/ShellEtcdClient.java`（旧 HTTP/JSON 客户端）、
+归档（不参与编译）：`../src/main/java-disabled/cn/oyzh/easyshell/etcd/ShellEtcdClient.java`（旧 HTTP/JSON 客户端）、
 `ShellEtcdOptions.java`（旧 `etcdApiPrefix` 扩展项）。
 
 ## 4. 接入点清单
@@ -203,7 +203,7 @@ cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph（fx-svg/protol/etcd.svg，来
 | `util/ShellI18nHelper` | etcd 文案方法 |
 | `resources/i18n_*.properties`（8 种语言） | `shell.etcd.*` 键 |
 | `resources/driver/drivers.json` | protocols 段新增 `id=etcd` 声明（jetcd 0.8.8 + 34 个显式类库）；`jfxvnc` 的 netty 同步到 4.2.16.Final |
-| `pom.xml` | `etcd.version=0.8.8`、`netty.version=4.2.16.Final`、`netty-bom` dependencyManagement、`jetcd-core` compile 依赖、excludes 剪掉 jetcd/grpc/vertx 等与 netty 4.2 新制品 |
+| `../pom.xml` | `etcd.version=0.8.8`、`netty.version=4.2.16.Final`、`netty-bom` dependencyManagement、`jetcd-core` compile 依赖、excludes 剪掉 jetcd/grpc/vertx 等与 netty 4.2 新制品 |
 | `controller/connect/etcd/ShellAddEtcdConnectController` / `ShellUpdateEtcdConnectController` | 「测试连接」前调用 `ShellProtocolDriverGuard.verifyBeforeConnect(ShellPrototype.ETCD, ...)`；表单移除 apiPrefix 输入 |
 | `fxml/connect/etcd/shellAddEtcdConnect.fxml` / `shellUpdateEtcdConnect.fxml` | 注释 apiPrefix 控件（gRPC 无网关前缀）；其余字段不变 |
 
@@ -231,7 +231,7 @@ cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph（fx-svg/protol/etcd.svg，来
 
 ### 6.1 Docker 测试环境
 
-`docker/etcd/docker-compose.yml` 基于 `bitnamilegacy/etcd:3.5.17` 启动两个实例：
+`../docker/etcd/docker-compose.yml` 基于 `bitnamilegacy/etcd:3.5.17` 启动两个实例：
 
 | 容器 | 地址 | 认证 |
 | --- | --- | --- |

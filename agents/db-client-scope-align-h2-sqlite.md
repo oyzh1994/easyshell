@@ -20,7 +20,7 @@
    不再把 `defaultDatabaseName()`（文件名 `db`）当作模式名传给三参接口，这是此前 `selectIndexes(db, null, table)` 查不到索引的根因。
 3. **SQLite 只有默认库 `main`、没有模式**：`schema` 一律传空，作用域由 `database` 承载；`attach` 出来的库同样按 `database` 处理。
 4. **H2 的库级能力不要误放宽**。`existIndex` 之类只应存在于模板中的方法，不得在 H2 中额外放开覆盖。
-5. 架构约束由 `src/test/java/cn/oyzh/easyshell/db/DBClientScopeArchitectureTest.java` 守护：
+5. 架构约束由 `../src/test/java/cn/oyzh/easyshell/db/DBClientScopeArchitectureTest.java` 守护：
    - `SCOPE_METHODS`：纯双参 `(database, schema)`；
    - `OBJECT_SCOPE_METHODS`：对象级三参 `(database, schema, name)`；
    - 反向断言：不得再声明单作用域 `name(scope)` 形态的新入口。

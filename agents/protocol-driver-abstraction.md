@@ -73,7 +73,7 @@ easyshell  cn.oyzh.easyshell.driver
 
 ## 3. 清单格式
 
-`src/main/resources/driver/drivers.json`（schemaVersion 15）：
+`../src/main/resources/driver/drivers.json`（schemaVersion 15）：
 
 ```json
 {
@@ -416,7 +416,7 @@ JDBC 连接的新增/编辑页有「驱动」tab（`ShellDriverProviderPane`）�
 
 ## 6. 类库外置（打包已切换，源码保留 compile 作用域）
 
-`pom.xml` 里下面这些依赖**保持 `compile` 作用域**，同时逐个写进
+`../pom.xml` 里下面这些依赖**保持 `compile` 作用域**，同时逐个写进
 `spring-boot-maven-plugin` 的 `<excludes>`，由 repackage 阶段把它们从 `BOOT-INF/lib` 剪掉：
 
 | 依赖 | 服务的协议 |
@@ -583,7 +583,7 @@ jfxvnc/fx-vnc 原先带 netty 4.1.142（fx-vnc 注释「netty 4.2 与 jfxvnc 二
 与新增/编辑表单「测试连接」前置门控同时生效；严格模式（`-Deasyshell.driver.strict=true`）下未装驱动直接拦截并打开安装页。
 
 **能力取舍**（jetcd 0.8.8 边界）：无 `LeaseLeases`/`AuthStatus` RPC，客户端移除租约列表、认证是否启用用
-`userList()` 成功/失败推断；无网关前缀概念，旧 `ShellEtcdOptions`（`etcdApiPrefix`）归档到 `src/main/java-disabled`，
+`userList()` 成功/失败推断；无网关前缀概念，旧 `ShellEtcdOptions`（`etcdApiPrefix`）归档到 `../src/main/java-disabled`，
 历史连接 extras 中的该字段自动忽略；代理复用 `ShellDBProxyTunnel` 本地隧道，跳板仍走 `SSHJumpForwarder`；
 `version()` 优先 HTTP `GET /version` 取集群版本，失败回退 gRPC `statusMember`。
 

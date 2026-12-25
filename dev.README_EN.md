@@ -58,6 +58,7 @@ On Linux (X11 / Wayland via XWayland), JavaFX uses the GTK input method module, 
 ```
 .github    -> GitHub Actions configuration files
 .workbuddy -> WorkBuddy records
+agents    -> Agents
 changes    -> Changelog for each version
 docker     -> Docker configuration files
 docs       -> Documentation resources

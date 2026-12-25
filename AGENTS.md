@@ -1,6 +1,7 @@
-# easyshell 项目长期记忆
+# easyshell 项目 Agent 开发规范
 
-> 细节见每日日志 `.workbuddy/memory/YYYY-MM-DD.md`、`skills/database-integration-testing/SKILL.md`、`docs/access/`、`docs/jdbc-generic-protocol*.md`；IPMI 全部细节见 `2026-12-17/18` 日志与 `docker/ipmi/`。
+> 适用于在 easyshell / base / fx-base 仓库中工作的所有 Agent（Claude Code、Codex、Cursor、WorkBuddy 等）。规则与审查习惯以本文为准。
+> 细节见历史开发日志 `.workbuddy/memory/YYYY-MM-DD.md`、`skills/database-integration-testing/SKILL.md`、`docs/access/`、`agents/jdbc-generic-protocol*.md`；IPMI 全部细节见 `2026-12-17/18` 日志与 `docker/ipmi/`。
 
 ## 用户制定规矩（审查项目时最高优先级）
 > 1-6、11-14 为 2026-12-22 用户当面明确留下；7-10 为从历史日志中检索补录的同类强调；15 为 2026-12-23 用户明确留下。后续代码审查/评审/修改时优先以这几条为准，高于其他习惯或历史写法。
@@ -21,7 +22,7 @@
 15. `ShellConnect` 除非用户明确说明，不得额外增加字段，协议特有配置统一使用 `extras` 扩展字段（`putExtra`/`getExtra`），并由协议选项类封装存取（如 `ShellWslOptions`、`ShellIpmiOptions`）。
 
 ## 硬性规则
-- **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。macOS 基线见 `docs/performance-baseline-macos.md`（脚本 `tools/perf-baseline-macos.sh`，基于 libproc + 外部 jcmd，2026-12-23 新包+调参后稳定 Footprint 233.22MB / 峰值 301.55MB / 6563 类 / Metaspace 32.69MB，阈值 >250MB 需排查）。
+- **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。macOS 基线见 `agents/performance-baseline-macos.md`（脚本 `tools/perf-baseline-macos.sh`，基于 libproc + 外部 jcmd，2026-12-23 新包+调参后稳定 Footprint 233.22MB / 峰值 301.55MB / 6563 类 / Metaspace 32.69MB，阈值 >250MB 需排查）。
 - 禁全量 `mvn test`，只跑定向 `mvn -o -Dtest=A,B test`；commit/push 遵守第 12 条（未明确说明不提交，明确要求提交也须先审查再提交，默认不 push）。
 - 不删旧代码：整段 `//` 注释并写取代说明；架构断言前 stripComments。
 - 改 base → base 仓 `mvn -o -pl <mod> -am -DskipTests install`；改 fx-base → `mvn -o -pl fx-plus -am -DskipTests install`。
@@ -52,7 +53,7 @@
 
 ## 数据库方言与驱动坑
 - 方言坑（H2 多模式、SQLite 删列重建、PG 事务 aborted、SQLServer 按库连接、DB2 REORG、达梦、Oracle 例程、OceanBase、TDengine、Derby 等）详见每日日志与集成矩阵。
-- 通用 JDBC：原生协议 `ShellJdbcClient`/`ShellJdbcConnManager`；openGauss/Kingbase 只做 `isClosed()` 校验；ClickHouse 捕获 `setAutoCommit` 异常；Trino 跳过事务（`isAutocommitOnlyProduct`）；驱动/导出导入/LLM 工具见 `docs/jdbc-generic-protocol.md`。
+- 通用 JDBC：原生协议 `ShellJdbcClient`/`ShellJdbcConnManager`；openGauss/Kingbase 只做 `isClosed()` 校验；ClickHouse 捕获 `setAutoCommit` 异常；Trino 跳过事务（`isAutocommitOnlyProduct`）；驱动/导出导入/LLM 工具见 `agents/jdbc-generic-protocol.md`。
 - Access：`ShellAccessClient` 原生只读，`docs/access/`。
 
 ## 数据与 QA harness

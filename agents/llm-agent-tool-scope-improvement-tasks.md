@@ -31,18 +31,18 @@
 
 SSH 远端命令入口：
 
-- `src/main/java/cn/oyzh/easyshell/ssh/ShellSSHLLMTools.java`
+- `../src/main/java/cn/oyzh/easyshell/ssh/ShellSSHLLMTools.java`
 - 工具名：`ssh_execute_command`
 
 本机命令入口：
 
-- `src/main/java/cn/oyzh/easyshell/internal/ShellLLMTools.java`
+- `../src/main/java/cn/oyzh/easyshell/internal/ShellLLMTools.java`
 - 工具名：`execute_local_command_direct`
 - 工具名：`execute_local_command_in_directory_direct`
 
 本地 Tab 还会提供：
 
-- `src/main/java/cn/oyzh/easyshell/local/ShellLocalLLMTools.java`
+- `../src/main/java/cn/oyzh/easyshell/local/ShellLocalLLMTools.java`
 - 工具名：`execute_local_command`
 
 因此模型能看到多个语义接近、但执行目标不同的命令工具。
@@ -59,7 +59,7 @@ Planner 没有明确获得当前绑定 Tab 的协议、连接名称、主机和�
 
 相关代码：
 
-- `src/main/java/cn/oyzh/easyshell/llm/agent/LLMAgentRuntime.java`
+- `../src/main/java/cn/oyzh/easyshell/llm/agent/LLMAgentRuntime.java`
 - `createPlan`
 - `toolCatalog`
 

@@ -2,7 +2,7 @@
 
 > 本文是对 Windows 1.2.8 打包版启动内存的系统性调研，目标是回答三个问题：
 > 能否压缩 Metaspace、能否降低 HeapCap、能否减少类加载。
-> 基准方法见 `docs/performance-baseline-windows.md`，基线：稳定 PWS 67.41MB、Heap 66M/66M、Metaspace 34.39MB、加载类 6656。
+> 基准方法见 `performance-baseline-windows.md`，基线：稳定 PWS 67.41MB、Heap 66M/66M、Metaspace 34.39MB、加载类 6656。
 > 调研用的实验脚本在 `tools/perf-*.ps1`，原始诊断数据在 `tools/diag/`。
 
 ## 0. 结论先行
@@ -62,7 +62,7 @@
 
 ## 2. 实验方法与数据
 
-所有实验用外部 JDK 27 的 `java.exe` 直接启动 1.2.8 的 compact jar（`tools/perf-exp.ps1` / `perf-matrix.ps1`），
+所有实验用外部 JDK 27 的 `java.exe` 直接启动 1.2.8 的 compact jar（`../tools/perf-exp.ps1` / `perf-matrix.ps1`），
 基准参数完全复制 `EasyShell.cfg`，仅追加/覆盖被测参数。每轮独立进程，启动 12 秒后采样。
 直接 java 与 jpackage 启动的内存特征一致（基线 PWS 69.7 vs 打包版 67.4，差异在启动器开销范围内）。
 
@@ -81,7 +81,7 @@
 
 ### 2.2 CDS（❌ 已撤销：降 jcmd 数字，但任务管理器占用反升）
 
-初版只采 PWS 与私有 Metaspace，误判 CDS 有效。用户实测发现 `-Xshare:auto` 后任务管理器占用更多，补采**工作集（WS）**后确认问题。`tools/perf-cds-compare.ps1` 三轮对照：
+初版只采 PWS 与私有 Metaspace，误判 CDS 有效。用户实测发现 `-Xshare:auto` 后任务管理器占用更多，补采**工作集（WS）**后确认问题。`../tools/perf-cds-compare.ps1` 三轮对照：
 
 | 方案 | PWS | 工作集 WS | Commit | 私有 Metaspace |
 |---|---:|---:|---:|---:|
@@ -133,10 +133,10 @@
 
 | 文件 | 改动 | 生效值 |
 |---|---|---|
-| `package/main.toml` | 注释掉 `-XX:+UseStringDeduplication`（打包基底） | ZGC 平台默认关闭 |
-| `resource/vmArgs.windows.txt` | 改为 `-XX:-UseStringDeduplication`（ZGC，显式关闭；该文件是整段复制到 IDEA 启动参数的，不加注释） | `false` |
-| `resource/vmArgs.linux.txt` | 同上，改为 `-XX:-UseStringDeduplication` | `false` |
-| `resource/vmArgs.macos.txt` | 保持 `-XX:+UseStringDeduplication`（G1GC，原样不动） | `true` |
+| `../package/main.toml` | 注释掉 `-XX:+UseStringDeduplication`（打包基底） | ZGC 平台默认关闭 |
+| `../resource/vmArgs.windows.txt` | 改为 `-XX:-UseStringDeduplication`（ZGC，显式关闭；该文件是整段复制到 IDEA 启动参数的，不加注释） | `false` |
+| `../resource/vmArgs.linux.txt` | 同上，改为 `-XX:-UseStringDeduplication` | `false` |
+| `../resource/vmArgs.macos.txt` | 保持 `-XX:+UseStringDeduplication`（G1GC，原样不动） | `true` |
 | `package/macos_{dmg,pkg,image}.toml` | 显式加回 `-XX:+UseStringDeduplication` | macOS 打包版 G1GC 开启 |
 
 - 打包要点：`Packer.pack()` 以 `main.toml` 为基底，平台 toml 经 `jPackageConfig.marge()` 做 `javaOptions.addAll()`（并集合并）。所以注释 main.toml 后必须在 macOS 平台 toml 显式加回，否则 macOS 打包版会丢失 StringDedup。
@@ -155,7 +155,7 @@
 
 ### 3.3 落地后如何验证
 
-按 `docs/performance-baseline-windows.md` 的方法重跑 30 秒基准，对比：
+按 `performance-baseline-windows.md` 的方法重跑 30 秒基准，对比：
 - 稳定 PWS 应从 67.41MB 降到 ~64MB（关闭 stringdedup 的收益）
 - **不要**去追求 Metaspace 数字降至 23.7MB——那需开 CDS，会让任务管理器工作集反升（§2.2）
 - 确认无 OOM、无启动失败、启动时长无明显增加
@@ -164,17 +164,17 @@
 
 ## 4. 复刻方法
 
-所有实验脚本在 `tools/`：
+所有实验脚本在 `../tools`：
 
 - `perf-exp.ps1`：单组参数实验，env `PERF_EXTRA_ARGS` 传额外 JVM 参数
 - `perf-matrix.ps1` + `tools/diag/matrix*.txt`：批量参数矩阵
 - `perf-diagnose.ps1`：多维度 jcmd 诊断快照（flags/metaspace/NMT/classloaders/histogram）
 - `perf-corr.ps1`：单进程内 PWS 与 HeapCap 时间序列对照
 - `perf-cds-compare.ps1`：CDS 开/关的多口径对照（PWS / 工作集 WS / Commit / Metaspace），用于验证 §2.2
-- `perf-gc.ps1`：在不同 GC 算法（ZGC/G1/Serial/Parallel/Shenandoah）间切换对比（`tools/diag/gc-matrix.txt`）
+- `perf-gc.ps1`：在不同 GC 算法（ZGC/G1/Serial/Parallel/Shenandoah）间切换对比（`../tools/diag/gc-matrix.txt`）
 - `perf-baseline.ps1`：标准 30 秒基准（见基准文档）
 
-原始诊断数据在 `tools/diag/`（class_hierarchy、histogram、verbose:class、NMT、参数矩阵配置）。
+原始诊断数据在 `../tools/diag`（class_hierarchy、histogram、verbose:class、NMT、参数矩阵配置）。
 
 ---
 
@@ -231,10 +231,10 @@
 
 证据链：
 
-1. `tools/diag/vclass.out` 中 `java.lang.classfile.*` 共 **71 个类**，来源全部为 `jrt:/java.base`，分布在 0.138s–1.674s。
+1. `../tools/diag/vclass.out` 中 `java.lang.classfile.*` 共 **71 个类**，来源全部为 `jrt:/java.base`，分布在 0.138s–1.674s。
 2. 首次触发（0.138s）：`java.lang.invoke.LambdaForm$BasicType` 初始化时引用 `java.lang.classfile.TypeKind`（JDK 27 `java.base/java/lang/invoke/LambdaForm.java:28,146-151`），**早于任何应用类加载**。
 3. 后续批次（0.6s–1.7s）：`java.lang.invoke.InnerClassLambdaMetafactory`（`InnerClassLambdaMetafactory.java:310` 用 `ClassFile.of().build(...)` 生成 lambda 代理类）、`GenerateJLIClassesHelper`、`StringConcatFactory`、`MethodHandleProxies` 均改用 Class-File API 生成隐藏类。每次应用或 JavaFX 新建一个 lambda / 字符串拼接类，就会带出一批 `java.lang.classfile.*` 与 `jdk.internal.classfile.impl.*`。
-4. 源码与字节码全扫描：easyshell `src/main/java` 及 compact jar 缓存中 **541 个 jar 的全部 class 字节码**，引用 `java/lang/classfile` 或 `jdk/internal/classfile` 的数量为 **0**。
+4. 源码与字节码全扫描：easyshell `../src/main/java` 及 compact jar 缓存中 **541 个 jar 的全部 class 字节码**，引用 `java/lang/classfile` 或 `jdk/internal/classfile` 的数量为 **0**。
 5. JDK 27 没有提供关闭该内部实现的开关（`InnerClassLambdaMetafactory` 只有 `jdk.internal.lambda.disableEagerInitialization`，实测对内存无影响，见 §6.2）。
 
 结论：这 71 类（约 0.5MB Metaspace）是 JDK 27 的固有成本，除非换 JDK 版本或全项目去掉 lambda（且 `LambdaForm$BasicType` 那批仍无法避免），否则不可消除。§5.3 中早先「158 类」的估算有误，以此处实测 71 类为准。
@@ -243,7 +243,7 @@
 
 | 参数 | 观测 | 结论 |
 |---|---|---|
-| `-Dprism.maxvram=4M -Dprism.targetvram=2M` | PWS 64.8–65.0（基线 66.7–67.4）、Heap 68→44M、类 6675→6590、CPU 不变 | ❌ **严重陷阱**：`SWTexturePool` 的 `target()` 成为单次纹理/RT 纹理硬上限，超过 2MB 的分配返回 `null`，SW 渲染管线与特效类干脆没加载，窗口**整块白屏**（见 `tools/diag/shot_vram4_30s.png`，对照 `shot_base.png` / `shot_vram8.png`）。省下的 2MB 是「把画面画没了」，绝不能采纳 |
+| `-Dprism.maxvram=4M -Dprism.targetvram=2M` | PWS 64.8–65.0（基线 66.7–67.4）、Heap 68→44M、类 6675→6590、CPU 不变 | ❌ **严重陷阱**：`SWTexturePool` 的 `target()` 成为单次纹理/RT 纹理硬上限，超过 2MB 的分配返回 `null`，SW 渲染管线与特效类干脆没加载，窗口**整块白屏**（见 `../tools/diag/shot_vram4_30s.png`，对照 `shot_base.png` / `shot_vram8.png`）。省下的 2MB 是「把画面画没了」，绝不能采纳 |
 | `-Dprism.maxvram=8M -Dprism.targetvram=4M` | PWS 67.9、类 6675 | 渲染正常，无收益 |
 | `-Dprism.disableRegionCaching=true` / `-Dprism.dirtyopts=false` | 67.7 / 68.2 | 无收益甚至变差 |
 | `-XX:InitialCodeCacheSize=4m -XX:ReservedCodeCacheSize=16m` | 首轮 66.1–66.7，ABAB 复测 66.68 vs 基线 66.73/66.76 | 噪声级，不采纳 |

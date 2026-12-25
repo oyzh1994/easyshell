@@ -1,7 +1,7 @@
 # 性能基准（macOS / 启动后 30 秒）
 
 > 本文记录 EasyShell macOS 打包版的启动资源占用基准，作为该平台的回归基线。
-> 基准方法对齐 Windows 版 `docs/performance-baseline-windows.md`，但**数值不可直接跨 OS 套用**（GC、渲染管线、内存计数口径不同）。
+> 基准方法对齐 Windows 版 `performance-baseline-windows.md`，但 **数值不可直接跨 OS 套用**（GC、渲染管线、内存计数口径不同）。
 > 采样脚本：`tools/perf-baseline-macos.sh`；原始数据：`tools/perf-baseline-macos.md`（也完整嵌入本文第 7 节）。
 
 ## 1. 测试对象与环境
@@ -19,7 +19,7 @@
 
 ### JVM 参数（`Contents/app/EasyShell.cfg`）
 
-与 `resource/vmArgs.macos.txt` 完全一致，仅 `app.env=prod`（开发参数文件为 `dev`）、无 `-XX:+PrintFlagsFinal`；脚本已自动校验通过：
+与 `../resource/vmArgs.macos.txt` 完全一致，仅 `app.env=prod`（开发参数文件为 `dev`）、无 `-XX:+PrintFlagsFinal`；脚本已自动校验通过：
 
 ```
 -Xss256k  -Xmx2G  -Xshare:off  -XX:SoftMaxHeapSize=512m
@@ -106,7 +106,7 @@ Run 2 / Run 3 峰值差 0.11 MB、稳定均值差 0.25 MB，JVM 指标（Heap 37
 
 1. 确认 `/Users/oyzh/Desktop/Package/EasyShell/EasyShell.app` 为最新打包版，且无残留 EasyShell 进程。
 2. 确认外部 JDK 27 的 `jcmd` 可用（jpackage 内嵌 runtime 不带 jcmd）。
-3. 执行采样脚本（默认 30 秒，自动校验 `EasyShell.cfg` 与 `resource/vmArgs.macos.txt` 一致）：
+3. 执行采样脚本（默认 30 秒，自动校验 `EasyShell.cfg` 与 `../resource/vmArgs.macos.txt` 一致）：
    ```bash
    ./tools/perf-baseline-macos.sh \
      --app /Users/oyzh/Desktop/Package/EasyShell/EasyShell.app \
@@ -153,4 +153,4 @@ Run 2 / Run 3 峰值差 0.11 MB、稳定均值差 0.25 MB，JVM 指标（Heap 37
 | 29 | 233.22 | 264.31 | 481280.22 | 88 | 0.05 |  |  |  |  |
 | 30 | 233.28 | 264.38 | 481280.23 | 88 | 0.05 | 37 | 47 | 32.69 | 6563 |
 
-同一份数据另存于 `tools/perf-baseline-macos.md`。
+同一份数据另存于 `../tools/perf-baseline-macos.md`。

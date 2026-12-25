@@ -403,7 +403,7 @@ Maven 3.11.0 共报告 8 个 `Unused declared dependencies`，逐项复核结果
 | 依赖 | 实际证据 | 结论 |
 | --- | --- | --- |
 | `com.google.zxing:core` | `base-common` 的 `cn.oyzh.common.qrcode.QRCodeUtil` 直接引用 `MultiFormatWriter`、`BitMatrix`、`BarcodeFormat` 等；EasyShell 的 ZK/Redis/Valkey 三个二维码 Popup 调用 `QRCodeUtil.createImage` | 使用中，保留 |
-| `javax.annotation:javax.annotation-api` | `src/main` 0 处引用；最终发布包的 `BOOT-INF/classes` 和全部运行时 JAR 中，15 个精确类名命中 0；唯一精确引用来自 test scope 的 Sisu | 已移除生产依赖，降为 test scope |
+| `javax.annotation:javax.annotation-api` | `../src/main` 0 处引用；最终发布包的 `BOOT-INF/classes` 和全部运行时 JAR 中，15 个精确类名命中 0；唯一精确引用来自 test scope 的 Sisu | 已移除生产依赖，降为 test scope |
 | `com.google.guava:guava` | `curator-client` 254 处、`curator-framework` 13 处、`curator-recipes` 28 处、`minio` 21 处类引用 | 使用中，保留 |
 | `org.xerial:sqlite-jdbc` | 有 `META-INF/services/java.sql.Driver`；启动日志在 `0.446s` 加载 `org.sqlite.JDBC` 等 83 个类，本地存储依赖它 | 使用中，保留 |
 | `org.apache.curator:curator-recipes` | `application.jar`、其他依赖和资源的 class/字符串扫描中，除自身外 0 处引用；应用直接使用 `curator-framework`/`curator-client`，不使用 recipes API | 已删除并通过构建验证，改为直接依赖 framework/client |
@@ -423,7 +423,7 @@ Maven 3.11.0 共报告 8 个 `Unused declared dependencies`，逐项复核结果
 
 `curator-recipes` 实施记录：
 
-- 2026-11-13：`pom.xml` 中删除 `curator-recipes`，改为直接声明 `curator-framework` 和 `curator-client`，版本仍为 `4.3.0`，并保留原有的 zookeeper/guava 排除。
+- 2026-11-13：`../pom.xml` 中删除 `curator-recipes`，改为直接声明 `curator-framework` 和 `curator-client`，版本仍为 `4.3.0`，并保留原有的 zookeeper/guava 排除。
 - 依赖映射核对：应用实际导入的 12 个 Curator 类型中，`CuratorZookeeperClient`、`RetryPolicy`、`RetryOneTime`、`ZookeeperFactory` 位于 `curator-client`；`AuthInfo`、`CuratorFramework`、`CuratorFrameworkFactory`、`Builders`、`ConnectionState` 等位于 `curator-framework`；没有任何一个来自 `curator-recipes`。`base-zookeeper`、framework、client 也没有反向引用 recipes。
 - 构建验证：`mvn -Dmaven.test.skip=true package` 成功；`mvn -DskipTests test-compile` 成功，209 个测试源码也都能在无 recipes 的 classpath 下编译。
 - 包体变化：`target/easyshell-1.2.5.jar` 从 `140,922,891 B` 降到 `140,626,983 B`，减少 `295,908 B`（约 289 KB）；`BOOT-INF/lib` 从 137 个依赖 JAR 降到 136 个，`curator-recipes-4.3.0.jar` 已不存在；framework/client 保留，`org.apache.zookeeper:zookeeper` 仍未进入依赖树。
@@ -437,7 +437,7 @@ Maven 3.11.0 共报告 8 个 `Unused declared dependencies`，逐项复核结果
 - 目标类固定为：`Resource`、`Resource.AuthenticationType`、`Resources`、`ManagedBean`、`Generated`、`PreDestroy`、`Priority`、`PostConstruct`、`sql.DataSourceDefinition`、`sql.DataSourceDefinitions`、`security.RolesAllowed`、`security.PermitAll`、`security.DeclareRoles`、`security.RunAs`、`security.DenyAll`。
 - 结果：移除前的 136 个运行时依赖 JAR 中，15 个精确类名命中 0；`javax.annotation` 泛前缀命中 95 处，全部是 JSR-305 的 `Nonnull`、`Nullable`、`meta.TypeQualifier*` 等，这些类不由 `javax.annotation-api` 提供。移除后新包复扫 135 个 JAR 和应用类共 66,774 个条目，精确命中仍为 0。
 - 测试类路径单独扫描 187 个 JAR：唯一精确引用位于 test scope 的 `org.eclipse.sisu.inject-1.1.0.jar`，其中 `LifecycleBuilder` 使用 `PostConstruct/PreDestroy`，`Implementations` 使用 `Priority`。依赖路径为 `base-pkg:test -> maven-core:test -> sisu.inject:test`，不会进入 Spring Boot 发布包。
-- 实施：`pom.xml` 将该依赖改为 `<scope>test</scope>`；`dependency:tree -Dscope=runtime` 已无该依赖，`-Dscope=test` 仍保留，209 个测试源码的既有类路径不变。
+- 实施：`../pom.xml` 将该依赖改为 `<scope>test</scope>`；`dependency:tree -Dscope=runtime` 已无该依赖，`-Dscope=test` 仍保留，209 个测试源码的既有类路径不变。
 - 验证：`mvn -B -DskipTests test-compile` 成功；`mvn -B -Dmaven.test.skip=true package` 成功；`BOOT-INF/lib` 为 135 个 JAR，`javax.annotation-api-1.3.2.jar` 不存在；当前包体 `140,600,292 B`，较移除前 `140,626,983 B` 少 `26,691 B`（依赖自身 13,476 B，其余包含重建压缩波动，不作为精确内存收益）。
 - 边界：字节级扫描能证明发行物中没有该 API 的直接或字符串引用，但理论上无法排除第三方在运行时用字符串拼接加反射生成类名；本轮已覆盖所有显式类名和包前缀，未发现此类构造。该依赖在启动阶段加载 0 个类，因此不降低启动类数或内存。
 
@@ -507,8 +507,8 @@ jcmd <JVM_PID> GC.class_histogram
 - JAR 合并评估：`target/analyze-jar-merge.ps1`、`target/analyze-jar-duplicates.ps1`、`target/analyze-jar-entries.ps1`
 - 依赖/JAR 条目复核：`target/mvn-dependency-analyze-311.log`、`target/runtime-dependencies-381.txt`、`target/jdeps-app-explicit.txt`、`target/jdeps-jar-graph.csv`、`target/mvn-package-no-recipes.log`、`target/mvn-test-compile-no-recipes.log`、`target/mvn-tree-no-recipes.log`、`target/javax-annotation-exhaustive-scan.txt`、`target/javax-annotation-testcp-scan.txt`、`target/javax-annotation-runtime-rescan.txt`、`target/mvn-test-compile-javax-test-scope-retry.log`、`target/mvn-package-javax-test-scope.log`、`target/mvn-tree-javax-runtime.log`、`target/mvn-tree-javax-test.log`
 - 启动堆转储脚本与分析：`target/dump-startup-heap.ps1`、`target/analyze-hprof.js`、`target/startup-live-analysis.txt`
-- 入口类：`src/main/java/cn/oyzh/easyshell/EasyShellBootstrap.java`
-- 启动主流程：`src/main/java/cn/oyzh/easyshell/EasyShellApp.java`
+- 入口类：`../src/main/java/cn/oyzh/easyshell/EasyShellBootstrap.java`
+- 启动主流程：`../src/main/java/cn/oyzh/easyshell/EasyShellApp.java`
 
 
 
