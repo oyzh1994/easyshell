@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * PolarDB记录
+ * PolarDB-X记录
  *
  * @author oyzh
  * @since 2025-11-06

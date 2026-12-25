@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
- * PolarDB 检查约束。
+ * PolarDB-X 检查约束。
  *
  * <p>公共属性、原始快照与变更判断由 {@link DBCheck} 统一维护。</p>
  *

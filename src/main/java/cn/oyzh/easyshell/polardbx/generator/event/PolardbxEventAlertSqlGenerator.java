@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
- * PolarDB修改事件SQL生成器
+ * PolarDB-X修改事件SQL生成器
  *
  * @author oyzh
  * @since 2026-12-07

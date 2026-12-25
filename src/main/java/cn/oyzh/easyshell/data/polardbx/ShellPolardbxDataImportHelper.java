@@ -70,7 +70,7 @@ public class ShellPolardbxDataImportHelper {
     }
 
     /**
-     * 将导入值转换为 PolarDB SQL 字面量。
+     * 将导入值转换为 PolarDB-X SQL 字面量。
      *
      * @param column 字段
      * @param value  原始值

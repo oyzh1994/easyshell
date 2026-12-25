@@ -16,7 +16,7 @@ import java.sql.ResultSetMetaData;
 import java.util.List;
 
 /**
- * PolarDB查询结果
+ * PolarDB-X查询结果
  *
  * @author oyzh
  * @since 2025-11-06

@@ -49,7 +49,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * PolarDB 复杂字段记录编辑、导入导出与传输集成测试。
+ * PolarDB-X 复杂字段记录编辑、导入导出与传输集成测试。
  */
 public class PolardbxComplexDataIntegrationTest {
 
@@ -122,7 +122,7 @@ public class PolardbxComplexDataIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(HOST, PORT));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(HOST, PORT));
         ShellJdbcDriverContext.initialize();
         ShellPolardbxColumnUtil.init();
         sourceClient = openClient();
@@ -188,7 +188,7 @@ public class PolardbxComplexDataIntegrationTest {
         assertTrue(StringUtil.containsIgnoreCase(virtual.getGeneratedExpression(), "CONCAT"));
         assertTrue(stored.isGenerated());
         assertFalse(stored.isVirtual());
-        // 类型保留数据库原始大小写（PolarDB 返回小写 tinyint）
+        // 类型保留数据库原始大小写（PolarDB-X 返回小写 tinyint）
         assertEquals("tinyint", bool.getType());
         assertEquals(1, bool.getSize().intValue());
         assertTrue(bool.supportBoolean());

@@ -10,7 +10,7 @@ import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 
 /**
- * PolarDB终端管理器
+ * PolarDB-X终端管理器
  *
  * @author oyzh
  * @since 2026-10-09

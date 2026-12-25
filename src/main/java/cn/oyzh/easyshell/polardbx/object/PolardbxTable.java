@@ -8,10 +8,10 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * PolarDB表
+ * PolarDB-X表
  *
  * <p>公共字段与状态维护逻辑已提升至 {@link DBTable}，
- * 此类仅保留 PolarDB 特有的引擎、字符集、排序规则、行格式与自增值。</p>
+ * 此类仅保留 PolarDB-X 特有的引擎、字符集、排序规则、行格式与自增值。</p>
  *
  * @author oyzh
  * @since 2025-11-06

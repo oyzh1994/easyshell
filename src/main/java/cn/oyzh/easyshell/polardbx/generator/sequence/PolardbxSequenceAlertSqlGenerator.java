@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.util.Objects;
 
 /**
- * PolarDB 修改序列 SQL 生成器。
+ * PolarDB-X 修改序列 SQL 生成器。
  * <p>
  * PolarDB-X GROUP 序列仅支持修改 START WITH；SIMPLE/NEW 序列支持起始值、步长、
  * 最大值和循环属性。生成器只拼接发生变化且当前序列类型支持的子句，避免把服务端
@@ -89,7 +89,7 @@ public class PolardbxSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerat
     }
 
     /**
-     * 追加未明确序列类型时的通用变更，保留旧版 PolarDB 兼容路径。
+     * 追加未明确序列类型时的通用变更，保留旧版 PolarDB-X 兼容路径。
      *
      * @param builder  SQL 构建器
      * @param sequence 新序列

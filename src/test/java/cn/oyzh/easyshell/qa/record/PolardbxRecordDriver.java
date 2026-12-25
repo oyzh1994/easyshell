@@ -19,7 +19,7 @@ import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 
 /**
- * PolarDB 真库记录页适配器：真实连接 + 真实树节点 target。
+ * PolarDB-X 真库记录页适配器：真实连接 + 真实树节点 target。
  *
  * @author oyzh
  * @since 2026-12-12
@@ -110,7 +110,7 @@ public class PolardbxRecordDriver implements RecordDriver {
             PolardbxView view = client.<PolardbxView>selectViewsSimple(database, null).stream()
                     .filter(v -> v.getName() != null && v.getName().equalsIgnoreCase(viewName))
                     .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("PolarDB 视图不存在: " + viewName));
+                    .orElseThrow(() -> new IllegalStateException("PolarDB-X 视图不存在: " + viewName));
             ShellPolardbxViewTreeItem item = new ShellPolardbxViewTreeItem(view, treeView);
             views.addChild(item);
             return RecordFx.toTarget(item);
@@ -170,7 +170,7 @@ public class PolardbxRecordDriver implements RecordDriver {
     }
 
     /**
-     * PolarDB-X 生成列表达式无法回读，矩阵显式 SKIP；标准 PolarDB MySQL 支持。
+     * PolarDB-X 生成列表达式无法回读，矩阵显式 SKIP；标准 MySQL 兼容库支持。
      *
      * @return 结果
      */
@@ -180,13 +180,13 @@ public class PolardbxRecordDriver implements RecordDriver {
     }
 
     /**
-     * PolarDB-X 不支持外键与 CHECK 约束，矩阵显式 SKIP；标准 PolarDB MySQL 支持。
+     * PolarDB-X 不支持外键与 CHECK 约束，矩阵显式 SKIP；标准 MySQL 兼容库支持。
      *
      * @return 结果
      */
     /**
      * PolarDB-X 的 TIMESTAMP 隐式 NOT NULL DEFAULT CURRENT_TIMESTAMP，写 NULL 会被替换为当前时间；
-     * 该单元格显式 SKIP，标准 PolarDB MySQL 支持。
+     * 该单元格显式 SKIP，标准 MySQL 兼容库支持。
      *
      * @return 结果
      */

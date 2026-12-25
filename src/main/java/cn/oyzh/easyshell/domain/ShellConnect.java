@@ -1395,7 +1395,7 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
-     * 是否PolarDB类型
+     * 是否PolarDB-X类型
      *
      * @return 结果
      */

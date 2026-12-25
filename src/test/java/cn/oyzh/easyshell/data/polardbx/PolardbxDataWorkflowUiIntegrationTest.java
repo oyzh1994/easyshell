@@ -70,7 +70,7 @@ import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 
 /**
- * PolarDB 数据工作流 UI 层真实调用测试。
+ * PolarDB-X 数据工作流 UI 层真实调用测试。
  *
  * <p>全部用例经 {@link ShellDataAdapters#of(Object)} 解析适配器、回填页面参数后执行处理器，
  * 覆盖 8 种导出格式、5 种导入格式、整库/单表转储、运行文件恢复、六类对象传输，
@@ -101,7 +101,7 @@ public class PolardbxDataWorkflowUiIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(HOST, PORT));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(HOST, PORT));
         JavaFxToolkitSupport.ensureStarted();
         try {
             Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
@@ -111,7 +111,7 @@ public class PolardbxDataWorkflowUiIntegrationTest {
         workDirectory = Files.createTempDirectory("easyshell-polardb-ui-");
         client = openClient();
         adapter = ShellDataAdapters.of(client);
-        assertNotNull("PolarDB data adapter is not registered", adapter);
+        assertNotNull("PolarDB-X data adapter is not registered", adapter);
         prepareFixture();
     }
 
@@ -151,7 +151,7 @@ public class PolardbxDataWorkflowUiIntegrationTest {
         assertEquals(DBDialect.POLARDB, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.EVENT));
-        assertFalse("PolarDB has no sequence", capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));
+        assertFalse("PolarDB-X has no sequence", capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));
 
         assertTrue(adapter.scopes(client).contains(DATABASE));
         assertFalse(adapter.version(client) == null || adapter.version(client).isBlank());
@@ -859,7 +859,7 @@ public class PolardbxDataWorkflowUiIntegrationTest {
         ShellPolardbxClient shellClient = new ShellPolardbxClient(connect);
         shellClient.start(Integer.getInteger("polardb.timeout", 300) * 1000);
         if (!shellClient.isConnected()) {
-            throw new IllegalStateException("PolarDB client is not connected");
+            throw new IllegalStateException("PolarDB-X client is not connected");
         }
         return shellClient;
     }

@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.sequence.DBSequence;
 import java.math.BigInteger;
 
 /**
- * PolarDB 序列。
+ * PolarDB-X 序列。
  * <p>
  * 公共属性、原始快照与变更判断由 {@link DBSequence} 统一维护；本类额外保存
  * PolarDB-X 的序列类型和目录中的起始值。PolarDB-X 不同序列类型支持的参数差异较大，

@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * PolarDB连接管理器
+ * PolarDB-X连接管理器
  *
  * @author oyzh
  * @since 2025-11-07
@@ -263,7 +263,7 @@ public class ShellPolardbxConnManager extends DBConnManager {
             props.put("_proxyPassword", this.config.getProxyPassword());
             props.put("socketFactory", this.config.getSocketFactory());
         }
-        // 预设环境参数设置（PolarDB MySQL版使用 MySQL Connector/J）
+        // 预设环境参数设置（PolarDB-X 兼容 MySQL 协议，使用 MySQL Connector/J）
         props.put("useSSL", this.config.isUseSSL() ? "true" : "false");
         int connectTimeout = Math.max(1, this.getConnectTimeout()) * 1000;
         // 仅设置建连超时；socketTimeout 是连接上每次读取响应的超时时间，

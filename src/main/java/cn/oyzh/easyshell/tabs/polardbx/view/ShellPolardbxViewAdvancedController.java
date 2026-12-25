@@ -12,7 +12,7 @@ import javafx.fxml.FXML;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 
 /**
- * PolarDB 视图高级特性面板
+ * PolarDB-X 视图高级特性面板
  * <p>
  * 方言面板保留在 tabs/polardbx/view，公共视图设计页按方言动态加载。
  *

@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.object.DBObject;
 import javafx.beans.property.SimpleStringProperty;
 
 /**
- * PolarDB数据库
+ * PolarDB-X数据库
  *
  * @author oyzh
  * @since 2025-11-06

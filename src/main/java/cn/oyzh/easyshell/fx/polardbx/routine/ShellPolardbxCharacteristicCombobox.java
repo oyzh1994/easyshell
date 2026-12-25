@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.util.db.ShellRoutineCharacteristicUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 /**
- * PolarDB存储程序特性下拉框
+ * PolarDB-X存储程序特性下拉框
  *
  * @author oyzh
  * @since 2025-11-06

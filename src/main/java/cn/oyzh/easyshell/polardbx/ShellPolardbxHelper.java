@@ -29,7 +29,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * PolarDB工具类
+ * PolarDB-X工具类
  *
  * @author oyzh
  * @since 2025-11-06
@@ -305,11 +305,11 @@ public class ShellPolardbxHelper {
     }
 
     /**
-     * 还原 INFORMATION_SCHEMA.COLUMNS.GENERATION_EXPRESSION 中的 PolarDB 转义。
+     * 还原 INFORMATION_SCHEMA.COLUMNS.GENERATION_EXPRESSION 中的 PolarDB-X 转义。
      *
-     * <p>该字段返回的是经过 PolarDB 字符串转义的表达式文本，例如字符串常量
+     * <p>该字段返回的是经过 PolarDB-X 字符串转义的表达式文本，例如字符串常量
      * {@code _utf8mb4'a\\'b'} 会返回为 {@code _utf8mb4\\'a\\\\\\'b\\'}。
-     * 生成 DDL 前必须按 PolarDB 的转义规则还原，不能只替换单引号。</p>
+     * 生成 DDL 前必须按 PolarDB-X 的转义规则还原，不能只替换单引号。</p>
      *
      * @param expression 转义后的生成列表达式
      * @return 可直接用于 GENERATED ALWAYS AS 的表达式
@@ -442,7 +442,7 @@ public class ShellPolardbxHelper {
     }
 
     /**
-     * 为查询结果补齐PolarDB生成列元数据。
+     * 为查询结果补齐PolarDB-X生成列元数据。
      *
      * @param connection 数据库连接
      * @param dbName     数据库名称

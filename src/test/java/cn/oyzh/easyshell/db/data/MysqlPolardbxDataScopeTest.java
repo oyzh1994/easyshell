@@ -11,7 +11,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 /**
- * MySQL/PolarDB 数据页面默认作用域测试。
+ * MySQL/PolarDB-X 数据页面默认作用域测试。
  *
  * @author oyzh
  * @since 2026-12-14

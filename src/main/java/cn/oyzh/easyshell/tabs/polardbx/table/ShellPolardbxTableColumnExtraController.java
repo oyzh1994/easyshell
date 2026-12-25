@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 /**
- * PolarDB 字段配置弹窗。
+ * PolarDB-X 字段配置弹窗。
  */
 public class ShellPolardbxTableColumnExtraController extends ShellDBTableColumnExtraController<PolardbxColumn, ShellPolardbxClient> {
 

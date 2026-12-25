@@ -28,7 +28,7 @@ import javafx.scene.text.Font;
 import java.util.List;
 
 /**
- * PolarDB终端文本域
+ * PolarDB-X终端文本域
  *
  * @author oyzh
  * @since 2026-06-16
@@ -42,7 +42,7 @@ public class PolardbxTerminalPane extends DBTerminalPane {
     }
 
     /**
-     * PolarDB客户端
+     * PolarDB-X客户端
      */
     private ShellPolardbxClient client;
 

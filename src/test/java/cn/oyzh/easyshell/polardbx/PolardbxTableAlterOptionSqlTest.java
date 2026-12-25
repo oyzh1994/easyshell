@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
- * PolarDB 修改表时表选项（注释/字符集等）的分隔符测试。
+ * PolarDB-X 修改表时表选项（注释/字符集等）的分隔符测试。
  *
  * <p>与 MySQL 一致：表选项追加在变更子句之后，必须有逗号分隔，
  * 否则会生成 `CHECK (...)\n COMMENT = '...'` 这种非法语句。</p>

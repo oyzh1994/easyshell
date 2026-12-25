@@ -23,7 +23,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.util.List;
 
 /**
- * PolarDB修改表SQL生成器
+ * PolarDB-X修改表SQL生成器
  *
  * @author oyzh
  * @since 2025-11-06
@@ -113,7 +113,7 @@ public class PolardbxTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             this.sqlBuilder.append(" ROW_FORMAT = ").append(table.getRowFormat()).append(",");
             this.changeFlag = true;
         }
-        // 表自动递增：MySQL/PolarDB 不接受 AUTO_INCREMENT = null，
+        // 表自动递增：MySQL/PolarDB-X 不接受 AUTO_INCREMENT = null，
         // 清空输入框视为未变更，只有有效数字才生成 DDL
         if (table.isAutoIncrementChanged() && table.getAutoIncrement() != null) {
             this.sqlBuilder.append(" AUTO_INCREMENT = ").append(table.getAutoIncrement()).append(",");
@@ -485,7 +485,7 @@ public class PolardbxTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      * 删除外键
      *
      * <p>生成独立的 ALTER 语句并直接放进 SQL 列表前部，主语句随后插到它们之后：
-     * 同一条 ALTER 里 DROP 后 ADD 同名外键，PolarDB 解析阶段仍会报
+     * 同一条 ALTER 里 DROP 后 ADD 同名外键，PolarDB-X 解析阶段仍会报
      * Duplicate foreign key constraint name。</p>
      *
      * @param param 参数

@@ -665,7 +665,7 @@ public class ShellViewFactory {
     }
 
     /**
-     * 新增PolarDB连接
+     * 新增PolarDB-X连接
      *
      * @param group 分组
      */
@@ -1320,7 +1320,7 @@ public class ShellViewFactory {
     }
 
     /**
-     * 修改PolarDB连接
+     * 修改PolarDB-X连接
      *
      * @param connect 连接
      */

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * PolarDB终端提示器
+ * PolarDB-X终端提示器
  *
  * @author oyzh
  * @since 2026-06-16

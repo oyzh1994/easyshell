@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 
 /**
- * PolarDB 修改字段时的类型定义测试。
+ * PolarDB-X 修改字段时的类型定义测试。
  *
  * <p>与 MySQL 一致：字符串类型缺长度要回退推荐长度，
  * 否则会生成 `VARCHAR` 这种非法定义。</p>

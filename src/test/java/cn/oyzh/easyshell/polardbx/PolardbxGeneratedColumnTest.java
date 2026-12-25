@@ -22,7 +22,7 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
- * PolarDB 生成列设计与 DDL 测试。
+ * PolarDB-X 生成列设计与 DDL 测试。
  */
 public class PolardbxGeneratedColumnTest {
 

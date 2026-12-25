@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.routine.DBRoutine;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * PolarDB存储程序结构
+ * PolarDB-X存储程序结构
  *
  * @author oyzh
  * @since 2025-11-06

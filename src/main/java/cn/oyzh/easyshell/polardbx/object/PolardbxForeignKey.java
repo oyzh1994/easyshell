@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
 import cn.oyzh.fx.db.DBDialect;
 
 /**
- * PolarDB 外键。
+ * PolarDB-X 外键。
  *
  * <p>公共属性、原始快照与变更判断由 {@link DBForeignKey} 统一维护。</p>
  *

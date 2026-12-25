@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.polardbx;
 
 /**
- * PolarDB解释结果
+ * PolarDB-X解释结果
  *
  * @author oyzh
  * @since 2025-11-06

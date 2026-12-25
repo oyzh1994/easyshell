@@ -13,7 +13,7 @@ import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 
 /**
- * PolarDB记录属性
+ * PolarDB-X记录属性
  *
  * @author oyzh
  * @since 2025-11-06

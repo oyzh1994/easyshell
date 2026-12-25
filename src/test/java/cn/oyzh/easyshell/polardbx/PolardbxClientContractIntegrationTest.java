@@ -63,7 +63,7 @@ import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.generator.DBEventCreateSqlGenerator;
 
 /**
- * PolarDB 客户端契约集成测试。
+ * PolarDB-X 客户端契约集成测试。
  *
  * <p>覆盖本轮 DBClient 契约收敛涉及的真实入口：表/视图生命周期、索引、触发器、
  * 例程参数（库+模式+名称）、外键父表、批量插入四参、事件参数入口、各类数量统计。</p>
@@ -86,7 +86,7 @@ public class PolardbxClientContractIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         JavaFxToolkitSupport.ensureStarted();
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(HOST, PORT));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(HOST, PORT));
         ShellJdbcDriverContext.initialize();
         ShellPolardbxColumnUtil.init();
         client = openClient();
@@ -285,7 +285,7 @@ public class PolardbxClientContractIntegrationTest {
     }
 
     /**
-     * PolarDB 10.8+ 函数参数支持 OUT/INOUT：创建语句保留模式、目录回读模式不丢失。
+     * 函数参数支持 OUT/INOUT：创建语句保留模式、目录回读模式不丢失。
      */
     @Test
     public void functionParameterModesSupportOutAndInout() throws Exception {
@@ -414,7 +414,7 @@ public class PolardbxClientContractIntegrationTest {
         client.createTable(table(tableA, "id", "name"));
         client.createTable(table(tableB, "id", "name"));
         if (!polardbx) {
-            // PolarDB 不允许 CHECK 引用自增列，这里用普通列做约束条件
+            // PolarDB-X 不允许 CHECK 引用自增列，这里用普通列做约束条件
             client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableA
                     + "` ADD CONSTRAINT `chk_narrow_a` CHECK (`name` <> '')");
             client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableB

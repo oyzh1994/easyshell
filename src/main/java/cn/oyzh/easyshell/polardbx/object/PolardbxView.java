@@ -10,10 +10,10 @@ import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * PolarDB视图
+ * PolarDB-X视图
  *
  * <p>公共字段、状态维护与字段集合逻辑已提升至 {@link DBView}，
- * 此类仅保留 PolarDB 特有的定义者、算法、检查选项。</p>
+ * 此类仅保留 PolarDB-X 特有的定义者、算法、检查选项。</p>
  *
  * @author oyzh
  * @since 2025-11-06

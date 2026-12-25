@@ -120,8 +120,8 @@
 			],
 			"aliases": [
 				"polardbx",
-				"polardb",
-				"polardb-mysql"
+				"polardb-x",
+				"polardb"
 			],
 			"default": true,
 			"maven": "com.mysql:mysql-connector-j:26.10.0",
@@ -132,7 +132,7 @@
 			"urlPatterns": [
 				"jdbc:mysql://{host}:{port}/{database}"
 			],
-			"defaultPort": 3306,
+			"defaultPort": 8527,
 			"license": "GPL-2.0",
 			"autoDownload": true
 		},

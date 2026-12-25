@@ -8,10 +8,10 @@ import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
 import cn.oyzh.fx.db.DBDialect;
 
 /**
- * PolarDB索引
+ * PolarDB-X索引
  *
  * <p>公共字段、字段列表与状态维护逻辑已提升至 {@link DBIndex}，
- * 此类仅保留 PolarDB 特有的类型/方式解析规则。</p>
+ * 此类仅保留 PolarDB-X 特有的类型/方式解析规则。</p>
  *
  * @author oyzh
  * @since 2025-11-06

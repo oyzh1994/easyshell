@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
- * PolarDB 生成列设计、DDL 执行和元数据回读集成测试。
+ * PolarDB-X 生成列设计、DDL 执行和元数据回读集成测试。
  */
 public class PolardbxGeneratedColumnIntegrationTest {
 
@@ -52,7 +52,7 @@ public class PolardbxGeneratedColumnIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(HOST, PORT));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(HOST, PORT));
         ShellJdbcDriverContext.initialize();
         ShellPolardbxColumnUtil.init();
         client = openClient();

@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.util.List;
 
 /**
- * PolarDB修改函数SQL生成器
+ * PolarDB-X修改函数SQL生成器
  *
  * @author oyzh
  * @since 2026-08-28
@@ -56,7 +56,7 @@ public class PolardbxFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerat
                     continue;
                 }
                 builder.append("\n")
-                        // PolarDB 10.8+ 函数参数支持 OUT/INOUT（默认 IN 省略关键字以兼容旧版本）
+                        // 函数参数模式按 MySQL 兼容语法输出（IN 省略关键字）
                         .append(routineParam.getDefinition(!StringUtil.equalsIgnoreCase(routineParam.getMode(), "IN")))
                         .append(",");
             }

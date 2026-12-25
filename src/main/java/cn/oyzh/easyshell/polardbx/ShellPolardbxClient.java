@@ -147,7 +147,7 @@ import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
- * PolarDB数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
+ * PolarDB-X数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
  * 以及SQL执行、记录管理、索引/外键/检查约束管理等功能
  *
  * @author oyzh
@@ -175,7 +175,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
     // ===== 连接与属性 =====
 
     /**
-     * 构造PolarDB客户端
+     * 构造PolarDB-X客户端
      *
      * @param shellConnect 连接信息
      */
@@ -292,7 +292,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                     connConfig.setHost(ip);
                 }
             } catch (IOException ex) {
-                throw new RuntimeException("Failed to start PolarDB proxy tunnel", ex);
+                throw new RuntimeException("Failed to start PolarDB-X proxy tunnel", ex);
             }
         }
         this.getConnManager().setConfig(connConfig);
@@ -910,7 +910,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
-        // MySQL/PolarDB 不支持 CREATE OR REPLACE TRIGGER，变更触发器被生成器拆成
+        // MySQL/PolarDB-X 不支持 CREATE OR REPLACE TRIGGER，变更触发器被生成器拆成
         // 「DROP TRIGGER 旧 → CREATE TRIGGER 新」两条独立语句；DDL 隐式提交使 rollback
         // 无法撤销已执行的 DROP，一旦 CREATE 失败旧触发器永久丢失。
         // 同理，外键变更被拆成「DROP FOREIGN KEY 旧 → ADD CONSTRAINT 新」两条独立语句，
@@ -1076,7 +1076,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
             // 克隆数据
             if (includeRecord) {
                 // 生成列（VIRTUAL/STORED）的值由表达式计算得出，不能显式写入，
-                // 否则 PolarDB 报 "The value specified for generated column ... is not allowed"，
+                // 否则 PolarDB-X 报 "The value specified for generated column ... is not allowed"，
                 // 因此这里按列清单复制，跳过所有生成列。
                 List<String> insertColumns = columns.stream()
                         .filter(column -> !column.isGenerated())
@@ -1361,7 +1361,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("DEFINITION");
                 String checkOption = resultSet.getString("CHECK_OPTION");
                 String securityType = resultSet.getString("SECURITY_TYPE");
-                // MySQL/PolarDB 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
+                // MySQL/PolarDB-X 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
                 if (entry.isFull()) {
                     //Map<String, String> info = ShellPolardbxHelper.getViewInfo(connection, dbName, tableName);
                     //view.setDefiner(info.get("DEFINER"));
@@ -1384,7 +1384,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                     view.setCreateDefinition(createView);
                 }
                 view.setName(name);
-                // MySQL/PolarDB 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
+                // MySQL/PolarDB-X 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
@@ -1461,7 +1461,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                 String updatable = resultSet.getString("UPDATABLE");
                 String definition = resultSet.getString("DEFINITION");
                 String checkOption = resultSet.getString("CHECK_OPTION");
-                // MySQL/PolarDB 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
+                // MySQL/PolarDB-X 视图不支持注释，不再读取固定的 TABLE_COMMENT="VIEW"（原逻辑：String tableComment = resultSet.getString("TABLE_COMMENT");）
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 if (entry.isFull()) {
                     //Map<String, String> info = ShellPolardbxHelper.getViewInfo(connection, dbName, tableName);
@@ -1486,7 +1486,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                 }
                 view.setName(name);
                 view.setDbName(dbName);
-                // MySQL/PolarDB 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
+                // MySQL/PolarDB-X 视图不支持注释，TABLE_COMMENT 恒为 "VIEW"，不能作为视图注释回填（原逻辑：view.setComment(tableComment);）
                 view.setDefinition(definition);
                 view.setCheckOption(checkOption);
                 view.setSecurityType(securityType);
@@ -1595,7 +1595,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         //            ex.printStackTrace();
         //            throw new ShellException(ex);
         //        }
-        // PolarDB 的库与模式同义，统一折算成库名再查字段
+        // PolarDB-X 的库与模式同义，统一折算成库名再查字段
         List<PolardbxColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
         // PolarDB-X 的视图列在 SHOW FULL COLUMNS 中 Default 返回的是字符串 "NULL"，并非真实默认值，
         // 不清理会导致新增记录时把 "NULL" 当默认值写入所有列，报 Incorrect integer value
@@ -1822,7 +1822,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 初始化视图生成列。PolarDB 视图自身不保留基表的生成列标记。
+     * 初始化视图生成列。PolarDB-X 视图自身不保留基表的生成列标记。
      *
      * @param dbName   数据库名称
      * @param viewName 视图名称
@@ -1867,7 +1867,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 从视图定义提取基表并识别生成列，兼容不提供 VIEW_TABLE_USAGE 的 PolarDB。
+     * 从视图定义提取基表并识别生成列，兼容不提供 VIEW_TABLE_USAGE 的 PolarDB-X。
      *
      * @param dbName   数据库名称
      * @param viewName 视图名称
@@ -4676,7 +4676,7 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    // ===== 事件（MySQL/PolarDB 专属实现） =====
+    // ===== 事件（MySQL/PolarDB-X 专属实现） =====
     @Override
     public <T extends DBEvent> T selectEvent(DBEventSelectParam param) {
         try {

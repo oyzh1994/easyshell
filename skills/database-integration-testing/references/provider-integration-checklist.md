@@ -64,11 +64,11 @@ Before considering the adapter complete:
 - DDL generated from metadata can recreate the fixture;
 - differences that cannot be implemented are documented with database error codes.
 
-## 6. PolarDB / PolarDB-X engine caveats
+## 6. PolarDB-X engine caveats
 
-PolarDB MySQL (Aliyun) behaves like MySQL 8, but PolarDB-X open source (version string
-`5.6.29-PXC-5.4.13-...`, product `Tddl Server (ALIBABA)`) is a distributed proxy whose
-catalog and DDL support differ. Detect it from `selectVersion()/selectProduct()`
+本项目接入目标是 PolarDB-X（开源分布式版，兼容 MySQL 协议，版本串
+`5.6.29-PXC-5.4.13-...`，产品 `Tddl Server (ALIBABA)`），不是阿里云 PolarDB MySQL 版。
+PolarDB-X 是分布式代理，目录与 DDL 支持存在自身限制。Detect it from `selectVersion()/selectProduct()`
 (`ShellPolardbxClient.isPolardbxServer()`) and gate capabilities explicitly:
 
 - `information_schema.TABLES` does not list views: query `information_schema.VIEWS`
@@ -95,7 +95,7 @@ catalog and DDL support differ. Detect it from `selectVersion()/selectProduct()`
 - TINYINT(1) boolean columns may come back as `byte[]`; normalize to `Boolean` in
   `valueStandardization` before SQL literal formatting, otherwise INSERT SQL contains
   `[B@...`;
-- Docker image `polardbx/polardb-x:2.1.0`: CN listens on 8527 (`polardbx_root/123456`);
+- Docker image `polardbx/polardb-x:2.x` (test fixture currently 2.4.2): CN listens on 8527 (`polardbx_root/123456`);
   GMS on 4886; DDL is very slow (30 s to minutes) so live tests need timeouts >= 300 s
   via `-Dpolardb.timeout`, and both `Client.connectTimeOut` and `client.start(ms)` must
   be raised (passing 5000 to `start` overrides it back to a 5 s socket timeout).

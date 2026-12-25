@@ -122,7 +122,7 @@ public class MysqlFamilyRecordLiveTest {
 
     @Test
     public void polardbRecordScenarios() throws Throwable {
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(POLAR_HOST, POLAR_PORT));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(POLAR_HOST, POLAR_PORT));
         String database = "easyshell_polardb_record_live";
         ShellPolardbxClient client = null;
         try {

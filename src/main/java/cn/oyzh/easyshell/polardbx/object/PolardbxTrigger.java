@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
 import cn.oyzh.fx.db.DBDialect;
 
 /**
- * PolarDB 触发器。
+ * PolarDB-X 触发器。
  *
  * <p>公共属性、原始快照与变更判断由 {@link DBTrigger} 统一维护。</p>
  *

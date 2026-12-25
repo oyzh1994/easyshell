@@ -27,7 +27,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * PolarDB目录、类型分派与FXML资源完整性测试
+ * PolarDB-X目录、类型分派与FXML资源完整性测试
  *
  * @since 2026-10-09
  */
@@ -88,12 +88,12 @@ public class PolardbxArchitectureTest {
         for (Path file : polardbxFiles) {
             String content = stripComments(Files.readString(file));
             if (file.toString().endsWith(".java")) {
-                assertFalse("PolarDB file uses MySQL dialect: " + file,
+                assertFalse("PolarDB-X file uses MySQL dialect: " + file,
                         content.contains("DBDialect.MYSQL"));
             }
-            assertFalse("PolarDB file references MySQL package: " + file,
+            assertFalse("PolarDB-X file references MySQL package: " + file,
                     content.contains("cn.oyzh.easyshell.") && content.matches("(?s).*cn\\.oyzh\\.easyshell\\..*\\.mysql\\..*"));
-            assertFalse("PolarDB file references MySQL implementation: " + file,
+            assertFalse("PolarDB-X file references MySQL implementation: " + file,
                     content.matches("(?s).*(ShellMysql|Mysql[A-Z]).*"));
             Matcher matcher = CLASS_NAME.matcher(content);
             while (matcher.find()) {
@@ -124,18 +124,19 @@ public class PolardbxArchitectureTest {
         for (Path file : files) {
             String content = Files.readString(file);
             for (String resource : extractResources(content)) {
-                assertTrue("Missing PolarDB resource " + resource + " referenced by " + file,
+                assertTrue("Missing PolarDB-X resource " + resource + " referenced by " + file,
                         Files.exists(resourceRootFor(resource)));
             }
         }
     }
 
     /**
-     * PolarDB 的 FXML 布局以 MySQL 为基准逐字对齐（仅方言命名允许不同）。
+     * PolarDB-X 的 FXML 布局以 MySQL 为基准逐字对齐（仅方言命名与默认端口允许不同）。
      * <p>
      * 设计页主体已共用 tabs/db 下的通用页面，两侧仅保留各自的事件设计页与信息页等
      * 方言资源。这里把方言名规范化后比对全文，防止 import 顺序、属性顺序、缩进等
-     * 无意义漂移造成视觉差异。若后续出现真实方言差异，须先在本测试说明原因再放宽断言。
+     * 无意义漂移造成视觉差异。PolarDB-X 的 CN 默认端口为 8527，与 MySQL 基准页的
+     * 3306 有意不同，比对布局时一并规范化。若后续出现真实方言差异，须先在本测试说明原因再放宽断言。
      * </p>
      */
     @Test
@@ -148,29 +149,30 @@ public class PolardbxArchitectureTest {
                     .filter(path -> path.toString().replace('\\', '/').contains("/polardbx/"))
                     .toList();
         }
-        assertTrue("未找到 PolarDB FXML 资源", polardbxFxml.size() >= 9);
+        assertTrue("未找到 PolarDB-X FXML 资源", polardbxFxml.size() >= 9);
         int pairs = 0;
         for (Path path : polardbxFxml) {
             Path mysqlPath = Paths.get(normalizeDialect(path.toString()));
-            assertTrue("PolarDB FXML 缺少 MySQL 对应页: " + path, Files.exists(mysqlPath));
+            assertTrue("PolarDB-X FXML 缺少 MySQL 对应页: " + path, Files.exists(mysqlPath));
             pairs++;
-            assertEquals("PolarDB FXML 应与 MySQL 布局逐字一致（仅方言名不同）: " + path,
+            assertEquals("PolarDB-X FXML 应与 MySQL 布局逐字一致（仅方言名与默认端口不同）: " + path,
                     normalizeDialect(Files.readString(mysqlPath)),
                     normalizeDialect(Files.readString(path)));
         }
-        assertTrue("应比对到足量的 MySQL/PolarDB FXML 对", pairs >= 9);
+        assertTrue("应比对到足量的 MySQL/PolarDB-X FXML 对", pairs >= 9);
     }
 
     /**
-     * 把 PolarDB 命名规范化成 MySQL，便于逐字比对两侧共享布局。
+     * 把 PolarDB-X 命名规范化成 MySQL，便于逐字比对两侧共享布局。
      *
      * @param value 原始文本或路径
      * @return 规范化后的文本
      */
     private String normalizeDialect(String value) {
-        // PolarDB 建库弹窗在后台创建期间需要禁用提交按钮并显示等待状态，
+        // PolarDB-X 建库弹窗在后台创建期间需要禁用提交按钮并显示等待状态，
         // 因此比 MySQL 基准页多一个 addButton 的 fx:id；这是有意的交互差异，比对布局时忽略该属性。
         return value.replace(" fx:id=\"addButton\"", "")
+                .replace("value=\"8527\"", "value=\"3306\"")
                 .replace("PolarDB", "MySQL")
                 .replace("POLARDB", "MYSQL")
                 .replace("Polardbx", "Mysql")

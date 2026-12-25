@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 import java.util.Locale;
 
 /**
- * PolarDB 连接标签页
+ * PolarDB-X 连接标签页
  *
  * @author oyzh
  * @since 2025-09-01

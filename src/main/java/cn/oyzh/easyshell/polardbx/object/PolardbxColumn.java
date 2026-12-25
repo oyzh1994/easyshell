@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 
 /**
- * PolarDB字段
+ * PolarDB-X字段
  *
  * @author oyzh
  * @since 2025-11-06
@@ -82,7 +82,7 @@ public class PolardbxColumn extends ShellDBColumnBase implements DBColumn, Objec
     /**
      * 是否需要通过删除并新增字段来变更生成列定义。
      *
-     * <p>PolarDB 当前不支持直接修改普通列和生成列的关系，
+     * <p>PolarDB-X 当前不支持直接修改普通列和生成列的关系，
      * 也不支持直接修改 VIRTUAL/STORED 存储方式。</p>
      *
      * @return 结果

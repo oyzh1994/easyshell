@@ -21,7 +21,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - 人大金仓 KingbaseES：`kingbase/docker.txt`（Compose：`kingbase/docker-compose.yml`，初始化脚本：`kingbase/init.sql`）
 - openGauss：`opengauss/docker.txt`（Compose：`opengauss/docker-compose.yml`，初始化脚本：`opengauss/init.sql`）
 - OceanBase CE：`oceanbase/docker.txt`（Compose：`oceanbase/docker-compose.yml`，初始化脚本：`oceanbase/init.sql`）
-- PolarDB：`polardb/docker.txt`（PolarDB-X 2.4 开源版，MySQL 协议，Compose：`polardb/docker-compose.yml`，入口脚本：`polardb/start.sh`，初始化脚本：`polardb/init.sql`）
+- PolarDB-X：`polardbx/docker.txt`（PolarDB-X 2.4 开源版，MySQL 协议，Compose：`polardbx/docker-compose.yml`，入口脚本：`polardbx/start.sh`，初始化脚本：`polardbx/init.sql`）
 - TiDB：`tidb/docker.txt`（Compose：`tidb/docker-compose.yml`，MySQL 协议，初始化脚本：`tidb/init.sql`）
 - ClickHouse：`clickhouse/docker.txt`（Compose：`clickhouse/docker-compose.yml`，HTTP/JDBC 端口 18123，初始化脚本：`clickhouse/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）

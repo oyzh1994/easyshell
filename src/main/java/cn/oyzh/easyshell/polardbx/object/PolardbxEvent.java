@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * PolarDB事件
+ * PolarDB-X事件
  *
  * @author oyzh
  * @since 2025-11-06

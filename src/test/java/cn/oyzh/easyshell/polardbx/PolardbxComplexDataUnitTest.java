@@ -19,7 +19,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * PolarDB 复杂字段参数化回归测试。
+ * PolarDB-X 复杂字段参数化回归测试。
  */
 public class PolardbxComplexDataUnitTest {
 

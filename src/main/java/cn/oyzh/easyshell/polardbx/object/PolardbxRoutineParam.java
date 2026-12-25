@@ -24,8 +24,7 @@ public class PolardbxRoutineParam extends ShellDBRoutineParamBase {
         super(DBDialect.POLARDB);
     }
 
-    // PolarDB 10.8+（MDEV-10654）起函数参数支持 IN/OUT/INOUT/IN OUT，不再覆盖为仅输入；
-    // 旧代码沿用 MySQL 的「函数参数只能 IN」限制，属于过时假设，已由基类按方言判断。
+    // 函数参数模式由基类按方言判断，不再沿用「函数参数只能 IN」的旧假设。
     // @Override
     // protected boolean modeInputOnly() {
     //     return this.isFunctionParam();
@@ -50,7 +49,7 @@ public class PolardbxRoutineParam extends ShellDBRoutineParamBase {
         definition += " " + this.getType();
         definition += " (";
         // 与建表列一致：字符串/二进制类型未填长度时回退推荐长度，
-        // 否则会生成 PolarDB 不接受的 VARCHAR（无长度）参数定义。
+        // 否则会生成 PolarDB-X 不接受的 VARCHAR（无长度）参数定义。
         Integer size = this.getSize();
         if (size == null && DBColumnFieldManager.supportSize(DBDialect.POLARDB, this.getType())
                 && (DBColumnFieldManager.supportString(DBDialect.POLARDB, this.getType())

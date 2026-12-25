@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * PolarDB数据工作流适配器
+ * PolarDB-X数据工作流适配器
  *
  * @author oyzh
  * @since 2026-12-01
@@ -118,7 +118,7 @@ public class PolardbxDataAdapter implements ShellDataAdapter {
     }
 
     /**
-     * 是否为PolarDB系统库
+     * 是否为PolarDB-X系统库
      *
      * @param name 库名称
      * @return 是否系统库

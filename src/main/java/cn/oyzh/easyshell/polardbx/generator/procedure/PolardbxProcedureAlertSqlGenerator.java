@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.util.List;
 
 /**
- * PolarDB修改存储过程SQL生成器
+ * PolarDB-X修改存储过程SQL生成器
  *
  * @author oyzh
  * @since 2026-08-28

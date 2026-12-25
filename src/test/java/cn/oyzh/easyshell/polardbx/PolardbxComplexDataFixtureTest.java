@@ -32,7 +32,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * 生成供人工执行 PolarDB 导入、导出和传输测试的持久数据。
+ * 生成供人工执行 PolarDB-X 导入、导出和传输测试的持久数据。
  *
  * <p>默认不执行，使用 {@code -Dpolardb.complex.fixture=true} 生成。
  * 该测试不会删除生成后的数据库和表。</p>
@@ -106,7 +106,7 @@ public class PolardbxComplexDataFixtureTest {
     public static void setUp() {
         Assume.assumeTrue("Set -Dpolardb.complex.fixture=true to create persistent fixture data",
                 Boolean.getBoolean("polardb.complex.fixture"));
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(HOST, PORT));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(HOST, PORT));
         ShellPolardbxColumnUtil.init();
     }
 

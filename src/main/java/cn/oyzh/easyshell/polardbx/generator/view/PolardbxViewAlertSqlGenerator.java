@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
- * PolarDB修改视图SQL生成器
+ * PolarDB-X修改视图SQL生成器
  *
  * @author oyzh
  * @since 2026-08-28

@@ -94,7 +94,7 @@ import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil;
 import cn.oyzh.fx.db.table.DBTable;
 
 /**
- * PolarDB 数据库标签页容器，负责各类功能标签的打开、查找与事件响应
+ * PolarDB-X 数据库标签页容器，负责各类功能标签的打开、查找与事件响应
  *
  * @author oyzh
  * @since 2025-11-10

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * PolarDB查询token解析器
+ * PolarDB-X查询token解析器
  *
  * @author oyzh
  * @since 2025-11-06

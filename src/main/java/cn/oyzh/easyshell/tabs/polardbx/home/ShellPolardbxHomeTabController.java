@@ -9,7 +9,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
 /**
- * PolarDB 主页标签页控制器
+ * PolarDB-X 主页标签页控制器
  *
  * @author oyzh
  * @since 2025-11-10

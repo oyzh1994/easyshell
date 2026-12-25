@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Cursor;
 
 /**
- * PolarDB 主页标签页
+ * PolarDB-X 主页标签页
  *
  * @author oyzh
  * @since 2026-10-09

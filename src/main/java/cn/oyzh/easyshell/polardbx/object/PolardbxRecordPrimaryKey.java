@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.polardbx.object.PolardbxColumn;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 
 /**
- * PolarDB记录主键
+ * PolarDB-X记录主键
  *
  * @author oyzh
  * @since 2025-11-06

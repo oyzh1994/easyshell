@@ -14,7 +14,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGLabel;
 import javafx.scene.paint.Color;
 
 /**
- * PolarDB查询提示列表视图
+ * PolarDB-X查询提示列表视图
  *
  * @author oyzh
  * @since 2025-09-01

@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 
 /**
- * PolarDB函数
+ * PolarDB-X函数
  *
  * @author oyzh
  * @since 2025-11-06

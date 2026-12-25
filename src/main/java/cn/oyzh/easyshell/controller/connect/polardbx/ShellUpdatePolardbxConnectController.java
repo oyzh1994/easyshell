@@ -31,7 +31,7 @@ import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
 
 /**
- * PolarDB连接修改业务
+ * PolarDB-X连接修改业务
  *
  * @author oyzh
  * @since 2025-04-24

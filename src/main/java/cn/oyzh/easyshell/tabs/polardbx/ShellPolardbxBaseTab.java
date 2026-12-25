@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.trees.polardbx.database.ShellPolardbxDatabaseTreeItem;
 import cn.oyzh.fx.plus.gui.tabs.RichTab;
 
 /**
- * PolarDB 数据库操作标签页基类
+ * PolarDB-X 数据库操作标签页基类
  *
  * @author oyzh
  * @since 2025-11-06

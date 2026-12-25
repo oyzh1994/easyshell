@@ -129,7 +129,7 @@ public class ShellPrototype {
     public static final String OCEANBASE = "Oceanbase";
 
     /**
-     * PolarDB连接类型
+     * PolarDB-X连接类型
      */
     public static final String POLARDB = "Polardb";
 

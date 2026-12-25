@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.math.BigInteger;
 
 /**
- * PolarDB 创建序列 SQL 生成器。
+ * PolarDB-X 创建序列 SQL 生成器。
  * <p>
  * PolarDB-X 默认的 GROUP 序列仅支持 START WITH；SIMPLE/NEW 序列支持
  * START WITH/INCREMENT BY/MAXVALUE/CYCLE。MINVALUE、CACHE 不是 PolarDB-X
@@ -166,7 +166,7 @@ public class PolardbxSequenceCreateSqlGenerator extends DBSequenceCreateSqlGener
      * 获取序列类型。
      *
      * @param sequence 序列对象
-     * @return 类型；非 PolarDB 模型返回 {@code null}
+     * @return 类型；非 PolarDB-X 模型返回 {@code null}
      */
     static String sequenceType(DBSequence sequence) {
         if (sequence instanceof PolardbxSequence polarSequence) {

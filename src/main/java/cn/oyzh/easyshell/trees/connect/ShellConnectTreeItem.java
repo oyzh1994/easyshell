@@ -547,7 +547,7 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
-     * 是否PolarDB类型
+     * 是否PolarDB-X类型
      *
      * @return 结果
      */

@@ -47,7 +47,7 @@ import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 
 /**
- * PolarDB JDBC、元数据、SQL、记录与数据库对象集成测试
+ * PolarDB-X JDBC、元数据、SQL、记录与数据库对象集成测试
  *
  * @since 2026-10-09
  */
@@ -67,7 +67,7 @@ public class PolardbxClientIntegrationTest {
         int port = Integer.parseInt(System.getProperty("polardb.port", System.getenv().getOrDefault("POLARDB_PORT", "33308")));
         String user = System.getProperty("polardb.user", System.getenv().getOrDefault("POLARDB_USER", "polardbx_root"));
         String password = System.getProperty("polardb.password", System.getenv().getOrDefault("POLARDB_PASSWORD", "123456"));
-        Assume.assumeTrue("PolarDB endpoint is not reachable", isReachable(host, port));
+        Assume.assumeTrue("PolarDB-X endpoint is not reachable", isReachable(host, port));
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.POLARDB);
         connect.setHost(host + ":" + port);

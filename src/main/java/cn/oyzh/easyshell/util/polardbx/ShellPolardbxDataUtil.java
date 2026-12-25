@@ -550,7 +550,7 @@ public class ShellPolardbxDataUtil {
     }
 
     /**
-     * 值规整化，处理PolarDB驱动返回的LOB、XML、几何等扩展类型。
+     * 值规整化，处理PolarDB-X驱动返回的LOB、XML、几何等扩展类型。
      *
      * @param value 值
      * @return 规整后的值
