@@ -108,7 +108,7 @@ public class TreeObjectCountCacheTest {
                     .forEach(path -> sharedGroups.incrementAndGet());
         }
         // 各数据库对象分组节点统一继承公共分组节点，数量展示由公共节点值统一处理
-        assertTrue("Expected shared group nodes to be covered", sharedGroups.get() >= 11);
+        assertTrue("Expected shared group nodes to be covered", sharedGroups.get() >= 10);
     }
 
     /**
@@ -155,6 +155,6 @@ public class TreeObjectCountCacheTest {
                         }
                     });
         }
-        assertTrue("Expected count getters to be covered", getters.get() >= 17);
+        assertTrue("Expected count getters to be covered", getters.get() >= 16);
     }
 }

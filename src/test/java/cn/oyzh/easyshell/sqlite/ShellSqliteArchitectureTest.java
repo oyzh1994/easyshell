@@ -1022,10 +1022,10 @@ public class ShellSqliteArchitectureTest {
                 "cn/oyzh/easyshell/fx/db/record/ShellDBRecordTableView.java");
         assertTrue(recordTable.contains("DBRecordTableRow"));
         assertTrue(recordTable.contains("setRowFactory"));
-        String tableRecord = this.sourceText(
+        String tableRecord = this.legacySourceText(
                 "cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableRecordTabController.java");
         assertTrue(tableRecord.contains("setCtrlSAction(this::apply)"));
-        String viewRecord = this.sourceText(
+        String viewRecord = this.legacySourceText(
                 "cn/oyzh/easyshell/tabs/sqlite/view/ShellSqliteViewRecordTabController.java");
         assertTrue(viewRecord.contains("setCtrlSAction(this::apply)"));
     }
@@ -1102,6 +1102,17 @@ public class ShellSqliteArchitectureTest {
      */
     private String sourceText(String resource) throws Exception {
         return Files.readString(Path.of("src/main/java", resource), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 获取归档来源文本
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
+    private String legacySourceText(String resource) throws Exception {
+        return Files.readString(Path.of("legacy/src/main/java", resource), StandardCharsets.UTF_8);
     }
 
     /**

@@ -1364,18 +1364,20 @@ public class ShellTreeArchitectureTest {
         int checked = 0;
         for (String dialect : DIALECTS) {
             for (String family : OBJECT_FAMILIES) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
-                if (!Files.isDirectory(dir)) {
-                    continue;
-                }
-                for (Path file : this.list(dir, "sTreeItem.java")) {
-                    String source = stripComments(Files.readString(file));
-                    for (String line : source.split("\n")) {
-                        if (line.contains("Simple(") && !unified.matcher(line).find()) {
-                            violations.add(file + " -> " + line.trim());
-                        }
+                for (Path root : TREE_ROOTS) {
+                    Path dir = root.resolve(dialect).resolve(family);
+                    if (!Files.isDirectory(dir)) {
+                        continue;
                     }
-                    checked++;
+                    for (Path file : this.list(dir, "sTreeItem.java")) {
+                        String source = stripComments(Files.readString(file));
+                        for (String line : source.split("\n")) {
+                            if (line.contains("Simple(") && !unified.matcher(line).find()) {
+                                violations.add(file + " -> " + line.trim());
+                            }
+                        }
+                        checked++;
+                    }
                 }
             }
         }
