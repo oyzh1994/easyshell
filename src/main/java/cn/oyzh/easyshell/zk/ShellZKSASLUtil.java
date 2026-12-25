@@ -61,24 +61,13 @@ public class ShellZKSASLUtil {
      * @see ShellConnect
      */
     public static boolean isNeedSasl(String iid,ShellZKSASLConfig saslConfig) {
-        if (StringUtil.isNotBlank(iid) && Configuration.getConfiguration() instanceof ShellZKSASLConfiguration configuration) {
-            // 缓存里存在直接返回
-            if (configuration.containsAppConfigurationEntry(iid)) {
-                return true;
-            }
-            // SelectParam selectParam = new SelectParam();
-            // selectParam.addQueryParam(QueryParam.of("id", iid));
-            // selectParam.addQueryColumn("saslAuth");
-            // ShellConnect connect = CONNECT_STORE.selectOne(selectParam);
-            // if (connect != null && connect.isSASLAuth()) {
-            //     ShellZKSASLConfig config = CONFIG_STORE.getByIid(iid);
-                if (saslConfig == null || saslConfig.checkInvalid()) {
-                    return false;
-                }
-                // 添加到缓存
-                addSaslEntry(saslConfig);
-                return true;
-            // }
+        if (StringUtil.isNotBlank(iid)
+                && saslConfig != null
+                && StringUtil.isNotBlank(saslConfig.getUserName())
+                && StringUtil.isNotBlank(saslConfig.getPassword())
+                && Configuration.getConfiguration() instanceof ShellZKSASLConfiguration) {
+            addSaslEntry(iid, saslConfig);
+            return true;
         }
         return false;
     }
@@ -86,17 +75,16 @@ public class ShellZKSASLUtil {
     /**
      * 添加sasl配置
      *
-     * @param config sasl配置
+     * @param iid        登录上下文名称
+     * @param config     sasl配置
      */
-    private static void addSaslEntry(ShellZKSASLConfig config) {
+    private static void addSaslEntry(String iid, ShellZKSASLConfig config) {
         if (Configuration.getConfiguration() instanceof ShellZKSASLConfiguration configuration) {
-            if ("Digest".equalsIgnoreCase(config.getType())) {
-                Map<String, String> options = new HashMap<>();
-                options.put("username", config.getUserName());
-                options.put("password", config.getPassword());
-                AppConfigurationEntry entry = new AppConfigurationEntry("org.apache.zookeeper.server.auth.DigestLoginModule", AppConfigurationEntry.LoginModuleControlFlag.REQUIRED, options);
-                configuration.putAppConfigurationEntry(config.getIid(), entry);
-            }
+            Map<String, String> options = new HashMap<>();
+            options.put("username", config.getUserName());
+            options.put("password", config.getPassword());
+            AppConfigurationEntry entry = new AppConfigurationEntry("org.apache.zookeeper.server.auth.DigestLoginModule", AppConfigurationEntry.LoginModuleControlFlag.REQUIRED, options);
+            configuration.putAppConfigurationEntry(iid, entry);
         }
     }
 }

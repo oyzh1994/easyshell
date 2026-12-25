@@ -125,6 +125,19 @@ public class ShellZKAuthStore extends JdbcStandardStore<ShellZKAuth> {
         return null;
     }
 
+    /**
+     * 根据凭据删除认证
+     *
+     * @param user     用户名
+     * @param password 密码
+     * @param iid      zk连接id
+     * @return 结果
+     */
+    public boolean delete(String user, String password, String iid) {
+        ShellZKAuth auth = this.select(user, password, iid);
+        return auth != null && super.delete(auth);
+    }
+
     @Override
     protected Class<ShellZKAuth> modelClass() {
         return ShellZKAuth.class;

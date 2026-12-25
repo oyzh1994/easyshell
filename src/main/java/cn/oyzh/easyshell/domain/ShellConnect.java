@@ -34,6 +34,16 @@ import java.util.Set;
 public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<ShellConnect>, Serializable, ObjectComparator<ShellConnect> {
 
     /**
+     * zk digest认证
+     */
+    public static final String ZK_AUTH_DIGEST = "digest";
+
+    /**
+     * zk sasl认证
+     */
+    public static final String ZK_AUTH_SASL = "sasl";
+
+    /**
      * 数据id
      */
     @Column
@@ -2010,6 +2020,75 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      */
     public boolean isSASLAuth() {
         return BooleanUtil.isTrue(this.saslAuth);
+    }
+
+    /**
+     * 获取zk认证方式
+     *
+     * @return 认证方式
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public String zkAuthMethod() {
+        if (StringUtil.equalsIgnoreCase(this.authMethod, ZK_AUTH_SASL)) {
+            return ZK_AUTH_SASL;
+        }
+        if (StringUtil.equalsIgnoreCase(this.authMethod, ZK_AUTH_DIGEST)) {
+            return ZK_AUTH_DIGEST;
+        }
+        if (this.isSASLAuth()) {
+            return ZK_AUTH_SASL;
+        }
+        return ZK_AUTH_DIGEST;
+    }
+
+    /**
+     * 设置zk认证方式
+     *
+     * @param method 认证方式
+     */
+    public void setZkAuthMethod(String method) {
+        boolean sasl = StringUtil.equalsIgnoreCase(method, ZK_AUTH_SASL);
+        this.authMethod = sasl ? ZK_AUTH_SASL : ZK_AUTH_DIGEST;
+        this.saslAuth = sasl;
+    }
+
+    /**
+     * 是否zk sasl认证
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isZkSaslAuth() {
+        return ZK_AUTH_SASL.equals(this.zkAuthMethod());
+    }
+
+    /**
+     * 是否zk digest认证
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isZkDigestAuth() {
+        return !this.isZkSaslAuth();
+    }
+
+    /**
+     * 获取zk sasl认证配置，优先使用连接凭据，兼容旧sasl配置
+     *
+     * @return sasl配置
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public ShellZKSASLConfig zkSaslConfig() {
+        if (!this.isZkSaslAuth()) {
+            return null;
+        }
+        if (StringUtil.isNotBlank(this.user) && StringUtil.isNotBlank(this.password)) {
+            ShellZKSASLConfig saslConfig = new ShellZKSASLConfig();
+            saslConfig.setUserName(this.user);
+            saslConfig.setPassword(this.password);
+            return saslConfig;
+        }
+        return this.saslConfig;
     }
 
     /**

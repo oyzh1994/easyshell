@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
-import cn.oyzh.easyshell.fx.zk.ShellZKSASLTypeComboBox;
+import cn.oyzh.easyshell.fx.zk.ShellZKAuthMethodComboBox;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.easyshell.zk.ShellZKSASLUtil;
@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.gui.text.field.PortTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -20,9 +21,7 @@ import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
-import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
@@ -120,34 +119,22 @@ public class ShellUpdateZKConnectController extends StageController {
     private FXCheckBox readonlyMode;
 
     /**
-     * sasl面板
+     * 认证方式
      */
     @FXML
-    private FXTab saslTab;
+    private ShellZKAuthMethodComboBox authMethod;
 
     /**
-     * 开启sasl
+     * 认证用户
      */
     @FXML
-    private FXToggleSwitch saslAuth;
+    private ClearableTextField authUser;
 
     /**
-     * sasl类型
+     * 认证密码
      */
     @FXML
-    private ShellZKSASLTypeComboBox saslType;
-
-    /**
-     * sasl用户
-     */
-    @FXML
-    private ClearableTextField saslUser;
-
-    /**
-     * sasl密码
-     */
-    @FXML
-    private ClearableTextField saslPassword;
+    private PasswordTextField authPassword;
 
     /**
      * ssh连接储存对象
@@ -176,16 +163,53 @@ public class ShellUpdateZKConnectController extends StageController {
     }
 
     /**
-     * 获取ssh信息
+     * 获取认证用户
      *
-     * @return ssh连接信息
+     * @return 认证用户
      */
-    private ShellZKSASLConfig getSASLConfig() {
-        ShellZKSASLConfig saslConfig = new ShellZKSASLConfig();
-        saslConfig.setUserName(this.saslUser.getText());
-        saslConfig.setType(this.saslType.getSelectedItem());
-        saslConfig.setPassword(this.saslPassword.getText());
-        return saslConfig;
+    private String getAuthUser() {
+        return this.authUser.getTextTrim();
+    }
+
+    /**
+     * 获取认证密码
+     *
+     * @return 认证密码
+     */
+    private String getAuthPassword() {
+        return this.authPassword.getPassword();
+    }
+
+    /**
+     * 校验认证配置
+     *
+     * @return 结果
+     */
+    private boolean validateAuth() {
+        String user = this.getAuthUser();
+        String password = this.getAuthPassword();
+        if (this.authMethod.isSaslAuth() || StringUtil.isNotBlank(user) || StringUtil.isNotBlank(password)) {
+            if (StringUtil.isBlank(user)) {
+                MessageBox.tipMsg(I18nHelper.userNameCanNotEmpty(), this.authUser);
+                return false;
+            }
+            if (StringUtil.isBlank(password)) {
+                MessageBox.tipMsg(I18nHelper.passwordCanNotEmpty(), this.authPassword);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 填充认证配置
+     *
+     * @param connect 连接
+     */
+    private void applyAuth(ShellConnect connect) {
+        connect.setZkAuthMethod(this.authMethod.getAuthMethod());
+        connect.setUser(this.getAuthUser());
+        connect.setPassword(this.getAuthPassword());
     }
 
     /**
@@ -198,6 +222,9 @@ public class ShellUpdateZKConnectController extends StageController {
         if (StringUtil.isBlank(host) || StringUtil.isBlank(host.split(":")[0])) {
 //            MessageBox.warn(I18nHelper.contentCanNotEmpty());
         } else {
+            if (!this.validateAuth()) {
+                return;
+            }
             int timeout = this.connectTimeOut.getIntValue();
             // 创建ssh信息
             ShellConnect shellConnect = new ShellConnect();
@@ -207,13 +234,12 @@ public class ShellUpdateZKConnectController extends StageController {
             shellConnect.setId(this.shellConnect.getId());
             // 跳板机配置
             shellConnect.setJumpConfigs(this.jumpPane.getItems());
-            // sasl配置
-            shellConnect.setSaslAuth(this.saslAuth.isSelected());
-            shellConnect.setSaslConfig(this.getSASLConfig());
+            // 认证配置
+            this.applyAuth(shellConnect);
             // 代理
             shellConnect.setProxyConfig(this.proxyPane.getConfig(this.shellConnect));
             shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
-            // 移除sasl配置
+            // 移除认证缓存
             ShellZKSASLUtil.removeSasl(this.shellConnect.getId());
             ShellConnectUtil.testConnect(this.stage, shellConnect, timeout * 1000);
         }
@@ -231,6 +257,9 @@ public class ShellUpdateZKConnectController extends StageController {
         // 检查代理配置
         if (!this.proxyPane.validate()) {
             this.tabPane.select(this.proxyTab);
+            return;
+        }
+        if (!this.validateAuth()) {
             return;
         }
         // 名称未填，则直接以host为名称
@@ -258,12 +287,11 @@ public class ShellUpdateZKConnectController extends StageController {
             // 代理配置
             this.shellConnect.setProxyConfig(this.proxyPane.getConfig(this.shellConnect));
             this.shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
-            // sasl配置
-            this.shellConnect.setSaslConfig(this.getSASLConfig());
-            this.shellConnect.setSaslAuth(this.saslAuth.isSelected());
+            // 认证配置
+            this.applyAuth(this.shellConnect);
             // 保存数据
             if (this.connectStore.replace(this.shellConnect)) {
-                // 移除sasl配置
+                // 移除认证缓存
                 ShellZKSASLUtil.removeSasl(this.shellConnect.getId());
                 ShellEventUtil.connectUpdated(this.shellConnect);
                 MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
@@ -292,14 +320,6 @@ public class ShellUpdateZKConnectController extends StageController {
                 }
             }
         });
-        // sasl配置
-        this.saslAuth.selectedChanged((observable, oldValue, newValue) -> {
-            if (newValue) {
-                NodeGroupUtil.enable(this.saslTab, "sasl");
-            } else {
-                NodeGroupUtil.disable(this.saslTab, "sasl");
-            }
-        });
     }
 
     @Override
@@ -320,14 +340,20 @@ public class ShellUpdateZKConnectController extends StageController {
         this.jumpPane.setConnect(this.shellConnect);
         this.jumpPane.setDeleteFromStore(true);
         this.jumpPane.setItems(this.shellConnect.getJumpConfigs());
-        // sasl配置
-        this.saslAuth.setSelected(this.shellConnect.isSASLAuth());
-        ShellZKSASLConfig saslConfig = this.shellConnect.getSaslConfig();
-        if (saslConfig != null) {
-            this.saslType.select(saslConfig.getType());
-            this.saslUser.setText(saslConfig.getUserName());
-            this.saslPassword.setText(saslConfig.getPassword());
+        // 认证配置
+        String zkAuthMethod = this.shellConnect.zkAuthMethod();
+        this.authMethod.selectAuthMethod(zkAuthMethod);
+        String user = this.shellConnect.getUser();
+        String password = this.shellConnect.getPassword();
+        if (ShellConnect.ZK_AUTH_SASL.equals(zkAuthMethod)) {
+            ShellZKSASLConfig saslConfig = this.shellConnect.zkSaslConfig();
+            if (saslConfig != null) {
+                user = saslConfig.getUserName();
+                password = saslConfig.getPassword();
+            }
         }
+        this.authUser.setText(user == null ? "" : user);
+        this.authPassword.setText(password == null ? "" : password);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

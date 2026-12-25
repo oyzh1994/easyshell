@@ -20,7 +20,11 @@ public class ShellZKSASLConfiguration extends Configuration {
 
     @Override
     public AppConfigurationEntry[] getAppConfigurationEntry(String name) {
-        return this.config == null ? null : new AppConfigurationEntry[]{this.config.get(name)};
+        if (this.config == null) {
+            return null;
+        }
+        AppConfigurationEntry entry = this.config.get(name);
+        return entry == null ? null : new AppConfigurationEntry[]{entry};
     }
 
     /**

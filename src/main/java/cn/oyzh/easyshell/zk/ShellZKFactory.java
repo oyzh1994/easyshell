@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.zk;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
@@ -55,13 +56,12 @@ public class ShellZKFactory {
     public ZooKeeper newZooKeeper(String connectString, int sessionTimeout,
                                   Watcher watcher, boolean canBeReadOnly) throws Exception {
         ZKClientConfig clientConfig = new ZKClientConfig();
-        String iid = this.connect.getId();
-        // sasl配置
-        ShellZKSASLConfig saslConfig = null;
-        if (this.connect.isSASLAuth()) {
-            saslConfig = this.connect.getSaslConfig();
-        }
-        // 判断是否开始sasl配置
+        String iid = StringUtil.isNotBlank(this.connect.getId())
+                ? this.connect.getId()
+                : "zk-sasl-" + System.identityHashCode(this.connect);
+        // sasl配置，优先使用连接凭据，兼容旧sasl配置
+        ShellZKSASLConfig saslConfig = this.connect.zkSaslConfig();
+        // 判断是否开启sasl配置
         if (ShellZKSASLUtil.isNeedSasl(iid, saslConfig)) {
             JulLog.info("连接:{} 执行sasl认证", iid);
             clientConfig.setProperty(ZKClientConfig.ENABLE_CLIENT_SASL_KEY, "true");

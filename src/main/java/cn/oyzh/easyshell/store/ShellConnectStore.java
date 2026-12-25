@@ -2,12 +2,14 @@ package cn.oyzh.easyshell.store;
 
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.domain.ShellSSLConfig;
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.domain.ShellX11Config;
+import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
 import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
 import cn.oyzh.easyshell.store.http.ShellHttpWorkspaceStore;
 import cn.oyzh.easyshell.store.zk.ShellZKAuthStore;
@@ -19,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -476,6 +479,9 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     public boolean replace(ShellConnect model) {
         boolean result = false;
         if (model != null) {
+            ShellConnect oldConnect = model.isZKType() && super.exist(model.getId())
+                    ? super.selectOne(model.getId())
+                    : null;
             if (super.exist(model.getId())) {
                 result = this.update(model);
             } else {
@@ -536,13 +542,21 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 //                        this.zkAuthStore.replace(auth);
                 //                    }
                 //                }
-                // sasl处理
-                ShellZKSASLConfig saslConfig = model.getSaslConfig();
-                if (saslConfig != null) {
-                    saslConfig.setIid(model.getId());
-                    this.zkSaslConfigStore.replace(saslConfig);
-                } else {
-                    this.zkSaslConfigStore.deleteByIid(model.getId());
+                // sasl配置不再单独存储，旧sasl配置仅作兼容读取
+                // digest初始认证处理
+                if (oldConnect != null && oldConnect.isZkDigestAuth()) {
+                    boolean digestChanged = !model.isZkDigestAuth()
+                            || !Objects.equals(oldConnect.getUser(), model.getUser())
+                            || !Objects.equals(oldConnect.getPassword(), model.getPassword());
+                    if (digestChanged) {
+                        this.zkAuthStore.delete(oldConnect.getUser(), oldConnect.getPassword(), model.getId());
+                    }
+                }
+                if (model.isZkDigestAuth() && StringUtil.isNotBlank(model.getUser())
+                        && StringUtil.isNotBlank(model.getPassword())) {
+                    ShellZKAuth auth = new ShellZKAuth(model.getId(), model.getUser(), model.getPassword());
+                    auth.setEnable(true);
+                    this.zkAuthStore.replace(auth);
                 }
             }
         }
@@ -612,11 +626,13 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
                 //                        this.zkAuthStore.replace(auth);
                 //                    }
                 //                }
-                // sasl处理
-                ShellZKSASLConfig saslConfig = model.getSaslConfig();
-                if (saslConfig != null) {
-                    saslConfig.setIid(model.getId());
-                    this.zkSaslConfigStore.replace(saslConfig);
+                // sasl配置不再单独存储，旧sasl配置仅作兼容读取
+                // digest初始认证处理
+                if (model.isZkDigestAuth() && StringUtil.isNotBlank(model.getUser())
+                        && StringUtil.isNotBlank(model.getPassword())) {
+                    ShellZKAuth auth = new ShellZKAuth(model.getId(), model.getUser(), model.getPassword());
+                    auth.setEnable(true);
+                    this.zkAuthStore.replace(auth);
                 }
             }
         }

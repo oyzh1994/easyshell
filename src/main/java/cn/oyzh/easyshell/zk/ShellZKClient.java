@@ -5,6 +5,7 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.thread.ThreadLocalUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
@@ -309,15 +310,31 @@ public class ShellZKClient implements ShellBaseClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-        // 原生 addAuthInfo 取代 curator builder.authorization()：必须显式加到客户端实例
-        for (ShellZKAuth auth : auths) {
-            String user = auth.getUser();
-            String password = auth.getPassword();
-            if (user != null && password != null && this.zooKeeper != null) {
-                this.zooKeeper.addAuthInfo("digest", (user + ":" + password).getBytes());
+        // digest认证：初始凭据与认证管理中的已启用认证一并注入
+        if (this.shellConnect.isZkDigestAuth()) {
+            for (ShellZKAuth auth : auths) {
+                this.addDigestAuth(auth.getUser(), auth.getPassword());
             }
-            this.setAuthed(user, password);
+            this.addDigestAuth(this.shellConnect.getUser(), this.shellConnect.getPassword());
         }
+    }
+
+    /**
+     * 添加digest认证
+     *
+     * @param user     用户名
+     * @param password 密码
+     */
+    private void addDigestAuth(String user, String password) {
+        if (StringUtil.isBlank(user) || StringUtil.isBlank(password) || this.zooKeeper == null) {
+            return;
+        }
+        String digest = ShellZKAuthUtil.digest(user, password);
+        if (digest != null && this.isAuthed(digest)) {
+            return;
+        }
+        this.zooKeeper.addAuthInfo("digest", (user + ":" + password).getBytes());
+        this.setAuthed(user, password);
     }
 
     @Override
@@ -1907,6 +1924,10 @@ public class ShellZKClient implements ShellBaseClient {
      * @return 启用的认证
      */
     public List<ShellZKAuth> getEnabledAuths() {
-        return ShellZKAuthStore.INSTANCE.loadEnableByIid(this.iid());
+        String iid = this.iid();
+        if (StringUtil.isBlank(iid) || this.shellConnect.isZkSaslAuth()) {
+            return Collections.emptyList();
+        }
+        return ShellZKAuthStore.INSTANCE.loadEnableByIid(iid);
     }
 }
