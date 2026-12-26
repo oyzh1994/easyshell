@@ -30,7 +30,7 @@ public class ShellRedisServerTreeItemValue extends RichTreeItemValue {
 
     @Override
     public String name() {
-        return I18nHelper.serverInfo();
+        return I18nHelper.server();
     }
 
     @Override

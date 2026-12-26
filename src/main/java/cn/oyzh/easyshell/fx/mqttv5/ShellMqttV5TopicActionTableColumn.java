@@ -12,22 +12,12 @@ import javafx.scene.layout.Region;
 import java.util.function.Consumer;
 
 /**
- * MQTT v5 主题列表操作列：订阅/取消订阅、详情、发布。
+ * MQTT v5 主题列表操作列：详情、发布。
  *
  * @author oyzh
  * @since 2026-12-26
  */
 public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5TopicInfo, ShellMqttV5TopicInfo> {
-
-    /**
-     * 订阅动作
-     */
-    private Consumer<ShellMqttV5TopicInfo> subscribeAction;
-
-    /**
-     * 取消订阅动作
-     */
-    private Consumer<ShellMqttV5TopicInfo> unsubscribeAction;
 
     /**
      * 详情动作
@@ -38,24 +28,6 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
      * 发布动作
      */
     private Consumer<ShellMqttV5TopicInfo> publishAction;
-
-    /**
-     * 设置订阅动作
-     *
-     * @param action 动作
-     */
-    public void setSubscribeAction(Consumer<ShellMqttV5TopicInfo> action) {
-        this.subscribeAction = action;
-    }
-
-    /**
-     * 设置取消订阅动作
-     *
-     * @param action 动作
-     */
-    public void setUnsubscribeAction(Consumer<ShellMqttV5TopicInfo> action) {
-        this.unsubscribeAction = action;
-    }
 
     /**
      * 设置详情动作
@@ -94,11 +66,6 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
         private final FXHBox content = new FXHBox();
 
         /**
-         * 订阅/取消订阅按钮
-         */
-        private final FXButton subscribeButton = new FXButton();
-
-        /**
          * 详情按钮
          */
         private final FXButton detailButton = new FXButton();
@@ -115,21 +82,6 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
             this.content.setSpacing(6);
             this.content.addClass("mqttv5-topic-actions");
             this.content.setMinWidth(Region.USE_PREF_SIZE);
-
-            this.initButton(this.subscribeButton);
-            this.subscribeButton.setOnAction(event -> {
-                ShellMqttV5TopicInfo item = this.getTableItem();
-                if (item == null) {
-                    return;
-                }
-                if (item.isSubscribed()) {
-                    if (ShellMqttV5TopicActionTableColumn.this.unsubscribeAction != null) {
-                        ShellMqttV5TopicActionTableColumn.this.unsubscribeAction.accept(item);
-                    }
-                } else if (ShellMqttV5TopicActionTableColumn.this.subscribeAction != null) {
-                    ShellMqttV5TopicActionTableColumn.this.subscribeAction.accept(item);
-                }
-            });
 
             this.initButton(this.detailButton);
             this.detailButton.setText(ShellI18nHelper.mqttv5TopicsDetail());
@@ -149,7 +101,7 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
                 }
             });
 
-            this.content.addChild(this.subscribeButton, this.detailButton, this.publishButton);
+            this.content.addChild(this.detailButton, this.publishButton);
             this.setLineHeight(38);
         }
 
@@ -173,8 +125,6 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
                 super.setGraphic(null);
                 return;
             }
-            this.subscribeButton.setText(item.isSubscribed() ? ShellI18nHelper.mqttv5Unsubscribe()
-                    : ShellI18nHelper.mqttv5Subscribe());
             super.setGraphic(this.content);
             this.initLineHeight();
         }

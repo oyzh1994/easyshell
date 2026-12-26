@@ -21,11 +21,6 @@ import java.util.List;
 public class ShellMqttV5SubscriptionsTreeItem extends ShellMqttV5TreeItem<ShellMqttV5SubscriptionsTreeItemValue> {
 
     /**
-     * 订阅数量
-     */
-    private int subscriptionCount;
-
-    /**
      * 构造订阅分类节点
      *
      * @param treeView 树视图
@@ -35,28 +30,6 @@ public class ShellMqttV5SubscriptionsTreeItem extends ShellMqttV5TreeItem<ShellM
         super.setFilterable(false);
         super.setSortable(false);
         this.setValue(new ShellMqttV5SubscriptionsTreeItemValue(this));
-        this.calCount();
-    }
-
-    /**
-     * 计算订阅数量
-     */
-    public void calCount() {
-        try {
-            this.subscriptionCount = this.client() == null ? 0 : this.client().getSubscriptions().size();
-        } catch (Exception ex) {
-            this.subscriptionCount = 0;
-        }
-        this.refresh();
-    }
-
-    /**
-     * 获取订阅数量
-     *
-     * @return 订阅数量
-     */
-    public int getSubscriptionCount() {
-        return this.subscriptionCount;
     }
 
     @Override
@@ -78,7 +51,7 @@ public class ShellMqttV5SubscriptionsTreeItem extends ShellMqttV5TreeItem<ShellM
         MenuItem add = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5SubAdd(),
                 new AddSVGGlyph(), this::addSubscription);
         items.add(add);
-        FXMenuItem refresh = MenuItemHelper.refreshData(this::calCount);
+        FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().reloadAllAsync());
         items.add(refresh);
         return items;
     }

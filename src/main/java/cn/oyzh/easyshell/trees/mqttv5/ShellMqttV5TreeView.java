@@ -1,18 +1,13 @@
 package cn.oyzh.easyshell.trees.mqttv5;
 
-import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
-
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5ClientListener;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
 import cn.oyzh.easyshell.trees.mqttv5.root.ShellMqttV5RootTreeItem;
-import cn.oyzh.easyshell.trees.mqttv5.topics.ShellMqttV5TopicsTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
@@ -46,23 +41,12 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
     private ShellMqttV5TabPane tabPane;
 
     /**
-     * 客户端监听器
-     */
-    private final ShellMqttV5ClientListener clientListener = new ClientListener();
-
-    /**
      * 设置MQTT v5客户端
      *
      * @param client 客户端
      */
     public void client(ShellMqttV5Client client) {
-        if (this.client != null) {
-            this.client.removeListener(this.clientListener);
-        }
         this.client = client;
-        if (client != null) {
-            client.addListener(this.clientListener);
-        }
         FXUtil.runWait(() -> {
             if (!(super.root() instanceof ShellMqttV5RootTreeItem)) {
                 this.setRoot(new ShellMqttV5RootTreeItem(this));
@@ -288,7 +272,6 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
         if (adapter == null) {
             return;
         }
-        this.refreshSubscriptionsNode();
         MessageBox.okToast(ShellI18nHelper.mqttv5OperationSuccess(), this.getWindow());
     }
 
@@ -311,7 +294,6 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
                     this.client.unsubscribe(topic);
                     FXUtil.runLater(() -> MessageBox.okToast(ShellI18nHelper.mqttv5Unsubscribed() + ": " + topic, this.getWindow()));
                 }
-                this.refreshSubscriptionsNode();
             } catch (Exception ex) {
                 FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
@@ -339,73 +321,5 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
                 FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
         });
-    }
-
-    /**
-     * 刷新订阅分类节点
-     */
-    private void refreshSubscriptionsNode() {
-        FXUtil.runWait(() -> {
-            ShellMqttV5RootTreeItem root = this.root();
-            if (root != null) {
-                if (root.getSubscriptionsChild() != null) {
-                    root.getSubscriptionsChild().calCount();
-                }
-                if (root.getTopicsChild() != null) {
-                    root.getTopicsChild().calCount();
-                }
-            }
-        });
-    }
-
-    @Override
-    public void destroy() {
-        if (this.client != null) {
-            this.client.removeListener(this.clientListener);
-        }
-        super.destroy();
-    }
-
-    /**
-     * 客户端监听器
-     */
-    private class ClientListener implements ShellMqttV5ClientListener {
-
-        @Override
-        public void onMessage(ShellMqttV5Message message) {
-            if (message == null) {
-                return;
-            }
-            String topic = message.getTopic();
-            if (ShellMqttV5Util.isSystemTopic(topic)) {
-                return;
-            }
-            if (topic == null) {
-                return;
-            }
-            FXUtil.runLater(() -> {
-                ShellMqttV5RootTreeItem root = ShellMqttV5TreeView.this.root();
-                if (root == null) {
-                    return;
-                }
-                ShellMqttV5TopicsTreeItem topicsItem = root.getTopicsChild();
-                if (topicsItem != null) {
-                    topicsItem.calCount();
-                }
-            });
-        }
-
-        @Override
-        public void onSubscriptionsChanged() {
-            FXUtil.runLater(() -> {
-                ShellMqttV5RootTreeItem root = ShellMqttV5TreeView.this.root();
-                if (root != null && root.getSubscriptionsChild() != null) {
-                    root.getSubscriptionsChild().calCount();
-                }
-                if (root != null && root.getTopicsChild() != null) {
-                    root.getTopicsChild().calCount();
-                }
-            });
-        }
     }
 }

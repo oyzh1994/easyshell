@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.trees.mqttv5.server;
 
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public class ShellMqttV5ServerTreeItem extends ShellMqttV5TreeItem<ShellMqttV5Se
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>(2);
-        MenuItem open = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5OpenServer(), new OpenSVGGlyph(), this::onPrimaryDoubleClick);
+        MenuItem open = MenuItemHelper.menuItem(I18nHelper.openServer(), new OpenSVGGlyph(), this::onPrimaryDoubleClick);
         items.add(open);
         FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().refreshServer());
         items.add(refresh);

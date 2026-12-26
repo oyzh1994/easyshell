@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5SubscriptionActionTableColumn?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
@@ -32,16 +33,15 @@
     </FXVBox>
     <FXTableView fx:id="subTable" flexWidth="100%" flexHeight="100%" copyCellDataOnDoubleClicked="false">
         <columns>
-            <FXTableColumn valueName="topicFilter" text="%shell.mqttv5.sub.topicFilter" flexWidth="16.5%" sortable="false"/>
+            <FXTableColumn valueName="topicFilter" text="%shell.mqttv5.sub.topicFilter" flexWidth="42% - 70" sortable="false"/>
             <FXTableColumn valueName="qosText" text="%shell.mqttv5.sub.qos" flexWidth="6.5%" sortable="false"/>
             <FXTableColumn valueName="stateText" text="%shell.mqttv5.sub.state" flexWidth="6%" sortable="false"/>
             <FXTableColumn valueName="noLocalText" text="%shell.mqttv5.sub.noLocal" flexWidth="9%" sortable="false"/>
             <FXTableColumn valueName="retainAsPublishedText" text="%shell.mqttv5.sub.rap" flexWidth="11%" sortable="false"/>
             <FXTableColumn valueName="retainHandlingText" text="%shell.mqttv5.sub.retainHandling" flexWidth="15.5%" sortable="false"/>
             <FXTableColumn valueName="subscriptionIdText" text="%shell.mqttv5.sub.subId" flexWidth="10%" sortable="false"/>
-            <FXTableColumn valueName="messageCountText" text="%shell.mqttv5.sub.count" flexWidth="7%" sortable="false"/>
-            <FXTableColumn valueName="lastTimeText" text="%shell.mqttv5.sub.lastTime" flexWidth="11.5%" sortable="false"/>
-            <FXTableColumn valueName="lastPayloadPreview" text="%shell.mqttv5.msg.payload" flexWidth="7% - 12" sortable="false"/>
+            <ShellMqttV5SubscriptionActionTableColumn fx:id="actionColumn" text="%shell.mqttv5.topics.operation"
+                                                     prefWidth="70" sortable="false"/>
         </columns>
     </FXTableView>
 </FXVBox>

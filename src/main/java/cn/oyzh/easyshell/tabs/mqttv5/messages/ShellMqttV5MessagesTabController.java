@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5MessageTableView;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -49,6 +50,24 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
     private ClearableTextField searchMsg;
 
     /**
+     * QoS过滤
+     */
+    @FXML
+    private FXComboBox<String> qosFilter;
+
+    /**
+     * 方向过滤
+     */
+    @FXML
+    private FXComboBox<String> dirFilter;
+
+    /**
+     * 保留过滤
+     */
+    @FXML
+    private FXComboBox<String> retainFilter;
+
+    /**
      * 消息数量信息
      */
     @FXML
@@ -71,6 +90,30 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
         super.bindListeners();
         if (this.searchMsg != null) {
             this.searchMsg.textProperty().addListener((observable, oldValue, newValue) -> this.reload());
+        }
+        this.initFilterCombos();
+    }
+
+    /**
+     * 初始化过滤下拉框
+     */
+    private void initFilterCombos() {
+        String all = ShellI18nHelper.mqttv5FilterAll();
+        if (this.qosFilter != null) {
+            this.qosFilter.addItems(new String[]{all, "QoS 0", "QoS 1", "QoS 2"});
+            this.qosFilter.getSelectionModel().select(0);
+            this.qosFilter.selectedItemChanged((observable, oldValue, newValue) -> this.reload());
+        }
+        if (this.dirFilter != null) {
+            this.dirFilter.addItems(new String[]{all, "RX", "TX"});
+            this.dirFilter.getSelectionModel().select(0);
+            this.dirFilter.selectedItemChanged((observable, oldValue, newValue) -> this.reload());
+        }
+        if (this.retainFilter != null) {
+            this.retainFilter.addItems(new String[]{all, ShellI18nHelper.mqttv5MsgRetain(),
+                    ShellI18nHelper.mqttv5FilterNotRetain()});
+            this.retainFilter.getSelectionModel().select(0);
+            this.retainFilter.selectedItemChanged((observable, oldValue, newValue) -> this.reload());
         }
     }
 
@@ -105,17 +148,37 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
     }
 
     /**
+     * 按主题过滤消息并回填搜索框
+     *
+     * @param topic 主题
+     */
+    public void filterByTopic(String topic) {
+        if (this.qosFilter != null) {
+            this.qosFilter.getSelectionModel().select(0);
+        }
+        if (this.dirFilter != null) {
+            this.dirFilter.getSelectionModel().select(0);
+        }
+        if (this.retainFilter != null) {
+            this.retainFilter.getSelectionModel().select(0);
+        }
+        if (this.searchMsg != null) {
+            this.searchMsg.setText(topic == null ? "" : topic);
+        }
+        this.reload();
+    }
+
+    /**
      * 重新加载消息列表
      */
     public void reload() {
         if (this.client == null || this.messageTable == null) {
             return;
         }
-        String kw = this.searchKw();
         List<ShellMqttV5Message> all = this.client.getMessages();
         List<ShellMqttV5Message> filtered = new ArrayList<>();
         for (ShellMqttV5Message message : all) {
-            if (this.matches(message, kw)) {
+            if (this.matches(message)) {
                 filtered.add(message);
             }
         }
@@ -145,19 +208,42 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
     }
 
     /**
-     * 消息是否匹配关键字
+     * 消息是否匹配当前过滤条件
      *
      * @param message 消息
-     * @param kw      小写关键字
      * @return 结果
      */
-    private boolean matches(ShellMqttV5Message message, String kw) {
+    private boolean matches(ShellMqttV5Message message) {
+        int qosIndex = this.qosFilter == null ? 0 : this.qosFilter.getSelectionModel().getSelectedIndex();
+        if (qosIndex > 0 && message.getQos() != qosIndex - 1) {
+            return false;
+        }
+        int dirIndex = this.dirFilter == null ? 0 : this.dirFilter.getSelectionModel().getSelectedIndex();
+        if (dirIndex == 1 && message.isOutbound()) {
+            return false;
+        }
+        if (dirIndex == 2 && !message.isOutbound()) {
+            return false;
+        }
+        int retainIndex = this.retainFilter == null ? 0 : this.retainFilter.getSelectionModel().getSelectedIndex();
+        if (retainIndex == 1 && !message.isRetained()) {
+            return false;
+        }
+        if (retainIndex == 2 && message.isRetained()) {
+            return false;
+        }
+        String kw = this.searchKw();
         if (StringUtil.isEmpty(kw)) {
             return true;
         }
         String topic = message.getTopic() == null ? "" : message.getTopic().toLowerCase(Locale.ROOT);
         String payload = message.payloadText() == null ? "" : message.payloadText().toLowerCase(Locale.ROOT);
-        return topic.contains(kw) || payload.contains(kw);
+        if (topic.contains(kw) || payload.contains(kw)) {
+            return true;
+        }
+        // 通配符主题过滤器（含共享订阅）按 MQTT 主题匹配规则过滤
+        String filter = this.searchMsg == null ? "" : this.searchMsg.getTextTrim();
+        return ShellMqttV5Util.topicMatches(filter, message.getTopic());
     }
 
     /**
@@ -188,7 +274,7 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
         @Override
         public void onMessage(ShellMqttV5Message message) {
             FXUtil.runLater(() -> {
-                if (message != null && messageTable != null && matches(message, searchKw())) {
+                if (message != null && messageTable != null && matches(message)) {
                     messageTable.addFirst(message);
                 }
                 if (messageTable != null) {

@@ -8,7 +8,6 @@ import cn.oyzh.easyshell.tabs.mqttv5.messages.ShellMqttV5MessagesTab;
 import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerTab;
 import cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTab;
 import cn.oyzh.easyshell.tabs.mqttv5.subscriptions.ShellMqttV5SubscriptionsTab;
-import cn.oyzh.easyshell.tabs.mqttv5.topic.ShellMqttV5TopicTab;
 import cn.oyzh.easyshell.tabs.mqttv5.topics.ShellMqttV5TopicsTab;
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView;
 import cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory;
@@ -192,30 +191,7 @@ public class ShellMqttV5TabPane extends RichTabPane {
         if (this.getClient() == null || StringUtil.isBlank(topic)) {
             return;
         }
-        ShellMqttV5TopicTab tab = this.getTopicTab(topic);
-        if (tab == null) {
-            tab = new ShellMqttV5TopicTab();
-            this.addTab(tab);
-            tab.init(this.getClient(), topic, info);
-        } else if (info != null) {
-            tab.updateInfo(info);
-        }
-        this.select(tab);
-    }
-
-    /**
-     * 获取主题标签页
-     *
-     * @param topic 主题
-     * @return 标签页
-     */
-    private ShellMqttV5TopicTab getTopicTab(String topic) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMqttV5TopicTab topicTab && StringUtil.equals(topic, topicTab.topic())) {
-                return topicTab;
-            }
-        }
-        return null;
+        ShellMqttV5ViewFactory.openTopic(this.getClient(), topic, info);
     }
 
     /**
@@ -246,6 +222,15 @@ public class ShellMqttV5TabPane extends RichTabPane {
      * 打开消息标签页
      */
     public void openMessages() {
+        this.openMessages(null);
+    }
+
+    /**
+     * 打开消息标签页并回填过滤主题
+     *
+     * @param topic 过滤主题（可为空）
+     */
+    public void openMessages(String topic) {
         if (this.getClient() == null) {
             return;
         }
@@ -256,6 +241,9 @@ public class ShellMqttV5TabPane extends RichTabPane {
             tab.init(this.getClient());
         }
         this.select(tab);
+        if (StringUtil.isNotEmpty(topic)) {
+            tab.controller().filterByTopic(topic);
+        }
     }
 
     /**

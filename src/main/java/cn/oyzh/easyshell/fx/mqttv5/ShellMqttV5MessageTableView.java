@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.fx.mqttv5;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
+import javafx.scene.control.TableView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,6 +73,7 @@ public class ShellMqttV5MessageTableView extends FXTableView<ShellMqttV5Message>
     @Override
     public void initNode() {
         super.initNode();
+        this.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         this.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 ShellMqttV5Message message = this.selectedMessage();

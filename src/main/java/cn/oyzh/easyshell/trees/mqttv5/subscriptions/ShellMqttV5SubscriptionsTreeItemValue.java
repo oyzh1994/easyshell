@@ -4,7 +4,6 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.llm.ChatSVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
-import javafx.scene.paint.Color;
 
 /**
  * MQTT v5订阅分类节点值
@@ -32,17 +31,6 @@ public class ShellMqttV5SubscriptionsTreeItemValue extends RichTreeItemValue {
     @Override
     public String name() {
         return ShellI18nHelper.mqttv5SubscriptionsTitle();
-    }
-
-    @Override
-    public String extra() {
-        int count = this.item().getSubscriptionCount();
-        return count > 0 ? " (" + count + ")" : "";
-    }
-
-    @Override
-    public Color extraColor() {
-        return Color.web("#7C3AED");
     }
 
     @Override

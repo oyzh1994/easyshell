@@ -21,11 +21,6 @@ import java.util.List;
 public class ShellMqttV5TopicsTreeItem extends ShellMqttV5TreeItem<ShellMqttV5TopicsTreeItemValue> {
 
     /**
-     * 主题总数
-     */
-    private int topicCount;
-
-    /**
      * 构造主题分类节点
      *
      * @param treeView 树视图
@@ -35,28 +30,6 @@ public class ShellMqttV5TopicsTreeItem extends ShellMqttV5TreeItem<ShellMqttV5To
         super.setFilterable(false);
         super.setSortable(false);
         this.setValue(new ShellMqttV5TopicsTreeItemValue(this));
-        this.calCount();
-    }
-
-    /**
-     * 计算主题数量
-     */
-    public void calCount() {
-        try {
-            this.topicCount = this.client() == null ? 0 : this.client().getTopicList().size();
-        } catch (Exception ex) {
-            this.topicCount = 0;
-        }
-        this.refresh();
-    }
-
-    /**
-     * 获取主题总数
-     *
-     * @return 主题总数
-     */
-    public int getTopicCount() {
-        return this.topicCount;
     }
 
     @Override
@@ -77,7 +50,7 @@ public class ShellMqttV5TopicsTreeItem extends ShellMqttV5TreeItem<ShellMqttV5To
         items.add(MenuItemHelper.menuItem(ShellI18nHelper.mqttv5PublishMessage(), new SendSVGGlyph(),
                 () -> this.getTreeView().openPublish("")));
         items.add(MenuItemHelper.separator());
-        FXMenuItem refresh = MenuItemHelper.refreshData(this::calCount);
+        FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().reloadAllAsync());
         items.add(refresh);
         return items;
     }

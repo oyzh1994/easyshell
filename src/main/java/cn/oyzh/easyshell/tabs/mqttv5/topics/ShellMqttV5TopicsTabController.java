@@ -7,11 +7,11 @@ import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
 import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5TopicActionTableColumn;
+import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5TopicStateTableColumn;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
@@ -63,10 +63,10 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
     private ClearableTextField searchFilter;
 
     /**
-     * 发布按钮
+     * 状态列
      */
     @FXML
-    private FXButton publishBtn;
+    private ShellMqttV5TopicStateTableColumn stateColumn;
 
     /**
      * 操作列
@@ -99,10 +99,11 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
             this.searchFilter.textProperty().addListener((observable, oldValue, newValue) -> this.reload());
         }
         if (this.actionColumn != null) {
-            this.actionColumn.setSubscribeAction(this::subscribeTopic);
-            this.actionColumn.setUnsubscribeAction(this::unsubscribeTopic);
             this.actionColumn.setDetailAction(this::openDetail);
             this.actionColumn.setPublishAction(this::publishTopic);
+        }
+        if (this.stateColumn != null) {
+            this.stateColumn.setSubscribeAction(this::toggleSubscribe);
         }
         if (this.topicTable != null) {
             this.topicTable.setOnMouseClicked(event -> {
@@ -185,14 +186,28 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
     }
 
     /**
+     * 切换订阅状态
+     *
+     * @param selected   主题
+     * @param subscribed 是否订阅
+     */
+    private void toggleSubscribe(ShellMqttV5TopicInfo selected, boolean subscribed) {
+        if (this.client == null || selected == null || StringUtil.isEmpty(selected.getTopic())) {
+            return;
+        }
+        if (subscribed) {
+            this.subscribeTopic(selected);
+        } else {
+            this.unsubscribeTopic(selected);
+        }
+    }
+
+    /**
      * 订阅主题
      *
      * @param selected 主题
      */
     private void subscribeTopic(ShellMqttV5TopicInfo selected) {
-        if (this.client == null || selected == null || StringUtil.isEmpty(selected.getTopic())) {
-            return;
-        }
         String topic = selected.getTopic();
         BackgroundService.submit(() -> {
             try {
@@ -202,7 +217,10 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
                     MessageBox.okToast(ShellI18nHelper.mqttv5Subscribed() + ": " + topic, this.getWindow());
                 });
             } catch (Exception ex) {
-                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+                FXUtil.runLater(() -> {
+                    this.reload();
+                    MessageBox.exception(ex, this.getWindow());
+                });
             }
         });
     }
@@ -213,9 +231,6 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
      * @param selected 主题
      */
     private void unsubscribeTopic(ShellMqttV5TopicInfo selected) {
-        if (this.client == null || selected == null || StringUtil.isEmpty(selected.getTopic())) {
-            return;
-        }
         String topic = selected.getTopic();
         BackgroundService.submit(() -> {
             try {
@@ -225,7 +240,10 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
                     MessageBox.okToast(ShellI18nHelper.mqttv5Unsubscribed() + ": " + topic, this.getWindow());
                 });
             } catch (Exception ex) {
-                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+                FXUtil.runLater(() -> {
+                    this.reload();
+                    MessageBox.exception(ex, this.getWindow());
+                });
             }
         });
     }

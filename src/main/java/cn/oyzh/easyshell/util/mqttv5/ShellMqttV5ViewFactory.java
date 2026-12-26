@@ -2,7 +2,9 @@ package cn.oyzh.easyshell.util.mqttv5;
 
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5PublishController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5SubscriptionController;
+import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5TopicController;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
+import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -62,6 +64,31 @@ public final class ShellMqttV5ViewFactory {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
             return null;
+        }
+    }
+
+    /**
+     * 打开主题详情独立窗口
+     *
+     * @param client 客户端
+     * @param topic  主题
+     * @param info   主题信息
+     */
+    public static void openTopic(ShellMqttV5Client client, String topic, ShellMqttV5TopicInfo info) {
+        if (client == null) {
+            return;
+        }
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellMqttV5TopicController.class);
+            adapter.setProp("client", client);
+            adapter.setProp("topic", topic == null ? "" : topic);
+            if (info != null) {
+                adapter.setProp("info", info);
+            }
+            adapter.showAndWait();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
 

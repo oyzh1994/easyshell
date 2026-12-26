@@ -4,12 +4,14 @@ import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectControll
 import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5PublishController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5SubscriptionController;
+import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5TopicController;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabController;
 import cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.messages.ShellMqttV5MessagesTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5MonitorTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerInfoTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.subscriptions.ShellMqttV5SubscriptionsTabController;
-import cn.oyzh.easyshell.tabs.mqttv5.topic.ShellMqttV5TopicTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.topics.ShellMqttV5TopicsTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.ext.FXMLResult;
@@ -73,13 +75,13 @@ public class ShellMqttV5FxmlTest {
     @Test
     public void topicsTabLoads() throws Throwable {
         verify("/tabs/mqttv5/topics/shellMqttV5TopicsTab.fxml", ShellMqttV5TopicsTabController.class,
-                "searchFilter", "publishBtn", "actionColumn", "topicTable", "infoLabel");
+                "searchFilter", "stateColumn", "actionColumn", "topicTable", "infoLabel");
     }
 
     @Test
-    public void topicTabLoads() throws Throwable {
-        verify("/tabs/mqttv5/topic/shellMqttV5TopicTab.fxml", ShellMqttV5TopicTabController.class,
-                "topicTitle", "stateChip", "retainChip", "countChip", "payloadTime", "propertiesLabel",
+    public void topicWindowLoads() throws Throwable {
+        verify("/fxml/mqttv5/shellMqttV5Topic.fxml", ShellMqttV5TopicController.class,
+                "root", "topicTitle", "stateChip", "retainChip", "countChip", "payloadTime", "propertiesLabel",
                 "payloadArea", "historyTable");
     }
 
@@ -93,24 +95,31 @@ public class ShellMqttV5FxmlTest {
     @Test
     public void subscriptionsTabLoads() throws Throwable {
         verify("/tabs/mqttv5/subscriptions/shellMqttV5SubscriptionsTab.fxml", ShellMqttV5SubscriptionsTabController.class,
-                "searchFilter", "subTable", "infoLabel");
+                "searchFilter", "actionColumn", "subTable", "infoLabel");
     }
 
     @Test
     public void serverTabLoads() throws Throwable {
         verify("/tabs/mqttv5/server/shellMqttV5ServerTab.fxml", ShellMqttV5ServerTabController.class,
-                "endpoint", "clientId", "state", "connectedAt", "version", "uptime", "updatedAt", "emptyLabel",
-                "sessionPresent", "cleanStart", "sessionExpiry", "keepAlive", "maxQos", "retainAvailable",
-                "wildcardAvailable", "subIdAvailable", "sharedAvailable", "receiveMaximum", "maxPacketSize",
-                "topicAliasMax", "receivedCount", "publishedCount", "subscriptionCount", "onlineClients",
-                "clientsTotal", "brokerSubscriptions", "retainedMessages", "messagesSent", "messagesReceived",
-                "bytesSent", "bytesReceived", "inflight", "dropped");
+                "refreshBtn", "updatedLabel", "emptyLabel", "tabPane", "monitorController", "infoController");
+    }
+
+    @Test
+    public void serverMonitorTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/server/shellMqttV5MonitorTab.fxml", ShellMqttV5MonitorTabController.class,
+                "clientChart", "messageChart", "trafficChart", "subscriptionChart");
+    }
+
+    @Test
+    public void serverInfoTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/server/shellMqttV5ServerInfoTab.fxml", ShellMqttV5ServerInfoTabController.class,
+                "infoTable");
     }
 
     @Test
     public void messagesTabLoads() throws Throwable {
         verify("/tabs/mqttv5/messages/shellMqttV5MessagesTab.fxml", ShellMqttV5MessagesTabController.class,
-                "searchMsg", "infoLabel", "messageTable");
+                "searchMsg", "qosFilter", "dirFilter", "retainFilter", "infoLabel", "messageTable");
     }
 
     @Test

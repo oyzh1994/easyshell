@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.tabs.mqttv5.subscriptions;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5ClientListener;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
+import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5SubscriptionActionTableColumn;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
@@ -54,6 +55,12 @@ public class ShellMqttV5SubscriptionsTabController extends RichTabController {
     private ClearableTextField searchFilter;
 
     /**
+     * 操作列
+     */
+    @FXML
+    private ShellMqttV5SubscriptionActionTableColumn actionColumn;
+
+    /**
      * 订阅表格
      */
     @FXML
@@ -76,6 +83,9 @@ public class ShellMqttV5SubscriptionsTabController extends RichTabController {
         super.bindListeners();
         if (this.searchFilter != null) {
             this.searchFilter.textProperty().addListener((observable, oldValue, newValue) -> this.reload());
+        }
+        if (this.actionColumn != null) {
+            this.actionColumn.setViewAction(this::viewMessages);
         }
         if (this.subTable != null) {
             this.subTable.setOnMouseClicked(event -> {
@@ -187,6 +197,20 @@ public class ShellMqttV5SubscriptionsTabController extends RichTabController {
                 FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
         });
+    }
+
+    /**
+     * 查看订阅主题的消息
+     *
+     * @param selected 订阅
+     */
+    private void viewMessages(ShellMqttV5Subscription selected) {
+        if (this.client == null || selected == null || StringUtil.isEmpty(selected.getTopicFilter())) {
+            return;
+        }
+        if (this.getTab() != null && this.getTab().getTabPane() instanceof ShellMqttV5TabPane tabPane) {
+            tabPane.openMessages(selected.getTopicFilter());
+        }
     }
 
     /**

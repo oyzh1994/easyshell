@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util;
 
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nResourceBundle;
 
 import java.util.Locale;
@@ -9732,6 +9733,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取查看文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5View() {
+        return text("shell.mqttv5.action.view");
+    }
+
+    /**
      * 获取MQTT v5消息分类文案
      *
      * @return 结果字符串
@@ -9746,7 +9756,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String mqttv5ServerTitle() {
-        return text("shell.mqttv5.root.broker");
+        return I18nHelper.server();
     }
 
     /**
@@ -9755,7 +9765,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String mqttv5OpenServer() {
-        return text("shell.mqttv5.action.openBroker");
+        return I18nHelper.openServer();
     }
 
     /**
@@ -9854,7 +9864,7 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String mqttv5TabServer() {
-        return text("shell.mqttv5.tab.broker");
+        return I18nHelper.server();
     }
 
     /**
@@ -9873,6 +9883,33 @@ public class ShellI18nHelper {
      */
     public static String mqttv5NotSubscribed() {
         return text("shell.mqttv5.topic.notSubscribed");
+    }
+
+    /**
+     * 获取全部筛选项文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5FilterAll() {
+        return text("shell.mqttv5.filter.all");
+    }
+
+    /**
+     * 获取保留文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5MsgRetain() {
+        return text("shell.mqttv5.msg.retain");
+    }
+
+    /**
+     * 获取不保留文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5FilterNotRetain() {
+        return text("shell.mqttv5.filter.notRetain");
     }
 
     /**
