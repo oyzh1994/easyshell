@@ -238,6 +238,9 @@ public class ShellMqttV5Client implements ShellBaseClient {
             this.client = newClient;
             IMqttToken token = newClient.connect(options);
             token.waitForCompletion(Math.max(timeout, 1000));
+            // 采集连接握手报文
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNECT, true, 0, null, 0);
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNACK, false, 0, null, 0);
             // 记录会话与 CONNACK 协商信息
             this.sessionInfo = this.buildSessionInfo(clientId, uri, token, options);
             int connectTimeout = Math.max(this.shellConnect.connectTimeOutMs(), 1000);
@@ -305,6 +308,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             try {
                 if (current.isConnected()) {
                     current.disconnect().waitForCompletion(Math.min(this.executeTimeout(), 3000));
+                    this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_DISCONNECT, true, 0, null, 0);
                 }
             } catch (Exception ex) {
                 JulLog.warn("mqttv5 disconnect error", ex);
@@ -719,18 +723,23 @@ public class ShellMqttV5Client implements ShellBaseClient {
         try {
             IMqttToken token = current.subscribe(new MqttSubscription[]{mqttSub}, null, null, props);
             token.waitForCompletion(this.executeTimeout());
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_SUBSCRIBE, true,
+                    token.getMessageId(), subscription.getTopicFilter(), subscription.getQos());
             int[] reasonCodes = token.getReasonCodes();
             if (reasonCodes == null || reasonCodes.length == 0) {
                 reasonCodes = token.getGrantedQos();
             }
             int grantedQos = subscription.getQos();
+            int subackQos = grantedQos;
             if (reasonCodes != null && reasonCodes.length > 0) {
-                int code = reasonCodes[0];
-                if (code >= 0x80) {
-                    throw new ShellException("Subscribe failed: " + ShellMqttV5Util.reasonCodeText(code));
-                }
-                grantedQos = code;
+                subackQos = reasonCodes[0];
             }
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_SUBACK, false,
+                    token.getMessageId(), subscription.getTopicFilter(), subackQos);
+            if (reasonCodes != null && reasonCodes.length > 0 && subackQos >= 0x80) {
+                throw new ShellException("Subscribe failed: " + ShellMqttV5Util.reasonCodeText(subackQos));
+            }
+            grantedQos = subackQos;
             subscription.setGrantedQos(grantedQos);
             subscription.setActive(true);
             subscription.setUpdatedAt(System.currentTimeMillis());
@@ -758,6 +767,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
         try {
             IMqttToken token = current.unsubscribe(topicFilter);
             token.waitForCompletion(this.executeTimeout());
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_UNSUBSCRIBE, true, token.getMessageId(), topicFilter, 0);
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_UNSUBACK, false, token.getMessageId(), topicFilter, 0);
             synchronized (this.subscriptionLock) {
                 this.subscriptions.remove(topicFilter);
             }
@@ -935,6 +946,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             this.publishedCount.incrementAndGet();
             this.recordMessage(outbound);
             this.notifyMessage(outbound);
+            this.recordPublishAckPackets(outbound.getPacketId(), request.getQos(), true);
             return outbound;
         } catch (MqttException ex) {
             throw new ShellException(this.errorMessage(ex), ex);
@@ -1002,6 +1014,55 @@ public class ShellMqttV5Client implements ShellBaseClient {
     }
 
     /**
+     * 记录控制报文（只进入全局消息流，不参与主题/订阅统计）
+     *
+     * @param packetType 报文类型
+     * @param outbound   是否客户端发出（true=TX）
+     * @param packetId   报文标识
+     * @param topic      主题（可为空）
+     * @param qos        QoS
+     * @return 报文记录
+     */
+    private ShellMqttV5Message recordControlPacket(String packetType, boolean outbound, int packetId, String topic, int qos) {
+        ShellMqttV5Message message = new ShellMqttV5Message();
+        message.setId(this.messageSeq.incrementAndGet());
+        message.setPacketType(packetType);
+        message.setOutbound(outbound);
+        message.setPacketId(packetId);
+        message.setTopic(topic == null ? "" : topic);
+        message.setQos(qos);
+        message.setPayload(new byte[0]);
+        message.setTimestamp(System.currentTimeMillis());
+        synchronized (this.historyLock) {
+            this.globalMessages.addLast(message);
+            while (this.globalMessages.size() > MAX_GLOBAL_MESSAGES) {
+                this.globalMessages.removeFirst();
+            }
+        }
+        this.notifyMessage(message);
+        return message;
+    }
+
+    /**
+     * 记录发布消息对应的确认报文（根据QoS与方向按协议时序补充）
+     *
+     * @param packetId 报文标识
+     * @param qos      QoS
+     * @param outbound 是否为客户端发出的PUBLISH
+     */
+    private void recordPublishAckPackets(int packetId, int qos, boolean outbound) {
+        if (qos == 1) {
+            // QoS 1：接收方回复 PUBACK
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBACK, !outbound, packetId, null, 0);
+        } else if (qos == 2) {
+            // QoS 2：PUBREC -> PUBREL -> PUBCOMP，发送方与接收方方向相反
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBREC, !outbound, packetId, null, 0);
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBREL, outbound, packetId, null, 0);
+            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBCOMP, !outbound, packetId, null, 0);
+        }
+    }
+
+    /**
      * 处理接收消息
      *
      * @param topic   主题
@@ -1062,6 +1123,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             }
         }
         this.notifyMessage(msg);
+        this.recordPublishAckPackets(msg.getPacketId(), msg.getQos(), false);
         if (changed) {
             this.notifySubscriptionsChanged();
         }
@@ -1336,6 +1398,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
             if (!reconnect) {
                 return;
             }
+            ShellMqttV5Client.this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNECT, true, 0, null, 0);
+            ShellMqttV5Client.this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNACK, false, 0, null, 0);
             JulLog.info("mqttv5 client reconnected, serverURI: {}", serverURI);
             ThreadUtil.start(() -> {
                 try {
@@ -1359,7 +1423,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
 
         @Override
         public void authPacketArrived(int reasonCode, MqttProperties properties) {
-            // 未启用增强认证，忽略
+            ShellMqttV5Client.this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_AUTH, false, 0, null, 0);
         }
     }
 

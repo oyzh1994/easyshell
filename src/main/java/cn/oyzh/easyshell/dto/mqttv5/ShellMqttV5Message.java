@@ -31,17 +31,88 @@ public class ShellMqttV5Message {
     public static final int PAYLOAD_FORMAT_UTF8 = 1;
 
     /**
+     * 报文类型：CONNECT
+     */
+    public static final String PACKET_TYPE_CONNECT = "CONNECT";
+
+    /**
+     * 报文类型：CONNACK
+     */
+    public static final String PACKET_TYPE_CONNACK = "CONNACK";
+
+    /**
      * 报文类型：PUBLISH
      */
     public static final String PACKET_TYPE_PUBLISH = "PUBLISH";
 
     /**
+     * 报文类型：PUBACK
+     */
+    public static final String PACKET_TYPE_PUBACK = "PUBACK";
+
+    /**
+     * 报文类型：PUBREC
+     */
+    public static final String PACKET_TYPE_PUBREC = "PUBREC";
+
+    /**
+     * 报文类型：PUBREL
+     */
+    public static final String PACKET_TYPE_PUBREL = "PUBREL";
+
+    /**
+     * 报文类型：PUBCOMP
+     */
+    public static final String PACKET_TYPE_PUBCOMP = "PUBCOMP";
+
+    /**
+     * 报文类型：SUBSCRIBE
+     */
+    public static final String PACKET_TYPE_SUBSCRIBE = "SUBSCRIBE";
+
+    /**
+     * 报文类型：SUBACK
+     */
+    public static final String PACKET_TYPE_SUBACK = "SUBACK";
+
+    /**
+     * 报文类型：UNSUBSCRIBE
+     */
+    public static final String PACKET_TYPE_UNSUBSCRIBE = "UNSUBSCRIBE";
+
+    /**
+     * 报文类型：UNSUBACK
+     */
+    public static final String PACKET_TYPE_UNSUBACK = "UNSUBACK";
+
+    /**
+     * 报文类型：PINGREQ
+     */
+    public static final String PACKET_TYPE_PINGREQ = "PINGREQ";
+
+    /**
+     * 报文类型：PINGRESP
+     */
+    public static final String PACKET_TYPE_PINGRESP = "PINGRESP";
+
+    /**
+     * 报文类型：DISCONNECT
+     */
+    public static final String PACKET_TYPE_DISCONNECT = "DISCONNECT";
+
+    /**
+     * 报文类型：AUTH
+     */
+    public static final String PACKET_TYPE_AUTH = "AUTH";
+
+    /**
      * MQTT v5 控制报文类型（CONNECT~AUTH，固定15种）
      */
     public static final String[] PACKET_TYPES = {
-            "CONNECT", "CONNACK", "PUBLISH", "PUBACK", "PUBREC", "PUBREL", "PUBCOMP",
-            "SUBSCRIBE", "SUBACK", "UNSUBSCRIBE", "UNSUBACK", "PINGREQ", "PINGRESP",
-            "DISCONNECT", "AUTH"
+            PACKET_TYPE_CONNECT, PACKET_TYPE_CONNACK, PACKET_TYPE_PUBLISH, PACKET_TYPE_PUBACK,
+            PACKET_TYPE_PUBREC, PACKET_TYPE_PUBREL, PACKET_TYPE_PUBCOMP, PACKET_TYPE_SUBSCRIBE,
+            PACKET_TYPE_SUBACK, PACKET_TYPE_UNSUBSCRIBE, PACKET_TYPE_UNSUBACK, PACKET_TYPE_PINGREQ,
+            PACKET_TYPE_PINGRESP, PACKET_TYPE_DISCONNECT, PACKET_TYPE_AUTH
     };
 
     /**

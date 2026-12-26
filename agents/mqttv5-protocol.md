@@ -10,7 +10,7 @@
 - MQTT v5 连接参数：Client ID（留空自动生成）、Clean Start、Session Expiry Interval、Keep Alive、自动重连、遗嘱消息（Will：主题/报文/QoS/Retain/Will Delay）；
 - 订阅管理：新增/编辑/取消订阅/重新订阅，支持主题过滤器、QoS 0/1/2、No Local、Retain As Published、Retain Handling 0/1/2、Subscription Identifier、共享订阅 `$share/{group}/{filter}`；列表展示主题过滤器、QoS、状态、No Local、Retain As Published、Retain Handling、订阅标识符与“操作”列（查看：跳转消息页并回填该主题过滤器过滤消息；发布：合法发布主题时固定主题，含通配符时预填可编辑）；
 - 发布：主题（不含通配符）、QoS、Retain、Payload Format Indicator、Content Type、Response Topic、Correlation Data、Message Expiry Interval、User Properties、负载格式（Plain/JSON/Hex/Base64）与字节数统计；
-- 消息流：实时展示消息（时间、方向、类型、主题、QoS、Retain、负载预览、大小），支持关键字/主题过滤器（含通配符与共享订阅）及类型/QoS/方向/保留过滤（类型下拉固定为 MQTT v5 的15种控制报文类型 CONNECT~AUTH）、发布消息（自由输入主题）、刷新、清空；选中消息后在下方负载区展示时间、v5 属性与格式化负载；
+- 消息流：实时展示报文（时间、方向、类型、主题、QoS、Retain、负载预览、大小）；客户端埋点采集 PUBLISH 与 CONNECT/CONNACK、SUBSCRIBE/SUBACK、UNSUBSCRIBE/UNSUBACK、PUBACK、PUBREC/PUBREL/PUBCOMP、DISCONNECT、AUTH 等控制报文（控制报文只进入全局消息流，不参与主题/订阅统计；心跳 PINGREQ/PINGRESP 由 Paho 内部维持，暂不采集）；支持关键字/主题过滤器（含通配符与共享订阅）及类型/QoS/方向/保留过滤（类型下拉固定为 MQTT v5 的15种控制报文类型 CONNECT~AUTH）、发布消息（自由输入主题）、刷新、清空；选中消息后在下方负载区展示时间、v5 属性与格式化负载；
 - 主题列表：与订阅管理一致的平铺列表，展示主题、订阅状态开关（逐行切换订阅/取消订阅）、保留状态、消息计数、最后消息时间与负载预览；行内“操作”列提供查看（跳转消息页并按该主题过滤）与发布（固定当前主题不可修改），工具栏提供搜索过滤与刷新；
 - 会话/连接详情：展示 CONNACK 协商结果（Session Present、Assigned Client Identifier、Server Keep Alive、Receive Maximum、Maximum QoS、Retain Available、Maximum Packet Size、Topic Alias Maximum、Wildcard/Subscription Identifier/Shared Subscription Available、Response Information、Server Reference 等）；
 - Broker 概览：订阅 `$SYS/#` 解析通用统计（客户端数、订阅数、保留消息数、收发消息数、字节数、Uptime、版本），未知 `$SYS` 键作为扩展项展示（兼容 Mosquitto/EMQX/HiveMQ）；
@@ -100,6 +100,7 @@ cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory
 - 连接状态：`NOT_INITIALIZED → CONNECTING → CONNECTED / FAILED → CLOSED`，网络断开回调置 `INTERRUPTED`（自动重连成功后恢复 `CONNECTED` 并重新订阅）；
 - 订阅恢复：自动重连（`cleanStart=false` 且会话存在）或手动重连后重新下发当前激活订阅；重连后 Broker 保留了会话则保留原订阅记录统计；
 - 消息历史：客户端仅保留有界内存（每个主题最多 200 条，全局消息流最多 2000 条，可配置常量），超出丢弃最旧消息，避免长时间订阅 `#` 导致内存膨胀；
+- 控制报文采集：客户端埋点按操作与 QoS 时序补充控制报文记录（CONNECT/CONNACK 连接与重连、SUBSCRIBE/SUBACK、UNSUBSCRIBE/UNSUBACK、PUBACK、QoS2 的 PUBREC/PUBREL/PUBCOMP、DISCONNECT、AUTH），记录仅进入 `globalMessages` 并通知监听器，不写入 `topicMessages`/主题统计/订阅统计；Paho 内部维持的心跳 PINGREQ/PINGRESP 与重传报文不采集；
 - 线程模型：Paho 回调线程内只做 DTO 转换并分发监听器；UI 订阅者在 `FXUtil.runLater` 中更新界面，网络操作使用后台线程 + `StageManager.showMask`；
 - 连接参数 extras 键（`ShellMqttV5Options`）：`mqttv5ClientId`、`mqttv5CleanStart`、`mqttv5SessionExpiry`、`mqttv5KeepAlive`、`mqttv5AutoReconnect`、`mqttv5WillEnabled`、`mqttv5WillTopic`、`mqttv5WillPayload`、`mqttv5WillQos`、`mqttv5WillRetain`、`mqttv5WillDelay`，不新增连接表字段。
 
@@ -136,6 +137,7 @@ cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory
 - 订阅：QoS 0/1/2 权限返回、通配符 `+`/`#`、No Local、Retain As Published、Retain Handling 0/1/2、Subscription Identifier、共享订阅 `$share/group/filter`、非法过滤器拒绝；
 - 发布：QoS 0/1/2、Retain 写入/清除、Payload Format/Content Type/Response Topic/Correlation Data/Message Expiry/User Properties 完整回传、空负载、二进制负载、大负载（64KB）；
 - 会话：cleanStart=false + sessionExpiry 保留订阅/离线消息、cleanStart=true 清理；
+- 控制报文：连接记录 CONNECT/CONNACK，订阅/取消订阅记录 SUBSCRIBE/SUBACK、UNSUBSCRIBE/UNSUBACK，QoS1/2 往返记录 PUBACK、PUBREC/PUBREL/PUBCOMP，断开记录 DISCONNECT，且不污染主题统计；
 - 系统：`$SYS/#` 解析 BrokerInfo、CONNACK SessionInfo、重连恢复、只读拦截、断开清理。
 
 ### 5.3 UI 与声明测试

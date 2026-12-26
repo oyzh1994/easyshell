@@ -604,6 +604,66 @@ public class ShellMqttV5ClientIntegrationTest {
         }
     }
 
+    private static boolean hasPacket(List<ShellMqttV5Message> messages, String packetType, boolean outbound) {
+        for (ShellMqttV5Message message : messages) {
+            if (packetType.equals(message.getPacketType()) && message.isOutbound() == outbound) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Test
+    public void controlPacketsRecorded() {
+        Assume.assumeTrue("MQTT 匿名端点不可达: " + host, available);
+        ShellMqttV5Client client = open(host, false, "", "");
+        String base = topic("ctrl");
+        try {
+            List<ShellMqttV5Message> messages = client.getMessages();
+            assertTrue("连接后应记录 CONNECT 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_CONNECT, true));
+            assertTrue("连接后应记录 CONNACK 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_CONNACK, false));
+
+            ShellMqttV5Subscription subscription = new ShellMqttV5Subscription();
+            subscription.setTopicFilter(base + "/#");
+            subscription.setQos(2);
+            client.subscribe(subscription);
+            messages = client.getMessages();
+            assertTrue("订阅后应记录 SUBSCRIBE 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_SUBSCRIBE, true));
+            assertTrue("订阅后应记录 SUBACK 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_SUBACK, false));
+            assertTrue("订阅确认报文不应进入主题统计", client.getTopicMessages(base + "/#").isEmpty());
+            assertFalse("订阅确认报文不应进入主题列表", client.getTopics().contains(base + "/#"));
+
+            client.publish(publishRequest(base + "/1", "q1", 1));
+            assertTrue("QoS 1 消息应收到", await(8000, () -> !inbound(client, base + "/1").isEmpty()));
+            assertTrue("QoS 1 往返应记录 PUBACK 报文",
+                    await(3000, () -> hasPacket(client.getMessages(), ShellMqttV5Message.PACKET_TYPE_PUBACK, false)
+                            && hasPacket(client.getMessages(), ShellMqttV5Message.PACKET_TYPE_PUBACK, true)));
+
+            client.publish(publishRequest(base + "/2", "q2", 2));
+            assertTrue("QoS 2 消息应收到", await(8000, () -> !inbound(client, base + "/2").isEmpty()));
+            assertTrue("QoS 2 往返应记录 PUBREC/PUBREL/PUBCOMP 报文", await(3000, () -> {
+                List<ShellMqttV5Message> all = client.getMessages();
+                return hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREC, false)
+                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREC, true)
+                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREL, true)
+                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREL, false)
+                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBCOMP, false)
+                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBCOMP, true);
+            }));
+
+            client.unsubscribe(base + "/#");
+            messages = client.getMessages();
+            assertTrue("取消订阅后应记录 UNSUBSCRIBE 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_UNSUBSCRIBE, true));
+            assertTrue("取消订阅后应记录 UNSUBACK 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_UNSUBACK, false));
+
+            client.close();
+            assertTrue("断开连接后应记录 DISCONNECT 报文",
+                    hasPacket(client.getMessages(), ShellMqttV5Message.PACKET_TYPE_DISCONNECT, true));
+        } finally {
+            client.close();
+        }
+    }
+
     @Test
     public void disconnectCallbacksAndState() {
         Assume.assumeTrue("MQTT 匿名端点不可达: " + host, available);
