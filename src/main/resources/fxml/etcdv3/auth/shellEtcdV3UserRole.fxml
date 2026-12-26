@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.easyshell.fx.etcdv3.ShellEtcdV3RoleListView?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.text.field.DisabledTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.etcdv3.auth.ShellEtcdV3UserRoleController"
+        realWidth="640" realHeight="480">
+    <FXHeaderBar/>
+    <InfoLabel text="%base.userName">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <DisabledTextField fx:id="user" realHeight="30" flexWidth="100% - 140">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </DisabledTextField>
+    <InfoLabel text="%shell.etcdv3.auth.user.rolesTip">
+        <VBox.margin>
+            <Insets left="30" top="12"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ShellEtcdV3RoleListView fx:id="roleList" flexWidth="100% - 140" realHeight="230">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </ShellEtcdV3RoleListView>
+    <FXHBox flexWidth="100%" realHeight="50">
+        <SubmitButton onAction="#saveRoles">
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="15"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>

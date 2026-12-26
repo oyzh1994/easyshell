@@ -8384,1234 +8384,1234 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取etcd标题
+     * 获取etcdv3标题
      *
      * @return 结果字符串
      */
-    public static String etcdTitle() {
-        return text("shell.etcd.title");
+    public static String etcdv3Title() {
+        return text("shell.etcdv3.title");
     }
 
     /**
-     * 获取etcd键空间
+     * 获取etcdv3键空间
      *
      * @return 结果字符串
      */
-    public static String etcdKeys() {
-        return text("shell.etcd.keys");
+    public static String etcdv3Keys() {
+        return text("shell.etcdv3.keys");
     }
 
     /**
-     * 获取etcd服务端
+     * 获取etcdv3服务端
      *
      * @return 结果字符串
      */
-    public static String etcdServer() {
-        return text("shell.etcd.server");
+    public static String etcdv3Server() {
+        return text("shell.etcdv3.server");
     }
 
     /**
-     * 获取etcd新增键标题
+     * 获取etcdv3新增键标题
      *
      * @return 结果字符串
      */
-    public static String etcdNewKeyTitle() {
-        return text("shell.etcd.newKeyTitle");
+    public static String etcdv3NewKeyTitle() {
+        return text("shell.etcdv3.newKeyTitle");
     }
 
     /**
-     * 获取etcd键名为空提示
+     * 获取etcdv3键名为空提示
      *
      * @return 结果字符串
      */
-    public static String etcdKeyEmpty() {
-        return text("shell.etcd.keyEmpty");
+    public static String etcdv3KeyEmpty() {
+        return text("shell.etcdv3.keyEmpty");
     }
 
     /**
-     * 获取etcd键路径非法提示
+     * 获取etcdv3键路径非法提示
      *
      * @return 结果字符串
      */
-    public static String etcdKeyPathInvalid() {
-        return text("shell.etcd.keyPathInvalid");
+    public static String etcdv3KeyPathInvalid() {
+        return text("shell.etcdv3.keyPathInvalid");
     }
 
     /**
-     * 获取etcd键已存在提示
-     *
-     * @param key 键
-     * @return 结果字符串
-     */
-    public static String etcdKeyExists(Object key) {
-        return text("shell.etcd.keyExists", key);
-    }
-
-    /**
-     * 获取etcd删除键确认
+     * 获取etcdv3键已存在提示
      *
      * @param key 键
      * @return 结果字符串
      */
-    public static String etcdDeleteKeyConfirm(Object key) {
-        return text("shell.etcd.deleteKeyConfirm", key);
+    public static String etcdv3KeyExists(Object key) {
+        return text("shell.etcdv3.keyExists", key);
     }
 
     /**
-     * 获取etcd删除前缀确认
+     * 获取etcdv3删除键确认
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
+    public static String etcdv3DeleteKeyConfirm(Object key) {
+        return text("shell.etcdv3.deleteKeyConfirm", key);
+    }
+
+    /**
+     * 获取etcdv3删除前缀确认
      *
      * @param prefix 前缀
      * @return 结果字符串
      */
-    public static String etcdDeletePrefixConfirm(Object prefix) {
-        return text("shell.etcd.deletePrefixConfirm", prefix);
+    public static String etcdv3DeletePrefixConfirm(Object prefix) {
+        return text("shell.etcdv3.deletePrefixConfirm", prefix);
     }
 
     /**
-     * 获取etcd删除键数量
+     * 获取etcdv3删除键数量
      *
      * @param count 数量
      * @return 结果字符串
      */
-    public static String etcdDeletedKeys(Object count) {
-        return text("shell.etcd.deletedKeys", count);
+    public static String etcdv3DeletedKeys(Object count) {
+        return text("shell.etcdv3.deletedKeys", count);
     }
 
     /**
-     * 获取etcd键不存在提示
+     * 获取etcdv3键不存在提示
      *
      * @param key 键
      * @return 结果字符串
      */
-    public static String etcdKeyNotFound(Object key) {
-        return text("shell.etcd.keyNotFound", key);
+    public static String etcdv3KeyNotFound(Object key) {
+        return text("shell.etcdv3.keyNotFound", key);
     }
 
     /**
-     * 获取etcd TTL非法提示
+     * 获取etcdv3 TTL非法提示
      *
      * @return 结果字符串
      */
-    public static String etcdTtlInvalid() {
-        return text("shell.etcd.ttlInvalid");
+    public static String etcdv3TtlInvalid() {
+        return text("shell.etcdv3.ttlInvalid");
     }
 
     /**
-     * 获取etcd修改键TTL标题
+     * 获取etcdv3修改键TTL标题
      *
      * @return 文本
      */
-    public static String etcdKeyTtlUpdateTitle() {
-        return text("shell.etcd.title.key.ttlUpdate");
+    public static String etcdv3KeyTtlUpdateTitle() {
+        return text("shell.etcdv3.title.key.ttlUpdate");
     }
 
     /**
-     * 获取etcd键TTL展示文本
+     * 获取etcdv3键TTL展示文本
      *
      * @param ttl TTL
      * @return 文本
      */
-    public static String etcdKeyTtlDisplay(Object ttl) {
-        return text("shell.etcd.key.ttlDisplay", ttl);
+    public static String etcdv3KeyTtlDisplay(Object ttl) {
+        return text("shell.etcdv3.key.ttlDisplay", ttl);
     }
 
     /**
-     * 获取etcd TTL设置为0确认提示
+     * 获取etcdv3 TTL设置为0确认提示
      *
      * @return 文本
      */
-    public static String etcdTtlExpireConfirm() {
-        return text("shell.etcd.ttl.tip1");
+    public static String etcdv3TtlExpireConfirm() {
+        return text("shell.etcdv3.ttl.tip1");
     }
 
     /**
-     * 获取etcd加载耗时
+     * 获取etcdv3加载耗时
      *
      * @param time 耗时
      * @return 结果字符串
      */
-    public static String etcdLoadTime(Object time) {
-        return text("shell.etcd.loadTime", time);
+    public static String etcdv3LoadTime(Object time) {
+        return text("shell.etcdv3.loadTime", time);
     }
 
     /**
-     * 获取etcd数据大小
+     * 获取etcdv3数据大小
      *
      * @param size 大小
      * @return 结果字符串
      */
-    public static String etcdDataSize(Object size) {
-        return text("shell.etcd.dataSize", size);
+    public static String etcdv3DataSize(Object size) {
+        return text("shell.etcdv3.dataSize", size);
     }
 
     /**
-     * 获取etcd元数据文本
+     * 获取etcdv3元数据文本
      *
      * @param label 标签
      * @param value 值
      * @return 结果字符串
      */
-    public static String etcdMeta(Object label, Object value) {
-        return text("shell.etcd.meta", label, value == null ? "—" : value);
+    public static String etcdv3Meta(Object label, Object value) {
+        return text("shell.etcdv3.meta", label, value == null ? "—" : value);
     }
 
     /**
-     * 获取etcd创建版本
+     * 获取etcdv3创建版本
      *
      * @return 结果字符串
      */
-    public static String etcdCreateRevision() {
-        return text("shell.etcd.key.createRevision");
+    public static String etcdv3CreateRevision() {
+        return text("shell.etcdv3.key.createRevision");
     }
 
     /**
-     * 获取etcd修改版本
+     * 获取etcdv3修改版本
      *
      * @return 结果字符串
      */
-    public static String etcdModRevision() {
-        return text("shell.etcd.key.modRevision");
+    public static String etcdv3ModRevision() {
+        return text("shell.etcdv3.key.modRevision");
     }
 
     /**
-     * 获取etcd键版本号
+     * 获取etcdv3键版本号
      *
      * @return 结果字符串
      */
-    public static String etcdKeyVersion() {
-        return text("shell.etcd.key.version");
+    public static String etcdv3KeyVersion() {
+        return text("shell.etcdv3.key.version");
     }
 
     /**
-     * 获取etcd键租约
+     * 获取etcdv3键租约
      *
      * @return 结果字符串
      */
-    public static String etcdKeyLease() {
-        return text("shell.etcd.key.lease");
+    public static String etcdv3KeyLease() {
+        return text("shell.etcdv3.key.lease");
     }
 
     /**
-     * 获取etcd服务端版本
+     * 获取etcdv3服务端版本
      *
      * @return 结果字符串
      */
-    public static String etcdServerVersion() {
-        return text("shell.etcd.server.version");
+    public static String etcdv3ServerVersion() {
+        return text("shell.etcdv3.server.version");
     }
 
     /**
-     * 获取etcd集群版本
+     * 获取etcdv3集群版本
      *
      * @return 结果字符串
      */
-    public static String etcdClusterVersion() {
-        return text("shell.etcd.server.clusterVersion");
+    public static String etcdv3ClusterVersion() {
+        return text("shell.etcdv3.server.clusterVersion");
     }
 
     /**
-     * 获取etcd集群id
+     * 获取etcdv3集群id
      *
      * @return 结果字符串
      */
-    public static String etcdClusterId() {
-        return text("shell.etcd.server.clusterId");
+    public static String etcdv3ClusterId() {
+        return text("shell.etcdv3.server.clusterId");
     }
 
     /**
-     * 获取etcd成员id
+     * 获取etcdv3成员id
      *
      * @return 结果字符串
      */
-    public static String etcdMemberId() {
-        return text("shell.etcd.server.memberId");
+    public static String etcdv3MemberId() {
+        return text("shell.etcdv3.server.memberId");
     }
 
     /**
-     * 获取etcd当前版本
+     * 获取etcdv3当前版本
      *
      * @return 结果字符串
      */
-    public static String etcdRevision() {
-        return text("shell.etcd.server.revision");
+    public static String etcdv3Revision() {
+        return text("shell.etcdv3.server.revision");
     }
 
     /**
-     * 获取etcd Raft任期
+     * 获取etcdv3 Raft任期
      *
      * @return 结果字符串
      */
-    public static String etcdRaftTerm() {
-        return text("shell.etcd.server.raftTerm");
+    public static String etcdv3RaftTerm() {
+        return text("shell.etcdv3.server.raftTerm");
     }
 
     /**
-     * 获取etcd Raft索引
+     * 获取etcdv3 Raft索引
      *
      * @return 结果字符串
      */
-    public static String etcdRaftIndex() {
-        return text("shell.etcd.server.raftIndex");
+    public static String etcdv3RaftIndex() {
+        return text("shell.etcdv3.server.raftIndex");
     }
 
     /**
-     * 获取etcd已应用Raft索引
+     * 获取etcdv3已应用Raft索引
      *
      * @return 结果字符串
      */
-    public static String etcdRaftAppliedIndex() {
-        return text("shell.etcd.server.raftAppliedIndex");
+    public static String etcdv3RaftAppliedIndex() {
+        return text("shell.etcdv3.server.raftAppliedIndex");
     }
 
     /**
-     * 获取etcd领导者
+     * 获取etcdv3领导者
      *
      * @return 结果字符串
      */
-    public static String etcdLeader() {
-        return text("shell.etcd.server.leader");
+    public static String etcdv3Leader() {
+        return text("shell.etcdv3.server.leader");
     }
 
     /**
-     * 获取etcd集群成员
+     * 获取etcdv3集群成员
      *
      * @return 结果字符串
      */
-    public static String etcdMembers() {
-        return text("shell.etcd.server.members");
+    public static String etcdv3Members() {
+        return text("shell.etcdv3.server.members");
     }
 
     /**
-     * 获取etcd学习者
+     * 获取etcdv3学习者
      *
      * @return 结果字符串
      */
-    public static String etcdLearner() {
-        return text("shell.etcd.server.learner");
+    public static String etcdv3Learner() {
+        return text("shell.etcdv3.server.learner");
     }
 
     /**
-     * 获取etcd数据库大小
+     * 获取etcdv3数据库大小
      *
      * @return 结果字符串
      */
-    public static String etcdDbSize() {
-        return text("shell.etcd.server.dbSize");
+    public static String etcdv3DbSize() {
+        return text("shell.etcdv3.server.dbSize");
     }
 
     /**
-     * 获取etcd数据库已用大小
+     * 获取etcdv3数据库已用大小
      *
      * @return 结果字符串
      */
-    public static String etcdDbSizeInUse() {
-        return text("shell.etcd.server.dbSizeInUse");
+    public static String etcdv3DbSizeInUse() {
+        return text("shell.etcdv3.server.dbSizeInUse");
     }
 
     /**
-     * 获取etcd认证状态
+     * 获取etcdv3认证状态
      *
      * @return 结果字符串
      */
-    public static String etcdAuthStatus() {
-        return text("shell.etcd.server.authStatus");
+    public static String etcdv3AuthStatus() {
+        return text("shell.etcdv3.server.authStatus");
     }
 
     /**
-     * 获取etcd告警数量
+     * 获取etcdv3告警数量
      *
      * @return 结果字符串
      */
-    public static String etcdAlarms() {
-        return text("shell.etcd.server.alarms");
+    public static String etcdv3Alarms() {
+        return text("shell.etcdv3.server.alarms");
     }
 
     /**
-     * 获取etcd已启用
+     * 获取etcdv3已启用
      *
      * @return 结果字符串
      */
-    public static String etcdEnabled() {
-        return text("shell.etcd.server.enabled");
+    public static String etcdv3Enabled() {
+        return text("shell.etcdv3.server.enabled");
     }
 
     /**
-     * 获取etcd未启用
+     * 获取etcdv3未启用
      *
      * @return 结果字符串
      */
-    public static String etcdDisabled() {
-        return text("shell.etcd.server.disabled");
+    public static String etcdv3Disabled() {
+        return text("shell.etcdv3.server.disabled");
     }
 
     /**
-     * 获取etcd是
+     * 获取etcdv3是
      *
      * @return 结果字符串
      */
-    public static String etcdYes() {
-        return text("shell.etcd.yes");
+    public static String etcdv3Yes() {
+        return text("shell.etcdv3.yes");
     }
 
     /**
-     * 获取etcd否
+     * 获取etcdv3否
      *
      * @return 结果字符串
      */
-    public static String etcdNo() {
-        return text("shell.etcd.no");
+    public static String etcdv3No() {
+        return text("shell.etcdv3.no");
     }
     /**
-     * 获取etcd实时监控标签
+     * 获取etcdv3实时监控标签
      *
      * @return 结果字符串
      */
-    public static String etcdServerTabMonitor() {
-        return text("shell.etcd.server.tab.monitor");
-    }
-
-    /**
-     * 获取etcd端点信息标签
-     *
-     * @return 结果字符串
-     */
-    public static String etcdServerTabInfo() {
-        return text("shell.etcd.server.tab.info");
+    public static String etcdv3ServerTabMonitor() {
+        return text("shell.etcdv3.server.tab.monitor");
     }
 
     /**
-     * 获取etcd集群成员标签
+     * 获取etcdv3端点信息标签
      *
      * @return 结果字符串
      */
-    public static String etcdServerTabCluster() {
-        return text("shell.etcd.server.tab.cluster");
+    public static String etcdv3ServerTabInfo() {
+        return text("shell.etcdv3.server.tab.info");
     }
 
     /**
-     * 获取etcd告警标签
+     * 获取etcdv3集群成员标签
      *
      * @return 结果字符串
      */
-    public static String etcdServerTabAlarms() {
-        return text("shell.etcd.server.tab.alarms");
+    public static String etcdv3ServerTabCluster() {
+        return text("shell.etcdv3.server.tab.cluster");
     }
 
     /**
-     * 获取etcd集群健康
+     * 获取etcdv3告警标签
      *
      * @return 结果字符串
      */
-    public static String etcdClusterHealth() {
-        return text("shell.etcd.server.health");
+    public static String etcdv3ServerTabAlarms() {
+        return text("shell.etcdv3.server.tab.alarms");
     }
 
     /**
-     * 获取etcd正常
+     * 获取etcdv3集群健康
      *
      * @return 结果字符串
      */
-    public static String etcdHealthy() {
-        return text("shell.etcd.server.healthy");
+    public static String etcdv3ClusterHealth() {
+        return text("shell.etcdv3.server.health");
     }
 
     /**
-     * 获取etcd告警
+     * 获取etcdv3正常
      *
      * @return 结果字符串
      */
-    public static String etcdWarning() {
-        return text("shell.etcd.server.warning");
+    public static String etcdv3Healthy() {
+        return text("shell.etcdv3.server.healthy");
     }
 
     /**
-     * 获取etcd异常
+     * 获取etcdv3告警
      *
      * @return 结果字符串
      */
-    public static String etcdUnhealthy() {
-        return text("shell.etcd.server.unhealthy");
+    public static String etcdv3Warning() {
+        return text("shell.etcdv3.server.warning");
     }
 
     /**
-     * 获取etcd数据库使用
+     * 获取etcdv3异常
      *
      * @return 结果字符串
      */
-    public static String etcdDbUsage() {
-        return text("shell.etcd.server.dbUsage");
+    public static String etcdv3Unhealthy() {
+        return text("shell.etcdv3.server.unhealthy");
     }
 
     /**
-     * 获取etcd总量文本
+     * 获取etcdv3数据库使用
      *
-     * @param total 参数
      * @return 结果字符串
      */
-    public static String etcdDbTotal(Object total) {
-        return text("shell.etcd.server.dbTotal", total);
+    public static String etcdv3DbUsage() {
+        return text("shell.etcdv3.server.dbUsage");
     }
 
     /**
-     * 获取etcd键数量文本
+     * 获取etcdv3总量文本
      *
      * @param total 参数
      * @return 结果字符串
      */
-    public static String etcdKeysTotal(Object total) {
-        return text("shell.etcd.server.keysTotal", total);
+    public static String etcdv3DbTotal(Object total) {
+        return text("shell.etcdv3.server.dbTotal", total);
     }
 
     /**
-     * 获取etcdRaft同步
+     * 获取etcdv3键数量文本
+     *
+     * @param total 参数
+     * @return 结果字符串
+     */
+    public static String etcdv3KeysTotal(Object total) {
+        return text("shell.etcdv3.server.keysTotal", total);
+    }
+
+    /**
+     * 获取etcdv3Raft同步
      *
      * @return 结果字符串
      */
-    public static String etcdRaftSync() {
-        return text("shell.etcd.server.raftSync");
+    public static String etcdv3RaftSync() {
+        return text("shell.etcdv3.server.raftSync");
     }
 
     /**
-     * 获取etcd已同步
+     * 获取etcdv3已同步
      *
      * @return 结果字符串
      */
-    public static String etcdRaftSynced() {
-        return text("shell.etcd.server.raftSynced");
+    public static String etcdv3RaftSynced() {
+        return text("shell.etcdv3.server.raftSynced");
     }
 
     /**
-     * 获取etcdRaft落后文本
+     * 获取etcdv3Raft落后文本
      *
      * @param lag 参数
      * @return 结果字符串
      */
-    public static String etcdRaftLag(Object lag) {
-        return text("shell.etcd.server.raftLag", lag);
+    public static String etcdv3RaftLag(Object lag) {
+        return text("shell.etcdv3.server.raftLag", lag);
     }
 
     /**
-     * 获取etcdRaft元数据文本
+     * 获取etcdv3Raft元数据文本
      *
      * @param term 参数
      * @param index 参数
      * @return 结果字符串
      */
-    public static String etcdRaftMeta(Object term, Object index) {
-        return text("shell.etcd.server.raftMeta", term, index);
+    public static String etcdv3RaftMeta(Object term, Object index) {
+        return text("shell.etcdv3.server.raftMeta", term, index);
     }
 
     /**
-     * 获取etcd健康信息文本
+     * 获取etcdv3健康信息文本
      *
      * @param leader 参数
      * @param members 参数
      * @return 结果字符串
      */
-    public static String etcdHealthMeta(Object leader, Object members) {
-        return text("shell.etcd.server.healthMeta", leader, members);
+    public static String etcdv3HealthMeta(Object leader, Object members) {
+        return text("shell.etcdv3.server.healthMeta", leader, members);
     }
 
     /**
-     * 获取etcd成员数量文本
+     * 获取etcdv3成员数量文本
      *
      * @param count 参数
      * @return 结果字符串
      */
-    public static String etcdMemberCount(Object count) {
-        return text("shell.etcd.server.memberCount", count);
+    public static String etcdv3MemberCount(Object count) {
+        return text("shell.etcdv3.server.memberCount", count);
     }
 
     /**
-     * 获取etcd写入吞吐
+     * 获取etcdv3写入吞吐
      *
      * @return 结果字符串
      */
-    public static String etcdWriteRate() {
-        return text("shell.etcd.server.writeRate");
+    public static String etcdv3WriteRate() {
+        return text("shell.etcdv3.server.writeRate");
     }
 
     /**
-     * 获取etcd每秒速率文本
+     * 获取etcdv3每秒速率文本
      *
      * @param rate 参数
      * @return 结果字符串
      */
-    public static String etcdPerSecond(Object rate) {
-        return text("shell.etcd.server.perSecond", rate);
+    public static String etcdv3PerSecond(Object rate) {
+        return text("shell.etcdv3.server.perSecond", rate);
     }
 
     /**
-     * 获取etcd失败文本
+     * 获取etcdv3失败文本
      *
      * @param failed 参数
      * @return 结果字符串
      */
-    public static String etcdFailedTotal(Object failed) {
-        return text("shell.etcd.server.failedTotal", failed);
+    public static String etcdv3FailedTotal(Object failed) {
+        return text("shell.etcdv3.server.failedTotal", failed);
     }
 
     /**
-     * 获取etcdWAL落盘P99
+     * 获取etcdv3WAL落盘P99
      *
      * @return 结果字符串
      */
-    public static String etcdWalFsync() {
-        return text("shell.etcd.server.walFsync");
+    public static String etcdv3WalFsync() {
+        return text("shell.etcdv3.server.walFsync");
     }
 
     /**
-     * 获取etcd提交P99文本
-     *
-     * @param value 参数
-     * @return 结果字符串
-     */
-    public static String etcdBackendCommit(Object value) {
-        return text("shell.etcd.server.backendCommit", value);
-    }
-
-    /**
-     * 获取etcd进程内存
-     *
-     * @return 结果字符串
-     */
-    public static String etcdMemory() {
-        return text("shell.etcd.server.memory");
-    }
-
-    /**
-     * 获取etcdCPU文本
+     * 获取etcdv3提交P99文本
      *
      * @param value 参数
      * @return 结果字符串
      */
-    public static String etcdCpu(Object value) {
-        return text("shell.etcd.server.cpu", value);
+    public static String etcdv3BackendCommit(Object value) {
+        return text("shell.etcdv3.server.backendCommit", value);
     }
 
     /**
-     * 获取etcdCPU标签
+     * 获取etcdv3进程内存
      *
      * @return 结果字符串
      */
-    public static String etcdCpuLabel() {
-        return text("shell.etcd.server.cpuLabel");
+    public static String etcdv3Memory() {
+        return text("shell.etcdv3.server.memory");
     }
 
     /**
-     * 获取etcd指标不可用
+     * 获取etcdv3CPU文本
+     *
+     * @param value 参数
+     * @return 结果字符串
+     */
+    public static String etcdv3Cpu(Object value) {
+        return text("shell.etcdv3.server.cpu", value);
+    }
+
+    /**
+     * 获取etcdv3CPU标签
      *
      * @return 结果字符串
      */
-    public static String etcdMetricsUnavailable() {
-        return text("shell.etcd.server.metricsUnavailable");
+    public static String etcdv3CpuLabel() {
+        return text("shell.etcdv3.server.cpuLabel");
     }
 
     /**
-     * 获取etcd端点地址
+     * 获取etcdv3指标不可用
      *
      * @return 结果字符串
      */
-    public static String etcdEndpoint() {
-        return text("shell.etcd.server.endpoint");
+    public static String etcdv3MetricsUnavailable() {
+        return text("shell.etcdv3.server.metricsUnavailable");
     }
 
     /**
-     * 获取etcd接口延迟
+     * 获取etcdv3端点地址
      *
      * @return 结果字符串
      */
-    public static String etcdStatusLatency() {
-        return text("shell.etcd.server.statusLatency");
+    public static String etcdv3Endpoint() {
+        return text("shell.etcdv3.server.endpoint");
     }
 
     /**
-     * 获取etcdRaft延迟标签
+     * 获取etcdv3接口延迟
      *
      * @return 结果字符串
      */
-    public static String etcdRaftLagLabel() {
-        return text("shell.etcd.server.raftLagLabel");
+    public static String etcdv3StatusLatency() {
+        return text("shell.etcdv3.server.statusLatency");
     }
 
     /**
-     * 获取etcdRaft延迟数量文本
+     * 获取etcdv3Raft延迟标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdv3RaftLagLabel() {
+        return text("shell.etcdv3.server.raftLagLabel");
+    }
+
+    /**
+     * 获取etcdv3Raft延迟数量文本
      *
      * @param lag 参数
      * @return 结果字符串
      */
-    public static String etcdRaftLagCount(Object lag) {
-        return text("shell.etcd.server.raftLagCount", lag);
+    public static String etcdv3RaftLagCount(Object lag) {
+        return text("shell.etcdv3.server.raftLagCount", lag);
     }
 
     /**
-     * 获取etcd无告警提示
+     * 获取etcdv3无告警提示
      *
      * @return 结果字符串
      */
-    public static String etcdAlarmsEmpty() {
-        return text("shell.etcd.server.alarmsEmpty");
+    public static String etcdv3AlarmsEmpty() {
+        return text("shell.etcdv3.server.alarmsEmpty");
     }
 
     /**
-     * 获取etcd集群汇总文本
+     * 获取etcdv3集群汇总文本
      *
      * @param members 参数
      * @param learners 参数
      * @return 结果字符串
      */
-    public static String etcdClusterSummary(Object members, Object learners) {
-        return text("shell.etcd.server.clusterSummary", members, learners);
+    public static String etcdv3ClusterSummary(Object members, Object learners) {
+        return text("shell.etcdv3.server.clusterSummary", members, learners);
     }
 
     /**
-     * 获取etcd最后更新时间文本
+     * 获取etcdv3最后更新时间文本
      *
      * @param time 参数
      * @param cost 参数
      * @return 结果字符串
      */
-    public static String etcdLastUpdated(Object time, Object cost) {
-        return text("shell.etcd.server.lastUpdated", time, cost);
+    public static String etcdv3LastUpdated(Object time, Object cost) {
+        return text("shell.etcdv3.server.lastUpdated", time, cost);
     }
 
     /**
-     * 获取etcd告警类型
+     * 获取etcdv3告警类型
      *
      * @return 结果字符串
      */
-    public static String etcdAlarmType() {
-        return text("shell.etcd.server.alarm.type");
+    public static String etcdv3AlarmType() {
+        return text("shell.etcdv3.server.alarm.type");
     }
 
     /**
-     * 获取etcd基本信息分组
+     * 获取etcdv3基本信息分组
      *
      * @return 结果字符串
      */
-    public static String etcdInfoBasic() {
-        return text("shell.etcd.server.info.basic");
+    public static String etcdv3InfoBasic() {
+        return text("shell.etcdv3.server.info.basic");
     }
 
     /**
-     * 获取etcd存储与版本分组
+     * 获取etcdv3存储与版本分组
      *
      * @return 结果字符串
      */
-    public static String etcdInfoStorage() {
-        return text("shell.etcd.server.info.storage");
+    public static String etcdv3InfoStorage() {
+        return text("shell.etcdv3.server.info.storage");
     }
 
     /**
-     * 获取etcdRaft与集群分组
+     * 获取etcdv3Raft与集群分组
      *
      * @return 结果字符串
      */
-    public static String etcdInfoRaft() {
-        return text("shell.etcd.server.info.raft");
+    public static String etcdv3InfoRaft() {
+        return text("shell.etcdv3.server.info.raft");
     }
 
     /**
-     * 获取etcd运行时指标分组
+     * 获取etcdv3运行时指标分组
      *
      * @return 结果字符串
      */
-    public static String etcdInfoRuntime() {
-        return text("shell.etcd.server.info.runtime");
+    public static String etcdv3InfoRuntime() {
+        return text("shell.etcdv3.server.info.runtime");
     }
 
     /**
-     * 获取etcd已用占比
+     * 获取etcdv3已用占比
      *
      * @return 结果字符串
      */
-    public static String etcdDbRatio() {
-        return text("shell.etcd.server.dbRatio");
+    public static String etcdv3DbRatio() {
+        return text("shell.etcdv3.server.dbRatio");
     }
 
     /**
-     * 获取etcd总大小图表名
+     * 获取etcdv3总大小图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartDbTotal() {
-        return text("shell.etcd.server.chart.dbTotal");
+    public static String etcdv3ChartDbTotal() {
+        return text("shell.etcdv3.server.chart.dbTotal");
     }
 
     /**
-     * 获取etcd已用图表名
+     * 获取etcdv3已用图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartDbUsed() {
-        return text("shell.etcd.server.chart.dbUsed");
+    public static String etcdv3ChartDbUsed() {
+        return text("shell.etcdv3.server.chart.dbUsed");
     }
 
     /**
-     * 获取etcdRevision图表名
+     * 获取etcdv3Revision图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartRevision() {
-        return text("shell.etcd.server.chart.revision");
+    public static String etcdv3ChartRevision() {
+        return text("shell.etcdv3.server.chart.revision");
     }
 
     /**
-     * 获取etcdRaft索引图表名
+     * 获取etcdv3Raft索引图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartRaftIndex() {
-        return text("shell.etcd.server.chart.raftIndex");
+    public static String etcdv3ChartRaftIndex() {
+        return text("shell.etcdv3.server.chart.raftIndex");
     }
 
     /**
-     * 获取etcd已应用索引图表名
+     * 获取etcdv3已应用索引图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartRaftApplied() {
-        return text("shell.etcd.server.chart.raftApplied");
+    public static String etcdv3ChartRaftApplied() {
+        return text("shell.etcdv3.server.chart.raftApplied");
     }
 
     /**
-     * 获取etcd已应用每秒图表名
+     * 获取etcdv3已应用每秒图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartWriteApplied() {
-        return text("shell.etcd.server.chart.writeApplied");
+    public static String etcdv3ChartWriteApplied() {
+        return text("shell.etcdv3.server.chart.writeApplied");
     }
 
     /**
-     * 获取etcd失败每秒图表名
+     * 获取etcdv3失败每秒图表名
      *
      * @return 结果字符串
      */
-    public static String etcdChartWriteFailed() {
-        return text("shell.etcd.server.chart.writeFailed");
+    public static String etcdv3ChartWriteFailed() {
+        return text("shell.etcdv3.server.chart.writeFailed");
     }
     /**
-     * 获取etcd键数量标签
+     * 获取etcdv3键数量标签
      *
      * @return 结果字符串
      */
-    public static String etcdKeyCount() {
-        return text("shell.etcd.server.keyCount");
-    }
-
-    /**
-     * 获取etcd磁盘提交延迟标签
-     *
-     * @return 结果字符串
-     */
-    public static String etcdBackendCommitLabel() {
-        return text("shell.etcd.server.backendCommitLabel");
+    public static String etcdv3KeyCount() {
+        return text("shell.etcdv3.server.keyCount");
     }
 
     /**
-     * 获取etcd查询键列表标签
+     * 获取etcdv3磁盘提交延迟标签
      *
      * @return 结果字符串
      */
-    public static String etcdQueryTabKeys() {
-        return text("shell.etcd.query.tab.keys");
+    public static String etcdv3BackendCommitLabel() {
+        return text("shell.etcdv3.server.backendCommitLabel");
     }
 
     /**
-     * 获取etcd查询租约标签
+     * 获取etcdv3查询键列表标签
      *
      * @return 结果字符串
      */
-    public static String etcdQueryTabLease() {
-        return text("shell.etcd.query.tab.lease");
+    public static String etcdv3QueryTabKeys() {
+        return text("shell.etcdv3.query.tab.keys");
     }
 
     /**
-     * 获取etcd查询值大小标签
+     * 获取etcdv3查询租约标签
      *
      * @return 结果字符串
      */
-    public static String etcdQueryValueSize() {
-        return text("shell.etcd.query.valueSize");
+    public static String etcdv3QueryTabLease() {
+        return text("shell.etcdv3.query.tab.lease");
     }
 
     /**
-     * 获取etcd查询剩余TTL标签
+     * 获取etcdv3查询值大小标签
      *
      * @return 结果字符串
      */
-    public static String etcdQueryRemainingTtl() {
-        return text("shell.etcd.query.remainingTtl");
+    public static String etcdv3QueryValueSize() {
+        return text("shell.etcdv3.query.valueSize");
     }
 
     /**
-     * 获取etcd查询授予TTL标签
+     * 获取etcdv3查询剩余TTL标签
      *
      * @return 结果字符串
      */
-    public static String etcdQueryGrantedTtl() {
-        return text("shell.etcd.query.grantedTtl");
+    public static String etcdv3QueryRemainingTtl() {
+        return text("shell.etcdv3.query.remainingTtl");
     }
 
     /**
-     * 获取etcd查询关联键标签
+     * 获取etcdv3查询授予TTL标签
      *
      * @return 结果字符串
      */
-    public static String etcdQueryLeaseKeys() {
-        return text("shell.etcd.query.lease.keys");
+    public static String etcdv3QueryGrantedTtl() {
+        return text("shell.etcdv3.query.grantedTtl");
     }
 
     /**
-     * 获取etcd查询结果页标题
+     * 获取etcdv3查询关联键标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdv3QueryLeaseKeys() {
+        return text("shell.etcdv3.query.lease.keys");
+    }
+
+    /**
+     * 获取etcdv3查询结果页标题
      *
      * @param title  标题
      * @param target 目标
      * @return 结果字符串
      */
-    public static String etcdQueryTabTitle(Object title, Object target) {
+    public static String etcdv3QueryTabTitle(Object title, Object target) {
         if (target == null || target.toString().isEmpty()) {
             return String.valueOf(title);
         }
-        return text("shell.etcd.query.tabTitle", title, target);
+        return text("shell.etcdv3.query.tabTitle", title, target);
     }
 
     /**
-     * 获取etcd用户管理树节点名称
+     * 获取etcdv3用户管理树节点名称
      *
      * @return 结果字符串
      */
-    public static String etcdAuthNode() {
-        return text("shell.etcd.auth.node");
+    public static String etcdv3AuthNode() {
+        return text("shell.etcdv3.auth.node");
     }
 
     /**
-     * 获取etcd用户管理页标题
+     * 获取etcdv3用户管理页标题
      *
      * @return 结果字符串
      */
-    public static String etcdAuthTitle() {
-        return text("shell.etcd.auth.title");
+    public static String etcdv3AuthTitle() {
+        return text("shell.etcdv3.auth.title");
     }
 
     /**
-     * 获取etcd打开用户管理菜单文案
+     * 获取etcdv3打开用户管理菜单文案
      *
      * @return 结果字符串
      */
-    public static String etcdOpenAuth() {
-        return text("shell.etcd.auth.open");
+    public static String etcdv3OpenAuth() {
+        return text("shell.etcdv3.auth.open");
     }
 
     /**
-     * 获取etcd认证状态文案
+     * 获取etcdv3认证状态文案
      *
      * @param status 状态文本
      * @return 结果字符串
      */
-    public static String etcdAuthStatus(Object status) {
-        return text("shell.etcd.auth.status", status);
+    public static String etcdv3AuthStatus(Object status) {
+        return text("shell.etcdv3.auth.status", status);
     }
 
     /**
-     * 获取etcd认证已开启文案
+     * 获取etcdv3认证已开启文案
      *
      * @return 结果字符串
      */
-    public static String etcdAuthStatusEnabled() {
-        return text("shell.etcd.auth.enabled");
+    public static String etcdv3AuthStatusEnabled() {
+        return text("shell.etcdv3.auth.enabled");
     }
 
     /**
-     * 获取etcd认证未开启文案
+     * 获取etcdv3认证未开启文案
      *
      * @return 结果字符串
      */
-    public static String etcdAuthStatusDisabled() {
-        return text("shell.etcd.auth.disabled");
+    public static String etcdv3AuthStatusDisabled() {
+        return text("shell.etcdv3.auth.disabled");
     }
 
     /**
-     * 获取etcd启用认证文案
+     * 获取etcdv3启用认证文案
      *
      * @return 结果字符串
      */
-    public static String etcdEnableAuth() {
-        return text("shell.etcd.auth.enable");
+    public static String etcdv3EnableAuth() {
+        return text("shell.etcdv3.auth.enable");
     }
 
     /**
-     * 获取etcd启用认证确认文案
+     * 获取etcdv3启用认证确认文案
      *
      * @return 结果字符串
      */
-    public static String etcdEnableAuthConfirm() {
-        return text("shell.etcd.auth.enableConfirm");
+    public static String etcdv3EnableAuthConfirm() {
+        return text("shell.etcdv3.auth.enableConfirm");
     }
 
     /**
-     * 获取etcd关闭认证文案
+     * 获取etcdv3关闭认证文案
      *
      * @return 结果字符串
      */
-    public static String etcdDisableAuth() {
-        return text("shell.etcd.auth.disable");
+    public static String etcdv3DisableAuth() {
+        return text("shell.etcdv3.auth.disable");
     }
 
     /**
-     * 获取etcd关闭认证确认文案
+     * 获取etcdv3关闭认证确认文案
      *
      * @return 结果字符串
      */
-    public static String etcdDisableAuthConfirm() {
-        return text("shell.etcd.auth.disableConfirm");
+    public static String etcdv3DisableAuthConfirm() {
+        return text("shell.etcdv3.auth.disableConfirm");
     }
 
     /**
-     * 获取etcd认证已启用提示
+     * 获取etcdv3认证已启用提示
      *
      * @return 结果字符串
      */
-    public static String etcdAuthEnabledToast() {
-        return text("shell.etcd.auth.enabledToast");
+    public static String etcdv3AuthEnabledToast() {
+        return text("shell.etcdv3.auth.enabledToast");
     }
 
     /**
-     * 获取etcd认证已关闭提示
+     * 获取etcdv3认证已关闭提示
      *
      * @return 结果字符串
      */
-    public static String etcdAuthDisabledToast() {
-        return text("shell.etcd.auth.disabledToast");
+    public static String etcdv3AuthDisabledToast() {
+        return text("shell.etcdv3.auth.disabledToast");
     }
 
     /**
-     * 获取etcd认证启用但连接未配置凭据提示
+     * 获取etcdv3认证启用但连接未配置凭据提示
      *
      * @return 结果字符串
      */
-    public static String etcdAuthNoCredentialTip() {
-        return text("shell.etcd.auth.noCredentialTip");
+    public static String etcdv3AuthNoCredentialTip() {
+        return text("shell.etcdv3.auth.noCredentialTip");
     }
 
     /**
-     * 获取etcd新增用户文案
+     * 获取etcdv3新增用户文案
      *
      * @return 结果字符串
      */
-    public static String etcdUserAddTitle() {
-        return text("shell.etcd.auth.user.add");
+    public static String etcdv3UserAddTitle() {
+        return text("shell.etcdv3.auth.user.add");
     }
 
     /**
-     * 获取etcd修改密码文案
+     * 获取etcdv3修改密码文案
      *
      * @return 结果字符串
      */
-    public static String etcdUserPasswordTitle() {
-        return text("shell.etcd.auth.user.password");
+    public static String etcdv3UserPasswordTitle() {
+        return text("shell.etcdv3.auth.user.password");
     }
 
     /**
-     * 获取etcd修改密码菜单文案
+     * 获取etcdv3修改密码菜单文案
      *
      * @return 结果字符串
      */
-    public static String etcdUserPassword() {
-        return text("shell.etcd.auth.user.password");
+    public static String etcdv3UserPassword() {
+        return text("shell.etcdv3.auth.user.password");
     }
 
     /**
-     * 获取etcd授予权限菜单文案
+     * 获取etcdv3授予权限菜单文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermGrant() {
-        return text("shell.etcd.auth.perm.grant");
+    public static String etcdv3PermGrant() {
+        return text("shell.etcdv3.auth.perm.grant");
     }
 
     /**
-     * 获取etcd撤销权限菜单文案
+     * 获取etcdv3撤销权限菜单文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermRevoke() {
-        return text("shell.etcd.auth.perm.revoke");
+    public static String etcdv3PermRevoke() {
+        return text("shell.etcdv3.auth.perm.revoke");
     }
 
     /**
-     * 获取etcd角色授权文案
+     * 获取etcdv3角色授权文案
      *
      * @return 结果字符串
      */
-    public static String etcdUserRolesTitle() {
-        return text("shell.etcd.auth.user.rolesTitle");
+    public static String etcdv3UserRolesTitle() {
+        return text("shell.etcdv3.auth.user.rolesTitle");
     }
 
     /**
-     * 获取etcd新增角色文案
+     * 获取etcdv3新增角色文案
      *
      * @return 结果字符串
      */
-    public static String etcdRoleAddTitle() {
-        return text("shell.etcd.auth.role.add");
+    public static String etcdv3RoleAddTitle() {
+        return text("shell.etcdv3.auth.role.add");
     }
 
     /**
-     * 获取etcd授予权限文案
+     * 获取etcdv3授予权限文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermGrantTitle() {
-        return text("shell.etcd.auth.perm.grantTitle");
+    public static String etcdv3PermGrantTitle() {
+        return text("shell.etcdv3.auth.perm.grantTitle");
     }
 
     /**
-     * 获取etcd删除用户确认文案
-     *
-     * @param user 用户名
-     * @return 结果字符串
-     */
-    public static String etcdDeleteUserConfirm(Object user) {
-        return text("shell.etcd.auth.user.deleteConfirm", user);
-    }
-
-    /**
-     * 获取etcd用户已存在文案
+     * 获取etcdv3删除用户确认文案
      *
      * @param user 用户名
      * @return 结果字符串
      */
-    public static String etcdUserExists(Object user) {
-        return text("shell.etcd.auth.user.exists", user);
+    public static String etcdv3DeleteUserConfirm(Object user) {
+        return text("shell.etcdv3.auth.user.deleteConfirm", user);
     }
 
     /**
-     * 获取etcd密码不一致文案
+     * 获取etcdv3用户已存在文案
+     *
+     * @param user 用户名
+     * @return 结果字符串
+     */
+    public static String etcdv3UserExists(Object user) {
+        return text("shell.etcdv3.auth.user.exists", user);
+    }
+
+    /**
+     * 获取etcdv3密码不一致文案
      *
      * @return 结果字符串
      */
-    public static String etcdPasswordMismatch() {
-        return text("shell.etcd.auth.passwordMismatch");
+    public static String etcdv3PasswordMismatch() {
+        return text("shell.etcdv3.auth.passwordMismatch");
     }
 
     /**
-     * 获取etcd密码已修改文案
+     * 获取etcdv3密码已修改文案
      *
      * @return 结果字符串
      */
-    public static String etcdPasswordChanged() {
-        return text("shell.etcd.auth.passwordChanged");
+    public static String etcdv3PasswordChanged() {
+        return text("shell.etcdv3.auth.passwordChanged");
     }
 
     /**
-     * 获取etcd角色已存在文案
+     * 获取etcdv3角色已存在文案
      *
      * @param role 角色名
      * @return 结果字符串
      */
-    public static String etcdRoleExists(Object role) {
-        return text("shell.etcd.auth.role.exists", role);
+    public static String etcdv3RoleExists(Object role) {
+        return text("shell.etcdv3.auth.role.exists", role);
     }
 
     /**
-     * 获取etcd删除角色确认文案
+     * 获取etcdv3删除角色确认文案
      *
      * @param role 角色名
      * @return 结果字符串
      */
-    public static String etcdDeleteRoleConfirm(Object role) {
-        return text("shell.etcd.auth.role.deleteConfirm", role);
+    public static String etcdv3DeleteRoleConfirm(Object role) {
+        return text("shell.etcdv3.auth.role.deleteConfirm", role);
     }
 
     /**
-     * 获取etcd内置root角色提示
+     * 获取etcdv3内置root角色提示
      *
      * @return 结果字符串
      */
-    public static String etcdRoleBuiltinTip() {
-        return text("shell.etcd.auth.role.builtinTip");
+    public static String etcdv3RoleBuiltinTip() {
+        return text("shell.etcdv3.auth.role.builtinTip");
     }
 
     /**
-     * 获取etcd权限键不能为空文案
+     * 获取etcdv3权限键不能为空文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermKeyEmpty() {
-        return text("shell.etcd.auth.perm.keyEmpty");
+    public static String etcdv3PermKeyEmpty() {
+        return text("shell.etcdv3.auth.perm.keyEmpty");
     }
 
     /**
-     * 获取etcd全部键权限文案
+     * 获取etcdv3全部键权限文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermAllKeys() {
-        return text("shell.etcd.auth.perm.allKeys");
+    public static String etcdv3PermAllKeys() {
+        return text("shell.etcdv3.auth.perm.allKeys");
     }
 
     /**
-     * 获取etcd单个键权限文案
+     * 获取etcdv3单个键权限文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermSingleKey() {
-        return text("shell.etcd.auth.perm.singleKey");
+    public static String etcdv3PermSingleKey() {
+        return text("shell.etcdv3.auth.perm.singleKey");
     }
 
     /**
-     * 获取etcd前缀权限文案
+     * 获取etcdv3前缀权限文案
      *
      * @param key 键前缀
      * @return 结果字符串
      */
-    public static String etcdPermPrefix(Object key) {
-        return text("shell.etcd.auth.perm.prefixText", key);
+    public static String etcdv3PermPrefix(Object key) {
+        return text("shell.etcdv3.auth.perm.prefixText", key);
     }
 
     /**
-     * 获取etcd键范围权限文案
+     * 获取etcdv3键范围权限文案
      *
      * @param key      起始键
      * @param rangeEnd 结束键
      * @return 结果字符串
      */
-    public static String etcdPermRange(Object key, Object rangeEnd) {
-        return text("shell.etcd.auth.perm.rangeText", key, rangeEnd);
+    public static String etcdv3PermRange(Object key, Object rangeEnd) {
+        return text("shell.etcdv3.auth.perm.rangeText", key, rangeEnd);
     }
 
     /**
-     * 获取etcd权限生效范围文案
+     * 获取etcdv3权限生效范围文案
      *
      * @param scope 范围文本
      * @return 结果字符串
      */
-    public static String etcdPermPreview(Object scope) {
-        return text("shell.etcd.auth.perm.preview", scope);
+    public static String etcdv3PermPreview(Object scope) {
+        return text("shell.etcdv3.auth.perm.preview", scope);
     }
 
     /**
-     * 获取etcd撤销权限确认文案
+     * 获取etcdv3撤销权限确认文案
      *
      * @param role 角色名
      * @param perm 权限描述
      * @return 结果字符串
      */
-    public static String etcdPermRevokeConfirm(Object role, Object perm) {
-        return text("shell.etcd.auth.perm.revokeConfirm", role, perm);
+    public static String etcdv3PermRevokeConfirm(Object role, Object perm) {
+        return text("shell.etcdv3.auth.perm.revokeConfirm", role, perm);
     }
 
     /**
-     * 获取etcd历史版本提示文案
+     * 获取etcdv3历史版本提示文案
      *
      * @param count     历史版本数量
      * @param compacted 是否有较早历史已被压缩
      * @return 结果字符串
      */
-    public static String etcdHistoryTip(int count, boolean compacted) {
-        return text(compacted ? "shell.etcd.history.tipCompacted" : "shell.etcd.history.tip", count);
+    public static String etcdv3HistoryTip(int count, boolean compacted) {
+        return text(compacted ? "shell.etcdv3.history.tipCompacted" : "shell.etcdv3.history.tip", count);
     }
 
     /**
@@ -9625,84 +9625,84 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取etcd键类型：所有键文案
+     * 获取etcdv3键类型：所有键文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermKeyTypeAll() {
-        return text("shell.etcd.auth.perm.keyType.all");
+    public static String etcdv3PermKeyTypeAll() {
+        return text("shell.etcdv3.auth.perm.keyType.all");
     }
 
     /**
-     * 获取etcd键类型：前缀文案
+     * 获取etcdv3键类型：前缀文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermKeyTypePrefix() {
-        return text("shell.etcd.auth.perm.keyType.prefix");
+    public static String etcdv3PermKeyTypePrefix() {
+        return text("shell.etcdv3.auth.perm.keyType.prefix");
     }
 
     /**
-     * 获取etcd键类型：精确键文案
+     * 获取etcdv3键类型：精确键文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermKeyTypeExact() {
-        return text("shell.etcd.auth.perm.keyType.exact");
+    public static String etcdv3PermKeyTypeExact() {
+        return text("shell.etcdv3.auth.perm.keyType.exact");
     }
 
     /**
-     * 获取etcd权限类型：只读文案
+     * 获取etcdv3权限类型：只读文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermTypeRead() {
-        return text("shell.etcd.auth.perm.type.read");
+    public static String etcdv3PermTypeRead() {
+        return text("shell.etcdv3.auth.perm.type.read");
     }
 
     /**
-     * 获取etcd权限类型：只写文案
+     * 获取etcdv3权限类型：只写文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermTypeWrite() {
-        return text("shell.etcd.auth.perm.type.write");
+    public static String etcdv3PermTypeWrite() {
+        return text("shell.etcdv3.auth.perm.type.write");
     }
 
     /**
-     * 获取etcd权限类型：读写文案
+     * 获取etcdv3权限类型：读写文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermTypeReadWrite() {
-        return text("shell.etcd.auth.perm.type.readwrite");
+    public static String etcdv3PermTypeReadWrite() {
+        return text("shell.etcdv3.auth.perm.type.readwrite");
     }
 
     /**
-     * 获取etcd初始权限标题文案
+     * 获取etcdv3初始权限标题文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermInitial() {
-        return text("shell.etcd.auth.perm.initial");
+    public static String etcdv3PermInitial() {
+        return text("shell.etcdv3.auth.perm.initial");
     }
 
     /**
-     * 获取etcd初始权限提示文案
+     * 获取etcdv3初始权限提示文案
      *
      * @return 结果字符串
      */
-    public static String etcdPermInitialTip() {
-        return text("shell.etcd.auth.perm.initialTip");
+    public static String etcdv3PermInitialTip() {
+        return text("shell.etcdv3.auth.perm.initialTip");
     }
 
     /**
-     * 获取etcd创建角色标题文案
+     * 获取etcdv3创建角色标题文案
      *
      * @return 结果字符串
      */
-    public static String etcdRoleCreateTitle() {
-        return text("shell.etcd.auth.role.create");
+    public static String etcdv3RoleCreateTitle() {
+        return text("shell.etcdv3.auth.role.create");
     }
 
     /**

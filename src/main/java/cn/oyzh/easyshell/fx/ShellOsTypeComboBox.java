@@ -127,7 +127,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.ORACLE);
         this.addItem(ShellPrototype.DB2);
         this.addItem(ShellPrototype.HTTP);
-        this.addItem(ShellPrototype.ETCD);
+        this.addItem(ShellPrototype.ETCDV3);
         this.addItem(ShellPrototype.MQTTV5);
         this.addItem(ShellPrototype.WSL);
         this.addItem("Alibaba Cloud");
@@ -238,8 +238,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.DB2);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.HTTP)) {
             super.select(ShellPrototype.HTTP);
-        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ETCD)) {
-            super.select(ShellPrototype.ETCD);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ETCDV3)) {
+            super.select(ShellPrototype.ETCDV3);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.MQTTV5)) {
             super.select(ShellPrototype.MQTTV5);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.WSL)) {
@@ -312,7 +312,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "oracle" -> new OracleSVGGlyph();
             case "db2" -> new DB2SVGGlyph();
             case "http" -> new HttpSVGGlyph();
-            case "etcd" -> new EtcdSVGGlyph();
+            case "etcdv3" -> new EtcdSVGGlyph();
             case "mqttv5", "mqtt" -> new MqttSVGGlyph();
             case "wsl", "ssh" -> new LinuxSVGGlyph();
             default -> new LinuxSVGGlyph();

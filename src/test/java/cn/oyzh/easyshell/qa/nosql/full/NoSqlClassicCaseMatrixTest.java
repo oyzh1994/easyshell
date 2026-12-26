@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.qa.nosql.full;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
-import cn.oyzh.easyshell.etcd.ShellEtcdClient;
-import cn.oyzh.easyshell.etcd.ShellEtcdUtil;
+import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
+import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Client;
+import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Util;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -54,7 +54,7 @@ public class NoSqlClassicCaseMatrixTest {
     private static final CoverageMatrix MATRIX = new CoverageMatrix();
 
     private static List<ShellConnect> CONNECTS;
-    private static boolean redisOk, valkeyOk, zkOk, mongoOk, etcdOk;
+    private static boolean redisOk, valkeyOk, zkOk, mongoOk, etcdv3Ok;
 
     private static final String[] SCENARIOS = {
             "redis.empty-vs-nil", "redis.setnx", "redis.binary-safe", "redis.wrongtype",
@@ -62,7 +62,7 @@ public class NoSqlClassicCaseMatrixTest {
             "zk.node-exists", "zk.not-empty", "zk.ephemeral-no-children",
             "zk.null-data", "zk.getchildren-consistency",
             "mongo.auto-id", "mongo.duplicate-key", "mongo.unicode-4byte", "mongo.nul-dbname",
-            "etcd.empty-value-vs-missing", "etcd.binary-safe", "etcd.revision-monotonic"
+            "etcdv3.empty-value-vs-missing", "etcdv3.binary-safe", "etcdv3.revision-monotonic"
     };
 
     @BeforeClass
@@ -73,12 +73,12 @@ public class NoSqlClassicCaseMatrixTest {
         valkeyOk = reachable(System.getProperty("valkey.host", "127.0.0.1:16380"));
         zkOk = reachable(System.getProperty("zk.host", "127.0.0.1:2181"));
         mongoOk = reachable(System.getProperty("mongo.host", "127.0.0.1:27017"));
-        etcdOk = reachable(System.getProperty("etcd.host", "127.0.0.1:2379"));
+        etcdv3Ok = reachable(System.getProperty("etcdv3.host", "127.0.0.1:2379"));
         if (!redisOk) skipGroup(REDIS, "Redis 端点不可达");
         if (!valkeyOk) skipGroup(VALKEY, "Valkey 端点不可达");
         if (!zkOk) skipGroup(ZK, "ZK 端点不可达");
         if (!mongoOk) skipGroup(MONGO, "Mongo 端点不可达");
-        if (!etcdOk) skipGroup(ETCD, "etcd 端点不可达");
+        if (!etcdv3Ok) skipGroup(ETCDV3, "etcdv3 端点不可达");
     }
 
     private static void skipGroup(String driver, String reason) {
@@ -133,25 +133,25 @@ public class NoSqlClassicCaseMatrixTest {
         return "qa:classic:valkey:" + suffix() + ":" + tag;
     }
 
-    private static ShellEtcdClient openEtcd() {
-        Assume.assumeTrue("etcd 不可达", etcdOk);
+    private static ShellEtcdV3Client openEtcdV3() {
+        Assume.assumeTrue("etcdv3 不可达", etcdv3Ok);
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCD);
-        connect.setName("qa-classic-etcd");
-        connect.setHost(System.getProperty("etcd.host", "127.0.0.1:2379"));
+        connect.setType(ShellPrototype.ETCDV3);
+        connect.setName("qa-classic-etcdv3");
+        connect.setHost(System.getProperty("etcdv3.host", "127.0.0.1:2379"));
         connect.setConnectTimeOut(5);
         connect.setExecuteTimeOut(10);
         connect.setReadonly(false);
-        ShellEtcdClient c = new ShellEtcdClient(connect);
+        ShellEtcdV3Client c = new ShellEtcdV3Client(connect);
         c.start(5000);
         return c;
     }
 
     private static String eprefix() {
-        return "qa-classic-etcd-" + suffix() + "/";
+        return "qa-classic-etcdv3-" + suffix() + "/";
     }
 
-    private static void eclean(ShellEtcdClient c, String prefix) {
+    private static void eclean(ShellEtcdV3Client c, String prefix) {
         try {
             if (c.isConnected()) c.deletePrefix(prefix);
         } catch (Exception ignored) {
@@ -537,19 +537,19 @@ public class NoSqlClassicCaseMatrixTest {
         }
     }
 
-    // ==================== etcd 经典案例（KV v3 API 语义） ====================
+    // ==================== etcdv3 经典案例（KV v3 API 语义） ====================
 
     /** 空值键存在但内容为空，与不存在的键语义区分。 */
     @Test
-    public void etcdEmptyValueVsMissing() throws Throwable {
-        if (!etcdOk) return;
-        ShellEtcdClient c = openEtcd();
+    public void etcdv3EmptyValueVsMissing() throws Throwable {
+        if (!etcdv3Ok) return;
+        ShellEtcdV3Client c = openEtcdV3();
         String prefix = eprefix();
         String key = prefix + "empty";
         try {
-            check(ETCD, MATRIX, "etcd.empty-value-vs-missing", "空值键应存在且长度为0，缺失键返回null", () -> {
+            check(ETCDV3, MATRIX, "etcdv3.empty-value-vs-missing", "空值键应存在且长度为0，缺失键返回null", () -> {
                 c.put(key, new byte[0], null);
-                ShellEtcdKV kv = c.get(key);
+                ShellEtcdV3KV kv = c.get(key);
                 org.junit.Assert.assertNotNull("空值键应存在", kv);
                 org.junit.Assert.assertEquals("空值长度应为 0", 0, kv.valueSize());
                 org.junit.Assert.assertNull("缺失键应返回 null", c.get(prefix + "missing"));
@@ -562,19 +562,19 @@ public class NoSqlClassicCaseMatrixTest {
 
     /** 值按原始字节保存与回读，二进制内容不得被 UTF-8 编解码破坏。 */
     @Test
-    public void etcdBinarySafe() throws Throwable {
-        if (!etcdOk) return;
-        ShellEtcdClient c = openEtcd();
+    public void etcdv3BinarySafe() throws Throwable {
+        if (!etcdv3Ok) return;
+        ShellEtcdV3Client c = openEtcdV3();
         String prefix = eprefix();
         String key = prefix + "bin";
         byte[] raw = new byte[]{0x00, 0x0d, 0x0a, 0x7f, (byte) 0x80, (byte) 0xff, (byte) 0xfe, 0x01};
         try {
-            check(ETCD, MATRIX, "etcd.binary-safe", "含\0/CRLF/非UTF-8字节的值应原样往返", () -> {
+            check(ETCDV3, MATRIX, "etcdv3.binary-safe", "含\0/CRLF/非UTF-8字节的值应原样往返", () -> {
                 c.put(key, raw, null);
-                ShellEtcdKV kv = c.get(key);
+                ShellEtcdV3KV kv = c.get(key);
                 org.junit.Assert.assertNotNull("二进制键应存在", kv);
                 org.junit.Assert.assertArrayEquals("二进制值应逐字节一致", raw, kv.getValue());
-                eq(ShellEtcdUtil.encode(raw), ShellEtcdUtil.encode(kv.getValue()), "base64 编码应一致");
+                eq(ShellEtcdV3Util.encode(raw), ShellEtcdV3Util.encode(kv.getValue()), "base64 编码应一致");
             });
         } finally {
             eclean(c, prefix);
@@ -584,27 +584,27 @@ public class NoSqlClassicCaseMatrixTest {
 
     /** 创建/修改 revision 与 version 语义：更新递增 version，删除重建重置 version 且 createRevision 前进。 */
     @Test
-    public void etcdRevisionMonotonic() throws Throwable {
-        if (!etcdOk) return;
-        ShellEtcdClient c = openEtcd();
+    public void etcdv3RevisionMonotonic() throws Throwable {
+        if (!etcdv3Ok) return;
+        ShellEtcdV3Client c = openEtcdV3();
         String prefix = eprefix();
         String key = prefix + "rev";
         try {
-            check(ETCD, MATRIX, "etcd.revision-monotonic", "创建/修改版本单调性与重建语义", () -> {
+            check(ETCDV3, MATRIX, "etcdv3.revision-monotonic", "创建/修改版本单调性与重建语义", () -> {
                 c.put(key, "v0".getBytes(StandardCharsets.UTF_8), null);
-                ShellEtcdKV first = c.get(key);
+                ShellEtcdV3KV first = c.get(key);
                 org.junit.Assert.assertNotNull("首次写入应可回读", first);
                 eq(1, first.getVersion(), "首次写入 version 应为 1");
                 eq(first.getCreateRevision(), first.getModRevision(), "首次 createRevision 与 modRevision 应相等");
                 c.put(key, "v1".getBytes(StandardCharsets.UTF_8), null);
-                ShellEtcdKV second = c.get(key);
+                ShellEtcdV3KV second = c.get(key);
                 org.junit.Assert.assertNotNull("更新后应可回读", second);
                 eq(2, second.getVersion(), "更新后 version 应递增为 2");
                 org.junit.Assert.assertTrue("更新后 modRevision 应前进", second.getModRevision() > first.getModRevision());
                 eq(first.getCreateRevision(), second.getCreateRevision(), "更新不应改变 createRevision");
                 eq(1, c.delete(key), "删除应返回 1");
                 c.put(key, "v2".getBytes(StandardCharsets.UTF_8), null);
-                ShellEtcdKV recreated = c.get(key);
+                ShellEtcdV3KV recreated = c.get(key);
                 org.junit.Assert.assertNotNull("重建后应可回读", recreated);
                 org.junit.Assert.assertTrue("重建后 createRevision 应大于旧 modRevision",
                         recreated.getCreateRevision() > second.getModRevision());

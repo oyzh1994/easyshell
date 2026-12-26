@@ -1,0 +1,118 @@
+.etcdv3-monitor-pane {
+    -fx-padding: 6 8 6 8;
+    -fx-background-color: transparent;
+}
+
+.etcdv3-metric-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+}
+
+.etcdv3-metric-card:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.etcdv3-metric-marker {
+    -fx-background-radius: 2;
+    -fx-background-color: -color-neutral-muted;
+}
+
+.etcdv3-metric-card.state-success .etcdv3-metric-marker {
+    -fx-background-color: -color-success-emphasis;
+}
+
+.etcdv3-metric-card.state-warning .etcdv3-metric-marker {
+    -fx-background-color: -color-warning-emphasis;
+}
+
+.etcdv3-metric-card.state-danger .etcdv3-metric-marker {
+    -fx-background-color: -color-danger-emphasis;
+}
+
+.etcdv3-metric-card.state-accent .etcdv3-metric-marker {
+    -fx-background-color: -color-accent-emphasis;
+}
+
+.etcdv3-metric-title {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.etcdv3-metric-value {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.etcdv3-metric-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.etcdv3-metric-gauge {
+    -fx-min-height: 3;
+    -fx-pref-height: 3;
+    -fx-max-height: 3;
+}
+
+.etcdv3-metric-gauge > .track {
+    -fx-background-color: -color-neutral-muted;
+    -fx-background-radius: 2;
+    -fx-background-insets: 0;
+}
+
+.etcdv3-metric-gauge > .bar {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-radius: 2;
+    -fx-background-insets: 0;
+    -fx-padding: 1.5;
+}
+
+.etcdv3-toolbar-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.etcdv3-info-card {
+    -fx-padding: 10 12 10 12;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+}
+
+.etcdv3-info-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.etcdv3-info-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.etcdv3-info-value {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.etcdv3-empty-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* 主窗口背景图模式：指标卡改为半透明表面，避免遮挡背景图 */
+.window-background-enabled .etcdv3-metric-card,
+.window-background-enabled .etcdv3-info-card {
+    -fx-background-color: rgba(127, 127, 127, 0.08);
+    -fx-border-color: -color-border-muted;
+}
+
+.window-background-enabled .etcdv3-metric-card:hover {
+    -fx-background-color: rgba(127, 127, 127, 0.14);
+}

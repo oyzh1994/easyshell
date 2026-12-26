@@ -1207,10 +1207,10 @@
 			]
 		},
 		{
-			"id": "etcd",
-			"name": "etcd",
+			"id": "etcdv3",
+			"name": "etcd v3",
 			"protocols": [
-				"etcd"
+				"etcdv3"
 			],
 			"tags": [
 				"standard"

@@ -1536,13 +1536,13 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
-     * 是否etcd类型
+     * 是否etcdv3类型
      *
      * @return 结果
      */
     @JSONField(serialize = false, deserialize = false)
-    public boolean isEtcdType() {
-        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.ETCD);
+    public boolean isEtcdV3Type() {
+        return StringUtil.equalsIgnoreCase(this.type, ShellPrototype.ETCDV3);
     }
 
     /**

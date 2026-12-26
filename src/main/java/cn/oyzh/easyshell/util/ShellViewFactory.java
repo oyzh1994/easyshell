@@ -84,8 +84,8 @@ import cn.oyzh.easyshell.controller.connect.vnc.ShellUpdateVNCConnectController;
 // Webdav 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController;
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
-import cn.oyzh.easyshell.controller.connect.etcd.ShellAddEtcdConnectController;
-import cn.oyzh.easyshell.controller.connect.etcd.ShellUpdateEtcdConnectController;
+import cn.oyzh.easyshell.controller.connect.etcdv3.ShellAddEtcdV3ConnectController;
+import cn.oyzh.easyshell.controller.connect.etcdv3.ShellUpdateEtcdV3ConnectController;
 import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectController;
 import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellAddZKConnectController;
@@ -454,13 +454,13 @@ public class ShellViewFactory {
     }
 
     /**
-     * 新增etcd连接
+     * 新增etcdv3连接
      *
      * @param group 分组
      */
-    public static void addEtcdConnect(ShellGroup group) {
+    public static void addEtcdV3Connect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddEtcdConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddEtcdV3ConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1125,13 +1125,13 @@ public class ShellViewFactory {
     }
 
     /**
-     * 修改etcd连接
+     * 修改etcdv3连接
      *
      * @param connect 连接
      */
-    public static void updateEtcdConnect(ShellConnect connect) {
+    public static void updateEtcdV3Connect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateEtcdConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateEtcdV3ConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

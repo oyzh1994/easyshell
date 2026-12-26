@@ -38,8 +38,8 @@
         <smbj.version>0.15.0</smbj.version>
         <jedis.version>8.1.0</jedis.version>
         <valkey.version>5.5.0</valkey.version>
-        <!-- etcd客户端（etcd 协议驱动）：取 Maven 中央仓库最新版本 -->
-        <etcd.version>0.8.8</etcd.version>
+        <!-- etcd v3 客户端（etcdv3 协议驱动）：取 Maven 中央仓库最新版本 -->
+        <etcdv3.version>0.8.8</etcdv3.version>
         <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，单 jar 自包含零运行时依赖 -->
         <mqttv5.version>1.2.5</mqttv5.version>
         <!-- netty 统一版本：jetcd 0.8.8 的 grpc-netty 1.84.0 依赖 netty 4.2.x（netty-codec-http2/netty-codec-base 4.2.16）；
@@ -579,12 +579,12 @@
             <version>${valkey.version}</version>
         </dependency>
 
-        <!-- etcd客户端（etcd 协议驱动）：官方 Java 客户端 jetcd，开发态随构建类路径，发行包由 excludes 剪掉 -->
+        <!-- etcd v3 客户端（etcdv3 协议驱动）：官方 Java 客户端 jetcd，开发态随构建类路径，发行包由 excludes 剪掉 -->
         <!-- https://mvnrepository.com/artifact/io.etcd/jetcd-core -->
         <dependency>
             <groupId>io.etcd</groupId>
             <artifactId>jetcd-core</artifactId>
-            <version>${etcd.version}</version>
+            <version>${etcdv3.version}</version>
         </dependency>
 
         <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，开发态随构建类路径，发行包由 excludes 剪掉 -->
@@ -1292,7 +1292,7 @@
                             <groupId>io.netty</groupId>
                             <artifactId>netty-handler-proxy</artifactId>
                         </exclude>
-                        <!-- etcd 协议驱动（jetcd）：按 id=etcd 的清单声明安装，开发态由 easyshell pom 以 compile
+                        <!-- etcd v3 协议驱动（jetcd）：按 id=etcdv3 的清单声明安装，开发态由 easyshell pom 以 compile
                              留在构建类路径，发行包由 excludes 剪掉（含 grpc/vertx/guava/protobuf-java 等传递库）。
                              netty 已统一为 4.2.16.Final（jfxvnc 与 jetcd 共用同一套），这里补上 4.2 拆分/新增的制品。 -->
                         <exclude>

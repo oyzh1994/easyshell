@@ -206,9 +206,9 @@ public class ShellPrototype {
     public static final String HTTP = "HTTP";
 
     /**
-     * etcd连接类型
+     * etcdv3连接类型
      */
-    public static final String ETCD = "Etcd";
+    public static final String ETCDV3 = "EtcdV3";
 
     /**
      * MQTT v5 连接类型（原生 MQTT 5.0 协议）

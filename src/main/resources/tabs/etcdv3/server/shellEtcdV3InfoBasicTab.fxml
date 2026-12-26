@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.etcdv3.server.ShellEtcdV3InfoBasicTabController"
+          text="%shell.etcdv3.server.tab.info.basic">
+    <FXTableView fx:id="infoTable" flexWidth="100%" flexHeight="100%">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
+        <columns>
+            <FXTableColumn text="%base.name" valueName="key" flexWidth="30%"/>
+            <FXTableColumn text="%base.value" valueName="value"/>
+        </columns>
+    </FXTableView>
+</FixedTab>

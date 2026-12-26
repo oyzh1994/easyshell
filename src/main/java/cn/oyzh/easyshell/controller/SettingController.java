@@ -505,22 +505,22 @@ public class SettingController extends StageController {
     private RadioButton viewport1;
 
     /**
-     * 节点视图，etcd
+     * 节点视图，etcdv3
      */
     @FXML
-    private FXToggleGroup etcdViewport;
+    private FXToggleGroup etcdv3Viewport;
 
     /**
-     * 节点视图0，etcd
+     * 节点视图0，etcdv3
      */
     @FXML
-    private RadioButton etcdViewport0;
+    private RadioButton etcdv3Viewport0;
 
     /**
-     * 节点视图1，etcd
+     * 节点视图1，etcdv3
      */
     @FXML
-    private RadioButton etcdViewport1;
+    private RadioButton etcdv3Viewport1;
 
     //    /**
     //     * 内容视图，zookeeper
@@ -905,9 +905,9 @@ public class SettingController extends StageController {
             //            }
             this.viewport0.setSelected(this.setting.isShowNodeName());
             this.viewport1.setSelected(this.setting.isShowNodePath());
-            // etcd节点显示处理
-            this.etcdViewport0.setSelected(this.setting.isShowEtcdNodeName());
-            this.etcdViewport1.setSelected(this.setting.isShowEtcdNodePath());
+            // etcdv3节点显示处理
+            this.etcdv3Viewport0.setSelected(this.setting.isShowEtcdV3NodeName());
+            this.etcdv3Viewport1.setSelected(this.setting.isShowEtcdV3NodePath());
             // 内容显示处理
             //            if (this.setting.getZkContentViewportViewport() != null) {
             //                switch (this.setting.getZkContentViewportViewport()) {
@@ -1090,11 +1090,11 @@ public class SettingController extends StageController {
             int nodeLoadLimit = this.nodeLoadLimit.getIntValue();
             byte loadMode = Byte.parseByte(this.loadMode.selectedUserData());
             byte viewport = Byte.parseByte(this.viewport.selectedUserData());
-            byte etcdViewport = Byte.parseByte(this.etcdViewport.selectedUserData());
+            byte etcdv3Viewport = Byte.parseByte(this.etcdv3Viewport.selectedUserData());
             //            byte zkContentViewport = Byte.parseByte(this.zkContentViewport.selectedUserData());
             this.setting.setLoadMode(loadMode);
             this.setting.setViewport(viewport);
-            this.setting.setEtcdViewport(etcdViewport);
+            this.setting.setEtcdV3Viewport(etcdv3Viewport);
             this.setting.setNodeLoadLimit(nodeLoadLimit);
             //            this.setting.setZkContentViewport(zkContentViewport);
             // xserver
@@ -1432,8 +1432,8 @@ public class SettingController extends StageController {
         treeView.addItem(SettingLeftTreeItemValue.of(I18nHelper.redis(), "redis_box"));
         // zookeeper
         treeView.addItem(SettingLeftTreeItemValue.of(I18nHelper.zk(), "zk_box"));
-        // etcd
-        treeView.addItem(SettingLeftTreeItemValue.of(ShellI18nHelper.etcdTitle(), "etcd_box"));
+        // etcdv3
+        treeView.addItem(SettingLeftTreeItemValue.of(ShellI18nHelper.etcdv3Title(), "etcdv3_box"));
         // xserver
         treeView.addItem(SettingLeftTreeItemValue.of(I18nHelper.xserver(), "xserver_box"));
 

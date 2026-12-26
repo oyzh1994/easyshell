@@ -751,8 +751,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateMoshConnect(this.value);
         } else if (this.isHttpType()) {
             ShellViewFactory.updateHttpConnect(this.value);
-        } else if (this.isEtcdType()) {
-            ShellViewFactory.updateEtcdConnect(this.value);
+        } else if (this.isEtcdV3Type()) {
+            ShellViewFactory.updateEtcdV3Connect(this.value);
         } else if (this.isMqttV5Type()) {
             ShellViewFactory.updateMqttV5Connect(this.value);
         }
@@ -768,12 +768,12 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
-     * 是否 etcd 类型
+     * 是否 etcdv3 类型
      *
      * @return 结果
      */
-    public boolean isEtcdType() {
-        return this.value.isEtcdType();
+    public boolean isEtcdV3Type() {
+        return this.value.isEtcdV3Type();
     }
 
     /**
