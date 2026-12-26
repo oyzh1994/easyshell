@@ -917,6 +917,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             token.waitForCompletion(this.executeTimeout());
             ShellMqttV5Message outbound = new ShellMqttV5Message();
             outbound.setId(this.messageSeq.incrementAndGet());
+            outbound.setPacketType(ShellMqttV5Message.PACKET_TYPE_PUBLISH);
             outbound.setTopic(request.getTopic());
             outbound.setPayload(payload);
             outbound.setQos(request.getQos());
@@ -1020,6 +1021,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
         }
         ShellMqttV5Message msg = new ShellMqttV5Message();
         msg.setId(this.messageSeq.incrementAndGet());
+        msg.setPacketType(ShellMqttV5Message.PACKET_TYPE_PUBLISH);
         msg.setTopic(topic);
         msg.setPayload(payload);
         msg.setQos(message.getQos());

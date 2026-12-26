@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.tabs.mqttv5;
 
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.tabs.mqttv5.messages.ShellMqttV5MessagesTab;
 import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerTab;
@@ -179,19 +178,6 @@ public class ShellMqttV5TabPane extends RichTabPane {
             tab.init(this.getClient());
         }
         this.select(tab);
-    }
-
-    /**
-     * 打开主题详情标签页
-     *
-     * @param topic 主题
-     * @param info  主题信息
-     */
-    public void openTopic(String topic, ShellMqttV5TopicInfo info) {
-        if (this.getClient() == null || StringUtil.isBlank(topic)) {
-            return;
-        }
-        ShellMqttV5ViewFactory.openTopic(this.getClient(), topic, info);
     }
 
     /**

@@ -12,7 +12,7 @@ import javafx.scene.layout.Region;
 import java.util.function.Consumer;
 
 /**
- * MQTT v5 主题列表操作列：详情、发布。
+ * MQTT v5 主题列表操作列：查看、发布。
  *
  * @author oyzh
  * @since 2026-12-26
@@ -20,9 +20,9 @@ import java.util.function.Consumer;
 public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5TopicInfo, ShellMqttV5TopicInfo> {
 
     /**
-     * 详情动作
+     * 查看动作
      */
-    private Consumer<ShellMqttV5TopicInfo> detailAction;
+    private Consumer<ShellMqttV5TopicInfo> viewAction;
 
     /**
      * 发布动作
@@ -30,12 +30,12 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
     private Consumer<ShellMqttV5TopicInfo> publishAction;
 
     /**
-     * 设置详情动作
+     * 设置查看动作
      *
      * @param action 动作
      */
-    public void setDetailAction(Consumer<ShellMqttV5TopicInfo> action) {
-        this.detailAction = action;
+    public void setViewAction(Consumer<ShellMqttV5TopicInfo> action) {
+        this.viewAction = action;
     }
 
     /**
@@ -66,9 +66,9 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
         private final FXHBox content = new FXHBox();
 
         /**
-         * 详情按钮
+         * 查看按钮
          */
-        private final FXButton detailButton = new FXButton();
+        private final FXButton viewButton = new FXButton();
 
         /**
          * 发布按钮
@@ -83,12 +83,12 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
             this.content.addClass("mqttv5-topic-actions");
             this.content.setMinWidth(Region.USE_PREF_SIZE);
 
-            this.initButton(this.detailButton);
-            this.detailButton.setText(ShellI18nHelper.mqttv5TopicsDetail());
-            this.detailButton.setOnAction(event -> {
+            this.initButton(this.viewButton);
+            this.viewButton.setText(ShellI18nHelper.mqttv5View());
+            this.viewButton.setOnAction(event -> {
                 ShellMqttV5TopicInfo item = this.getTableItem();
-                if (item != null && ShellMqttV5TopicActionTableColumn.this.detailAction != null) {
-                    ShellMqttV5TopicActionTableColumn.this.detailAction.accept(item);
+                if (item != null && ShellMqttV5TopicActionTableColumn.this.viewAction != null) {
+                    ShellMqttV5TopicActionTableColumn.this.viewAction.accept(item);
                 }
             });
 
@@ -101,7 +101,7 @@ public class ShellMqttV5TopicActionTableColumn extends FXTableColumn<ShellMqttV5
                 }
             });
 
-            this.content.addChild(this.detailButton, this.publishButton);
+            this.content.addChild(this.viewButton, this.publishButton);
             this.setLineHeight(38);
         }
 

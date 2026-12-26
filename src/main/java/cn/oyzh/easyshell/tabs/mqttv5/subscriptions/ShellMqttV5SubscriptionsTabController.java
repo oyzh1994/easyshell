@@ -186,6 +186,9 @@ public class ShellMqttV5SubscriptionsTabController extends RichTabController {
             return;
         }
         String filter = subscription.getTopicFilter();
+        if (!MessageBox.confirm(ShellI18nHelper.mqttv5UnsubscribeConfirm(filter), this.getWindow())) {
+            return;
+        }
         BackgroundService.submit(() -> {
             try {
                 this.client.unsubscribe(filter);

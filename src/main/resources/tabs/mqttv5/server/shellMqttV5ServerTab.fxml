@@ -20,7 +20,7 @@
         <FXLabel fx:id="updatedLabel" styleClass="mqttv5-toolbar-meta"/>
         <FXLabel fx:id="emptyLabel" text="%shell.mqttv5.broker.empty" styleClass="mqttv5-toolbar-meta"/>
     </FXHBox>
-    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 34">
+    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 40">
         <fx:include fx:id="monitor" source="shellMqttV5MonitorTab.fxml"/>
         <fx:include fx:id="info" source="shellMqttV5ServerInfoTab.fxml"/>
     </FXTabPane>

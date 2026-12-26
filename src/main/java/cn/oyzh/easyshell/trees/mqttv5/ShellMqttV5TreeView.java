@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.mqttv5;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
@@ -143,21 +142,9 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
      * 异步重新加载树
      */
     public void reloadAllAsync() {
-        this.reloadAllAsync(null);
-    }
-
-    /**
-     * 异步重新加载树，并在完成后打开指定主题
-     *
-     * @param selectTopic 需要打开的主题（可为null）
-     */
-    public void reloadAllAsync(String selectTopic) {
         BackgroundService.submit(() -> {
             try {
                 this.reloadAll();
-                if (StringUtil.isNotEmpty(selectTopic)) {
-                    this.openTopic(selectTopic, this.client.getTopicInfo(selectTopic));
-                }
             } catch (Exception ex) {
                 FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
@@ -198,18 +185,6 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
     public void openTopics() {
         if (this.tabPane != null) {
             this.tabPane.openTopics();
-        }
-    }
-
-    /**
-     * 打开主题详情页签
-     *
-     * @param topic 主题
-     * @param info  主题信息
-     */
-    public void openTopic(String topic, ShellMqttV5TopicInfo info) {
-        if (this.tabPane != null) {
-            this.tabPane.openTopic(topic, info);
         }
     }
 

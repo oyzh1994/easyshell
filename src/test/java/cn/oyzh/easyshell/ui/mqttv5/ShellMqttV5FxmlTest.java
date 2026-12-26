@@ -4,7 +4,6 @@ import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectControll
 import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5PublishController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5SubscriptionController;
-import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5TopicController;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabController;
 import cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.messages.ShellMqttV5MessagesTabController;
@@ -69,20 +68,13 @@ public class ShellMqttV5FxmlTest {
     @Test
     public void homeTabLoads() throws Throwable {
         verify("/tabs/mqttv5/home/shellMqttV5HomeTab.fxml", ShellMqttV5HomeTabController.class,
-                "version", "serverName", "messageCount");
+                "version", "serverName", "clientId", "messageCount");
     }
 
     @Test
     public void topicsTabLoads() throws Throwable {
         verify("/tabs/mqttv5/topics/shellMqttV5TopicsTab.fxml", ShellMqttV5TopicsTabController.class,
                 "searchFilter", "stateColumn", "actionColumn", "topicTable", "infoLabel");
-    }
-
-    @Test
-    public void topicWindowLoads() throws Throwable {
-        verify("/fxml/mqttv5/shellMqttV5Topic.fxml", ShellMqttV5TopicController.class,
-                "root", "topicTitle", "stateChip", "retainChip", "countChip", "payloadTime", "propertiesLabel",
-                "payloadArea", "historyTable");
     }
 
     @Test
@@ -119,7 +111,8 @@ public class ShellMqttV5FxmlTest {
     @Test
     public void messagesTabLoads() throws Throwable {
         verify("/tabs/mqttv5/messages/shellMqttV5MessagesTab.fxml", ShellMqttV5MessagesTabController.class,
-                "searchMsg", "qosFilter", "dirFilter", "retainFilter", "infoLabel", "messageTable");
+                "searchMsg", "packetTypeFilter", "qosFilter", "dirFilter", "retainFilter", "infoLabel", "messageTable", "payloadTime",
+                "propertiesLabel", "payloadArea");
     }
 
     @Test

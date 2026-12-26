@@ -270,7 +270,7 @@ public class ShellMqttV5TopicController extends StageController {
     @FXML
     private void openPublish() {
         if (this.client != null && this.topic != null) {
-            ShellMqttV5ViewFactory.publish(this.client, this.topic, false);
+            ShellMqttV5ViewFactory.publish(this.client, this.topic, true);
         }
     }
 

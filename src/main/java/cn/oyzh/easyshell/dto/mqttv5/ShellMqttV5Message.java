@@ -31,9 +31,28 @@ public class ShellMqttV5Message {
     public static final int PAYLOAD_FORMAT_UTF8 = 1;
 
     /**
+     * 报文类型：PUBLISH
+     */
+    public static final String PACKET_TYPE_PUBLISH = "PUBLISH";
+
+    /**
+     * MQTT v5 控制报文类型（CONNECT~AUTH，固定15种）
+     */
+    public static final String[] PACKET_TYPES = {
+            "CONNECT", "CONNACK", "PUBLISH", "PUBACK", "PUBREC", "PUBREL", "PUBCOMP",
+            "SUBSCRIBE", "SUBACK", "UNSUBSCRIBE", "UNSUBACK", "PINGREQ", "PINGRESP",
+            "DISCONNECT", "AUTH"
+    };
+
+    /**
      * 消息序号
      */
     private long id;
+
+    /**
+     * 报文类型
+     */
+    private String packetType = PACKET_TYPE_PUBLISH;
 
     /**
      * 主题
@@ -131,6 +150,24 @@ public class ShellMqttV5Message {
      */
     public void setId(long id) {
         this.id = id;
+    }
+
+    /**
+     * 获取报文类型
+     *
+     * @return 报文类型
+     */
+    public String getPacketType() {
+        return packetType;
+    }
+
+    /**
+     * 设置报文类型
+     *
+     * @param packetType 报文类型
+     */
+    public void setPacketType(String packetType) {
+        this.packetType = packetType;
     }
 
     /**

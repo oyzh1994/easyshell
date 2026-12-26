@@ -10,8 +10,10 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
+import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.event.Event;
 import javafx.fxml.FXML;
@@ -50,6 +52,12 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
     private ClearableTextField searchMsg;
 
     /**
+     * 报文类型过滤
+     */
+    @FXML
+    private FXComboBox<String> packetTypeFilter;
+
+    /**
      * QoS过滤
      */
     @FXML
@@ -79,6 +87,24 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
     @FXML
     private ShellMqttV5MessageTableView messageTable;
 
+    /**
+     * 负载时间
+     */
+    @FXML
+    private FXLabel payloadTime;
+
+    /**
+     * 扩展属性文本
+     */
+    @FXML
+    private FXLabel propertiesLabel;
+
+    /**
+     * 负载内容
+     */
+    @FXML
+    private FXTextArea payloadArea;
+
     @Override
     public void onTabInit(FXTab tab) {
         super.onTabInit(tab);
@@ -91,6 +117,9 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
         if (this.searchMsg != null) {
             this.searchMsg.textProperty().addListener((observable, oldValue, newValue) -> this.reload());
         }
+        if (this.messageTable != null) {
+            this.messageTable.selectedItemChanged((observable, oldValue, newValue) -> this.showMessage(newValue));
+        }
         this.initFilterCombos();
     }
 
@@ -99,6 +128,16 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
      */
     private void initFilterCombos() {
         String all = ShellI18nHelper.mqttv5FilterAll();
+        if (this.packetTypeFilter != null) {
+            List<String> options = new ArrayList<>();
+            options.add(all);
+            for (String packetType : ShellMqttV5Message.PACKET_TYPES) {
+                options.add(packetType);
+            }
+            this.packetTypeFilter.addItems(options);
+            this.packetTypeFilter.getSelectionModel().select(0);
+            this.packetTypeFilter.selectedItemChanged((observable, oldValue, newValue) -> this.reload());
+        }
         if (this.qosFilter != null) {
             this.qosFilter.addItems(new String[]{all, "QoS 0", "QoS 1", "QoS 2"});
             this.qosFilter.getSelectionModel().select(0);
@@ -153,6 +192,9 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
      * @param topic 主题
      */
     public void filterByTopic(String topic) {
+        if (this.packetTypeFilter != null) {
+            this.packetTypeFilter.getSelectionModel().select(0);
+        }
         if (this.qosFilter != null) {
             this.qosFilter.getSelectionModel().select(0);
         }
@@ -183,7 +225,44 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
             }
         }
         this.messageTable.setMessagesDesc(filtered);
+        this.showMessage(this.messageTable.getSelectedItem());
         this.refreshInfo(all.size(), filtered.size());
+    }
+
+    /**
+     * 展示消息负载
+     *
+     * @param message 消息
+     */
+    private void showMessage(ShellMqttV5Message message) {
+        if (this.payloadArea == null) {
+            return;
+        }
+        if (message == null) {
+            if (this.payloadTime != null) {
+                this.payloadTime.setText("");
+            }
+            if (this.propertiesLabel != null) {
+                this.propertiesLabel.setText("");
+            }
+            this.payloadArea.text("");
+            return;
+        }
+        if (this.payloadTime != null) {
+            this.payloadTime.setText(message.getDateTimeText());
+        }
+        if (this.propertiesLabel != null) {
+            String props = ShellMqttV5Util.propertiesSummary(message);
+            this.propertiesLabel.setText(props == null ? "" : props);
+        }
+        String format = ShellMqttV5Util.detectFormat(message.getPayload());
+        String text;
+        try {
+            text = ShellMqttV5Util.formatPayload(message.getPayload(), format);
+        } catch (Exception ex) {
+            text = message.payloadText();
+        }
+        this.payloadArea.text(text == null ? "" : text);
     }
 
     /**
@@ -214,6 +293,13 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
      * @return 结果
      */
     private boolean matches(ShellMqttV5Message message) {
+        int packetTypeIndex = this.packetTypeFilter == null ? 0 : this.packetTypeFilter.getSelectionModel().getSelectedIndex();
+        if (packetTypeIndex > 0) {
+            String packetType = this.packetTypeFilter.getSelectedItem();
+            if (packetType == null || !packetType.equals(message.getPacketType())) {
+                return false;
+            }
+        }
         int qosIndex = this.qosFilter == null ? 0 : this.qosFilter.getSelectionModel().getSelectedIndex();
         if (qosIndex > 0 && message.getQos() != qosIndex - 1) {
             return false;
@@ -260,6 +346,9 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
     @FXML
     private void clearMessages() {
         if (this.client == null) {
+            return;
+        }
+        if (!MessageBox.confirm(ShellI18nHelper.mqttv5ConfirmClearMessages(), this.getWindow())) {
             return;
         }
         this.client.clearMessages();

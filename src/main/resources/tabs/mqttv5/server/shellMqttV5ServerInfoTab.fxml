@@ -4,18 +4,19 @@
 <?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
 <?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?>
 <FixedTab fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerInfoTabController"
           text="%base.info">
-    <FXVBox flexWidth="100%" flexHeight="100%" spacing="8">
-        <padding>
-            <Insets left="8" right="8" top="8" bottom="8"/>
-        </padding>
-        <FXTableView fx:id="infoTable" flexWidth="100%" flexHeight="100%" copyCellDataOnDoubleClicked="true">
+    <FXScrollPane flexWidth="100%" flexHeight="100%">
+        <FXTableView fx:id="infoTable" flexWidth="100% - 24" flexHeight="100%" copyCellDataOnDoubleClicked="true">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="30%" valueName="name" text="%base.name" sortable="false"/>
-                <FXTableColumn flexWidth="70% - 12" valueName="value" text="%base.value" sortable="false"/>
+                <FXTableColumn valueName="value" text="%base.value" sortable="false"/>
             </columns>
         </FXTableView>
-    </FXVBox>
+    </FXScrollPane>
 </FixedTab>

@@ -17,7 +17,7 @@
     <padding>
         <Insets left="12" right="12" top="10" bottom="10"/>
     </padding>
-    <FXVBox styleClass="mqttv5-card, mqttv5-card-accent" spacing="6" maxWidth="Infinity">
+    <FXVBox styleClass="mqttv5-card, mqttv5-card-accent" prefHeight="84" flexWidth="100% - 24">
         <FXHBox alignment="CENTER_LEFT" spacing="8" maxWidth="Infinity">
             <FXLabel text="%shell.mqttv5.root.topics" styleClass="mqttv5-topic-title"/>
             <FXLabel fx:id="infoLabel" styleClass="mqttv5-toolbar-meta"/>
@@ -29,7 +29,7 @@
             <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
         </FXHBox>
     </FXVBox>
-    <FXTableView fx:id="topicTable" flexWidth="100% - 24" maxHeight="Infinity" VBox.vgrow="ALWAYS"
+    <FXTableView fx:id="topicTable" flexWidth="100% - 24" flexHeight="100% - 100" VBox.vgrow="ALWAYS"
                  copyCellDataOnDoubleClicked="false">
         <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>

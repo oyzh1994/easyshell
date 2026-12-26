@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5BrokerInfo;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5ClientListener;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
+import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5SessionInfo;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
@@ -49,6 +50,12 @@ public class ShellMqttV5HomeTabController extends RichTabController {
     private FXLabel serverName;
 
     /**
+     * 客户端ID
+     */
+    @FXML
+    private FXLabel clientId;
+
+    /**
      * 消息数量
      */
     @FXML
@@ -70,6 +77,7 @@ public class ShellMqttV5HomeTabController extends RichTabController {
                 }
             }
         });
+        super.flushTab();
     }
 
     /**
@@ -107,7 +115,26 @@ public class ShellMqttV5HomeTabController extends RichTabController {
      */
     private void refreshAll() {
         this.refreshServer(this.client == null ? null : this.client.getBrokerInfo());
+        this.refreshClientId();
         this.refreshMessageCount();
+    }
+
+    /**
+     * 刷新客户端ID
+     */
+    private void refreshClientId() {
+        ShellMqttV5SessionInfo session = this.client == null ? null : this.client.getSessionInfo();
+        String clientId = null;
+        if (session != null) {
+            if (StringUtil.isNotBlank(session.getClientId())) {
+                clientId = session.getClientId();
+            } else if (StringUtil.isNotBlank(session.getAssignedClientId())) {
+                clientId = session.getAssignedClientId();
+            } else if (StringUtil.isNotBlank(session.getRequestedClientId())) {
+                clientId = session.getRequestedClientId();
+            }
+        }
+        this.clientId.text(StringUtil.isBlank(clientId) ? "-" : clientId);
     }
 
     /**

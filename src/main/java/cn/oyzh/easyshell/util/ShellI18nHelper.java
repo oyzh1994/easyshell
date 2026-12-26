@@ -9742,6 +9742,25 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取清空消息确认文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5ConfirmClearMessages() {
+        return text("shell.mqttv5.confirm.clearMessages");
+    }
+
+    /**
+     * 获取取消订阅确认文案
+     *
+     * @param topicFilter 主题过滤器
+     * @return 结果字符串
+     */
+    public static String mqttv5UnsubscribeConfirm(Object topicFilter) {
+        return text("shell.mqttv5.sub.deleteConfirm", topicFilter);
+    }
+
+    /**
      * 获取MQTT v5消息分类文案
      *
      * @return 结果字符串

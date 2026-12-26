@@ -99,7 +99,7 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
             this.searchFilter.textProperty().addListener((observable, oldValue, newValue) -> this.reload());
         }
         if (this.actionColumn != null) {
-            this.actionColumn.setDetailAction(this::openDetail);
+            this.actionColumn.setViewAction(this::viewTopic);
             this.actionColumn.setPublishAction(this::publishTopic);
         }
         if (this.stateColumn != null) {
@@ -108,7 +108,7 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
         if (this.topicTable != null) {
             this.topicTable.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2) {
-                    this.openDetail(this.selectedTopic());
+                    this.viewTopic(this.selectedTopic());
                 }
             });
         }
@@ -249,17 +249,16 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
     }
 
     /**
-     * 打开主题详情
+     * 查看主题消息
      *
      * @param selected 主题
      */
-    private void openDetail(ShellMqttV5TopicInfo selected) {
+    private void viewTopic(ShellMqttV5TopicInfo selected) {
         if (this.client == null || selected == null || StringUtil.isEmpty(selected.getTopic())) {
             return;
         }
         if (this.getTab() != null && this.getTab().getTabPane() instanceof ShellMqttV5TabPane tabPane) {
-            String topic = selected.getTopic();
-            tabPane.openTopic(topic, this.client.getTopicInfo(topic));
+            tabPane.openMessages(selected.getTopic());
         }
     }
 
