@@ -8673,6 +8673,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取etcd集群成员
+     *
+     * @return 结果字符串
+     */
+    public static String etcdMembers() {
+        return text("shell.etcd.server.members");
+    }
+
+    /**
      * 获取etcd学习者
      *
      * @return 结果字符串
@@ -8978,6 +8987,15 @@ public class ShellI18nHelper {
      */
     public static String etcdCpu(Object value) {
         return text("shell.etcd.server.cpu", value);
+    }
+
+    /**
+     * 获取etcdCPU标签
+     *
+     * @return 结果字符串
+     */
+    public static String etcdCpuLabel() {
+        return text("shell.etcd.server.cpuLabel");
     }
 
     /**

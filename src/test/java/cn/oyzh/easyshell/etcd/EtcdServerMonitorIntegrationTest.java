@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.etcd;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdMetrics;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdServerSnapshot;
 import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
@@ -13,11 +14,13 @@ import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdClusterTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdMonitorTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTabController;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
-import cn.oyzh.fx.plus.gui.label.SystemLabel;
+import cn.oyzh.fx.plus.property.KeyValueProperty;
 import javafx.application.Platform;
 import org.junit.After;
 import org.junit.Assume;
@@ -176,25 +179,33 @@ public class EtcdServerMonitorIntegrationTest {
                 assertNotNull(controller);
                 ShellEtcdServerMonitorPane monitorPane = (ShellEtcdServerMonitorPane) field(controller, "monitorPane");
                 ShellEtcdMonitorTabController monitor = (ShellEtcdMonitorTabController) field(controller, "monitorController");
-                ShellEtcdInfoTabController info = (ShellEtcdInfoTabController) field(controller, "infoController");
+                ShellEtcdInfoTabController infoBasic = (ShellEtcdInfoTabController) field(controller, "infoBasicController");
+                ShellEtcdInfoTabController infoStorage = (ShellEtcdInfoTabController) field(controller, "infoStorageController");
+                ShellEtcdInfoTabController infoRaft = (ShellEtcdInfoTabController) field(controller, "infoRaftController");
+                ShellEtcdInfoTabController infoRuntime = (ShellEtcdInfoTabController) field(controller, "infoRuntimeController");
                 ShellEtcdClusterTabController cluster = (ShellEtcdClusterTabController) field(controller, "clusterController");
                 ShellEtcdAlarmTabController alarms = (ShellEtcdAlarmTabController) field(controller, "alarmsController");
                 monitorPane.update(snapshot);
                 monitor.update(snapshot);
-                info.update(snapshot);
+                infoBasic.update(snapshot);
+                infoStorage.update(snapshot);
+                infoRaft.update(snapshot);
+                infoRuntime.update(snapshot);
                 cluster.update(snapshot);
                 alarms.update(snapshot);
 
-                SystemLabel versionLabel = (SystemLabel) field(info, "infoVersion");
-                assertEquals(snapshot.getStatus().getVersion(), versionLabel.getText());
-                SystemLabel leaderLabel = (SystemLabel) field(info, "infoLeader");
-                assertEquals(snapshot.getLeaderName(), leaderLabel.getText());
-                SystemLabel keysLabel = (SystemLabel) field(info, "infoKeys");
-                assertEquals(String.valueOf(snapshot.getKeyCount()), keysLabel.getText());
+                FXTableView<KeyValueProperty<String, Object>> basicTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoBasic, "infoTable");
+                assertEquals(snapshot.getStatus().getVersion(), rowValue(basicTable, ShellI18nHelper.etcdServerVersion()));
+                FXTableView<KeyValueProperty<String, Object>> storageTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoStorage, "infoTable");
+                assertEquals(String.valueOf(snapshot.getKeyCount()), rowValue(storageTable, ShellI18nHelper.etcdKeyCount()));
+                FXTableView<KeyValueProperty<String, Object>> raftTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoRaft, "infoTable");
+                assertEquals(snapshot.getLeaderName(), rowValue(raftTable, ShellI18nHelper.etcdLeader()));
+                FXTableView<KeyValueProperty<String, Object>> runtimeTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoRuntime, "infoTable");
+                assertEquals(String.valueOf(snapshot.getAlarms().size()), rowValue(runtimeTable, ShellI18nHelper.etcdAlarms()));
                 FXLabel summary = (FXLabel) field(cluster, "summary");
                 assertTrue(summary.getText().contains(String.valueOf(snapshot.getMembers().size())));
-                SystemLabel emptyLabel = (SystemLabel) field(alarms, "emptyLabel");
-                assertTrue(emptyLabel.isVisible());
+                FXTableView<ShellEtcdAlarm> alarmTable = (FXTableView<ShellEtcdAlarm>) field(alarms, "alarmTable");
+                assertEquals(snapshot.getAlarms().size(), alarmTable.getItems().size());
                 FXLineChart<?, ?> revisionChart = (FXLineChart<?, ?>) field(monitor, "revisionChart");
                 assertNotNull(revisionChart.getChartData(0));
                 assertFalse(revisionChart.getChartData(0).getData().isEmpty());
@@ -239,6 +250,22 @@ public class EtcdServerMonitorIntegrationTest {
     }
 
     /**
+     * 获取表格行值
+     *
+     * @param table 表格
+     * @param key   行键
+     * @return 行值
+     */
+    private static Object rowValue(FXTableView<KeyValueProperty<String, Object>> table, String key) {
+        for (KeyValueProperty<String, Object> row : table.getItems()) {
+            if (key.equals(row.getKey())) {
+                return row.getValue();
+            }
+        }
+        return null;
+    }
+
+    /**
      * 获取字段值
      *
      * @param target 目标对象
@@ -247,8 +274,16 @@ public class EtcdServerMonitorIntegrationTest {
      * @throws Exception 异常
      */
     private static Object field(Object target, String name) throws Exception {
-        Field field = target.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        return field.get(target);
+        Class<?> type = target.getClass();
+        while (type != null && type != Object.class) {
+            try {
+                Field field = type.getDeclaredField(name);
+                field.setAccessible(true);
+                return field.get(target);
+            } catch (NoSuchFieldException ex) {
+                type = type.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException(name);
     }
 }

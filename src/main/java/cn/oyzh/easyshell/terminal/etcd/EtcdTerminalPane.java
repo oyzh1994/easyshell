@@ -104,7 +104,7 @@ public class EtcdTerminalPane extends TerminalPane {
      */
     public void init(ShellEtcdClient client) {
         this.client = client;
-        FXUtil.runWait(() -> {
+        FXUtil.runPulse(() -> {
             this.disableInput();
             this.outputLine(ShellI18nHelper.welcome());
             this.outputLine("Powered By oyzh(2022-2026).");

@@ -28,7 +28,10 @@ import cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryTabController;
 import cn.oyzh.easyshell.tabs.etcd.terminal.ShellEtcdTerminalTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdAlarmTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdClusterTabController;
-import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoBasicTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoRaftTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoRuntimeTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoStorageTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdMonitorTabController;
 import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
@@ -112,7 +115,7 @@ public class ShellEtcdFxmlTest {
      */
     @Test
     public void serverTabLoads() throws Throwable {
-        verify("/tabs/etcd/server/shellEtcdServerTab.fxml", ShellEtcdServerTabController.class, "refreshBtn", "endpointLabel", "updatedLabel", "tabPane", "monitorPane", "monitorController", "infoController", "clusterController", "alarmsController");
+        verify("/tabs/etcd/server/shellEtcdServerTab.fxml", ShellEtcdServerTabController.class, "refreshBtn", "endpointLabel", "updatedLabel", "tabPane", "monitorPane", "monitorController", "infoBasicController", "infoStorageController", "infoRaftController", "infoRuntimeController", "clusterController", "alarmsController");
     }
 
     /**
@@ -123,9 +126,12 @@ public class ShellEtcdFxmlTest {
     @Test
     public void serverMonitorTabsLoad() throws Throwable {
         verify("/tabs/etcd/server/shellEtcdMonitorTab.fxml", ShellEtcdMonitorTabController.class, "dbChart", "revisionChart", "raftChart", "writeChart");
-        verify("/tabs/etcd/server/shellEtcdInfoTab.fxml", ShellEtcdInfoTabController.class, "infoVersion", "infoClusterVersion", "infoClusterId", "infoMemberId", "infoEndpoint", "infoAuth", "infoRevision", "infoKeys", "infoDbUsed", "infoDbTotal", "infoDbRatio", "infoLeader", "infoMemberCount", "infoLearner", "infoRaftTerm", "infoRaftIndex", "infoRaftApplied", "infoRaftLag", "infoLatency", "infoWalFsync", "infoBackendCommit", "infoMemory", "infoCpu", "infoAlarms");
+        verify("/tabs/etcd/server/shellEtcdInfoBasicTab.fxml", ShellEtcdInfoBasicTabController.class, "infoTable");
+        verify("/tabs/etcd/server/shellEtcdInfoStorageTab.fxml", ShellEtcdInfoStorageTabController.class, "infoTable");
+        verify("/tabs/etcd/server/shellEtcdInfoRaftTab.fxml", ShellEtcdInfoRaftTabController.class, "infoTable");
+        verify("/tabs/etcd/server/shellEtcdInfoRuntimeTab.fxml", ShellEtcdInfoRuntimeTabController.class, "infoTable");
         verify("/tabs/etcd/server/shellEtcdClusterTab.fxml", ShellEtcdClusterTabController.class, "summary", "memberTable");
-        verify("/tabs/etcd/server/shellEtcdAlarmTab.fxml", ShellEtcdAlarmTabController.class, "emptyLabel", "alarmTable");
+        verify("/tabs/etcd/server/shellEtcdAlarmTab.fxml", ShellEtcdAlarmTabController.class, "alarmTable");
     }
 
     /**

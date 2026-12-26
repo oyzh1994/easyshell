@@ -85,10 +85,28 @@ public class ShellEtcdServerTabController extends ParentTabController {
     private ShellEtcdMonitorTabController monitorController;
 
     /**
-     * 端点信息子标签页
+     * 端点基本信息子标签页
      */
     @FXML
-    private ShellEtcdInfoTabController infoController;
+    private ShellEtcdInfoTabController infoBasicController;
+
+    /**
+     * 端点存储与版本子标签页
+     */
+    @FXML
+    private ShellEtcdInfoTabController infoStorageController;
+
+    /**
+     * 端点Raft与集群子标签页
+     */
+    @FXML
+    private ShellEtcdInfoTabController infoRaftController;
+
+    /**
+     * 端点运行时指标子标签页
+     */
+    @FXML
+    private ShellEtcdInfoTabController infoRuntimeController;
 
     /**
      * 集群成员子标签页
@@ -355,8 +373,17 @@ public class ShellEtcdServerTabController extends ParentTabController {
         if (this.monitorController != null) {
             this.monitorController.update(snapshot);
         }
-        if (this.infoController != null) {
-            this.infoController.update(snapshot);
+        if (this.infoBasicController != null) {
+            this.infoBasicController.update(snapshot);
+        }
+        if (this.infoStorageController != null) {
+            this.infoStorageController.update(snapshot);
+        }
+        if (this.infoRaftController != null) {
+            this.infoRaftController.update(snapshot);
+        }
+        if (this.infoRuntimeController != null) {
+            this.infoRuntimeController.update(snapshot);
         }
         if (this.clusterController != null) {
             this.clusterController.update(snapshot);
@@ -409,7 +436,8 @@ public class ShellEtcdServerTabController extends ParentTabController {
 
     @Override
     public List<? extends RichTabController> getSubControllers() {
-        return List.of(this.monitorController, this.infoController, this.clusterController, this.alarmsController);
+        return List.of(this.monitorController, this.infoBasicController, this.infoStorageController,
+                this.infoRaftController, this.infoRuntimeController, this.clusterController, this.alarmsController);
     }
 
     @Override
