@@ -2,19 +2,14 @@
 <?import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5MessageTableView?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
-<?import cn.oyzh.fx.plus.controls.button.FXButton?>
-<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
-<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
-<?import cn.oyzh.fx.plus.controls.pane.FXSplitPane?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
-<?import cn.oyzh.fx.plus.gui.button.CopyButton?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.llm.SendSVGGlyph?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 <FXVBox flexWidth="100%" flexHeight="100%" spacing="8" xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml" styleClass="mqttv5-root"
         fx:controller="cn.oyzh.easyshell.tabs.mqttv5.topic.ShellMqttV5TopicTabController">
@@ -27,7 +22,6 @@
             <FXLabel fx:id="stateChip" styleClass="mqttv5-chip" text=""/>
             <FXLabel fx:id="retainChip" styleClass="mqttv5-chip, mqttv5-chip-retain" text="RETAIN"/>
             <FXLabel fx:id="countChip" styleClass="mqttv5-chip, mqttv5-chip-muted" text=""/>
-            <FXButton fx:id="subscribeBtn" onAction="#toggleSubscribe" text="%shell.mqttv5.topic.subscribeBtn"/>
         </FXHBox>
         <FXHBox alignment="CENTER_LEFT" spacing="10" flexWidth="100%">
             <SendSVGGlyph tipText="%shell.mqttv5.action.publish" onMousePrimaryClicked="#openPublish"/>
@@ -35,38 +29,27 @@
             <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
         </FXHBox>
     </FXVBox>
-    <FXSplitPane orientation="VERTICAL" dividerPositions="0.45" flexWidth="100%" flexHeight="100% - 76">
-        <FXVBox spacing="6" flexWidth="100%" flexHeight="100%">
-            <FXHBox alignment="CENTER_LEFT" spacing="12" flexWidth="100%">
-                <FXLabel text="%shell.mqttv5.topic.lastPayload" styleClass="mqttv5-section-title"/>
-                <FXLabel fx:id="lastTime" styleClass="mqttv5-toolbar-meta"/>
-                <FXLabel fx:id="propertiesLabel" styleClass="mqttv5-toolbar-meta"/>
-            </FXHBox>
-            <FXTextArea fx:id="payloadArea" flexWidth="100%" flexHeight="100%" editable="false" wrapText="true"
-                        styleClass="mqttv5-payload-area"/>
-        </FXVBox>
-        <FXVBox spacing="6" flexWidth="100%" flexHeight="100%">
-            <FXLabel text="%shell.mqttv5.topic.history" styleClass="mqttv5-section-title"/>
-            <ShellMqttV5MessageTableView fx:id="historyTable" flexWidth="100%" flexHeight="100%">
-                <columns>
-                    <FXTableColumn valueName="timeText" text="%shell.mqttv5.msg.time" prefWidth="96" sortable="false"/>
-                    <FXTableColumn valueName="directionText" text="%shell.mqttv5.msg.dir" prefWidth="54" sortable="false"/>
-                    <FXTableColumn valueName="qosText" text="%shell.mqttv5.msg.qos" prefWidth="68" sortable="false"/>
-                    <FXTableColumn valueName="retainedText" text="%shell.mqttv5.msg.retain" prefWidth="66" sortable="false"/>
-                    <FXTableColumn valueName="payloadPreview" text="%shell.mqttv5.msg.payload" prefWidth="420" sortable="false"/>
-                    <FXTableColumn valueName="sizeText" text="%shell.mqttv5.msg.size" prefWidth="72" sortable="false"/>
-                </columns>
-            </ShellMqttV5MessageTableView>
-        </FXVBox>
-    </FXSplitPane>
-    <FXVBox styleClass="mqttv5-publish-panel" spacing="6" flexWidth="100%">
-        <FXHBox alignment="CENTER_LEFT" spacing="10" flexWidth="100%">
-            <FXLabel text="%shell.mqttv5.topic.quickPublish" styleClass="mqttv5-section-title"/>
-            <FXComboBox fx:id="quickQos" realWidth="86" realHeight="28"/>
-            <FXCheckBox fx:id="quickRetain" text="%shell.mqttv5.publish.retain"/>
-            <FXButton text="%shell.mqttv5.publish.send" onAction="#quickPublish" styleClass="mqttv5-publish-button"/>
+    <FXVBox spacing="6" flexWidth="100%" minHeight="0" maxHeight="Infinity" VBox.vgrow="ALWAYS">
+        <FXLabel text="%shell.mqttv5.topic.history" styleClass="mqttv5-section-title"/>
+        <ShellMqttV5MessageTableView fx:id="historyTable" flexWidth="100%" minHeight="0" maxHeight="Infinity"
+                                      VBox.vgrow="ALWAYS">
+            <columns>
+                <FXTableColumn valueName="timeText" text="%shell.mqttv5.msg.time" prefWidth="96" sortable="false"/>
+                <FXTableColumn valueName="directionText" text="%shell.mqttv5.msg.dir" prefWidth="54" sortable="false"/>
+                <FXTableColumn valueName="qosText" text="%shell.mqttv5.msg.qos" prefWidth="68" sortable="false"/>
+                <FXTableColumn valueName="retainedText" text="%shell.mqttv5.msg.retain" prefWidth="66" sortable="false"/>
+                <FXTableColumn valueName="payloadPreview" text="%shell.mqttv5.msg.payload" prefWidth="420" sortable="false"/>
+                <FXTableColumn valueName="sizeText" text="%shell.mqttv5.msg.size" prefWidth="72" sortable="false"/>
+            </columns>
+        </ShellMqttV5MessageTableView>
+    </FXVBox>
+    <FXVBox spacing="6" flexWidth="100%" prefHeight="200" minHeight="140">
+        <FXHBox alignment="CENTER_LEFT" spacing="12" flexWidth="100%">
+            <FXLabel text="%shell.mqttv5.publish.payload" styleClass="mqttv5-section-title"/>
+            <FXLabel fx:id="payloadTime" styleClass="mqttv5-toolbar-meta"/>
+            <FXLabel fx:id="propertiesLabel" styleClass="mqttv5-toolbar-meta"/>
         </FXHBox>
-        <FXTextArea fx:id="quickPayload" realHeight="58" flexWidth="100%" promptText="%shell.mqttv5.publish.payload"
-                    styleClass="mqttv5-payload-area"/>
+        <FXTextArea fx:id="payloadArea" flexWidth="100%" minHeight="0" maxHeight="Infinity" VBox.vgrow="ALWAYS"
+                    editable="false" wrapText="true" styleClass="mqttv5-payload-area"/>
     </FXVBox>
 </FXVBox>

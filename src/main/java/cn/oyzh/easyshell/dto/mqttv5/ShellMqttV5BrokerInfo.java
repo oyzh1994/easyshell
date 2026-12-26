@@ -18,6 +18,11 @@ public class ShellMqttV5BrokerInfo {
     private final Map<String, String> rawValues = new LinkedHashMap<>();
 
     /**
+     * 名称
+     */
+    private String name;
+
+    /**
      * 版本
      */
     private String version;
@@ -105,6 +110,24 @@ public class ShellMqttV5BrokerInfo {
      */
     public void putRaw(String suffix, String value) {
         this.rawValues.put(suffix, value);
+    }
+
+    /**
+     * 获取名称
+     *
+     * @return 名称
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
+    public void setName(String name) {
+        this.name = name;
     }
 
     /**

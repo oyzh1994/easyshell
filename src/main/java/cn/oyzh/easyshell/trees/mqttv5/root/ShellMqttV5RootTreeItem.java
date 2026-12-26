@@ -2,10 +2,14 @@ package cn.oyzh.easyshell.trees.mqttv5.root;
 
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView;
-import cn.oyzh.easyshell.trees.mqttv5.broker.ShellMqttV5BrokerTreeItem;
+import cn.oyzh.easyshell.trees.mqttv5.messages.ShellMqttV5MessagesTreeItem;
+import cn.oyzh.easyshell.trees.mqttv5.server.ShellMqttV5ServerTreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.subscriptions.ShellMqttV5SubscriptionsTreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.topics.ShellMqttV5TopicsTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.llm.SendSVGGlyph;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -45,10 +49,11 @@ public class ShellMqttV5RootTreeItem extends ShellMqttV5TreeItem<ShellMqttV5Root
 
     @Override
     public void loadChild() {
-        List<TreeItem<?>> items = new ArrayList<>(3);
+        List<TreeItem<?>> items = new ArrayList<>(4);
         items.add(new ShellMqttV5SubscriptionsTreeItem(this.getTreeView()));
         items.add(new ShellMqttV5TopicsTreeItem(this.getTreeView()));
-        items.add(new ShellMqttV5BrokerTreeItem(this.getTreeView()));
+        items.add(new ShellMqttV5MessagesTreeItem(this.getTreeView()));
+        items.add(new ShellMqttV5ServerTreeItem(this.getTreeView()));
         this.setChild(items);
         this.expend();
         super.loadChild();
@@ -83,13 +88,27 @@ public class ShellMqttV5RootTreeItem extends ShellMqttV5TreeItem<ShellMqttV5Root
     }
 
     /**
-     * 获取Broker监控节点
+     * 获取消息节点
      *
-     * @return Broker监控节点
+     * @return 消息节点
      */
-    public ShellMqttV5BrokerTreeItem getBrokerChild() {
+    public ShellMqttV5MessagesTreeItem getMessagesChild() {
         for (Object child : this.getChildren()) {
-            if (child instanceof ShellMqttV5BrokerTreeItem item) {
+            if (child instanceof ShellMqttV5MessagesTreeItem item) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取服务器节点
+     *
+     * @return 服务器节点
+     */
+    public ShellMqttV5ServerTreeItem getServerChild() {
+        for (Object child : this.getChildren()) {
+            if (child instanceof ShellMqttV5ServerTreeItem item) {
                 return item;
             }
         }
@@ -98,9 +117,13 @@ public class ShellMqttV5RootTreeItem extends ShellMqttV5TreeItem<ShellMqttV5Root
 
     @Override
     public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>(6);
-        FXMenuItem addSubscription = MenuItemHelper.add(() -> this.getTreeView().addSubscription());
+        List<MenuItem> items = new ArrayList<>(7);
+        MenuItem addSubscription = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5SubAdd(),
+                new AddSVGGlyph(), () -> this.getTreeView().addSubscription());
         items.add(addSubscription);
+        MenuItem publish = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5PublishMessage(),
+                new SendSVGGlyph(), () -> this.getTreeView().openPublish(""));
+        items.add(publish);
         items.add(MenuItemHelper.separator());
         FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().reloadAllAsync());
         items.add(refresh);

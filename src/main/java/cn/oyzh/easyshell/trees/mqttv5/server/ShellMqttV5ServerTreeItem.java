@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.trees.mqttv5.broker;
+package cn.oyzh.easyshell.trees.mqttv5.server;
 
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView;
@@ -12,23 +12,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * MQTT v5 Broker监控节点
+ * MQTT v5 服务器节点
  *
  * @author oyzh
  * @since 2026-12-26
  */
-public class ShellMqttV5BrokerTreeItem extends ShellMqttV5TreeItem<ShellMqttV5BrokerTreeItemValue> {
+public class ShellMqttV5ServerTreeItem extends ShellMqttV5TreeItem<ShellMqttV5ServerTreeItemValue> {
 
     /**
-     * 构造Broker监控节点
+     * 构造服务器节点
      *
      * @param treeView 树视图
      */
-    public ShellMqttV5BrokerTreeItem(ShellMqttV5TreeView treeView) {
+    public ShellMqttV5ServerTreeItem(ShellMqttV5TreeView treeView) {
         super(treeView);
         super.setFilterable(false);
         super.setSortable(false);
-        this.setValue(new ShellMqttV5BrokerTreeItemValue(this));
+        this.setValue(new ShellMqttV5ServerTreeItemValue(this));
     }
 
     @Override
@@ -38,15 +38,15 @@ public class ShellMqttV5BrokerTreeItem extends ShellMqttV5TreeItem<ShellMqttV5Br
 
     @Override
     public void onPrimaryDoubleClick() {
-        this.getTreeView().openBroker();
+        this.getTreeView().openServer();
     }
 
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>(2);
-        MenuItem open = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5OpenBroker(), new OpenSVGGlyph(), this::onPrimaryDoubleClick);
+        MenuItem open = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5OpenServer(), new OpenSVGGlyph(), this::onPrimaryDoubleClick);
         items.add(open);
-        FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().refreshBroker());
+        FXMenuItem refresh = MenuItemHelper.refreshData(() -> this.getTreeView().refreshServer());
         items.add(refresh);
         return items;
     }

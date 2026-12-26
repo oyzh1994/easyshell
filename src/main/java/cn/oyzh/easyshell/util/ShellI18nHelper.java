@@ -9687,6 +9687,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取MQTT v5新增订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5SubAdd() {
+        return text("shell.mqttv5.sub.add");
+    }
+
+    /**
      * 获取MQTT v5订阅分类文案
      *
      * @return 结果字符串
@@ -9705,21 +9714,66 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取MQTT v5 Broker监控文案
+     * 获取MQTT v5主题操作列文案
      *
      * @return 结果字符串
      */
-    public static String mqttv5BrokerTitle() {
+    public static String mqttv5TopicsOperation() {
+        return text("shell.mqttv5.topics.operation");
+    }
+
+    /**
+     * 获取MQTT v5主题详情文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5TopicsDetail() {
+        return text("shell.mqttv5.topics.detail");
+    }
+
+    /**
+     * 获取MQTT v5消息分类文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5MessagesTitle() {
+        return text("shell.mqttv5.root.messages");
+    }
+
+    /**
+     * 获取MQTT v5 服务器文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5ServerTitle() {
         return text("shell.mqttv5.root.broker");
     }
 
     /**
-     * 获取打开Broker监控文案
+     * 获取打开服务器文案
      *
      * @return 结果字符串
      */
-    public static String mqttv5OpenBroker() {
+    public static String mqttv5OpenServer() {
         return text("shell.mqttv5.action.openBroker");
+    }
+
+    /**
+     * 获取打开主题文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5OpenTopic() {
+        return text("shell.mqttv5.action.openTopic");
+    }
+
+    /**
+     * 获取打开订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5OpenSubscription() {
+        return text("shell.mqttv5.action.openSubscription");
     }
 
     /**
@@ -9795,11 +9849,11 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取MQTT v5 Broker页签文案
+     * 获取MQTT v5 服务器页签文案
      *
      * @return 结果字符串
      */
-    public static String mqttv5TabBroker() {
+    public static String mqttv5TabServer() {
         return text("shell.mqttv5.tab.broker");
     }
 
@@ -9858,18 +9912,6 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取发布结果文案
-     *
-     * @param topic 主题
-     * @param qos   QoS
-     * @param size  大小
-     * @return 结果字符串
-     */
-    public static String mqttv5PublishResult(String topic, int qos, int size) {
-        return text("shell.mqttv5.publish.result", topic, qos, size);
-    }
-
-    /**
      * 获取遗嘱主题必填文案
      *
      * @return 结果字符串
@@ -9912,6 +9954,33 @@ public class ShellI18nHelper {
      */
     public static String mqttv5SubIdInvalid() {
         return text("shell.mqttv5.sub.subIdInvalid");
+    }
+
+    /**
+     * 获取 QoS 0 选项文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Qos0() {
+        return text("shell.mqttv5.sub.qos0");
+    }
+
+    /**
+     * 获取 QoS 1 选项文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Qos1() {
+        return text("shell.mqttv5.sub.qos1");
+    }
+
+    /**
+     * 获取 QoS 2 选项文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Qos2() {
+        return text("shell.mqttv5.sub.qos2");
     }
 
     /**

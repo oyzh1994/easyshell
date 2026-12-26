@@ -16,7 +16,6 @@ import cn.oyzh.easyshell.trees.mqttv5.topics.ShellMqttV5TopicsTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
-import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeLifeCycle;
@@ -134,10 +133,6 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
         try {
             this.root().loadChild();
             this.root().expend();
-            ShellMqttV5TopicsTreeItem topicsItem = this.root().getTopicsChild();
-            if (topicsItem != null) {
-                topicsItem.loadChild();
-            }
         } finally {
             FXUtil.runWait(this::enable);
         }
@@ -155,10 +150,6 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
             }
             root.reloadChild();
             FXUtil.runWait(root::expend);
-            ShellMqttV5TopicsTreeItem topicsItem = root.getTopicsChild();
-            if (topicsItem != null) {
-                topicsItem.loadChild();
-            }
         } finally {
             FXUtil.runWait(this::enable);
         }
@@ -218,6 +209,15 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
     }
 
     /**
+     * 打开主题列表页签
+     */
+    public void openTopics() {
+        if (this.tabPane != null) {
+            this.tabPane.openTopics();
+        }
+    }
+
+    /**
      * 打开主题详情页签
      *
      * @param topic 主题
@@ -241,22 +241,40 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
     }
 
     /**
-     * 打开Broker监控页签
+     * 打开消息页签
      */
-    public void openBroker() {
+    public void openMessages() {
         if (this.tabPane != null) {
-            this.tabPane.openBroker();
+            this.tabPane.openMessages();
         }
     }
 
     /**
-     * 刷新Broker监控信息
+     * 刷新消息页签
      */
-    public void refreshBroker() {
+    public void refreshMessages() {
+        if (this.tabPane != null) {
+            this.tabPane.refreshMessages();
+        }
+    }
+
+    /**
+     * 打开服务器页签
+     */
+    public void openServer() {
+        if (this.tabPane != null) {
+            this.tabPane.openServer();
+        }
+    }
+
+    /**
+     * 刷新服务器信息
+     */
+    public void refreshServer() {
         if (this.client != null) {
             this.client.refreshBrokerInfo();
         }
-        this.openBroker();
+        this.openServer();
     }
 
     /**
@@ -293,7 +311,7 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
                     this.client.unsubscribe(topic);
                     FXUtil.runLater(() -> MessageBox.okToast(ShellI18nHelper.mqttv5Unsubscribed() + ": " + topic, this.getWindow()));
                 }
-                this.refreshTopicNodes();
+                this.refreshSubscriptionsNode();
             } catch (Exception ex) {
                 FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
@@ -333,19 +351,8 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
                 if (root.getSubscriptionsChild() != null) {
                     root.getSubscriptionsChild().calCount();
                 }
-                this.refreshTopicNodes();
-            }
-        });
-    }
-
-    /**
-     * 刷新主题节点展示
-     */
-    private void refreshTopicNodes() {
-        FXUtil.runWait(() -> {
-            for (TreeItem<?> item : this.getAllItem()) {
-                if (item instanceof RichTreeItem<?> richItem && item instanceof ShellMqttV5TreeItem<?>) {
-                    richItem.refresh();
+                if (root.getTopicsChild() != null) {
+                    root.getTopicsChild().calCount();
                 }
             }
         });
@@ -373,6 +380,9 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
             if (ShellMqttV5Util.isSystemTopic(topic)) {
                 return;
             }
+            if (topic == null) {
+                return;
+            }
             FXUtil.runLater(() -> {
                 ShellMqttV5RootTreeItem root = ShellMqttV5TreeView.this.root();
                 if (root == null) {
@@ -380,8 +390,7 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
                 }
                 ShellMqttV5TopicsTreeItem topicsItem = root.getTopicsChild();
                 if (topicsItem != null) {
-                    ShellMqttV5TopicInfo info = ShellMqttV5TreeView.this.client.getTopicInfo(topic);
-                    topicsItem.updateTopic(topic, info);
+                    topicsItem.calCount();
                 }
             });
         }
@@ -393,7 +402,9 @@ public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
                 if (root != null && root.getSubscriptionsChild() != null) {
                     root.getSubscriptionsChild().calCount();
                 }
-                ShellMqttV5TreeView.this.refreshTopicNodes();
+                if (root != null && root.getTopicsChild() != null) {
+                    root.getTopicsChild().calCount();
+                }
             });
         }
     }

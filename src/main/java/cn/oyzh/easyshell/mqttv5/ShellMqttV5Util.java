@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.mqttv5;
 
 import cn.oyzh.common.util.ResourceUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5BrokerInfo;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5UserProperty;
@@ -197,6 +198,25 @@ public final class ShellMqttV5Util {
      */
     public static boolean isSharedFilter(String filter) {
         return filter != null && filter.startsWith(SHARED_PREFIX);
+    }
+
+    /**
+     * 是否为具体主题过滤器（不含通配符、共享前缀且适合作为发布主题）
+     *
+     * @param filter 过滤器
+     * @return 结果
+     */
+    public static boolean isConcreteTopicFilter(String filter) {
+        if (filter == null || filter.isEmpty() || isSharedFilter(filter)) {
+            return false;
+        }
+        for (int i = 0; i < filter.length(); i++) {
+            char c = filter.charAt(i);
+            if (c == '+' || c == '#' || c == '\u0000') {
+                return false;
+            }
+        }
+        return isValidTopicName(filter);
     }
 
     /**
@@ -700,12 +720,12 @@ public final class ShellMqttV5Util {
         String t = topic.toLowerCase(Locale.ROOT);
         String v = value == null ? "" : value.trim();
         if (t.endsWith("/version")) {
-            info.setVersion(v);
+            applyVersion(info, v);
         } else if (t.endsWith("/uptime")) {
             info.setUptime(v);
         } else if (t.endsWith("/sysdescr")) {
-            if (info.getVersion() == null || info.getVersion().isEmpty()) {
-                info.setVersion(v);
+            if (StringUtil.isBlank(info.getName())) {
+                info.setName(v);
             }
         } else if (t.endsWith("/clients/connected") || t.endsWith("/stats/connections.count")
                 || t.endsWith("/clients/active")) {
@@ -760,6 +780,39 @@ public final class ShellMqttV5Util {
                 info.setMessagesDropped(num);
             }
         }
+    }
+
+    /**
+     * 解析并应用 Broker 版本信息（兼容 "mosquitto version 2.0.21"、"EMQX 5.8.0" 等格式）
+     *
+     * @param info  Broker信息
+     * @param value 版本文本
+     */
+    private static void applyVersion(ShellMqttV5BrokerInfo info, String value) {
+        if (StringUtil.isBlank(value)) {
+            return;
+        }
+        String text = value.trim();
+        int idx = text.toLowerCase(Locale.ROOT).indexOf(" version ");
+        if (idx > 0) {
+            if (StringUtil.isBlank(info.getName())) {
+                info.setName(text.substring(0, idx).trim());
+            }
+            info.setVersion(text.substring(idx + " version ".length()).trim());
+            return;
+        }
+        int space = text.lastIndexOf(' ');
+        if (space > 0) {
+            String candidate = text.substring(space + 1);
+            if (candidate.matches("[vV]?\\d+(\\.\\d+)+.*")) {
+                if (StringUtil.isBlank(info.getName())) {
+                    info.setName(text.substring(0, space).trim());
+                }
+                info.setVersion(candidate);
+                return;
+            }
+        }
+        info.setVersion(text);
     }
 
     /**

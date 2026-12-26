@@ -160,7 +160,7 @@ public class ShellMqttV5ClientIntegrationTest {
             // 等待 $SYS 指标刷新（broker sys_interval 2 秒）
             ShellMqttV5BrokerInfo broker = client.getBrokerInfo();
             assertTrue("应收到 $SYS 版本", await(10000, () -> broker.getVersion() != null && !broker.getVersion().isEmpty()));
-            assertTrue(broker.getVersion().toLowerCase().contains("mosquitto"));
+            assertTrue(broker.getName().toLowerCase().contains("mosquitto"));
             assertTrue("应收到在线客户端数", await(10000, () -> broker.getClientsConnected() != null && broker.getClientsConnected() >= 1));
             assertTrue("应收到已发送字节数", await(10000, () -> broker.getBytesSent() != null && broker.getBytesSent() > 0));
             assertTrue("应收到运行时间", await(10000, () -> broker.getUptime() != null && !broker.getUptime().isEmpty()));
@@ -219,6 +219,15 @@ public class ShellMqttV5ClientIntegrationTest {
             assertFalse(received.getLastPayloadPreview().isEmpty());
             assertNotNull(client.getTopicInfo(base + "/1"));
             assertTrue(client.getTopics().contains(base + "/1"));
+            assertFalse("通配符订阅下的具体主题不应显示已订阅", client.getTopicInfo(base + "/1").isSubscribed());
+            ShellMqttV5Subscription exact = new ShellMqttV5Subscription();
+            exact.setTopicFilter(base + "/exact");
+            exact.setQos(0);
+            client.subscribe(exact);
+            assertTrue("激活的具体主题订阅应进入主题列表", client.getTopicList().stream().anyMatch(i -> (base + "/exact").equals(i.getTopic()) && i.isSubscribed()));
+            assertFalse(client.getTopicInfo(base + "/1").isSubscribed());
+            client.unsubscribe(base + "/exact");
+            assertFalse(client.getTopicList().stream().anyMatch(i -> (base + "/exact").equals(i.getTopic())));
 
             client.unsubscribe(base + "/#");
             assertNull(client.getSubscription(base + "/#"));

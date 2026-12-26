@@ -11,7 +11,7 @@
 - 订阅管理：新增/编辑/取消订阅/重新订阅，支持主题过滤器、QoS 0/1/2、No Local、Retain As Published、Retain Handling 0/1/2、Subscription Identifier、共享订阅 `$share/{group}/{filter}`；
 - 发布：主题（不含通配符）、QoS、Retain、Payload Format Indicator、Content Type、Response Topic、Correlation Data、Message Expiry Interval、User Properties、负载格式（Plain/JSON/Hex/Base64）与字节数统计；
 - 消息流：实时展示订阅收到的消息（主题、时间、QoS、Retain、Duplicate、PacketId、负载预览/详情、v5 属性），支持关键字过滤、暂停、清空、复制负载、复制为发布、删除；
-- 主题树：按 `/` 分层展示已接收消息的主题与保留消息，含消息计数、最后消息预览、保留标记；主题详情页展示当前值、历史消息流并支持快速发布与订阅切换；
+- 主题列表：与订阅管理一致的平铺列表，展示主题、是否订阅、保留状态、消息计数、最后消息时间与负载预览；行内“操作”列提供订阅/取消订阅、详情、发布（固定当前主题不可修改），工具栏提供搜索过滤、发布自由主题消息与刷新，详情页展示当前值、历史消息流并支持快速发布与订阅切换；
 - 会话/连接详情：展示 CONNACK 协商结果（Session Present、Assigned Client Identifier、Server Keep Alive、Receive Maximum、Maximum QoS、Retain Available、Maximum Packet Size、Topic Alias Maximum、Wildcard/Subscription Identifier/Shared Subscription Available、Response Information、Server Reference 等）；
 - Broker 概览：订阅 `$SYS/#` 解析通用统计（客户端数、订阅数、保留消息数、收发消息数、字节数、Uptime、版本），未知 `$SYS` 键作为扩展项展示（兼容 Mosquitto/EMQX/HiveMQ）；
 - 图标：`MqttSVGGlyph`（fx-plus，`fx-svg/protol/MQTT.svg`）。
@@ -52,13 +52,14 @@ cn.oyzh.easyshell.trees.mqttv5
 ├── ShellMqttV5TreeView / TreeItem / TreeItemFilter
 ├── root/ShellMqttV5RootTreeItem(Value)
 ├── subscriptions/...          订阅分类与订阅节点
-├── topics/...                 主题分类、层级目录节点、主题叶子节点（承载最近消息）
+├── topics/...                 主题分类叶子节点（计数，打开主题列表页）
 └── broker/...                 Broker 信息节点
 
 cn.oyzh.easyshell.tabs.mqttv5
 ├── ShellMqttV5Tab / TabController / TabPane（主标签页，左树右 RichTabPane）
 ├── home/                      连接与消息概览（指标卡片）
 ├── message/                   实时消息流（卡片式消息列表 + 详情 + 过滤/暂停/清空）
+├── topics/                    主题列表（订阅状态、操作栏、详情入口）
 ├── topic/                     主题详情（当前值、属性、历史消息、快速发布、订阅切换）
 ├── publish/                   消息发布（v5 属性、用户属性表、负载格式与预览）
 ├── subscription/              订阅管理（表格 + 新增/编辑/取消/重新订阅）
@@ -72,7 +73,6 @@ cn.oyzh.easyshell.controller.mqttv5
 └── ShellMqttV5SubscriptionUpdateController / shellMqttV5SubscriptionUpdate.fxml
 cn.oyzh.easyshell.fx.mqttv5
 ├── ShellMqttV5MessageListView / ShellMqttV5MessageListCell（消息卡片）
-├── ShellMqttV5TopicCellValue（主题树富节点）
 └── ShellMqttV5UserPropertyTableView（用户属性编辑表）
 cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory
 ```

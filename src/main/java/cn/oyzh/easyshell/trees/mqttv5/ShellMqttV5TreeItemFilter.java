@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.trees.mqttv5;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.trees.mqttv5.broker.ShellMqttV5BrokerTreeItem;
+import cn.oyzh.easyshell.trees.mqttv5.messages.ShellMqttV5MessagesTreeItem;
+import cn.oyzh.easyshell.trees.mqttv5.server.ShellMqttV5ServerTreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.subscriptions.ShellMqttV5SubscriptionsTreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.topics.ShellMqttV5TopicsTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
@@ -23,7 +24,8 @@ public class ShellMqttV5TreeItemFilter extends RichTreeItemFilter {
             if (treeItem.isRootItem()
                     || treeItem instanceof ShellMqttV5SubscriptionsTreeItem
                     || treeItem instanceof ShellMqttV5TopicsTreeItem
-                    || treeItem instanceof ShellMqttV5BrokerTreeItem) {
+                    || treeItem instanceof ShellMqttV5MessagesTreeItem
+                    || treeItem instanceof ShellMqttV5ServerTreeItem) {
                 return true;
             }
             String kw = this.getKw();

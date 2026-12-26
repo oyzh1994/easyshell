@@ -2,13 +2,15 @@ package cn.oyzh.easyshell.ui.mqttv5;
 
 import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectController;
 import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
+import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5PublishController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5SubscriptionController;
 import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabController;
-import cn.oyzh.easyshell.tabs.mqttv5.broker.ShellMqttV5BrokerTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTabController;
-import cn.oyzh.easyshell.tabs.mqttv5.publish.ShellMqttV5PublishTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.messages.ShellMqttV5MessagesTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.subscriptions.ShellMqttV5SubscriptionsTabController;
 import cn.oyzh.easyshell.tabs.mqttv5.topic.ShellMqttV5TopicTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.topics.ShellMqttV5TopicsTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -65,24 +67,27 @@ public class ShellMqttV5FxmlTest {
     @Test
     public void homeTabLoads() throws Throwable {
         verify("/tabs/mqttv5/home/shellMqttV5HomeTab.fxml", ShellMqttV5HomeTabController.class,
-                "endpoint", "clientId", "state", "connectedAt", "sessionPresent", "cleanStart", "sessionExpiry",
-                "keepAlive", "maxQos", "retainAvailable", "wildcardAvailable", "subIdAvailable", "sharedAvailable",
-                "receiveMaximum", "maxPacketSize", "topicAliasMax", "receivedCount", "publishedCount",
-                "subscriptionCount", "onlineClients", "searchMsg", "messageTable");
+                "version", "serverName", "messageCount");
+    }
+
+    @Test
+    public void topicsTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/topics/shellMqttV5TopicsTab.fxml", ShellMqttV5TopicsTabController.class,
+                "searchFilter", "publishBtn", "actionColumn", "topicTable", "infoLabel");
     }
 
     @Test
     public void topicTabLoads() throws Throwable {
         verify("/tabs/mqttv5/topic/shellMqttV5TopicTab.fxml", ShellMqttV5TopicTabController.class,
-                "topicTitle", "stateChip", "retainChip", "countChip", "subscribeBtn", "lastTime", "propertiesLabel",
-                "payloadArea", "historyTable", "quickQos", "quickRetain", "quickPayload");
+                "topicTitle", "stateChip", "retainChip", "countChip", "payloadTime", "propertiesLabel",
+                "payloadArea", "historyTable");
     }
 
     @Test
-    public void publishTabLoads() throws Throwable {
-        verify("/tabs/mqttv5/publish/shellMqttV5PublishTab.fxml", ShellMqttV5PublishTabController.class,
-                "topic", "format", "qos", "retain", "payloadFormat", "contentType", "responseTopic",
-                "correlationData", "expiry", "userProps", "payload", "resultLabel");
+    public void publishWindowLoads() throws Throwable {
+        verify("/fxml/mqttv5/shellMqttV5Publish.fxml", ShellMqttV5PublishController.class,
+                "root", "topic", "format", "qos", "retain", "payloadFormat", "contentType", "responseTopic",
+                "correlationData", "expiry", "userProps", "payload");
     }
 
     @Test
@@ -92,11 +97,20 @@ public class ShellMqttV5FxmlTest {
     }
 
     @Test
-    public void brokerTabLoads() throws Throwable {
-        verify("/tabs/mqttv5/broker/shellMqttV5BrokerTab.fxml", ShellMqttV5BrokerTabController.class,
-                "version", "uptime", "clientsConnected", "clientsTotal", "subscriptionsCount", "retainedMessages",
-                "messagesSent", "messagesReceived", "bytesSent", "bytesReceived", "inflight", "dropped",
-                "updatedAt", "emptyLabel");
+    public void serverTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/server/shellMqttV5ServerTab.fxml", ShellMqttV5ServerTabController.class,
+                "endpoint", "clientId", "state", "connectedAt", "version", "uptime", "updatedAt", "emptyLabel",
+                "sessionPresent", "cleanStart", "sessionExpiry", "keepAlive", "maxQos", "retainAvailable",
+                "wildcardAvailable", "subIdAvailable", "sharedAvailable", "receiveMaximum", "maxPacketSize",
+                "topicAliasMax", "receivedCount", "publishedCount", "subscriptionCount", "onlineClients",
+                "clientsTotal", "brokerSubscriptions", "retainedMessages", "messagesSent", "messagesReceived",
+                "bytesSent", "bytesReceived", "inflight", "dropped");
+    }
+
+    @Test
+    public void messagesTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/messages/shellMqttV5MessagesTab.fxml", ShellMqttV5MessagesTabController.class,
+                "searchMsg", "infoLabel", "messageTable");
     }
 
     @Test

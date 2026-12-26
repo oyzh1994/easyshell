@@ -153,11 +153,11 @@ public class ShellMqttV5TabController extends ShellBaseTabController {
     }
 
     /**
-     * 打开Broker监控
+     * 打开服务器
      */
     @FXML
-    private void openBroker() {
-        this.treeView.refreshBroker();
+    private void openServer() {
+        this.treeView.refreshServer();
     }
 
     /**

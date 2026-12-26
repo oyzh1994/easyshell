@@ -2,7 +2,10 @@ package cn.oyzh.easyshell.trees.mqttv5.subscriptions;
 
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeItem;
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;
 
@@ -68,8 +71,12 @@ public class ShellMqttV5SubscriptionsTreeItem extends ShellMqttV5TreeItem<ShellM
 
     @Override
     public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>(3);
-        FXMenuItem add = MenuItemHelper.add(this::addSubscription);
+        List<MenuItem> items = new ArrayList<>(4);
+        MenuItem open = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5OpenSubscription(), new OpenSVGGlyph(),
+                () -> this.getTreeView().openSubscriptions());
+        items.add(open);
+        MenuItem add = MenuItemHelper.menuItem(ShellI18nHelper.mqttv5SubAdd(),
+                new AddSVGGlyph(), this::addSubscription);
         items.add(add);
         FXMenuItem refresh = MenuItemHelper.refreshData(this::calCount);
         items.add(refresh);

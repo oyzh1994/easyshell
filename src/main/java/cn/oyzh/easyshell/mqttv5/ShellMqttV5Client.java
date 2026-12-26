@@ -1106,6 +1106,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
                 info.setTopic(topic);
                 info.setMessageCount(entry.getValue());
                 info.setRetained(this.retainedTopics.contains(topic));
+                info.setSubscribed(this.getSubscription(topic) != null);
                 info.setLastMessage(this.topicLast.get(topic));
                 Long lastTime = this.topicLastTime.get(topic);
                 info.setLastTime(lastTime == null ? 0 : lastTime);
@@ -1136,11 +1137,46 @@ public class ShellMqttV5Client implements ShellBaseClient {
             Long count = this.topicCounts.get(topic);
             info.setMessageCount(count == null ? 0 : count);
             info.setRetained(this.retainedTopics.contains(topic));
+            info.setSubscribed(this.getSubscription(topic) != null);
             info.setLastMessage(this.topicLast.get(topic));
             Long lastTime = this.topicLastTime.get(topic);
             info.setLastTime(lastTime == null ? 0 : lastTime);
             return info;
         }
+    }
+
+    /**
+     * 获取主题列表（包含已接收消息的主题与已订阅的具体主题）
+     *
+     * @return 主题列表
+     */
+    public List<ShellMqttV5TopicInfo> getTopicList() {
+        Map<String, ShellMqttV5TopicInfo> infos = new LinkedHashMap<>();
+        for (ShellMqttV5TopicInfo info : this.getTopicInfos()) {
+            if (info != null && StringUtil.isNotEmpty(info.getTopic())) {
+                infos.put(info.getTopic(), info);
+            }
+        }
+        for (ShellMqttV5Subscription subscription : this.getSubscriptions()) {
+            if (subscription == null || !subscription.isActive()) {
+                continue;
+            }
+            String filter = subscription.getTopicFilter();
+            if (!ShellMqttV5Util.isConcreteTopicFilter(filter)) {
+                continue;
+            }
+            ShellMqttV5TopicInfo info = infos.get(filter);
+            if (info == null) {
+                info = new ShellMqttV5TopicInfo();
+                info.setTopic(filter);
+                infos.put(filter, info);
+            }
+            info.setSubscribed(true);
+        }
+        List<ShellMqttV5TopicInfo> list = new ArrayList<>(infos.values());
+        list.sort((a, b) -> CharSequence.compare(a.getTopic() == null ? "" : a.getTopic(),
+                b.getTopic() == null ? "" : b.getTopic()));
+        return list;
     }
 
     /**

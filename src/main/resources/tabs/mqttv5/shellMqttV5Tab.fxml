@@ -42,7 +42,7 @@
                     <Insets left="5" top="5"/>
                 </HBox.margin>
             </RefreshSVGGlyph>
-            <MonitorSVGGlyph tipText="%shell.mqttv5.broker.title" onMousePrimaryClicked="#openBroker">
+            <MonitorSVGGlyph tipText="%shell.mqttv5.broker.title" onMousePrimaryClicked="#openServer">
                 <HBox.margin>
                     <Insets left="5" top="5"/>
                 </HBox.margin>

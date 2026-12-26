@@ -16,6 +16,11 @@ import javafx.scene.paint.Color;
  */
 public class ShellMqttV5PublishTab extends RichTab {
 
+    /**
+     * 当前主题
+     */
+    private String topic;
+
     @Override
     protected String url() {
         return "/tabs/mqttv5/publish/shellMqttV5PublishTab.fxml";
@@ -23,7 +28,14 @@ public class ShellMqttV5PublishTab extends RichTab {
 
     @Override
     public String getTabTitle() {
-        return ShellI18nHelper.mqttv5TabPublish();
+        String name = this.topic == null ? "" : this.topic.trim();
+        if (name.isEmpty()) {
+            return ShellI18nHelper.mqttv5TabPublish();
+        }
+        if (name.length() > 24) {
+            name = "…" + name.substring(name.length() - 23);
+        }
+        return ShellI18nHelper.mqttv5TabPublish() + ": " + name;
     }
 
     @Override
@@ -49,21 +61,31 @@ public class ShellMqttV5PublishTab extends RichTab {
      * @param topic  预填主题
      */
     public void init(ShellMqttV5Client client, String topic) {
+        this.init(client, topic, false);
+    }
+
+    /**
+     * 初始化
+     *
+     * @param client      客户端
+     * @param topic       预填主题
+     * @param topicLocked 是否锁定主题
+     */
+    public void init(ShellMqttV5Client client, String topic, boolean topicLocked) {
+        this.topic = topic == null ? "" : topic.trim();
         this.controller().init(client);
-        if (topic != null && !topic.isEmpty()) {
-            this.controller().setTopic(topic);
-        }
+        this.controller().setTopic(this.topic);
+        this.controller().setTopicLocked(topicLocked);
         this.flush();
     }
 
     /**
-     * 设置主题
+     * 更新标题中的主题
      *
      * @param topic 主题
      */
-    public void setTopic(String topic) {
-        if (this.controller() != null) {
-            this.controller().setTopic(topic);
-        }
+    public void updateTitleTopic(String topic) {
+        this.topic = topic == null ? "" : topic.trim();
+        this.flushTitle();
     }
 }

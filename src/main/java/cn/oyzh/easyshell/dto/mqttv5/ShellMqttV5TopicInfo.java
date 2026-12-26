@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.dto.mqttv5;
 
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 
 /**
  * MQTT v5 主题摘要
@@ -24,6 +25,11 @@ public class ShellMqttV5TopicInfo {
      * 是否存在保留消息
      */
     private boolean retained;
+
+    /**
+     * 是否已订阅
+     */
+    private boolean subscribed;
 
     /**
      * 最近消息
@@ -87,6 +93,33 @@ public class ShellMqttV5TopicInfo {
      */
     public void setRetained(boolean retained) {
         this.retained = retained;
+    }
+
+    /**
+     * 是否已订阅
+     *
+     * @return 结果
+     */
+    public boolean isSubscribed() {
+        return this.subscribed;
+    }
+
+    /**
+     * 设置是否已订阅
+     *
+     * @param subscribed 是否已订阅
+     */
+    public void setSubscribed(boolean subscribed) {
+        this.subscribed = subscribed;
+    }
+
+    /**
+     * 获取订阅状态文本
+     *
+     * @return 文本
+     */
+    public String getSubscribedText() {
+        return this.subscribed ? ShellI18nHelper.mqttv5Subscribed() : ShellI18nHelper.mqttv5NotSubscribed();
     }
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.mqttv5;
 
+import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5PublishController;
 import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5SubscriptionController;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
@@ -61,6 +62,29 @@ public final class ShellMqttV5ViewFactory {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
             return null;
+        }
+    }
+
+    /**
+     * 打开发布消息独立窗口
+     *
+     * @param client      客户端
+     * @param topic       预填主题
+     * @param topicLocked 是否锁定主题
+     */
+    public static void publish(ShellMqttV5Client client, String topic, boolean topicLocked) {
+        if (client == null) {
+            return;
+        }
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellMqttV5PublishController.class);
+            adapter.setProp("client", client);
+            adapter.setProp("topic", topic == null ? "" : topic);
+            adapter.setProp("topicLocked", topicLocked);
+            adapter.showAndWait();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
 }

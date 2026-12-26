@@ -4,12 +4,14 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
-import cn.oyzh.easyshell.tabs.mqttv5.broker.ShellMqttV5BrokerTab;
+import cn.oyzh.easyshell.tabs.mqttv5.messages.ShellMqttV5MessagesTab;
+import cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerTab;
 import cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTab;
-import cn.oyzh.easyshell.tabs.mqttv5.publish.ShellMqttV5PublishTab;
 import cn.oyzh.easyshell.tabs.mqttv5.subscriptions.ShellMqttV5SubscriptionsTab;
 import cn.oyzh.easyshell.tabs.mqttv5.topic.ShellMqttV5TopicTab;
+import cn.oyzh.easyshell.tabs.mqttv5.topics.ShellMqttV5TopicsTab;
 import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView;
+import cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import javafx.beans.property.SimpleObjectProperty;
@@ -165,6 +167,22 @@ public class ShellMqttV5TabPane extends RichTabPane {
     }
 
     /**
+     * 打开主题列表标签页
+     */
+    public void openTopics() {
+        if (this.getClient() == null) {
+            return;
+        }
+        ShellMqttV5TopicsTab tab = this.getTab(ShellMqttV5TopicsTab.class);
+        if (tab == null) {
+            tab = new ShellMqttV5TopicsTab();
+            this.addTab(tab);
+            tab.init(this.getClient());
+        }
+        this.select(tab);
+    }
+
+    /**
      * 打开主题详情标签页
      *
      * @param topic 主题
@@ -201,7 +219,7 @@ public class ShellMqttV5TabPane extends RichTabPane {
     }
 
     /**
-     * 打开发布消息标签页
+     * 打开发布消息页面
      *
      * @param topic 预填主题（可为空）
      */
@@ -209,27 +227,57 @@ public class ShellMqttV5TabPane extends RichTabPane {
         if (this.getClient() == null) {
             return;
         }
-        ShellMqttV5PublishTab tab = this.getTab(ShellMqttV5PublishTab.class);
+        ShellMqttV5ViewFactory.publish(this.getClient(), topic == null ? "" : topic, false);
+    }
+
+    /**
+     * 打开固定主题的发布消息页面（主题不可修改）
+     *
+     * @param topic 主题
+     */
+    public void openPublishFixed(String topic) {
+        if (this.getClient() == null || StringUtil.isBlank(topic)) {
+            return;
+        }
+        ShellMqttV5ViewFactory.publish(this.getClient(), topic, true);
+    }
+
+    /**
+     * 打开消息标签页
+     */
+    public void openMessages() {
+        if (this.getClient() == null) {
+            return;
+        }
+        ShellMqttV5MessagesTab tab = this.getTab(ShellMqttV5MessagesTab.class);
         if (tab == null) {
-            tab = new ShellMqttV5PublishTab();
+            tab = new ShellMqttV5MessagesTab();
             this.addTab(tab);
-            tab.init(this.getClient(), topic);
-        } else if (StringUtil.isNotEmpty(topic)) {
-            tab.setTopic(topic);
+            tab.init(this.getClient());
         }
         this.select(tab);
     }
 
     /**
-     * 打开Broker监控标签页
+     * 刷新消息标签页
      */
-    public void openBroker() {
+    public void refreshMessages() {
+        ShellMqttV5MessagesTab tab = this.getTab(ShellMqttV5MessagesTab.class);
+        if (tab != null) {
+            tab.controller().reload();
+        }
+    }
+
+    /**
+     * 打开服务器标签页
+     */
+    public void openServer() {
         if (this.getClient() == null) {
             return;
         }
-        ShellMqttV5BrokerTab tab = this.getTab(ShellMqttV5BrokerTab.class);
+        ShellMqttV5ServerTab tab = this.getTab(ShellMqttV5ServerTab.class);
         if (tab == null) {
-            tab = new ShellMqttV5BrokerTab();
+            tab = new ShellMqttV5ServerTab();
             this.addTab(tab);
             tab.init(this.getClient());
         }

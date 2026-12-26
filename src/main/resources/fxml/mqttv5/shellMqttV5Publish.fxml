@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXButton?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXBorderPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXGridPane?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.NumberTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5PublishController"
+        realWidth="860" realHeight="680" flexWidth="100%" flexHeight="100%">
+    <FXHeaderBar/>
+    <FXBorderPane styleClass="mqttv5-root" flexWidth="100%" flexHeight="100% - 30">
+        <padding>
+            <Insets left="12" right="12" top="10" bottom="10"/>
+        </padding>
+        <top>
+            <FXVBox>
+                <padding>
+                    <Insets bottom="8"/>
+                </padding>
+                <FXVBox styleClass="mqttv5-publish-panel" spacing="4">
+                    <FXHBox alignment="CENTER_LEFT" spacing="8">
+                        <FXLabel text="%shell.mqttv5.publish.title" styleClass="mqttv5-topic-title"/>
+                        <FXLabel text="MQTT v5" styleClass="mqttv5-chip, mqttv5-chip-qos2"/>
+                    </FXHBox>
+                </FXVBox>
+            </FXVBox>
+        </top>
+        <center>
+            <FXTabPane tabClosingPolicy="UNAVAILABLE" maxWidth="Infinity" maxHeight="Infinity">
+                <FixedTab text="%shell.mqttv5.publish.basic">
+                    <FXVBox styleClass="mqttv5-root" spacing="8" flexWidth="100%" flexHeight="100%">
+                        <FXVBox styleClass="mqttv5-panel" spacing="8" flexWidth="100%">
+                            <FXGridPane hgap="10" vgap="8" maxWidth="Infinity">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="34"/>
+                                    <ColumnConstraints percentWidth="28"/>
+                                    <ColumnConstraints percentWidth="38"/>
+                                </columnConstraints>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.columnSpan="3"
+                                        maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.topic" styleClass="mqttv5-field-label"/>
+                                    <ClearableTextField fx:id="topic" promptText="%shell.mqttv5.publish.topicTip"
+                                                        realHeight="30" maxWidth="Infinity" maxLen="1024"
+                                                        require="true"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                                        maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.format" styleClass="mqttv5-field-label"/>
+                                    <FXComboBox fx:id="format" realHeight="28" maxWidth="Infinity"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                        maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.qos" styleClass="mqttv5-field-label"/>
+                                    <FXComboBox fx:id="qos" realHeight="28" maxWidth="Infinity"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="1"
+                                        maxWidth="Infinity">
+                                    <FXLabel text=" " styleClass="mqttv5-field-label"/>
+                                    <FXHBox alignment="CENTER_LEFT" realHeight="31" maxWidth="Infinity">
+                                        <FXCheckBox fx:id="retain" text="%shell.mqttv5.publish.retain"/>
+                                    </FXHBox>
+                                </FXVBox>
+                            </FXGridPane>
+                        </FXVBox>
+                        <FXVBox styleClass="mqttv5-panel" spacing="0" flexWidth="100%" minHeight="0" maxWidth="Infinity"
+                                maxHeight="Infinity" VBox.vgrow="ALWAYS">
+                            <FXHBox alignment="CENTER_LEFT" spacing="0" flexWidth="100%" realHeight="26">
+                                <FXLabel text="%shell.mqttv5.publish.payload" styleClass="mqttv5-section-title"/>
+                            </FXHBox>
+                            <ShellDataEditor fx:id="payload" flexWidth="100%" minHeight="0" maxWidth="Infinity"
+                                             maxHeight="Infinity" VBox.vgrow="ALWAYS"/>
+                        </FXVBox>
+                    </FXVBox>
+                </FixedTab>
+                <FixedTab text="%shell.mqttv5.publish.advanced">
+                    <FXVBox styleClass="mqttv5-root" flexWidth="100%" flexHeight="100%" maxWidth="Infinity"
+                            maxHeight="Infinity">
+                        <FXVBox styleClass="mqttv5-panel" spacing="8" flexWidth="100%" minHeight="0"
+                                maxWidth="Infinity" maxHeight="Infinity" VBox.vgrow="ALWAYS">
+                            <FXLabel text="MQTT v5" styleClass="mqttv5-section-title"/>
+                            <FXGridPane hgap="10" vgap="8" maxWidth="Infinity">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="50"/>
+                                </columnConstraints>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.contentType" styleClass="mqttv5-field-label"/>
+                                    <ClearableTextField fx:id="contentType" promptText="application/json"
+                                                        realHeight="28"
+                                                        maxWidth="Infinity" maxLen="256"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.responseTopic"
+                                             styleClass="mqttv5-field-label"/>
+                                    <ClearableTextField fx:id="responseTopic" realHeight="28" maxWidth="Infinity"
+                                                        maxLen="1024"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.expiry" styleClass="mqttv5-field-label"/>
+                                    <NumberTextField fx:id="expiry" realHeight="28" maxWidth="Infinity" min="0"
+                                                     max="4294967" value="0"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.payloadFormat"
+                                             styleClass="mqttv5-field-label"/>
+                                    <FXComboBox fx:id="payloadFormat" realHeight="28" maxWidth="Infinity"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2"
+                                        GridPane.columnSpan="2" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqttv5.publish.correlationData"
+                                             styleClass="mqttv5-field-label"/>
+                                    <ClearableTextField fx:id="correlationData" realHeight="28" maxWidth="Infinity"
+                                                        maxLen="1024"/>
+                                </FXVBox>
+                            </FXGridPane>
+                            <FXVBox spacing="4" flexWidth="100%" minHeight="0" maxWidth="Infinity" maxHeight="Infinity"
+                                    VBox.vgrow="ALWAYS">
+                                <FXLabel text="%shell.mqttv5.publish.userProps" styleClass="mqttv5-field-label"/>
+                                <FXTextArea fx:id="userProps" flexWidth="100%" minHeight="0" maxWidth="Infinity"
+                                            maxHeight="Infinity" VBox.vgrow="ALWAYS" promptText="key=value"
+                                            styleClass="mqttv5-payload-area"/>
+                            </FXVBox>
+                        </FXVBox>
+                    </FXVBox>
+                </FixedTab>
+            </FXTabPane>
+        </center>
+        <bottom>
+            <FXVBox spacing="8">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+                <FXHBox alignment="CENTER_LEFT" spacing="10" maxWidth="Infinity">
+                    <FXButton text="%shell.mqttv5.publish.send" onAction="#publish" styleClass="mqttv5-publish-button"/>
+                    <FXButton text="%shell.mqttv5.publish.clear" onAction="#clearForm"/>
+                </FXHBox>
+            </FXVBox>
+        </bottom>
+    </FXBorderPane>
+</FXVBox>
+

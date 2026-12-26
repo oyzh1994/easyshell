@@ -63,6 +63,14 @@ public class ShellMqttV5UtilTest {
         assertFalse(ShellMqttV5Util.isValidTopicFilter("$share/+/a"));
         assertFalse(ShellMqttV5Util.isValidTopicFilter("$share/g/"));
         assertFalse(ShellMqttV5Util.isValidTopicFilter("$share/g/$share/h/a"));
+        assertTrue(ShellMqttV5Util.isConcreteTopicFilter("a/b/c"));
+        assertTrue(ShellMqttV5Util.isConcreteTopicFilter("$SYS/broker/version"));
+        assertFalse(ShellMqttV5Util.isConcreteTopicFilter("a/+/c"));
+        assertFalse(ShellMqttV5Util.isConcreteTopicFilter("a/#"));
+        assertFalse(ShellMqttV5Util.isConcreteTopicFilter("$share/group/a/b"));
+        assertFalse(ShellMqttV5Util.isConcreteTopicFilter("#"));
+        assertFalse(ShellMqttV5Util.isConcreteTopicFilter(""));
+        assertFalse(ShellMqttV5Util.isConcreteTopicFilter(null));
         try {
             ShellMqttV5Util.validateTopicFilter("a/#/b");
             throw new AssertionError("非法过滤器应抛异常");
@@ -267,7 +275,8 @@ public class ShellMqttV5UtilTest {
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/bytes/received", "1024");
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/messages/inflight", "2");
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/publish/messages/dropped", "1");
-        assertEquals("mosquitto version 2.0.21", info.getVersion());
+        assertEquals("mosquitto", info.getName());
+        assertEquals("2.0.21", info.getVersion());
         assertEquals("123 seconds", info.getUptime());
         assertEquals(Long.valueOf(4), info.getClientsConnected());
         assertEquals(Long.valueOf(6), info.getClientsTotal());
@@ -287,6 +296,7 @@ public class ShellMqttV5UtilTest {
         ShellMqttV5Util.applySystemTopic(emqx, "$SYS/brokers/emqx@127.0.0.1/sysdescr", "EMQX");
         ShellMqttV5Util.applySystemTopic(emqx, "$SYS/brokers/emqx@127.0.0.1/version", "5.8.0");
         assertEquals(Long.valueOf(5), emqx.getClientsConnected());
+        assertEquals("EMQX", emqx.getName());
         assertEquals("5.8.0", emqx.getVersion());
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/clients/connected", "not-number");
         assertEquals(Long.valueOf(4), info.getClientsConnected());

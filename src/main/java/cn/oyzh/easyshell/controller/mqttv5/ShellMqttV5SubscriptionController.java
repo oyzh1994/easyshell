@@ -51,7 +51,7 @@ public class ShellMqttV5SubscriptionController extends StageController {
      * QoS
      */
     @FXML
-    private FXComboBox<Integer> qos;
+    private FXComboBox<String> qos;
 
     /**
      * No Local
@@ -83,8 +83,11 @@ public class ShellMqttV5SubscriptionController extends StageController {
         this.client = this.getProp("client");
         this.subscription = this.getProp("subscription");
         // 下拉选项
-        this.qos.addItems(new Integer[]{0, 1, 2});
-        this.qos.value(0);
+        String qos0 = ShellI18nHelper.mqttv5Qos0();
+        String qos1 = ShellI18nHelper.mqttv5Qos1();
+        String qos2 = ShellI18nHelper.mqttv5Qos2();
+        this.qos.addItems(new String[]{qos0, qos1, qos2});
+        this.qos.value(qos0);
         String send = ShellI18nHelper.mqttv5RetainHandlingSend();
         String sendNew = ShellI18nHelper.mqttv5RetainHandlingSendNew();
         String noSend = ShellI18nHelper.mqttv5RetainHandlingDoNotSend();
@@ -92,7 +95,8 @@ public class ShellMqttV5SubscriptionController extends StageController {
         this.retainHandling.value(send);
         if (this.subscription != null) {
             this.topicFilter.setText(this.subscription.getTopicFilter());
-            this.qos.value(Math.max(0, Math.min(2, this.subscription.getQos())));
+            int qos = Math.max(0, Math.min(2, this.subscription.getQos()));
+            this.qos.value(qos == 0 ? qos0 : qos == 1 ? qos1 : qos2);
             this.noLocal.setSelected(this.subscription.isNoLocal());
             this.rap.setSelected(this.subscription.isRetainAsPublished());
             int handling = this.subscription.getRetainHandling();
@@ -135,8 +139,8 @@ public class ShellMqttV5SubscriptionController extends StageController {
             this.topicFilter.requestFocus();
             return;
         }
-        Integer qosValue = this.qos.value();
-        if (qosValue == null) {
+        int qosValue = this.qos.getSelectionModel().getSelectedIndex();
+        if (qosValue < 0 || qosValue > 2) {
             qosValue = 0;
         }
         int handling = ShellMqttV5Util.RETAIN_HANDLING_SEND;

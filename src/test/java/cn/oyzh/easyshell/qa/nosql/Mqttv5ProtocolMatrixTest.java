@@ -668,7 +668,7 @@ public class Mqttv5ProtocolMatrixTest {
             NoSqlSupport.checkThrows(ID, MATRIX, "broker-sys-monitor", "$SYS/# 指标采集与刷新", () -> {
                 ShellMqttV5BrokerInfo broker = client.getBrokerInfo();
                 assertTrue("应采集 $SYS 版本", await(10000, () -> broker.getVersion() != null && !broker.getVersion().isEmpty()));
-                assertTrue(broker.getVersion().toLowerCase().contains("mosquitto"));
+                assertTrue(broker.getName().toLowerCase().contains("mosquitto"));
                 assertTrue("应采集在线客户端数", await(10000, () -> broker.getClientsConnected() != null && broker.getClientsConnected() >= 1));
                 assertTrue("应采集客户端总数", await(10000, () -> broker.getClientsTotal() != null && broker.getClientsTotal() >= 1));
                 assertTrue("应采集订阅总数", await(10000, () -> broker.getSubscriptionsCount() != null && broker.getSubscriptionsCount() >= 1));

@@ -1,16 +1,16 @@
 package cn.oyzh.easyshell.tabs.mqttv5.publish;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5PublishRequest;
 import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5UserProperty;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -101,13 +101,7 @@ public class ShellMqttV5PublishTabController extends RichTabController {
      * 负载内容
      */
     @FXML
-    private FXTextArea payload;
-
-    /**
-     * 发布结果
-     */
-    @FXML
-    private FXLabel resultLabel;
+    private ShellDataEditor payload;
 
     @Override
     public void onTabInit(FXTab tab) {
@@ -122,6 +116,15 @@ public class ShellMqttV5PublishTabController extends RichTabController {
             this.format.addItems(new String[]{ShellMqttV5Util.FORMAT_PLAIN, ShellMqttV5Util.FORMAT_JSON,
                     ShellMqttV5Util.FORMAT_HEX, ShellMqttV5Util.FORMAT_BASE64});
             this.format.value(ShellMqttV5Util.FORMAT_PLAIN);
+            this.format.selectedItemChanged((observable, oldValue, newValue) -> this.refreshPayloadFormatType());
+            this.refreshPayloadFormatType();
+        }
+        if (this.topic != null) {
+            this.topic.textProperty().addListener((observable, oldValue, newValue) -> {
+                if (this.getTab() instanceof ShellMqttV5PublishTab publishTab) {
+                    publishTab.updateTitleTopic(newValue);
+                }
+            });
         }
         if (this.qos != null) {
             this.qos.addItems(new Integer[]{0, 1, 2});
@@ -144,13 +147,38 @@ public class ShellMqttV5PublishTabController extends RichTabController {
     }
 
     /**
+     * 根据负载格式设置编辑器格式处理器
+     */
+    private void refreshPayloadFormatType() {
+        if (this.payload == null) {
+            return;
+        }
+        String formatValue = this.format == null ? null : this.format.value();
+        EditorFormatType formatType = ShellMqttV5Util.FORMAT_JSON.equalsIgnoreCase(formatValue)
+                ? EditorFormatType.JSON : EditorFormatType.RAW;
+        this.payload.setFormatType(formatType);
+    }
+
+    /**
      * 设置主题
      *
      * @param topic 主题
      */
     public void setTopic(String topic) {
         if (this.topic != null) {
-            this.topic.setText(topic);
+            this.topic.setText(topic == null ? "" : topic);
+        }
+    }
+
+    /**
+     * 设置主题是否锁定
+     *
+     * @param locked 是否锁定
+     */
+    public void setTopicLocked(boolean locked) {
+        if (this.topic != null) {
+            this.topic.setEditable(!locked);
+            this.topic.setDisable(locked);
         }
     }
 
@@ -177,7 +205,7 @@ public class ShellMqttV5PublishTabController extends RichTabController {
         String formatValue = this.format == null || this.format.value() == null ? ShellMqttV5Util.FORMAT_PLAIN : this.format.value();
         byte[] payloadBytes;
         try {
-            payloadBytes = ShellMqttV5Util.parsePayload(this.payload == null ? "" : this.payload.text(), formatValue);
+            payloadBytes = ShellMqttV5Util.parsePayload(this.payload == null ? "" : this.payload.getText(), formatValue);
         } catch (Exception ex) {
             MessageBox.warn(ex.getMessage(), this.getWindow());
             return;
@@ -221,13 +249,7 @@ public class ShellMqttV5PublishTabController extends RichTabController {
         request.setUserProperties(this.parseUserProperties());
         BackgroundService.submit(() -> {
             try {
-                ShellMqttV5Message message = this.client.publish(request);
-                FXUtil.runLater(() -> {
-                    if (this.resultLabel != null && message != null) {
-                        this.resultLabel.setText(ShellI18nHelper.mqttv5PublishResult(message.getTopic(), message.getQos(), message.payloadSize()));
-                    }
-                    MessageBox.okToast(ShellI18nHelper.mqttv5OperationSuccess(), this.getWindow());
-                });
+                this.client.publish(request);
             } catch (Exception ex) {
                 FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
             }
@@ -274,9 +296,6 @@ public class ShellMqttV5PublishTabController extends RichTabController {
         }
         if (this.userProps != null) {
             this.userProps.clear();
-        }
-        if (this.resultLabel != null) {
-            this.resultLabel.setText("");
         }
     }
 }
