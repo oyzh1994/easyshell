@@ -8,10 +8,10 @@
 
 - 连接管理：新增/修改/测试连接，支持用户名密码、TLS、跳板机、代理、只读模式；
 - MQTT v5 连接参数：Client ID（留空自动生成）、Clean Start、Session Expiry Interval、Keep Alive、自动重连、遗嘱消息（Will：主题/报文/QoS/Retain/Will Delay）；
-- 订阅管理：新增/编辑/取消订阅/重新订阅，支持主题过滤器、QoS 0/1/2、No Local、Retain As Published、Retain Handling 0/1/2、Subscription Identifier、共享订阅 `$share/{group}/{filter}`；列表展示主题过滤器、QoS、状态、No Local、Retain As Published、Retain Handling、订阅标识符与“操作”列（仅“查看”，跳转消息页并回填该主题过滤器过滤消息）；
+- 订阅管理：新增/编辑/取消订阅/重新订阅，支持主题过滤器、QoS 0/1/2、No Local、Retain As Published、Retain Handling 0/1/2、Subscription Identifier、共享订阅 `$share/{group}/{filter}`；列表展示主题过滤器、QoS、状态、No Local、Retain As Published、Retain Handling、订阅标识符与“操作”列（查看：跳转消息页并回填该主题过滤器过滤消息；发布：合法发布主题时固定主题，含通配符时预填可编辑）；
 - 发布：主题（不含通配符）、QoS、Retain、Payload Format Indicator、Content Type、Response Topic、Correlation Data、Message Expiry Interval、User Properties、负载格式（Plain/JSON/Hex/Base64）与字节数统计；
-- 消息流：实时展示消息（时间、方向、类型、主题、QoS、Retain、负载预览、大小），支持关键字/主题过滤器（含通配符与共享订阅）及类型/QoS/方向/保留过滤（类型下拉固定为 MQTT v5 的15种控制报文类型 CONNECT~AUTH）、刷新、清空；选中消息后在下方负载区展示时间、v5 属性与格式化负载；
-- 主题列表：与订阅管理一致的平铺列表，展示主题、订阅状态开关（逐行切换订阅/取消订阅）、保留状态、消息计数、最后消息时间与负载预览；行内“操作”列提供查看（跳转消息页并按该主题过滤）与发布（固定当前主题不可修改），工具栏提供搜索过滤、发布自由主题消息与刷新；
+- 消息流：实时展示消息（时间、方向、类型、主题、QoS、Retain、负载预览、大小），支持关键字/主题过滤器（含通配符与共享订阅）及类型/QoS/方向/保留过滤（类型下拉固定为 MQTT v5 的15种控制报文类型 CONNECT~AUTH）、发布消息（自由输入主题）、刷新、清空；选中消息后在下方负载区展示时间、v5 属性与格式化负载；
+- 主题列表：与订阅管理一致的平铺列表，展示主题、订阅状态开关（逐行切换订阅/取消订阅）、保留状态、消息计数、最后消息时间与负载预览；行内“操作”列提供查看（跳转消息页并按该主题过滤）与发布（固定当前主题不可修改），工具栏提供搜索过滤与刷新；
 - 会话/连接详情：展示 CONNACK 协商结果（Session Present、Assigned Client Identifier、Server Keep Alive、Receive Maximum、Maximum QoS、Retain Available、Maximum Packet Size、Topic Alias Maximum、Wildcard/Subscription Identifier/Shared Subscription Available、Response Information、Server Reference 等）；
 - Broker 概览：订阅 `$SYS/#` 解析通用统计（客户端数、订阅数、保留消息数、收发消息数、字节数、Uptime、版本），未知 `$SYS` 键作为扩展项展示（兼容 Mosquitto/EMQX/HiveMQ）；
 - 图标：`MqttSVGGlyph`（fx-plus，`fx-svg/protol/MQTT.svg`）。

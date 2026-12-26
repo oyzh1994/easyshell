@@ -277,19 +277,6 @@ public class ShellMqttV5TopicsTabController extends RichTabController {
     }
 
     /**
-     * 打开发布消息页（自由输入主题）
-     */
-    @FXML
-    private void publishMessage() {
-        if (this.client == null) {
-            return;
-        }
-        if (this.getTab() != null && this.getTab().getTabPane() instanceof ShellMqttV5TabPane tabPane) {
-            tabPane.openPublish("");
-        }
-    }
-
-    /**
      * 刷新数据
      */
     @FXML

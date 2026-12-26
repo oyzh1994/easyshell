@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
 import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5MessageTableView;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
+import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
@@ -330,6 +331,19 @@ public class ShellMqttV5MessagesTabController extends RichTabController {
         // 通配符主题过滤器（含共享订阅）按 MQTT 主题匹配规则过滤
         String filter = this.searchMsg == null ? "" : this.searchMsg.getTextTrim();
         return ShellMqttV5Util.topicMatches(filter, message.getTopic());
+    }
+
+    /**
+     * 打开发布消息页（自由输入主题）
+     */
+    @FXML
+    private void publishMessage() {
+        if (this.client == null) {
+            return;
+        }
+        if (this.getTab() != null && this.getTab().getTabPane() instanceof ShellMqttV5TabPane tabPane) {
+            tabPane.openPublish("");
+        }
     }
 
     /**

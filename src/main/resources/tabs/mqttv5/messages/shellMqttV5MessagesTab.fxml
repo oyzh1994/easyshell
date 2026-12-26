@@ -8,6 +8,7 @@
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.llm.SendSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.VBox?>
@@ -33,6 +34,7 @@
             <FXComboBox fx:id="qosFilter" realHeight="26" realWidth="90"/>
             <FXLabel text="%shell.mqttv5.msg.retain" styleClass="mqttv5-field-label"/>
             <FXComboBox fx:id="retainFilter" realHeight="26" realWidth="110"/>
+            <SendSVGGlyph tipText="%shell.mqttv5.tab.publish" onMousePrimaryClicked="#publishMessage"/>
             <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
             <ClearSVGGlyph tipText="%shell.mqttv5.home.clearMessages" onMousePrimaryClicked="#clearMessages"/>
         </FXHBox>

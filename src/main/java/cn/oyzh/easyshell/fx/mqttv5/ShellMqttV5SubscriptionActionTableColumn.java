@@ -12,7 +12,7 @@ import javafx.scene.layout.Region;
 import java.util.function.Consumer;
 
 /**
- * MQTT v5 订阅列表操作列：查看。
+ * MQTT v5 订阅列表操作列：查看、发布。
  *
  * @author oyzh
  * @since 2026-12-26
@@ -25,12 +25,26 @@ public class ShellMqttV5SubscriptionActionTableColumn extends FXTableColumn<Shel
     private Consumer<ShellMqttV5Subscription> viewAction;
 
     /**
+     * 发布动作
+     */
+    private Consumer<ShellMqttV5Subscription> publishAction;
+
+    /**
      * 设置查看动作
      *
      * @param action 动作
      */
     public void setViewAction(Consumer<ShellMqttV5Subscription> action) {
         this.viewAction = action;
+    }
+
+    /**
+     * 设置发布动作
+     *
+     * @param action 动作
+     */
+    public void setPublishAction(Consumer<ShellMqttV5Subscription> action) {
+        this.publishAction = action;
     }
 
     /**
@@ -57,6 +71,11 @@ public class ShellMqttV5SubscriptionActionTableColumn extends FXTableColumn<Shel
         private final FXButton viewButton = new FXButton();
 
         /**
+         * 发布按钮
+         */
+        private final FXButton publishButton = new FXButton();
+
+        /**
          * 构造操作单元格
          */
         private ActionCell() {
@@ -73,7 +92,16 @@ public class ShellMqttV5SubscriptionActionTableColumn extends FXTableColumn<Shel
                 }
             });
 
-            this.content.addChild(this.viewButton);
+            this.initButton(this.publishButton);
+            this.publishButton.setText(ShellI18nHelper.mqttv5TabPublish());
+            this.publishButton.setOnAction(event -> {
+                ShellMqttV5Subscription item = this.getTableItem();
+                if (item != null && ShellMqttV5SubscriptionActionTableColumn.this.publishAction != null) {
+                    ShellMqttV5SubscriptionActionTableColumn.this.publishAction.accept(item);
+                }
+            });
+
+            this.content.addChild(this.viewButton, this.publishButton);
             this.setLineHeight(38);
         }
 

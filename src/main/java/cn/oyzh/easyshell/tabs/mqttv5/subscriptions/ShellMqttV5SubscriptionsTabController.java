@@ -86,6 +86,7 @@ public class ShellMqttV5SubscriptionsTabController extends RichTabController {
         }
         if (this.actionColumn != null) {
             this.actionColumn.setViewAction(this::viewMessages);
+            this.actionColumn.setPublishAction(this::publishSubscription);
         }
         if (this.subTable != null) {
             this.subTable.setOnMouseClicked(event -> {
@@ -213,6 +214,25 @@ public class ShellMqttV5SubscriptionsTabController extends RichTabController {
         }
         if (this.getTab() != null && this.getTab().getTabPane() instanceof ShellMqttV5TabPane tabPane) {
             tabPane.openMessages(selected.getTopicFilter());
+        }
+    }
+
+    /**
+     * 发布到订阅主题（合法发布主题时固定主题，含通配符时预填可编辑）
+     *
+     * @param selected 订阅
+     */
+    private void publishSubscription(ShellMqttV5Subscription selected) {
+        if (this.client == null || selected == null || StringUtil.isEmpty(selected.getTopicFilter())) {
+            return;
+        }
+        if (this.getTab() != null && this.getTab().getTabPane() instanceof ShellMqttV5TabPane tabPane) {
+            String filter = selected.getTopicFilter();
+            if (ShellMqttV5Util.isValidTopicName(filter)) {
+                tabPane.openPublishFixed(filter);
+            } else {
+                tabPane.openPublish(filter);
+            }
         }
     }
 

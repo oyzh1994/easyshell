@@ -7,7 +7,6 @@
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
-<?import cn.oyzh.fx.plus.gui.svg.glyph.llm.SendSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.TableView?>
@@ -25,7 +24,6 @@
         <FXHBox alignment="CENTER_LEFT" spacing="8" maxWidth="Infinity">
             <ClearableTextField fx:id="searchFilter" realHeight="26" realWidth="260" promptText="%shell.mqttv5.topics.filter"
                                 maxLen="128"/>
-            <SendSVGGlyph tipText="%shell.mqttv5.tab.publish" onMousePrimaryClicked="#publishMessage"/>
             <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
         </FXHBox>
     </FXVBox>
