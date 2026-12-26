@@ -1,0 +1,200 @@
+/* MQTT v5 浏览器样式，参考 MQTTX / MQTT Explorer 的卡片与消息流视觉 */
+
+.mqttv5-root {
+    -fx-background-color: transparent;
+}
+
+.mqttv5-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+}
+
+.mqttv5-card:hover {
+    -fx-border-color: #7C3AED;
+}
+
+.mqttv5-card-accent {
+    -fx-border-color: #7C3AED;
+    -fx-background-color: linear-gradient(to bottom right, rgba(124, 58, 237, 0.10), -color-bg-subtle);
+}
+
+.mqttv5-card-title {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.mqttv5-card-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.mqttv5-card-value-accent {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7C3AED;
+}
+
+.mqttv5-section-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.mqttv5-panel {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+}
+
+.mqttv5-publish-panel {
+    -fx-background-color: linear-gradient(to bottom right, rgba(124, 58, 237, 0.12), -color-bg-subtle);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(124, 58, 237, 0.45);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+}
+
+.mqttv5-chip {
+    -fx-background-radius: 10;
+    -fx-padding: 1 8 1 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: #64748B;
+}
+
+.mqttv5-chip-qos0 {
+    -fx-background-color: #64748B;
+}
+
+.mqttv5-chip-qos1 {
+    -fx-background-color: #2563EB;
+}
+
+.mqttv5-chip-qos2 {
+    -fx-background-color: #7C3AED;
+}
+
+.mqttv5-chip-publish {
+    -fx-background-color: #D97706;
+}
+
+.mqttv5-chip-receive {
+    -fx-background-color: #16A34A;
+}
+
+.mqttv5-chip-retain {
+    -fx-background-color: #DB2777;
+}
+
+.mqttv5-chip-muted {
+    -fx-background-color: -color-neutral-muted;
+    -fx-text-fill: -color-fg-default;
+}
+
+.mqttv5-toolbar-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.mqttv5-field-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.mqttv5-topic-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7C3AED;
+}
+
+.mqttv5-payload-area {
+    -fx-font-family: "JetBrains Mono", "Consolas", "Menlo", monospace;
+    -fx-font-size: 12px;
+}
+
+.mqttv5-publish-button {
+    -fx-background-color: #7C3AED;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 6 18 6 18;
+    -fx-cursor: hand;
+}
+
+.mqttv5-publish-button:hover {
+    -fx-background-color: #6D28D9;
+}
+
+.mqttv5-publish-button:pressed {
+    -fx-background-color: #5B21B6;
+}
+
+.mqttv5-toolbar-publish {
+    -fx-background-color: #7C3AED;
+    -fx-background-radius: 5;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12 0 12;
+    -fx-cursor: hand;
+}
+
+.mqttv5-toolbar-publish:hover {
+    -fx-background-color: #6D28D9;
+}
+
+.mqttv5-toolbar-publish:pressed {
+    -fx-background-color: #5B21B6;
+}
+
+.mqttv5-topic-actions {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.mqttv5-row-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 4;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 11px;
+    -fx-padding: 2 8 2 8;
+    -fx-cursor: hand;
+}
+
+.mqttv5-row-button:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.mqttv5-row-button:pressed {
+    -fx-background-color: -color-bg-inset;
+}
+
+.mqttv5-detail-box {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 8 10 8 10;
+}
+
+.mqttv5-broker-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7C3AED;
+}
+
+.mqttv5-broker-version {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}

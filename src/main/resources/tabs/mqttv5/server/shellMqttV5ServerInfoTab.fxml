@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?>
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+          fx:controller="cn.oyzh.easyshell.tabs.mqttv5.server.ShellMqttV5ServerInfoTabController"
+          text="%base.info">
+    <FXScrollPane flexWidth="100%" flexHeight="100%">
+        <FXTableView fx:id="infoTable" flexWidth="100% - 24" flexHeight="100%" copyCellDataOnDoubleClicked="true">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
+            <columns>
+                <FXTableColumn flexWidth="30%" valueName="name" text="%base.name" sortable="false"/>
+                <FXTableColumn valueName="value" text="%base.value" sortable="false"/>
+            </columns>
+        </FXTableView>
+    </FXScrollPane>
+</FixedTab>

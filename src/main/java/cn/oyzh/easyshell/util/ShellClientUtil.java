@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.etcd.ShellEtcdClient;
+import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 // FTP 客户端改由模块加载器创建，共享类常量池不再直接引用模块类
 //import cn.oyzh.easyshell.ftp.ShellFTPClient;
 import cn.oyzh.easyshell.http.ShellHttpClient;
@@ -175,6 +176,8 @@ public class ShellClientUtil {
             client = new ShellHttpClient(connect);
         } else if (connect.isEtcdType()) {
             client = new ShellEtcdClient(connect);
+        } else if (connect.isMqttV5Type()) {
+            client = new ShellMqttV5Client(connect);
         }
         return (T) client;
     }

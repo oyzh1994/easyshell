@@ -86,6 +86,8 @@ import cn.oyzh.easyshell.controller.connect.vnc.ShellUpdateVNCConnectController;
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
 import cn.oyzh.easyshell.controller.connect.etcd.ShellAddEtcdConnectController;
 import cn.oyzh.easyshell.controller.connect.etcd.ShellUpdateEtcdConnectController;
+import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectController;
+import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellAddZKConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellUpdateZKConnectController;
 import cn.oyzh.easyshell.controller.data.ShellDataExportController;
@@ -459,6 +461,22 @@ public class ShellViewFactory {
     public static void addEtcdConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddEtcdConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增MQTT v5连接
+     *
+     * @param group 分组
+     */
+    public static void addMqttV5Connect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddMqttV5ConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1114,6 +1132,22 @@ public class ShellViewFactory {
     public static void updateEtcdConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateEtcdConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改MQTT v5连接
+     *
+     * @param connect 连接
+     */
+    public static void updateMqttV5Connect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateMqttV5ConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

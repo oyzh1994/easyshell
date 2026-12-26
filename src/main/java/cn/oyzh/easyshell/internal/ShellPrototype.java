@@ -209,4 +209,9 @@ public class ShellPrototype {
      * etcd连接类型
      */
     public static final String ETCD = "Etcd";
+
+    /**
+     * MQTT v5 连接类型（原生 MQTT 5.0 协议）
+     */
+    public static final String MQTTV5 = "Mqttv5";
 }

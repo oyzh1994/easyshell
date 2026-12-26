@@ -40,6 +40,8 @@
         <valkey.version>5.5.0</valkey.version>
         <!-- etcd客户端（etcd 协议驱动）：取 Maven 中央仓库最新版本 -->
         <etcd.version>0.8.8</etcd.version>
+        <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，单 jar 自包含零运行时依赖 -->
+        <mqttv5.version>1.2.5</mqttv5.version>
         <!-- netty 统一版本：jetcd 0.8.8 的 grpc-netty 1.84.0 依赖 netty 4.2.x（netty-codec-http2/netty-codec-base 4.2.16）；
              VNC（jfxvnc）原先锁定 4.1.142，两者混用会因 4.2 新类缺失在运行期 NoClassDefFoundError，
              故全工程统一到 4.2.16.Final，jfxvnc 驱动清单同步（见 drivers.json 与 VNCExternalDriverDeclarationTest） -->
@@ -583,6 +585,13 @@
             <groupId>io.etcd</groupId>
             <artifactId>jetcd-core</artifactId>
             <version>${etcd.version}</version>
+        </dependency>
+
+        <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，开发态随构建类路径，发行包由 excludes 剪掉 -->
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.mqttv5.client</artifactId>
+            <version>${mqttv5.version}</version>
         </dependency>
 
         <!-- javax.annotation-api：生产代码和发布包无引用；仅测试链路 base-pkg -> maven-core -> sisu.inject 使用 -->
@@ -1377,6 +1386,11 @@
                         <exclude>
                             <groupId>dev.failsafe</groupId>
                             <artifactId>failsafe</artifactId>
+                        </exclude>
+                        <!-- MQTT v5 驱动（Paho MQTTv5）：由驱动包按 mqttv5 清单声明安装 -->
+                        <exclude>
+                            <groupId>org.eclipse.paho</groupId>
+                            <artifactId>org.eclipse.paho.mqttv5.client</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>

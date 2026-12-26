@@ -1255,6 +1255,22 @@
 				"io.netty:netty-handler-proxy:4.2.16.Final",
 				"io.netty:netty-tcnative-classes:2.0.78.Final"
 			]
+		},
+		{
+			"id": "mqttv5",
+			"name": "MQTT v5",
+			"protocols": [
+				"mqttv5"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "1.2.5",
+			"maven": "org.eclipse.paho:org.eclipse.paho.mqttv5.client:{version}",
+			"driverClass": "org.eclipse.paho.mqttv5.client.MqttAsyncClient",
+			"libraries": [
+				"org.eclipse.paho:org.eclipse.paho.mqttv5.client:1.2.5"
+			]
 		}
 	]
 }

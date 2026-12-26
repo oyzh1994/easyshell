@@ -23,7 +23,7 @@ public class ShellRedisServerTab extends RichTab {
 
     @Override
     public String getTabTitle() {
-        return I18nHelper.serverInfo();
+        return I18nHelper.server();
     }
 
     @Override

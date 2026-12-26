@@ -1,0 +1,300 @@
+package cn.oyzh.easyshell.trees.mqttv5;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
+import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
+import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
+import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane;
+import cn.oyzh.easyshell.trees.mqttv5.root.ShellMqttV5RootTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.mqttv5.ShellMqttV5ViewFactory;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.node.NodeLifeCycle;
+import cn.oyzh.fx.plus.thread.BackgroundService;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageAdapter;
+import javafx.scene.control.TreeCell;
+import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeView;
+import javafx.util.Callback;
+
+/**
+ * MQTT v5客户端树视图
+ *
+ * @author oyzh
+ * @since 2026-12-26
+ */
+public class ShellMqttV5TreeView extends RichTreeView implements NodeLifeCycle {
+
+    /**
+     * MQTT v5客户端
+     */
+    private ShellMqttV5Client client;
+
+    /**
+     * 标签页面板
+     */
+    private ShellMqttV5TabPane tabPane;
+
+    /**
+     * 设置MQTT v5客户端
+     *
+     * @param client 客户端
+     */
+    public void client(ShellMqttV5Client client) {
+        this.client = client;
+        FXUtil.runWait(() -> {
+            if (!(super.root() instanceof ShellMqttV5RootTreeItem)) {
+                this.setRoot(new ShellMqttV5RootTreeItem(this));
+            }
+        });
+    }
+
+    /**
+     * 获取MQTT v5客户端
+     *
+     * @return 客户端
+     */
+    public ShellMqttV5Client client() {
+        return this.client;
+    }
+
+    /**
+     * 获取shell连接信息
+     *
+     * @return 连接信息
+     */
+    public ShellConnect connect() {
+        return this.client.getShellConnect();
+    }
+
+    /**
+     * 获取标签页面板
+     *
+     * @return 标签页面板
+     */
+    public ShellMqttV5TabPane getTabPane() {
+        return this.tabPane;
+    }
+
+    /**
+     * 设置标签页面板
+     *
+     * @param tabPane 标签页面板
+     */
+    public void setTabPane(ShellMqttV5TabPane tabPane) {
+        this.tabPane = tabPane;
+    }
+
+    @Override
+    protected void initTreeView() {
+        this.setCellFactory((Callback<TreeView<?>, TreeCell<?>>) param -> new RichTreeCell<>());
+        super.initTreeView();
+    }
+
+    @Override
+    public ShellMqttV5TreeItemFilter getItemFilter() {
+        if (this.itemFilter == null) {
+            this.itemFilter = new ShellMqttV5TreeItemFilter();
+        }
+        return (ShellMqttV5TreeItemFilter) this.itemFilter;
+    }
+
+    @Override
+    public ShellMqttV5RootTreeItem root() {
+        return (ShellMqttV5RootTreeItem) super.root();
+    }
+
+    /**
+     * 加载树
+     */
+    public void loadItems() {
+        FXUtil.runWait(this::disable);
+        try {
+            this.root().loadChild();
+            this.root().expend();
+        } finally {
+            FXUtil.runWait(this::enable);
+        }
+    }
+
+    /**
+     * 重新加载树
+     */
+    public void reloadAll() {
+        FXUtil.runWait(this::disable);
+        try {
+            ShellMqttV5RootTreeItem root = this.root();
+            if (root == null) {
+                return;
+            }
+            root.reloadChild();
+            FXUtil.runWait(root::expend);
+        } finally {
+            FXUtil.runWait(this::enable);
+        }
+    }
+
+    /**
+     * 异步重新加载树
+     */
+    public void reloadAllAsync() {
+        BackgroundService.submit(() -> {
+            try {
+                this.reloadAll();
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            }
+        });
+    }
+
+    @Override
+    public synchronized void filter() {
+        if (StringUtil.isNotEmpty(this.getHighlight())) {
+            this.expandAllItems();
+        }
+        super.filter();
+    }
+
+    /**
+     * 展开全部节点
+     */
+    public void expandAllItems() {
+        for (TreeItem<?> item : this.getAllItem()) {
+            if (!item.isLeaf()) {
+                item.setExpanded(true);
+            }
+        }
+    }
+
+    /**
+     * 打开订阅管理页签
+     */
+    public void openSubscriptions() {
+        if (this.tabPane != null) {
+            this.tabPane.openSubscriptions();
+        }
+    }
+
+    /**
+     * 打开主题列表页签
+     */
+    public void openTopics() {
+        if (this.tabPane != null) {
+            this.tabPane.openTopics();
+        }
+    }
+
+    /**
+     * 打开发布消息页签
+     *
+     * @param topic 预填主题（可为空）
+     */
+    public void openPublish(String topic) {
+        if (this.tabPane != null) {
+            this.tabPane.openPublish(topic);
+        }
+    }
+
+    /**
+     * 打开消息页签
+     */
+    public void openMessages() {
+        if (this.tabPane != null) {
+            this.tabPane.openMessages();
+        }
+    }
+
+    /**
+     * 刷新消息页签
+     */
+    public void refreshMessages() {
+        if (this.tabPane != null) {
+            this.tabPane.refreshMessages();
+        }
+    }
+
+    /**
+     * 打开服务器页签
+     */
+    public void openServer() {
+        if (this.tabPane != null) {
+            this.tabPane.openServer();
+        }
+    }
+
+    /**
+     * 刷新服务器信息
+     */
+    public void refreshServer() {
+        if (this.client != null) {
+            this.client.refreshBrokerInfo();
+        }
+        this.openServer();
+    }
+
+    /**
+     * 新增订阅
+     */
+    public void addSubscription() {
+        if (this.client == null || !this.client.isConnected()) {
+            return;
+        }
+        StageAdapter adapter = ShellMqttV5ViewFactory.addSubscription(this.client);
+        if (adapter == null) {
+            return;
+        }
+        MessageBox.okToast(ShellI18nHelper.mqttv5OperationSuccess(), this.getWindow());
+    }
+
+    /**
+     * 订阅或取消订阅主题
+     *
+     * @param topic 主题
+     */
+    public void toggleSubscribe(String topic) {
+        if (this.client == null || StringUtil.isEmpty(topic)) {
+            return;
+        }
+        BackgroundService.submit(() -> {
+            try {
+                ShellMqttV5Subscription subscription = this.client.getSubscription(topic);
+                if (subscription == null) {
+                    this.client.subscribe(new ShellMqttV5Subscription(topic, 0));
+                    FXUtil.runLater(() -> MessageBox.okToast(ShellI18nHelper.mqttv5Subscribed() + ": " + topic, this.getWindow()));
+                } else {
+                    this.client.unsubscribe(topic);
+                    FXUtil.runLater(() -> MessageBox.okToast(ShellI18nHelper.mqttv5Unsubscribed() + ": " + topic, this.getWindow()));
+                }
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            }
+        });
+    }
+
+    /**
+     * 清除主题的保留消息
+     *
+     * @param topic 主题
+     */
+    public void clearRetained(String topic) {
+        if (this.client == null || StringUtil.isEmpty(topic)) {
+            return;
+        }
+        if (this.connect().isReadonly()) {
+            MessageBox.warn(new ShellReadonlyOperationException().getMessage(), this.getWindow());
+            return;
+        }
+        BackgroundService.submit(() -> {
+            try {
+                this.client.clearRetained(topic);
+                FXUtil.runLater(() -> MessageBox.okToast(ShellI18nHelper.mqttv5OperationSuccess(), this.getWindow()));
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            }
+        });
+    }
+}
