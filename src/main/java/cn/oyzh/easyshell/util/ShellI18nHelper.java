@@ -9685,4 +9685,279 @@ public class ShellI18nHelper {
     public static String etcdRoleCreateTitle() {
         return text("shell.etcd.auth.role.create");
     }
+
+    /**
+     * 获取MQTT v5订阅分类文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5SubscriptionsTitle() {
+        return text("shell.mqttv5.root.subscriptions");
+    }
+
+    /**
+     * 获取MQTT v5主题分类文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5TopicsTitle() {
+        return text("shell.mqttv5.root.topics");
+    }
+
+    /**
+     * 获取MQTT v5 Broker监控文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5BrokerTitle() {
+        return text("shell.mqttv5.root.broker");
+    }
+
+    /**
+     * 获取打开Broker监控文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5OpenBroker() {
+        return text("shell.mqttv5.action.openBroker");
+    }
+
+    /**
+     * 获取发布消息文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5PublishMessage() {
+        return text("shell.mqttv5.action.publish");
+    }
+
+    /**
+     * 获取订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Subscribe() {
+        return text("shell.mqttv5.action.subscribe");
+    }
+
+    /**
+     * 获取取消订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Unsubscribe() {
+        return text("shell.mqttv5.action.unsubscribe");
+    }
+
+    /**
+     * 获取已取消订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Unsubscribed() {
+        return text("shell.mqttv5.action.unsubscribed");
+    }
+
+    /**
+     * 获取清除保留消息文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5ClearRetained() {
+        return text("shell.mqttv5.action.clearRetained");
+    }
+
+    /**
+     * 获取MQTT v5主题页签文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5TabTopic() {
+        return text("shell.mqttv5.tab.topic");
+    }
+
+    /**
+     * 获取MQTT v5发布页签文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5TabPublish() {
+        return text("shell.mqttv5.tab.publish");
+    }
+
+    /**
+     * 获取MQTT v5订阅页签文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5TabSubscriptions() {
+        return text("shell.mqttv5.tab.subscriptions");
+    }
+
+    /**
+     * 获取MQTT v5 Broker页签文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5TabBroker() {
+        return text("shell.mqttv5.tab.broker");
+    }
+
+    /**
+     * 获取已订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5Subscribed() {
+        return text("shell.mqttv5.topic.subscribed");
+    }
+
+    /**
+     * 获取未订阅文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5NotSubscribed() {
+        return text("shell.mqttv5.topic.notSubscribed");
+    }
+
+    /**
+     * 获取操作成功文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5OperationSuccess() {
+        return text("shell.mqttv5.operation.success");
+    }
+
+    /**
+     * 获取请输入主题文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5PublishNeedTopic() {
+        return text("shell.mqttv5.publish.needTopic");
+    }
+
+    /**
+     * 获取Payload Format未指定文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5PublishFormatUnspecified() {
+        return text("shell.mqttv5.publish.formatUnspecified");
+    }
+
+    /**
+     * 获取Payload Format UTF-8文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5PublishFormatUtf8() {
+        return text("shell.mqttv5.publish.formatUtf8");
+    }
+
+    /**
+     * 获取发布结果文案
+     *
+     * @param topic 主题
+     * @param qos   QoS
+     * @param size  大小
+     * @return 结果字符串
+     */
+    public static String mqttv5PublishResult(String topic, int qos, int size) {
+        return text("shell.mqttv5.publish.result", topic, qos, size);
+    }
+
+    /**
+     * 获取遗嘱主题必填文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5WillTopicRequired() {
+        return text("shell.mqttv5.willTopicRequired");
+    }
+
+    /**
+     * 获取新增订阅弹窗标题文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5SubDialogAdd() {
+        return text("shell.mqttv5.sub.dialogTitle.add");
+    }
+
+    /**
+     * 获取编辑订阅弹窗标题文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5SubDialogEdit() {
+        return text("shell.mqttv5.sub.dialogTitle.edit");
+    }
+
+    /**
+     * 获取请输入主题过滤器文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5SubNeedFilter() {
+        return text("shell.mqttv5.sub.needFilter");
+    }
+
+    /**
+     * 获取订阅标识符非法文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5SubIdInvalid() {
+        return text("shell.mqttv5.sub.subIdInvalid");
+    }
+
+    /**
+     * 获取订阅时发送保留消息文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5RetainHandlingSend() {
+        return text("shell.mqttv5.sub.retainHandling.send");
+    }
+
+    /**
+     * 获取仅新订阅时发送保留消息文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5RetainHandlingSendNew() {
+        return text("shell.mqttv5.sub.retainHandling.sendNew");
+    }
+
+    /**
+     * 获取不发送保留消息文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5RetainHandlingDoNotSend() {
+        return text("shell.mqttv5.sub.retainHandling.doNotSend");
+    }
+
+    /**
+     * 获取订阅数量文案
+     *
+     * @param total  总数
+     * @param shown  显示数
+     * @return 结果字符串
+     */
+    public static String mqttv5SubCountText(int total, int shown) {
+        return text("shell.mqttv5.sub.countText", total, shown);
+    }
+
+    /**
+     * 获取Broker空状态文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttv5BrokerEmpty() {
+        return text("shell.mqttv5.broker.empty");
+    }
 }

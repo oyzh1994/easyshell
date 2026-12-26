@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabPane?>
+<?import cn.oyzh.easyshell.trees.mqttv5.ShellMqttV5TreeView?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.MonitorSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.llm.SendSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.FilterTextField?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.pane.FXSplitPane?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXSplitPane flexWidth="100%" xmlns:fx="http://javafx.com/fxml" flexHeight="100%"
+             fx:controller="cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabController" fx:id="root" dividerPositions="0.26">
+    <FXVBox flexHeight="100%">
+        <FXHBox realHeight="30" flexWidth="100%">
+            <FilterTextField tipText="CTRL+F/COMMAND+F" promptText="%base.searchKWTip" fx:id="filterKW"
+                             realHeight="24" flexWidth="100%" maxLen="100">
+                <HBox.margin>
+                    <Insets left="5" top="3"/>
+                </HBox.margin>
+            </FilterTextField>
+        </FXHBox>
+        <ShellMqttV5TreeView flexWidth="100%" fx:id="treeView" flexHeight="100% - 68">
+        </ShellMqttV5TreeView>
+        <FXHBox flexWidth="100%" flexHeight="36" alignment="CENTER_LEFT" spacing="2">
+            <AddSVGGlyph tipText="%shell.mqttv5.sub.add" onMousePrimaryClicked="#addSubscription">
+                <HBox.margin>
+                    <Insets left="5" top="5"/>
+                </HBox.margin>
+            </AddSVGGlyph>
+            <SendSVGGlyph tipText="%shell.mqttv5.publish.send" onMousePrimaryClicked="#publishMessage">
+                <HBox.margin>
+                    <Insets left="5" top="5"/>
+                </HBox.margin>
+            </SendSVGGlyph>
+            <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#reloadData">
+                <HBox.margin>
+                    <Insets left="5" top="5"/>
+                </HBox.margin>
+            </RefreshSVGGlyph>
+            <MonitorSVGGlyph tipText="%shell.mqttv5.broker.title" onMousePrimaryClicked="#openBroker">
+                <HBox.margin>
+                    <Insets left="5" top="5"/>
+                </HBox.margin>
+            </MonitorSVGGlyph>
+        </FXHBox>
+    </FXVBox>
+    <ShellMqttV5TabPane fx:id="tabPane" side="BOTTOM" tabClosingPolicy="ALL_TABS" tabMinHeight="30"
+                        tabDragPolicy="REORDER" flexHeight="100%" rotateGraphic="true">
+    </ShellMqttV5TabPane>
+</FXSplitPane>

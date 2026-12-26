@@ -753,6 +753,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateHttpConnect(this.value);
         } else if (this.isEtcdType()) {
             ShellViewFactory.updateEtcdConnect(this.value);
+        } else if (this.isMqttV5Type()) {
+            ShellViewFactory.updateMqttV5Connect(this.value);
         }
     }
 
@@ -772,6 +774,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
      */
     public boolean isEtcdType() {
         return this.value.isEtcdType();
+    }
+
+    /**
+     * 是否MQTT v5类型
+     *
+     * @return 结果
+     */
+    public boolean isMqttV5Type() {
+        return this.value.isMqttV5Type();
     }
 
     // /**

@@ -1,0 +1,21 @@
+# EasyShell MQTT v5 本地测试 Broker
+# 启动：docker compose -f docker/mqtt/docker-compose.yml up -d --build
+# 停止：docker compose -f docker/mqtt/docker-compose.yml down
+services:
+  mqtt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: easyshell/mqtt:2
+    container_name: easyshell-mqtt
+    hostname: easyshell-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"   # MQTT 匿名
+      - "1884:1884"   # MQTT 用户名/密码（easyshell / 123456）
+      - "8883:8883"   # MQTT over TLS（自签测试证书）
+    volumes:
+      - easyshell-mqtt-data:/mosquitto/data
+
+volumes:
+  easyshell-mqtt-data:

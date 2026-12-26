@@ -1,0 +1,160 @@
+package cn.oyzh.easyshell.ui.mqttv5;
+
+import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectController;
+import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
+import cn.oyzh.easyshell.controller.mqttv5.ShellMqttV5SubscriptionController;
+import cn.oyzh.easyshell.tabs.mqttv5.ShellMqttV5TabController;
+import cn.oyzh.easyshell.tabs.mqttv5.broker.ShellMqttV5BrokerTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.publish.ShellMqttV5PublishTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.subscriptions.ShellMqttV5SubscriptionsTabController;
+import cn.oyzh.easyshell.tabs.mqttv5.topic.ShellMqttV5TopicTabController;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
+import cn.oyzh.fx.plus.ext.FXMLResult;
+import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import javafx.application.Platform;
+import javafx.scene.Parent;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.lang.reflect.Field;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * MQTT v5 界面 FXML 加载测试。
+ *
+ * @author oyzh
+ * @since 2026-12-26
+ */
+public class ShellMqttV5FxmlTest {
+
+    @BeforeClass
+    public static void startJavaFx() throws Exception {
+        CountDownLatch startup = new CountDownLatch(1);
+        try {
+            Platform.startup(() -> {
+                Platform.setImplicitExit(false);
+                startup.countDown();
+            });
+        } catch (IllegalStateException ex) {
+            startup.countDown();
+        }
+        if (!startup.await(20, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("JavaFX startup timeout");
+        }
+    }
+
+    @Test
+    public void connectFormsLoad() throws Throwable {
+        String[] fields = {"name", "hostIp", "hostPort", "executeTimOut", "connectTimeOut", "osType", "readonlyMode",
+                "enableSSL", "userName", "password", "clientId", "cleanStart", "sessionExpiry", "keepAlive",
+                "autoReconnect", "willEnabled", "willTopic", "willPayload", "willQos", "willRetain", "willDelay",
+                "proxyPane", "jumpPane", "tabPane"};
+        verify("/fxml/connect/mqttv5/shellAddMqttV5Connect.fxml", ShellAddMqttV5ConnectController.class, fields);
+        verify("/fxml/connect/mqttv5/shellUpdateMqttV5Connect.fxml", ShellUpdateMqttV5ConnectController.class, fields);
+    }
+
+    @Test
+    public void mainTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/shellMqttV5Tab.fxml", ShellMqttV5TabController.class,
+                "root", "tabPane", "treeView", "filterKW");
+    }
+
+    @Test
+    public void homeTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/home/shellMqttV5HomeTab.fxml", ShellMqttV5HomeTabController.class,
+                "endpoint", "clientId", "state", "connectedAt", "sessionPresent", "cleanStart", "sessionExpiry",
+                "keepAlive", "maxQos", "retainAvailable", "wildcardAvailable", "subIdAvailable", "sharedAvailable",
+                "receiveMaximum", "maxPacketSize", "topicAliasMax", "receivedCount", "publishedCount",
+                "subscriptionCount", "onlineClients", "searchMsg", "messageTable");
+    }
+
+    @Test
+    public void topicTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/topic/shellMqttV5TopicTab.fxml", ShellMqttV5TopicTabController.class,
+                "topicTitle", "stateChip", "retainChip", "countChip", "subscribeBtn", "lastTime", "propertiesLabel",
+                "payloadArea", "historyTable", "quickQos", "quickRetain", "quickPayload");
+    }
+
+    @Test
+    public void publishTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/publish/shellMqttV5PublishTab.fxml", ShellMqttV5PublishTabController.class,
+                "topic", "format", "qos", "retain", "payloadFormat", "contentType", "responseTopic",
+                "correlationData", "expiry", "userProps", "payload", "resultLabel");
+    }
+
+    @Test
+    public void subscriptionsTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/subscriptions/shellMqttV5SubscriptionsTab.fxml", ShellMqttV5SubscriptionsTabController.class,
+                "searchFilter", "subTable", "infoLabel");
+    }
+
+    @Test
+    public void brokerTabLoads() throws Throwable {
+        verify("/tabs/mqttv5/broker/shellMqttV5BrokerTab.fxml", ShellMqttV5BrokerTabController.class,
+                "version", "uptime", "clientsConnected", "clientsTotal", "subscriptionsCount", "retainedMessages",
+                "messagesSent", "messagesReceived", "bytesSent", "bytesReceived", "inflight", "dropped",
+                "updatedAt", "emptyLabel");
+    }
+
+    @Test
+    public void subscriptionDialogLoads() throws Throwable {
+        verify("/fxml/mqttv5/shellMqttV5Subscription.fxml", ShellMqttV5SubscriptionController.class,
+                "topicFilter", "qos", "noLocal", "rap", "retainHandling", "subscriptionId");
+    }
+
+    private static void verify(String fxml, Class<?> controller, String... fields) throws Throwable {
+        AtomicReference<FXMLResult> ref = new AtomicReference<>();
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch latch = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                ref.set(FXMLLoaderExt.loadFromUrl(fxml));
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                latch.countDown();
+            }
+        });
+        if (!latch.await(20, TimeUnit.SECONDS)) {
+            throw new AssertionError("FXML加载超时：" + fxml);
+        }
+        if (error.get() != null) {
+            throw error.get();
+        }
+        FXMLResult result = ref.get();
+        if (result == null) {
+            throw new AssertionError("FXML加载失败：" + fxml);
+        }
+        if (!(result.getNode() instanceof Parent || result.getNode() instanceof FXTab)) {
+            throw new AssertionError("根节点类型错误：" + fxml + ", 实际节点=" + result.getNode());
+        }
+        if (!controller.isInstance(result.getController())) {
+            throw new AssertionError("控制器类型错误：" + fxml + ", 实际=" + result.getController());
+        }
+        for (String fieldName : fields) {
+            Field field = findField(controller, fieldName);
+            if (field == null) {
+                throw new AssertionError("控制器缺少字段：" + fieldName);
+            }
+            field.setAccessible(true);
+            if (field.get(result.getController()) == null) {
+                throw new AssertionError("FXML未注入字段：" + fxml + "#" + fieldName);
+            }
+        }
+    }
+
+    private static Field findField(Class<?> type, String name) {
+        Class<?> current = type;
+        while (current != null && current != Object.class) {
+            try {
+                return current.getDeclaredField(name);
+            } catch (NoSuchFieldException ex) {
+                current = current.getSuperclass();
+            }
+        }
+        return null;
+    }
+}

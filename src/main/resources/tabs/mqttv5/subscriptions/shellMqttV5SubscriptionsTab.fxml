@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.EditSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import javafx.geometry.Insets?>
+<FXVBox flexWidth="100%" flexHeight="100%" spacing="8" xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml" styleClass="mqttv5-root"
+        fx:controller="cn.oyzh.easyshell.tabs.mqttv5.subscriptions.ShellMqttV5SubscriptionsTabController">
+    <padding>
+        <Insets left="12" right="12" top="10" bottom="10"/>
+    </padding>
+    <FXVBox styleClass="mqttv5-card, mqttv5-card-accent" spacing="6" flexWidth="100%">
+        <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+            <FXLabel text="%shell.mqttv5.subscriptions.title" styleClass="mqttv5-topic-title"/>
+            <FXLabel fx:id="infoLabel" styleClass="mqttv5-toolbar-meta"/>
+        </FXHBox>
+        <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+            <ClearableTextField fx:id="searchFilter" realHeight="26" realWidth="260" promptText="%shell.mqttv5.sub.filter"
+                                maxLen="128"/>
+            <AddSVGGlyph tipText="%shell.mqttv5.sub.add" onMousePrimaryClicked="#addSubscription"/>
+            <EditSVGGlyph tipText="%shell.mqttv5.sub.edit" onMousePrimaryClicked="#editSubscription"/>
+            <DeleteSVGGlyph tipText="%shell.mqttv5.sub.delete" onMousePrimaryClicked="#deleteSubscription"/>
+            <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
+        </FXHBox>
+    </FXVBox>
+    <FXTableView fx:id="subTable" flexWidth="100%" flexHeight="100%" copyCellDataOnDoubleClicked="false">
+        <columns>
+            <FXTableColumn valueName="topicFilter" text="%shell.mqttv5.sub.topicFilter" prefWidth="260" sortable="false"/>
+            <FXTableColumn valueName="qosText" text="%shell.mqttv5.sub.qos" prefWidth="72" sortable="false"/>
+            <FXTableColumn valueName="stateText" text="%shell.mqttv5.sub.state" prefWidth="62" sortable="false"/>
+            <FXTableColumn valueName="noLocalText" text="%shell.mqttv5.sub.noLocal" prefWidth="82" sortable="false"/>
+            <FXTableColumn valueName="retainAsPublishedText" text="%shell.mqttv5.sub.rap" prefWidth="86" sortable="false"/>
+            <FXTableColumn valueName="retainHandlingText" text="%shell.mqttv5.sub.retainHandling" prefWidth="210" sortable="false"/>
+            <FXTableColumn valueName="subscriptionIdText" text="%shell.mqttv5.sub.subId" prefWidth="86" sortable="false"/>
+            <FXTableColumn valueName="messageCountText" text="%shell.mqttv5.sub.count" prefWidth="72" sortable="false"/>
+            <FXTableColumn valueName="lastTimeText" text="%shell.mqttv5.sub.lastTime" prefWidth="110" sortable="false"/>
+            <FXTableColumn valueName="lastPayloadPreview" text="%shell.mqttv5.msg.payload" prefWidth="220" sortable="false"/>
+        </columns>
+    </FXTableView>
+</FXVBox>

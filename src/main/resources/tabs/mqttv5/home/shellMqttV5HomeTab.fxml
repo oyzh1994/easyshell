@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.mqttv5.ShellMqttV5MessageTableView?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXFlowPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXScrollPane?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox flexWidth="100%" flexHeight="100%" spacing="8" xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml" styleClass="mqttv5-root"
+        fx:controller="cn.oyzh.easyshell.tabs.mqttv5.home.ShellMqttV5HomeTabController">
+    <padding>
+        <Insets left="12" right="12" top="10" bottom="10"/>
+    </padding>
+    <FXVBox styleClass="mqttv5-card, mqttv5-card-accent" spacing="3" flexWidth="100%">
+        <FXLabel text="%shell.mqttv5.home.endpoint" styleClass="mqttv5-card-title"/>
+        <FXLabel fx:id="endpoint" styleClass="mqttv5-topic-title"/>
+        <FXHBox spacing="18" alignment="CENTER_LEFT">
+            <FXLabel fx:id="clientId" styleClass="mqttv5-toolbar-meta"/>
+            <FXLabel fx:id="state" styleClass="mqttv5-toolbar-meta"/>
+            <FXLabel fx:id="connectedAt" styleClass="mqttv5-toolbar-meta"/>
+        </FXHBox>
+    </FXVBox>
+    <FXFlowPane hgap="8" vgap="8" flexWidth="100%" prefWrapLength="900">
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.sessionPresent" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="sessionPresent" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.cleanStart" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="cleanStart" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.sessionExpiry" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="sessionExpiry" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.keepAlive" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="keepAlive" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.maxQos" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="maxQos" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.retainAvailable" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="retainAvailable" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.wildcardAvailable" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="wildcardAvailable" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.subIdAvailable" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="subIdAvailable" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.sharedAvailable" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="sharedAvailable" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.receiveMaximum" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="receiveMaximum" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.maxPacketSize" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="maxPacketSize" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.topicAliasMax" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="topicAliasMax" styleClass="mqttv5-card-value"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.received" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="receivedCount" styleClass="mqttv5-card-value-accent"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.published" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="publishedCount" styleClass="mqttv5-card-value-accent"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.home.subscriptions" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="subscriptionCount" styleClass="mqttv5-card-value-accent"/>
+        </FXVBox>
+        <FXVBox styleClass="mqttv5-card" prefWidth="196" spacing="2">
+            <FXLabel text="%shell.mqttv5.broker.clientsConnected" styleClass="mqttv5-card-title"/>
+            <FXLabel fx:id="onlineClients" styleClass="mqttv5-card-value-accent"/>
+        </FXVBox>
+    </FXFlowPane>
+    <FXHBox alignment="CENTER_LEFT" spacing="8" flexWidth="100%">
+        <FXLabel text="%shell.mqttv5.home.recentMessages" styleClass="mqttv5-section-title"/>
+        <ClearableTextField fx:id="searchMsg" realHeight="26" realWidth="240" promptText="%base.searchKWTip" maxLen="128"/>
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
+        <ClearSVGGlyph tipText="%shell.mqttv5.home.clearMessages" onMousePrimaryClicked="#clearMessages"/>
+    </FXHBox>
+    <ShellMqttV5MessageTableView fx:id="messageTable" flexWidth="100%" flexHeight="100%">
+        <columns>
+            <FXTableColumn valueName="timeText" text="%shell.mqttv5.msg.time" prefWidth="96" sortable="false"/>
+            <FXTableColumn valueName="directionText" text="%shell.mqttv5.msg.dir" prefWidth="54" sortable="false"/>
+            <FXTableColumn valueName="topic" text="%shell.mqttv5.msg.topic" prefWidth="220" sortable="false"/>
+            <FXTableColumn valueName="qosText" text="%shell.mqttv5.msg.qos" prefWidth="68" sortable="false"/>
+            <FXTableColumn valueName="retainedText" text="%shell.mqttv5.msg.retain" prefWidth="66" sortable="false"/>
+            <FXTableColumn valueName="payloadPreview" text="%shell.mqttv5.msg.payload" prefWidth="380" sortable="false"/>
+            <FXTableColumn valueName="sizeText" text="%shell.mqttv5.msg.size" prefWidth="72" sortable="false"/>
+        </columns>
+    </ShellMqttV5MessageTableView>
+</FXVBox>
