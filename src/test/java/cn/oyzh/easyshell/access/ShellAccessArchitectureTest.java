@@ -233,7 +233,7 @@ public class ShellAccessArchitectureTest {
         assertTrue(access.getBooleanValue("autoDownload"));
         assertEquals(List.of("jdbc:ucanaccess://{path}"),
                 access.getJSONArray("urlPatterns").toJavaList(String.class));
-        assertFalse(access.containsKey("tags"));
+        assertEquals(List.of("standard"), access.getJSONArray("tags").toJavaList(String.class));
         assertTrue(access.getJSONArray("aliases").contains("accdb"));
         assertTrue(access.getJSONArray("aliases").contains("mdb"));
 

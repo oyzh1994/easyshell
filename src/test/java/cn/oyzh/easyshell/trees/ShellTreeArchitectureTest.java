@@ -1502,7 +1502,7 @@ public class ShellTreeArchitectureTest {
         String targets = stripComments(Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/db/record/ShellRecordTargets.java")));
         assertTrue("记录页导出应按目标是否视图传递视图标记",
-                targets.contains("this.objectName, 0, null, this.view)"));
+                targets.contains("this.dataScope(), this.objectName(), 0, null, this.view)"));
         assertTrue("记录页数据工作流应按树节点 dataScope 定位", targets.contains("item.dataScope()"));
 
         // Mongo 视图导出与集合导出分开，适配器需提供 VIEW 分支

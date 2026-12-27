@@ -318,18 +318,22 @@ public class ShellZKDataLiveTest {
             this.client.createIncludeParents(ns + "/n" + i, ("v" + i).getBytes(UTF8), CreateMode.PERSISTENT);
         }
 
-        ShellZKDataExportHandler handler = new ShellZKDataExportHandler();
+        // 进度回调由 JavaFX 线程异步执行；这里同步触发中断以稳定覆盖导出线程的中断传播
+        ShellZKDataExportHandler handler = new ShellZKDataExportHandler() {
+            @Override
+            public void processed(long processed) {
+                super.processed(processed);
+                if (processed > 0) {
+                    this.interrupt();
+                }
+            }
+        };
         handler.setClient(this.client);
         handler.setNodePath(ns);
         handler.setFileType("json");
         handler.charset(UTF8.name());
         handler.setBatchSize(1);
         handler.filePath(this.tempDir.resolve("interrupt.json").toString());
-        handler.setProcessedHandler(count -> {
-            if (count > 0) {
-                handler.interrupt();
-            }
-        });
         try {
             handler.doAction();
             fail("导出中断应抛出异常终止任务");

@@ -243,6 +243,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         if (db == null && sc == null) {
             return this.connection();
         }
+        ShellJdbcConnManager manager = this.getConnManager();
         if (db != null && this.supportCatalogs()) {
             String currentCatalog = null;
             try {
@@ -254,19 +255,19 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
             }
             if (!StringUtil.equalsIgnoreCase(db, currentCatalog)) {
                 Connection connection = sc == null
-                        ? this.getConnManager().connection(db)
-                        : this.getConnManager().connection(db, sc);
-                this.getConnManager().recordScope(db, sc);
+                        ? manager.connection(db)
+                        : manager.connection(db, sc);
+                manager.recordScope(db, sc);
                 return connection;
             }
         }
         if (sc != null && this.supportSchemas()) {
-            Connection connection = this.getConnManager().connection(null, sc);
-            this.getConnManager().recordScope(db, sc);
+            Connection connection = manager.connection(null, sc);
+            manager.recordScope(db, sc);
             return connection;
         }
         Connection connection = this.connection();
-        this.getConnManager().recordScope(db, sc);
+        manager.recordScope(db, sc);
         return connection;
     }
 

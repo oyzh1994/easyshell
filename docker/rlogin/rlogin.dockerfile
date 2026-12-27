@@ -16,6 +16,9 @@ service login
     server          = /usr/sbin/in.rlogind
     server_args     = -l
     disable         = no
+    log_type        = FILE /tmp/xinetd.log
+    log_on_failure  = HOST
+    log_on_success  = HOST PID EXIT DURATION
 }
 EOF
 
@@ -94,4 +97,4 @@ RUN chmod +x /usr/local/bin/rlogin-proxy.py
 
 EXPOSE 1513
 
-CMD ["sh", "-c", "python3 /usr/local/bin/rlogin-proxy.py & exec xinetd -dontfork"]
+CMD ["sh", "-c", "python3 /usr/local/bin/rlogin-proxy.py & exec xinetd -dontfork -filelog /tmp/xinetd.log"]

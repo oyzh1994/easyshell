@@ -134,7 +134,7 @@ public class DBIndexUniquePropertyTest {
         bitmap.type("BITMAP", 1);
         assertFalse(bitmap.isUnique());
         assertEquals("BITMAP", bitmap.methodName());
-        assertEquals("BITMAP", bitmap.methodPrefix());
+        assertEquals("BITMAP ", bitmap.methodPrefix());
 
         DamengIndex function = new DamengIndex();
         function.type("FUNCTION-BASED NORMAL", 1);
@@ -209,24 +209,14 @@ public class DBIndexUniquePropertyTest {
      */
     @Test
     public void testIndexDesignExposesUniqueAsCheckboxColumn() throws Exception {
-        String[] dialects = {"mysql", "mariadb", "oracle", "postgresql", "sqlserver", "dameng", "sqlite"};
-        for (String dialect : dialects) {
-            String design = switch (dialect) {
-                case "sqlserver" -> "shellSqlServerTableDesignTab.fxml";
-                case "sqlite" -> "shellSqliteTableDesignTab.fxml";
-                default -> "shell" + Character.toUpperCase(dialect.charAt(0)) + dialect.substring(1)
-                        + "TableDesignTab.fxml";
-            };
-            String fxml = Files.readString(Path.of("src/main/resources/tabs", dialect, "table", design));
-            String indexFxml = fxml.substring(fxml.indexOf("fx:id=\"indexTable\""));
-            assertTrue(dialect, indexFxml.contains("valueName=\"uniqueControl\""));
-            assertTrue(dialect, indexFxml.contains("%shell.index.unique"));
-            boolean hasIndexType = "mysql".equals(dialect) || "mariadb".equals(dialect);
-            assertEquals(dialect, hasIndexType, indexFxml.contains("valueName=\"typeControl\""));
-            assertEquals(dialect, !"sqlite".equals(dialect), indexFxml.contains("valueName=\"methodControl\""));
-        }
+        // 各方言表设计页已统一为共享 FXML，差异列由运行时按方言隐藏
+        String fxml = Files.readString(Path.of("src/main/resources/tabs/db/table/shellDBTableDesignTab.fxml"));
+        String indexFxml = fxml.substring(fxml.indexOf("fx:id=\"indexTable\""));
+        assertTrue(indexFxml.contains("valueName=\"uniqueControl\""));
+        assertTrue(indexFxml.contains("%shell.index.unique"));
+        assertTrue(indexFxml.contains("valueName=\"typeControl\""));
+        assertTrue(indexFxml.contains("valueName=\"methodControl\""));
     }
-
     /**
      * 测试OnlyMysqlDialectsKeepIndependent索引类型
      *
@@ -235,9 +225,9 @@ public class DBIndexUniquePropertyTest {
     @Test
     public void testOnlyMysqlDialectsKeepIndependentIndexType() throws Exception {
         String combo = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexTypeComboBox.java"));
+                "../fx-base/fx-db/src/main/java/cn/oyzh/fx/db/index/DBIndexTypeComboBox.java"));
         // MySQL/MariaDB 分支保留 FULLTEXT/SPATIAL
-        assertTrue(combo.contains("case MYSQL, MARIADB ->"));
+        assertTrue(combo.contains("case MYSQL, TDSQL, MARIADB, POLARDBX, OCEANBASE, TIDB, GREATSQL ->"));
         assertTrue(combo.contains("FULLTEXT"));
         assertTrue(combo.contains("SPATIAL"));
         // H2 分支保留 HASH/SPATIAL
@@ -255,7 +245,7 @@ public class DBIndexUniquePropertyTest {
     @Test
     public void testMethodOptionsCoverSupportedSpecialIndexes() throws Exception {
         String combo = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexMethodComboBox.java"));
+                "../fx-base/fx-db/src/main/java/cn/oyzh/fx/db/index/DBIndexMethodComboBox.java"));
         // Oracle/DB2：位图、函数索引
         assertTrue(combo.contains("case ORACLE, DB2 -> List.of(\"\", \"BTREE\", \"BITMAP\", \"FUNCTION\")"));
         // 达梦：全部特殊索引方式

@@ -19,12 +19,18 @@ public class PatchedRLoginClient extends RLoginClient {
 
     @Override
     public void connect(InetAddress host, int port, InetAddress localAddr) throws IOException, IllegalArgumentException {
+        // Windows 上连接回环地址时，getLocalHost() 可能返回局域网地址，绑定该地址会报错；
+        // 目标为回环地址时改用回环本地地址，避免连接本机代理/测试服务失败。
+        InetAddress bindAddress = localAddr;
+        if (host != null && host.isLoopbackAddress() && (bindAddress == null || !bindAddress.isLoopbackAddress())) {
+            bindAddress = host;
+        }
         int localPort = 0;
         Set<Integer> excludes = new HashSet<>();
         while (true) {
             try {
                 localPort = SSHUtil.findAvailablePort(excludes);
-                super._socket_ = super._socketFactory_.createSocket(host, port, localAddr, localPort);
+                super._socket_ = super._socketFactory_.createSocket(host, port, bindAddress, localPort);
                 break;
             } catch (BindException ex) {
                 excludes.add(localPort);

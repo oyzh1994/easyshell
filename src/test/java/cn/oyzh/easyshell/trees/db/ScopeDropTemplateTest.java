@@ -111,7 +111,7 @@ public class ScopeDropTemplateTest {
             ShellDBTreeItem<?, ?> item = root;
             ShellException ex = assertThrows(ShellException.class, item::dropScope);
             assertTrue("应走删库分支，实际异常：" + ex.getMessage(),
-                    ex.getMessage() != null && ex.getMessage().contains("删除数据库"));
+                    ex.getMessage() != null && ex.getMessage().contains("does not support dropping databases"));
         } finally {
             client.close();
             this.delete(directory);

@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -260,8 +261,10 @@ public class LLMSkillArchiveUtilTest {
         Path source = this.createSkillDirectory("script-safe");
         Path scripts = source.resolve("scripts");
         Files.createDirectories(scripts);
-        Files.writeString(scripts.resolve("hello.sh"),
-                "printf 'hello-script'\n", StandardCharsets.UTF_8);
+        boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+        String scriptName = windows ? "hello.cmd" : "hello.sh";
+        String scriptContent = windows ? "@echo off\r\necho hello-script\r\n" : "printf 'hello-script'\n";
+        Files.writeString(scripts.resolve(scriptName), scriptContent, StandardCharsets.UTF_8);
 
         LLMSkillArchiveUtil.PreparedArchive prepared =
                 LLMSkillArchiveUtil.prepare(source.toString(), this.root.resolve("script-work"));
@@ -288,7 +291,7 @@ public class LLMSkillArchiveUtilTest {
         ToolExecutionRequest request = ToolExecutionRequest.builder()
                 .id("script-call")
                 .name(tool.name())
-                .arguments("{\"script_path\":\"scripts/hello.sh\"}")
+                .arguments("{\"script_path\":\"scripts/" + scriptName + "\"}")
                 .build();
         String result = tool.executor().execute(request, null);
         assertTrue(result.contains("exitCode: 0"));

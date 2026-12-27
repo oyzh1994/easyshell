@@ -109,8 +109,11 @@ public class ShellShortcutManagerTest {
     public void digitBindingsConflictWithTheTabSwitcher() {
         ShellShortcutManager manager = ShellShortcutManager.loadJson(null);
 
+        List<String> tabSwitchBindings = manager.getBindings(ShellShortcutAction.TAB_SWITCH);
+        assertFalse("切换页签应至少有平台默认绑定", tabSwitchBindings.isEmpty());
+        String digitBinding = tabSwitchBindings.get(0).replace("DIGIT", "DIGIT1");
         assertEquals(ShellShortcutAction.TAB_SWITCH,
-                manager.findConflict(ShellShortcutAction.TERMINAL_COPY, "META+DIGIT1"));
+                manager.findConflict(ShellShortcutAction.TERMINAL_COPY, digitBinding));
     }
 
     /**

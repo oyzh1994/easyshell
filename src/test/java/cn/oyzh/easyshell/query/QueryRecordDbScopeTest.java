@@ -5,6 +5,8 @@ import org.junit.Test;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -52,11 +54,10 @@ public class QueryRecordDbScopeTest {
      * @param token 令牌
      */
     private int count(String text, String token) {
+        Matcher matcher = Pattern.compile("(?<![A-Za-z0-9_$])" + Pattern.quote(token)).matcher(text);
         int count = 0;
-        int index = 0;
-        while ((index = text.indexOf(token, index)) >= 0) {
+        while (matcher.find()) {
             count++;
-            index += token.length();
         }
         return count;
     }
@@ -71,10 +72,10 @@ public class QueryRecordDbScopeTest {
         String branch = this.branch(this.source(),
                 "if (source instanceof ShellPostgresqlSchemaTreeItem item)",
                 "if (source instanceof ShellSqlServerSchemaTreeItem item)");
-        // 新增、修改、删除三处参数都必须带库名
-        assertEquals("insert/update/delete 参数缺少 setDbName", 3, this.count(branch, "param.setDbName("));
-        // 新增后回查、修改后回查两处查询参数同样必须带库名
-        assertEquals("selectRecord 参数缺少 setDbName", 2, this.count(branch, "selectParam.setDbName("));
+        // PostgreSQL、openGauss、Kingbase 三个兼容分支，每个分支的新增/修改/删除参数都必须带库名
+        assertEquals("insert/update/delete 参数缺少 setDbName", 9, this.count(branch, "param.setDbName("));
+        // 每个分支新增后回查、修改后回查两处查询参数同样必须带库名
+        assertEquals("selectRecord 参数缺少 setDbName", 6, this.count(branch, "selectParam.setDbName("));
     }
 
     /**

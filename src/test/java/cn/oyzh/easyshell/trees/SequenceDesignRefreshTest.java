@@ -95,9 +95,8 @@ public class SequenceDesignRefreshTest {
     @Test
     public void postgresqlHidesUnsupportedOrderOption() throws Exception {
         String controller = Files.readString(CONTROLLER);
-        assertTrue(controller, controller.contains("this.order.setVisible(orderSupported);"));
-        assertTrue(controller, controller.contains("this.order.setManaged(orderSupported);"));
-        assertTrue(controller, controller.contains("this.order.setDisable(!orderSupported);"));
+        assertTrue(controller, controller.contains("this.applyFieldSupport();"));
+        assertTrue(controller, controller.contains("this.order.setDisable(!(this.target != null && this.target.supportsSequenceOrder()));"));
         Path item = Path.of("src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java");
         String source = Files.readString(item);
         assertTrue(item + " does not disable ORDER", source.contains("public boolean supportsSequenceOrder()"));

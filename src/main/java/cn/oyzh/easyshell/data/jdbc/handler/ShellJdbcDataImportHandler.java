@@ -121,8 +121,7 @@ public class ShellJdbcDataImportHandler extends DBDataImportHandler<ShellJdbcDat
         this.message("Importing Table " + tableName);
         // 复制模式先清空目标表；方言级 TRUNCATE 在部分数据库受外键/权限限制，统一使用标准 DELETE
         if (this.config.isCopyMode()) {
-            this.client.executeSqlSimple(this.database, this.schema,
-                    "DELETE FROM " + this.client.qualifiedTableName(this.database, this.schema, tableName));
+            this.client.clearTable(this.client.table(this.database, this.schema, tableName));
         }
         try (DBDataTypeFileReader reader = this.initReader(content)) {
             if (reader == null) {

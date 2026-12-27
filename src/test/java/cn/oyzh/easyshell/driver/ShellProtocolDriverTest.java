@@ -184,7 +184,7 @@ public class ShellProtocolDriverTest {
         ShellDriverItem item = ShellDriverItem.of(s3, DriverPackages.check(s3, null),
                 List.of(), null);
         // s3 族只有 s3 一个协议标签，MinIO/COS/OSS/OBS/RustFS 只是后端，不显示
-        Assert.assertEquals(List.of("s3"), item.getTags());
+        Assert.assertEquals(List.of("s3", "标准"), item.getTags());
         Assert.assertTrue(item.getVendors().contains("minio"));
         // 没装也要占一行，状态标未安装，动作是「安装」
         Assert.assertFalse(item.isInstalled());

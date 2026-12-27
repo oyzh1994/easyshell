@@ -62,7 +62,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(root instanceof FXVBox);
 
         Parent sectionBox = sectionBox(result);
-        assertEquals(44, allCards(sectionBox).size());
+        assertEquals(45, allCards(sectionBox).size());
         assertEquals(6, sectionBox.lookupAll(".connect-guide-section").size());
         assertEquals(7, root.lookupAll(".connect-guide-category").size());
         assertTrue(root.lookup(".connect-guide-search") instanceof FXTextField);
@@ -94,7 +94,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(ShellI18nHelper.connectGuidSubtitle(), subtitle.text);
         assertNotNull(empty);
         assertEquals(ShellI18nHelper.connectGuidEmpty(), empty.getText());
-        assertTrue(resultCount.text.contains("44"));
+        assertTrue(resultCount.text.contains("45"));
         assertTrue(selection.text.contains("SSH"));
 
         // 默认选中 ssh
@@ -135,13 +135,13 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         runOnFx(search::clear);
-        assertEquals(44, visibleCards(sectionBox).size());
+        assertEquals(45, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
-        // etcdv3 属于「其他」分类，与 Redis/Valkey/Zookeeper/HTTP 同组
+        // etcdv3 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT v5/HTTP 同组
         FXRadioButton other = category(root, "OTHER");
         runOnFx(other::fire);
-        assertEquals(5, visibleCards(sectionBox).size());
+        assertEquals(6, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "OTHER".equals(node.getParent().getParent().getUserData())));
         assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcdv3".equals(node.getUserData())));
@@ -153,7 +153,7 @@ public class ShellAddConnectGuidFxmlTest {
                 .allMatch(node -> "DATABASE".equals(node.getParent().getParent().getUserData())));
 
         runOnFx(category(root, "ALL")::fire);
-        assertEquals(44, visibleCards(sectionBox).size());
+        assertEquals(45, visibleCards(sectionBox).size());
     }
 
     /**
@@ -170,7 +170,7 @@ public class ShellAddConnectGuidFxmlTest {
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
         List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcdv3", "ftp", "greatsql", "h2",
                         "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
-                        "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
+                        "mqttv5", "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
                         "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
                         "vnc", "webdav", "wsl", "zookeeper")

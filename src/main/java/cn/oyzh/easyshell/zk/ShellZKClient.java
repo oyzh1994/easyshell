@@ -43,6 +43,7 @@ import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.ZooDefs;
 import org.apache.zookeeper.ZooKeeper;
 import org.apache.zookeeper.client.FourLetterWordMain;
+import org.apache.zookeeper.common.PathUtils;
 import org.apache.zookeeper.data.ACL;
 import org.apache.zookeeper.data.ClientInfo;
 import org.apache.zookeeper.data.Stat;
@@ -738,6 +739,8 @@ public class ShellZKClient implements ShellBaseClient {
             // } else {
             //     nodePath = builder.forPath(path, data);
             // }
+            // 先校验完整路径，避免递归创建父节点后因末尾非法字符失败而残留空父节点
+            PathUtils.validatePath(path);
             // 递归创建父节点（等价 creatingParentsIfNeeded）
             if (cParents) {
                 this.createParents(path, aclList);

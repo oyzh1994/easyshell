@@ -65,11 +65,13 @@ public class ShellChangelogViewTest {
                 assertTrue("最新版本日期应晚于最旧版本",
                         latest.getDate().compareTo(oldest.getDate()) > 0);
 
-                // 右侧只显示一个版本：标题为最新版本，行数远小于版本总数（不再一次性平铺全部版本）
+                // 右侧只显示当前选中版本的详情，不再一次性平铺全部版本
                 String latestTitle = detailTitle(view);
                 assertTrue("标题应含最新版本号 " + latest.getVersion(), latestTitle.contains(latest.getVersion()));
-                assertTrue("右侧不应一次性平铺所有版本",
-                        view.detailBox().getChildren().size() < versions.getItems().size());
+                assertTrue("右侧应展示选中版本详情",
+                        view.detailBox().getChildren().size() > 1);
+                assertFalse("右侧标题不应混入其他版本",
+                        latestTitle.contains(oldest.getVersion()));
                 assertTrue("左侧单元格应显示版本号", cellText(versions, 0).contains(latest.getVersion()));
                 assertTrue("版本号后应附带更新时间，格式为 version(date)",
                         cellText(versions, 0).contains(latest.getVersion() + "(" + latest.getDate() + ")"));

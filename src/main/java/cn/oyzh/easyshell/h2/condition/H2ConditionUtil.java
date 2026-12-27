@@ -64,7 +64,7 @@ public class H2ConditionUtil {
         //        DBNotEndWithCondition.of(DBDialect.H2))) {
         //    DBConditionManager.putCondition(DBDialect.H2, condition);
         //}
-        DBConditionUtil.init(DBDialect.SQLSERVER);
+        DBConditionUtil.init(DBDialect.H2);
     }
 
 //    public static String buildCondition(List<H2RecordFilter> filters) throws Exception {

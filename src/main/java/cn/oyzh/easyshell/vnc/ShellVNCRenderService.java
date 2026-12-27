@@ -18,7 +18,7 @@ public class ShellVNCRenderService extends VncRenderService {
         // 监听是否认证成功
         this.protocolStateProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == ProtocolState.SECURITY_FAILED) {
-                MessageBox.warn(I18nHelper.authFail() + "," + I18nHelper.pleaseCheckUserNameOrPassword());
+                MessageBox.warn(I18nHelper.pleaseCheckUserNameOrPassword());
             }
         });
         // 异常处理

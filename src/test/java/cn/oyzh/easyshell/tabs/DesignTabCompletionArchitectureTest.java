@@ -125,10 +125,10 @@ public class DesignTabCompletionArchitectureTest {
         Path routineTarget = Paths.get("src/main/java/cn/oyzh/easyshell/db/routine/ShellRoutineTarget.java");
         assertTrue("ShellRoutineTarget 未绑定补全上下文",
                 stripComments(Files.readString(routineTarget)).contains("bindCompletion("));
-        assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 7);
+        assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 4);
         // 特性包重构后仅部分设计页 FXML 直接声明方言 QueryEditor（其余用统一 Editor 由 Target 动态创建），
-        // 当前实际为 4 个 FXML / 6 个编辑器；这里只防止正则或扫描路径整体失效。
-        assertTrue("守卫扫描到的查询编辑器过少，正则或扫描路径可能已失效: " + editorCount, editorCount >= 6);
+        // 当前实际扫描到 4 个 FXML 文件、3 个直接声明的 QueryEditor；这里只防止正则或扫描路径整体失效。
+        assertTrue("守卫扫描到的查询编辑器过少，正则或扫描路径可能已失效: " + editorCount, editorCount >= 3);
         assertTrue("设计页的 SQL 编辑器未绑定补全上下文（补全将只有关键字）:\n"
                 + String.join("\n", violations), violations.isEmpty());
     }

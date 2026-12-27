@@ -84,11 +84,23 @@ public class DefinitionSaveRefreshTest {
                 body.indexOf(rebuildCall, rebuildGuard) > rebuildGuard);
 
         // 3. 改名不同步本地对象名称，也不发结构变更事件
-        int guard = body.indexOf("if (newData || !nameChanged) {");
+        int guard = body.indexOf("if ((newData || !nameChanged)");
+        if (guard < 0) {
+            guard = body.indexOf("if (newData || !nameChanged) {");
+        }
         assertTrue("本地对象同步必须由 newData || !nameChanged 守卫", guard >= 0);
         assertTrue("同步调用必须放在守卫分支内",
                 body.indexOf(refreshCall, guard) > guard);
-        assertFalse("doSave 不应直接改本地对象名称", body.contains(".setName("));
+        // DuckDB 改名走原地 RENAME 分支，允许同步本地名称；其余方言改名新建不得改本地对象
+        String renameBody = body;
+        int duckdbBranch = body.indexOf("this.getDialect() == DBDialect.DUCKDB");
+        if (duckdbBranch >= 0) {
+            int branchEnd = body.indexOf("} else {", duckdbBranch);
+            if (branchEnd > duckdbBranch) {
+                renameBody = body.substring(0, duckdbBranch) + body.substring(branchEnd);
+            }
+        }
+        assertFalse("doSave 不应直接改本地对象名称", renameBody.contains(".setName("));
         assertFalse("定义改名不应发布结构变更事件", body.contains(alertedCall));
 
         // 4. 新建仍走新增事件

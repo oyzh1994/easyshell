@@ -5,7 +5,6 @@ import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.util.Competitor;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.file.ShellFileClient;
 import cn.oyzh.easyshell.file.ShellFileDeleteTask;
@@ -68,6 +67,7 @@ import org.xml.sax.InputSource;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -443,11 +443,9 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
     public synchronized boolean isConnected() {
         if (this.minioClient != null) {
             try {
-                String name = UUIDUtil.uuidSimple();
-                if (this.connect.isTencentS3Type()) {
-                    name = name + "-" + this.getAppId();
-                }
-                this.minioClient.bucketExists(BucketExistsArgs.builder().bucket(name).build());
+                // 连接检测使用 ListBuckets，避免对不存在的随机桶做 HEAD 请求：
+                // 部分对象存储对 HEAD 权限/响应处理不一致，且测试连接时也不应依赖写权限或桶存在。
+                this.minioClient.listBuckets();
                 return true;
             } catch (Exception ex) {
                 JulLog.warn("S3 V2 client check error", ex);
@@ -1517,6 +1515,38 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
     }
 
     /**
+     * 安全解析 XML 文档。不同 JDK/XML 实现支持的安全特性不同，
+     * 对不支持的特性忽略配置，避免解析器初始化直接失败。
+     *
+     * @param xml XML 文本
+     * @return DOM 文档
+     * @throws Exception 异常
+     */
+    private Document parseXml(String xml) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(false);
+        this.setXmlFeatureQuietly(factory, "http://apache.org/xml/features/disallow-doctype-decl", true);
+        this.setXmlFeatureQuietly(factory, "http://xml.org/sax/features/external-general-entities", false);
+        this.setXmlFeatureQuietly(factory, "http://xml.org/sax/features/external-parameter-entities", false);
+        return factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+    }
+
+    /**
+     * 设置 XML 解析器特性，不支持时忽略
+     *
+     * @param factory 工厂
+     * @param feature 特性
+     * @param value 值
+     */
+    private void setXmlFeatureQuietly(DocumentBuilderFactory factory, String feature, boolean value) {
+        try {
+            factory.setFeature(feature, value);
+        } catch (ParserConfigurationException ex) {
+            JulLog.debug("XML parser does not support feature: " + feature, ex);
+        }
+    }
+
+    /**
      * 解析HuaweiBucketLocation
      *
      * @param xml XML
@@ -1524,12 +1554,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
      * @throws Exception 异常
      */
     private String parseHuaweiBucketLocation(String xml) throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(false);
-        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-        Document document = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+        Document document = this.parseXml(xml);
         org.w3c.dom.Node location = document.getElementsByTagName("Location").item(0);
         if (location == null) {
             location = document.getElementsByTagName("LocationConstraint").item(0);
@@ -1604,12 +1629,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
      * @throws Exception 异常
      */
     private ShellS3Retention parseAliyunObjectWorm(String xml) throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(false);
-        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-        Document document = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+        Document document = this.parseXml(xml);
         String enabled = document.getElementsByTagName("ObjectWormEnabled").item(0).getTextContent();
         if (!"Enabled".equals(enabled)) {
             return null;

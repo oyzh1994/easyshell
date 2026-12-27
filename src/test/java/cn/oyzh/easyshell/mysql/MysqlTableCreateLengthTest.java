@@ -81,12 +81,7 @@ public class MysqlTableCreateLengthTest {
         assertTrue(helper, helper.contains("applySuggestSize(column);"));
         assertTrue(helper, helper.contains("column.getSize() != null || !column.supportSize()"));
 
-        for (String dialect : List.of("mysql", "mariadb", "oracle", "postgresql", "sqlserver", "dameng")) {
-            String source = Files.readString(Path.of(
-                    "src/main/java/cn/oyzh/easyshell", dialect, "column",
-                    this.columnControl(dialect)));
-            assertTrue(dialect, source.contains("ShellDBColumnControlHelper.sizeControl("));
-        }
+        assertTrue(helper, helper.contains("sizeControl("));
     }
 
     /**

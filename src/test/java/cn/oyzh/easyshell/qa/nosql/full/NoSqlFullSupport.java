@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import org.junit.AssumptionViolatedException;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,7 +49,7 @@ public final class NoSqlFullSupport {
         String file = System.getProperty("easyshell.conn", DEFAULT_CONNECT_FILE);
         Path path = Path.of(file);
         if (!Files.exists(path)) {
-            throw new IllegalStateException("导出连接文件不存在: " + file);
+            throw new AssumptionViolatedException("导出连接文件不存在: " + file);
         }
         ShellDataExport data = ShellDataExport.fromJSON(Files.readString(path));
         if (data.getConnects() == null || data.getConnects().isEmpty()) {

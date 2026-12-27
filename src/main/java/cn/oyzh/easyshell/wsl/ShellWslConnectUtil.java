@@ -91,18 +91,19 @@ public class ShellWslConnectUtil {
         }
         // 强制 wsl.exe 以 UTF-8 输出，避免本地化错误信息编码混用
         env.put("WSL_UTF8", "1");
-        PtyProcess process = new PtyProcessBuilder()
-                .setDirectory(Path.of(".").toAbsolutePath().normalize().toString())
-                .setInitialColumns(80)
-                .setInitialRows(24)
-                .setCommand(command)
-                .setEnvironment(env)
-                .setConsole(false)
-                .setCygwin(false)
-                .setUseWinConPty(OSUtil.isWindows())
-                .setRedirectErrorStream(false)
-                .setWindowsAnsiColorEnabled(true)
-                .start();
+        PtyProcess started;
+        try {
+            started = startProbeProcess(command, env, OSUtil.isWindows());
+        } catch (IOException ex) {
+            String message = ex.getMessage();
+            // 某些无控制台/旧版 Windows 环境无法创建 ConPTY，探针命令不依赖伪终端，回退到管道模式
+            if (!OSUtil.isWindows() || message == null || !message.contains("CreatePseudoConsole")) {
+                throw ex;
+            }
+            JulLog.debug("WSL ConPTY unavailable, fallback to pipe mode", ex);
+            started = startProbeProcess(command, env, false);
+        }
+        final PtyProcess process = started;
         StringBuilder output = new StringBuilder();
         CountDownLatch done = new CountDownLatch(1);
         Thread reader = new Thread(() -> {
@@ -148,6 +149,30 @@ public class ShellWslConnectUtil {
         } finally {
             process.destroy();
         }
+    }
+
+    /**
+     * 启动 WSL 探针进程
+     *
+     * @param command 命令
+     * @param env 环境变量
+     * @param useWinConPty 是否使用 Windows ConPTY
+     * @return 进程
+     * @throws IOException 异常
+     */
+    private static PtyProcess startProbeProcess(String[] command, Map<String, String> env, boolean useWinConPty) throws IOException {
+        return new PtyProcessBuilder()
+                .setDirectory(Path.of(".").toAbsolutePath().normalize().toString())
+                .setInitialColumns(80)
+                .setInitialRows(24)
+                .setCommand(command)
+                .setEnvironment(env)
+                .setConsole(false)
+                .setCygwin(false)
+                .setUseWinConPty(useWinConPty)
+                .setRedirectErrorStream(false)
+                .setWindowsAnsiColorEnabled(true)
+                .start();
     }
 
     /**

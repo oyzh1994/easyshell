@@ -116,6 +116,9 @@ public final class ShellDataCapabilitiesRegistry {
         Map<DBDialect, ShellDataCapabilities> map = new EnumMap<>(DBDialect.class);
         map.put(DBDialect.MYSQL, new ShellDataCapabilities(DBDialect.MYSQL,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
+        // TDSQL 为 MySQL 兼容形态，导出/导入与对象传输能力按 MySQL 处理
+        map.put(DBDialect.TDSQL, new ShellDataCapabilities(DBDialect.TDSQL,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.MARIADB, new ShellDataCapabilities(DBDialect.MARIADB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         // GreatSQL 为 MySQL 8.x 分支，支持表、视图、函数、过程、触发器、事件、检查约束，不支持序列

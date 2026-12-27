@@ -1110,7 +1110,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
      * @return 结果
      */
     public boolean isWindowsPosixShellType() {
-        return this.isWindows() && this.isPosixShellType();
+        if (!this.isWindows() || !this.isPosixShellType()) {
+            return false;
+        }
+        // 探测失败时 shell 可能回退为裸名称 bash/sh，无法确认背后是 Git Bash、MSYS 还是其他解释器；
+        // 只有拿到明确路径时才按 POSIX shell 注入 PATH 与 MSYS 环境变量。
+        String shellType = this.getShellType();
+        return shellType != null && (shellType.contains("/") || shellType.contains("\\"));
     }
 
     /**

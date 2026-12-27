@@ -85,9 +85,10 @@ public class ConstraintAlterSafeOrderTest {
     }
 
     @Test
-    public void damengChangedForeignKeyKeepsDropThenAdd() {
-        // 达梦不允许同列并存两个外键（临时名 ADD 会自动移除旧 FK，导致 DROP 旧名报无效），
-        // 故外键保持 DROP 旧 → ADD 新；外键策略变更不校验已有数据，无检查约束那种丢失风险。
+    public void damengChangedForeignKeyUsesTempNameAddThenRename() {
+        // 达梦 DDL 隐式提交，先 DROP 旧外键再 ADD 新外键会存在旧外键永久丢失风险，
+        // 因此修改外键改为「临时名 ADD（先校验数据）→ RENAME 临时名→目标名」，
+        // 同列外键由达梦在临时名 ADD 时自动替换旧外键，无需也不能再 DROP 旧名。
         DamengForeignKey fk = damengFk("fk_pid");
         fk.initStatus();
         fk.setDeletePolicy("CASCADE");
@@ -95,15 +96,14 @@ public class ConstraintAlterSafeOrderTest {
 
         List<String> sql = generateDameng(null, List.of(fk), null);
         String all = String.join("\n", sql);
-        assertTrue(all, all.contains("DROP CONSTRAINT \"fk_pid\""));
-        assertTrue(all, all.contains("ADD CONSTRAINT \"fk_pid\""));
-        assertFalse("外键不应使用临时名（达梦同列双FK会自动替换），实际:\n" + all,
-                all.contains("__EASYSHELL_VERIFY"));
-        int dropIdx = indexOf(sql, "DROP CONSTRAINT");
+        assertTrue(all, all.contains("ADD CONSTRAINT \"fk_pid__EASYSHELL_VERIFY\""));
+        assertTrue(all, all.contains("RENAME CONSTRAINT \"fk_pid__EASYSHELL_VERIFY\" TO \"fk_pid\""));
+        assertFalse("同列外键临时名 ADD 已自动替换旧外键，不应再显式 DROP 旧外键，实际:\n" + all,
+                all.contains("DROP CONSTRAINT \"fk_pid\""));
         int addIdx = indexOf(sql, "ADD CONSTRAINT");
-        assertTrue("外键应保持 DROP 在前 ADD 在后，实际:\n" + all, dropIdx >= 0 && dropIdx < addIdx);
+        int renameIdx = indexOf(sql, "RENAME CONSTRAINT");
+        assertTrue("外键应先临时名 ADD 再 RENAME，实际:\n" + all, addIdx >= 0 && addIdx < renameIdx);
     }
-
     // ==================== Oracle ====================
 
     @Test

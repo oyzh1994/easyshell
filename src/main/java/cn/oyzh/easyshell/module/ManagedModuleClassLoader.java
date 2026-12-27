@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.net.URLConnection;
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
 import java.security.cert.Certificate;
@@ -304,8 +305,12 @@ public final class ManagedModuleClassLoader extends ClassLoader implements Close
         if (url == null) {
             return null;
         }
-        try (InputStream stream = url.openStream()) {
-            return stream.readAllBytes();
+        try {
+            URLConnection connection = url.openConnection();
+            connection.setUseCaches(false);
+            try (InputStream stream = connection.getInputStream()) {
+                return stream.readAllBytes();
+            }
         } catch (IOException ex) {
             JulLog.debug("read module library class failed: " + name, ex);
             return null;

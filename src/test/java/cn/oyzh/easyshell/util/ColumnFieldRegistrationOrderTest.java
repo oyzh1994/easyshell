@@ -48,11 +48,11 @@ public class ColumnFieldRegistrationOrderTest {
                 "DATETIME2", "DATE", "DATETIME", "UNIQUEIDENTIFIER"
         ));
         assertCommonTypes(DBDialect.SQLITE, ShellSqliteColumnUtil::init, List.of(
-                "INTEGER", "TEXT", "REAL", "BLOB", "NUMERIC", "BOOLEAN",
-                "DATETIME", "DATE", "TIME", "JSON"
+                "INTEGER", "TINYINT", "SMALLINT", "MEDIUMINT", "BIGINT",
+                "TEXT", "CHAR", "STRING", "CLOB", "REAL"
         ));
         assertCommonTypes(DBDialect.MONGODB, ShellMongoColumnUtil::init, List.of(
-                "STRING", "INT", "LONG", "DOUBLE", "BOOLEAN", "DATE"
+                "STRING", "INT", "LONG", "DOUBLE", "DECIMAL", "BOOLEAN"
         ));
     }
 

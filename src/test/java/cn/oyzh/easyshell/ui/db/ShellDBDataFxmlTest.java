@@ -117,7 +117,7 @@ public class ShellDBDataFxmlTest {
         assertFalse(mysql.supportTransportObject(ShellDataObjectType.CUSTOM_TYPE));
         ShellDataCapabilities h2 = ShellDataCapabilitiesRegistry.of(DBDialect.H2);
         assertTrue(h2.supportTransportObject(ShellDataObjectType.TABLE));
-        assertFalse(h2.supportTransportObject(ShellDataObjectType.FUNCTION));
+        assertTrue(h2.supportTransportObject(ShellDataObjectType.FUNCTION));
         assertTrue(mongo.supportTransportObject(ShellDataObjectType.FUNCTION));
         assertFalse(mongo.supportTransportObject(ShellDataObjectType.VIEW));
         assertTrue(ShellDataCapabilitiesRegistry.of(DBDialect.POSTGRESQL)
