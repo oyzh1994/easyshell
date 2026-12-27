@@ -116,7 +116,7 @@ public final class ZKCommandRegistry {
     private static Map<String, CliCommand> cliCommandMap() {
         Map<String, CliCommand> commands = new LinkedHashMap<>();
         try {
-            // TODO(reflect): ZooKeeper 未公开内置 CLI 命令表，commandMapCli 是第三方私有字段；
+            // 反射说明： ZooKeeper 未公开内置 CLI 命令表，commandMapCli 是第三方私有字段；
             //     只能反射读取以保留官方命令面，读取失败时退回类路径扫描结果。
             Field commandMap = ZooKeeperMain.class.getDeclaredField("commandMapCli");
             commandMap.setAccessible(true);
@@ -179,7 +179,7 @@ public final class ZKCommandRegistry {
             if (Modifier.isAbstract(type.getModifiers()) || !CliCommand.class.isAssignableFrom(type)) {
                 return;
             }
-            // TODO(reflect): 扫描到的 CLI 命令类在运行期才可知，且构造器可能是非 public；
+            // 反射说明： 扫描到的 CLI 命令类在运行期才可知，且构造器可能是非 public；
             //     在此统一反射创建实例，单个命令失败只告警，不影响其余命令注册。
             Constructor<?> constructor = type.getDeclaredConstructor();
             constructor.setAccessible(true);

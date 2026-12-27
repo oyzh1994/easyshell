@@ -179,7 +179,7 @@ public final class ShellProtocolModules {
         boolean bound = false;
         ClassLoader previous = swapContextClassLoader(lease.loader());
         try {
-            // TODO(reflect): 模块实现类由隔离加载器定义，共享层不能直接引用其类型或构造器，
+            // 反射说明： 模块实现类由隔离加载器定义，共享层不能直接引用其类型或构造器，
             //     只能按注册类名反射装载与实例化，确保共享类常量池不钉住模块加载器。
             Class<?> clientClass = Class.forName(definition.clientClass, true, lease.loader());
             Object client = clientClass.getConstructor(ShellConnect.class).newInstance(connect);

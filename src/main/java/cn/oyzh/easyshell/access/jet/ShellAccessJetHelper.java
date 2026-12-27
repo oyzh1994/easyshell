@@ -380,7 +380,7 @@ public final class ShellAccessJetHelper {
      * 写入表的说明属性
      * <p>
      * 说明为空时移除 Description 属性；仅操作 Description（MEMO 类型）属性，
-     * 实测 ValidationRule 等 DDL 类型属性会导致 UCanAccess 后续写行报 FIXME，不能触碰。
+     * 实测 ValidationRule 等 DDL 类型属性会导致 UCanAccess 后续写行异常，不能触碰。
      *
      * @param path        文件路径
      * @param loader      驱动类加载器

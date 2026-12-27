@@ -592,7 +592,7 @@ public class ShellDriverController extends StageController {
         }
     }
 
-    // 已由「打开安装页」取代：行内安装不再就地下载，统一走安装页确认版本，待清理
+    // 已由「打开安装页」取代：行内安装不再就地下载，统一走安装页确认版本；以下旧实现保留备查
     //
     // /**
     //  * 安装或升级 JDBC 驱动。

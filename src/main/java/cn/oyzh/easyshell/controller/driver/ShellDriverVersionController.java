@@ -246,8 +246,8 @@ public class ShellDriverVersionController extends StageController {
         }
     }
 
-    // 已由 ShellDriverVersionController#reloadProtocol 取代（版本页只列已安装版本，
-    // 不再按清单声明逐个补未装行、也不需要查重），待清理。
+    // 已由 ShellDriverVersionController#reloadProtocol 取代：版本页只列已安装版本，
+    // 不再按清单声明逐个补装缺失行，也不需要查重；以下旧实现保留备查。
     // private static ShellProtocolDriverRegistry.ExternalVersion find(
     //         List<ShellProtocolDriverRegistry.ExternalVersion> installed, String version) {
     //     for (ShellProtocolDriverRegistry.ExternalVersion external : installed) {

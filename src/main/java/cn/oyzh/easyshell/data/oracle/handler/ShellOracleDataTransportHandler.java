@@ -285,7 +285,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             tableTarget.setSchema(this.sourceSchema);
             tableTarget.setName(tableName);
             String createDefinition = this.sourceClient.showCreateTable(tableTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -380,7 +380,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             viewTarget.setSchema(this.sourceSchema);
             viewTarget.setName(viewName);
             String createDefinition = this.sourceClient.showCreateView(viewTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -415,7 +415,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             functionTarget.setSchema(this.sourceSchema);
             functionTarget.setName(functionName);
             String createDefinition = this.sourceClient.showCreateFunction(functionTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -450,7 +450,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             procedureTarget.setSchema(this.sourceSchema);
             procedureTarget.setName(procedureName);
             String createDefinition = this.sourceClient.showCreateProcedure(procedureTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -485,7 +485,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             triggerTarget.setSchema(this.sourceSchema);
             triggerTarget.setName(triggerName);
             String createDefinition = this.sourceClient.showCreateTrigger(triggerTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -520,7 +520,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             sequenceTarget.setSchema(this.sourceSchema);
             sequenceTarget.setName(sequenceName);
             String createDefinition = this.sourceClient.showCreateSequence(sequenceTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);

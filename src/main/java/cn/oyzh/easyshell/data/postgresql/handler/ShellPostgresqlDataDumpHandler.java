@@ -432,7 +432,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropFunction = ShellPostgresqlUtil.dropRoutineSql(this.schema, function.getName(), function.getParams(), false);
                     String createDefinition = function.getCreateDefinition();
-                    // TODO: 去除特定架构
+                    // 旧实现直接查询 showCreateFunction，当前改用模型回读定义并经 sqlDefinition 处理
                     //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, createDefinition));

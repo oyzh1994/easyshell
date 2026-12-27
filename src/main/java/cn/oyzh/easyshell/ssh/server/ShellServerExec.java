@@ -178,7 +178,8 @@ public class ShellServerExec implements AutoCloseable {
 
     /**
      * 获取服务监控信息
-     * TODO: 此方法很消耗资源和通道，尽量同步执行
+     * <p>
+     * 此方法很消耗资源和通道，调用方应优先复用缓存，并尽量同步执行。
      *
      * @param async 异步执行
      * @return 服务监控信息
@@ -468,7 +469,7 @@ public class ShellServerExec implements AutoCloseable {
                 return (1 - used / total) * 100;
             }
             String output = this.client.exec("free | awk '/^Mem:/ {printf \"%.2f%%\\n\", $3/$2 * 100.0}'");
-            // TODO: 针对deepin可能失效问题
+            // deepin 等环境下 free | awk 可能返回空，回退解析 free 原始输出
             if (StringUtil.isBlank(output)) {
                 output = this.client.exec("free");
                 if (StringUtil.isNotBlank(output)) {

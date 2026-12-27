@@ -293,7 +293,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             tableTarget.setSchema(this.sourceSchema);
             tableTarget.setName(tableName);
             String createDefinition = this.sourceClient.showCreateTable(tableTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -415,7 +415,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             viewTarget.setSchema(this.sourceSchema);
             viewTarget.setName(viewName);
             String createDefinition = this.sourceClient.showCreateView(viewTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -642,7 +642,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             triggerTarget.setSchema(this.sourceSchema);
             triggerTarget.setName(triggerName);
             String createDefinition = this.sourceClient.showCreateTrigger(triggerTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
@@ -677,7 +677,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             sequenceTarget.setSchema(this.sourceSchema);
             sequenceTarget.setName(sequenceName);
             String createDefinition = this.sourceClient.showCreateSequence(sequenceTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);

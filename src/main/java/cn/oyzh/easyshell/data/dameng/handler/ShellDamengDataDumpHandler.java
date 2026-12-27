@@ -253,7 +253,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
             createDefinition += ";";
         }
         //        createDefinition = createDefinition.replaceAll("CREATE\\s+TABLE\\s+\"[^\"]+\"\\.", "CREATE TABLE ");
-        // TODO: 去除特定架构
+        // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
         //        createDefinition = createDefinition.replaceFirst(DBUtil.wrap(table.getSchema(), this.dialect) + ".", "");
         createDefinition = ShellDamengUtil.removeSchema(createDefinition, table.getSchema());
         this.message("Dumping Table " + table.getName());
@@ -481,7 +481,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getName(), DBDialect.DAMENG) + ";";
                     String createDefinition = view.getCreateDefinition();
                     //                String createDefinition = this.dbClient.showCreateView(this.schema, view.getName());
-                    // TODO: 去除特定架构
+                    // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(view.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDamengUtil.removeSchema(createDefinition, view.getSchema());
                     if (!createDefinition.endsWith(";")) {
@@ -517,7 +517,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     String line5 = ";;";
                     String line6 = "delimiter ;";
                     String createDefinition = function.getCreateDefinition();
-                    // TODO: 去除特定架构
+                    // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
                     //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(function.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDamengUtil.removeSchema(createDefinition, function.getSchema());
@@ -552,7 +552,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     String line6 = "delimiter ;";
                     String createDefinition = procedure.getCreateDefinition();
                     //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
-                    // TODO: 去除特定架构
+                    // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(procedure.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDamengUtil.removeSchema(createDefinition, procedure.getSchema());
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropProcedure, line4, createDefinition, line5, line6));
@@ -586,7 +586,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     String line6 = "delimiter ;";
                     String createDefinition = trigger.getCreateDefinition();
                     //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
-                    // TODO: 去除特定架构
+                    // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDamengUtil.removeSchema(createDefinition, trigger.getSchema());
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTrigger, line4, createDefinition, line5, line6));
@@ -621,7 +621,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     String line6 = "delimiter ;";
                     String createDefinition = trigger.getCreateDefinition();
                     //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
-                    // TODO: 去除特定架构
+                    // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDamengUtil.removeSchema(createDefinition, trigger.getSchema());
                     // 【修复】与数据传输对齐：GET_DDL 回读的 START WITH 与 MINVALUE/MAXVALUE

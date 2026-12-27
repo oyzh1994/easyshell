@@ -204,7 +204,7 @@ public class GreatsqlRecord extends DBObject implements DBRecord, ObjectCopier<G
             //if (value == null) {
             //    continue;
             //}
-            // TODO: 时间戳处理
+            // 时间戳默认表达式由数据库生成，避免作为普通字符串写入。
             if (value != null && column.supportTimestamp() && StringUtil.equalsIgnoreCase(value.toString(), "CURRENT_TIMESTAMP")) {
                 continue;
             }

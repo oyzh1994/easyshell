@@ -955,7 +955,7 @@ public class ShellDamengDataUtil {
      * @param name   名称
      * @return 处理结果
      */
-    // TODO(reflect): 达梦 JDBC 的 Struct 描述符字段没有公开 API，兼容不同驱动版本只能按字段名读取；
+    // 反射说明： 达梦 JDBC 的 Struct 描述符字段没有公开 API，兼容不同驱动版本只能按字段名读取；
     //     读不到时返回 null 并由上层降级，勿把此处改成编译期强依赖驱动类型。
     private static Object field(Object target, String name) {
         if (target == null) {

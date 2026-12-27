@@ -251,7 +251,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             tableTarget.setSchema(this.sourceSchema);
             tableTarget.setName(tableName);
             String createDefinition = this.sourceClient.showCreateTable(tableTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);
@@ -365,7 +365,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             viewTarget.setSchema(this.sourceSchema);
             viewTarget.setName(viewName);
             String createDefinition = this.sourceClient.showCreateView(viewTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);
@@ -409,7 +409,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             functionTarget.setSchema(this.sourceSchema);
             functionTarget.setName(functionName);
             String createDefinition = this.sourceClient.showCreateFunction(functionTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);
@@ -453,7 +453,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             procedureTarget.setSchema(this.sourceSchema);
             procedureTarget.setName(procedureName);
             String createDefinition = this.sourceClient.showCreateProcedure(procedureTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);
@@ -490,7 +490,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);
@@ -528,7 +528,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             sequenceTarget.setSchema(this.sourceSchema);
             sequenceTarget.setName(sequenceName);
             String createDefinition = this.sourceClient.showCreateSequence(sequenceTarget);
-            // TODO: 去除特定架构
+            // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);

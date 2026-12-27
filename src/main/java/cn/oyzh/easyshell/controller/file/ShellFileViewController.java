@@ -222,7 +222,6 @@ public class ShellFileViewController extends StageController {
      */
     private void initView() {
         if (this.isTxtType() || this.isUnknownType()) {
-            // TODO: 监听事件
             // 状态
             this.txt.addTextChangeListener((observableValue, s, t1) -> {
                 this.stage.restoreTitle();
@@ -276,7 +275,6 @@ public class ShellFileViewController extends StageController {
             // 布局
             this.layoutRoot();
         } else if (this.isAudioType()) {
-            // TODO: 监听事件
             // 宽度变化
             this.root.widthProperty().addListener((observableValue, number, t1) -> {
                 this.layoutRoot();
