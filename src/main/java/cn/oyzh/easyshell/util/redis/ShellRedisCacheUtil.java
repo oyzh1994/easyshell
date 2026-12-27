@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util.redis;
 
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.ShellConst;
 
@@ -58,7 +59,7 @@ public class ShellRedisCacheUtil {
                 FileUtil.writeBytes(bytes1, fileName);
                 return true;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return deleteValue(hashCode, suffix);
@@ -87,7 +88,7 @@ public class ShellRedisCacheUtil {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -105,7 +106,7 @@ public class ShellRedisCacheUtil {
             FileUtil.del(fileName);
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -122,7 +123,7 @@ public class ShellRedisCacheUtil {
             String fileName = baseDir + "." + suffix;
             return FileUtil.exists(fileName);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }

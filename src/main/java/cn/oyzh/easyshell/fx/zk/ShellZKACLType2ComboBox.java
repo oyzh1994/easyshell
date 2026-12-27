@@ -19,19 +19,9 @@ public class ShellZKACLType2ComboBox extends FXComboBox<String> implements I18nS
     @Override
     public List<String> values(Locale locale) {
         this.clearItems();
-        if (locale == Locale.SIMPLIFIED_CHINESE || locale == Locale.PRC) {
-            this.addItem("开放认证(WORLD)");
-            this.addItem(ShellI18nHelper.zkDigestAuth());
-            this.addItem("IP");
-        } else if (locale == Locale.TRADITIONAL_CHINESE || locale == Locale.TAIWAN) {
-            this.addItem("開放認證(WORLD)");
-            this.addItem(ShellI18nHelper.zkDigestAuth());
-            this.addItem("IP");
-        } else {
-            this.addItem("WORLD");
-            this.addItem("DIGEST");
-            this.addItem("IP");
-        }
+        this.addItem(ShellI18nHelper.zkAclWorld());
+        this.addItem(ShellI18nHelper.zkDigestAuth());
+        this.addItem("IP");
         return this.getItems();
     }
 }

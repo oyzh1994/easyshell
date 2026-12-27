@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
  * <p>字符串/二进制类型未填长度时必须回退推荐长度，否则会生成服务端不接受的
  * {@code VARCHAR CHARACTER SET ...}；字符集与排序规则按例程参数语法生成
  * {@code CHARACTER SET '名称' COLLATE '名称'}。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class RoutineParamCharsetDefinitionTest {
 

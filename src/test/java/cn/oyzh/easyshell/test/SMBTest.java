@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.smb.ShellSMBUtil;
@@ -98,7 +99,7 @@ public class SMBTest {
             System.out.println("所有AES-CMAC测试通过！");
         } catch (Exception e) {
             System.err.println("验证过程中出现异常: " + e.getMessage());
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
     }
 }

@@ -19,11 +19,6 @@ public class MariadbViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         MariadbView view = (MariadbView) param.getView();

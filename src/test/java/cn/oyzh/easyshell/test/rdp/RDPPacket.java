@@ -10,7 +10,7 @@ public class RDPPacket {
     private byte flags;
     private short securityFlags;
     private byte[] pduData;
-    
+
     // Getters and Setters
     public byte getFlags() { return flags; }
     /**
@@ -19,7 +19,7 @@ public class RDPPacket {
      * @param flags 参数
      */
     public void setFlags(byte flags) { this.flags = flags; }
-    
+
     /**
      * 获取SecurityFlags
      *
@@ -32,7 +32,7 @@ public class RDPPacket {
      * @param securityFlags securityFlags
      */
     public void setSecurityFlags(short securityFlags) { this.securityFlags = securityFlags; }
-    
+
     /**
      * 获取Pdu数据
      *

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.kingbase;
 
 import cn.oyzh.easyshell.llm.tool.AbstractJdbcLLMTools;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
@@ -10,6 +11,9 @@ import java.util.List;
 
 /**
  * LLM tools bound to a kingbase connection.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class ShellKingbaseLLMTools extends AbstractJdbcLLMTools<ShellKingbaseClient> {
 
@@ -172,7 +176,7 @@ public class ShellKingbaseLLMTools extends AbstractJdbcLLMTools<ShellKingbaseCli
     @Override
     protected List<String> scopeNames() {
         List<String> names = new ArrayList<>();
-        for (var schema : this.client.selectSchemas()) {
+        for (DBSchema schema : this.client.selectSchemas()) {
             names.add(schema.getName());
         }
         return names;

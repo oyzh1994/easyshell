@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.zk;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.MD5Util;
 import cn.oyzh.easyshell.dto.zk.ShellZKHistoryData;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -58,7 +59,7 @@ public class ShellZKDataUtil {
                 return histories.parallelStream().sorted(Comparator.comparingLong(ShellZKHistoryData::getSaveTime)).collect(Collectors.toList()).reversed();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -110,7 +111,7 @@ public class ShellZKDataUtil {
                 return true;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -131,7 +132,7 @@ public class ShellZKDataUtil {
                 return true;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -151,7 +152,7 @@ public class ShellZKDataUtil {
                 return client.getData(dataPath);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

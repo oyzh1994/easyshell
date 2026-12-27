@@ -11,6 +11,9 @@ import java.util.List;
 
 /**
  * Oracle连接包装器，用于在连接关闭时同步释放本地代理隧道。
+ *
+ * @author oyzh
+ * @since 2026-11-18
  */
 public final class ShellOracleConnectionWrapper implements InvocationHandler {
 

@@ -27,6 +27,9 @@ import static org.junit.Assert.assertTrue;
  * <p>查询结果读取 timetz 时使用 getString 保留时区偏移（如 09:30:15+08），
  * 列类型是 TIME WITH TIME ZONE 会生成 TimeTextField；TimeTextField 若只处理 Date，
  * 字符串值不会写入文本，导致查询结果和记录页该列显示为空。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class PostgresqlTimeWithTimeZoneDisplayTest {
 

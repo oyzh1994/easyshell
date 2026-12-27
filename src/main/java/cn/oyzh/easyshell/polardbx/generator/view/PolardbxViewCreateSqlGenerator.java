@@ -19,11 +19,6 @@ public class PolardbxViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.POLARDBX);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         PolardbxView view = (PolardbxView) param.getView();

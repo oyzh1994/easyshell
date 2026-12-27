@@ -15,6 +15,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * PolardbxBooleanDisplayTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-25
+ */
 public class PolardbxBooleanDisplayTest {
 
     /**

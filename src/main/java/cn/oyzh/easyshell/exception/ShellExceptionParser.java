@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.exception;
 
+import cn.oyzh.common.log.JulLog;
 import java.util.function.Function;
 
 /**
@@ -44,7 +45,7 @@ public class ShellExceptionParser implements Function<Throwable, String> {
         }
 
         if (e != null) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
 
         return message;

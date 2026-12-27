@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 验证「库+模式」作用域下索引加载表、视图、函数、过程与模式列表，并验证补全分析器
  * 能把表、视图等对象作为候选返回；执行 SQL 后的刷新可读到新增对象。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcQueryIndexLiveTest {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -60,7 +61,7 @@ public class ShellOracleTab extends ShellConnectTab implements LLMTabCapability 
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

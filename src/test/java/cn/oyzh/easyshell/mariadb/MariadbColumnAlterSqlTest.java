@@ -22,6 +22,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  *
  * <p>与 MySQL 一致：字符串类型缺长度要回退推荐长度，
  * 否则会生成 `VARCHAR` 这种非法定义。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MariadbColumnAlterSqlTest {
 

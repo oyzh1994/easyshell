@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.file;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.file.ShellFile;
 import cn.oyzh.easyshell.file.ShellFileClient;
 import cn.oyzh.easyshell.file.ShellFileUtil;
@@ -28,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "file/shellFilePermission.fxml"
 )
+/**
+ * File Permission 控制器。
+ *
+ * @author oyzh
+ * @since 2025-05-13
+ */
 public class ShellFilePermissionController extends StageController {
 
     /**
@@ -155,7 +162,7 @@ public class ShellFilePermissionController extends StageController {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

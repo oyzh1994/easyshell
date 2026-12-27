@@ -10,6 +10,9 @@ import java.util.List;
 
 /**
  * LLM tools bound to a h2 connection.
+ *
+ * @author oyzh
+ * @since 2026-11-03
  */
 public class ShellH2LLMTools extends AbstractJdbcLLMTools<ShellH2Client> {
 

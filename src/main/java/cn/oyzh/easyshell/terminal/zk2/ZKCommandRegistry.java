@@ -137,7 +137,7 @@ public final class ZKCommandRegistry {
             addAlias(commands, "ls", "ls2");
             addAlias(commands, "deleteall", "rmr");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return commands;
     }

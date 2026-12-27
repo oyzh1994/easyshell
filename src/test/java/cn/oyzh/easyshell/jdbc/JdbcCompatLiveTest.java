@@ -24,6 +24,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>覆盖 ClickHouse / TiDB / QuestDB / DuckDB / HSQLDB 以及 KingbaseES / openGauss /
  * OceanBase（后者需对应 Docker 容器已启动）。端口不可达时对应用例跳过。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-17
  */
 public class JdbcCompatLiveTest {
 

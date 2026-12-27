@@ -54,6 +54,12 @@ import java.util.regex.Pattern;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "driver/shellDriverInstall.fxml"
 )
+/**
+ * Driver Install 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-29
+ */
 public class ShellDriverInstallController extends StageController {
 
     /**

@@ -60,11 +60,6 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeI
 //        return schemaItem == null ? null : schemaItem.parent();
 //    }
 
-    /**
-     * 获取数据库树节点
-     *
-     * @return 数据库树节点
-     */
     @Override
     public ShellH2SchemaTreeItem dbItem() {
         return this.scopeItem();
@@ -103,13 +98,6 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeI
     //        return this.columns;
     //    }
 
-    /**
-     * 获取字段列表
-     * <p>
-     * 记录页与主键判断需要具体列类型，这里把父类的统一查询结果做类型化封装。
-     *
-     * @return 字段列表
-     */
     @Override
     public DBColumns<H2Column> columns() {
         return DBColumns.of(super.columns());

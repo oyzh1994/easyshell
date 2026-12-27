@@ -47,6 +47,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * TiDB 7.5.1 对普通视图统一返回 IS_UPDATABLE=NO，直接对视图执行 DML 会报错。
  * 校验简单单表投影视图通过基表映射恢复记录编辑与保存入口，复杂视图仍保持只读。
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class TidbViewUpdateIntegrationTest {
 

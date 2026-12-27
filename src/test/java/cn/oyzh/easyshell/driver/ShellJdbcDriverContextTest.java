@@ -8,6 +8,9 @@ import static org.junit.Assert.assertNull;
 
 /**
  * 缺失驱动下载页预选属性测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class ShellJdbcDriverContextTest {
 

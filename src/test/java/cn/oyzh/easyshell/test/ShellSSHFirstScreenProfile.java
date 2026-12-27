@@ -5,6 +5,9 @@ import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
 
 /**
  * 测量 SSH 连接、终端就绪和首屏首包的耗时，用于排查交互式终端启动性能。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public final class ShellSSHFirstScreenProfile {
 

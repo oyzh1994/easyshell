@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 通用 JDBC 兼容模式已提供通用导入/导出适配器：记录页导入/导出按钮与查询结果导出按钮应可见，
  * 点击后由 JdbcDataAdapter 的通用处理器完成导出/导入。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcTargetCapabilityTest {
 

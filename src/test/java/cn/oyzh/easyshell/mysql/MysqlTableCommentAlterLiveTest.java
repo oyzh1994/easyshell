@@ -34,6 +34,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>同时新增字段和检查约束时，表注释必须与前面的子句用逗号分隔，
  * 否则 MySQL 报 syntax error near 'COMMENT = ...'。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlTableCommentAlterLiveTest {
 

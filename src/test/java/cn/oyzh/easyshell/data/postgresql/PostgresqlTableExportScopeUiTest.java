@@ -50,6 +50,9 @@ import static org.junit.Assert.assertTrue;
  * 表节点曾把 {@code dbName()}（库名）当模式名拼装作用域，得到「库.库」（如 postgres.postgres），
  * 导出页查询不到该模式下的表而列表为空；视图走基类 dataScope() 因此正常。
  * 修复后表节点导出应带入「库.模式」，并预选当前表。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class PostgresqlTableExportScopeUiTest {
 

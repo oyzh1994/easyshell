@@ -12,6 +12,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * 验证不同系统与 shell 的 Exec 命令包装选择。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public class ShellBaseSSHClientExecCommandTest {
 

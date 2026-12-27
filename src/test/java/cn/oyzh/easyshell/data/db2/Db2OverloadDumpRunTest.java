@@ -24,6 +24,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>转储必须为重载生成 {@code DROP SPECIFIC}，否则还原时 DROP FUNCTION name
  * 会因同名重载报 SQLCODE=-476 歧义。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-15
  */
 public class Db2OverloadDumpRunTest {
 

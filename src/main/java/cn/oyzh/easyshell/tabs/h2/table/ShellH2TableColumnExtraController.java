@@ -14,6 +14,8 @@ import javafx.fxml.FXML;
  * H2 字段扩展属性控制器。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraController<H2Column, ShellH2Client> {
 

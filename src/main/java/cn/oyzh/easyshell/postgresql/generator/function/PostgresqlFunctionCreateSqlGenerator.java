@@ -25,11 +25,6 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBFunctionCreateSqlGen
         super(DBDialect.POSTGRESQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建函数参数
-     */
     @Override
     protected void generateInner(DBFunctionCreateParam<?> param) {
         PostgresqlFunction function = (PostgresqlFunction) param.getFunction();

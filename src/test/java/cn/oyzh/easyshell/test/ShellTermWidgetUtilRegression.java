@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.terminal.ShellTermWidgetUtil;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -8,6 +9,9 @@ import javafx.stage.Stage;
 
 /**
  * 验证终端组件可以在 JavaFX 容器中原位替换且保留流式尺寸。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public class ShellTermWidgetUtilRegression extends Application {
 
@@ -36,7 +40,7 @@ public class ShellTermWidgetUtilRegression extends Application {
             stage.close();
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -58,26 +58,56 @@ public class IpmiBatchResult {
         this.elapsedMs = elapsedMs;
     }
 
+    /**
+     * 获取Connect标识。
+     *
+     * @return 处理结果。
+     */
     public String getConnectId() {
         return this.connectId;
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return this.name;
     }
 
+    /**
+     * 获取Action。
+     *
+     * @return 处理结果。
+     */
     public IpmiBatchAction getAction() {
         return this.action;
     }
 
+    /**
+     * 判断是否Success。
+     *
+     * @return 判断结果。
+     */
     public boolean isSuccess() {
         return this.success;
     }
 
+    /**
+     * 获取消息。
+     *
+     * @return 处理结果。
+     */
     public String getMessage() {
         return this.message;
     }
 
+    /**
+     * 获取ElapsedMs。
+     *
+     * @return 处理结果。
+     */
     public long getElapsedMs() {
         return this.elapsedMs;
     }

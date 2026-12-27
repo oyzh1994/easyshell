@@ -30,6 +30,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * LLMTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 public class LLMTest extends FXApplication {
 
     /**

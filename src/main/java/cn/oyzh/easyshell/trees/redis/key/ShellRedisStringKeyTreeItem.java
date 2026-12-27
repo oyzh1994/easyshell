@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.redis.key.ShellRedisStringValue;
@@ -38,7 +39,7 @@ public class ShellRedisStringKeyTreeItem extends ShellRedisKeyTreeItem {
                 this.clearData();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -68,7 +69,7 @@ public class ShellRedisStringKeyTreeItem extends ShellRedisKeyTreeItem {
             // 清空未保存的数据
             this.clearData();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -145,7 +146,7 @@ public class ShellRedisStringKeyTreeItem extends ShellRedisKeyTreeItem {
             if (StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
                 stringValue.setHyLog(false);
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

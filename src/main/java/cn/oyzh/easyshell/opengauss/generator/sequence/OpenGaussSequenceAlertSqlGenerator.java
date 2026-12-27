@@ -27,11 +27,6 @@ public class OpenGaussSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenera
         super(DBDialect.OPENGAUSS);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改序列参数
-     */
     @Override
     protected void generateInner(DBSequenceAlertParam<?> param) {
         OpenGaussSequence sequence = (OpenGaussSequence) param.getSequence();
@@ -107,7 +102,7 @@ public class OpenGaussSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenera
      * @param param    修改参数
      */
     private void generateRebuild(OpenGaussSequence sequence, String fullName, DBSequenceAlertParam<?> param) {
-        this.sqlList.add("-- openGauss 不支持通过 ALTER SEQUENCE 修改步长/最小值/循环，保存时将重建序列并恢复依赖与当前值");
+        this.sqlList.add("-- openGauss does not support changing increment/min/max/cycle via ALTER SEQUENCE; saving will rebuild the sequence and restore dependencies and current value");
         this.sqlList.add("DROP SEQUENCE " + fullName + ";");
         DBSequenceCreateParam<OpenGaussSequence> createParam = new DBSequenceCreateParam<>(param.getDbName(), param.getSchema());
         createParam.setSequence(sequence);

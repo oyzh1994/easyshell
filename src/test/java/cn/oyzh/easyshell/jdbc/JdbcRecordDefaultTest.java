@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
  * 通用 JDBC 记录默认值处理测试。
  * <p>
  * 覆盖序列默认值表达式解析、主键表达式占位值归一以及 INSERT 跳过未求值默认值表达式。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcRecordDefaultTest {
 

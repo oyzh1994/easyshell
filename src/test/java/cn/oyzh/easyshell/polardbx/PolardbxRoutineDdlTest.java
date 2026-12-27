@@ -7,6 +7,9 @@ import static org.junit.Assert.assertNull;
 
 /**
  * 过程/函数 DDL 去掉库限定名的单元测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class PolardbxRoutineDdlTest {
 

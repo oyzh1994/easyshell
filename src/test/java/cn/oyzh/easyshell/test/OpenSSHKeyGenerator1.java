@@ -77,11 +77,11 @@ public class OpenSSHKeyGenerator1 {
             // 写入算法类型 "ssh-rsa"
             dos.writeInt("ssh-rsa".getBytes().length);
             dos.write("ssh-rsa".getBytes());
-            
+
             // 写入e
             dos.writeInt(eBytes.length);
             dos.write(eBytes);
-            
+
             // 写入n
             dos.writeInt(nBytes.length);
             dos.write(nBytes);

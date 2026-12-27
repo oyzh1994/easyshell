@@ -23,6 +23,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  * <p>字符串/二进制类型必须带长度：改类型时没填长度要回退推荐长度，
  * 否则会生成 `VARCHAR` 这种非法定义，MySQL 报
  * syntax error near 'NULL COMMENT ...'。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlColumnAlterSqlTest {
 

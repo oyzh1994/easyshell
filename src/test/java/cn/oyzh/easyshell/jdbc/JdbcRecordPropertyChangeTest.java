@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 记录页控制器按「scope:表名」注册监听器启用保存按钮，模式级方言的 scope 是模式名；
  * 字段变更必须按同一键值通知，否则单元格改完保存按钮仍保持禁用。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcRecordPropertyChangeTest {
 

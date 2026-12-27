@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.redis;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.fx.db.query.DBQueryEditor;
@@ -41,7 +42,7 @@ public class ShellRedisQueryPromptPopup extends DBQueryPromptPopup<ShellRedisQue
                 List<String> keys = ShellRedisKeyUtil.scanKeys(this.dbIndex, this.redisClient, "*", 30);
                 ShellRedisQueryUtil.setKeys(keys);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         } else {
             ShellRedisQueryUtil.setKeys(null);

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.jump;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -40,6 +41,12 @@ import cn.oyzh.ssh.jsch.JSchAgentDescriptors;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "jump/shellAddJump.fxml"
 )
+/**
+ * Add Jump 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-15
+ */
 public class ShellAddJumpController extends StageController {
 
     /**
@@ -219,7 +226,7 @@ public class ShellAddJumpController extends StageController {
             this.setProp("jumpConfig", config);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

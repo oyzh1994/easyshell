@@ -26,6 +26,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "docker/shellDockerInspect.fxml"
 )
+/**
+ * Docker Inspect 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-16
+ */
 public class ShellDockerInspectController extends StageController {
 
     /**

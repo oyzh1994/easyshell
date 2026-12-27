@@ -29,26 +29,56 @@ public class ShellMqttV5InfoItem {
         this.value.set(value);
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return this.name.get();
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称。
+     */
     public void setName(String name) {
         this.name.set(name);
     }
 
+    /**
+     * 执行 nameProperty 操作。
+     *
+     * @return 处理结果。
+     */
     public StringProperty nameProperty() {
         return this.name;
     }
 
+    /**
+     * 获取值。
+     *
+     * @return 处理结果。
+     */
     public String getValue() {
         return this.value.get();
     }
 
+    /**
+     * 设置值。
+     *
+     * @param value 值。
+     */
     public void setValue(String value) {
         this.value.set(value);
     }
 
+    /**
+     * 执行 valueProperty 操作。
+     *
+     * @return 处理结果。
+     */
     public StringProperty valueProperty() {
         return this.value;
     }

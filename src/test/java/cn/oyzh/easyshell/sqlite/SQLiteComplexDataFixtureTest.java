@@ -26,6 +26,8 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * 生成 SQLite 人工复测夹具。默认跳过，使用 -Dsqlite.fixture=true 执行。
  *
  * @since 2026-11-22
+ *
+ * @author oyzh
  */
 public class SQLiteComplexDataFixtureTest {
 

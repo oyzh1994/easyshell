@@ -32,6 +32,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "ssh/shellSSHAuth.fxml"
 )
+/**
+ * SSH Auth 控制器。
+ *
+ * @author oyzh
+ * @since 2026-02-10
+ */
 public class ShellSSHAuthController extends StageController {
 
     /**

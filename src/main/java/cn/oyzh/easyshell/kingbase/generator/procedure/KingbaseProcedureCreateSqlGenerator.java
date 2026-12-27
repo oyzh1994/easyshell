@@ -25,11 +25,6 @@ public class KingbaseProcedureCreateSqlGenerator extends DBProcedureCreateSqlGen
         super(DBDialect.KINGBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         KingbaseProcedure procedure = (KingbaseProcedure) param.getProcedure();

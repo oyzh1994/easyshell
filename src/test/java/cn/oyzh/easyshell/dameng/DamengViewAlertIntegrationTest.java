@@ -24,6 +24,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>用户日志：设计页保存视图时生成 {@code ... AS SELECT ... BEQUEATH CURRENT_USER}，
  * 达梦报「CURRENT_USER 附近语法分析出错」。修复后安全性字段被忽略，保存成功。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengViewAlertIntegrationTest {
 

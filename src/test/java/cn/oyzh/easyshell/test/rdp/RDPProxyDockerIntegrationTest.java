@@ -13,6 +13,12 @@ import java.util.List;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+/**
+ * RDPProxyDockerIntegrationTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-23
+ */
 public class RDPProxyDockerIntegrationTest {
 
     private static final String HOST = System.getProperty("rdp.proxy.host", "192.168.22.157");

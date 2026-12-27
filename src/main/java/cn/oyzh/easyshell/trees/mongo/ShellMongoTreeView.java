@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mongo;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.trees.mongo.root.ShellMongoRootTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
@@ -49,7 +50,7 @@ public class ShellMongoTreeView extends RichTreeView implements FXEventListener 
                 this.itemFilter = new ShellMongoTreeItemFilter();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return (ShellMongoTreeItemFilter) this.itemFilter;
     }

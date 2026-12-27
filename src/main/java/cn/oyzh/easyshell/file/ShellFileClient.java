@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.file;
 
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.function.ExceptionConsumer;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.Competitor;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -395,7 +396,7 @@ public interface ShellFileClient<E extends ShellFile> extends ShellBaseClient {
                 callback.accept(true);
             }
         }, ex -> {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             if (callback != null) {
                 callback.accept(false);
             }
@@ -441,7 +442,7 @@ public interface ShellFileClient<E extends ShellFile> extends ShellBaseClient {
                 this.downloadTasks().remove(downloadTask);
             }
         }, ex -> {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         });
     }
@@ -475,7 +476,7 @@ public interface ShellFileClient<E extends ShellFile> extends ShellBaseClient {
                 this.transportTasks().remove(transportTask);
             }
         }, ex -> {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         });
     }

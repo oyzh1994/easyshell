@@ -8,6 +8,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * 验证交互式终端认证提示识别。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public class ShellTtyAuthUtilTest {
 

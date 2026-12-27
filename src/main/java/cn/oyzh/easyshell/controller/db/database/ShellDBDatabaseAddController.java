@@ -33,6 +33,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "db/database/shellDBDatabaseAdd.fxml"
 )
+/**
+ * DB Database Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-25
+ */
 public class ShellDBDatabaseAddController extends StageController {
 
     @FXML

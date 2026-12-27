@@ -8,6 +8,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellConnectTagTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-10
+ */
 public class ShellConnectTagTest {
 
     /**

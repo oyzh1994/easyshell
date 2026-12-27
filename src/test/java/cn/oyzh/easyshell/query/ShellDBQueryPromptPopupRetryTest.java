@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
  * SQLite 首次补全才懒加载索引（逐表 PRAGMA），加载窗口常超过 100ms。
  * 旧实现在延迟回调里再判一次「已就绪」才递归，未就绪直接断链，
  * 导致用户敲完 SQL 后提示永久不出现——连关键字候选都没有。
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class ShellDBQueryPromptPopupRetryTest {
 

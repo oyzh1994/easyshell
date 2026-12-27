@@ -17,6 +17,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 通用 JDBC 兼容模式 LLM 工具纯单元测试。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcLLMToolsTest {
 

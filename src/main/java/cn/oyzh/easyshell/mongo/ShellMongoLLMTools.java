@@ -5,6 +5,11 @@ import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
+import cn.oyzh.easyshell.mongo.bucket.MongoBucket;
+import cn.oyzh.easyshell.mongo.collection.MongoCollection;
+import cn.oyzh.easyshell.mongo.function.MongoFunction;
+import cn.oyzh.easyshell.mongo.user.MongoUser;
+import cn.oyzh.easyshell.mongo.user.MongoUserRole;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import org.bson.Document;
@@ -15,6 +20,9 @@ import java.util.List;
 
 /**
  * LLM tools bound to a MongoDB connection.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class ShellMongoLLMTools implements LLMTools {
 
@@ -152,7 +160,7 @@ public class ShellMongoLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var collection : this.client.listCollections(database)) {
+            for (MongoCollection collection : this.client.listCollections(database)) {
                 names.add(collection.getName());
             }
             return LLMDBToolsUtil.formatList("collection", names, filter, maxResults);
@@ -182,7 +190,7 @@ public class ShellMongoLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var bucket : this.client.listBuckets(database)) {
+            for (MongoBucket bucket : this.client.listBuckets(database)) {
                 names.add(bucket.getName());
             }
             return LLMDBToolsUtil.formatList("bucket", names, filter, maxResults);
@@ -212,7 +220,7 @@ public class ShellMongoLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var function : this.client.listFunctions(database)) {
+            for (MongoFunction function : this.client.listFunctions(database)) {
                 names.add(function.getName());
             }
             return LLMDBToolsUtil.formatList("function", names, filter, maxResults);
@@ -240,10 +248,10 @@ public class ShellMongoLLMTools implements LLMTools {
         }
         try {
             List<String> users = new ArrayList<>();
-            for (var user : this.client.listUsers(database)) {
+            for (MongoUser user : this.client.listUsers(database)) {
                 StringBuilder roles = new StringBuilder();
                 if (user.getRoles() != null) {
-                    for (var role : user.getRoles()) {
+                    for (MongoUserRole role : user.getRoles()) {
                         if (!roles.isEmpty()) {
                             roles.append(',');
                         }

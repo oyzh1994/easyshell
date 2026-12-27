@@ -20,11 +20,6 @@ public class KingbaseViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.KINGBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         KingbaseView view = (KingbaseView) param.getView();

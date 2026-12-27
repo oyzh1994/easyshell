@@ -130,13 +130,6 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     //        ShellOpenGaussViewFactory.dumpData(this.client(), OpenGaussDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
     //    }
 
-    /**
-     * 数据操作使用的作用域名称
-     * <p>
-     * 本方言的库与模式分层，数据页面按「库.模式」定位对象，因此覆写基类默认的纯模式名称。
-     *
-     * @return 作用域名称
-     */
     @Override
     public String dataScope() {
         return OpenGaussDataAdapter.scopeName(this.dbName(), this.schema());
@@ -173,21 +166,11 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     //        return this.connect().getUser();
     //    }
 
-    /**
-     * 获取表类型子节点
-     *
-     * @return 表类型子节点
-     */
     @Override
     public ShellDBTablesTreeItem<ShellOpenGaussClient> getTableTypeChild() {
         return this.child(ShellDBTablesTreeItem.class);
     }
 
-    /**
-     * 获取表节点列表
-     *
-     * @return 表节点列表
-     */
     @Override
     public List<ShellOpenGaussTableTreeItem> getTableChild() {
         List<ShellOpenGaussTableTreeItem> list = new ArrayList<>();
@@ -202,21 +185,11 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return list;
     }
 
-    /**
-     * 获取视图类型子节点
-     *
-     * @return 视图类型子节点
-     */
     @Override
     public ShellDBViewsTreeItem<ShellOpenGaussClient> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
     }
 
-    /**
-     * 获取视图节点列表
-     *
-     * @return 视图节点列表
-     */
     @Override
     public List<ShellOpenGaussViewTreeItem> getViewChild() {
         List<ShellOpenGaussViewTreeItem> list = new ArrayList<>();
@@ -231,11 +204,6 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return list;
     }
 
-    /**
-     * 获取索引节点列表
-     *
-     * @return 索引节点列表
-     */
     @Override
     public List<ShellDBIndexTreeItem> getIndexChild() {
         List<ShellDBIndexTreeItem> list = new ArrayList<>();
@@ -250,21 +218,11 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return list;
     }
 
-    /**
-     * 获取函数类型子节点
-     *
-     * @return 函数类型子节点
-     */
     @Override
     public ShellDBFunctionsTreeItem<ShellOpenGaussClient> getFunctionTypeChild() {
         return this.child(ShellDBFunctionsTreeItem.class);
     }
 
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
@@ -279,21 +237,11 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return list;
     }
 
-    /**
-     * 获取过程类型子节点
-     *
-     * @return 过程类型子节点
-     */
     @Override
     public ShellDBProceduresTreeItem<ShellOpenGaussClient> getProcedureTypeChild() {
         return this.child(ShellDBProceduresTreeItem.class);
     }
 
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
@@ -883,11 +831,6 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     //        this.client().alertSequence(param);
     //    }
 
-    /**
-     * 创建方言的函数模型
-     *
-     * @return 函数模型
-     */
     @Override
     public DBFunction newFunction() {
         OpenGaussFunction function = new OpenGaussFunction();
@@ -895,11 +838,6 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return function;
     }
 
-    /**
-     * 创建方言的过程模型
-     *
-     * @return 过程模型
-     */
     @Override
     public DBProcedure newProcedure() {
         OpenGaussProcedure procedure = new OpenGaussProcedure();
@@ -907,11 +845,6 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return procedure;
     }
 
-    /**
-     * 创建方言的序列模型
-     *
-     * @return 序列模型
-     */
     @Override
     public DBSequence newSequence() {
         OpenGaussSequence sequence = new OpenGaussSequence();
@@ -919,33 +852,16 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return sequence;
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
     public ShellDBTableTreeItem<?, ?, ShellOpenGaussClient, ?> newTableNode(DBTable table) {
         return new ShellOpenGaussTableTreeItem((OpenGaussTable) table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
     public ShellDBViewTreeItem<?, ?, ShellOpenGaussClient, ?> newViewNode(DBView view) {
         return new ShellOpenGaussViewTreeItem((OpenGaussView) view, this.getTreeView());
     }
 
-    /**
-     * 创建方言的表模型
-     *
-     * @return 表模型
-     */
     @Override
     public DBTable newTable() {
         OpenGaussTable table = new OpenGaussTable();
@@ -954,11 +870,6 @@ public class ShellOpenGaussSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return table;
     }
 
-    /**
-     * 创建方言的视图模型
-     *
-     * @return 视图模型
-     */
     @Override
     public DBView newView() {
         OpenGaussView view = new OpenGaussView();

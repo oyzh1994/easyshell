@@ -30,6 +30,8 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  * 每个断言都落在真服务回读值上，连不上显式 SKIP。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class RedisFullMatrixTest {

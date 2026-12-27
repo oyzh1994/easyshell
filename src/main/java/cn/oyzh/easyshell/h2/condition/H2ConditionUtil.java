@@ -17,6 +17,8 @@ import java.util.List;
  * H2 查询条件工具。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class H2ConditionUtil {
 

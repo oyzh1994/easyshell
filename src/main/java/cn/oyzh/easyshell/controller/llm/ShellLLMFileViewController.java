@@ -56,6 +56,12 @@ import java.io.File;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "llm/shellLLMFileView.fxml"
 )
+/**
+ * LLM File View 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-13
+ */
 public class ShellLLMFileViewController extends StageController {
 
     /**

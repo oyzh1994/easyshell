@@ -103,7 +103,7 @@ public class ShellPolardbxDataExportHandler extends ShellDBDataExportHandler {
                                 break;
                             }
                             long end1 = System.currentTimeMillis();
-                            JulLog.info("查询耗时: {}ms", (end1 - start1));
+                            JulLog.info("Query elapsed: {} ms", (end1 - start1));
                         } else {// 查询导出
                             records = table.getRecordList();
                             stop = true;
@@ -112,7 +112,7 @@ public class ShellPolardbxDataExportHandler extends ShellDBDataExportHandler {
                         long start2 = System.currentTimeMillis();
                         this.writeRecord(writer, table, columns, records);
                         long end2 = System.currentTimeMillis();
-                        JulLog.info("写入耗时: {}ms", (end2 - start2));
+                        JulLog.info("Write elapsed: {} ms", (end2 - start2));
                         start += this.queryLimit;
                         this.processed(records.size());
                     } catch (Exception ex) {

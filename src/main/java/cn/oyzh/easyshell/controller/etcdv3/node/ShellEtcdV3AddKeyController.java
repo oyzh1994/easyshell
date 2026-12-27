@@ -36,6 +36,12 @@ import java.nio.charset.StandardCharsets;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "etcdv3/node/shellEtcdV3AddKey.fxml"
 )
+/**
+ * Etcd V 3 Add Key 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-27
+ */
 public class ShellEtcdV3AddKeyController extends StageController {
 
     /**

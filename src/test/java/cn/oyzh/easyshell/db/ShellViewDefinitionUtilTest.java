@@ -11,6 +11,9 @@ import static org.junit.Assert.assertNull;
  *
  * <p>样本取自 MySQL 8 / MariaDB 12 的 information_schema.VIEWS.VIEW_DEFINITION，
  * 覆盖单表、带条件、多表、子查询和表达式等写法。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class ShellViewDefinitionUtilTest {
 

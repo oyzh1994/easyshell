@@ -37,11 +37,6 @@ public class ShellJdbcTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTre
         this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
-    /**
-     * 获取所属作用域节点
-     *
-     * @return 作用域节点
-     */
     @Override
     public ShellDBTreeItem<?, ShellJdbcClient> dbItem() {
         return this.scopeItem();
@@ -59,9 +54,6 @@ public class ShellJdbcTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTre
         return items;
     }
 
-    /**
-     * 导出表数据
-     */
     @Override
     public void export() {
         ShellDataViewFactory.exportData(this.client(), this.dataScope(), this.tableName(), 0, null, false);

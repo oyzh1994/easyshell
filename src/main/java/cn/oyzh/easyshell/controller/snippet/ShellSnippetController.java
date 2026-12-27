@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.snippet;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSnippet;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -34,6 +35,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "snippet/shellSnippet.fxml"
 )
+/**
+ * Snippet 控制器。
+ *
+ * @author oyzh
+ * @since 2025-06-11
+ */
 public class ShellSnippetController extends StageController {
 
     /**
@@ -121,7 +128,7 @@ public class ShellSnippetController extends StageController {
             }
             this.setUnsaved(false);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

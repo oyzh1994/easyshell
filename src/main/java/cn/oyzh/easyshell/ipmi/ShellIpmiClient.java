@@ -1034,7 +1034,7 @@ public class ShellIpmiClient implements ShellBaseClient, ModuleManaged {
         try {
             this.releaseResources();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("IPMI client close error.", ex);
         } finally {
             try {

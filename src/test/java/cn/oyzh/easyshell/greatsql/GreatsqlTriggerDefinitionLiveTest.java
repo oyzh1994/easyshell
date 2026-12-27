@@ -29,6 +29,9 @@ import static org.junit.Assert.assertTrue;
  * 建立一条没有默认库的连接，再执行不带库名的 {@code SHOW CREATE TRIGGER}，服务端直接报
  * {@code No database selected}。这里验证对象带库名后能取到定义，并验证同名触发器分处两个库时
  * 取到的是各自库里的那一个。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlTriggerDefinitionLiveTest {
 

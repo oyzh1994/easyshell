@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.etcdv3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Client;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -50,7 +51,7 @@ public class ShellEtcdV3Tab extends ShellConnectTab {
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

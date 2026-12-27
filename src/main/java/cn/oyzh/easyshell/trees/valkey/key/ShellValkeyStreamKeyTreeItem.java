@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyStreamValue;
 
@@ -35,7 +36,7 @@ public class ShellValkeyStreamKeyTreeItem extends ShellValkeyRowKeyTreeItem<Shel
                 return true;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
         return false;

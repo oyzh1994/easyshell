@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.zk.query;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.util.zk.ShellZKDataUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -106,7 +107,7 @@ public class ShellZKQueryDataTabController extends RichTabController {
             this.zkClient.setData(this.path, bytes);
             ShellZKDataUtil.addHistory(this.path, bytes, this.zkClient);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

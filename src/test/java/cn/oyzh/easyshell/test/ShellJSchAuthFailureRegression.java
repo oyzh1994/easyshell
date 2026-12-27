@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -11,6 +12,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 验证错误账户或密码会快速触发交互认证，而不是等待 JSch 重复尝试到服务端断开。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchAuthFailureRegression {
 
@@ -31,7 +35,7 @@ public final class ShellJSchAuthFailureRegression {
             System.out.println("JSch auth failure regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

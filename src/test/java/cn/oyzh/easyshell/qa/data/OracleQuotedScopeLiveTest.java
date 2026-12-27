@@ -35,6 +35,9 @@ import static org.junit.Assert.assertTrue;
  * 在 Oracle 中实际折叠为大写，转储等直接使用默认作用域的入口查不到 OWNER。
  * 修复后默认作用域还原为实际模式名，useSchema 按 Oracle 引号标识符安全转义，
  * 支持大小写敏感、含空格/引号的合法模式名。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class OracleQuotedScopeLiveTest {
 

@@ -23,6 +23,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "file/shellFileInfo.fxml"
 )
+/**
+ * File Info 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-26
+ */
 public class ShellFileInfoController extends StageController {
 
     /**

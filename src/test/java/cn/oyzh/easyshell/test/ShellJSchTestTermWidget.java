@@ -7,6 +7,12 @@ import com.jediterm.terminal.ui.settings.FXDefaultSettingsProvider;
 import java.io.IOException;
 import java.nio.charset.Charset;
 
+/**
+ * ShellJSchTestTermWidget 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public class ShellJSchTestTermWidget extends TtyTermWidget {
 
     /**

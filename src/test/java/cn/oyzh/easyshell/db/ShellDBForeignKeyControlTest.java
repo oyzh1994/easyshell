@@ -30,6 +30,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 外键引用字段控件不得在引用库/表为空时查询字段。
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class ShellDBForeignKeyControlTest {
 

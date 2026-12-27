@@ -8,6 +8,12 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * MongoScriptParserTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-01
+ */
 public class MongoScriptParserTest {
 
     /**

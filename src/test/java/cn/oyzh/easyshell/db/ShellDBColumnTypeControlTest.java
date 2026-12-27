@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 表设计页字段类型下拉回填不得把副本误标为已变更。
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class ShellDBColumnTypeControlTest {
 

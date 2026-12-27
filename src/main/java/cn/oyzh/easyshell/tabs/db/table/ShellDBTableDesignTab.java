@@ -47,23 +47,49 @@ public class ShellDBTableDesignTab extends RichTab {
         }
     }
 
+    /**
+     * 执行 tableName 操作。
+     *
+     * @return 处理结果。
+     */
     public String tableName() {
         return this.controller().tableName();
     }
 
+    /**
+     * 执行 scope 操作。
+     *
+     * @return 处理结果。
+     */
     public String scope() {
         return this.controller().scope();
     }
 
+    /**
+     * 执行 connectName 操作。
+     *
+     * @return 处理结果。
+     */
     public String connectName() {
         ShellTableTarget<?> target = this.target();
         return target == null ? null : target.connectName();
     }
 
+    /**
+     * 执行 target 操作。
+     *
+     * @return 处理结果。
+     */
     public ShellTableTarget<?> target() {
         return this.controller().getTarget();
     }
 
+    /**
+     * 执行 init 操作。
+     *
+     * @param table 表。
+     * @param target 目标。
+     */
     public void init(DBTable table, ShellTableTarget<?> target) {
         this.controller().init(table, target);
         this.flush();
@@ -90,6 +116,11 @@ public class ShellDBTableDesignTab extends RichTab {
         return (ShellDBTableDesignTabController) super.controller();
     }
 
+    /**
+     * 判断是否Unsaved。
+     *
+     * @return 判断结果。
+     */
     public boolean isUnsaved() {
         return this.controller().isUnsaved();
     }

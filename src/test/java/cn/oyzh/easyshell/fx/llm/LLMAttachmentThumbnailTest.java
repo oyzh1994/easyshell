@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 附件缩略图工具测试：仅图片生成缩略图，且同一路径缓存复用。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMAttachmentThumbnailTest {
 

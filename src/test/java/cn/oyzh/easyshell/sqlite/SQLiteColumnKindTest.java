@@ -18,6 +18,8 @@ import static org.junit.Assert.fail;
  * SQLite 普通列/生成列切换测试。
  *
  * @since 2026-11-05
+ *
+ * @author oyzh
  */
 public class SQLiteColumnKindTest {
 

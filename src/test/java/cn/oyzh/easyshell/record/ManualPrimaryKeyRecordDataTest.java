@@ -26,6 +26,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * 手工主键记录数据测试。
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class ManualPrimaryKeyRecordDataTest {
 

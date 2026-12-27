@@ -189,7 +189,7 @@ public class ShellMoshTtyConnector extends TtyStreamConnector {
                             }
                         }
                     } catch (InterruptedException ex) {
-                        ex.printStackTrace();
+                        JulLog.error("Exception caught", ex);
                         break;
                     }
                 }

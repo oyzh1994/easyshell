@@ -16,10 +16,12 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
+import java.util.Enumeration;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -106,7 +108,7 @@ public final class LLMSkillArchiveUtil {
             if (!Files.isDirectory(contentRoot)) {
                 throw new IOException("Skill archive root is missing: " + prefix);
             }
-            try (var children = Files.list(contentRoot)) {
+            try (Stream<Path> children = Files.list(contentRoot)) {
                 for (Path child : children.toList()) {
                     String name = child.getFileName().toString().replace('\\', '/');
                     if (isMacMetadata(name)) {
@@ -275,7 +277,7 @@ public final class LLMSkillArchiveUtil {
         int count = 0;
         long declaredBytes = 0;
         try (ZipFile archive = new ZipFile(zip.toFile())) {
-            var entries = archive.entries();
+            Enumeration<? extends ZipEntry> entries = archive.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
                 if (++count > MAX_ENTRIES) {

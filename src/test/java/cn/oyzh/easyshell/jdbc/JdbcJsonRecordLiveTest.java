@@ -34,6 +34,9 @@ import static org.junit.Assert.assertTrue;
  * {@code JSONObject}/{@code JSONArray} 对象；原样绑定会被 MySQL 驱动按 binary 字符串发送，
  * 更新时报 {@code Cannot create a JSON value from a string with CHARACTER SET 'binary'}。
  * 修复后 JSON 列统一规整为 JSON 文本再绑定。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcJsonRecordLiveTest {
 

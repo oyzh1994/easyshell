@@ -38,11 +38,6 @@ public class PolardbxTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
      */
     private boolean changeFlag;
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改表参数
-     */
     @Override
     protected void generateInner(DBTableAlertParam<?> param) {
         this.sqlList.clear();

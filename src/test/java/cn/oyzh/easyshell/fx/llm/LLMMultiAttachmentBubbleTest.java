@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 验证多个附件跟正文在同一个消息气泡里，且只有图片显示缩略图。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMMultiAttachmentBubbleTest {
 

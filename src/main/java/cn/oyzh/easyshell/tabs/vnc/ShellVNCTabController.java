@@ -51,10 +51,20 @@ public class ShellVNCTabController extends ShellBaseTabController {
      */
     private ShellVNCClient client;
 
+    /**
+     * 执行 client 操作。
+     *
+     * @return 处理结果。
+     */
     public ShellVNCClient client() {
         return this.client;
     }
 
+    /**
+     * 执行 shellConnect 操作。
+     *
+     * @return 处理结果。
+     */
     public ShellConnect shellConnect() {
         return this.client.getShellConnect();
     }

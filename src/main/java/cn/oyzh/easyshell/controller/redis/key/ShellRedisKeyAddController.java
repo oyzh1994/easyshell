@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.redis.key;
 
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.fx.redis.ShellRedisKeyTypeComboBox;
@@ -42,6 +43,12 @@ import java.util.stream.Collectors;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "redis/key/shellRedisKeyAdd.fxml"
 )
+/**
+ * Redis Key Add 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisKeyAddController extends StageController {
 
     /**
@@ -320,7 +327,7 @@ public class ShellRedisKeyAddController extends StageController {
             // MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

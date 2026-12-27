@@ -38,6 +38,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>连接默认指向本地 docker 达梦（15237 / SYSDBA），可用 dameng.* 系统属性或 DAMENG_* 环境变量覆盖。
  * 端口不可达时每个场景显式 SKIP，绝不静默跳过。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-15
  */
 public class DamengIndexRenameLiveTest {
 

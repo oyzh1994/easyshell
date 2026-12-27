@@ -22,6 +22,12 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
+/**
+ * PostgresqlSerialAutoIncrementTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class PostgresqlSerialAutoIncrementTest {
 
     static {

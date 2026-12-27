@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.duckdb;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
@@ -59,6 +60,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
@@ -503,7 +505,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
         }
         String dbName = dbItem instanceof ShellDBTreeItem<?, ?> item ? item.dbName() : null;
         String schema = dbItem instanceof ShellDBTreeItem<?, ?> item ? item.schema() : null;
-        var view = viewName == null ? null : this.getClient().selectView(this.getClient().viewParam(dbName, schema, viewName));
+        DBView view = viewName == null ? null : this.getClient().selectView(this.getClient().viewParam(dbName, schema, viewName));
         ShellDBViewDesignTab tab = new ShellDBViewDesignTab();
         tab.init(view, dbItem);
         this.addTab(tab);
@@ -522,7 +524,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
             return;
         }
         try {
-            var tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            ShellDBTableDesignTab tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
                 tab = new ShellDBTableDesignTab();
                 tab.init((DBTable) event.data(), target);
@@ -531,7 +533,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -782,7 +784,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
             this.select(tab);
             tab.init(new ShellQuery(), ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -962,7 +964,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
         try {
             this.openSequenceDesign(event.data(), dbItem);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -982,7 +984,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1002,7 +1004,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
                 tab.reloadRenamed(event.getNewSequenceName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1043,7 +1045,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1063,7 +1065,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1083,7 +1085,7 @@ public class ShellDuckdbTabPane extends RichTabPane implements FXEventListener, 
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

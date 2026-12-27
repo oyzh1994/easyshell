@@ -491,15 +491,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 + " RENAME TO " + H2GeneratorUtil.quote(targetName.trim()));
     }
 
-    /**
-     * 修改模式。
-     * <p>
-     * 与其他方言保持同一入口：按 {@code originalName → name} 生成重命名语句；
-     * 名称未变化时视为成功，不产生任何 SQL。
-     *
-     * @param schema 模式
-     * @return 修改成功返回 true
-     */
     @Override
     public boolean alterSchema(DBSchema schema) {
         if (schema == null) {
@@ -2534,15 +2525,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 this.showCreate(this.schemaName(database, schema), indexName));
     }
 
-    /**
-     * 查询索引的创建语句
-     * <p>
-     * 原 {@code showCreateIndex(String dbName, String indexName)} 未覆写 {@code DBClient} 契约，
-     * 通过 {@code DBClient} 引用调用会落到默认实现，现改为按索引对象的统一入口。
-     *
-     * @param index 索引
-     * @return 创建语句
-     */
     @Override
     public String showCreateIndex(DBIndex index) {
         return this.showCreate(index.getName());
@@ -2838,14 +2820,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return full == null ? null : ShellIndexHelper.stripTerminator(H2SequenceSqlGenerator.create(full));
     }
 
-    /**
-     * 重启序列。
-     * <p>
-     * H2 的 {@code BASE_VALUE} 即「下一次 nextval 返回值」，语义与
-     * {@code RESTART WITH} 一致，因此直接使用传入值重启，不做增量偏移。
-     *
-     * @param entry 库名称，可为空；模式名称，可为空；序列名称；下一次 nextval 应返回的值
-     */
     @Override
     public void restartSequence(DBSequenceRestartParam entry) {
         String database = entry.getDbName();
@@ -3068,14 +3042,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.selectRoutine(null, function.getSchema(), function.getName());
     }
 
-    /**
-     * 创建函数（契约入口）。
-     * <p>
-     * 统一入口在 {@code DBClient}，方言必须覆写；否则参数入口会被默认空实现吞掉，
-     * 表现为「调用成功但函数不存在」。
-     *
-     * @param param 创建参数
-     */
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         if (param == null || !(param.getFunction() instanceof H2Routine function)) {
@@ -3206,16 +3172,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.dropFunctionInternal(function.getSchema(), function.getName());
     }
 
-    /**
-     * 查询建函数语句。
-     * <p>
-     * H2 2.x 不提供对象的原始 DDL，但 {@code INFORMATION_SCHEMA.ROUTINES}
-     * 保留了别名函数的源码（{@code ROUTINE_DEFINITION}）或外部方法名
-     * （{@code EXTERNAL_NAME}），据此可重建等价的 {@code CREATE ALIAS}。
-     *
-     * @param function 函数
-     * @return 建函数语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateFunction(DBFunction function) {
         if (function == null || StringUtil.isBlank(function.getName())) {
@@ -3228,14 +3184,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return ShellIndexHelper.stripTerminator(H2RoutineSqlGenerator.create(routine));
     }
 
-    /**
-     * 查询建过程语句。
-     * <p>
-     * H2 的过程同样是 ALIAS，复用函数侧重建逻辑，信息页与函数页展示一致的可执行 DDL。
-     *
-     * @param procedure 过程
-     * @return 建过程语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateProcedure(DBProcedure procedure) {
         if (procedure == null || StringUtil.isBlank(procedure.getName())) {
@@ -4187,28 +4135,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     // ===== 特性 =====
 
-    /**
-     * 开启/关闭外键检查。
-     * <p>
-     * H2 用 {@code SET REFERENTIAL_INTEGRITY} 表达与 MySQL
-     * {@code FOREIGN_KEY_CHECKS} 等价的会话级开关，传输期间依赖它绕过父子表顺序约束。
-     *
-     * @param database 库名称，可为空
-     * @param enabled  是否启用
-     */
     @Override
     public void setForeignKeyChecks(String database, boolean enabled) {
         this.executeSqlSimple(null, this.schema(), "SET REFERENTIAL_INTEGRITY " + (enabled ? "TRUE" : "FALSE") + ";");
     }
 
-    /**
-     * 创建存储过程。
-     * <p>
-     * H2 没有 SQL 标准存储过程，但无返回值的 {@code CREATE ALIAS} 会登记为
-     * {@code ROUTINE_TYPE=PROCEDURE}，与过程设计页的契约一致。
-     *
-     * @param param 创建参数
-     */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         if (param == null || !(param.getProcedure() instanceof H2Routine procedure)) {
@@ -4218,11 +4149,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.doCreateFunction(procedure);
     }
 
-    /**
-     * 修改存储过程。H2 不支持 ALTER ALIAS，复用 DROP + CREATE。
-     *
-     * @param param 修改参数
-     */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         if (param == null || !(param.getProcedure() instanceof H2Routine procedure)) {
@@ -4232,11 +4158,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.alterFunction(procedure.getName(), procedure);
     }
 
-    /**
-     * 重命名存储过程。别名例程改名沿用 DROP + CREATE 的事务式重建。
-     *
-     * @param entry 库名称；模式名称；原名称；新名称
-     */
     @Override
     public void renameProcedure(DBRenameParam entry) {
         String scope = this.schemaName(entry.getDbName(), entry.getSchema());

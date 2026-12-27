@@ -38,23 +38,11 @@ public class ShellJdbcViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
-    /**
-     * 获取所属作用域节点
-     *
-     * @return 作用域节点
-     */
     @Override
     public ShellDBTreeItem<?, ShellJdbcClient> dbItem() {
         return this.scopeItem();
     }
 
-    /**
-     * 记录查询是否只读
-     * <p>
-     * 通用 JDBC 无法可靠判断视图是否可更新，统一按只读处理。
-     *
-     * @return 只读返回 true
-     */
     @Override
     protected boolean recordReadonly() {
         return true;

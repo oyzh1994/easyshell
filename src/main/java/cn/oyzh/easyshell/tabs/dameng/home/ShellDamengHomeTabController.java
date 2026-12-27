@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.dameng.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -60,7 +61,7 @@ public class ShellDamengHomeTabController extends RichTabController implements I
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

@@ -223,7 +223,7 @@ public class ShellIndexHelper {
         if (dialect != DBDialect.DAMENG || !isDamengClusterIndexDefinition(definition)) {
             return null;
         }
-        return "达梦每张表只允许一个聚集索引（CLUSTER INDEX），克隆会替换原聚集索引或被数据库拒绝，已取消克隆";
+        return "Dameng allows only one clustered index (CLUSTER INDEX) per table; cloning would replace the original clustered index or be rejected by the database, so cloning was cancelled";
     }
 
     /**
@@ -454,17 +454,17 @@ public class ShellIndexHelper {
             return null;
         }
         if (index.getColumns() == null || index.getColumns().isEmpty()) {
-            return "达梦 SPATIAL 索引必须指定空间列";
+            return "A Dameng SPATIAL index must specify a spatial column";
         }
         for (DBIndexColumn indexColumn : index.getColumns()) {
             if (indexColumn == null || StringUtil.isBlank(indexColumn.getColumnName())) {
-                return "达梦 SPATIAL 索引包含空列名";
+                return "A Dameng SPATIAL index contains an empty column name";
             }
             DBColumn column = findColumn(columns, indexColumn.getColumnName());
             if (column == null || !isDamengSpatialType(column.getType())) {
-                String columnType = column == null ? "未知" : column.getType();
-                return "达梦 SPATIAL 索引只能建立在空间类型列上，列 "
-                        + indexColumn.getColumnName() + " 的类型为 " + columnType;
+                String columnType = column == null ? "unknown" : column.getType();
+                return "A Dameng SPATIAL index can only be created on spatial columns; column "
+                        + indexColumn.getColumnName() + " has type " + columnType;
             }
         }
         return null;

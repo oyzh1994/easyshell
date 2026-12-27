@@ -61,6 +61,8 @@ import static org.junit.Assert.assertTrue;
  * 支持自定义类型的数据库共用同一套类型树节点与设计页面，这里校验展示、懒加载数量、页面装载与语句解析。
  *
  * @since 2026-11-28
+ *
+ * @author oyzh
  */
 public class ShellTypeSharedTest {
 

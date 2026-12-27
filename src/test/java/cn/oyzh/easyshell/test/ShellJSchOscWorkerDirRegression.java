@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
@@ -10,6 +11,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 验证交互式 shell 能通过 OSC 上报工作目录，并驱动终端的工作目录属性。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public final class ShellJSchOscWorkerDirRegression {
 
@@ -32,7 +36,7 @@ public final class ShellJSchOscWorkerDirRegression {
             System.out.println("JSch OSC worker directory regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

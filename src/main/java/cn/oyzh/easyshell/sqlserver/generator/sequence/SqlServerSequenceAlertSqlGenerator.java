@@ -20,11 +20,6 @@ public class SqlServerSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenera
         super(DBDialect.SQLSERVER);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改序列参数
-     */
     @Override
     protected void generateInner(DBSequenceAlertParam<?> param) {
         SqlServerSequence sequence = (SqlServerSequence) param.getSequence();

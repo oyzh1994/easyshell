@@ -6,6 +6,12 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMModelContextWindowUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class LLMModelContextWindowUtilTest {
 
     /**

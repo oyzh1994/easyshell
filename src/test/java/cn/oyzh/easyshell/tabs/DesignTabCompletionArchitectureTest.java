@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>判定按 FXML 走而不是按控制器字段：控制器常把编辑器声明成 {@code Editor}
  * （实际类型仍是方言查询编辑器），只看字段类型会漏掉这些页面。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class DesignTabCompletionArchitectureTest {
 

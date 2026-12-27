@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
  *   <li>删除策略设成 SET DEFAULT，回显成 CASCADE。</li>
  * </ul>
  * 修复：改为从 DBMS_METADATA.GET_DDL 的建表 DDL 按约束名解析 ON DELETE / ON UPDATE 真实策略。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengForeignKeyPolicyEchoTest {
 

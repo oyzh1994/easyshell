@@ -21,6 +21,9 @@ import java.util.ResourceBundle;
 
 /**
  * MariaDB 字段配置弹窗。
+ *
+ * @author oyzh
+ * @since 2026-10-09
  */
 public class ShellMariadbTableColumnExtraController extends ShellDBTableColumnExtraController<MariadbColumn, ShellMariadbClient> {
 

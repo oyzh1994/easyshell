@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * DuckDB 国际化资源与启动字段注册回归测试。
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class DuckdbResourceAndRegistrationTest {
 

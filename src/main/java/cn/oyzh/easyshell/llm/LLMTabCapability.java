@@ -4,6 +4,12 @@ import cn.oyzh.easyshell.llm.tool.LLMTools;
 
 import java.util.function.Supplier;
 
+/**
+ * LLMTabCapability 接口。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public interface LLMTabCapability {
 
     /**

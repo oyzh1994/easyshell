@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.zk;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKNodeUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -46,7 +47,7 @@ public class ShellZKQueryPromptPopup extends DBQueryPromptPopup<ShellZKQueryProm
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         } else {
             ShellZKQueryUtil.setNodes(null);

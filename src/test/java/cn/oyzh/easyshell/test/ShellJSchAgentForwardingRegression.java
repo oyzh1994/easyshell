@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -20,6 +21,9 @@ import java.util.UUID;
 
 /**
  * 验证 JSch Agent 转发和 SSH 环境变量在 Exec、Shell 及嵌套 SSH 中的行为。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchAgentForwardingRegression {
 
@@ -40,7 +44,7 @@ public final class ShellJSchAgentForwardingRegression {
             System.out.println("JSch agent forwarding and environment regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.tunneling;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.fx.tunneling.ShellTunnelingTypeComboBox;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -26,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "tunneling/shellAddTunneling.fxml"
 )
+/**
+ * Add Tunneling 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-16
+ */
 public class ShellAddTunnelingController extends StageController {
 
     /**
@@ -107,7 +114,7 @@ public class ShellAddTunnelingController extends StageController {
             this.setProp("tunnelingConfig", config);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

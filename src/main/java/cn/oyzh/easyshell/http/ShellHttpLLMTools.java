@@ -32,6 +32,9 @@ import java.util.function.Supplier;
 
 /**
  * LLM tools bound to an HTTP workspace.
+ *
+ * @author oyzh
+ * @since 2026-11-14
  */
 public class ShellHttpLLMTools implements LLMTools {
 

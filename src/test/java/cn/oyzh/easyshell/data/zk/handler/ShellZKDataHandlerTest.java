@@ -42,6 +42,9 @@ import static org.junit.Assert.fail;
 /**
  * zk 数据导入/导出/传输处理器测试。
  * 使用内存客户端替代真实 zk 连接，重点验证文件内容往返、字符集、类型兼容与中断行为。
+ *
+ * @author oyzh
+ * @since 2026-11-27
  */
 public class ShellZKDataHandlerTest {
 

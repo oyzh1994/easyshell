@@ -30,6 +30,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * PostgreSQL 没有 double precision -> money 的 cast，界面输入的数值必须按
  * money 的文本输入格式绑定，否则新增/编辑保存会报 cannot cast type double precision to money。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class PostgresqlMoneyRecordIntegrationTest {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -19,6 +20,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * ShellJSchJumpRegression 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public final class ShellJSchJumpRegression {
 
     /**
@@ -38,7 +45,7 @@ public final class ShellJSchJumpRegression {
             System.out.println("JSch jump regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

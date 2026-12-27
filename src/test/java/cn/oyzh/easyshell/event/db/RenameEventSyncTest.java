@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
  * 树节点发完事件后会把对象名改成新名，而设计页持有同一对象、tab 按旧名定位；
  * 异步派发会让订阅执行时对象已是新名，导致重命名后关不掉既有 tab。
  * </p>
+ *
+ * @author oyzh
+ * @since 2026-12-11
  */
 public class RenameEventSyncTest {
 

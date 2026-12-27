@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -18,6 +19,9 @@ import java.util.UUID;
 
 /**
  * 验证 SSH 元数据、监控、进程、SFTP 和服务端文件操作组合能力。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public final class ShellJSchServerCapabilitiesRegression {
 
@@ -38,7 +42,7 @@ public final class ShellJSchServerCapabilitiesRegression {
             System.out.println("JSch server capabilities regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

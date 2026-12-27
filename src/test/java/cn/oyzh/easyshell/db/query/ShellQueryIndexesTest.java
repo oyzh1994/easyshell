@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
  * 查询索引容器测试。
  * <p>
  * 索引必须按连接隔离、按需创建、闲置回收，并且不持有客户端引用。
+ *
+ * @author oyzh
+ * @since 2026-12-06
  */
 public class ShellQueryIndexesTest {
 

@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 询问用户功能的集成测试：工具调用、策略暴露与消息持久化降级。
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class LLMAskUserIntegrationTest {
 

@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
  * 需要先重写这些限定名，否则显式限定名会覆盖执行会话的目标 schema。</p>
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class H2SqlSchemaRewriter {
 

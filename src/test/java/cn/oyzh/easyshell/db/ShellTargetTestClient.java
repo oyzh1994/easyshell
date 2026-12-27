@@ -17,6 +17,9 @@ import java.util.function.Function;
  * <p>
  * 索引/触发器/类型的重建编排已下沉到客户端，测试假目标只需要通过本适配器
  * 暴露定义查询、删除与 SQL 执行动作，就能继续验证调用顺序与失败补偿语义。
+ *
+ * @author oyzh
+ * @since 2026-12-11
  */
 public class ShellTargetTestClient implements DBClient {
 

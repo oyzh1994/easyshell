@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.valkey.ShellValkeyDatabaseComboBox;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
@@ -28,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/key/shellValkeyKeyMove.fxml"
 )
+/**
+ * Valkey Key Move 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyKeyMoveController extends StageController {
 
     /**
@@ -103,7 +110,7 @@ public class ShellValkeyKeyMoveController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

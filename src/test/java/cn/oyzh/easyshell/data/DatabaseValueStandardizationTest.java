@@ -36,6 +36,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * DatabaseValueStandardizationTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class DatabaseValueStandardizationTest {
 
     static {

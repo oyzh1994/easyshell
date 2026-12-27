@@ -19,6 +19,9 @@ import static org.junit.Assert.assertNotNull;
 
 /**
  * PostgreSQL 序列当前值回读集成测试。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class PostgresqlSequenceCurrentValueIntegrationTest {
 

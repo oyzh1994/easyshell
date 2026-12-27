@@ -50,13 +50,6 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         this.setValue(new ShellDBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
-    /**
-     * 获取库名称
-     * <p>
-     * H2 为单库多模式，树上没有独立数据库节点，由根节点自报库名。
-     *
-     * @return 库名称
-     */
     @Override
     public String dbName() {
         // 旧实现：return this.databaseName();（已内联，原文注释保留待清理）
@@ -77,11 +70,6 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         return client == null ? null : client.schema();
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
     @Override
     public String schema() {
         return this.scopeName();
@@ -347,13 +335,6 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         }
     }
 
-    /**
-     * 重命名模式后的节点与页面同步
-     * <p>H2 的模式即页签与查询的归属维度：需要关闭旧模式页签、迁移查询记录并刷新节点。</p>
-     *
-     * @param oldName 原名称
-     * @param newName 新名称
-     */
     @Override
     public void schemaRenamed(String oldName, String newName) {
         List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(
@@ -372,6 +353,12 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         this.doSort();
     }
 
+    /**
+     * 执行 renameSchema 操作。
+     *
+     * @param originalName original名称。
+     * @param targetName 目标名称。
+     */
     public void renameSchema(String originalName, String targetName) {
         this.client().renameSchema(originalName, targetName);
     }

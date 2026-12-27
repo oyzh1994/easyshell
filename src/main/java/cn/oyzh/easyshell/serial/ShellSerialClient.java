@@ -85,7 +85,7 @@ public class ShellSerialClient implements ShellBaseClient {
             this.serialPort.setComPortTimeouts(SerialPort.TIMEOUT_NONBLOCKING, timeout, timeout);
             // 打开串口
             if (!this.serialPort.openPort(timeout)) {
-                JulLog.warn("无法打开串口:{}, 错误码:{} 位置:{} ",
+                JulLog.warn("Failed to open serial port: {}, error code: {}, port: {} ",
                         this.getPortName(),
                         this.getLastErrorCode(),
                         this.getLastErrorLocation()
@@ -97,7 +97,7 @@ public class ShellSerialClient implements ShellBaseClient {
                 ShellClientChecker.push(this);
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Serial client start error", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -144,7 +144,7 @@ public class ShellSerialClient implements ShellBaseClient {
             this.removeStateListener(this.stateListener);
             //            this.shellConnect = null;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Serial client close error.", ex);
         }
     }

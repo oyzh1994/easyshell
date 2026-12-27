@@ -21,11 +21,6 @@ public class Db2SequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerator {
         super(DBDialect.DB2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改序列参数
-     */
     @Override
     protected void generateInner(DBSequenceAlertParam<?> param) {
         Db2Sequence sequence = param.sequence();

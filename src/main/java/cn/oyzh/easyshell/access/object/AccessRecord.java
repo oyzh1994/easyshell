@@ -8,6 +8,8 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordProperty;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnBase;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -100,7 +102,7 @@ public class AccessRecord extends DBObject implements DBRecord, ObjectCopier<Acc
     public AccessRecordProperty putValue(String column, Object value) {
         DBColumn dbColumn = this.columns == null ? null : this.columns.column(column);
         if (dbColumn == null) {
-            dbColumn = new cn.oyzh.fx.db.column.DBColumnBase(cn.oyzh.fx.db.DBDialect.ACCESS);
+            dbColumn = new DBColumnBase(DBDialect.ACCESS);
             dbColumn.setName(column);
         }
         return this.putValue(dbColumn, value);

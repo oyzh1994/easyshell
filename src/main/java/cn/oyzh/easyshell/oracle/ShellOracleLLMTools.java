@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.oracle;
 
 import cn.oyzh.easyshell.llm.tool.AbstractJdbcLLMTools;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import dev.langchain4j.agent.tool.P;
@@ -11,6 +12,9 @@ import java.util.List;
 
 /**
  * LLM tools bound to a oracle connection.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class ShellOracleLLMTools extends AbstractJdbcLLMTools<ShellOracleClient> {
 
@@ -173,7 +177,7 @@ public class ShellOracleLLMTools extends AbstractJdbcLLMTools<ShellOracleClient>
     @Override
     protected List<String> scopeNames() {
         List<String> names = new ArrayList<>();
-        for (var schema : this.client.selectSchemas()) {
+        for (DBSchema schema : this.client.selectSchemas()) {
             names.add(schema.getName());
         }
         return names;

@@ -39,6 +39,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMUpdateMcpServer.fxml"
 )
+/**
+ * LLM Update Mcp Server 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class ShellLLMUpdateMcpServerController extends StageController {
 
     @FXML

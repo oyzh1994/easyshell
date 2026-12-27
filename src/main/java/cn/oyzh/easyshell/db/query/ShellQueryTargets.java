@@ -2470,8 +2470,8 @@ public final class ShellQueryTargets {
     private static ShellDBQueriesTreeItem<ShellJdbcClient> findJdbcQueryGroup(TreeItem<?> node, String dbName, String schema) {
         if (node instanceof ShellDBQueriesTreeItem<?> group) {
             if (group.getParent() instanceof ShellDBTreeItem<?, ?> parent
-                    && cn.oyzh.common.util.StringUtil.equals(parent.dbName(), dbName)
-                    && cn.oyzh.common.util.StringUtil.equals(parent.schema(), schema)) {
+                    && StringUtil.equals(parent.dbName(), dbName)
+                    && StringUtil.equals(parent.schema(), schema)) {
                 return (ShellDBQueriesTreeItem<ShellJdbcClient>) group;
             }
         }

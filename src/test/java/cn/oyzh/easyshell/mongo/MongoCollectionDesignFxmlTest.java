@@ -25,6 +25,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * MongoDB 集合设计页 FXML 加载测试。
+ *
+ * @author oyzh
+ * @since 2026-11-26
  */
 public class MongoCollectionDesignFxmlTest {
 

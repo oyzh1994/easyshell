@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>运行 SQL 文件时，目标库可能不是连接的默认库。此时必须按目标库读取目录，
  * 才能识别 ALWAYS identity 列并补 OVERRIDING SYSTEM VALUE。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-15
  */
 public class PostgresqlIdentityImportDatabaseTest {
 

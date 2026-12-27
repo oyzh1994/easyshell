@@ -24,7 +24,7 @@ public class ShellProcessUtil {
         try {
             ProcessUtil.restartApplication2(100, StageManager::exit);
         } catch (IOException ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("restartApplication error:{}", ex.getMessage(), ex);
         }
     }

@@ -117,11 +117,11 @@ public class ShellOpenGaussDataImportHandler extends DBDataImportHandler<String>
                                 break;
                             }
                             long end1 = System.currentTimeMillis();
-                            JulLog.info("读取耗时: {}ms", (end1 - start1));
+                            JulLog.info("Read elapsed: {} ms", (end1 - start1));
                             long start2 = System.currentTimeMillis();
                             this.writeRecord(dbColumns, records);
                             long end2 = System.currentTimeMillis();
-                            JulLog.info("写入耗时: {}ms", (end2 - start2));
+                            JulLog.info("Write elapsed: {} ms", (end2 - start2));
 //                            this.processed(records.size());
                         } catch (Exception ex) {
                             if (this.isContinueWithErrors()) {

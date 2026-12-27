@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * Headful 回归：流式输出期间的助手消息由轻量 Canvas 视图绘制，
  * 思考链 / Agent 轨迹压缩为简短状态行；流式结束后切回富文本视图并渲染完整内容。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class LLMStreamingRenderTest {
 

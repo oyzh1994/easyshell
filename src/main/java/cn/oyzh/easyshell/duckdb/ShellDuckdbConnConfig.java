@@ -44,50 +44,110 @@ public class ShellDuckdbConnConfig extends DBConnConfig {
      */
     private boolean readOnly;
 
+    /**
+     * 获取URL。
+     *
+     * @return 处理结果。
+     */
     public String getUrl() {
         return this.url;
     }
 
+    /**
+     * 设置URL。
+     *
+     * @param url URL。
+     */
     public void setUrl(String url) {
         this.url = url;
     }
 
+    /**
+     * 获取文件路径。
+     *
+     * @return 处理结果。
+     */
     public String getFilePath() {
         return this.filePath;
     }
 
+    /**
+     * 设置文件路径。
+     *
+     * @param filePath 文件路径。
+     */
     public void setFilePath(String filePath) {
         this.filePath = filePath;
     }
 
+    /**
+     * 判断是否Memory。
+     *
+     * @return 判断结果。
+     */
     public boolean isMemory() {
         return this.memory;
     }
 
+    /**
+     * 设置Memory。
+     *
+     * @param memory 参数 memory。
+     */
     public void setMemory(boolean memory) {
         this.memory = memory;
     }
 
+    /**
+     * 获取数据库名称。
+     *
+     * @return 处理结果。
+     */
     public String getDatabaseName() {
         return this.databaseName;
     }
 
+    /**
+     * 设置数据库名称。
+     *
+     * @param databaseName 数据库名称。
+     */
     public void setDatabaseName(String databaseName) {
         this.databaseName = databaseName;
     }
 
+    /**
+     * 判断是否CreateIfMissing。
+     *
+     * @return 判断结果。
+     */
     public boolean isCreateIfMissing() {
         return this.createIfMissing;
     }
 
+    /**
+     * 设置CreateIfMissing。
+     *
+     * @param createIfMissing 参数 createIfMissing。
+     */
     public void setCreateIfMissing(boolean createIfMissing) {
         this.createIfMissing = createIfMissing;
     }
 
+    /**
+     * 判断是否ReadOnly。
+     *
+     * @return 判断结果。
+     */
     public boolean isReadOnly() {
         return this.readOnly;
     }
 
+    /**
+     * 设置ReadOnly。
+     *
+     * @param readOnly 参数 readOnly。
+     */
     public void setReadOnly(boolean readOnly) {
         this.readOnly = readOnly;
     }

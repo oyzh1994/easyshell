@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "mongo/document/shellMongoCollectionDocumentAdd.fxml"
 )
+/**
+ * Mongo Collection Document Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-06-30
+ */
 public class ShellMongoCollectionDocumentAddController extends StageController {
 
     /**
@@ -62,7 +68,7 @@ public class ShellMongoCollectionDocumentAddController extends StageController {
         if (columns.isEmpty()) {
             this.doc.setText("""
                     {
-                    
+
                     }""");
         } else {
             //            JSONObject object = new JSONObject();

@@ -31,6 +31,8 @@ import static org.junit.Assert.assertTrue;
  * 并按终端的评分规则被 Tab 补全选中。
  *
  * @since 2026-12-09
+ *
+ * @author oyzh
  */
 public class GreatsqlTerminalCompletionLiveTest {
 

@@ -1,16 +1,26 @@
 package cn.oyzh.easyshell.ssh;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
+import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.exec.ShellSSHDiskInfo;
 import cn.oyzh.easyshell.ssh.process.ShellProcessInfo;
+import cn.oyzh.easyshell.ssh.server.ShellServerExec;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * SSH LLM 工具。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 public class ShellSSHLLMTools implements LLMTools {
 
     private ShellSSHClient client;
@@ -30,9 +40,9 @@ public class ShellSSHLLMTools implements LLMTools {
      * @param command 命令
      * @return 结果字符串
      */
-    @Tool(name = "ssh_execute_command", value = "执行ssh命令")
+    @Tool(name = "ssh_execute_command", value = "Execute SSH command")
     public String execCommand(
-            @P(name = "command", value = "命令") String command) {
+            @P(name = "command", value = "Command") String command) {
         return this.client.exec(command);
     }
 
@@ -47,7 +57,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            var connect = this.client.getShellConnect();
+            ShellConnect connect = this.client.getShellConnect();
             StringBuilder result = new StringBuilder();
             result.append("state: ").append(this.client.getState()).append('\n');
             if (connect != null) {
@@ -77,7 +87,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            var server = this.client.serverExec();
+            ShellServerExec server = this.client.serverExec();
             return "osType: " + this.value(server.getOsType())
                     + "\nuname: " + this.value(server.uname());
         } catch (Exception ex) {
@@ -96,7 +106,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            var server = this.client.serverExec();
+            ShellServerExec server = this.client.serverExec();
             StringBuilder result = new StringBuilder();
             result.append("osType: ").append(this.value(server.getOsType())).append('\n');
             result.append("uname: ").append(this.value(server.uname())).append('\n');
@@ -142,7 +152,7 @@ public class ShellSSHLLMTools implements LLMTools {
         }
         try {
             StringBuilder result = new StringBuilder();
-            for (var disk : this.client.sshExec().disk_info()) {
+            for (ShellSSHDiskInfo disk : this.client.sshExec().disk_info()) {
                 result.append("fileSystem: ").append(this.value(disk.getFileSystem()))
                         .append(" | size: ").append(this.value(disk.getSize()))
                         .append(" | used: ").append(this.value(disk.getUsed()))
@@ -226,7 +236,7 @@ public class ShellSSHLLMTools implements LLMTools {
             return "SSH client is unavailable.";
         }
         try {
-            var docker = this.client.dockerExec();
+            ShellDockerExec docker = this.client.dockerExec();
             String result = includeStopped ? docker.docker_ps_a() : docker.docker_ps();
             return StringUtil.isBlank(result) ? "No containers." : result;
         } catch (Exception ex) {

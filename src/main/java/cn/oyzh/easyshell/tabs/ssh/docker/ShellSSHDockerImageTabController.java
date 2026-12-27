@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.ssh.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.event.docker.ShellContainerCommitEvent;
 import cn.oyzh.easyshell.event.docker.ShellImageTagEvent;
 import cn.oyzh.easyshell.fx.docker.ShellDockerImageTableView;
@@ -73,7 +74,7 @@ public class ShellSSHDockerImageTabController extends SubTabController {
             this.imageTable.setExec(exec);
             this.refreshImage();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -105,7 +106,7 @@ public class ShellSSHDockerImageTabController extends SubTabController {
             this.filterImage.setTipKeyCombination(KeyboardUtil.search_keyCombination);
             this.refreshImage.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

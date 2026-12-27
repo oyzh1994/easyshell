@@ -24,6 +24,12 @@ import static javafx.stage.PopupWindow.AnchorLocation.WINDOW_TOP_LEFT;
         arrowLocation = BOTTOM_LEFT,
         anchorLocation = WINDOW_TOP_LEFT
 )
+/**
+ * Valkey Page Setting Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyPageSettingPopupController extends PopupController {
 
     /**

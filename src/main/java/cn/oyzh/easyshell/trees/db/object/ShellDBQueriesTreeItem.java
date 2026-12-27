@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.scene.control.MenuItem;
@@ -208,7 +209,7 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
-        for (var child : this.richChildren()) {
+        for (RichTreeItem<?> child : this.richChildren()) {
             if (child instanceof ShellDBQueryTreeItem<?> item && this.isSameQuery(item.value(), query)) {
                 ShellQuery target = item.value();
                 target.setName(query.getName());
@@ -246,7 +247,7 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
      * @param query 查询对象
      */
     public void removeQuery(ShellQuery query) {
-        for (var child : this.richChildren()) {
+        for (RichTreeItem<?> child : this.richChildren()) {
             if (child instanceof ShellDBQueryTreeItem<?> item && item.value() == query) {
                 item.remove();
                 this.clearQuerySize();

@@ -75,11 +75,6 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
     //        return this.parent().infoName();
     //    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
     @Override
     public ShellDamengSchemaTreeItem dbItem() {
         return (ShellDamengSchemaTreeItem) this.parent().parent();

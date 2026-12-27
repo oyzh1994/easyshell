@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.collections.ObservableList;
@@ -209,6 +210,11 @@ public class ShellDBViewsTreeItem<C extends ShellBaseClient & DBClient>
         this.refresh();
     }
 
+    /**
+     * 获取Object大小。
+     *
+     * @return 处理结果。
+     */
     public Integer getObjectSize() {
         if (!this.isLoaded() || this.isLoading()) {
             return null;
@@ -290,7 +296,7 @@ public class ShellDBViewsTreeItem<C extends ShellBaseClient & DBClient>
             return;
         }
         // 同一对象重复新增（例如 SQL 编辑器执行 DDL 后回调）只刷新数量，不再挂载第二个节点
-        for (var child : this.richChildren()) {
+        for (RichTreeItem<?> child : this.richChildren()) {
             if (child instanceof ShellDBViewTreeItem<?, ?, ?, ?> item
                     && StringUtil.equals(item.objectName(), view.getName())) {
                 this.refreshCount();

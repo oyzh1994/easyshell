@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.llm;
 
+/**
+ * LLMSendHandler 接口。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 @FunctionalInterface
 public interface LLMSendHandler {
     /**

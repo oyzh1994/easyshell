@@ -80,26 +80,56 @@ public class IpmiDiscoveredDevice {
                 : String.join(", ", this.authTypes);
     }
 
+    /**
+     * 获取主机。
+     *
+     * @return 处理结果。
+     */
     public String getHost() {
         return this.host;
     }
 
+    /**
+     * 获取端口。
+     *
+     * @return 处理结果。
+     */
     public int getPort() {
         return this.port;
     }
 
+    /**
+     * 获取Channel。
+     *
+     * @return 处理结果。
+     */
     public int getChannel() {
         return this.channel;
     }
 
+    /**
+     * 判断是否IpmiV20。
+     *
+     * @return 判断结果。
+     */
     public boolean isIpmiV20() {
         return this.ipmiV20;
     }
 
+    /**
+     * 获取AuthTypes。
+     *
+     * @return 处理结果。
+     */
     public List<String> getAuthTypes() {
         return this.authTypes;
     }
 
+    /**
+     * 获取ElapsedMs。
+     *
+     * @return 处理结果。
+     */
     public long getElapsedMs() {
         return this.elapsedMs;
     }

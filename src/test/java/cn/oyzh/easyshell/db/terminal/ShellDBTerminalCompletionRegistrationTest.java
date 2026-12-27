@@ -13,6 +13,8 @@ import static org.junit.Assert.assertTrue;
  * 九个数据库终端必须注册 Tab 补全处理器，防止只接了部分方言。
  *
  * @since 2026-12-09
+ *
+ * @author oyzh
  */
 public class ShellDBTerminalCompletionRegistrationTest {
 

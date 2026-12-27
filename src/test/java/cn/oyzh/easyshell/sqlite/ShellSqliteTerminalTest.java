@@ -15,6 +15,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite 终端命令测试。
  *
  * @since 2026-11-04
+ *
+ * @author oyzh
  */
 public class ShellSqliteTerminalTest {
 

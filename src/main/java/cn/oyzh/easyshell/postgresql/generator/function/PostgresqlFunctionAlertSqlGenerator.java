@@ -25,11 +25,6 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBFunctionAlertSqlGener
         super(DBDialect.POSTGRESQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         PostgresqlFunction function = (PostgresqlFunction) param.getFunction();

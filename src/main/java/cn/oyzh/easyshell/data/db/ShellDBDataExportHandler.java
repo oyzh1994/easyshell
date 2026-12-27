@@ -15,6 +15,12 @@ import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
 
 import java.io.IOException;
 
+/**
+ * ShellDBDataExportHandler 类。
+ *
+ * @author oyzh
+ * @since 2026-12-24
+ */
 public abstract class ShellDBDataExportHandler extends DBDataExportHandler {
 
     /**

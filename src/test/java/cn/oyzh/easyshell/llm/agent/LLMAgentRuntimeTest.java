@@ -39,6 +39,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+/**
+ * LLMAgentRuntimeTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class LLMAgentRuntimeTest {
 
     /**

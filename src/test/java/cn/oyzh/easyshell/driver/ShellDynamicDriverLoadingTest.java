@@ -19,6 +19,9 @@ import static org.junit.Assert.assertSame;
 
 /**
  * 非内置 JDBC 驱动缺失时的应用类加载测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class ShellDynamicDriverLoadingTest {
 

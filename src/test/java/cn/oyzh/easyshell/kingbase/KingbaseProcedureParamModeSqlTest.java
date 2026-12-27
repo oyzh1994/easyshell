@@ -17,6 +17,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Kingbase 存储过程参数模式 DDL 测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class KingbaseProcedureParamModeSqlTest {
 

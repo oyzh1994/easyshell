@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/row/shellValkeyZSetCoordinateAdd.fxml"
 )
+/**
+ * Valkey Z Set Coordinate Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyZSetCoordinateAddController extends StageController {
 
     /**

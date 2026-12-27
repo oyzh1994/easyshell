@@ -20,11 +20,6 @@ public class MariadbEventAlertSqlGenerator extends DBEventAlertSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改事件参数
-     */
     @Override
     protected void generateInner(DBEventAlertParam<?> param) {
         DBDialect dialect = this.getDialect();

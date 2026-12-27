@@ -24,6 +24,8 @@ import static org.junit.Assert.assertTrue;
  * 数据库终端内置命令测试。
  *
  * @since 2026-11-04
+ *
+ * @author oyzh
  */
 public class DatabaseTerminalCommandTest {
 

@@ -13,6 +13,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ZKCommandRegistryTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-20
+ */
 public class ZKCommandRegistryTest {
 
     private static final Set<String> LEGACY_COMMANDS = Set.of(

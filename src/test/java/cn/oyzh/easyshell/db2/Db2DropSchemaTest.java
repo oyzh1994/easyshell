@@ -17,6 +17,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>DB2 的 DROP SCHEMA 只支持 RESTRICT，客户端必须先清空模式内对象
  * （含 EXPLAIN 自动生成的 ADVISE_* 表），否则报 SQLCODE=-478。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-15
  */
 public class Db2DropSchemaTest {
 

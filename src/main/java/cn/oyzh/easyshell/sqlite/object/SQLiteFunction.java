@@ -15,6 +15,8 @@ import cn.oyzh.fx.db.routine.DBFunctionBase;
  * 以及 EasyShell 提供的生成列和表函数视图设计模板。</p>
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteFunction extends DBFunctionBase {
 

@@ -33,6 +33,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/http/shellAddHttpConnect.fxml"
 )
+/**
+ * HTTP 新增连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-08
+ */
 public class ShellAddHttpConnectController extends StageController {
     /**
      * 代理配置面板

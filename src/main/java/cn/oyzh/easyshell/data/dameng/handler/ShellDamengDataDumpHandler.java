@@ -443,12 +443,12 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     break;
                 }
                 long end1 = System.currentTimeMillis();
-                JulLog.info("查询耗时: {}ms", (end1 - start1));
+                JulLog.info("Query elapsed: {} ms", (end1 - start1));
                 long start2 = System.currentTimeMillis();
                 List<String> inserts = ShellDamengDataUtil.toInsertSql(columns, records, true);
                 this.fileWriter.appendLines(inserts);
                 long end2 = System.currentTimeMillis();
-                JulLog.info("写入耗时: {}ms", (end2 - start2));
+                JulLog.info("Write elapsed: {} ms", (end2 - start2));
                 this.processed(records.size());
             } catch (Exception ex) {
                 this.handleDumpError(ex);

@@ -17,11 +17,6 @@ public class Db2SequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator 
         super(DBDialect.DB2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         Db2Sequence sequence = (Db2Sequence) param.getSequence();

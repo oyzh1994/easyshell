@@ -42,6 +42,9 @@ import java.util.Map;
 
 /**
  * Formats database execution results for LLM tools.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public final class LLMDBToolsUtil {
 

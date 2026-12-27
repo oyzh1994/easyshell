@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.polardbx.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.tabs.polardbx.ShellPolardbxTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -60,7 +61,7 @@ public class ShellPolardbxHomeTabController extends RichTabController implements
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

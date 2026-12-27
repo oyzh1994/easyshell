@@ -605,12 +605,6 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         super.reloadChild();
     }
 
-    /**
-     * 加载表完整信息并回填到当前表对象
-     * <p>
-     * 各方言只是查询参数不同，作用域由 {@link DBClient#applyScope} 统一折算，
-     * 回填统一走对象复制契约 {@link ObjectCopier}，方言不再各写一份。
-     */
     @Override
     public void loadChild() {
         try {

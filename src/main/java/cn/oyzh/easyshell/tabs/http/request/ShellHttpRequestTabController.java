@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.http.request;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -1143,9 +1144,9 @@ public class ShellHttpRequestTabController extends RichTabController {
                 try {
                     scriptEngine.evalTests(testsScript);
                 } catch (Throwable testEx) {
-                    testEx.printStackTrace();
+                    JulLog.error("Exception caught", testEx);
                     testError = testEx.getMessage() == null ? testEx.toString() : testEx.getMessage();
-                    System.out.println("[HTTP Test Error] " + testError);
+                    JulLog.warn("[HTTP Test Error] {}", testError);
                 }
                 String finalTestError = testError;
                 FXUtil.runLater(() -> {
@@ -1158,7 +1159,7 @@ public class ShellHttpRequestTabController extends RichTabController {
                     }
                 });
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 FXUtil.runLater(() -> {
                     this.send.setDisable(false);
                     this.responseStatus.text(ShellI18nHelper.httpRequestFailed());
@@ -1315,7 +1316,7 @@ public class ShellHttpRequestTabController extends RichTabController {
             try {
                 return Files.readAllBytes(Path.of(this.response.getTempFile()));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         if (this.response.getBody() == null) {

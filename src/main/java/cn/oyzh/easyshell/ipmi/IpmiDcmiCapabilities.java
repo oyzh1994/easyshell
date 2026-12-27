@@ -115,26 +115,56 @@ public class IpmiDcmiCapabilities {
         };
     }
 
+    /**
+     * 获取Conformance。
+     *
+     * @return 处理结果。
+     */
     public int getConformance() {
         return this.conformance;
     }
 
+    /**
+     * 获取Revision。
+     *
+     * @return 处理结果。
+     */
     public int getRevision() {
         return this.revision;
     }
 
+    /**
+     * 获取MandatoryCapabilities。
+     *
+     * @return 处理结果。
+     */
     public int getMandatoryCapabilities() {
         return this.mandatoryCapabilities;
     }
 
+    /**
+     * 获取OptionalCapabilities。
+     *
+     * @return 处理结果。
+     */
     public int getOptionalCapabilities() {
         return this.optionalCapabilities;
     }
 
+    /**
+     * 获取AccessCapabilities。
+     *
+     * @return 处理结果。
+     */
     public int getAccessCapabilities() {
         return this.accessCapabilities;
     }
 
+    /**
+     * 获取Reserved。
+     *
+     * @return 处理结果。
+     */
     public int getReserved() {
         return this.reserved;
     }

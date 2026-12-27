@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 可选的本地 Redis v2 端到端回归测试。
+ *
+ * @author oyzh
+ * @since 2026-10-20
  */
 public class RedisV2LiveRegressionTest {
 

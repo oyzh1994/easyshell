@@ -22,11 +22,6 @@ public class KingbaseSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerat
         super(DBDialect.KINGBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改序列参数
-     */
     @Override
     protected void generateInner(DBSequenceAlertParam<?> param) {
         KingbaseSequence sequence = (KingbaseSequence) param.getSequence();

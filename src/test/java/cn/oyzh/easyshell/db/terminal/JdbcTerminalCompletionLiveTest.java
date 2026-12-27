@@ -28,6 +28,9 @@ import static org.junit.Assert.assertTrue;
  * 终端打开在指定模式节点时，客户端基础连接的默认模式可能仍是 public；
  * 补全候选必须按终端自身作用域（模式）拉取表/视图/模式，而不是按客户端默认模式。
  * 同时核实终端补全只包含关键字与库/模式/表/视图，不含函数、过程、序列等对象。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcTerminalCompletionLiveTest {
 

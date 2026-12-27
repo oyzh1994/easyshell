@@ -4,6 +4,9 @@ import java.util.List;
 
 /**
  * Db2对象/集合类型元数据。
+ *
+ * @author oyzh
+ * @since 2026-12-07
  */
 public record Db2TypeMeta(String owner, String name, String typeCode,
                              List<Attribute> attributes, Db2TypeMeta element) {

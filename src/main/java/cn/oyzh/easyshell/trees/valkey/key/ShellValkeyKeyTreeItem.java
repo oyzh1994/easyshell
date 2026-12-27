@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
@@ -359,7 +360,7 @@ public abstract class ShellValkeyKeyTreeItem extends ShellValkeyTreeItem<ShellVa
             // // 发送事件
             // ShellEventUtil.redisKeyDeleted(this.shellConnect(), this.key(), this.dbIndex());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -404,7 +405,7 @@ public abstract class ShellValkeyKeyTreeItem extends ShellValkeyTreeItem<ShellVa
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -419,7 +420,7 @@ public abstract class ShellValkeyKeyTreeItem extends ShellValkeyTreeItem<ShellVa
             this.value.setTtl(this.client().ttl(this.dbIndex(), this.key()));
             return this.value.getTtl();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
         return -1L;
@@ -479,7 +480,7 @@ public abstract class ShellValkeyKeyTreeItem extends ShellValkeyTreeItem<ShellVa
             // 刷新键数量
             this.keysItem.refresh();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -492,7 +493,7 @@ public abstract class ShellValkeyKeyTreeItem extends ShellValkeyTreeItem<ShellVa
         try {
             return this.client().memoryUsage(this.dbIndex(), this.key());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             return -1L;
         }
     }

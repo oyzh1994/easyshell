@@ -690,7 +690,7 @@ public class ShellValkeyKeyUtil {
             String type = client.type(dbIndex, key);
             return ShellValkeyKeyType.valueOfType(type);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -708,7 +708,7 @@ public class ShellValkeyKeyUtil {
             return client.pfcount(dbIndex, key);
         } catch (Exception ex) {
             if (!StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return null;
@@ -728,7 +728,7 @@ public class ShellValkeyKeyUtil {
             return true;
         } catch (Exception ex) {
             if (!StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return false;
@@ -753,7 +753,7 @@ public class ShellValkeyKeyUtil {
                 return list;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

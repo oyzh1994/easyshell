@@ -7,6 +7,12 @@ import javafx.scene.control.ScrollBar;
 import javafx.scene.control.skin.ListViewSkin;
 import javafx.scene.control.skin.VirtualFlow;
 
+/**
+ * LLMListViewSkin 类。
+ *
+ * @author oyzh
+ * @since 2026-11-02
+ */
 public final class LLMListViewSkin extends ListViewSkin<LLMMessage> {
 
     private LLMListViewVirtualFlow messageFlow;

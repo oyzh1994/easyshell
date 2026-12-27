@@ -37,6 +37,12 @@ import java.util.List;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "main.fxml"
 )
+/**
+ * MainController 类。
+ *
+ * @author oyzh
+ * @since 2023-08-16
+ */
 public class MainController extends ParentStageController {
 
     /**
@@ -156,7 +162,7 @@ public class MainController extends ParentStageController {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("onStageInitialize error", ex);
         }
     }

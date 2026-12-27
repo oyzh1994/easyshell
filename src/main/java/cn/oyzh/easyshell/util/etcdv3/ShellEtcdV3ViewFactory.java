@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.etcdv3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.etcdv3.auth.ShellEtcdV3PermissionAddController;
 import cn.oyzh.easyshell.controller.etcdv3.auth.ShellEtcdV3RoleAddController;
 import cn.oyzh.easyshell.controller.etcdv3.auth.ShellEtcdV3UserAddController;
@@ -41,7 +42,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -64,7 +65,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.setProp("treeView", treeView);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -84,7 +85,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -105,7 +106,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -128,7 +129,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -149,7 +150,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -176,7 +177,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.setProp("treeView", treeView);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -196,7 +197,7 @@ public class ShellEtcdV3ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;

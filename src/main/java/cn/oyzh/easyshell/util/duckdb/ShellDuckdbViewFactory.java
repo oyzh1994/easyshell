@@ -39,6 +39,12 @@ public final class ShellDuckdbViewFactory {
         exportData(client, schema, tableName, 0, null);
     }
 
+    /**
+     * 执行 exportData 操作。
+     *
+     * @param client 客户端。
+     * @param tableName 表名称。
+     */
     public static void exportData(ShellDuckdbClient client, String tableName) {
         exportData(client, null, tableName, 0, null);
     }
@@ -55,6 +61,14 @@ public final class ShellDuckdbViewFactory {
         ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 
+    /**
+     * 执行 exportData 操作。
+     *
+     * @param client 客户端。
+     * @param tableName 表名称。
+     * @param exportMode export模式。
+     * @param exportTable export表。
+     */
     public static void exportData(ShellDuckdbClient client, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, null, tableName, exportMode, exportTable);
     }
@@ -78,6 +92,12 @@ public final class ShellDuckdbViewFactory {
         dumpData(client, schema, tableName, StringUtil.isBlank(tableName) ? 0 : 2, 0);
     }
 
+    /**
+     * 执行 dumpData 操作。
+     *
+     * @param client 客户端。
+     * @param tableName 表名称。
+     */
     public static void dumpData(ShellDuckdbClient client, String tableName) {
         dumpData(client, null, tableName, StringUtil.isBlank(tableName) ? 0 : 2, 0);
     }
@@ -94,6 +114,14 @@ public final class ShellDuckdbViewFactory {
         ShellDataViewFactory.dumpData(client, schema, tableName, dumpType, dataType);
     }
 
+    /**
+     * 执行 dumpData 操作。
+     *
+     * @param client 客户端。
+     * @param tableName 表名称。
+     * @param dumpType dump类型。
+     * @param dataType 数据类型。
+     */
     public static void dumpData(ShellDuckdbClient client, String tableName, int dumpType, int dataType) {
         ShellDataViewFactory.dumpData(client, null, tableName, dumpType, dataType);
     }

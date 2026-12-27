@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 验证输入框占位提示在输入（含输入法组合）时立即消失，清空后恢复。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class LLMInputPromptTest {
 

@@ -27,6 +27,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * SQL Server终端真实实例测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class SqlServerTerminalIntegrationTest {
 

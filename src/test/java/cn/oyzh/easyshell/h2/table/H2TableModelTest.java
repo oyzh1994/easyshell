@@ -17,6 +17,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * H2 表编辑模型测试。
+ *
+ * @author oyzh
+ * @since 2026-12-02
  */
 public class H2TableModelTest {
 

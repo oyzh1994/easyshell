@@ -17,11 +17,6 @@ public class Db2FunctionCreateSqlGenerator extends DBFunctionCreateSqlGenerator 
         super(DBDialect.DB2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建函数参数
-     */
     @Override
     protected void generateInner(DBFunctionCreateParam<?> param) {
         Db2Function function = (Db2Function) param.getFunction();

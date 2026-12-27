@@ -8,6 +8,12 @@ import com.jcraft.jsch.ProxyHTTP;
 import com.jcraft.jsch.ProxySOCKS4;
 import com.jcraft.jsch.ProxySOCKS5;
 
+/**
+ * ShellJSchKeyRegression 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public final class ShellJSchKeyRegression {
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.ssh;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.system.RuntimeUtil;
 import cn.oyzh.common.util.ArrayUtil;
@@ -63,6 +64,12 @@ import cn.oyzh.ssh.jsch.JSchAgentDescriptors;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/ssh/shellUpdateSSHConnect.fxml"
 )
+/**
+ * SSH 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2025-06-14
+ */
 public class ShellUpdateSSHConnectController extends StageController {
 
     /**
@@ -500,7 +507,7 @@ public class ShellUpdateSSHConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -516,7 +523,7 @@ public class ShellUpdateSSHConnectController extends StageController {
                     this.hostIp.setText(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });

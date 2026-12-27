@@ -25,6 +25,9 @@ import static org.junit.Assert.assertTrue;
  * <p>事件设计页的「定义」编辑器是查询编辑器，但页面没有绑定补全上下文，
  * {@code connectId} 与作用域为空，补全只能拿到关键字。这里验证绑定上下文后
  * 该连接该库的表确实进得了补全候选，而空上下文下（原表现）候选为空。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlEventCompletionLiveTest {
 

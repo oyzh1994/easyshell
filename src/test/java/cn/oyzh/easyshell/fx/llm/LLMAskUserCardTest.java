@@ -27,6 +27,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * LLMAskUserCard 交互测试：选项渲染与提交/跳过行为。
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class LLMAskUserCardTest {
 

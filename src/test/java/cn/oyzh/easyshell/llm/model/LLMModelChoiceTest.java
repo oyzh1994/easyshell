@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 自定义模型与模型选项测试。
+ *
+ * @author oyzh
+ * @since 2026-11-24
  */
 public class LLMModelChoiceTest {
 

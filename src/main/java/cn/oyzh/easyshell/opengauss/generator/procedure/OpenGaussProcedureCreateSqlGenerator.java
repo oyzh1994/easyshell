@@ -24,11 +24,6 @@ public class OpenGaussProcedureCreateSqlGenerator extends DBProcedureCreateSqlGe
         super(DBDialect.OPENGAUSS);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         OpenGaussProcedure procedure = (OpenGaussProcedure) param.getProcedure();

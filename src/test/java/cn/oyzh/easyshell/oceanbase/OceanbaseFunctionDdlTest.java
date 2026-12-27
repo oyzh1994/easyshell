@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * OceanBase 函数 DDL 生成测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class OceanbaseFunctionDdlTest {
 

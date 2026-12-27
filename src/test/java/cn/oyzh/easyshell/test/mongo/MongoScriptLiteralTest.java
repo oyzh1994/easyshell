@@ -7,6 +7,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Mongo JavaScript 字面量测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class MongoScriptLiteralTest {
 

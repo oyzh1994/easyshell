@@ -26,6 +26,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -171,8 +172,8 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
     @Override
     public boolean rename(ShellWebdavFile file, String newName) throws Exception {
         String filePath = this.getFullFilePath(file.getFilePath());
-        String pPath = ShellFileUtil.parent(filePath);
-        String newPath = ShellFileUtil.concat(pPath, newName);
+        String pPath = FileNameUtil.parent(filePath);
+        String newPath = FileNameUtil.concat(pPath, newName);
         ShellClientActionUtil.forAction(this.connectName(), "rename " + filePath + " " + newPath);
         this.sardine.copy(filePath, newPath);
         this.sardine.delete(filePath);
@@ -205,7 +206,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "301", "401", "404")) {
                 throw ex;
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return false;
@@ -231,7 +232,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "301", "401", "404")) {
                 throw ex;
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return false;
@@ -365,7 +366,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
                 throw ex;
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return false;
@@ -391,7 +392,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
                 throw ex;
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return false;
@@ -525,7 +526,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
         try {
             List<DavResource> resources = this.sardine.list(fullPath);
             if (CollectionUtil.isNotEmpty(resources)) {
-                String pPath = ShellFileUtil.parent(filePath);
+                String pPath = FileNameUtil.parent(filePath);
                 return new ShellWebdavFile(pPath, resources.getFirst());
             }
         } catch (Exception ignored) {
@@ -544,7 +545,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
         try {
             List<DavResource> resources = this.sardine.list(fullPath);
             if (CollectionUtil.isNotEmpty(resources)) {
-                String pPath = ShellFileUtil.parent(filePath);
+                String pPath = FileNameUtil.parent(filePath);
                 return new ShellWebdavFile(pPath, resources.getFirst());
             }
         } catch (Exception ignored) {
@@ -563,7 +564,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             // 添加到状态监听器队列
             ShellClientChecker.push(this);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Webdav client start error.", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -604,7 +605,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             this.downloadTasks.clear();
             this.transportTasks.clear();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Webdav client close error.", ex);
         } finally {
             // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
@@ -625,10 +626,10 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
     private String getFullDirPath(String path) {
         // 旧实现直接拼接裸路径，文件名含空格等非 URI 字符时 Sardine/HttpClient 抛
         // IllegalArgumentException: Illegal character in path；统一做 URI 路径编码。
-        // String pPath = ShellFileUtil.concat(this.connect.getHost(), path);
-        // return ShellFileUtil.concat(pPath, "/");
-        String pPath = ShellFileUtil.concat(this.connect.getHost(), path);
-        return this.encodeUriPath(ShellFileUtil.concat(pPath, "/"));
+        // String pPath = FileNameUtil.concat(this.connect.getHost(), path);
+        // return FileNameUtil.concat(pPath, "/");
+        String pPath = FileNameUtil.concat(this.connect.getHost(), path);
+        return this.encodeUriPath(FileNameUtil.concat(pPath, "/"));
     }
 
     /**
@@ -638,8 +639,8 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
      * @return 结果
      */
     private String getFullFilePath(String path) {
-        // 旧实现：return ShellFileUtil.concat(this.connect.getHost(), path);
-        return this.encodeUriPath(ShellFileUtil.concat(this.connect.getHost(), path));
+        // 旧实现：return FileNameUtil.concat(this.connect.getHost(), path);
+        return this.encodeUriPath(FileNameUtil.concat(this.connect.getHost(), path));
     }
 
     /**

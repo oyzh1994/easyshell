@@ -29,6 +29,8 @@ import static org.junit.Assert.assertTrue;
  * 连接信息可用 -Dterm.ssh.host / -Dterm.ssh.user / -Dterm.ssh.password 覆盖。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class TerminalRealMatrixTest {
 

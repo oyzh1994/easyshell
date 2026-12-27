@@ -67,6 +67,9 @@ import static org.junit.Assert.*;
  * <p>
  * 使用 UCanAccess 真实驱动（本地驱动目录 {@code ucanaccess-remote-5.4.0}），临时目录创建
  * {@code .accdb}/{@code .mdb} 文件，覆盖连接、元数据、DDL、记录 CRUD、SQL 执行、只读与恢复。
+ *
+ * @author oyzh
+ * @since 2026-12-18
  */
 public class AccessClientIntegrationTest {
 

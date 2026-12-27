@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.llm.LLMModelContextWindowComboBox;
 import cn.oyzh.easyshell.fx.llm.LLMModelOutputTokenComboBox;
 import cn.oyzh.easyshell.llm.model.LLMCustomModel;
@@ -28,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMAddModel.fxml"
 )
+/**
+ * LLM Add Model 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-24
+ */
 public class ShellLLMAddModelController extends StageController {
 
     @FXML
@@ -90,7 +97,7 @@ public class ShellLLMAddModelController extends StageController {
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

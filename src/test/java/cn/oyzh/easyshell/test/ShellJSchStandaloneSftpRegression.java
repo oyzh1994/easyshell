@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,6 +15,9 @@ import java.util.UUID;
 
 /**
  * 验证不经过 SSH 终端入口的独立 SFTP 客户端仍具备完整的会话重连与流式传输能力。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public final class ShellJSchStandaloneSftpRegression {
 
@@ -33,7 +38,7 @@ public final class ShellJSchStandaloneSftpRegression {
             System.out.println("standalone SFTP regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }
@@ -49,7 +54,7 @@ public final class ShellJSchStandaloneSftpRegression {
         connect.setType("sftp");
         byte[] content = new byte[Integer.getInteger("test.sftp.stream.size", 1024 * 1024)];
         new Random(content.length).nextBytes(content);
-        String remote = ShellFileUtil.concat("/tmp", "easyshell-standalone-sftp-" + UUID.randomUUID());
+        String remote = FileNameUtil.concat("/tmp", "easyshell-standalone-sftp-" + UUID.randomUUID());
         ShellSFTPClient client = ShellClientUtil.newClient(connect);
         client.setVerifyFailureCallback(value -> null);
         ShellJSchTestHosts.acceptHostKeys(client);

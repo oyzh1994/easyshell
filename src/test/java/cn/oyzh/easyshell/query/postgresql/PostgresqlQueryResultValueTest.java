@@ -18,6 +18,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * PostgresqlQueryResultValueTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-24
+ */
 public class PostgresqlQueryResultValueTest {
 
     static {

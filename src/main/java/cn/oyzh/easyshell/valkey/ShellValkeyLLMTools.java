@@ -20,6 +20,9 @@ import java.util.Map;
 
 /**
  * LLM tools bound to a Valkey connection.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class ShellValkeyLLMTools implements LLMTools {
 

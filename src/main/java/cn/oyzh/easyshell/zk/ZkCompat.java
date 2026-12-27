@@ -93,7 +93,7 @@ public final class ZkCompat {
      */
     public static void requireSupported(String host, int port, String feature) {
         if (isLegacy(host, port)) {
-            throw new ShellException("ZooKeeper " + serverVersion(host, port) + " 不支持 " + feature);
+            throw new ShellException("ZooKeeper " + serverVersion(host, port) + " does not support " + feature);
         }
     }
 
@@ -186,7 +186,7 @@ public final class ZkCompat {
      * @return 异常
      */
     public static ShellException unsupported(String feature) {
-        return new ShellException("当前 ZooKeeper 服务端不支持 " + feature);
+        return new ShellException("The current ZooKeeper server does not support " + feature);
     }
 
     /**

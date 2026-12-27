@@ -26,6 +26,9 @@ import java.util.List;
  *
  * <p>修复只回填 H2 自动命名的列级 check（{@code CONSTRAINT_xxxx}），
  * 显式命名的 CHECK 保留在「检查」页签；同时不破坏既有列级 check 回读。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class H2CheckReadbackTest {
 

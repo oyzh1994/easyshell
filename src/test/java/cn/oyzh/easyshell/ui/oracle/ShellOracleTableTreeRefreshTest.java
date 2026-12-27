@@ -21,6 +21,12 @@ import java.util.function.BooleanSupplier;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellOracleTableTreeRefreshTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-19
+ */
 public class ShellOracleTableTreeRefreshTest {
 
     private static String mode;

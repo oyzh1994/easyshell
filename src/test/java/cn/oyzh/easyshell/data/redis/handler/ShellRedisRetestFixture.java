@@ -34,6 +34,9 @@ import java.util.Set;
  * 以及中文、emoji、特殊字符、逗号、引号、换行、Tab、空值、长文本、二进制值、TTL 等奇怪数据。
  * 同时在项目根目录 {@code retest-data/} 下生成 json/csv/xml/excel 四种导出样例文件，
  * 可直接用于导入复测。重复运行会先按前缀清理旧键再重建。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-27
  */
 public class ShellRedisRetestFixture {
 

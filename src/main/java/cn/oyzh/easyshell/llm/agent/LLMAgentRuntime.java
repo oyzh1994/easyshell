@@ -22,10 +22,12 @@ import cn.oyzh.easyshell.llm.tool.LLMTools;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.agent.tool.ToolSpecifications;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
+import dev.langchain4j.data.message.ToolExecutionResultMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.StreamingChatModel;
@@ -39,6 +41,7 @@ import dev.langchain4j.service.tool.ToolProvider;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
@@ -58,6 +61,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Composite agent runtime.
@@ -637,7 +641,7 @@ public final class LLMAgentRuntime {
                                     BooleanSupplier cancelled,
                                     CompletionService<ScheduledStep> completion,
                                     int limit) {
-        var iterator = pending.values().iterator();
+        Iterator<LLMAgentStep> iterator = pending.values().iterator();
         while (iterator.hasNext() && futures.size() < limit) {
             LLMAgentStep step = iterator.next();
             if (activeTypes.contains(step.type())
@@ -678,7 +682,7 @@ public final class LLMAgentRuntime {
         boolean changed;
         do {
             changed = false;
-            var iterator = pending.values().iterator();
+            Iterator<LLMAgentStep> iterator = pending.values().iterator();
             while (iterator.hasNext()) {
                 LLMAgentStep step = iterator.next();
                 if (step.dependsOn().stream().noneMatch(id -> {
@@ -1610,7 +1614,7 @@ public final class LLMAgentRuntime {
                 services.toolProviders(toolProviders);
             }
         }
-        var hallucinatedToolNameStrategy =
+        Function<ToolExecutionRequest, ToolExecutionResultMessage> hallucinatedToolNameStrategy =
                 LLMToolNameStrategy.create(visibleTools, additionalNames);
         if (this.toolPolicy != null) {
             hallucinatedToolNameStrategy = LLMToolRegistry.protectHallucinatedStrategy(

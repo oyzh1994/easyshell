@@ -4,6 +4,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * LLMDurationUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-09
+ */
 public class LLMDurationUtilTest {
 
     /**

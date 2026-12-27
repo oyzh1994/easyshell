@@ -17,6 +17,8 @@ import java.util.Properties;
  * SQLite 通用工具入口。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public final class ShellSqliteUtil {
 

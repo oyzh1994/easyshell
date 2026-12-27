@@ -12,6 +12,7 @@ import javafx.beans.property.LongProperty;
 import javafx.beans.property.SimpleLongProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -232,8 +233,8 @@ public class ShellFileTransportTask extends ShellFileTask {
                     remoteFilePath = this.remotePath;
                 } else {// 文件夹
                     String pPath = file.getParentPath().replace(this.localFile.getFilePath(), "");
-                    String remoteDir = ShellFileUtil.concat(this.remotePath, pPath);
-                    remoteFilePath = ShellFileUtil.concat(remoteDir, file.getFileName());
+                    String remoteDir = FileNameUtil.concat(this.remotePath, pPath);
+                    remoteFilePath = FileNameUtil.concat(remoteDir, file.getFileName());
                     // 创建父目录
                     if (!this.remoteClient.exist(remoteDir) && this.remoteClient.isCreateDirRecursiveSupport()) {
                         this.remoteClient.createDirRecursive(remoteDir);
@@ -333,7 +334,7 @@ public class ShellFileTransportTask extends ShellFileTask {
      * @throws Exception 异常
      */
     protected void initFile() throws Exception {
-        this.remotePath = ShellFileUtil.concat(this.remotePath, this.localFile.getFileName());
+        this.remotePath = FileNameUtil.concat(this.remotePath, this.localFile.getFileName());
         if (this.localFile.isFile()) {
             this.fileList = new ArrayList<>();
             this.fileList.add(this.localFile);

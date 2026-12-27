@@ -34,6 +34,9 @@ import static org.junit.Assert.assertTrue;
  * 此前 Oracle/达梦/DB2/Mongo 适配器 defaultScope 返回 null，导出页在未指定作用域（连接标签页工具栏入口）
  * 时回退选中首个系统用户/系统库，导致第 2 步表列表为空。这里守住：
  * 模式型方言默认取登录用户同名模式，库型方言默认取连接配置的库，且下拉框按候选项忽略大小写选中。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class DataAdapterDefaultScopeTest {
 

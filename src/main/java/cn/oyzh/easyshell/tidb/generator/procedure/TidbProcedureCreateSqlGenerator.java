@@ -23,11 +23,6 @@ public class TidbProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerat
         super(DBDialect.TIDB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         String dbName = param.getDbName();

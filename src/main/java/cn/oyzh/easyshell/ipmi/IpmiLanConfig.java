@@ -236,50 +236,110 @@ public class IpmiLanConfig {
         };
     }
 
+    /**
+     * 判断是否Channel信息Available。
+     *
+     * @return 判断结果。
+     */
     public boolean isChannelInfoAvailable() {
         return this.channelInfoAvailable;
     }
 
+    /**
+     * 获取Channel。
+     *
+     * @return 处理结果。
+     */
     public int getChannel() {
         return this.channel;
     }
 
+    /**
+     * 获取Medium。
+     *
+     * @return 处理结果。
+     */
     public int getMedium() {
         return this.medium;
     }
 
+    /**
+     * 获取Protocol类型。
+     *
+     * @return 处理结果。
+     */
     public int getProtocolType() {
         return this.protocolType;
     }
 
+    /**
+     * 获取会话Support。
+     *
+     * @return 处理结果。
+     */
     public int getSessionSupport() {
         return this.sessionSupport;
     }
 
+    /**
+     * 获取Vendor标识。
+     *
+     * @return 处理结果。
+     */
     public int getVendorId() {
         return this.vendorId;
     }
 
+    /**
+     * 获取IpAddress。
+     *
+     * @return 处理结果。
+     */
     public String getIpAddress() {
         return this.ipAddress;
     }
 
+    /**
+     * 获取SubnetMask。
+     *
+     * @return 处理结果。
+     */
     public String getSubnetMask() {
         return this.subnetMask;
     }
 
+    /**
+     * 获取Gateway。
+     *
+     * @return 处理结果。
+     */
     public String getGateway() {
         return this.gateway;
     }
 
+    /**
+     * 获取MacAddress。
+     *
+     * @return 处理结果。
+     */
     public String getMacAddress() {
         return this.macAddress;
     }
 
+    /**
+     * 获取Vlan标识。
+     *
+     * @return 处理结果。
+     */
     public int getVlanId() {
         return this.vlanId;
     }
 
+    /**
+     * 获取VlanPriority。
+     *
+     * @return 处理结果。
+     */
     public int getVlanPriority() {
         return this.vlanPriority;
     }

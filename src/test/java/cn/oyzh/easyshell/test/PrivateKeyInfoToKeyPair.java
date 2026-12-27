@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
 import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
 
@@ -97,7 +98,7 @@ public class PrivateKeyInfoToKeyPair {
         // 但实际上，RSA私钥通常包含e（公开指数），它通常是一个已知的小素数，如65537。
         // 如果从私钥中无法直接获取e，可能需要从其他来源获取。
         // 以下是一种常见做法，假设公开指数为65537：
-        java.math.BigInteger publicExponent = bcRSAPrivateKey.getPublicExponent(); 
+        java.math.BigInteger publicExponent = bcRSAPrivateKey.getPublicExponent();
         // 但请注意：BC的RSAPrivateKey的getPublicExponent()方法可能返回null，
         // 如果私钥信息中确实不包含e（虽然标准PKCS#8应该包含）:cite[6]。
         // 更可靠的方式是从原始PrivateKeyInfo的AlgorithmIdentifier中获取，
@@ -217,7 +218,7 @@ public class PrivateKeyInfoToKeyPair {
 
             return java.util.Arrays.equals(originalData, decryptedData);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
             return false;
         }
     }

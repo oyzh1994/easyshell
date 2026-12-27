@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
@@ -180,7 +181,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -240,7 +241,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
                     ShellViewFactory.dockerInspect(output, true);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -262,7 +263,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
 //                });
                 ShellViewFactory.dockerHistory(histories);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.ipmi;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -57,7 +58,7 @@ public class ShellIpmiTab extends ShellTermTab implements ModuleManaged, LLMTabC
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -81,11 +82,6 @@ public class ShellIpmiTab extends ShellTermTab implements ModuleManaged, LLMTabC
         this.controller().runSnippet(content);
     }
 
-    /**
-     * 标签页关闭：父类完成控制器销毁和客户端异步关闭后归还模块租约。
-     *
-     * @param event 事件
-     */
     @Override
     protected void onTabClosed(Event event) {
         try {

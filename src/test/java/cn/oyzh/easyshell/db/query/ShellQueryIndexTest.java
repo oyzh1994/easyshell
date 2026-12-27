@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 索引按「库+模式」作用域保存，不同作用域的数据互不干扰，
  * 补全时仅使用当前作用域的对象。
+ *
+ * @author oyzh
+ * @since 2026-12-03
  */
 public class ShellQueryIndexTest {
 

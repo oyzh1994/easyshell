@@ -275,6 +275,9 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 执行 initInfo 操作。
+     */
     protected void initInfo() {
         this.initiating = true;
         if (this.preview != null) {
@@ -497,6 +500,11 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 获取Procedure。
+     *
+     * @return 处理结果。
+     */
     public DBProcedure getProcedure() {
         return this.procedure;
     }
@@ -511,14 +519,29 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
                 ? rs.getSpecificName() : null;
     }
 
+    /**
+     * 获取目标。
+     *
+     * @return 处理结果。
+     */
     public ShellProcedureTarget<?> getTarget() {
         return this.target;
     }
 
+    /**
+     * 判断是否Unsaved。
+     *
+     * @return 判断结果。
+     */
     public boolean isUnsaved() {
         return this.unsaved;
     }
 
+    /**
+     * 设置Unsaved。
+     *
+     * @param unsaved 参数 unsaved。
+     */
     public void setUnsaved(boolean unsaved) {
         this.unsaved = unsaved;
     }

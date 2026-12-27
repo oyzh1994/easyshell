@@ -25,11 +25,6 @@ public class KingbaseFunctionCreateSqlGenerator extends DBFunctionCreateSqlGener
         super(DBDialect.KINGBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建函数参数
-     */
     @Override
     protected void generateInner(DBFunctionCreateParam<?> param) {
         KingbaseFunction function = (KingbaseFunction) param.getFunction();

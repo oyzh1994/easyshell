@@ -26,6 +26,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "mongo/view/shellMongoViewInfo.fxml"
 )
+/**
+ * Mongo View Info 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-26
+ */
 public class ShellMongoViewInfoController extends StageController {
 
     @FXML

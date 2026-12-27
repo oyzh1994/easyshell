@@ -177,12 +177,6 @@ public class PostgresqlColumn extends ShellDBColumnBase implements DBColumn, Obj
                 && StringUtil.containsIgnoreCase(StringUtil.blankToDefault(this.getAutoIncrementType(), ""), "ALWAYS");
     }
 
-    /**
-     * PostgreSQL 12 起支持生成列（{@code GENERATED ALWAYS AS (...) STORED}），
-     * 18 起支持虚生成列，因此设计页需要提供生成列相关属性。
-     *
-     * @return 支持返回 {@code true}
-     */
     @Override
     public boolean supportGenerated() {
         return true;

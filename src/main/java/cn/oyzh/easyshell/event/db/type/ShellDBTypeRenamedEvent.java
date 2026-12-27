@@ -62,11 +62,6 @@ public class ShellDBTypeRenamedEvent extends Event<DBType> implements ShellDBObj
         return this.target == null ? null : this.target.typeScope();
     }
 
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
     @Override
     public DBDialect getDialect() {
         return this.target == null ? null : this.target.getDialect();

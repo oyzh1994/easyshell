@@ -85,6 +85,9 @@ import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * Oracle Docker JDBC集成测试；仅在提供oracle.docker.url时运行。
+ *
+ * @author oyzh
+ * @since 2026-11-18
  */
 public class OracleDockerIntegrationTest {
 
@@ -971,7 +974,7 @@ public class OracleDockerIntegrationTest {
                     INSERT INTO USERS(USERNAME, EMAIL) VALUES ('easyshell_plsql_check', 'plsql@example.com');
                 END;
                 /
-                
+
                 BEGIN
                     EASYSHELL_JDBC_CHECK_PROC;
                     COMMIT;

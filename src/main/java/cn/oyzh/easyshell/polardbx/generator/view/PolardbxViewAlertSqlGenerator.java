@@ -18,11 +18,6 @@ public class PolardbxViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.POLARDBX);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         PolardbxView view = (PolardbxView) param.getView();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
@@ -34,6 +35,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "docker/shellDockerSave.fxml"
 )
+/**
+ * Docker Save 控制器。
+ *
+ * @author oyzh
+ * @since 2025-07-03
+ */
 public class ShellDockerSaveController extends StageController {
 
     /**
@@ -178,7 +185,7 @@ public class ShellDockerSaveController extends StageController {
                                 this.process.setProgress(process);
                             }
                         } catch (Exception ex) {
-                            ex.printStackTrace();
+                            JulLog.error("Exception caught", ex);
                         }
                     }
                     MessageBox.info(I18nHelper.fileSaved(), this.getWindow());
@@ -196,7 +203,7 @@ public class ShellDockerSaveController extends StageController {
                 }
             });
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

@@ -22,11 +22,6 @@ public class H2ViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         // 修改视图按原名称卸载，再按新名称重建

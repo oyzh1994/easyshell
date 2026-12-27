@@ -80,9 +80,6 @@ public class ShellAccessRootTreeItem extends ShellAccessTreeItem<ShellDBRootTree
         return null;
     }
 
-    /**
-     * Access 的函数列表不受支持，公共函数节点不展示重命名、删除与克隆入口。
-     */
     @Override
     public boolean supportFunctionRename() {
         return false;

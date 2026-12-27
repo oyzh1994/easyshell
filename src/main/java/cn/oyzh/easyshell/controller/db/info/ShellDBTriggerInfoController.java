@@ -31,6 +31,12 @@ import javafx.stage.WindowEvent;
         multipliable = true,
         value = FXConst.FXML_PATH + "db/info/shellDBTriggerInfo.fxml"
 )
+/**
+ * DB Trigger Info 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-09
+ */
 public class ShellDBTriggerInfoController extends StageController {
 
     /**

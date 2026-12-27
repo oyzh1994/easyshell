@@ -35,6 +35,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/jdbc/shellUpdateJdbcConnect.fxml"
 )
+/**
+ * Jdbc 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-17
+ */
 public class ShellUpdateJdbcConnectController extends StageController {
 
     @FXML

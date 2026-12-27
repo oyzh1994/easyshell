@@ -55,11 +55,6 @@ public abstract class ShellJdbcScopeItemTreeItem<V extends RichTreeItemValue>
         return (ShellJdbcTreeView) super.getTreeView();
     }
 
-    /**
-     * 通用 JDBC 兼容协议只提供元数据查询与 SQL 执行，不提供方言级对象设计/新增/重命名/删除/克隆。
-     *
-     * @return false
-     */
     @Override
     public boolean supportObjectEdit() {
         return false;

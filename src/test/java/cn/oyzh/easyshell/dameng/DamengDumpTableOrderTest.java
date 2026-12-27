@@ -35,6 +35,9 @@ import static org.junit.Assert.assertTrue;
  * <p>本用例建一对「子表名字母序在前、父表在后」的外键表，验证：
  * ① 正确参数 {@code (null, schema)} 能查到外键表，旧参数 {@code (schema, null)} 查不到（反向验证）；
  * ② 排序后父表排在子表之前。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class DamengDumpTableOrderTest {
 

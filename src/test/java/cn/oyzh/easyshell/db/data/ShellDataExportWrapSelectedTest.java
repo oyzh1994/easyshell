@@ -22,6 +22,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite/H2/Mongo 走专用 DTO 包装路径，必须完整传递选中状态。</p>
  *
  * @since 2026-12-15
+ *
+ * @author oyzh
  */
 public class ShellDataExportWrapSelectedTest {
 

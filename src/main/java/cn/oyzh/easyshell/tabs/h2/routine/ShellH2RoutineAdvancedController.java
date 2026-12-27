@@ -60,12 +60,6 @@ public class ShellH2RoutineAdvancedController implements ShellDBRoutineAdvanced 
                 this.externalMethod.isSelected(), this.method.getTextTrim(), this.deterministic.isSelected());
     }
 
-    /**
-     * 校验当前例程定义来源，供设计页按需调用。
-     *
-     * @param routine 例程对象
-     * @return 校验错误文案，{@code null} 表示通过
-     */
     @Override
     public String validate(DBRoutine routine) {
         String key = H2RoutineAdvancedSupport.validate(routine instanceof H2Routine h2 ? h2 : null);

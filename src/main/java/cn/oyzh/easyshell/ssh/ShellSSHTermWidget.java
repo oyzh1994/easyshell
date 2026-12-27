@@ -3,6 +3,12 @@ package cn.oyzh.easyshell.ssh;
 import cn.oyzh.easyshell.terminal.ShellStreamTermWidget;
 import com.jediterm.core.util.TermSize;
 
+/**
+ * ShellSSHTermWidget 类。
+ *
+ * @author oyzh
+ * @since 2025-03-05
+ */
 public class ShellSSHTermWidget extends ShellStreamTermWidget {
 
     /**

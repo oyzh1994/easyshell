@@ -18,6 +18,8 @@ import static org.junit.Assert.assertTrue;
  * （数据仍在 items 中）。这里守住这一行为，避免后续改动重新引入。
  *
  * @since 2026-11-30
+ *
+ * @author oyzh
  */
 public class Db2RecordTableSelectionTest {
 

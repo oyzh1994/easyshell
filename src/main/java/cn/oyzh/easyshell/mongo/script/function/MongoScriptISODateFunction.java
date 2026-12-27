@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo.script.function;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import org.openjdk.nashorn.api.scripting.AbstractJSObject;
@@ -31,7 +32,7 @@ public class MongoScriptISODateFunction extends AbstractJSObject {
             try {
                 return ShellMongoUtil.parseDate(args[0].toString());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return new Date();

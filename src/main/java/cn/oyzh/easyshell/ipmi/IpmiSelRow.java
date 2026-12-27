@@ -110,30 +110,65 @@ public class IpmiSelRow {
         return row;
     }
 
+    /**
+     * 获取Entry。
+     *
+     * @return 处理结果。
+     */
     public SelEntry getEntry() {
         return entry;
     }
 
+    /**
+     * 获取标识。
+     *
+     * @return 处理结果。
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 获取Time。
+     *
+     * @return 处理结果。
+     */
     public String getTime() {
         return time;
     }
 
+    /**
+     * 获取类型。
+     *
+     * @return 处理结果。
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 获取Sensor。
+     *
+     * @return 处理结果。
+     */
     public String getSensor() {
         return sensor;
     }
 
+    /**
+     * 获取Direction。
+     *
+     * @return 处理结果。
+     */
     public String getDirection() {
         return direction;
     }
 
+    /**
+     * 获取描述。
+     *
+     * @return 处理结果。
+     */
     public String getDescription() {
         return description;
     }

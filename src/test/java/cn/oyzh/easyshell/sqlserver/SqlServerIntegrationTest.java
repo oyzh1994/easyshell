@@ -79,6 +79,9 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 
 /**
  * SQL Server真实实例端到端测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class SqlServerIntegrationTest {
 

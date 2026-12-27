@@ -67,6 +67,9 @@ import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
  * <p>SQL Server 是库 + 模式分层方言，连接按库划分：契约入口以
  * {@code (database, schema, ...)} 三级参数调用，模式级对象全部落在测试模式内。
  * 覆盖表/视图/索引/触发器/序列/类型/例程生命周期、外键父表模板与批量插入四参。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-05
  */
 public class SqlServerClientContractIntegrationTest {
 

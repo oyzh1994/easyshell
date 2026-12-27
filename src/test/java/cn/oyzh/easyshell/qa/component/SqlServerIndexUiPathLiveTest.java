@@ -35,6 +35,9 @@ import static org.junit.Assert.assertTrue;
  * 本矩阵完全模拟这一行为（回读后补 scope），再走 rename/drop。除普通唯一索引外，
  * 覆盖聚集索引、包含列索引、过滤索引、中文名、同名冲突失败保留、改名后立即删除等
  * 用户实测可能失败的场景。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class SqlServerIndexUiPathLiveTest {

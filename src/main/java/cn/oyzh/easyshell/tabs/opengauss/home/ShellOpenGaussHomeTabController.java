@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.opengauss.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussClient;
 import cn.oyzh.easyshell.tabs.opengauss.ShellOpenGaussTabPane;
@@ -69,7 +70,7 @@ public class ShellOpenGaussHomeTabController extends RichTabController implement
             this.database.text(StringUtil.isBlank(database) ? "opengauss" : database);
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

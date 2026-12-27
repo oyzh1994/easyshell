@@ -36,6 +36,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 树节点右键菜单回归：菜单必须来自事件命中的节点，切换/关闭后仍保持正确的菜单项与动作。
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class TreeContextMenuReproTest {
 

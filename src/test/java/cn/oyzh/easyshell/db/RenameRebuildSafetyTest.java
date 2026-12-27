@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * 重命名与重建式保存必须把 DDL 编排委托给 DBClient 的对象级能力，
  * 由客户端统一保证「先建后删 + 补偿」或单事务，避免失败时对象丢失。
+ *
+ * @author oyzh
+ * @since 2026-12-11
  */
 public class RenameRebuildSafetyTest {
 

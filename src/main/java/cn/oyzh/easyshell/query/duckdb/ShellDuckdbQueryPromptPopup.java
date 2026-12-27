@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.duckdb;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.fx.db.query.DBQueryPromptListView;
@@ -29,7 +30,7 @@ public class ShellDuckdbQueryPromptPopup extends ShellDBQueryPromptPopup<ShellDu
             try {
                 super.replaceText(editor, item.wrapContent());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

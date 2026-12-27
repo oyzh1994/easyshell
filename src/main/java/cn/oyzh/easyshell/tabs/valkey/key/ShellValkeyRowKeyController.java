@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.tabs.valkey.key;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.valkey.ShellValkeyKeyRowTableView;
@@ -125,7 +126,7 @@ public abstract class ShellValkeyRowKeyController<T extends ShellValkeyRowKeyTre
                 // 刷新内存占用
                 this.treeItem.flushMemoryUsage();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

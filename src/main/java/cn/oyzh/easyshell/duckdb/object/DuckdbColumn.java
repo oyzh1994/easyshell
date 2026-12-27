@@ -167,42 +167,92 @@ public class DuckdbColumn extends ShellDBColumnBase implements DBColumn, ObjectC
 
     private boolean sequenceCycle;
 
+    /**
+     * 获取Sequence开始。
+     *
+     * @return 处理结果。
+     */
     public String getSequenceStart() {
         return this.sequenceStart;
     }
 
+    /**
+     * 设置Sequence开始。
+     *
+     * @param sequenceStart sequence开始。
+     */
     public void setSequenceStart(String sequenceStart) {
         this.sequenceStart = sequenceStart;
     }
 
+    /**
+     * 获取SequenceIncrement。
+     *
+     * @return 处理结果。
+     */
     public String getSequenceIncrement() {
         return this.sequenceIncrement;
     }
 
+    /**
+     * 设置SequenceIncrement。
+     *
+     * @param sequenceIncrement 参数 sequenceIncrement。
+     */
     public void setSequenceIncrement(String sequenceIncrement) {
         this.sequenceIncrement = sequenceIncrement;
     }
 
+    /**
+     * 获取SequenceMin。
+     *
+     * @return 处理结果。
+     */
     public String getSequenceMin() {
         return this.sequenceMin;
     }
 
+    /**
+     * 设置SequenceMin。
+     *
+     * @param sequenceMin 参数 sequenceMin。
+     */
     public void setSequenceMin(String sequenceMin) {
         this.sequenceMin = sequenceMin;
     }
 
+    /**
+     * 获取SequenceMax。
+     *
+     * @return 处理结果。
+     */
     public String getSequenceMax() {
         return this.sequenceMax;
     }
 
+    /**
+     * 设置SequenceMax。
+     *
+     * @param sequenceMax 参数 sequenceMax。
+     */
     public void setSequenceMax(String sequenceMax) {
         this.sequenceMax = sequenceMax;
     }
 
+    /**
+     * 判断是否SequenceCycle。
+     *
+     * @return 判断结果。
+     */
     public boolean isSequenceCycle() {
         return this.sequenceCycle;
     }
 
+    /**
+     * 设置SequenceCycle。
+     *
+     * @param sequenceCycle 参数 sequenceCycle。
+     */
     public void setSequenceCycle(boolean sequenceCycle) {
         this.sequenceCycle = sequenceCycle;
     }

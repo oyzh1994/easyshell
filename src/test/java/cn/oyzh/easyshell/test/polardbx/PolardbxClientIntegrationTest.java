@@ -50,6 +50,8 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
  * PolarDB-X JDBC、元数据、SQL、记录与数据库对象集成测试
  *
  * @since 2026-10-09
+ *
+ * @author oyzh
  */
 public class PolardbxClientIntegrationTest {
 

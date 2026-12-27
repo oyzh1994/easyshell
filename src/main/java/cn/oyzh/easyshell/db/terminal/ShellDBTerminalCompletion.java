@@ -56,17 +56,11 @@ public final class ShellDBTerminalCompletion
         return new DBQueryPromptItem();
     }
 
-    /**
-     * 终端只借用词元解析与评分，不构建弹窗候选列表
-     */
     @Override
     public List<DBQueryPromptItem> initPrompts(DBSqlQueryToken token, float minCorr) {
         return List.of();
     }
 
-    /**
-     * 无 SQL 上下文时不给关键字额外加分，避免单个字母被 TRUE 之类的关键字抢走
-     */
     @Override
     protected double contextBoost(String context, DBSqlQueryPromptCategory category) {
         if (context == null) {

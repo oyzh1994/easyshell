@@ -24,6 +24,9 @@ import static org.junit.Assert.assertTrue;
  * <p>用户日志：保存函数时生成 {@code ... AS\nCREATE OR REPLACE FUNCTION ...}，
  * 达梦报「CREATE 附近语法分析出错」。根因是 {@code DBMS_METADATA} 对行尾 AS 版式的 DDL
  * 未能提取函数体，导致整条 CREATE 语句被当作函数体。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengFunctionBodyIntegrationTest {
 

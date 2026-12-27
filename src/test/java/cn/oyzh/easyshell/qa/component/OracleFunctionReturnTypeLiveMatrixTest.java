@@ -38,6 +38,9 @@ import static org.junit.Assert.assertTrue;
  * BIGINT/INT/JSON 等能通过 SQL DDL，却在 PL/SQL 例程签名里编译成 INVALID。
  * 当前源码已有 OracleRoutineParam.routineType 归一化，本矩阵逐类型逐版本验证，
  * 并覆盖「BIGINT 带 size」「JSON 返回」「BOOLEAN 参数」等边界。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class OracleFunctionReturnTypeLiveMatrixTest {

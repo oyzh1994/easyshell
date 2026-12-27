@@ -18,6 +18,12 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMSessionUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class LLMSessionUtilTest {
 
     private final List<Path> tempFiles = new ArrayList<>();

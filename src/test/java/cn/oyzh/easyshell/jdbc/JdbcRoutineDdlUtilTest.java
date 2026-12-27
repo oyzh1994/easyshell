@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 通用 JDBC 例程 DDL 合成工具测试。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcRoutineDdlUtilTest {
 

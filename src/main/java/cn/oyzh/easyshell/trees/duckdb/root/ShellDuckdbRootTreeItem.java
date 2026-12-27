@@ -61,47 +61,113 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         return client == null ? ShellDuckdbClient.DEFAULT_SCHEMA : client.schema();
     }
 
+    /**
+     * 执行 tabPane 操作。
+     *
+     * @return 处理结果。
+     */
     public ShellDuckdbTabPane tabPane() {
         return this.getTreeView().getTabPane();
     }
 
+    /**
+     * 执行 executeSql 操作。
+     *
+     * @param sql SQL。
+     * @return 处理结果。
+     */
     @SuppressWarnings("unchecked")
     public DBQueryResults<ShellDuckdbExecuteResult> executeSql(String sql) {
         return (DBQueryResults<ShellDuckdbExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
     }
 
+    /**
+     * 执行 executeSql 操作。
+     *
+     * @param schema 模式。
+     * @param sql SQL。
+     * @return 处理结果。
+     */
     public DBQueryResults<ShellDuckdbExecuteResult> executeSql(String schema, String sql) {
         return (DBQueryResults<ShellDuckdbExecuteResult>) this.client().executeSql(this.dbName(), schema, sql);
     }
 
+    /**
+     * 执行 executeSingleSql 操作。
+     *
+     * @param sql SQL。
+     * @return 处理结果。
+     */
     public ShellDuckdbExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
+    /**
+     * 执行 executeSingleSql 操作。
+     *
+     * @param schema 模式。
+     * @param sql SQL。
+     * @return 处理结果。
+     */
     public ShellDuckdbExecuteResult executeSingleSql(String schema, String sql) {
         return this.client().executeSingleSql(this.dbName(), schema, sql);
     }
 
+    /**
+     * 执行 explainSql 操作。
+     *
+     * @param sql SQL。
+     * @return 处理结果。
+     */
     public DBQueryResults<ShellDuckdbExecuteResult> explainSql(String sql) {
         return this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
+    /**
+     * 执行 explainSql 操作。
+     *
+     * @param schema 模式。
+     * @param sql SQL。
+     * @return 处理结果。
+     */
     public DBQueryResults<ShellDuckdbExecuteResult> explainSql(String schema, String sql) {
         return this.client().explainSql(this.dbName(), schema, sql);
     }
 
+    /**
+     * 加载Scopes。
+     *
+     * @return 处理结果。
+     */
     protected List<DuckdbSchema> loadScopes() {
         return this.client().selectSchemas();
     }
 
+    /**
+     * 加载作用域。
+     *
+     * @param name 名称。
+     * @return 处理结果。
+     */
     protected DuckdbSchema loadScope(String name) {
         return this.client().findSchema(name);
     }
 
+    /**
+     * 创建作用域节点。
+     *
+     * @param schema 模式。
+     * @return 处理结果。
+     */
     protected ShellDuckdbSchemaTreeItem createScopeNode(DuckdbSchema schema) {
         return new ShellDuckdbSchemaTreeItem(schema, this.getTreeView());
     }
 
+    /**
+     * 执行 showAddScope 操作。
+     *
+     * @return 处理结果。
+     */
     protected String showAddScope() {
         return ShellDuckdbViewFactory.addSchema(this);
     }
@@ -136,6 +202,9 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         super.clearChild();
     }
 
+    /**
+     * 添加作用域。
+     */
     protected void addScope() {
         String name = this.showAddScope();
         if (StringUtil.isNotBlank(name)) {
@@ -143,6 +212,11 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 添加作用域节点。
+     *
+     * @param name 名称。
+     */
     public void addScopeNode(String name) {
         DuckdbSchema scope = this.loadScope(name);
         if (scope != null) {
@@ -153,6 +227,12 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 执行 schemaItem 操作。
+     *
+     * @param schema 模式。
+     * @return 处理结果。
+     */
     public ShellDuckdbSchemaTreeItem schemaItem(String schema) {
         String name = StringUtil.isBlank(schema) ? this.schema() : schema;
         for (TreeItem<?> child : this.unfilteredChildren()) {
@@ -163,6 +243,11 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         return null;
     }
 
+    /**
+     * 添加表。
+     *
+     * @param tableName 表名称。
+     */
     public void addTable(String tableName) {
         ShellDuckdbSchemaTreeItem item = this.schemaItem(null);
         if (item != null && StringUtil.isNotBlank(tableName)) {
@@ -170,6 +255,11 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 添加视图。
+     *
+     * @param viewName 视图名称。
+     */
     public void addView(String viewName) {
         ShellDuckdbSchemaTreeItem item = this.schemaItem(null);
         if (item != null && StringUtil.isNotBlank(viewName)) {
@@ -177,6 +267,9 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 执行 refreshTableCount 操作。
+     */
     public void refreshTableCount() {
         ShellDuckdbSchemaTreeItem item = this.schemaItem(null);
         if (item != null) {
@@ -184,6 +277,9 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 执行 refreshViewCount 操作。
+     */
     public void refreshViewCount() {
         ShellDuckdbSchemaTreeItem item = this.schemaItem(null);
         if (item != null) {
@@ -191,6 +287,11 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 执行 upsertQuery 操作。
+     *
+     * @param query 参数 query。
+     */
     public void upsertQuery(ShellQuery query) {
         ShellDuckdbSchemaTreeItem item = this.schemaItem(query == null ? null : query.getSchema());
         if (item != null) {
@@ -198,6 +299,11 @@ public class ShellDuckdbRootTreeItem extends ShellDuckdbTreeItem<ShellDBRootTree
         }
     }
 
+    /**
+     * 移除Query。
+     *
+     * @param query 参数 query。
+     */
     public void removeQuery(ShellQuery query) {
         ShellDuckdbSchemaTreeItem item = this.schemaItem(query == null ? null : query.getSchema());
         if (item != null) {

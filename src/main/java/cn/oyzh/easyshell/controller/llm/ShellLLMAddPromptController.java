@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMAddPrompt.fxml"
 )
+/**
+ * LLM Add Prompt 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class ShellLLMAddPromptController extends StageController {
 
     @FXML

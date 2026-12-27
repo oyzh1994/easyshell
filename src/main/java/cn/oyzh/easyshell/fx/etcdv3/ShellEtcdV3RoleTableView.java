@@ -40,22 +40,47 @@ public class ShellEtcdV3RoleTableView extends FXTableView<ShellEtcdV3Role> {
      */
     private Runnable onRefresh;
 
+    /**
+     * 判断是否Readonly。
+     *
+     * @return 判断结果。
+     */
     public boolean isReadonly() {
         return readonly;
     }
 
+    /**
+     * 设置Readonly。
+     *
+     * @param readonly 参数 readonly。
+     */
     public void setReadonly(boolean readonly) {
         this.readonly = readonly;
     }
 
+    /**
+     * 设置OnAdd。
+     *
+     * @param onAdd 参数 onAdd。
+     */
     public void setOnAdd(Runnable onAdd) {
         this.onAdd = onAdd;
     }
 
+    /**
+     * 设置OnDelete。
+     *
+     * @param onDelete 参数 onDelete。
+     */
     public void setOnDelete(Consumer<ShellEtcdV3Role> onDelete) {
         this.onDelete = onDelete;
     }
 
+    /**
+     * 设置OnRefresh。
+     *
+     * @param onRefresh 参数 onRefresh。
+     */
     public void setOnRefresh(Runnable onRefresh) {
         this.onRefresh = onRefresh;
     }

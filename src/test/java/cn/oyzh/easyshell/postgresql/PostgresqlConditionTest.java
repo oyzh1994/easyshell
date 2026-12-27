@@ -24,6 +24,12 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * PostgresqlConditionTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-12
+ */
 public class PostgresqlConditionTest {
 
     /**

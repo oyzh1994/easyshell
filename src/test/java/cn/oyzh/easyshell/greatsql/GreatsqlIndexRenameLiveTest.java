@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
  * <p>索引树里的索引对象只带名称与表名，库/模式字段是空的。删除索引会按对象
  * 自身的库拼 SQL，缺库时曾生成 {@code DROP INDEX `idx` ON null.`t1`} 而报语法错误。
  * 这里验证补齐作用域后能正常重命名，并验证创建失败时原索引不会被删掉。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlIndexRenameLiveTest {
 

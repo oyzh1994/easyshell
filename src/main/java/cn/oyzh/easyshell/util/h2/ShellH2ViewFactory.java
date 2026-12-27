@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.h2;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
@@ -17,6 +18,8 @@ import cn.oyzh.fx.plus.window.StageManager;
  * H2 页面工厂。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class ShellH2ViewFactory {
 
@@ -184,7 +187,7 @@ public final class ShellH2ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -204,7 +207,7 @@ public final class ShellH2ViewFactory {
             adapter.setProp("connectItem", connectItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

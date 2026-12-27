@@ -11,6 +11,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * LLMAskUserRequest 单元测试：应答、去重、超时与结果格式化。
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class LLMAskUserRequestTest {
 

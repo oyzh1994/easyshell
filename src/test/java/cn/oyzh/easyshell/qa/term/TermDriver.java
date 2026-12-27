@@ -130,9 +130,6 @@ public interface TermDriver extends AutoCloseable {
         return false;
     }
 
-    /**
-     * 关闭资源（协议适配器默认无资源）。
-     */
     @Override
     default void close() {
         // 默认无资源

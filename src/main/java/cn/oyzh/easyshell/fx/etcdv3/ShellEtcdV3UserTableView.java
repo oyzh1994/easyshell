@@ -48,26 +48,56 @@ public class ShellEtcdV3UserTableView extends FXTableView<ShellEtcdV3User> {
      */
     private Consumer<ShellEtcdV3User> onDelete;
 
+    /**
+     * 判断是否Readonly。
+     *
+     * @return 判断结果。
+     */
     public boolean isReadonly() {
         return readonly;
     }
 
+    /**
+     * 设置Readonly。
+     *
+     * @param readonly 参数 readonly。
+     */
     public void setReadonly(boolean readonly) {
         this.readonly = readonly;
     }
 
+    /**
+     * 设置OnAdd。
+     *
+     * @param onAdd 参数 onAdd。
+     */
     public void setOnAdd(Runnable onAdd) {
         this.onAdd = onAdd;
     }
 
+    /**
+     * 设置OnRoles。
+     *
+     * @param onRoles 参数 onRoles。
+     */
     public void setOnRoles(Consumer<ShellEtcdV3User> onRoles) {
         this.onRoles = onRoles;
     }
 
+    /**
+     * 设置On密码。
+     *
+     * @param onPassword on密码。
+     */
     public void setOnPassword(Consumer<ShellEtcdV3User> onPassword) {
         this.onPassword = onPassword;
     }
 
+    /**
+     * 设置OnDelete。
+     *
+     * @param onDelete 参数 onDelete。
+     */
     public void setOnDelete(Consumer<ShellEtcdV3User> onDelete) {
         this.onDelete = onDelete;
     }

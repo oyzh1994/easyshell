@@ -8,6 +8,7 @@ import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.SftpATTRS;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.util.Date;
 
@@ -273,7 +274,7 @@ public class ShellSFTPFile implements ShellFile {
         if (fileName.startsWith("/")) {
             return fileName;
         }
-        return ShellFileUtil.concat(this.parentPath, fileName);
+        return FileNameUtil.concat(this.parentPath, fileName);
     }
 
     private StringProperty permissionsProperty;

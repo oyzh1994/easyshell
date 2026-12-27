@@ -25,6 +25,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 覆盖 MySQL（SHOW CREATE）、PostgreSQL/KingbaseES/openGauss（pg_get_functiondef）：
  * 列表查询不生成 DDL，信息页 full 查询回填 createDefinition。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcRoutineDdlLiveTest {
 

@@ -23,6 +23,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "docker/shellDockerVersion.fxml"
 )
+/**
+ * Docker Version 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-16
+ */
 public class ShellDockerVersionController extends StageController {
 
     /**

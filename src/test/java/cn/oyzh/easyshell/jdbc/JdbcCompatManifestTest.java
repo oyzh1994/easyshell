@@ -17,6 +17,9 @@ import static org.junit.Assert.assertTrue;
  * 通用 JDBC 兼容驱动清单测试（不需要真实数据库）。
  *
  * <p>校验新增的兼容驱动模板、默认 URL、类型过滤与 URL 匹配规则。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-17
  */
 public class JdbcCompatManifestTest {
 

@@ -72,6 +72,8 @@ import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
  * 并在 11g 与 23c 两个真实实例上各跑一遍。</p>
  *
  * @since 2026-12-05
+ *
+ * @author oyzh
  */
 @RunWith(Parameterized.class)
 public class OracleClientContractIntegrationTest {

@@ -19,6 +19,12 @@ import javafx.stage.WindowEvent;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "db/shellDBPageSettingPopup.fxml"
 )
+/**
+ * DB Page Setting Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-09-04
+ */
 public class ShellDBPageSettingPopupController extends PopupController {
 
     /**

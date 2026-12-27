@@ -201,14 +201,6 @@ public final class ManagedModuleClassLoader extends ClassLoader implements Close
         }
     }
 
-    /**
-     * 加载类：自有包与驱动 jar 中存在的类由本加载器定义，其余父优先。
-     *
-     * @param name    类名
-     * @param resolve 是否链接
-     * @return 类对象
-     * @throws ClassNotFoundException 类不存在或模块已关闭
-     */
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
         synchronized (this.getClassLoadingLock(name)) {
@@ -354,12 +346,6 @@ public final class ManagedModuleClassLoader extends ClassLoader implements Close
         }
     }
 
-    /**
-     * 查找驱动 jar 中的资源。
-     *
-     * @param name 资源路径
-     * @return 资源 URL，不存在返回 null
-     */
     @Override
     protected URL findResource(String name) {
         if (this.libraryLoader != null) {
@@ -368,13 +354,6 @@ public final class ManagedModuleClassLoader extends ClassLoader implements Close
         return null;
     }
 
-    /**
-     * 查找驱动 jar 中的全部同名资源。
-     *
-     * @param name 资源路径
-     * @return 资源枚举
-     * @throws IOException 查找失败
-     */
     @Override
     protected Enumeration<URL> findResources(String name) throws IOException {
         if (this.libraryLoader != null) {
@@ -383,11 +362,6 @@ public final class ManagedModuleClassLoader extends ClassLoader implements Close
         return Collections.emptyEnumeration();
     }
 
-    /**
-     * 关闭加载器：执行清理动作并释放驱动 jar 句柄，重复调用无副作用。
-     *
-     * @throws IOException 关闭失败
-     */
     @Override
     public void close() throws IOException {
         if (!this.closed.compareAndSet(false, true)) {

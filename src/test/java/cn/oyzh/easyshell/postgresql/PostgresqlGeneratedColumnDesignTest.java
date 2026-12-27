@@ -31,6 +31,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
  * <p>
  * 对齐 MySQL/MariaDB/SQLite/DB2 等方言：设计页必须能编辑普通列与生成列，
  * 且建表/改表语句要输出 {@code GENERATED ALWAYS AS (...) STORED|VIRTUAL}，不能把生成表达式当 DEFAULT。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class PostgresqlGeneratedColumnDesignTest {
 

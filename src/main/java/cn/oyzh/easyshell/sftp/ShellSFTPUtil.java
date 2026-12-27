@@ -226,7 +226,7 @@ public class ShellSFTPUtil {
                 return home + filePath.substring(1);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // ~user形式无法确定目标用户的目录，保持原样
         return filePath;

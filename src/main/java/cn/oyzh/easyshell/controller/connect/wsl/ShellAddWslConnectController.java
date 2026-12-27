@@ -24,6 +24,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/wsl/shellAddWslConnect.fxml"
 )
+/**
+ * Wsl 新增连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-23
+ */
 public class ShellAddWslConnectController extends ShellWslConnectController {
 
     /**

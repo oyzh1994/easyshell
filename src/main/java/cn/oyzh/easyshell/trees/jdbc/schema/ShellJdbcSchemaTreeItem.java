@@ -29,6 +29,7 @@ import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,11 +97,6 @@ public class ShellJdbcSchemaTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBS
         return super.dbName();
     }
 
-    /**
-     * 数据工作流作用域：分层驱动返回「库.模式」，仅模式驱动的驱动返回模式名。
-     *
-     * @return 作用域名称
-     */
     @Override
     public String dataScope() {
         ShellJdbcClient client = this.client();
@@ -168,8 +164,8 @@ public class ShellJdbcSchemaTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBS
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.refreshData(this::reloadChild));
         items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.runSqlFile(() -> cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory.runSqlFile(
-                this.client(), cn.oyzh.easyshell.jdbc.ShellJdbcHelper.scopeName(this.dbName(), this.schema()))));
+        items.add(MenuItemHelper.runSqlFile(() -> ShellJdbcViewFactory.runSqlFile(
+                this.client(), ShellJdbcHelper.scopeName(this.dbName(), this.schema()))));
         ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
                 this.getDialect(), this.dbName(), this.schema()));
         return items;

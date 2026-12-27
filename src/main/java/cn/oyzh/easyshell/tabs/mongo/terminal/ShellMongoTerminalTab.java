@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mongo.terminal;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.fx.plus.gui.svg.glyph.TerminalSVGGlyph;
@@ -65,7 +66,7 @@ public class ShellMongoTerminalTab extends RichTab {
             }
             this.flushTitle();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

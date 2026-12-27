@@ -122,7 +122,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             // 设置默认异常捕捉器
             Thread.setDefaultUncaughtExceptionHandler((t, ex) -> {
                 if (!ExceptionUtil.hasMessage(ex, "isImageAutoSize")) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     JulLog.error("thread:{} caught error:{}", t.getName(), ex.getMessage(), ex);
                 }
             });
@@ -135,7 +135,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             // 预处理prism
             FXUtil.preparePrism();
             if (JulLog.isInfoEnabled()) {
-                JulLog.info("程序启动中...");
+                JulLog.info("Application starting...");
             }
             if (OSUtil.isWindows()) {
                 FXConst.appIcon(ShellConst.ICON_32_PATH);
@@ -150,7 +150,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             EventFactory.defaultEventConfig(FXEventConfig.DEFAULT);
             launch(EasyShellApp.class, args);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("main error", ex);
         } finally {
             releaseInstanceLock();
@@ -219,7 +219,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             // 调用父类
             super.init();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("main error", ex);
         }
     }

@@ -319,7 +319,7 @@ public class ShellSSHSFTPFileTableView extends ShellSFTPFileTableView {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 for (ShellSFTPFile f1 : this.tempFiles) {
-                    String fName = ShellFileUtil.concat(this.getLocation(), f1.getFileName());
+                    String fName = FileNameUtil.concat(this.getLocation(), f1.getFileName());
                     String dst = f1.isDirectory() ? this.getLocation() : fName;
                     // 判断文件是否存在
                     if (this.client.exist(fName) && !MessageBox.confirm("[" + fName + "] " + ShellI18nHelper.fileTip4(), this.getWindow())) {
@@ -357,7 +357,7 @@ public class ShellSSHSFTPFileTableView extends ShellSFTPFileTableView {
         StageAdapter adapter = ShellViewFactory.filePkgUpload(this.getLocation(), files, this.client);
         if (adapter != null && adapter.hasProp("compressFile")) {
             File compressFile = adapter.getProp("compressFile");
-            String remoteFile = ShellFileUtil.concat(dest, compressFile.getName());
+            String remoteFile = FileNameUtil.concat(dest, compressFile.getName());
             this.uploadFile(compressFile, aBoolean -> {
                 if (aBoolean) {
                     try {

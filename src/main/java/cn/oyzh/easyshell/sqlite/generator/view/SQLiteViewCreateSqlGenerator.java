@@ -20,11 +20,6 @@ public class SQLiteViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.SQLITE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         this.sqlBuilder.append(createView(param.getViewName(), param.getView().getDefinition()));

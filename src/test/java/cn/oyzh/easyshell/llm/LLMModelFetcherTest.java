@@ -12,6 +12,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMModelFetcherTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public class LLMModelFetcherTest {
 
     /**

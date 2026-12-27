@@ -166,6 +166,11 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return manager;
     }
 
+    /**
+     * 创建连接管理器。
+     *
+     * @return 处理结果。
+     */
     protected ShellDuckdbConnManager createConnManager() {
         return new ShellDuckdbConnManager();
     }
@@ -266,19 +271,40 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
 
     // ===== 标识符与作用域 =====
 
+    /**
+     * 获取作用域名称。
+     *
+     * @return 处理结果。
+     */
     public String scopeName() {
         String name = this.shellConnect.getName();
         return StringUtil.isBlank(name) ? DEFAULT_DB_NAME : name;
     }
 
+    /**
+     * 执行 currentCatalog 操作。
+     *
+     * @return 处理结果。
+     */
     public String currentCatalog() {
         return ShellDuckdbHelper.databaseName(ShellDuckdbHelper.filePath(this.shellConnect));
     }
 
+    /**
+     * 执行 defaultDatabaseName 操作。
+     *
+     * @return 处理结果。
+     */
     public String defaultDatabaseName() {
         return this.currentCatalog();
     }
 
+    /**
+     * 执行 defaultSchema 操作。
+     *
+     * @param database 数据库。
+     * @return 处理结果。
+     */
     public String defaultSchema(String database) {
         return DEFAULT_SCHEMA;
     }
@@ -303,6 +329,12 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return StringUtil.isBlank(recorded) ? DEFAULT_SCHEMA : recorded;
     }
 
+    /**
+     * 执行 schemaName 操作。
+     *
+     * @param scope 作用域。
+     * @return 处理结果。
+     */
     public String schemaName(String scope) {
         return this.schemaName(null, scope);
     }
@@ -317,10 +349,22 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         param.setSchema(this.schemaName(database, schema));
     }
 
+    /**
+     * 获取作用域对应的目录名称。
+     *
+     * @param param 参数。
+     * @return 处理结果。
+     */
     protected String scopeCatalog(DBScope param) {
         return this.currentCatalog();
     }
 
+    /**
+     * 获取作用域对应的模式名称。
+     *
+     * @param param 参数。
+     * @return 处理结果。
+     */
     protected String scopeSchema(DBScope param) {
         return this.schemaName(param.getDbName(), param.getSchema());
     }
@@ -363,6 +407,12 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         }
     }
 
+    /**
+     * 构造不支持操作的异常。
+     *
+     * @param operation 操作类型。
+     * @return 处理结果。
+     */
     protected ShellException unsupported(String operation) {
         return new ShellException("DuckDB does not support " + operation);
     }
@@ -379,13 +429,21 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return Collections.singletonList(this.currentCatalog());
     }
 
-
-
+    /**
+     * 执行 schema 操作。
+     *
+     * @return 处理结果。
+     */
     public String schema() {
         String schema = this.getConnManager().recordedSchema();
         return StringUtil.isBlank(schema) ? DEFAULT_SCHEMA : schema;
     }
 
+    /**
+     * 查询模式列表。
+     *
+     * @return 处理结果。
+     */
     public List<DuckdbSchema> selectSchemas() {
         List<DuckdbSchema> schemas = new ArrayList<>();
         for (DBSchema schema : this.selectSchemas(this.currentCatalog())) {
@@ -396,6 +454,12 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return schemas;
     }
 
+    /**
+     * 查找模式。
+     *
+     * @param name 名称。
+     * @return 处理结果。
+     */
     public DuckdbSchema findSchema(String name) {
         if (StringUtil.isBlank(name)) {
             return null;
@@ -413,6 +477,12 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return this.existSchema(schema);
     }
 
+    /**
+     * 判断模式是否存在。
+     *
+     * @param name 名称。
+     * @return 判断结果。
+     */
     public boolean existSchema(String name) {
         return this.findSchema(name) != null;
     }
@@ -477,7 +547,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         if (StringUtil.isBlank(original) || StringUtil.equalsIgnoreCase(original, schema.getName())) {
             return true;
         }
-        throw new ShellException("DuckDB 不支持重命名模式，请新建模式后迁移对象");
+        throw new ShellException("DuckDB does not support renaming schemas; create a new schema and migrate objects instead");
     }
 
     // ===== 表元数据 =====
@@ -2202,7 +2272,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         } catch (Exception ex) {
             String message = ex.getMessage() == null ? "" : ex.getMessage();
             if ((message.toLowerCase(Locale.ROOT).contains("foreign key constraint") || message.toLowerCase(Locale.ROOT).contains("main key table"))) {
-                throw new ShellException("DuckDB 表 " + originalName + " 被其他表的外键引用，无法重建；请先删除引用它的外键", ex);
+                throw new ShellException("DuckDB table " + originalName + " is referenced by a foreign key from another table and cannot be rebuilt; drop the referencing foreign key first", ex);
             }
             throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
         }
@@ -2525,8 +2595,8 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
                 this.executeSqlSimple(null, schema, "DROP TABLE " + batchTable);
             }
             if (this.selectCountLong(schema, stagingName) > 0) {
-                throw new ShellException("DuckDB 表 " + tableName
-                        + " 的自引用外键数据存在循环引用或无法按依赖顺序写入的行，重建未完成");
+                throw new ShellException("DuckDB table " + tableName
+                        + " has self-referencing foreign key data with cyclic references or rows that cannot be written in dependency order; rebuild did not complete");
             }
         } finally {
             try {
@@ -2562,15 +2632,28 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
     private void throwRebuildException(String originalName, Exception ex) {
         String message = ex.getMessage() == null ? "" : ex.getMessage();
         if ((message.toLowerCase(Locale.ROOT).contains("foreign key constraint") || message.toLowerCase(Locale.ROOT).contains("main key table"))) {
-            throw new ShellException("DuckDB 表 " + originalName + " 被其他表的外键引用，无法重建；请先删除引用它的外键", ex);
+            throw new ShellException("DuckDB table " + originalName + " is referenced by a foreign key from another table and cannot be rebuilt; drop the referencing foreign key first", ex);
         }
         throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
     }
 
+    /**
+     * 执行 dependentViewNames 操作。
+     *
+     * @param tableName 表名称。
+     * @return 处理结果。
+     */
     public List<String> dependentViewNames(String tableName) {
         return this.dependentViewNames(this.schemaName(null, null), tableName);
     }
 
+    /**
+     * 执行 dependentViewNames 操作。
+     *
+     * @param schema 模式。
+     * @param tableName 表名称。
+     * @return 处理结果。
+     */
     public List<String> dependentViewNames(String schema, String tableName) {
         schema = this.schemaName(null, schema);
         List<String> names = new ArrayList<>();
@@ -2803,7 +2886,7 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         } catch (Exception ex) {
             String message = ex.getMessage() == null ? "" : ex.getMessage();
             if ((message.toLowerCase(Locale.ROOT).contains("foreign key constraint") || message.toLowerCase(Locale.ROOT).contains("main key table"))) {
-                throw new ShellException("DuckDB 表 " + name + " 被其他表的外键引用，无法删除；请先删除引用它的外键", ex);
+                throw new ShellException("DuckDB table " + name + " is referenced by a foreign key from another table and cannot be dropped; drop the referencing foreign key first", ex);
             }
             throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
         }
@@ -3503,14 +3586,6 @@ public class ShellDuckdbClient implements ShellBaseClient, DBClient, ShellTrigge
         return false;
     }
 
-    /**
-     * DuckDB 2.0.0 开始支持触发器。
-     * <p>
-     * {@code SELECT version()} 通常返回 {@code v2.0.1}，这里只提取数字版本号，
-     * 避免开发版后缀导致解析失败；版本查询失败时按不支持处理，不阻断界面初始化。
-     *
-     * @return 当前引擎是否具备触发器能力
-     */
     @Override
     public boolean isSupportTriggerFeature() {
         try {

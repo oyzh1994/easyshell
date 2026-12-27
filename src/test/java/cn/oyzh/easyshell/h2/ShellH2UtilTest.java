@@ -20,6 +20,8 @@ import java.util.Properties;
  * H2 工具与连接配置测试。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class ShellH2UtilTest {
 

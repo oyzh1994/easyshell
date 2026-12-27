@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.tabs.zk.node;
 
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
@@ -168,7 +169,7 @@ public class ShellZKNodeDataTabController extends SubTabController {
                 this.nodeData.forgetHistory();
                 this.dataSave.disable();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -254,7 +255,7 @@ public class ShellZKNodeDataTabController extends SubTabController {
             adapter.setProp("nodeData", this.nodeData.getTextTrim());
             adapter.showPopup((Node) event.getSource());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

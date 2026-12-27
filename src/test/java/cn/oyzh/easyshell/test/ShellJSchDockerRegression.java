@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerCommit;
@@ -19,6 +20,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * ShellJSchDockerRegression 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public final class ShellJSchDockerRegression {
 
     private static final String LOCAL_IMAGE = "easyshell-jsch-test:local";
@@ -42,7 +49,7 @@ public final class ShellJSchDockerRegression {
             System.out.println("JSch Docker regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

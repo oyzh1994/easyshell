@@ -60,6 +60,8 @@ import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
  * 不直接调用方言处理器，避免页面适配层的参数转换缺陷被绕过。</p>
  *
  * @since 2026-12-05
+ *
+ * @author oyzh
  */
 public class SqliteDataWorkflowUiIntegrationTest {
 

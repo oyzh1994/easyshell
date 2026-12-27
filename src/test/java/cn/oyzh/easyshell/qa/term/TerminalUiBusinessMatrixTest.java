@@ -28,6 +28,8 @@ import static org.junit.Assert.assertFalse;
  * OpenSSH regress（TERM 协商、命令引用）与主流 shell 提示符形态。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class TerminalUiBusinessMatrixTest {
 

@@ -45,24 +45,11 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
-    /**
-     * 获取视图字段列表。
-     * <p>
-     * TiDB 简单视图的编辑映射依赖视图定义与字段信息，记录页参数必须使用
-     * 应用映射后的视图字段，确保虚拟列/生成列标记为只读。
-     *
-     * @return 视图字段列表
-     */
     @Override
     public DBColumns<TidbColumn> columns() {
         return this.viewColumns();
     }
 
-    /**
-     * 加载视图字段并解析简单视图到基表的更新映射。
-     *
-     * @return 视图字段列表
-     */
     @Override
     public DBColumns<TidbColumn> viewColumns() {
         DBColumns<TidbColumn> columns = DBColumns.of(super.columns());
@@ -76,14 +63,6 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         return columns;
     }
 
-    /**
-     * 视图是否可编辑。
-     * <p>
-     * TiDB 服务端将普通视图统一报告为不可更新，需要先按视图定义解析出
-     * 简单单表映射后再判断可编辑性。
-     *
-     * @return 是否可编辑
-     */
     @Override
     public boolean isUpdatable() {
         if (this.value().getUpdateMapping() == null) {
@@ -92,37 +71,16 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         return super.isUpdatable();
     }
 
-    /**
-     * 记录写入的目标基表名。
-     *
-     * @return 基表名
-     */
     @Override
     protected String recordTableName() {
         return this.requireUpdateMapping().getTableName();
     }
 
-    /**
-     * 记录查询是否只读。
-     *
-     * @return 只读返回 true
-     */
     @Override
     protected boolean recordReadonly() {
         return !this.isUpdatable();
     }
 
-    /**
-     * 分页查询视图记录。
-     * <p>
-     * 读取仍直接查视图本身，保留视图别名列与过滤条件；只有写入操作映射到基表。
-     *
-     * @param pageNo  页码
-     * @param limit   每页大小
-     * @param filters 过滤条件
-     * @param columns 视图字段
-     * @return 分页结果
-     */
     @Override
     public Paging<? extends DBRecord> recordPage(long pageNo, long limit,
                                                  List<? extends DBRecordFilter> filters,
@@ -143,12 +101,6 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         return paging;
     }
 
-    /**
-     * 查询单条视图记录。
-     *
-     * @param primaryKey 视图主键
-     * @return 视图记录
-     */
     @Override
     public DBRecord selectRecord(DBRecordPrimaryKey<?> primaryKey) {
         DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
@@ -159,15 +111,6 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         return this.client().selectRecord(param);
     }
 
-    /**
-     * 新增视图记录，写入映射后的基表。
-     * <p>
-     * 插入后把基表自增主键返回值回填到视图主键，记录页刷新单行时可按新主键定位。
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 视图主键
-     * @return 受影响行数
-     */
     @Override
     public long insertRecord(DBRecordData recordData, DBRecordPrimaryKey<?> primaryKey) {
         TidbViewUpdateMapping mapping = this.requireUpdateMapping();
@@ -186,12 +129,6 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         return result;
     }
 
-    /**
-     * 主键映射。
-     *
-     * @param primaryKey 视图主键
-     * @return 基表主键
-     */
     @Override
     protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
         if (primaryKey instanceof TidbRecordPrimaryKey key) {
@@ -200,12 +137,6 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
         return primaryKey;
     }
 
-    /**
-     * 记录数据映射。
-     *
-     * @param recordData 视图记录
-     * @return 基表记录
-     */
     @Override
     protected DBRecordData mapRecordData(DBRecordData recordData) {
         return this.mapRecordData(recordData, this.requireUpdateMapping());
@@ -310,11 +241,6 @@ public class ShellTidbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIt
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellTidbDatabaseTreeItem dbItem() {
         return (ShellTidbDatabaseTreeItem) this.parent().parent();

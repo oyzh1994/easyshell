@@ -49,6 +49,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite 查询提示弹窗 UI 与 MySQL、达梦的像素级一致性测试。
  *
  * @since 2026-11-04
+ *
+ * @author oyzh
  */
 public class ShellSqliteQueryPromptUiParityTest {
 

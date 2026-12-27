@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "redis/row/shellRedisSetMemberAdd.fxml"
 )
+/**
+ * Redis Set Member Add 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisSetMemberAddController extends StageController {
 
     /**

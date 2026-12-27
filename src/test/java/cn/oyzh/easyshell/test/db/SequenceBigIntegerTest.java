@@ -28,6 +28,12 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 import cn.oyzh.fx.db.generator.DBSequenceCreateSqlGenerator;
 
+/**
+ * SequenceBigIntegerTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-18
+ */
 public class SequenceBigIntegerTest {
 
     private static final BigInteger MIN_VAL = new BigInteger("-99999999999999999999999999999");

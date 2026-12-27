@@ -70,16 +70,6 @@ public class ShellTelnetTtyConnector extends TtyStreamConnector {
         return len;
     }
 
-    /**
-     * 写入终端数据，将孤立回车补全为 CRLF。
-     *
-     * <p>Commons Net 的 {@code TelnetOutputStream} 对以 {@code \r} 结尾的数据会延迟到下次写入时
-     * 才补发 {@code \n}；若期间夹杂 Telnet 选项协商命令，服务端会把延迟的 {@code \n} 误判为
-     * 单独换行，导致登录脚本发送的用户名/密码被多出一个空行而认证失败。</p>
-     *
-     * @param str 写入内容
-     * @throws IOException IO 异常
-     */
     @Override
     public void write(String str) throws IOException {
         if (str == null || str.indexOf('\r') < 0) {

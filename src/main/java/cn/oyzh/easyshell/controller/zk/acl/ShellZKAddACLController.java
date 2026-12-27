@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.zk.acl;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
@@ -53,6 +54,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "zk/acl/shellZKAddACL.fxml"
 )
+/**
+ * ZK Add ACL 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-05
+ */
 public class ShellZKAddACLController extends StageController {
 
     /**
@@ -239,7 +246,7 @@ public class ShellZKAddACLController extends StageController {
                 this.addIPACL2();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

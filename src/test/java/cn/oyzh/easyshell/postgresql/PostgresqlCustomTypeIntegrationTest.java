@@ -29,6 +29,9 @@ import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * PostgreSQL 自定义类型转储集成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-25
  */
 public class PostgresqlCustomTypeIntegrationTest {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.terminal;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.tabs.ShellSnippetAdapter;
 import cn.oyzh.easyshell.terminal.ShellProcessTermWidget;
@@ -58,7 +59,7 @@ public class ShellTerminalTabController extends ShellBaseTabController implement
         try {
             this.initWidget();
         } catch (IOException ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

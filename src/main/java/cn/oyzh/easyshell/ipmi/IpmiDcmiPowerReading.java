@@ -122,30 +122,65 @@ public class IpmiDcmiPowerReading {
         return (this.state & 0x40) != 0;
     }
 
+    /**
+     * 获取当前Power。
+     *
+     * @return 处理结果。
+     */
     public int getCurrentPower() {
         return this.currentPower;
     }
 
+    /**
+     * 获取MinimumPower。
+     *
+     * @return 处理结果。
+     */
     public int getMinimumPower() {
         return this.minimumPower;
     }
 
+    /**
+     * 获取MaximumPower。
+     *
+     * @return 处理结果。
+     */
     public int getMaximumPower() {
         return this.maximumPower;
     }
 
+    /**
+     * 获取AveragePower。
+     *
+     * @return 处理结果。
+     */
     public int getAveragePower() {
         return this.averagePower;
     }
 
+    /**
+     * 获取Timestamp。
+     *
+     * @return 处理结果。
+     */
     public long getTimestamp() {
         return this.timestamp;
     }
 
+    /**
+     * 获取SamplePeriodMs。
+     *
+     * @return 处理结果。
+     */
     public long getSamplePeriodMs() {
         return this.samplePeriodMs;
     }
 
+    /**
+     * 获取状态。
+     *
+     * @return 处理结果。
+     */
     public int getState() {
         return this.state;
     }

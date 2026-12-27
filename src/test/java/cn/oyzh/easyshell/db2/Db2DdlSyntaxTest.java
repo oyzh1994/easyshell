@@ -52,6 +52,8 @@ import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
  * 校验生成的语句符合 DB2 LUW 语法，不包含 Oracle 专有写法。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class Db2DdlSyntaxTest {
 

@@ -17,11 +17,6 @@ public class OpenGaussSequenceCreateSqlGenerator extends DBSequenceCreateSqlGene
         super(DBDialect.OPENGAUSS);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         OpenGaussSequence sequence = (OpenGaussSequence) param.getSequence();

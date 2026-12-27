@@ -12,6 +12,8 @@ import java.util.Locale;
  * SQLite 表名可搜索选择框。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteTableSelectTextField extends SelectTextFiled<String> {
 

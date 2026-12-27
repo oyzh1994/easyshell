@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * OceanBase 索引重建与外键依赖顺序测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class OceanbaseIndexForeignKeyDdlTest {
 

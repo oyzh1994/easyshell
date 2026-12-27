@@ -212,6 +212,11 @@ public class ShellVNCClient implements ShellBaseClient {
         return state1 != ProtocolState.SECURITY_FAILED;
     }
 
+    /**
+     * 获取Protocol状态。
+     *
+     * @return 处理结果。
+     */
     public ProtocolState getProtocolState() {
         if (this.renderProtocol instanceof VncRenderService service) {
             // 2.x 移除了 getProtocolState()，改用只读属性
@@ -220,6 +225,11 @@ public class ShellVNCClient implements ShellBaseClient {
         return null;
     }
 
+    /**
+     * 设置RenderProtocol。
+     *
+     * @param renderProtocol 参数 renderProtocol。
+     */
     public void setRenderProtocol(RenderProtocol renderProtocol) {
         this.renderProtocol = renderProtocol;
     }

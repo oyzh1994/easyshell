@@ -17,11 +17,6 @@ public class Db2ProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerato
         super(DBDialect.DB2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         Db2Procedure procedure = (Db2Procedure) param.getProcedure();

@@ -64,6 +64,12 @@ public final class ShellJdbcHelper {
         return StringUtil.isBlank(database) ? ShellI18nHelper.jdbcDefaultDatabase() : database;
     }
 
+    /**
+     * 执行 url 操作。
+     *
+     * @param connect 参数 connect。
+     * @return 处理结果。
+     */
     public static String url(ShellConnect connect) {
         if (connect == null) {
             return null;

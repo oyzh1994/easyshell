@@ -6,6 +6,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * OracleTimestampSqlLiteralTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-25
+ */
 public class OracleTimestampSqlLiteralTest {
 
     /**

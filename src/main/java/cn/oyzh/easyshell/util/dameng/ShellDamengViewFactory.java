@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.dameng;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -99,7 +100,7 @@ public class ShellDamengViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -118,7 +119,7 @@ public class ShellDamengViewFactory {
             adapter.setProp("connectItem", connectItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

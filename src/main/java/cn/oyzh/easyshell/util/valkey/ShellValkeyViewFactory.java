@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.valkey;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.valkey.data.ShellValkeyDataExportController;
 import cn.oyzh.easyshell.controller.valkey.data.ShellValkeyDataImportController;
 import cn.oyzh.easyshell.controller.valkey.data.ShellValkeyDataTransportController;
@@ -53,7 +54,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -72,7 +73,7 @@ public class ShellValkeyViewFactory {
             adapter.setProp("dbIndex", dbIndex);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -90,7 +91,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -109,7 +110,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -126,7 +127,7 @@ public class ShellValkeyViewFactory {
             adapter.setProp("treeItem", treeItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -143,7 +144,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -161,7 +162,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -179,7 +180,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -197,7 +198,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -215,7 +216,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -233,7 +234,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -251,7 +252,7 @@ public class ShellValkeyViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -274,7 +275,7 @@ public class ShellValkeyViewFactory {
             adapter.setProp("dbIndex", dbIndex);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -296,7 +297,7 @@ public class ShellValkeyViewFactory {
             adapter.setProp("dbIndex", dbIndex);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -318,7 +319,7 @@ public class ShellValkeyViewFactory {
             adapter.setProp("dbIndex", dbIndex);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

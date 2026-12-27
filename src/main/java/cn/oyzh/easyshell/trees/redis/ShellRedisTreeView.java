@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.redis;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.redis.ShellRedisKeyFlushedEvent;
 import cn.oyzh.easyshell.event.redis.ShellRedisKeysCopiedEvent;
@@ -105,7 +106,7 @@ public class ShellRedisTreeView extends RichTreeView implements FXEventListener 
                 this.itemFilter = new ShellRedisTreeItemFilter();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return (ShellRedisTreeItemFilter) this.itemFilter;
     }

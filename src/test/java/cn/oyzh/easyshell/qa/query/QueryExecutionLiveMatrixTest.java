@@ -229,7 +229,6 @@ public class QueryExecutionLiveMatrixTest {
         }
     }
 
-
     @Test
     public void oceanbaseQuery() throws Throwable {
         Endpoint ep = endpoint("OCEANBASE", "127.0.0.1", 2881, "root@test", "demo");

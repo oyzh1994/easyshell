@@ -155,11 +155,6 @@ public class MysqlRecordDriver implements RecordDriver {
         return name + " " + type + " GENERATED ALWAYS AS (" + expression + ") STORED";
     }
 
-    /**
-     * MySQL 简单单表视图原生可更新，矩阵要求按可编辑视图验证写入。
-     *
-     * @return 支持返回 true
-     */
     @Override
     public boolean supportsUpdatableView() {
         return true;

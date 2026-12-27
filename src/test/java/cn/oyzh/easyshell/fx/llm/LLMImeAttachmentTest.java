@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * 验证输入法（IME）在附件后输入文字时不会破坏附件结构、也不会因回滚打断皮肤 IME 状态。
  * 复现场景：连续插入两个同名附件后，用输入法组合输入一段文字。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMImeAttachmentTest {
 

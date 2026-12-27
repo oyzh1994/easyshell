@@ -89,6 +89,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite 架构与资源完整性测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteArchitectureTest {
 

@@ -19,11 +19,6 @@ public class SqlServerSequenceCreateSqlGenerator extends DBSequenceCreateSqlGene
         super(DBDialect.SQLSERVER);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         SqlServerSequence sequence = (SqlServerSequence) param.getSequence();

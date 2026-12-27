@@ -87,6 +87,8 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
  * Oracle 11g/23c 复杂类型、数据交换和生成列真实客户端集成测试。
  *
  * @since 2026-11-22
+ *
+ * @author oyzh
  */
 @RunWith(Parameterized.class)
 public class OracleComplexDataIntegrationTest {

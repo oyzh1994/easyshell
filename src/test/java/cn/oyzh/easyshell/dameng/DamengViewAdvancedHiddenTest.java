@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * 达梦视图设计页复用统一设计页，并通过方言高级面板恢复只读模式。
  * 达梦不支持 Oracle 的 BEQUEATH，因此高级面板不展示安全性类型；公共注释页签始终保留。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengViewAdvancedHiddenTest {
 

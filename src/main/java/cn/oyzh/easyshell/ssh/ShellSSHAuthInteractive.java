@@ -14,6 +14,12 @@ import com.jcraft.jsch.UserInfo;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+/**
+ * ShellSSHAuthInteractive 类。
+ *
+ * @author oyzh
+ * @since 2025-05-22
+ */
 public class ShellSSHAuthInteractive implements UIKeyboardInteractive, UserInfo {
 
     private String password;

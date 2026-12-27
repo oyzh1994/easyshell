@@ -29,6 +29,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite 表字段列表刷新回归测试。
  *
  * @since 2026-11-04
+ *
+ * @author oyzh
  */
 public class ShellSqliteTableColumnsRefreshTest {
 

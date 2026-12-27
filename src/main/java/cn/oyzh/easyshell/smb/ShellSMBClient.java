@@ -38,6 +38,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -83,7 +84,7 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleMana
         if (this.smbSession == null) {
             throw new IllegalStateException("SMB session is unavailable.");
         }
-        var connection = this.smbSession.getConnection();
+        Connection connection = this.smbSession.getConnection();
         return "remoteHostname: " + connection.getRemoteHostname()
                 + "\nnegotiatedProtocol: " + connection.getNegotiatedProtocol();
     }
@@ -167,7 +168,7 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleMana
             // 添加到状态监听器队列
             ShellClientChecker.push(this);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("SMB client close error.", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -237,7 +238,7 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleMana
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("SMB client close error.", ex);
         } finally {
             // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
@@ -288,7 +289,7 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleMana
     @Override
     public boolean rename(ShellSMBFile file, String newName) throws Exception {
         String filePath = file.getFilePath();
-        String newPath = ShellFileUtil.concat(ShellFileUtil.parent(filePath), newName);
+        String newPath = FileNameUtil.concat(FileNameUtil.parent(filePath), newName);
         ShellClientActionUtil.forAction(this.connectName(), "rename " + filePath + " " + newPath);
         // smbj 的 rename(newName, ...) 会把 newName 当作相对 share root 的路径解析，
         // 直接传裸文件名会把子目录中的文件移动到共享根目录；这里改传同父目录下的完整路径。

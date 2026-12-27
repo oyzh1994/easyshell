@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.etcdv3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
@@ -68,7 +69,7 @@ public class ShellEtcdV3QueryTokenAnalyzer extends DBQueryTokenAnalyzer<ShellEtc
             token.setContent(tokenContent.trim());
             return token;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

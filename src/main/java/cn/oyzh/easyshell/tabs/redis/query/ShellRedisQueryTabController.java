@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis.query;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -187,7 +188,7 @@ public class ShellRedisQueryTabController extends RichTabController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -216,7 +217,7 @@ public class ShellRedisQueryTabController extends RichTabController {
             }
             this.content.parentAutosize();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         } finally {
             this.enableTab();

@@ -21,6 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Oracle本地代理隧道，用于补齐Oracle JDBC代理认证支持。
+ *
+ * @author oyzh
+ * @since 2026-11-18
  */
 public final class ShellOracleProxyTunnel implements AutoCloseable {
 

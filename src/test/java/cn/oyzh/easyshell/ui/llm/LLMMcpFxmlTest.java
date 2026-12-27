@@ -22,6 +22,12 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMMcpFxmlTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class LLMMcpFxmlTest {
 
     /**

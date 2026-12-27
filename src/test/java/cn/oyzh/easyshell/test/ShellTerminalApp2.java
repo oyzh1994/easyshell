@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.tty.zmodem.TtyZModemTtyConnector;
 import com.jcraft.jsch.ChannelShell;
 import com.jcraft.jsch.JSch;
@@ -50,7 +51,7 @@ public class ShellTerminalApp2 extends Application {
         try {
             this.initWidget(user, host, pass);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -109,7 +110,7 @@ public class ShellTerminalApp2 extends Application {
                 }
                 System.err.println("--------------1");
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }).start();
     }

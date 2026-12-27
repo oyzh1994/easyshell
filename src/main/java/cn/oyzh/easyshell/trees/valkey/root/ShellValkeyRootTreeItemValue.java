@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.valkey.root;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
@@ -49,7 +50,7 @@ public class ShellValkeyRootTreeItemValue extends RichTreeItemValue {
                 return connect.getName();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return I18nHelper.database();
     }

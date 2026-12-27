@@ -11,6 +11,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+/**
+ * LLMToolNameStrategyTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class LLMToolNameStrategyTest {
 
     /**

@@ -11,6 +11,9 @@ import static org.junit.Assert.assertNull;
  * <p>
  * SQL Server 一个连接只对应一个库，数据工作流用「库.模式」字符串同时表达库与模式，
  * 组合与拆分必须严格互逆，否则会落到连接默认库。
+ *
+ * @author oyzh
+ * @since 2026-12-03
  */
 public class SqlServerDataScopeTest {
 

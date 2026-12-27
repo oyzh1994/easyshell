@@ -269,7 +269,7 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
                             if (backupKey != null) {
                                 this.restoreBackup(key, backupKey, dbIndex);
                             }
-                            ex.printStackTrace();
+                            JulLog.error("Exception caught", ex);
                             this.processedDecr();
                             this.message("create key[" + key + "] failed");
                         }
@@ -280,7 +280,7 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
                 this.message("Imported From -> " + this.config.filePath());
             }
         } else {
-            JulLog.error("未找到可用的读取器，文件类型:{}", this.fileType);
+            JulLog.error("No available reader found for file type: {}", this.fileType);
         }
         this.message("Import Finished");
     }

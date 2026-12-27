@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
  * 记录页编辑控件返回文本：数值、布尔、日期时间列如果按字符串绑定，PostgreSQL 会报
  * {@code column "amount" is of type numeric but expression is of type character varying}。
  * 修复后文本按字段能力还原为对应 Java 类型再绑定，JSON 等特殊列通过显式 CAST 解析。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcRecordTypedBindingLiveTest {
 

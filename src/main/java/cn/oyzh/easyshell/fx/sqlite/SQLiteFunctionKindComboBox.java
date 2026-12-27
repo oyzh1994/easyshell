@@ -9,6 +9,8 @@ import javafx.util.StringConverter;
  * SQLite 函数设计类型下拉框。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteFunctionKindComboBox extends FXComboBox<String> {
 

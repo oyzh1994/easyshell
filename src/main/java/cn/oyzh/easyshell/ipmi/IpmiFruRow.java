@@ -98,34 +98,74 @@ public class IpmiFruRow {
         return text == null || text.isBlank() ? "-" : text;
     }
 
+    /**
+     * 获取Fru。
+     *
+     * @return 处理结果。
+     */
     public Fru getFru() {
         return fru;
     }
 
+    /**
+     * 获取标识。
+     *
+     * @return 处理结果。
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 获取Entity。
+     *
+     * @return 处理结果。
+     */
     public String getEntity() {
         return entity;
     }
 
+    /**
+     * 获取Vendor。
+     *
+     * @return 处理结果。
+     */
     public String getVendor() {
         return vendor;
     }
 
+    /**
+     * 获取Model。
+     *
+     * @return 处理结果。
+     */
     public String getModel() {
         return model;
     }
 
+    /**
+     * 获取SerialNumber。
+     *
+     * @return 处理结果。
+     */
     public String getSerialNumber() {
         return serialNumber;
     }
 
+    /**
+     * 获取PartNumber。
+     *
+     * @return 处理结果。
+     */
     public String getPartNumber() {
         return partNumber;
     }

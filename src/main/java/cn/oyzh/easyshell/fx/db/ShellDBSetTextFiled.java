@@ -15,6 +15,9 @@ import java.util.function.Consumer;
  * 数据库 SET 字段多选输入框。
  *
  * <p>选项使用复选弹窗，选中值按 {@code value1,value2} 格式回填。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-21
  */
 public class ShellDBSetTextFiled extends ChooseTextField {
 

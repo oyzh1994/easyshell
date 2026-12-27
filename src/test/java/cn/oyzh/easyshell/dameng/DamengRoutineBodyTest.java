@@ -18,6 +18,9 @@ import cn.oyzh.fx.db.generator.DBFunctionAlertSqlGenerator;
  * {@code ... AS\nCREATE OR REPLACE FUNCTION fn_label...}，达梦报「CREATE 附近语法分析出错」。
  * 根因是 {@code DBMS_METADATA} 对行尾 AS 版式的 DDL 无法被旧正则匹配，
  * 导致整条 CREATE 语句被当成函数体。本测试覆盖行尾 AS、独占一行 AS、IS 及引号/注释干扰。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengRoutineBodyTest {
 

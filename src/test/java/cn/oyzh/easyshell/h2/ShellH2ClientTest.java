@@ -53,6 +53,8 @@ import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
  * H2 客户端集成测试：生命周期、元数据、SQL 执行、事务、记录与对象生命周期。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class ShellH2ClientTest {
 

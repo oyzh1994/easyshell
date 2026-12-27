@@ -1016,6 +1016,11 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         return this.table == null ? this.tableName : this.table.getName();
     }
 
+    /**
+     * 执行 scope 操作。
+     *
+     * @return 处理结果。
+     */
     public String scope() {
         if (this.target == null) {
             return null;
@@ -1023,10 +1028,20 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         return StringUtil.isBlank(this.target.schema()) ? this.target.dbName() : this.target.schema();
     }
 
+    /**
+     * 获取目标。
+     *
+     * @return 处理结果。
+     */
     public ShellTableTarget<?> getTarget() {
         return this.target;
     }
 
+    /**
+     * 判断是否Unsaved。
+     *
+     * @return 判断结果。
+     */
     public boolean isUnsaved() {
         return this.unsaved;
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.rdp;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -101,7 +102,7 @@ public class ShellRdpTabController extends ShellBaseTabController {
                 this.hideLeft();
             } catch (Throwable ex) {
                 if (!ThreadUtil.isInterrupted()) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
                 this.closeTab();

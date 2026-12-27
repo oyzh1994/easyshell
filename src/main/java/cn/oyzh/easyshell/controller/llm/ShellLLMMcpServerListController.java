@@ -50,6 +50,12 @@ import java.util.concurrent.Future;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMMcpServerList.fxml"
 )
+/**
+ * LLM Mcp Server List 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class ShellLLMMcpServerListController extends StageController {
 
     @FXML

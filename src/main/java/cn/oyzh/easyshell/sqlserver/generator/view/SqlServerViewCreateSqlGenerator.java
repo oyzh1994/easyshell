@@ -21,11 +21,6 @@ public class SqlServerViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.SQLSERVER);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         SqlServerView view = (SqlServerView) param.getView();

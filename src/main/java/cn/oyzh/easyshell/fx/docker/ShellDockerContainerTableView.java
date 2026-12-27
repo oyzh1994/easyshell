@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
@@ -129,7 +130,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                 try {
                     this.loadContainer();
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             });
@@ -235,7 +236,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -325,7 +326,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -352,7 +353,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -375,7 +376,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -402,7 +403,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -429,7 +430,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -452,7 +453,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -476,7 +477,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     ShellViewFactory.dockerInspect(output, false);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -497,7 +498,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     ShellViewFactory.dockerResource(exec, resource, container.getContainerId());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -541,7 +542,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     ShellViewFactory.dockerLogs(output);
                 }
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -570,7 +571,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
                     this.refreshContainer();
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -592,7 +593,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
 //                });
                 ShellViewFactory.dockerPort(ports);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

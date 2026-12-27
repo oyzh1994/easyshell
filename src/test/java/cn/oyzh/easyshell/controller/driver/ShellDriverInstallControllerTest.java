@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 驱动安装页初始选择测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class ShellDriverInstallControllerTest {
 

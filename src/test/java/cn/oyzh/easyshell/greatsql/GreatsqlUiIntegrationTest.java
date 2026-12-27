@@ -39,6 +39,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>验证连接入口、数据库弹窗、主内容页与公共设计片段都能用 GreatSQL 专用 FXML 正常加载，
  * 并且连接入口和树节点使用的图标类型是 {@link GreatsqlSVGGlyph}。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlUiIntegrationTest {
 

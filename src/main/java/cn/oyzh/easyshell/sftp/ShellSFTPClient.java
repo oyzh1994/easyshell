@@ -18,6 +18,7 @@ import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.internal.ShellClientActionUtil;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.ssh.ShellBaseSSHClient;
+import cn.oyzh.easyshell.ssh.server.ShellServerExec;
 import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
@@ -28,6 +29,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -80,7 +82,7 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
 
     @Override
     public String serverVersion() {
-        var server = this.serverExec();
+        ShellServerExec server = this.serverExec();
         return "osType: " + server.getOsType() + "\nuname: " + server.uname();
     }
 
@@ -499,7 +501,7 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
             if (!ShellFileUtil.isNormal(filename)) {
                 continue;
             }
-            String fullPath = ShellFileUtil.concat(dir, filename);
+            String fullPath = FileNameUtil.concat(dir, filename);
             if (entry.getAttrs().isDir()) {
                 this.deleteDirRecursive(channel, fullPath);
             } else {
@@ -834,8 +836,8 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
             if (attrs == null) {
                 return null;
             }
-            String pPath = ShellFileUtil.parent(fixedPath);
-            String fName = ShellFileUtil.name(fixedPath);
+            String pPath = FileNameUtil.parent(fixedPath);
+            String fName = FileNameUtil.name(fixedPath);
             ShellSFTPFile file = new ShellSFTPFile(pPath, fName, attrs);
             // 读取链接文件
             this.cache.realpath(file, channel);
@@ -880,7 +882,7 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
     @Override
     public boolean rename(ShellSFTPFile file, String newName) throws Exception {
         String filePath = file.getFilePath();
-        String newPath = ShellFileUtil.concat(file.getParentPath(), newName);
+        String newPath = FileNameUtil.concat(file.getParentPath(), newName);
         return this.rename(filePath, newPath);
     }
 

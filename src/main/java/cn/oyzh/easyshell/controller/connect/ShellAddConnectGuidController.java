@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -44,6 +45,12 @@ import java.util.Map;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/shellAddConnectGuid.fxml"
 )
+/**
+ * Add Connect Guid 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-01
+ */
 public class ShellAddConnectGuidController extends StageController {
 
     /**
@@ -382,7 +389,7 @@ public class ShellAddConnectGuidController extends StageController {
             }
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

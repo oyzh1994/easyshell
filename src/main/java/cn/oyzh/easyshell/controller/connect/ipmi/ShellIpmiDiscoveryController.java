@@ -16,6 +16,7 @@ import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
+import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
@@ -42,6 +43,12 @@ import java.util.function.BiConsumer;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/ipmi/shellIpmiDiscovery.fxml"
 )
+/**
+ * Ipmi Discovery 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-18
+ */
 public class ShellIpmiDiscoveryController extends StageController {
 
     /**
@@ -103,7 +110,7 @@ public class ShellIpmiDiscoveryController extends StageController {
      */
     public static void open(Window owner, BiConsumer<String, Integer> onSelect) {
         try {
-            var adapter = StageManager.parseStage(ShellIpmiDiscoveryController.class, owner);
+            StageAdapter adapter = StageManager.parseStage(ShellIpmiDiscoveryController.class, owner);
             if (adapter == null) {
                 return;
             }

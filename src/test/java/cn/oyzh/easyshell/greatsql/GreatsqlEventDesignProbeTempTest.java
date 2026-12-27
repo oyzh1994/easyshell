@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.greatsql;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.db.event.ShellEventTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
@@ -22,6 +23,12 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertTrue;
 
+/**
+ * GreatsqlEventDesignProbeTempTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-25
+ */
 public class GreatsqlEventDesignProbeTempTest {
 
     @Test
@@ -73,7 +80,7 @@ public class GreatsqlEventDesignProbeTempTest {
         assertTrue(done.await(30, TimeUnit.SECONDS));
         System.out.println("PROBE-UI " + out.get());
         if (err.get() != null) {
-            err.get().printStackTrace();
+            JulLog.error("Exception caught", err.get());
         }
         client.close();
         if (err.get() != null) {

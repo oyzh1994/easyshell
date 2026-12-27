@@ -19,11 +19,6 @@ public class MysqlViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.MYSQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         MysqlView view = (MysqlView) param.getView();

@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -134,14 +135,14 @@ final class LocalPublicIpResolver {
         if (StringUtil.isBlank(text)) {
             return null;
         }
-        var ipv4 = IPV4.matcher(text);
+        Matcher ipv4 = IPV4.matcher(text);
         while (ipv4.find()) {
             String candidate = ipv4.group();
             if (isPublicIp(candidate)) {
                 return candidate;
             }
         }
-        var ipv6 = IPV6_CANDIDATE.matcher(text);
+        Matcher ipv6 = IPV6_CANDIDATE.matcher(text);
         while (ipv6.find()) {
             String candidate = trimAddress(ipv6.group());
             if (isPublicIp(candidate)) {

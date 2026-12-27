@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -23,6 +24,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 复现同一 SSH 会话上 exec、sftp、监控与进程信息并发时的通道故障。
+ *
+ * @author oyzh
+ * @since 2026-10-24
  */
 public final class ShellJSchExecStressRegression {
 
@@ -43,7 +47,7 @@ public final class ShellJSchExecStressRegression {
             System.out.println("JSch exec stress regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

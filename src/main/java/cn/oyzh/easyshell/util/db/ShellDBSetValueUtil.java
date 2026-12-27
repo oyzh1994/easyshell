@@ -6,6 +6,9 @@ import java.util.List;
 
 /**
  * SET 字段值工具。
+ *
+ * @author oyzh
+ * @since 2026-11-21
  */
 public class ShellDBSetValueUtil {
 

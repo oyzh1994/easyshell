@@ -40,6 +40,12 @@ import java.nio.file.Path;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/duckdb/shellUpdateDuckdbConnect.fxml"
 )
+/**
+ * DuckDB 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-24
+ */
 public class ShellUpdateDuckdbConnectController extends StageController {
 
     @FXML

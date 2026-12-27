@@ -21,12 +21,6 @@ public class OracleViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.ORACLE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     * @param includeSecurityType includeSecurity类型
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         boolean includeSecurityType = param.isIncludeSecurityType();

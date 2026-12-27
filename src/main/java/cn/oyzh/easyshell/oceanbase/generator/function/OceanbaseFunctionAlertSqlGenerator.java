@@ -22,11 +22,6 @@ public class OceanbaseFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
         super(DBDialect.OCEANBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         OceanbaseFunction function = (OceanbaseFunction) param.getFunction();

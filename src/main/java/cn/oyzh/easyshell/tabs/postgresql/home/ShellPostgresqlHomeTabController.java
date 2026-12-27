@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane;
@@ -69,7 +70,7 @@ public class ShellPostgresqlHomeTabController extends RichTabController implemen
             this.database.text(StringUtil.isBlank(database) ? "postgres" : database);
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

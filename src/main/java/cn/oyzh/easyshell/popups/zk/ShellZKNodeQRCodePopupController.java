@@ -26,6 +26,12 @@ import java.awt.image.BufferedImage;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "zk/shellZKNodeQRCodePopup.fxml"
 )
+/**
+ * ZK Node QR Code Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-05
+ */
 public class ShellZKNodeQRCodePopupController extends PopupController {
 
     /**
@@ -58,7 +64,7 @@ public class ShellZKNodeQRCodePopupController extends PopupController {
             this.qrcode.setImage(FXUtil.toImage(source));
         } catch (Exception ex) {
             this.closeWindow();
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("initQRCode error, ex:{}", ex.getMessage());
             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
         }

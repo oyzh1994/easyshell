@@ -65,6 +65,9 @@ import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
  *
  * <p>覆盖本轮 DBClient 契约收敛涉及的真实入口：表/视图生命周期、索引、触发器、
  * 例程参数（库+模式+名称）、外键父表、批量插入四参、事件参数入口、各类数量统计。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class OceanbaseClientContractIntegrationTest {
 

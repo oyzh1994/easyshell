@@ -47,6 +47,8 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * SQLite 复杂字段、数据交换和生成列真实客户端集成测试。
  *
  * @since 2026-11-22
+ *
+ * @author oyzh
  */
 public class SQLiteComplexDataIntegrationTest {
 
@@ -233,7 +235,7 @@ public class SQLiteComplexDataIntegrationTest {
     @Test
     public void importsLegacyCommaCsvWithQuotedValues() throws Exception {
         this.targetClient.executeSqlSimple(null, null, "DROP TABLE IF EXISTS legacy_csv");
-        this.targetClient.executeSqlSimple(null, null, 
+        this.targetClient.executeSqlSimple(null, null,
                 "CREATE TABLE legacy_csv (id INTEGER PRIMARY KEY, name TEXT, json TEXT, data BLOB)");
         Path file = this.workDirectory.resolve("legacy.csv");
         Files.writeString(file, """

@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
  * <p>记录属性（{@code XxxRecordProperty#setChanged}）通知时按「库/模式名:表名」查监听器，
  * 记录页注册的键值必须与之一致，否则单元格改完「应用」按钮一直是禁用的，
  * Ctrl+S 也会被 apply 的启用判断直接挡掉。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class RecordStatusListenerKeyTest {
 

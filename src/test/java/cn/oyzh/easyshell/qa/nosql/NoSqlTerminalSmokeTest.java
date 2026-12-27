@@ -36,6 +36,8 @@ import static org.junit.Assert.assertTrue;
  * 注入真服务 client、eval 真实命令，断言输出来自真服务。
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class NoSqlTerminalSmokeTest {

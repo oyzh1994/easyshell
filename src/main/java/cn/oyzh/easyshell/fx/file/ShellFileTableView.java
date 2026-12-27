@@ -38,6 +38,7 @@ import javafx.scene.control.SelectionMode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -281,7 +282,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                 this.refresh();
             } catch (Exception ex) {
                 if (!ExceptionUtil.isInterrupt(ex) && !this.client.isClosed()) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             } finally {
@@ -381,7 +382,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             this.loadFileInnerBatch();
             super.refresh();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -576,7 +577,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -636,7 +637,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
      */
     public void back() {
         String location = this.getLocation();
-        String parent = ShellFileUtil.parent(location);
+        String parent = FileNameUtil.parent(location);
         this.intoDir(parent);
     }
 
@@ -723,7 +724,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             }
             this.refreshFile();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -761,8 +762,8 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             if (newName == null || StringUtil.equals(name, newName)) {
                 return;
             }
-            // String filePath = ShellFileUtil.concat(file.getParentPath(), name);
-            // String newPath = ShellFileUtil.concat(file.getParentPath(), newName);
+            // String filePath = FileNameUtil.concat(file.getParentPath(), name);
+            // String newPath = FileNameUtil.concat(file.getParentPath(), newName);
             StageManager.showMask(this.getWindow(), () -> {
                 try {
                     if (this.client.rename(file, newName)) {
@@ -772,12 +773,12 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                         MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             });
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -798,7 +799,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                 }
             } catch (Exception ex) {
                 if (!this.client.isClosed()) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             }
@@ -843,7 +844,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             String name = MessageBox.prompt(I18nHelper.pleaseInputFileName(), this.getWindow());
             this.touch(name);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -862,7 +863,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         if (this.existFile(name) && !MessageBox.confirm(ShellI18nHelper.fileTip4(), this.getWindow())) {
             return;
         }
-        String filePath = ShellFileUtil.concat(this.getLocation(), name);
+        String filePath = FileNameUtil.concat(this.getLocation(), name);
         this.client.touch(filePath);
         E file = this.client.fileInfo(filePath);
         this.files.add(file);
@@ -877,7 +878,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             String name = MessageBox.prompt(I18nHelper.pleaseInputDirName(), this.getWindow());
             this.createDir(name);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -899,7 +900,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         if (this.existFile(name) && !MessageBox.confirm(ShellI18nHelper.fileTip5(), this.getWindow())) {
             return;
         }
-        String dirPath = ShellFileUtil.concat(this.getLocation(), name);
+        String dirPath = FileNameUtil.concat(this.getLocation(), name);
         this.client.createDir(dirPath);
         E file = this.client.fileInfo(dirPath);
         this.files.add(file);
@@ -914,7 +915,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
     public void onFileAdded(String filePath) {
         try {
             String location = this.getLocation();
-            String pPath = ShellFileUtil.parent(filePath);
+            String pPath = FileNameUtil.parent(filePath);
             if (pPath != null && pPath.endsWith("/")) {
                 pPath = pPath.substring(0, pPath.length() - 1);
             }
@@ -935,7 +936,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             // 添加文件
             this.addFile(file);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -975,7 +976,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                     true, false, List.of());
             this.uploadFile(files);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

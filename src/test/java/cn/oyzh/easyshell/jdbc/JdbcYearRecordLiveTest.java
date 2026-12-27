@@ -33,6 +33,9 @@ import static org.junit.Assert.assertTrue;
  * 驱动把 YEAR 报成 {@code Types.DATE} 并按日期返回 2026-01-01；记录页若按日期处理，
  * 写回日期文本会报 {@code Data truncated for column ... at row 1}。
  * 修复后 YEAR 为年份类型：展示纯年份，保存时按整数年份绑定。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcYearRecordLiveTest {
 

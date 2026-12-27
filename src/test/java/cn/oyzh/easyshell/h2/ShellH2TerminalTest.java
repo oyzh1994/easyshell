@@ -29,6 +29,8 @@ import static org.junit.Assert.assertTrue;
  * H2 终端命令测试。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class ShellH2TerminalTest {
 

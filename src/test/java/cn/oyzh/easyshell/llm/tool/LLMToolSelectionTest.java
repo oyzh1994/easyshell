@@ -12,6 +12,12 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+/**
+ * LLMToolSelectionTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class LLMToolSelectionTest {
 
     /**

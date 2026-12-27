@@ -8,6 +8,12 @@ import javafx.scene.layout.Region;
 
 import java.util.function.BooleanSupplier;
 
+/**
+ * LLMListViewVirtualFlow 类。
+ *
+ * @author oyzh
+ * @since 2026-11-02
+ */
 public final class LLMListViewVirtualFlow extends VirtualFlow<ListCell<LLMMessage>> {
 
     /**
@@ -58,11 +64,6 @@ public final class LLMListViewVirtualFlow extends VirtualFlow<ListCell<LLMMessag
         this.requestLayout();
     }
 
-    /**
-     * 流式内容增长时，VirtualFlow 会按旧偏移完成本帧布局、同时更新滚动条，
-     * 随后才由外部把滚动条拉到底；这会让当前帧仍按旧偏移绘制，观感上即「下探一帧再弹回」。
-     * 这里在自动贴底状态下，把拉到底与重新布局合并进同一次布局，避免跨帧跳动。
-     */
     @Override
     protected void layoutChildren() {
         super.layoutChildren();

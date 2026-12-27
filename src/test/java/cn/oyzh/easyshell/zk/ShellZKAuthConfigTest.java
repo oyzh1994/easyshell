@@ -8,6 +8,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
+/**
+ * ShellZKAuthConfigTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-25
+ */
 public class ShellZKAuthConfigTest {
 
     @Test

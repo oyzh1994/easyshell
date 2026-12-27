@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.tty.zmodem.TtyZModemTtyConnector;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -85,7 +86,7 @@ public class ShellTerminalApp4 extends Application {
             TtyZModemTtyConnector adaptor = new TtyZModemTtyConnector(widget.getTerminal(), connector);
             this.widget.openSession(adaptor);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
     }
 

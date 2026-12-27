@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.file;
 
 import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -57,6 +58,12 @@ import java.io.File;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "file/shellFileView.fxml"
 )
+/**
+ * File View 控制器。
+ *
+ * @author oyzh
+ * @since 2025-07-16
+ */
 public class ShellFileViewController extends StageController {
 
     /**
@@ -175,7 +182,7 @@ public class ShellFileViewController extends StageController {
                 this.file.setModifyTime(DateHelper.formatDateTime());
                 this.restoreTitle();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -191,7 +198,7 @@ public class ShellFileViewController extends StageController {
                 this.client.get(this.file, this.destPath);
                 this.initView();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

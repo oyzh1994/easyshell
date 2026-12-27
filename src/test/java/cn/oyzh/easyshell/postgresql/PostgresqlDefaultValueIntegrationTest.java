@@ -33,6 +33,9 @@ import static org.junit.Assert.assertTrue;
  * pg_get_expr 返回 {@code 'NEW'::character varying} 这类带类型转换的默认表达式，
  * 新建行填入单元格后必须剥离类型转换再绑定，否则 varchar(16) 会报 value too long；
  * now()/gen_random_uuid()/jsonb 等无法客户端求值的默认值应省略列交由数据库计算。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class PostgresqlDefaultValueIntegrationTest {
 

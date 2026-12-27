@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * Headful 回归：流式内容从短变长后，消息单元格的高度必须覆盖编辑器实际渲染高度，
  * 否则正文和 meta 会溢出气泡、与相邻消息重叠。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMMessageCellHeightTest {
 

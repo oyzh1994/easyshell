@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.zk;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.i18n.I18nSelectAdapter;
 import cn.oyzh.fx.plus.node.NodeManager;
@@ -22,16 +23,8 @@ public class ShellZKAuthTypeComboBox extends FXComboBox<String> implements I18nS
     @Override
     public List<String> values(Locale locale) {
         this.clearItems();
-        if (locale == Locale.TRADITIONAL_CHINESE || locale == Locale.TAIWAN) {
-            this.addItem("用戶密碼明文");
-            this.addItem("已有認證信息");
-        } else if (locale == Locale.SIMPLIFIED_CHINESE || locale == Locale.PRC) {
-            this.addItem("用户密码明文");
-            this.addItem("已有认证信息");
-        } else {
-            this.addItem("User password in plaintext");
-            this.addItem("Existing authentication information");
-        }
+        this.addItem(ShellI18nHelper.zkAuthPlain());
+        this.addItem(ShellI18nHelper.zkAuthExisting());
         return this.getItems();
     }
 }

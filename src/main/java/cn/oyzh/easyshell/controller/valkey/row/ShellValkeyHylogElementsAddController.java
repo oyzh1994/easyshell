@@ -31,6 +31,12 @@ import java.util.stream.Collectors;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/row/shellValkeyHylogElementsAdd.fxml"
 )
+/**
+ * Valkey Hylog Elements Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyHylogElementsAddController extends StageController {
 
     /**

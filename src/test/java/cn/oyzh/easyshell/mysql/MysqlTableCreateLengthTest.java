@@ -19,6 +19,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * MySQL 建表字段长度测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class MysqlTableCreateLengthTest {
 

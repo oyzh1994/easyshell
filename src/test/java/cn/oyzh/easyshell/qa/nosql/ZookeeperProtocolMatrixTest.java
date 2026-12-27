@@ -25,6 +25,8 @@ import static org.junit.Assert.assertTrue;
  * <p>端点通过 -Dzk.host 覆盖；连不上时全部场景显式 SKIP。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class ZookeeperProtocolMatrixTest {
 

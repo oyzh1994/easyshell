@@ -17,6 +17,7 @@ import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.util.JschUtil;
 import cn.oyzh.ssh.util.SSHUtil;
 import com.jcraft.jsch.Proxy;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -233,9 +234,9 @@ public class ShellSSHUtil {
             if ("~".equals(dir)) {
                 dir = homeDir;
             } else if (StringUtil.startWith(dir, "~/")) {// home目录开头
-                dir = ShellFileUtil.concat(homeDir, dir.substring(1));
+                dir = FileNameUtil.concat(homeDir, dir.substring(1));
             } else if (!StringUtil.startWith(dir, "~")) {// home目录可能会被省略
-                dir = ShellFileUtil.concat(homeDir, dir);
+                dir = FileNameUtil.concat(homeDir, dir);
             }
         }
         return dir;

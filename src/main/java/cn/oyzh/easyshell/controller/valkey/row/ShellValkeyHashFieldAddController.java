@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/row/shellValkeyHashFieldAdd.fxml"
 )
+/**
+ * Valkey Hash Field Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyHashFieldAddController extends StageController {
 
     /**

@@ -47,6 +47,8 @@ import static org.junit.Assert.assertTrue;
  * 这里暂停执行；等页面基准重建后再恢复。
  *
  * @since 2026-11-04
+ *
+ * @author oyzh
  */
 @Ignore("SQLite 页面 FXML 已整体停用，缺少可对比的页面基准")
 public class ShellSqliteFullUiParityTest {

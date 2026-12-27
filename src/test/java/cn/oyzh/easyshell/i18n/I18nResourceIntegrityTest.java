@@ -25,6 +25,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * I18nResourceIntegrityTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-04
+ */
 public class I18nResourceIntegrityTest {
 
     private static final List<String> LOCALES = List.of(

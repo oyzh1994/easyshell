@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.valkey.home;
 
-import cn.oyzh.easyshell.fx.svg.glyph.valkey.ValkeySVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph;
 import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;

@@ -30,6 +30,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>设计页把字段改成字符串类型但没填长度时，生成的 DDL 必须带推荐长度，
  * 否则 MySQL 报 syntax error near 'NULL COMMENT ...'。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlColumnAlterLiveTest {
 

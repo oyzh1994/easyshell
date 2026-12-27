@@ -20,11 +20,6 @@ public class DamengViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         DamengView view = (DamengView) param.getView();

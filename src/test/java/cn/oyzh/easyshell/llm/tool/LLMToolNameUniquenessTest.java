@@ -15,6 +15,12 @@ import java.util.stream.Stream;
 
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMToolNameUniquenessTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class LLMToolNameUniquenessTest {
 
     private static final Pattern TOOL_NAME = Pattern.compile(

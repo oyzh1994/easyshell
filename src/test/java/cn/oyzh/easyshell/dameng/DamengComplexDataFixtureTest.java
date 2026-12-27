@@ -30,6 +30,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 生成供人工执行达梦复杂字段导入、导出和传输测试的持久数据。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class DamengComplexDataFixtureTest {
 

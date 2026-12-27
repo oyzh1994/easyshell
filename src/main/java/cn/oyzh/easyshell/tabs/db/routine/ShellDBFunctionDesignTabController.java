@@ -316,6 +316,9 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 执行 initInfo 操作。
+     */
     protected void initInfo() {
         this.initiating = true;
         this.returnType.setDialect(this.target.getDialect());
@@ -637,6 +640,11 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 获取Function。
+     *
+     * @return 处理结果。
+     */
     public DBFunction getFunction() {
         return this.function;
     }
@@ -651,14 +659,29 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
                 ? rs.getSpecificName() : null;
     }
 
+    /**
+     * 获取目标。
+     *
+     * @return 处理结果。
+     */
     public ShellFunctionTarget<?> getTarget() {
         return this.target;
     }
 
+    /**
+     * 判断是否Unsaved。
+     *
+     * @return 判断结果。
+     */
     public boolean isUnsaved() {
         return this.unsaved;
     }
 
+    /**
+     * 设置Unsaved。
+     *
+     * @param unsaved 参数 unsaved。
+     */
     public void setUnsaved(boolean unsaved) {
         this.unsaved = unsaved;
     }

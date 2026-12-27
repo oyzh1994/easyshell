@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 验证 MySQL（无 schema 层级）与 PostgreSQL（库+模式层级）下，模型可通过
  * {@code jdbc_get_database_info} 获取实际数据库类型，并以对应作用域执行 SQL 与读取元数据。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcLLMToolsLiveTest {
 

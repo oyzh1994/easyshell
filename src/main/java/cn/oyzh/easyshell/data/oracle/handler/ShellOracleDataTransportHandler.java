@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.routine.DBProcedureBase;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBFunctionBase;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBViewBase;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.table.DBTableBase;
@@ -245,7 +246,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      */
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
-            var dropType = this.targetClient.type(null, this.targetSchema, typeName);
+            DBType dropType = this.targetClient.type(null, this.targetSchema, typeName);
             dropType.setObjectType("TYPE");
             dropType.setCascade(true);
             this.targetClient.dropTypeIfExists(dropType);

@@ -63,7 +63,7 @@ public class ShellSerialTtyConnector extends TtyStreamConnector {
             }
             return len == 0 ? 1 : len;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return 0;
     }

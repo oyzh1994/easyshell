@@ -76,11 +76,6 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBTab
     //        return this.parent().infoName();
     //    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
     @Override
     public ShellSqlServerSchemaTreeItem dbItem() {
         return (ShellSqlServerSchemaTreeItem) this.parent().parent();

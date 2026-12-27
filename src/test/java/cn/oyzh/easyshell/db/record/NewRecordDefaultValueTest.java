@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
  * <p>达梦/Oracle 等方言的数据字典把字符型默认值回读成带引号的 SQL 字面量（如 {@code 'aaa'}）。
  * 新增行若把这个原文直接填入单元格，INSERT 绑定参数会把引号当数据写进库，真实值变成
  * {@code 'aaa'}。新增行填充必须先按方言去掉成对首尾引号。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class NewRecordDefaultValueTest {
 

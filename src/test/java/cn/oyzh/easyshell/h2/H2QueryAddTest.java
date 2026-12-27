@@ -38,6 +38,9 @@ import static org.junit.Assert.assertTrue;
  * 旧实现把模式节点降级成根节点，写成 {@code (dbName, null)}，导致查询虽然保存成功，
  * 但分组按 {@code (dbName, PUBLIC)} 回读不到，当前会话也不会回写节点。
  * 本测试同时覆盖自定义模式与根节点新建查询，避免只修 PUBLIC 默认模式。
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class H2QueryAddTest {
 

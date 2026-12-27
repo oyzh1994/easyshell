@@ -41,11 +41,6 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
         this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
-    /**
-     * 获取数据库树节点
-     *
-     * @return 数据库树节点
-     */
     @Override
     public ShellSqliteRootTreeItem dbItem() {
         return this.scopeItem();
@@ -94,13 +89,6 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
     //        return this.columns;
     //    }
 
-    /**
-     * 获取字段列表
-     * <p>
-     * 记录页与主键判断需要具体列类型，这里把父类的统一查询结果做类型化封装。
-     *
-     * @return 字段列表
-     */
     @Override
     public DBColumns<SQLiteColumn> columns() {
         return DBColumns.of(super.columns());

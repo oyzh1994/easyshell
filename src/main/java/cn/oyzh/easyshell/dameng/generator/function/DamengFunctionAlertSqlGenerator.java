@@ -22,11 +22,6 @@ public class DamengFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator
         super(DBDialect.DAMENG);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         DamengFunction function = (DamengFunction) param.getFunction();

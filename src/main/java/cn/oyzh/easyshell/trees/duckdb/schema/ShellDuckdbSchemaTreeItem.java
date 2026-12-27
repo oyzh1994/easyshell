@@ -81,6 +81,11 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         ShellDuckdbViewFactory.updateSchema(this.value(), this.parent());
     }
 
+    /**
+     * 设置模式名称。
+     *
+     * @param name 名称。
+     */
     public void setSchemaName(String name) {
         this.value().setName(name);
         this.refresh();
@@ -178,6 +183,11 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return this.child(ShellDBSequencesTreeItem.class);
     }
 
+    /**
+     * 添加表。
+     *
+     * @param table 表。
+     */
     public void addTable(DuckdbTable table) {
         ShellDBTablesTreeItem<ShellDuckdbClient> group = this.getTableTypeChild();
         if (group != null) {
@@ -185,6 +195,11 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         }
     }
 
+    /**
+     * 添加视图。
+     *
+     * @param view 视图。
+     */
     public void addView(DuckdbView view) {
         ShellDBViewsTreeItem<ShellDuckdbClient> group = this.getViewTypeChild();
         if (group != null) {
@@ -192,6 +207,9 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         }
     }
 
+    /**
+     * 执行 refreshTableCount 操作。
+     */
     public void refreshTableCount() {
         ShellDBTablesTreeItem<ShellDuckdbClient> group = this.getTableTypeChild();
         if (group != null) {
@@ -199,6 +217,9 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         }
     }
 
+    /**
+     * 执行 refreshViewCount 操作。
+     */
     public void refreshViewCount() {
         ShellDBViewsTreeItem<ShellDuckdbClient> group = this.getViewTypeChild();
         if (group != null) {
@@ -206,6 +227,11 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         }
     }
 
+    /**
+     * 执行 upsertQuery 操作。
+     *
+     * @param query 参数 query。
+     */
     public void upsertQuery(ShellQuery query) {
         ShellDBQueriesTreeItem<ShellDuckdbClient> group = this.getQueryTypeChild();
         if (group != null) {
@@ -213,6 +239,11 @@ public class ShellDuckdbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         }
     }
 
+    /**
+     * 移除Query。
+     *
+     * @param query 参数 query。
+     */
     public void removeQuery(ShellQuery query) {
         ShellDBQueriesTreeItem<ShellDuckdbClient> group = this.getQueryTypeChild();
         if (group != null) {

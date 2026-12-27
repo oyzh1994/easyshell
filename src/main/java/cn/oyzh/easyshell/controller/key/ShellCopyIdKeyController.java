@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
@@ -33,6 +34,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "key/shellCopyIdKey.fxml"
 )
+/**
+ * Copy Id Key 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-04
+ */
 public class ShellCopyIdKeyController extends StageController {
 
     /**
@@ -102,7 +109,7 @@ public class ShellCopyIdKeyController extends StageController {
                     return;
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 this.message.appendLine("client connect fail");
                 MessageBox.warn(I18nHelper.connectFail(), this.getWindow());
                 return;

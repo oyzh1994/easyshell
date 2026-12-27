@@ -11,6 +11,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 附件文本标记工具测试。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMAttachmentTokenTest {
 

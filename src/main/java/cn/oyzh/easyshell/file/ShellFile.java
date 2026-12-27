@@ -159,7 +159,7 @@ public interface ShellFile extends ObjectCopier<ShellFile>, Destroyable {
      * @return 文件路径
      */
     default String getFilePath() {
-        return ShellFileUtil.concat(this.getParentPath(), this.getFileName());
+        return FileNameUtil.concat(this.getParentPath(), this.getFileName());
     }
 
     /**

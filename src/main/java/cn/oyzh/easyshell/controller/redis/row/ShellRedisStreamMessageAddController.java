@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.redis.row;
 
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisStreamKeyTreeItem;
@@ -32,6 +33,12 @@ import java.util.Map;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "redis/row/shellRedisStreamMessageAdd.fxml"
 )
+/**
+ * Redis Stream Message Add 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisStreamMessageAddController extends StageController {
 
     /**
@@ -94,7 +101,7 @@ public class ShellRedisStreamMessageAddController extends StageController {
             // ShellEventUtil.redisStreamMessageAdded(this.treeItem, key, rowValue);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

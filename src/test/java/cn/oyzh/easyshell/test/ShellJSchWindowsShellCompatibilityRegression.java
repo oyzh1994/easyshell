@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
@@ -8,6 +9,7 @@ import cn.oyzh.easyshell.ssh.docker.ShellDockerCommit;
 import cn.oyzh.easyshell.ssh.process.ShellProcessInfo;
 import cn.oyzh.easyshell.ssh.server.ShellServerInfo;
 import cn.oyzh.easyshell.ssh.server.ShellServerMonitor;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -20,6 +22,9 @@ import java.util.concurrent.Callable;
 
 /**
  * Windows 远程 Git Bash、PowerShell 扩展能力回归。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public final class ShellJSchWindowsShellCompatibilityRegression {
 
@@ -40,7 +45,7 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
             System.out.println("JSch Windows shell compatibility regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }
@@ -248,11 +253,11 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         String workDir = sftp.workDir();
         System.out.println("sftp workDir: " + workDir);
         require(notBlank(workDir), "sftp work dir is blank");
-        String root = ShellFileUtil.concat(workDir, "easyshell-windows-" + UUID.randomUUID());
-        String source = ShellFileUtil.concat(root, "source file.txt");
-        String copied = ShellFileUtil.concat(root, "copied file.txt");
-        String moved = ShellFileUtil.concat(root, "moved file.txt");
-        String appended = ShellFileUtil.concat(root, "appended file.txt");
+        String root = FileNameUtil.concat(workDir, "easyshell-windows-" + UUID.randomUUID());
+        String source = FileNameUtil.concat(root, "source file.txt");
+        String copied = FileNameUtil.concat(root, "copied file.txt");
+        String moved = FileNameUtil.concat(root, "moved file.txt");
+        String appended = FileNameUtil.concat(root, "appended file.txt");
         String content = "easyshell-windows-中文-" + UUID.randomUUID();
         String appendPrefix = "prefix-中文-" + UUID.randomUUID();
         Path downloaded = Files.createTempFile("easyshell-windows-", ".txt");

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -53,6 +54,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * ShellJSchConcurrentRegression 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public final class ShellJSchConcurrentRegression {
 
     /**
@@ -72,7 +79,7 @@ public final class ShellJSchConcurrentRegression {
             System.out.println("JSch integration regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

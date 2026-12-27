@@ -158,7 +158,7 @@ public class ShellX11Manager {
                 // 启动进程
                 x11Process = RuntimeUtil.exec(command.toString(), null, dir);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, StageManager.getFrontWindow());
             }
         });
@@ -239,7 +239,7 @@ public class ShellX11Manager {
                 // 启动进程
                 x11Process = processBuilder.start();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, StageManager.getFrontWindow());
             }
         });
@@ -283,7 +283,7 @@ public class ShellX11Manager {
                 }
                 x11Process = null;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

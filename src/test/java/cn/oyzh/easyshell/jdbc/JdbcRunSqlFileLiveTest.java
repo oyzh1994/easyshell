@@ -37,6 +37,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 运行 SQL 文件与具体数据库方言关系不大：复用统一数据工作流页面，
  * 由 {@link JdbcDataAdapter} 提供作用域与文件执行处理器。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcRunSqlFileLiveTest {
 

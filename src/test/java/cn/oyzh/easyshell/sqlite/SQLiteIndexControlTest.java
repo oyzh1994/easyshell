@@ -12,6 +12,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite索引设计组件测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteIndexControlTest {
 

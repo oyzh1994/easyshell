@@ -27,6 +27,12 @@ import java.awt.image.BufferedImage;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "redis/shellRedisKeyQRCodePopup.fxml"
 )
+/**
+ * Redis Key QR Code Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisKeyQRCodePopupController extends PopupController {
 
     /**
@@ -64,7 +70,7 @@ public class ShellRedisKeyQRCodePopupController extends PopupController {
             if (ExceptionUtil.hasMessage(ex, "Data too big")) {
                 MessageBox.warn(I18nHelper.dataTooLarge(), this.getWindow());
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 JulLog.warn("initQRCode error, ex:{}", ex.getMessage());
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }

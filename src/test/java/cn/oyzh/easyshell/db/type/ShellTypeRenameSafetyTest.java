@@ -16,6 +16,9 @@ import static org.junit.Assert.fail;
 
 /**
  * 重命名类型失败时的保护测试。
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class ShellTypeRenameSafetyTest {
 

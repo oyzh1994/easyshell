@@ -27,6 +27,12 @@ import java.util.List;
         arrowLocation = Popover.ArrowLocation.BOTTOM_LEFT,
         anchorLocation = PopupWindow.AnchorLocation.WINDOW_TOP_LEFT
 )
+/**
+ * Term History Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-07-16
+ */
 public class ShellTermHistoryPopupController extends PopupController {
 
     /**

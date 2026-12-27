@@ -6,6 +6,12 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
+/**
+ * ShellSqlQuerySourceTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
 public class ShellSqlQuerySourceTest {
 
     /**

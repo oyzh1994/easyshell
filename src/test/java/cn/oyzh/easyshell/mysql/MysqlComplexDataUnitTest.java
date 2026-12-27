@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * MySQL 复杂字段参数化回归测试。
+ *
+ * @author oyzh
+ * @since 2026-11-21
  */
 public class MysqlComplexDataUnitTest {
 

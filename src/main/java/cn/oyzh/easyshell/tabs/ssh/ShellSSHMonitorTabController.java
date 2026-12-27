@@ -215,7 +215,7 @@ public class ShellSSHMonitorTabController extends SubTabController {
                 JulLog.debug("RefreshTask started.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("initRefreshTask error", ex);
         }
     }
@@ -231,7 +231,7 @@ public class ShellSSHMonitorTabController extends SubTabController {
                 JulLog.debug("RefreshTask closed.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("closeRefreshTask error", ex);
         }
     }
@@ -258,7 +258,7 @@ public class ShellSSHMonitorTabController extends SubTabController {
                 JulLog.info("render monitor finished.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("renderPane error", ex);
         }
     }

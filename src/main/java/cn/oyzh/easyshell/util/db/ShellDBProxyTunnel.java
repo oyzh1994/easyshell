@@ -19,6 +19,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 通用数据库代理隧道：JDBC 驱动连接本地端口，隧道再通过代理访问目标数据库。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public final class ShellDBProxyTunnel implements AutoCloseable {
 

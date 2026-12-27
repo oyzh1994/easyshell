@@ -2,6 +2,12 @@ package cn.oyzh.easyshell.llm.tool;
 
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 
+/**
+ * LLMTools 类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public interface LLMTools extends AutoCloseable {
 
     /**

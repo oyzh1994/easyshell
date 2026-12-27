@@ -152,7 +152,7 @@ public class ShellMongoFunctionDesignTabController extends RichTabController {
             String defDefinition = """
                     function () {
                         #Routine body goes here...
-                    
+
                     }
                     """;
             this.definition.text(defDefinition);

@@ -20,6 +20,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMCompactionServiceTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-13
+ */
 public class LLMCompactionServiceTest {
 
     private static final LLMCompactionConfig LOW_TRIGGER =

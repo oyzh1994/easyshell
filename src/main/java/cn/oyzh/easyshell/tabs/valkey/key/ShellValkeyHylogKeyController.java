@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyStringKeyTreeItem;
@@ -78,7 +79,7 @@ public class ShellValkeyHylogKeyController extends ShellValkeyKeyController<Shel
                 // 刷新内存占用
                 this.treeItem.flushMemoryUsage();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

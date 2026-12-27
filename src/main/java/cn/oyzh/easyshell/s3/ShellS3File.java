@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.s3;
 import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.easyshell.file.ShellFile;
 import cn.oyzh.easyshell.file.ShellFileUtil;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.time.Instant;
 import java.util.Date;
@@ -95,12 +96,12 @@ public class ShellS3File implements ShellFile {
     //    public ShellS3File(CommonPrefix prefix, String bucket) {
     //        this.bucketName = bucket;
     //        this.prefix = prefix;
-    //        String fPath = ShellFileUtil.concat("/", prefix.prefix());
+    //        String fPath = FileNameUtil.concat("/", prefix.prefix());
     //        if (fPath.endsWith("/")) {
     //            fPath = fPath.substring(0, fPath.length() - 1);
     //        }
-    //        this.fileName = ShellFileUtil.name(fPath);
-    //        this.parentPath = ShellFileUtil.parent(fPath);
+    //        this.fileName = FileNameUtil.name(fPath);
+    //        this.parentPath = FileNameUtil.parent(fPath);
     //    }
 
     //    /**
@@ -305,16 +306,16 @@ public class ShellS3File implements ShellFile {
 //        if (this.bucket != null || this.bucketItem) {
 //            return ShellFile.super.getFilePath();
 //        }
-//        String fPath = ShellFileUtil.concat("/", this.bucketName);
-//        fPath = ShellFileUtil.concat(fPath, this.getParentPath());
-//        fPath = ShellFileUtil.concat(fPath, this.getFileName());
+//        String fPath = FileNameUtil.concat("/", this.bucketName);
+//        fPath = FileNameUtil.concat(fPath, this.getParentPath());
+//        fPath = FileNameUtil.concat(fPath, this.getFileName());
 //        return fPath;
         if (this.bucketItem) {
             return ShellFile.super.getFilePath();
         }
-        String filePath = ShellFileUtil.concat("/", this.bucketName);
-        filePath = ShellFileUtil.concat(filePath, this.getParentPath());
-        return ShellFileUtil.concat(filePath, this.getFileName());
+        String filePath = FileNameUtil.concat("/", this.bucketName);
+        filePath = FileNameUtil.concat(filePath, this.getParentPath());
+        return FileNameUtil.concat(filePath, this.getFileName());
     }
 
     /**

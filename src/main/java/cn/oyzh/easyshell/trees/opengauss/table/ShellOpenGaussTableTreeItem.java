@@ -85,11 +85,6 @@ public class ShellOpenGaussTableTreeItem extends ShellDBTableTreeItem<ShellDBTab
     //        return this.parent().infoName();
     //    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
     @Override
     public ShellOpenGaussSchemaTreeItem dbItem() {
         return (ShellOpenGaussSchemaTreeItem) this.parent().parent();

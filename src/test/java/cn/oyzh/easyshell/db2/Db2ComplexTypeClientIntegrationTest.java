@@ -78,6 +78,9 @@ import cn.oyzh.fx.db.record.DBRecordFilter;
  *
  * <p>所有表数据操作都从 {@link ShellDb2Client} 公共入口发起，覆盖查询、视图、
  * 记录新增/修改/删除、各格式导入导出和跨模式传输。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class Db2ComplexTypeClientIntegrationTest {
 

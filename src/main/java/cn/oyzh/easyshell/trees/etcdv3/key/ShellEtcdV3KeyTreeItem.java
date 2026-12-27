@@ -43,11 +43,6 @@ public class ShellEtcdV3KeyTreeItem extends ShellEtcdV3TreeItem<ShellEtcdV3KeyTr
         this.setValue(new ShellEtcdV3KeyTreeItemValue(this));
     }
 
-    /**
-     * 获取键值信息
-     *
-     * @return 键值信息
-     */
     @Override
     public ShellEtcdV3KV kv() {
         return this.kv;
@@ -58,11 +53,6 @@ public class ShellEtcdV3KeyTreeItem extends ShellEtcdV3TreeItem<ShellEtcdV3KeyTr
         this.kv = kv;
     }
 
-    /**
-     * 获取显示名称（键的最后一段）
-     *
-     * @return 显示名称
-     */
     @Override
     public String displayName() {
         String key = this.key();

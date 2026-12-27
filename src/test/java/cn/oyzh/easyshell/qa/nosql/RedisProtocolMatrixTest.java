@@ -24,6 +24,8 @@ import static org.junit.Assert.assertTrue;
  * 连不上时对全部场景显式记 SKIP，绝不静默跳过。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class RedisProtocolMatrixTest {
 

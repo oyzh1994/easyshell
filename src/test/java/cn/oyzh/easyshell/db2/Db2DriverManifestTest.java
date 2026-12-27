@@ -23,6 +23,8 @@ import static org.junit.Assert.assertTrue;
  * 校验 drivers.json 中的 DB2 条目可被正常解析，且驱动坐标可推断出 DB2 类型。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class Db2DriverManifestTest {
 

@@ -20,11 +20,6 @@ public class OpenGaussViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.OPENGAUSS);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         OpenGaussView view = (OpenGaussView) param.getView();

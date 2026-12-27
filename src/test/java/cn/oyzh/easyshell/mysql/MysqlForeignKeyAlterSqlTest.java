@@ -20,6 +20,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  *
  * <p>同名外键改动必须先删后加，且要落在同一条 ALTER 里，
  * 否则会报 Duplicate foreign key constraint name。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlForeignKeyAlterSqlTest {
 

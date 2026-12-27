@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.dto.valkey;
 
 import cn.oyzh.common.Const;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.i18n.I18nHelper;
 import io.valkey.HostAndPort;
 import io.valkey.resps.Slowlog;
 
@@ -145,7 +146,7 @@ public class ShellValkeySlowlogItem {
      * @param hostAndPort 主机端口
      */
     public void setClientHost(HostAndPort hostAndPort) {
-        this.clientHost = hostAndPort == null ? "未知" : hostAndPort.toString();
+        this.clientHost = hostAndPort == null ? I18nHelper.unknown() : hostAndPort.toString();
     }
 
     /**

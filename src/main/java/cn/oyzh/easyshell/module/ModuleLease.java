@@ -70,9 +70,6 @@ public final class ModuleLease implements AutoCloseable {
         return this.closed.get();
     }
 
-    /**
-     * 归还租约，重复调用无副作用。
-     */
     @Override
     public void close() {
         if (!this.closed.compareAndSet(false, true)) {

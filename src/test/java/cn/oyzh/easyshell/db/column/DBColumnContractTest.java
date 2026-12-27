@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * JDBC 数据库列公共契约测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class DBColumnContractTest {
 

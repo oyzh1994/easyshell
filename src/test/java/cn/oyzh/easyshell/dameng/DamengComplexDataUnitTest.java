@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 达梦复杂字段 SQL 生成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class DamengComplexDataUnitTest {
 

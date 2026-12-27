@@ -26,6 +26,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellAddConnectGuidFxmlTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-27
+ */
 public class ShellAddConnectGuidFxmlTest {
 
     private static final String FXML = "/fxml/connect/shellAddConnectGuid.fxml";

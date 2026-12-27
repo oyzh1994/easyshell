@@ -30,6 +30,12 @@ import java.util.Properties;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "about.fxml"
 )
+/**
+ * 关于页面控制器。
+ *
+ * @author oyzh
+ * @since 2023-08-16
+ */
 public class AboutController extends StageController {
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerContainer;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
@@ -14,6 +15,9 @@ import java.util.Locale;
 /**
  * Windows/macOS 远端 Docker 只读回归。仅调用 info、version、ps、images、
  * inspect、resource、port、history 等无状态命令，不创建、删除或修改资源。
+ *
+ * @author oyzh
+ * @since 2026-10-23
  */
 public final class ShellJSchDockerReadOnlyRegression {
 
@@ -40,7 +44,7 @@ public final class ShellJSchDockerReadOnlyRegression {
             }
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

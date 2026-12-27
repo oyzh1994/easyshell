@@ -96,12 +96,6 @@ public abstract class ShellDuckdbQueryResult extends DBExecuteResult<DBColumn, D
         return new DuckdbRecord(columns, readonly);
     }
 
-    /**
-     * 初始化主键字段。
-     * <p>
-     * 默认实现固定按 (null, schema, table) 查询，MySQL 等以 catalog 作为库维度的驱动无法命中；
-     * 这里依次尝试当前 catalog、来源 schema 与 catalog+schema 三种组合，任一命中即标记主键。
-     */
     @Override
     protected boolean initPrimaryKeys(Connection connection, String schema, String tableName) throws Exception {
         if (connection == null || StringUtil.isBlank(tableName)) {

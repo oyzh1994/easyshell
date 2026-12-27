@@ -75,6 +75,8 @@ import cn.oyzh.fx.db.param.DBTypeSelectParam;
  * 断言落在真实服务端的 catalog 与真实产出的文件上。</p>
  *
  * @since 2026-12-05
+ *
+ * @author oyzh
  */
 public class PostgresqlDataWorkflowUiIntegrationTest {
 

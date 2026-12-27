@@ -32,6 +32,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMSessionList.fxml"
 )
+/**
+ * LLM Session List 控制器。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public class ShellLLMSessionListController extends StageController {
 
     @FXML

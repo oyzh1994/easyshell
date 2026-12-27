@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
  * <p>用户日志：{@code complex_types} 的 id 为 MySQL 兼容的 {@code AUTO_INCREMENT}，
  * 克隆时执行 {@code SET IDENTITY_INSERT "DEMO"."xxx" ON} 报
  * 「表不存在IDENTITY列」。该开关只对原生 {@code IDENTITY} 列有效。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengCloneAutoIncrementIntegrationTest {
 

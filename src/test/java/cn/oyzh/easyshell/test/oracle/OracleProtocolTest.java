@@ -60,6 +60,9 @@ import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * Oracle协议连接与DDL兼容性测试。
+ *
+ * @author oyzh
+ * @since 2026-11-18
  */
 public class OracleProtocolTest {
 

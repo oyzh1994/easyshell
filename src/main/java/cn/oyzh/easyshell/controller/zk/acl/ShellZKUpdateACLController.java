@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.zk.acl;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
@@ -35,6 +36,12 @@ import java.util.Locale;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "zk/acl/shellZKUpdateACL.fxml"
 )
+/**
+ * ZK Update ACL 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-05
+ */
 public class ShellZKUpdateACLController extends StageController {
 
     /**
@@ -121,7 +128,7 @@ public class ShellZKUpdateACLController extends StageController {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

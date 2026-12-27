@@ -19,6 +19,9 @@ import cn.oyzh.easyshell.h2.object.H2Trigger;
  *
  * <p>覆盖 SCRIPT 回显为 {@code AS U&'...'} 的 Java 源码触发器（init.sql 风格）
  * 在表设计页/信息页必须可见（definition 非空），且应用生成的 SQL 主体触发器不受影响。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class H2TriggerReadbackTest {
 

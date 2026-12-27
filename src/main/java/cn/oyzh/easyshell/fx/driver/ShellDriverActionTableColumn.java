@@ -32,10 +32,20 @@ public class ShellDriverActionTableColumn extends FXTableColumn<ShellDriverItem,
 
     private static Consumer<ShellDriverItem> listAction;
 
+    /**
+     * 设置InstallAction。
+     *
+     * @param action 参数 action。
+     */
     public static void setInstallAction(Consumer<ShellDriverItem> action) {
         ShellDriverActionTableColumn.installAction = action;
     }
 
+    /**
+     * 设置列表Action。
+     *
+     * @param action 参数 action。
+     */
     public static void setListAction(Consumer<ShellDriverItem> action) {
         ShellDriverActionTableColumn.listAction = action;
     }

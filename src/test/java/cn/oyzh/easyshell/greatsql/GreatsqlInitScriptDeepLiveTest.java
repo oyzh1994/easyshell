@@ -36,6 +36,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>覆盖：脚本建库/复杂类型表/触发器/检查/索引，新增字段与替换检查约束，
  * 并验证样例数据、触发器审计和约束行为。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlInitScriptDeepLiveTest {
 

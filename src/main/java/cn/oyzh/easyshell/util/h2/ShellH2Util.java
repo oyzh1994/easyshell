@@ -17,6 +17,8 @@ import java.util.Properties;
  * H2 通用工具入口。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class ShellH2Util {
 

@@ -39,11 +39,6 @@ public class ShellDBIndexDroppedEvent extends Event<DBIndex> implements ShellDBO
         return this.target == null ? null : this.target.indexScope();
     }
 
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
     @Override
     public DBDialect getDialect() {
         return this.target == null ? null : this.target.getDialect();

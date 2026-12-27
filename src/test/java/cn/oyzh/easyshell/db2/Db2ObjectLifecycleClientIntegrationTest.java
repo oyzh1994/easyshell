@@ -81,6 +81,9 @@ import cn.oyzh.easyshell.exception.ShellException;
 
 /**
  * DB2 模式对象完整生命周期集成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class Db2ObjectLifecycleClientIntegrationTest {
 

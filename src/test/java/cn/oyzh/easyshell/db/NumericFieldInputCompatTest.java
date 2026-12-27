@@ -17,6 +17,9 @@ import static org.junit.Assert.assertEquals;
  * <p>中文输入法在「中文标点」状态下，小数点会输出全角句号「。」，全角状态下的数字是「１２３」，
  * 数字键盘还可能送出逗号。这些字符过不了数字校验，被过滤器静默丢弃，
  * 用户看到的现象是「数字能输入、小数点输不进去」。输入过滤必须在校验前折算成半角。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class NumericFieldInputCompatTest {
 

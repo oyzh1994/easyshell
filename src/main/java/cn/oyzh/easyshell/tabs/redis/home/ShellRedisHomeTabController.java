@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.redis.ShellRedisInfoProp;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.tabs.redis.ShellRedisTabPane;
@@ -96,7 +97,7 @@ public class ShellRedisHomeTabController extends RichTabController {
             this.keyCount.text(keyCount == null ? "N/A" : String.valueOf(keyCount));
             this.uptime.text(ShellI18nHelper.uptimeDays(prop.getUptimeInSeconds() / 86400));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

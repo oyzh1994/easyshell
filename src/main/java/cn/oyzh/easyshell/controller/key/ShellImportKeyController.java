@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.controller.key;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -38,6 +39,12 @@ import java.io.File;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "key/shellImportKey.fxml"
 )
+/**
+ * Import Key 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-03
+ */
 public class ShellImportKeyController extends StageController {
 
     /**
@@ -165,7 +172,7 @@ public class ShellImportKeyController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

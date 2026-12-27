@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>通过 {@link ShellMysqlClient#alertTable} 执行设计页生成的两条语句，
  * 证明同名外键可以先删后加，不会报 Duplicate foreign key constraint name。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlForeignKeyAlterLiveTest {
 

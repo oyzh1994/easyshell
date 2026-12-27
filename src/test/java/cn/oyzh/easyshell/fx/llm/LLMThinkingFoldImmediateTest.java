@@ -25,6 +25,9 @@ import static org.junit.Assert.assertTrue;
  *
  * 验证方式：折叠状态变化后，消息视图的 generation 必须递增（setMessageNow 的语义），
  * 且 updateScheduled 必须为 false（没有留下排队等待的节流任务）。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMThinkingFoldImmediateTest {
 

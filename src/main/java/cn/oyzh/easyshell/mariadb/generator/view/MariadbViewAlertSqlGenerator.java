@@ -18,11 +18,6 @@ public class MariadbViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.MARIADB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         MariadbView view = (MariadbView) param.getView();

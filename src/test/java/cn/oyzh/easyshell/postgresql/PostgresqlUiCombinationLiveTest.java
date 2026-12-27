@@ -38,6 +38,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
 /**
  * PostgreSQL 真实库表设计组合用例：一次保存同时完成「删除序列（IDENTITY）+ 新增外键 +
  * 修改检查定义 + 修改字段长度」，对应表设计页多个页签改动后点保存的真实场景。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class PostgresqlUiCombinationLiveTest {
 

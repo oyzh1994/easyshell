@@ -29,6 +29,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
+/**
+ * LLMListView 类。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public class LLMListView extends FXListView<LLMMessage> {
 
     private static final double BOTTOM_TOLERANCE = 0.0001;

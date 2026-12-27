@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.llm;
 
+/**
+ * LLMMessageType 枚举。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 public enum LLMMessageType {
     LLM,
     USER,

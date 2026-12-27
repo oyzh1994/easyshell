@@ -38,6 +38,8 @@ import static org.junit.Assert.fail;
  * 这样可以在不启动 JavaFX 的前提下发现批量生成资源时的笔误。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class Db2FxmlStructureTest {
 

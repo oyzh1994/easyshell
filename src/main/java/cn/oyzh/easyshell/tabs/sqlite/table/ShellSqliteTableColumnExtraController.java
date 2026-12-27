@@ -18,6 +18,8 @@ import java.util.List;
  * SQLite 字段扩展属性控制器。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExtraController<SQLiteColumn, ShellSqliteClient> {
 

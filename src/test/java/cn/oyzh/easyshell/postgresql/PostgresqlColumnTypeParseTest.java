@@ -17,6 +17,9 @@ import static org.junit.Assert.assertNull;
  * <p>
  * 类型名保持数据库给出的原始大小写：FORMAT_TYPE 对内部单字节类型输出带引号的 {@code "char"}，
  * 对定长字符串输出 {@code character(n)}。上层不能大写归一，否则 {@code "char"} 会变成不存在的 {@code "CHAR"}。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class PostgresqlColumnTypeParseTest {
 

@@ -43,6 +43,12 @@ import java.util.function.Consumer;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "driver/shellDriverImport.fxml"
 )
+/**
+ * Driver Import 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-29
+ */
 public class ShellDriverImportController extends StageController {
 
     @FXML

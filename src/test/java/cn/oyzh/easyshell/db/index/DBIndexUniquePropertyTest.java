@@ -32,6 +32,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 各数据库索引唯一属性测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class DBIndexUniquePropertyTest {
 

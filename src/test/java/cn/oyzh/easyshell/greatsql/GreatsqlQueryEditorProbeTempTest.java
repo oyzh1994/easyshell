@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.greatsql;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
@@ -11,6 +12,12 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertTrue;
 
+/**
+ * GreatsqlQueryEditorProbeTempTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-25
+ */
 public class GreatsqlQueryEditorProbeTempTest {
 
     @BeforeClass
@@ -45,7 +52,7 @@ public class GreatsqlQueryEditorProbeTempTest {
         });
         assertTrue(done.await(20, TimeUnit.SECONDS));
         if (err.get() != null) {
-            err.get().printStackTrace();
+            JulLog.error("Exception caught", err.get());
         }
         System.out.println("PROBE-EDITOR " + out.get());
         if (err.get() != null) {

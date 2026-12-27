@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
  * SQLite 页面工厂。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public final class ShellSqliteViewFactory {
 

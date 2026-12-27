@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.rsh.ShellRshClient;
 import cn.oyzh.easyshell.rsh.ShellRshTtyConnector;
@@ -14,6 +15,9 @@ import java.util.regex.Pattern;
 
 /**
  * 使用本地 rsh 容器验证交互式 shell。
+ *
+ * @author oyzh
+ * @since 2026-11-14
  */
 public final class ShellRshRegression {
 
@@ -36,7 +40,7 @@ public final class ShellRshRegression {
             System.out.println("rsh regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -104,7 +104,7 @@ public class ShellOpenGaussConnManager extends DBConnManager {
         }
         if (rewriteKey != null && "true".equalsIgnoreCase(props.getProperty(rewriteKey))
                 && (batchMode == null || !"off".equalsIgnoreCase(batchMode))) {
-            JulLog.warn("openGauss环境参数 batchMode 与 reWriteBatchedInserts 冲突，已忽略 {}", rewriteKey);
+            JulLog.warn("openGauss parameters batchMode and reWriteBatchedInserts conflict; ignored {}", rewriteKey);
             props.remove(rewriteKey);
         }
         // 打印信息
@@ -126,11 +126,6 @@ public class ShellOpenGaussConnManager extends DBConnManager {
         return "jdbc:opengauss://" + this.config.getHost() + ":" + this.config.getPort() + "/";
     }
 
-    /**
-     * OpenGauss 的 PostgreSQL 系驱动在 isValid 中复用带 queryTimeout 的 PreparedStatement，
-     * 其 killTimerTask 偶发与当前线程互锁导致连接校验永久挂起；连接校验改用轻量 isClosed 判断，
-     * 语句执行期的真实异常照常抛出，不会伪装连接成功。
-     */
     @Override
     public boolean isValid(Connection connection) throws SQLException {
         return connection != null && !connection.isClosed();

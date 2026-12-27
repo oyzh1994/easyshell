@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHTermWidget;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
@@ -18,6 +19,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 验证 SSH 终端原位刷新后的首屏内容。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public class ShellSSHUiRefreshRegression extends Application {
 
@@ -93,7 +97,7 @@ public class ShellSSHUiRefreshRegression extends Application {
             Platform.exit();
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

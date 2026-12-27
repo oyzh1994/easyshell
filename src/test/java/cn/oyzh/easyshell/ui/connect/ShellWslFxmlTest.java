@@ -17,6 +17,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellWslFxmlTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-23
+ */
 public class ShellWslFxmlTest {
 
     /**

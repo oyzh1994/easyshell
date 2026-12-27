@@ -23,6 +23,8 @@ import java.util.stream.Collectors;
  * 此类仅保留 H2 特有的建表约束 SQL 生成能力。</p>
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class H2ForeignKey extends ShellDBForeignKeyBase implements DBForeignKey, ObjectCopier<H2ForeignKey> {
 

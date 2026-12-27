@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMUpdatePrompt.fxml"
 )
+/**
+ * LLM Update Prompt 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class ShellLLMUpdatePromptController extends StageController {
 
     @FXML

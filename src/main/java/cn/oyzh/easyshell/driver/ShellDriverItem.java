@@ -370,6 +370,11 @@ public class ShellDriverItem {
         return Status.UPGRADE;
     }
 
+    /**
+     * 获取种类。
+     *
+     * @return 处理结果。
+     */
     public Kind getKind() {
         return this.kind;
     }
@@ -383,6 +388,11 @@ public class ShellDriverItem {
         return this.kind == Kind.PROTOCOL;
     }
 
+    /**
+     * 获取驱动。
+     *
+     * @return 处理结果。
+     */
     public JdbcDriver getDriver() {
         return this.driver;
     }
@@ -416,6 +426,11 @@ public class ShellDriverItem {
         return this.isProtocol() ? List.of() : this.driver.getAliases();
     }
 
+    /**
+     * 获取驱动Package。
+     *
+     * @return 处理结果。
+     */
     public DriverPackage getDriverPackage() {
         return this.driverPackage;
     }
@@ -438,10 +453,20 @@ public class ShellDriverItem {
         return this.required;
     }
 
+    /**
+     * 获取状态。
+     *
+     * @return 处理结果。
+     */
     public Status getStatus() {
         return this.status;
     }
 
+    /**
+     * 获取Tip。
+     *
+     * @return 处理结果。
+     */
     public String getTip() {
         return this.tip;
     }

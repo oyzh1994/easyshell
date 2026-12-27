@@ -19,6 +19,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * GreatSQL 建表字段长度测试。
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlTableCreateLengthTest {
 

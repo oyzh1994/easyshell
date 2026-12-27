@@ -35,6 +35,9 @@ import static org.junit.Assert.assertTrue;
  * 模式名回填进 dbName，查询结果页保存时会按错误库名新建连接，报
  * {@code FATAL: database "demo" does not exist}。这里验证结果来源能正确区分库与模式，
  * 并模拟查询结果页按 {@code result.dbName()/schema()} 更新、删除记录。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcQueryRecordSourceLiveTest {
 

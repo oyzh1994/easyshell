@@ -19,6 +19,9 @@ import static org.junit.Assert.assertEquals;
  * 达梦对 RAW/BINARY/VARBINARY 列不接受 {@code setBytes(index, new byte[0])}，
  * 会抛「数据类型不匹配」。数据页清空单元格时传入空 byte[]，必须在绑定前归一化为 NULL，
  * 与 SQL 字面量路径（parameterizedForSql）语义一致。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengEmptyBinaryBindTest {
 
@@ -89,14 +92,6 @@ public class DamengEmptyBinaryBindTest {
                     new Class<?>[]{PreparedStatement.class}, this);
         }
 
-        /**
-         * 拦截调用
-         *
-         * @param proxy  代理
-         * @param method 方法
-         * @param args   参数
-         * @return 结果
-         */
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) {
             String name = method.getName();

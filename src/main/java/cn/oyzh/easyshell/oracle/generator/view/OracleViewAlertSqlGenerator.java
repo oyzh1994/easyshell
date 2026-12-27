@@ -21,12 +21,6 @@ public class OracleViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.ORACLE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     * @param includeSecurityType includeSecurity类型
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         boolean includeSecurityType = param.isIncludeSecurityType();

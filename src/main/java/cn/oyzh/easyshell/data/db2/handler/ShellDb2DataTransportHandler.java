@@ -22,6 +22,7 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.table.DBTableBase;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.view.DBViewBase;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -253,7 +254,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      */
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
-            var dropType = this.targetClient.type(null, this.targetSchema, typeName);
+            DBType dropType = this.targetClient.type(null, this.targetSchema, typeName);
             dropType.setObjectType("TYPE");
             dropType.setCascade(false);
             this.targetClient.dropTypeIfExists(dropType);

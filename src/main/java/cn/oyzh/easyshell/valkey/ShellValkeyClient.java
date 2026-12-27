@@ -641,7 +641,7 @@ public class ShellValkeyClient implements ShellBaseClient {
             this.removeStateListener(this.stateListener);
             // this.clusterMasterPools = null;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Valkey client close error.", ex);
         }
     }
@@ -713,7 +713,7 @@ public class ShellValkeyClient implements ShellBaseClient {
             // 添加到状态监听器队列
             ShellClientChecker.push(this);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             this.state.set(ShellConnState.FAILED);
             JulLog.warn("Valkey client start error", ex);
             throw new ShellException(ex);
@@ -4565,7 +4565,7 @@ public class ShellValkeyClient implements ShellBaseClient {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             this.databases = 16;
         }
         return this.databases;

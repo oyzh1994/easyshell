@@ -46,6 +46,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * LLMMessageCell 类。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public final class LLMMessageCell extends ListCell<LLMMessage> {
 
     private final HBox row = new HBox();

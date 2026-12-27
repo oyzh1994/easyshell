@@ -1706,7 +1706,6 @@ public class ShellI18nHelper {
         return text("shell.ipmi.confirmHardReset");
     }
 
-
     /**
      * 确认软关机
      *
@@ -7971,10 +7970,20 @@ public class ShellI18nHelper {
         return text("shell.db.unnamedRow", row);
     }
 
+    /**
+     * 执行 llmContextCompacted 操作。
+     *
+     * @return 处理结果。
+     */
     public static String llmContextCompacted( ) {
         return text("shell.llm.context.compacted");
     }
 
+    /**
+     * 执行 llmContextCompacting 操作。
+     *
+     * @return 处理结果。
+     */
     public static String llmContextCompacting( ) {
         return text("shell.llm.context.compacting");
     }
@@ -8363,22 +8372,47 @@ public class ShellI18nHelper {
         return text("shell.llm.ask.timeout");
     }
 
+    /**
+     * 执行 shellDuckdbSelectFile 操作。
+     *
+     * @return 处理结果。
+     */
     public static String shellDuckdbSelectFile() {
         return text("shell.duckdb.selectFile");
     }
 
+    /**
+     * 执行 shellDuckdbOpenFileTitle 操作。
+     *
+     * @return 处理结果。
+     */
     public static String shellDuckdbOpenFileTitle() {
         return text("shell.duckdb.openFileTitle");
     }
 
+    /**
+     * 执行 shellDuckdbFileNotExist 操作。
+     *
+     * @return 处理结果。
+     */
     public static String shellDuckdbFileNotExist() {
         return text("shell.duckdb.fileNotExist");
     }
 
+    /**
+     * 执行 shellDuckdbPathNotFile 操作。
+     *
+     * @return 处理结果。
+     */
     public static String shellDuckdbPathNotFile() {
         return text("shell.duckdb.pathNotFile");
     }
 
+    /**
+     * 执行 shellDuckdbInvalidExtension 操作。
+     *
+     * @return 处理结果。
+     */
     public static String shellDuckdbInvalidExtension() {
         return text("shell.duckdb.invalidExtension");
     }
@@ -10102,5 +10136,302 @@ public class ShellI18nHelper {
      */
     public static String mqttv5BrokerEmpty() {
         return text("shell.mqttv5.broker.empty");
+    }
+
+    /**
+     * 获取国际化文本：开放认证(WORLD)
+     *
+     * @return 开放认证(WORLD)
+     */
+    public static String zkAclWorld() {
+        return text("shell.zk.acl.world");
+    }
+
+    /**
+     * 获取国际化文本：摘要认证(DIGEST)-用户密码明文
+     *
+     * @return 摘要认证(DIGEST)-用户密码明文
+     */
+    public static String zkAclDigestPlain() {
+        return text("shell.zk.acl.digest.plain");
+    }
+
+    /**
+     * 获取国际化文本：摘要认证(DIGEST)-用户密码摘要
+     *
+     * @return 摘要认证(DIGEST)-用户密码摘要
+     */
+    public static String zkAclDigestDigest() {
+        return text("shell.zk.acl.digest.digest");
+    }
+
+    /**
+     * 获取国际化文本：摘要认证(DIGEST)-已有认证信息
+     *
+     * @return 摘要认证(DIGEST)-已有认证信息
+     */
+    public static String zkAclDigestExisting() {
+        return text("shell.zk.acl.digest.existing");
+    }
+
+    /**
+     * 获取国际化文本：IP认证-单IP
+     *
+     * @return IP认证-单IP
+     */
+    public static String zkAclIpSingle() {
+        return text("shell.zk.acl.ip.single");
+    }
+
+    /**
+     * 获取国际化文本：IP认证-多IP
+     *
+     * @return IP认证-多IP
+     */
+    public static String zkAclIpMultiple() {
+        return text("shell.zk.acl.ip.multiple");
+    }
+
+    /**
+     * 获取国际化文本：用户密码明文
+     *
+     * @return 用户密码明文
+     */
+    public static String zkAuthPlain() {
+        return text("shell.zk.auth.plain");
+    }
+
+    /**
+     * 获取国际化文本：已有认证信息
+     *
+     * @return 已有认证信息
+     */
+    public static String zkAuthExisting() {
+        return text("shell.zk.auth.existing");
+    }
+
+    /**
+     * 获取国际化文本：持久节点(PERSISTENT)
+     *
+     * @return 持久节点(PERSISTENT)
+     */
+    public static String zkModePersistent() {
+        return text("shell.zk.createMode.persistent");
+    }
+
+    /**
+     * 获取国际化文本：临时节点(EPHEMERAL)
+     *
+     * @return 临时节点(EPHEMERAL)
+     */
+    public static String zkModeEphemeral() {
+        return text("shell.zk.createMode.ephemeral");
+    }
+
+    /**
+     * 获取国际化文本：持久顺序节点(PERSISTENT_SEQUENTIAL)
+     *
+     * @return 持久顺序节点(PERSISTENT_SEQUENTIAL)
+     */
+    public static String zkModePersistentSequential() {
+        return text("shell.zk.createMode.persistentSequential");
+    }
+
+    /**
+     * 获取国际化文本：临时顺序节点(EPHEMERAL_SEQUENTIAL)
+     *
+     * @return 临时顺序节点(EPHEMERAL_SEQUENTIAL)
+     */
+    public static String zkModeEphemeralSequential() {
+        return text("shell.zk.createMode.ephemeralSequential");
+    }
+
+    /**
+     * 获取国际化文本：容器节点(CONTAINER)
+     *
+     * @return 容器节点(CONTAINER)
+     */
+    public static String zkModeContainer() {
+        return text("shell.zk.createMode.container");
+    }
+
+    /**
+     * 获取国际化文本：选举节点
+     *
+     * @return 选举节点
+     */
+    public static String zkNodeParticipant() {
+        return text("shell.zk.node.participant");
+    }
+
+    /**
+     * 获取国际化文本：观察节点
+     *
+     * @return 观察节点
+     */
+    public static String zkNodeObserver() {
+        return text("shell.zk.node.observer");
+    }
+
+    /**
+     * 获取国际化文本：标识
+     *
+     * @return 标识
+     */
+    public static String zkAclTag() {
+        return text("shell.zk.acl.tag");
+    }
+
+    /**
+     * 获取国际化文本：任何人
+     *
+     * @return 任何人
+     */
+    public static String zkAclAnyone() {
+        return text("shell.zk.acl.anyone");
+    }
+
+    /**
+     * 获取国际化文本：开放认证
+     *
+     * @return 开放认证
+     */
+    public static String zkAclWorldShort() {
+        return text("shell.zk.acl.worldShort");
+    }
+
+    /**
+     * 获取国际化文本：创建节点事务ID
+     *
+     * @return 创建节点事务ID
+     */
+    public static String zkStatCzxid() {
+        return text("shell.zk.stat.czxid");
+    }
+
+    /**
+     * 获取国际化文本：最后修改节点事务ID
+     *
+     * @return 最后修改节点事务ID
+     */
+    public static String zkStatMzxid() {
+        return text("shell.zk.stat.mzxid");
+    }
+
+    /**
+     * 获取国际化文本：最后修改子节点事务ID
+     *
+     * @return 最后修改子节点事务ID
+     */
+    public static String zkStatPzxid() {
+        return text("shell.zk.stat.pzxid");
+    }
+
+    /**
+     * 获取国际化文本：创建时间
+     *
+     * @return 创建时间
+     */
+    public static String zkStatCtime() {
+        return text("shell.zk.stat.ctime");
+    }
+
+    /**
+     * 获取国际化文本：最后修改时间
+     *
+     * @return 最后修改时间
+     */
+    public static String zkStatMtime() {
+        return text("shell.zk.stat.mtime");
+    }
+
+    /**
+     * 获取国际化文本：数据版本号
+     *
+     * @return 数据版本号
+     */
+    public static String zkStatVersion() {
+        return text("shell.zk.stat.version");
+    }
+
+    /**
+     * 获取国际化文本：权限版本号
+     *
+     * @return 权限版本号
+     */
+    public static String zkStatAversion() {
+        return text("shell.zk.stat.aversion");
+    }
+
+    /**
+     * 获取国际化文本：子节点版本号
+     *
+     * @return 子节点版本号
+     */
+    public static String zkStatCversion() {
+        return text("shell.zk.stat.cversion");
+    }
+
+    /**
+     * 获取国际化文本：子节点数量
+     *
+     * @return 子节点数量
+     */
+    public static String zkStatNumChildren() {
+        return text("shell.zk.stat.numChildren");
+    }
+
+    /**
+     * 获取国际化文本：数据长度
+     *
+     * @return 数据长度
+     */
+    public static String zkStatDataLength() {
+        return text("shell.zk.stat.dataLength");
+    }
+
+    /**
+     * 获取国际化文本：会话ID
+     *
+     * @return 会话ID
+     */
+    public static String zkStatEphemeralOwner() {
+        return text("shell.zk.stat.ephemeralOwner");
+    }
+
+    /**
+     * 获取国际化文本：DuckDB 不支持自定义或重命名检查约束名称，名称由数据库自动生成
+     *
+     * @return DuckDB 不支持自定义或重命名检查约束名称，名称由数据库自动生成
+     */
+    public static String duckdbCheckNameTooltip() {
+        return text("shell.duckdb.checkNameTooltip");
+    }
+
+    /**
+     * 获取国际化文本：DuckDB 不支持自定义或重命名外键名称，名称由数据库自动生成
+     *
+     * @return DuckDB 不支持自定义或重命名外键名称，名称由数据库自动生成
+     */
+    public static String duckdbForeignKeyNameTooltip() {
+        return text("shell.duckdb.foreignKeyNameTooltip");
+    }
+
+    /**
+     * 获取国际化文本：当前对象不支持统一记录页
+     *
+     * @return 当前对象不支持统一记录页
+     */
+    public static String recordUnsupported() {
+        return text("shell.record.unsupported");
+    }
+
+    /**
+     * 获取国际化文本：函数返回类型不能为空，请在“返回值”页签选择类型后再保存
+     *
+     * @return 函数返回类型不能为空，请在“返回值”页签选择类型后再保存
+     */
+    public static String functionReturnTypeRequired() {
+        return text("shell.function.returnTypeRequired");
     }
 }

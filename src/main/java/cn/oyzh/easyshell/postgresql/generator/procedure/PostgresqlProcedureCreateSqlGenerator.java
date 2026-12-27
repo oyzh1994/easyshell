@@ -25,11 +25,6 @@ public class PostgresqlProcedureCreateSqlGenerator extends DBProcedureCreateSqlG
         super(DBDialect.POSTGRESQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         PostgresqlProcedure procedure = (PostgresqlProcedure) param.getProcedure();

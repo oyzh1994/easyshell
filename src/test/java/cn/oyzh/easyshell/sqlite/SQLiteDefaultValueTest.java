@@ -14,6 +14,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite 字段默认值测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteDefaultValueTest {
 

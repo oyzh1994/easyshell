@@ -18,6 +18,9 @@ import static org.junit.Assert.fail;
 /**
  * 安全重建原语已下沉到 fx-db 的 {@link DBClient}，保证失败时不丢失原对象。
  * 本测试直接驱动 DBClient 的默认实现，验证原语的删建顺序与补偿语义。
+ *
+ * @author oyzh
+ * @since 2026-12-11
  */
 public class ShellDdlRebuildTest {
 

@@ -36,6 +36,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>默认不执行，使用 {@code -Dmariadb.complex.fixture=true} 生成。
  * 该测试不会删除生成后的数据库和表。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class MariadbComplexDataFixtureTest {
 

@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 补全索引仅加载当前「库+模式」作用域下的对象，不再加载其他库与模式的数据；
  * 三级结构仅展示模式列表，两层结构仅展示库列表或模式列表，两者不同时展示。
+ *
+ * @author oyzh
+ * @since 2026-12-03
  */
 public class QueryIndexScopeTest {
 

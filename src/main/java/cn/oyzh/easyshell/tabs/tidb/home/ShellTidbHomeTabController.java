@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.tidb.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.tabs.tidb.ShellTidbTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -60,7 +61,7 @@ public class ShellTidbHomeTabController extends RichTabController implements Ini
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

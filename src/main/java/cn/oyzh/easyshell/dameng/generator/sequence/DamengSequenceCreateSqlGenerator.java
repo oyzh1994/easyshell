@@ -17,11 +17,6 @@ public class DamengSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerat
         super(DBDialect.DAMENG);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         DamengSequence sequence = (DamengSequence) param.getSequence();

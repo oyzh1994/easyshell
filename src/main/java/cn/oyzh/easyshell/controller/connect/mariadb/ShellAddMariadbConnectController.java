@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.mariadb;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
@@ -42,6 +43,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/mariadb/shellAddMariadbConnect.fxml"
 )
+/**
+ * MariaDB 新增连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-10-09
+ */
 public class ShellAddMariadbConnectController extends StageController {
     /**
      * 代理配置面板
@@ -260,7 +267,7 @@ public class ShellAddMariadbConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getStage());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -276,7 +283,7 @@ public class ShellAddMariadbConnectController extends StageController {
                     this.hostIp.setText(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });

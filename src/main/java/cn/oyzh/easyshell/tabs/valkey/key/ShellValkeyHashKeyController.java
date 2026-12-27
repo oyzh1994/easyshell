@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
@@ -204,7 +205,7 @@ public class ShellValkeyHashKeyController extends ShellValkeyRowKeyController<Sh
                     this.initRow(this.treeItem.currentRow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -240,7 +241,7 @@ public class ShellValkeyHashKeyController extends ShellValkeyRowKeyController<Sh
                     this.saveNodeData.disable();
                     this.treeItem.flushMemoryUsage();
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             });

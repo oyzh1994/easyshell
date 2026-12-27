@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * DB2 DDL 警告提示文案测试。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class Db2DdlWarningMessageTest {
 

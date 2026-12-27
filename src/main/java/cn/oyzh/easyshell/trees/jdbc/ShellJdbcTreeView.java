@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import javafx.scene.control.TreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 /**
  * 通用 JDBC 数据库树视图。
@@ -78,7 +79,7 @@ public class ShellJdbcTreeView extends ShellDBTreeView<ShellJdbcClient> {
      * @param tableName 表名称
      * @return 表节点
      */
-    public ShellJdbcTableTreeItem findTableItem(cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?> scopeItem, String tableName) {
+    public ShellJdbcTableTreeItem findTableItem(ShellDBTreeItem<?, ?> scopeItem, String tableName) {
         return scopeItem == null ? this.findTableItem(tableName) : this.searchTableItem(scopeItem, tableName);
     }
 
@@ -122,7 +123,7 @@ public class ShellJdbcTreeView extends ShellDBTreeView<ShellJdbcClient> {
      * @param viewName  视图名称
      * @return 视图节点
      */
-    public ShellJdbcViewTreeItem findViewItem(cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?> scopeItem, String viewName) {
+    public ShellJdbcViewTreeItem findViewItem(ShellDBTreeItem<?, ?> scopeItem, String viewName) {
         return scopeItem == null ? this.findViewItem(viewName) : this.searchViewItem(scopeItem, viewName);
     }
 

@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.dto.zk;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import java.util.Locale;
 
 import cn.oyzh.i18n.I18nManager;
@@ -49,13 +50,8 @@ public class ShellZKClusterNode {
      */
     public ShellZKClusterNode(QuorumPeer.QuorumServer server) {
         this.id = server.id;
-        if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
-            this.type = server.type == QuorumPeer.LearnerType.PARTICIPANT ? "选举节点" : "观察节点";
-        } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
-            this.type = server.type == QuorumPeer.LearnerType.PARTICIPANT ? "選舉節點" : "觀察節點";
-        } else {
-            this.type = server.type == QuorumPeer.LearnerType.PARTICIPANT ? "Participant" : "Observer";
-        }
+        this.type = server.type == QuorumPeer.LearnerType.PARTICIPANT
+                ? ShellI18nHelper.zkNodeParticipant() : ShellI18nHelper.zkNodeObserver();
         this.addr = server.addr.toString();
         this.clientAddr = server.clientAddr.toString();
         this.electionAddr = server.electionAddr.toString();
@@ -74,13 +70,8 @@ public class ShellZKClusterNode {
         this.electionAddr = serverName + ":" + serverTxt.split(":")[2];
         this.id = Long.parseLong(serverTxt.substring(7, serverTxt.indexOf("=")));
         this.clientAddr = serverTxt.substring(serverTxt.indexOf(";") + 1);
-        if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
-            this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant") ? "选举节点" : "观察节点";
-        } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
-            this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant") ? "選舉節點" : "觀察節點";
-        } else {
-            this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant") ? "Participant" : "Observer";
-        }
+        this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant")
+                ? ShellI18nHelper.zkNodeParticipant() : ShellI18nHelper.zkNodeObserver();
     }
 
     /**

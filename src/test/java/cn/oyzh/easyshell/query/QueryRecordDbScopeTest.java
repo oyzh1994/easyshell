@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 三层结构数据库（PostgreSQL / SqlServer）中，查询结果集的增删改查参数必须带上库名，
  * 否则在「非连接默认库」的模式下编辑记录会落到默认库的同名表上。
+ *
+ * @author oyzh
+ * @since 2026-12-03
  */
 public class QueryRecordDbScopeTest {
 

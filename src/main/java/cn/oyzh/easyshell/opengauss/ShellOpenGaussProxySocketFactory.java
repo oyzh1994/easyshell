@@ -156,11 +156,6 @@ public class ShellOpenGaussProxySocketFactory extends SocketFactory {
         return buildArg(config, connectTimeout, null, 0);
     }
 
-    /**
-     * pgjdbc 42.7+ 在 PGStream#createSocket 中调用无参 {@code createSocket()} 后再 connect；
-     * JDK 的 SocketFactory#createSocket() 默认抛出 "Unconnected sockets not implemented"，
-     * 因此必须返回已通过代理连到目标主机的 socket（携带目标来自 socketFactoryArg）。
-     */
     @Override
     public Socket createSocket() throws IOException {
         if (StringUtil.isBlank(this.targetHost) || this.targetPort <= 0) {

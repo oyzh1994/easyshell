@@ -33,6 +33,9 @@ import static org.junit.Assert.fail;
  * {@link ShellIndexHelper} 无法识别该前缀，克隆时名称不会被替换，执行的是原索引的
  * 原地 REPLACE：既不报错，也不会产生新索引。本测试验证修复后名称正确替换、数据库
  * 限制会明确提示，且源索引不被破坏。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengCloneIndexIntegrationTest {
 

@@ -11,6 +11,9 @@ import java.util.List;
 
 /**
  * openGauss 连接绑定的 LLM 工具。
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class ShellOpenGaussLLMTools extends AbstractJdbcLLMTools<ShellOpenGaussClient> {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImage;
@@ -28,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "docker/shellDockerTag.fxml"
 )
+/**
+ * Docker Tag 控制器。
+ *
+ * @author oyzh
+ * @since 2026-03-11
+ */
 public class ShellDockerTagController extends StageController {
 
     /**
@@ -114,7 +121,7 @@ public class ShellDockerTagController extends StageController {
             ShellEventUtil.imageTag(this.exec);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

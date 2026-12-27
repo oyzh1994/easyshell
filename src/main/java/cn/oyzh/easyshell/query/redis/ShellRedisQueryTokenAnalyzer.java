@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.redis;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -66,7 +67,7 @@ public class ShellRedisQueryTokenAnalyzer extends DBQueryTokenAnalyzer<ShellRedi
             token.setContent(tokenContent.trim());
             return token;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

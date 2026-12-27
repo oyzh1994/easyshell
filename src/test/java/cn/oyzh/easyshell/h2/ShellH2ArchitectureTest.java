@@ -96,6 +96,8 @@ import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
  * H2 架构与资源完整性测试。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class ShellH2ArchitectureTest {
 

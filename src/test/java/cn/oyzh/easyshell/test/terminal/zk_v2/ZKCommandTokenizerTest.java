@@ -7,6 +7,12 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * ZKCommandTokenizerTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-20
+ */
 public class ZKCommandTokenizerTest {
 
     /**

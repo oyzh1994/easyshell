@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 视图节点右键菜单应与表节点同位置提供「导出数据」入口。
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class ShellDBViewTreeItemExportMenuTest {
 

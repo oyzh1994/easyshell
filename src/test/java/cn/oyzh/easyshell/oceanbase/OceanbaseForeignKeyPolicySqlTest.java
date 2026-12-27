@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * OceanBase 外键动作 SQL 归一化测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class OceanbaseForeignKeyPolicySqlTest {
 

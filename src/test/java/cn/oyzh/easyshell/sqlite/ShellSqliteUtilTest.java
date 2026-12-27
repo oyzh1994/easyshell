@@ -29,6 +29,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite 公共工具测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteUtilTest {
 

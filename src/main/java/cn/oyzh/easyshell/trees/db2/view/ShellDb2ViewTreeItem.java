@@ -69,11 +69,6 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeIte
 //        return this.parent().infoName();
 //    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
     @Override
     public ShellDb2SchemaTreeItem dbItem() {
         return (ShellDb2SchemaTreeItem) this.parent().parent();

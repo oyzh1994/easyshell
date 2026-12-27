@@ -21,6 +21,9 @@ import java.util.List;
 
 /**
  * LLM tools bound to a ZooKeeper connection.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class ShellZKLLMTools implements LLMTools {
 

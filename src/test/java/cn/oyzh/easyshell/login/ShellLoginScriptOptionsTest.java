@@ -58,7 +58,6 @@ public class ShellLoginScriptOptionsTest {
         assertTrue(b.isSendEnter());
     }
 
-
     /**
      * 多行发送内容可原样保存与读取，表格展示时换行符可见
      */

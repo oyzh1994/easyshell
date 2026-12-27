@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "redis/row/shellRedisHashFieldAdd.fxml"
 )
+/**
+ * Redis Hash Field Add 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisHashFieldAddController extends StageController {
 
     /**

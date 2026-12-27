@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.postgresql;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -41,6 +42,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/postgresql/shellUpdatePostgresqlConnect.fxml"
 )
+/**
+ * PostgreSQL 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-06
+ */
 public class ShellUpdatePostgresqlConnectController extends StageController {
     /**
      * 代理配置面板
@@ -268,7 +275,7 @@ public class ShellUpdatePostgresqlConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -284,7 +291,7 @@ public class ShellUpdatePostgresqlConnectController extends StageController {
                     this.hostIp.setText(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });

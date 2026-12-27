@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * WSL LLM 工具测试；真机用例仅在安装了 WSL 的 Windows 上执行。
+ *
+ * @author oyzh
+ * @since 2026-12-23
  */
 public class ShellWslLLMToolsTest {
 

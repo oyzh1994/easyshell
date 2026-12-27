@@ -33,6 +33,7 @@ import cn.oyzh.easyshell.opengauss.object.OpenGaussRoutine;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
@@ -81,14 +82,14 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case MYSQL, MARIADB, GREATSQL, OCEANBASE, POLARDBX -> """
                     BEGIN
                         #Routine body goes here...
-                    
+
                         RETURN 0;
                     END
                     """;
             case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
-                    
+
                         RETURN 0;
                     END;
                     """;
@@ -239,7 +240,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         }
         DBRoutineParam returnParam = function == null ? null : function.getReturnParam();
         if (returnParam == null || StringUtil.isBlank(returnParam.getType())) {
-            return "函数返回类型不能为空，请在“返回值”页签选择类型后再保存";
+            return ShellI18nHelper.functionReturnTypeRequired();
         }
         return null;
     }

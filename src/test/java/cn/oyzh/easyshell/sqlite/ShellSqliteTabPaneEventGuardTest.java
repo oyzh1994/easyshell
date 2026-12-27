@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
  * 事件总线是全局的，同一事件会广播给所有已注册的 {@link ShellSqliteTabPane} 实例，
  * 其中包含 treeView 尚未绑定的残留实例。事件处理器必须先确认事件来源节点属于本树，
  * 并用事件携带的 dbItem 打开设计页，不能以 {@code this.treeView.root()} 为入口。
+ *
+ * @author oyzh
+ * @since 2026-12-11
  */
 public class ShellSqliteTabPaneEventGuardTest {
 

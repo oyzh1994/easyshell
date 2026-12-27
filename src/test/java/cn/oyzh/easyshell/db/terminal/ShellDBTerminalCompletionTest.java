@@ -14,6 +14,8 @@ import static org.junit.Assert.assertNull;
  * 数据库终端 Tab 补全逻辑测试。
  *
  * @since 2026-12-09
+ *
+ * @author oyzh
  */
 public class ShellDBTerminalCompletionTest {
 

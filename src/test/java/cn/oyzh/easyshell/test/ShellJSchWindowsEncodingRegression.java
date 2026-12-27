@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
 import cn.oyzh.easyshell.util.ShellUtil;
@@ -7,6 +8,9 @@ import cn.oyzh.easyshell.util.ShellUtil;
 /**
  * Windows SSH 输出编码回归。重点验证 UTF-8 BOM 文件经 type 原样输出时，
  * 通用 exec 不会按 GBK 控制台代码页误解码，同时本地化错误信息仍可回退到远端字符集。
+ *
+ * @author oyzh
+ * @since 2026-10-23
  */
 public final class ShellJSchWindowsEncodingRegression {
 
@@ -30,7 +34,7 @@ public final class ShellJSchWindowsEncodingRegression {
             System.out.println("JSch Windows encoding regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -27,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "docker/shellDockerResource.fxml"
 )
+/**
+ * Docker Resource 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-16
+ */
 public class ShellDockerResourceController extends StageController {
 
     /**
@@ -130,7 +136,7 @@ public class ShellDockerResourceController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

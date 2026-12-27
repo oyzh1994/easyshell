@@ -326,7 +326,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
                     if (cause instanceof InterruptedException) {
                         throw new RuntimeException(cause);
                     }
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     this.message("export key[" + key + "] failed");
                     this.processedDecr();
                 };
@@ -339,7 +339,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
                 this.message("Exported To -> " + this.config.filePath());
             }
         } else {
-            JulLog.error("未找到可用的写入器，文件类型:{}", this.fileType);
+            JulLog.error("No available writer found for file type: {}", this.fileType);
         }
         this.message("Export Finished");
     }

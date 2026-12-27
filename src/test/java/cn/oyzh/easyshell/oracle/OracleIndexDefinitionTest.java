@@ -19,6 +19,8 @@ import static org.junit.Assert.assertTrue;
  * 索引定义以DDL形式直接编辑，这里校验定义中的索引名称解析、语句识别与拆分。
  *
  * @since 2026-11-28
+ *
+ * @author oyzh
  */
 public class OracleIndexDefinitionTest {
 

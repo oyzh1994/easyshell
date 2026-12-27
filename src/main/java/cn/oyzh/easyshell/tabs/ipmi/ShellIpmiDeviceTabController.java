@@ -766,11 +766,6 @@ public class ShellIpmiDeviceTabController extends SubTabController {
         return this.client;
     }
 
-    /**
-     * 顶层标签页初始化：订阅其选中状态，切换出当前 IPMI 标签时暂停自动刷新
-     *
-     * @param tab 标签页
-     */
     @Override
     public void onTabInit(FXTab tab) {
         super.onTabInit(tab);

@@ -384,7 +384,7 @@ public class ShellServerExec implements AutoCloseable {
                     return Double.parseDouble(cpuUsage);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return -1;
@@ -489,7 +489,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return Double.parseDouble(output);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return -1;
     }
@@ -512,7 +512,7 @@ public class ShellServerExec implements AutoCloseable {
                 return ulimit;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return "N/A";
     }
@@ -530,7 +530,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return this.client.exec("uname -rs");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return "N/A";
     }
@@ -558,7 +558,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return this.client.exec("uname -m");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return "N/A";
     }
@@ -617,7 +617,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return Long.parseLong(totalMemory);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return -1;
     }
@@ -726,7 +726,7 @@ public class ShellServerExec implements AutoCloseable {
                 }
                 return new double[]{read, write};
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return new double[]{-1L, -1L};
@@ -814,7 +814,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return new double[]{send, receive};
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return new double[]{-1L, -1L};
     }
@@ -961,7 +961,7 @@ public class ShellServerExec implements AutoCloseable {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return "N/A";
     }
@@ -995,7 +995,7 @@ public class ShellServerExec implements AutoCloseable {
                         + this.quoteShellArgument(dst));
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -1031,7 +1031,7 @@ public class ShellServerExec implements AutoCloseable {
                         + this.quoteShellArgument(dst));
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -1102,7 +1102,7 @@ public class ShellServerExec implements AutoCloseable {
                 return this.client.exec("rm -rf -- " + this.quoteShellArgument(file));
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -1119,8 +1119,8 @@ public class ShellServerExec implements AutoCloseable {
             if ((this.client.isLinux() || this.client.isUnix())
                     && StringUtil.isNotBlank(file)
                     && StringUtil.isNotBlank(type)) {
-                String fName = ShellFileUtil.name(file);
-                String pName = ShellFileUtil.parent(file);
+                String fName = FileNameUtil.name(file);
+                String pName = FileNameUtil.parent(file);
                 if (StringUtil.isBlank(pName)) {
                     pName = ".";
                 }
@@ -1166,7 +1166,7 @@ public class ShellServerExec implements AutoCloseable {
                 return this.client.exec(cmd);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -1181,8 +1181,8 @@ public class ShellServerExec implements AutoCloseable {
         try {
             if (this.client.isLinux() || this.client.isUnix()) {
                 String extName = FileNameUtil.extName(file);
-                String pName = ShellFileUtil.parent(file);
-                String fName = ShellFileUtil.name(file);
+                String pName = FileNameUtil.parent(file);
+                String fName = FileNameUtil.name(file);
                 if (StringUtil.isBlank(pName)) {
                     pName = ".";
                 }
@@ -1209,7 +1209,7 @@ public class ShellServerExec implements AutoCloseable {
                 return this.client.exec("cd " + parent + " && tar -axof " + source + " --owner=$(whoami) --group=$(id -gn)");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -1272,7 +1272,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return "N/A";
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return "N/A";
     }
@@ -1343,7 +1343,7 @@ public class ShellServerExec implements AutoCloseable {
             }
             return this.client.exec("echo $LANG");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return "N/A";
     }
@@ -1387,7 +1387,7 @@ public class ShellServerExec implements AutoCloseable {
                 return list.reversed();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }

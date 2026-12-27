@@ -37,6 +37,8 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  * MongoDB 完整矩阵：终端 → 数据 → 查询 → 业务 四维覆盖真实 mongo 服务。
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class MongoFullMatrixTest {

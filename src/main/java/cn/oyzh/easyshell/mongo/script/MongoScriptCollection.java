@@ -20,6 +20,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * MongoScriptCollection 类。
+ *
+ * @author oyzh
+ * @since 2026-06-29
+ */
 public class MongoScriptCollection {
 
     private final String dbName;

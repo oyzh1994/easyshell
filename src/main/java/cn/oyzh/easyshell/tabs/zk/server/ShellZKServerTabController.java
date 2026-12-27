@@ -141,7 +141,7 @@ public class ShellZKServerTabController extends ParentTabController {
                 JulLog.debug("RefreshTask started.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("initRefreshTask error", ex);
         }
     }
@@ -155,7 +155,7 @@ public class ShellZKServerTabController extends ParentTabController {
             this.refreshTask = null;
             JulLog.debug("RefreshTask closed.");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("closeRefreshTask error", ex);
         }
     }
@@ -185,7 +185,7 @@ public class ShellZKServerTabController extends ParentTabController {
             }
             JulLog.info("renderPane finished.");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("renderPane error", ex);
         }
     }

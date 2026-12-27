@@ -22,11 +22,6 @@ public class MariadbFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerato
         super(DBDialect.MARIADB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), this.getDialect());

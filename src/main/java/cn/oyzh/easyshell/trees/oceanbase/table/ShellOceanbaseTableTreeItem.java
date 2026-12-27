@@ -46,11 +46,6 @@ public class ShellOceanbaseTableTreeItem extends ShellDBTableTreeItem<ShellDBTab
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellOceanbaseDatabaseTreeItem dbItem() {
         return (ShellOceanbaseDatabaseTreeItem) this.parent().parent();

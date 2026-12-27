@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
 import cn.oyzh.easyshell.ssh.ShellBaseSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -17,6 +19,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 验证 SFTP 与控制命令使用独立 SSH 会话，且长连接流关闭后立即归还通道。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public final class ShellJSchSftpIsolationRegression {
 
@@ -37,7 +42,7 @@ public final class ShellJSchSftpIsolationRegression {
             System.out.println("SFTP isolation regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }
@@ -60,7 +65,7 @@ public final class ShellJSchSftpIsolationRegression {
             ShellSFTPClient sftp = client.sftpClient();
             String remoteDir = client.isWindows() ? client.getUserHome() : "/tmp";
             cleanupStaleFiles(sftp, remoteDir);
-            remote = ShellFileUtil.concat(remoteDir, "easyshell-sftp-isolation-" + UUID.randomUUID());
+            remote = FileNameUtil.concat(remoteDir, "easyshell-sftp-isolation-" + UUID.randomUUID());
             AtomicLong uploadProgress = new AtomicLong();
             try (OutputStream output = sftp.putStream(remote, length -> {
                 uploadProgress.addAndGet(length);

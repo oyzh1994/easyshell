@@ -30,6 +30,8 @@ import static org.junit.Assert.assertTrue;
  * MariaDB目录、类型分派与FXML资源完整性测试
  *
  * @since 2026-10-09
+ *
+ * @author oyzh
  */
 public class MariadbArchitectureTest {
 

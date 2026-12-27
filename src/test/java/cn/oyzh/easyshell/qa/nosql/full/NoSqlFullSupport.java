@@ -26,6 +26,8 @@ import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.runOnFx;
  * 指向本次可连通的服务。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public final class NoSqlFullSupport {
 

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.db.data;
 
 import cn.oyzh.common.date.DateUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -55,6 +56,12 @@ import java.util.Date;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "db/data/shellDBDataImport.fxml"
 )
+/**
+ * DB Data Import 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
 public class ShellDBDataImportController extends AbstractShellDBDataController {
 
     /**
@@ -282,7 +289,7 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.okToast(I18nHelper.operationCancel(), this.getWindow());
                 } else {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     this.updateStatus(I18nHelper.operationFail());
                     MessageBox.exception(ex, this.getWindow());
                 }

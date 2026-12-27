@@ -44,6 +44,12 @@ import java.nio.file.Path;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/h2/shellUpdateH2Connect.fxml"
 )
+/**
+ * H2 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-29
+ */
 public class ShellUpdateH2ConnectController extends StageController {
 
     @FXML

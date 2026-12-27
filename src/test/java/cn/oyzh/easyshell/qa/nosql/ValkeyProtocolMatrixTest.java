@@ -24,6 +24,8 @@ import static org.junit.Assert.assertTrue;
  * 连不上时对全部场景显式记 SKIP。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class ValkeyProtocolMatrixTest {
 

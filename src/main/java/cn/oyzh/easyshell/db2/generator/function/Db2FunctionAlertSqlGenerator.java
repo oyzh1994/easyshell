@@ -17,11 +17,6 @@ public class Db2FunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator {
         super(DBDialect.DB2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         Db2Function function = (Db2Function) param.getFunction();

@@ -26,11 +26,6 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBProcedureAlertSqlGen
         super(DBDialect.POSTGRESQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureAlertParam<?> param) {
         PostgresqlProcedure procedure = (PostgresqlProcedure) param.getProcedure();

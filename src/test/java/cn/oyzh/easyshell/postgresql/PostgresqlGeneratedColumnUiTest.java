@@ -27,6 +27,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * PostgreSQL 表设计页字段额外面板的界面装载与生成列控件测试。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class PostgresqlGeneratedColumnUiTest {
 

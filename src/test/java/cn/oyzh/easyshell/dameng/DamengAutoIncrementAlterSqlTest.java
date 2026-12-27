@@ -22,6 +22,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  * <p>达梦要求自增列必须为主键约束的一部分，若先执行
  * {@code ADD COLUMN ... AUTO_INCREMENT} 后执行 {@code ADD PRIMARY KEY}，
  * 会报「AUTO_INCREMENT列必须为主键约束的一部分」。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengAutoIncrementAlterSqlTest {
 

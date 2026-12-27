@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 首次发送后任务状态标签出现不得撑宽聊天面板的回归测试。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class LLMViewTaskStatusWidthTest {
 

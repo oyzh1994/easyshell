@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.zk.node;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.fx.zk.ShellZKACLControl;
@@ -95,7 +96,7 @@ public class ShellZKNodeACLTabController extends SubTabController {
             ClipboardUtil.setStringAndTip(builder);
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

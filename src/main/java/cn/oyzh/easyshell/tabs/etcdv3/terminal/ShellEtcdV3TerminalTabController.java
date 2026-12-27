@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.etcdv3.terminal;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Client;
 import cn.oyzh.easyshell.terminal.etcdv3.EtcdV3TerminalPane;
@@ -54,7 +55,7 @@ public class ShellEtcdV3TerminalTabController extends RichTabController {
                 this.terminalClient = this.client;
                 this.terminal.init(this.terminalClient);
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         }

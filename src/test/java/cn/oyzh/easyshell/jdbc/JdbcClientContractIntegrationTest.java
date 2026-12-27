@@ -54,6 +54,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>以 Docker 中的 MySQL 为被测驱动，验证 {@link ShellJdbcClient} 的纯 JDBC 能力：
  * 元数据浏览、SQL 执行、查询结果解析（含主键标记）、记录增删改查与 EXPLAIN。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-17
  */
 public class JdbcClientContractIntegrationTest {
 

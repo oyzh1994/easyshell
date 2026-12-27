@@ -401,7 +401,6 @@ public class ShellEtcdV3ClientIntegrationTest {
         assertEquals("并发写入的键数量应准确", threads * perThread, this.client.count(base));
     }
 
-
     /**
      * 关闭后重复启动、重复关闭以及关闭后调用应安全
      */

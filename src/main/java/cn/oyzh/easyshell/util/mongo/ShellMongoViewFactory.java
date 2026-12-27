@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.mongo;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 
@@ -50,7 +51,7 @@ public class ShellMongoViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -69,7 +70,7 @@ public class ShellMongoViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -88,7 +89,7 @@ public class ShellMongoViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -285,7 +286,7 @@ public class ShellMongoViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -303,7 +304,7 @@ public class ShellMongoViewFactory {
             adapter.setProp("item", treeItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -320,7 +321,7 @@ public class ShellMongoViewFactory {
             adapter.setProp("item", treeItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -337,7 +338,7 @@ public class ShellMongoViewFactory {
             adapter.setProp("item", treeItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

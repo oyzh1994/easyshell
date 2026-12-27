@@ -16,6 +16,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * 验证输入框 Shift+Enter 换行。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class LLMShiftEnterNewlineTest {
 

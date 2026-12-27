@@ -35,6 +35,9 @@ import static org.junit.Assert.assertTrue;
  * 外键 updatePolicy 加载为 null；设计页初始化更新策略下拉时 selectFirstIfNull
  * 选中首项 CASCADE 并写回模型，与原始快照 null 不同，导致 changed=true、行首显示 *。
  * 修复：查询硬编码 'NO ACTION'（与 Oracle 一致），加载即为确定值，控件选中同值不标记变更。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengForeignKeyChangedTest {
 

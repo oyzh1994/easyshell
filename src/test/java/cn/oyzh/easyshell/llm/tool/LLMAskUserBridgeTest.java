@@ -14,6 +14,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * LLMAskUserBridge 单元测试：投递、应答、取消与活动请求清理。
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class LLMAskUserBridgeTest {
 

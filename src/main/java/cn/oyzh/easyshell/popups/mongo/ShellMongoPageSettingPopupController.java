@@ -19,6 +19,12 @@ import javafx.stage.WindowEvent;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "mongo/shellMongoPageSettingPopup.fxml"
 )
+/**
+ * Mongo Page Setting Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-06-30
+ */
 public class ShellMongoPageSettingPopupController extends PopupController {
 
     /**

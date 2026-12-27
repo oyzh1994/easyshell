@@ -493,7 +493,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         try {
             this.fileTable.loadFile();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -506,7 +506,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         try {
             this.fileTable.deleteFile(this.fileTable.getSelectedItems());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -519,7 +519,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         try {
             this.fileTable.returnDir();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -532,7 +532,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         try {
             this.fileTable.intoHome();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -590,7 +590,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
                 this.fileTable.uploadFile(files);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -690,7 +690,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
                 JulLog.debug("MonitorTask started.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("init MonitorTask error", ex);
         }
     }
@@ -708,7 +708,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
                 JulLog.debug("MonitorTask closed.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("close monitorTask error", ex);
         }
     }
@@ -821,7 +821,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         try {
             this.widget.getTtyConnector().write(this.fileTable.getLocation());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

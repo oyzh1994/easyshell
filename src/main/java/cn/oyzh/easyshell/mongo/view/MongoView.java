@@ -19,6 +19,11 @@ import java.util.Map;
  */
 public class MongoView implements DBName, ObjectComparator<MongoView>, ObjectCopier<MongoView> {
 
+    /**
+     * 获取Dialect。
+     *
+     * @return 处理结果。
+     */
     public DBDialect getDialect() {
         return DBDialect.MONGODB;
     }

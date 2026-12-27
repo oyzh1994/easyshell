@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.mongo;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadLocalUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.file.ShellFileDeleteTask;
@@ -172,7 +173,7 @@ public class ShellMongoBucketFileTableView extends ShellFileTableView<ShellMongo
                 this.refresh();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

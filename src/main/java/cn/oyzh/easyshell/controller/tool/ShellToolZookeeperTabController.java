@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.tool;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKAuthUtil;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -55,7 +56,7 @@ public class ShellToolZookeeperTabController extends SubStageController {
             String digest1 = ShellZKAuthUtil.digest(this.user.getText(), this.pwd.getText());
             this.digest.setText(digest1);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

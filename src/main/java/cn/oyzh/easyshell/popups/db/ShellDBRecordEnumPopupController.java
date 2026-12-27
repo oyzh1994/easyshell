@@ -21,6 +21,12 @@ import java.util.List;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "db/shellDBRecordEnumPopup.fxml"
 )
+/**
+ * DB Record Enum Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
 public class ShellDBRecordEnumPopupController extends PopupController {
 
     /**

@@ -20,6 +20,8 @@ import java.util.UUID;
  * JSON 读取（由 -Dfile.connects 指定路径），缺失或不可达时对场景显式 SKIP。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public final class FileProtocolSupport {
 

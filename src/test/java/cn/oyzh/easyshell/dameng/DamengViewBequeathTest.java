@@ -14,6 +14,9 @@ import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
 
 /**
  * 达梦视图不支持 Oracle 的 BEQUEATH 子句，安全性字段必须被忽略。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengViewBequeathTest {
 

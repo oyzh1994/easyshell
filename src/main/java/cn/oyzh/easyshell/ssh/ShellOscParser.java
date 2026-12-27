@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.ssh;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.file.ShellFileUtil;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
@@ -228,7 +229,7 @@ public final class ShellOscParser {
                 return homeDir;
             }
             if (StringUtil.startWith(dir, "~/")) {
-                return ShellFileUtil.concat(homeDir, dir.substring(1));
+                return FileNameUtil.concat(homeDir, dir.substring(1));
             }
         }
         return isAbsolutePath(dir) ? dir : null;

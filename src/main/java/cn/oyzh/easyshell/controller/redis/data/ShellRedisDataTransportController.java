@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.redis.data;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -47,6 +48,12 @@ import java.util.Set;
         //        modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "redis/data/shellRedisDataTransport.fxml"
 )
+/**
+ * Redis Data Transport 控制器。
+ *
+ * @author oyzh
+ * @since 2026-10-20
+ */
 public class ShellRedisDataTransportController extends StageController {
 
     /**
@@ -331,7 +338,7 @@ public class ShellRedisDataTransportController extends StageController {
                 if (ex instanceof InterruptedException || ex.getCause() instanceof InterruptedException) {
                     this.updateStatus(I18nHelper.operationCancel());
                 } else {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     this.updateStatus(I18nHelper.operationFail());
                 }
             } finally {

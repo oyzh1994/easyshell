@@ -24,6 +24,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * LLMMessage 类。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 public class LLMMessage {
 
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
@@ -195,10 +201,20 @@ public class LLMMessage {
         return this.type == LLMMessageType.ASK_USER;
     }
 
+    /**
+     * 获取Ask用户Request。
+     *
+     * @return 处理结果。
+     */
     public LLMAskUserRequest getAskUserRequest() {
         return askUserRequest;
     }
 
+    /**
+     * 设置Ask用户Request。
+     *
+     * @param askUserRequest ask用户Request。
+     */
     public void setAskUserRequest(LLMAskUserRequest askUserRequest) {
         this.askUserRequest = askUserRequest;
     }
@@ -225,7 +241,7 @@ public class LLMMessage {
             return null;
         }
         String answer = request.formatAnswer(result);
-        String text = "问题：" + request.getQuestion() + "\n回答：" + answer;
+        String text = ShellI18nHelper.askUserQuestionLabel() + request.getQuestion() + "\n" + ShellI18nHelper.askUserAnswerLabel() + answer;
         LLMMessage persisted = new LLMMessage(LLMMessageType.USER, this.getTime());
         persisted.setMessage(text);
         persisted.setMessageId(this.getMessageId());

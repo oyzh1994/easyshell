@@ -29,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "mqttv5/shellMqttV5Subscription.fxml"
 )
+/**
+ * Mqtt V 5 Subscription 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-26
+ */
 public class ShellMqttV5SubscriptionController extends StageController {
 
     /**

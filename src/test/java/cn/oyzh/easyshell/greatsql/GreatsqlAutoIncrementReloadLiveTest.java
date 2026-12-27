@@ -31,6 +31,9 @@ import static org.junit.Assert.assertTrue;
  * <p>GreatSQL 8 默认把 information_schema.TABLES 的统计缓存 86400 秒，
  * `ALTER TABLE ... AUTO_INCREMENT = n` 执行成功后立刻回读仍是旧值，
  * 表现为设计页保存后自增回显不变。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlAutoIncrementReloadLiveTest {
 

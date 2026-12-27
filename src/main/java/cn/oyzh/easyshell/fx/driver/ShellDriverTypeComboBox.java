@@ -47,9 +47,6 @@ public class ShellDriverTypeComboBox extends SelectTextFiled<ShellDriverTypeChoi
     //     }
     // }
 
-    /**
-     * 输入文本变化时过滤候选项。
-     */
     @Override
     protected boolean onTextChanged(String newValue) {
         if (!super.onTextChanged(newValue)) {

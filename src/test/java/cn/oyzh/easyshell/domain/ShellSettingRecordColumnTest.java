@@ -12,6 +12,8 @@ import static org.junit.Assert.assertTrue;
  * 记录表格列头设置测试。
  *
  * @since 2026-11-27
+ *
+ * @author oyzh
  */
 public class ShellSettingRecordColumnTest {
 

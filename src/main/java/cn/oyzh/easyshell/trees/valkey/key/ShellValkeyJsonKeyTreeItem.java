@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyJsonValue;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
 
@@ -39,7 +40,7 @@ public class ShellValkeyJsonKeyTreeItem extends ShellValkeyKeyTreeItem {
                 this.clearData();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -61,7 +62,7 @@ public class ShellValkeyJsonKeyTreeItem extends ShellValkeyKeyTreeItem {
             // 清空未保存的数据
             this.clearData();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

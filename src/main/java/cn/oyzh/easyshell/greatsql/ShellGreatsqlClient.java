@@ -235,7 +235,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             this.jumpForwarder = null;
             this.closeProxyTunnel();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Greatsql client close error.", ex);
         }
     }
@@ -338,7 +338,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -396,7 +396,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
      * @return JDBC 参数值
      */
     private static Object valueForBinding(DBRecordData recordData, String columnName) {
-        var column = recordData.column(columnName);
+        DBColumn column = recordData.column(columnName);
         if (column instanceof GreatsqlColumn greatsqlColumn) {
             return ShellGreatsqlDataUtil.valueStandardization(greatsqlColumn,
                     recordData.value(columnName));
@@ -424,7 +424,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -437,7 +437,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             database.setCharsetAndCollation(this.databaseCollation(dbName));
             return database;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -483,11 +483,6 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
         return this.collation(charset);
     }
 
-    /**
-     * 创建数据库
-     *
-     * @param database 数据库
-     */
     @Override
     public void createDatabase(DBDatabase database) {
         GreatsqlDatabase db = (GreatsqlDatabase) database;
@@ -506,7 +501,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -520,12 +515,6 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
                 "CREATE DATABASE " + DBUtil.wrap(schema.getName(), this.getDialect()));
     }
 
-    /**
-     * 修改数据库
-     *
-     * @param database 数据库
-     * @return 是否修改成功
-     */
     @Override
     public boolean alterDatabase(DBDatabase database) {
         GreatsqlDatabase db = (GreatsqlDatabase) database;
@@ -595,7 +584,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -703,7 +692,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             //            }
             return table;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -795,7 +784,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -816,7 +805,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -853,7 +842,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             // 补偿：按快照重建批次里被 DROP 的外键/触发器，恢复保存前状态（恢复失败以 suppressed 附加）
             ShellDdlHelper.restoreForeignKeys(this, fkBackup, ex);
@@ -896,7 +885,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1008,7 +997,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
                 } catch (Exception ignored) {
                 }
             }
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return newTableName;
@@ -1027,7 +1016,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1045,7 +1034,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1063,7 +1052,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1088,7 +1077,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1119,7 +1108,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return size;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         // int size = 0;
@@ -1309,7 +1298,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             return view;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1416,7 +1405,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1652,16 +1641,11 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
 
-    /**
-     * 删除视图
-     *
-     * @param view 视图
-     */
     @Override
     public void dropView(DBView view) {
         String dbName = this.scopeOf(view.getDbName(), view.getSchema());
@@ -1689,7 +1673,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1802,7 +1786,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1823,7 +1807,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return size;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1903,7 +1887,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1975,7 +1959,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2055,7 +2039,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2078,7 +2062,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return exist;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2428,7 +2412,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2499,7 +2483,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2705,7 +2689,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             return procedure;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2827,7 +2811,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(params);
             return params;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -2898,7 +2882,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2912,7 +2896,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2932,7 +2916,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2953,7 +2937,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2973,7 +2957,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             greatsqlFunction.setName(oldFunctionName);
             this.dropFunction(greatsqlFunction);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2992,7 +2976,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             greatsqlProcedure.setName(oldProcedureName);
             this.dropProcedure(greatsqlProcedure);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3014,7 +2998,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3036,7 +3020,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3051,7 +3035,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3066,7 +3050,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3091,7 +3075,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3116,7 +3100,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3164,7 +3148,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -3239,7 +3223,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -3313,7 +3297,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return count;
@@ -3416,7 +3400,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return count;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3493,7 +3477,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3551,7 +3535,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3590,7 +3574,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sqlList);
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -3637,7 +3621,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
         }
         return result;
@@ -3689,7 +3673,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -3736,7 +3720,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             results.parseError(ex);
         }
@@ -3843,7 +3827,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         return character;
     }
@@ -3865,7 +3849,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         return product;
     }
@@ -3887,7 +3871,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         return version;
     }
@@ -4069,7 +4053,7 @@ public class ShellGreatsqlClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }

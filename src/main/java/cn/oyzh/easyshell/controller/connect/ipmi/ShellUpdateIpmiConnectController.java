@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.ipmi;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -40,6 +41,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/ipmi/shellUpdateIpmiConnect.fxml"
 )
+/**
+ * Ipmi 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-18
+ */
 public class ShellUpdateIpmiConnectController extends StageController {
 
     /**
@@ -291,7 +298,7 @@ public class ShellUpdateIpmiConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

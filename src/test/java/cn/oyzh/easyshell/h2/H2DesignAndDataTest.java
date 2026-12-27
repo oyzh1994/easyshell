@@ -41,6 +41,8 @@ import cn.oyzh.fx.db.param.DBTableAlertParam;
  * H2 设计器与数据工具集成测试：ALTER 序列、克隆、导出、导入、dump、SQL 文件执行。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class H2DesignAndDataTest {
 
@@ -431,10 +433,10 @@ public class H2DesignAndDataTest {
         client.start();
         try {
             client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA SRC");
-            client.executeSqlSimple(null, client.schema(), 
+            client.executeSqlSimple(null, client.schema(),
                     "CREATE TABLE SRC.ITEM(ID INT PRIMARY KEY, NAME VARCHAR(20))");
             client.executeSqlSimple(null, client.schema(), "INSERT INTO SRC.ITEM VALUES(1, 'public-value')");
-            client.executeSqlSimple(null, client.schema(), 
+            client.executeSqlSimple(null, client.schema(),
                     "CREATE VIEW SRC.ITEM_VIEW AS SELECT ID, NAME FROM SRC.ITEM");
             H2Trigger sourceTrigger = new H2Trigger("TRG_SRC_ITEM");
             sourceTrigger.setPolicy("BEFORE INSERT");
@@ -478,7 +480,7 @@ public class H2DesignAndDataTest {
         client.start();
         try {
             client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA TGT");
-            client.executeSqlSimple(null, client.schema(), 
+            client.executeSqlSimple(null, client.schema(),
                     "CREATE TABLE TGT.ITEM(ID INT PRIMARY KEY)");
             H2Trigger trigger = new H2Trigger("TRG_ITEM");
             trigger.setPolicy("BEFORE INSERT");
@@ -553,7 +555,7 @@ public class H2DesignAndDataTest {
         try {
             client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA SRC");
             client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA TGT");
-            client.executeSqlSimple(null, client.schema(), 
+            client.executeSqlSimple(null, client.schema(),
                     "CREATE TABLE SRC.ITEM(ID INT PRIMARY KEY, NAME VARCHAR(20))");
             client.executeSqlSimple(null, client.schema(), "INSERT INTO SRC.ITEM VALUES(1, 'one')");
             H2Trigger trigger = new H2Trigger("TRG_ITEM");

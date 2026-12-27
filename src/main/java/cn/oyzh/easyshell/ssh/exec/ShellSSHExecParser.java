@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.ssh.exec;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.ShellUtil;
@@ -40,7 +41,7 @@ public class ShellSSHExecParser {
             }
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -69,7 +70,7 @@ public class ShellSSHExecParser {
             }
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -104,7 +105,7 @@ public class ShellSSHExecParser {
             }
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -151,7 +152,7 @@ public class ShellSSHExecParser {
             }
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }

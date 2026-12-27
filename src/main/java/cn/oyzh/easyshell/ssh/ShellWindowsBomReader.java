@@ -9,6 +9,9 @@ import java.io.Reader;
  * 修复 Windows GBK 控制台把 UTF-8 BOM 转换后产生的行首残片。
  * conhost 在代码页 936 下会把 EF BB BF 转成 Unicode 的“锘?”再通过 SSH 输出，
  * 该过程不可逆，只能在展示层移除这个已知的行首残片和原样 BOM 字符。
+ *
+ * @author oyzh
+ * @since 2026-10-23
  */
 final class ShellWindowsBomReader extends Reader {
 

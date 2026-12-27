@@ -52,6 +52,11 @@ public class ShellDBProcedureDesignTab extends RichTab {
         }
     }
 
+    /**
+     * 执行 procedure 操作。
+     *
+     * @return 处理结果。
+     */
     public DBProcedure procedure() {
         return this.controller().getProcedure();
     }
@@ -65,11 +70,21 @@ public class ShellDBProcedureDesignTab extends RichTab {
         return this.controller().specificName();
     }
 
+    /**
+     * 执行 procedureName 操作。
+     *
+     * @return 处理结果。
+     */
     public String procedureName() {
         DBProcedure procedure = this.procedure();
         return procedure == null ? null : procedure.getName();
     }
 
+    /**
+     * 执行 scope 操作。
+     *
+     * @return 处理结果。
+     */
     public String scope() {
         ShellProcedureTarget<?> target = this.target();
         if (target == null) {
@@ -78,11 +93,21 @@ public class ShellDBProcedureDesignTab extends RichTab {
         return StringUtil.isBlank(target.schema()) ? target.dbName() : target.schema();
     }
 
+    /**
+     * 执行 connectName 操作。
+     *
+     * @return 处理结果。
+     */
     public String connectName() {
         ShellProcedureTarget<?> target = this.target();
         return target == null ? null : target.connectName();
     }
 
+    /**
+     * 执行 target 操作。
+     *
+     * @return 处理结果。
+     */
     public ShellProcedureTarget<?> target() {
         return this.controller().getTarget();
     }
@@ -114,6 +139,11 @@ public class ShellDBProcedureDesignTab extends RichTab {
         return (ShellDBProcedureDesignTabController) super.controller();
     }
 
+    /**
+     * 判断是否Unsaved。
+     *
+     * @return 判断结果。
+     */
     public boolean isUnsaved() {
         return this.controller().isUnsaved();
     }

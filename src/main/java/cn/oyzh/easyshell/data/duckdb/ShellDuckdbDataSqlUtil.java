@@ -561,6 +561,14 @@ public final class ShellDuckdbDataSqlUtil {
         return plainIndexDefinitions(client, null, tableName);
     }
 
+    /**
+     * 执行 plainIndexDefinitions 操作。
+     *
+     * @param client 客户端。
+     * @param schema 模式。
+     * @param tableName 表名称。
+     * @return 处理结果。
+     */
     public static List<String> plainIndexDefinitions(ShellDuckdbClient client, String schema, String tableName) {
         List<String> definitions = new ArrayList<>();
         for (DBIndex index : client.selectIndexes(client.indexesParam(null, schema, tableName))) {
@@ -586,6 +594,14 @@ public final class ShellDuckdbDataSqlUtil {
         return sortByForeignKey(client, null, tableNames);
     }
 
+    /**
+     * 执行 sortByForeignKey 操作。
+     *
+     * @param client 客户端。
+     * @param schema 模式。
+     * @param tableNames 表名称列表。
+     * @return 处理结果。
+     */
     public static List<String> sortByForeignKey(ShellDuckdbClient client, String schema, List<String> tableNames) {
         if (CollectionUtil.isEmpty(tableNames)) {
             return new ArrayList<>();
@@ -661,6 +677,17 @@ public final class ShellDuckdbDataSqlUtil {
         return selectRecordValues(client, null, tableName, columns, offset, limit);
     }
 
+    /**
+     * 查询Record值列表。
+     *
+     * @param client 客户端。
+     * @param schema 模式。
+     * @param tableName 表名称。
+     * @param columns 列列表。
+     * @param offset 偏移量。
+     * @param limit 限制数量。
+     * @return 处理结果。
+     */
     public static List<Map<String, Object>> selectRecordValues(ShellDuckdbClient client, String schema, String tableName,
                                                                List<? extends DuckdbColumn> columns,
                                                                long offset, int limit) {

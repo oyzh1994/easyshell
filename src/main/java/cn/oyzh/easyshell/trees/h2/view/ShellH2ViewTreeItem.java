@@ -18,6 +18,7 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
+import java.util.Map;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;
@@ -88,11 +89,6 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
 //        return schemaItem == null ? null : schemaItem.parent();
 //    }
 
-    /**
-     * 获取数据库树节点
-     *
-     * @return 数据库树节点
-     */
     @Override
     public ShellH2SchemaTreeItem dbItem() {
         return this.schemaItem();
@@ -118,25 +114,11 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
 //        return this.parent().infoName();
 //    }
 
-    /**
-     * 获取视图列列表
-     * <p>
-     * H2 的列需要先应用可更新映射，记录页参数依赖具体列类型。
-     *
-     * @return 视图列列表
-     */
     @Override
     public DBColumns<H2Column> columns() {
         return this.viewColumns();
     }
 
-    /**
-     * 获取视图列信息
-     * <p>
-     * H2 需要把可更新映射应用到列上，属本方言的差异实现，其余部分沿用父类。
-     *
-     * @return 视图列信息
-     */
     @Override
     public DBColumns<H2Column> viewColumns() {
         DBColumns<H2Column> columns = DBColumns.of(super.columns());
@@ -150,13 +132,6 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
         return columns;
     }
 
-    /**
-     * 视图是否可更新
-     * <p>
-     * H2 需要先加载可更新映射才能判断，其余逻辑沿用父类。
-     *
-     * @return 是否可更新
-     */
     @Override
     public boolean isUpdatable() {
         if (this.value().getUpdateMapping() == null) {
@@ -373,45 +348,21 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
 //         return this.client().updateRecord(param);
 //     }
 
-    /**
-     * 记录操作的目标表名称
-     * <p>
-     * H2 的普通视图不能直接写入，必须映射到基础表，这里返回映射后的表名。
-     *
-     * @return 目标表名称
-     */
     @Override
     protected String recordTableName() {
         return this.requireUpdateMapping().getTableName();
     }
 
-    /**
-     * 记录查询是否只读
-     *
-     * @return 只读返回 true
-     */
     @Override
     protected boolean recordReadonly() {
         return !this.isUpdatable();
     }
 
-    /**
-     * 主键映射
-     *
-     * @param primaryKey 视图主键
-     * @return 基础表主键
-     */
     @Override
     protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
         return this.mapPrimaryKey((H2RecordPrimaryKey) primaryKey, this.requireUpdateMapping());
     }
 
-    /**
-     * 记录数据映射
-     *
-     * @param recordData 视图记录
-     * @return 基础表记录
-     */
     @Override
     protected DBRecordData mapRecordData(DBRecordData recordData) {
         return this.mapRecordData(recordData, this.requireUpdateMapping());
@@ -447,7 +398,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItem
         }
         List<H2Column> sourceColumns = this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.schemaItem().schema(), mapping.getTableName()));
         DBRecordData result = new DBRecordData();
-        for (var entry : recordData.entrySet()) {
+        for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
             String sourceName = mapping.sourceColumn(entry.getKey().getName());
             H2Column sourceColumn = sourceColumns.stream()
                     .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))

@@ -8,6 +8,12 @@ import java.util.List;
 
 import static org.junit.Assert.assertTrue;
 
+/**
+ * SequenceDesignRefreshTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-23
+ */
 public class SequenceDesignRefreshTest {
 
     private static final Path CONTROLLER = Path.of(

@@ -10,6 +10,12 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
 
+/**
+ * ShellJSchTestTtyConnector 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public class ShellJSchTestTtyConnector extends TtyStreamConnector {
 
     private ChannelShell shell;

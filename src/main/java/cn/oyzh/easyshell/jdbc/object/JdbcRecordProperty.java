@@ -10,6 +10,9 @@ import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.plus.gui.text.field.BinaryTextFiled;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcRecordUtil;
+import cn.oyzh.fx.db.util.DBNodeUtil;
 
 /**
  * 通用 JDBC 记录属性。
@@ -54,7 +57,7 @@ public class JdbcRecordProperty extends DBRecordProperty {
             return null;
         }
         try {
-            return cn.oyzh.fx.db.util.DBNodeUtil.getNodeVal(this.node);
+            return DBNodeUtil.getNodeVal(this.node);
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
@@ -64,17 +67,17 @@ public class JdbcRecordProperty extends DBRecordProperty {
     public void set(Object newValue) {
         super.set(newValue);
         if (this.node != null) {
-            cn.oyzh.fx.db.util.DBNodeUtil.setNodeVal(this.node, newValue);
+            DBNodeUtil.setNodeVal(this.node, newValue);
         }
     }
 
     @Override
     public Object getValue() {
         if (this.isReadonly()) {
-            return cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil.formatValue(super.getValue(), this.getColumn());
+            return ShellJdbcDataUtil.formatValue(super.getValue(), this.getColumn());
         }
         if (this.node == null) {
-            this.node = cn.oyzh.easyshell.util.jdbc.ShellJdbcRecordUtil.getNode(this, super.get(), this.getColumn());
+            this.node = ShellJdbcRecordUtil.getNode(this, super.get(), this.getColumn());
             TableViewUtil.rowOnCtrlS(this.node);
             TableViewUtil.selectRowOnMouseClicked(this.node);
         }
@@ -89,7 +92,7 @@ public class JdbcRecordProperty extends DBRecordProperty {
     @Override
     public void discard() {
         if (this.isChanged() && this.node != null) {
-            cn.oyzh.fx.db.util.DBNodeUtil.setNodeVal(this.node, super.get());
+            DBNodeUtil.setNodeVal(this.node, super.get());
         }
         super.setChanged(false);
     }
@@ -120,7 +123,7 @@ public class JdbcRecordProperty extends DBRecordProperty {
     public void updateOriginal() {
         try {
             if (this.isChanged() && this.node != null) {
-                super.set(cn.oyzh.fx.db.util.DBNodeUtil.getNodeVal(this.node));
+                super.set(DBNodeUtil.getNodeVal(this.node));
             }
             this.original = super.get();
         } catch (Exception ex) {
@@ -133,7 +136,7 @@ public class JdbcRecordProperty extends DBRecordProperty {
      */
     public void vCopyAsInsertSql() {
         DBColumns<DBColumn> columns = this.record.getColumns();
-        String sql = cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil.toInsertSql(columns, this.record, true);
+        String sql = ShellJdbcDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
 
@@ -142,7 +145,7 @@ public class JdbcRecordProperty extends DBRecordProperty {
      */
     public void vCopyAsUpdateSql() {
         DBColumns<DBColumn> columns = this.record.getColumns();
-        String sql = cn.oyzh.easyshell.util.jdbc.ShellJdbcDataUtil.toUpdateSql(columns, this.record);
+        String sql = ShellJdbcDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }
 

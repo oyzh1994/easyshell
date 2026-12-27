@@ -248,7 +248,7 @@ public class ShellValkeyDataImportHandler extends DataImportHandler {
                             this.processedIncr();
                             this.message("key[ " + key + "] is exists, update it");
                         } catch (Exception ex) {
-                            ex.printStackTrace();
+                            JulLog.error("Exception caught", ex);
                             this.processedDecr();
                             this.message("create key[" + key + "] failed");
                         }
@@ -259,7 +259,7 @@ public class ShellValkeyDataImportHandler extends DataImportHandler {
                 this.message("Imported From -> " + this.config.filePath());
             }
         } else {
-            JulLog.error("未找到可用的读取器，文件类型:{}", this.fileType);
+            JulLog.error("No available reader found for file type: {}", this.fileType);
         }
         this.message("Import Finished");
     }

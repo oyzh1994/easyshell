@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -110,7 +111,7 @@ public class ShellSqlServerTabController extends ShellBaseTabController {
                     return;
                 }
                 if (!ThreadUtil.isInterrupted()) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
                 this.closeTab();

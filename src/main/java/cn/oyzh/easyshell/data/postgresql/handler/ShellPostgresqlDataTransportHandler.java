@@ -13,6 +13,7 @@ import cn.oyzh.fx.db.routine.DBProcedureBase;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBFunctionBase;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBViewBase;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.table.DBTableBase;
@@ -198,7 +199,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             if (!this.shouldTransportType(type.getName())) {
                 continue;
             }
-            var dropType = this.targetClient.type(this.targetDbName, this.targetSchema, type.getName());
+            DBType dropType = this.targetClient.type(this.targetDbName, this.targetSchema, type.getName());
             dropType.setObjectType(type.getObjectType());
             dropType.setCascade(true);
             this.targetClient.dropTypeIfExists(dropType);

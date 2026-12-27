@@ -24,6 +24,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "docker/shellDockerImageHistory.fxml"
 )
+/**
+ * Docker Image History 控制器。
+ *
+ * @author oyzh
+ * @since 2025-05-29
+ */
 public class ShellDockerImageHistoryController extends StageController {
 
     /**

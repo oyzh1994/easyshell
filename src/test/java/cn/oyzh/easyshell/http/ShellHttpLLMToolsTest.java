@@ -34,6 +34,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellHttpLLMToolsTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-14
+ */
 public class ShellHttpLLMToolsTest {
 
     private static final String IID = "http-llm-test";

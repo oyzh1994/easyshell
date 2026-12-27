@@ -21,6 +21,12 @@ import java.util.List;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "db/shellDBColumnFieldPopup.fxml"
 )
+/**
+ * DB Column Field Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
 public class ShellDBColumnFieldPopupController extends PopupController {
 
     /**

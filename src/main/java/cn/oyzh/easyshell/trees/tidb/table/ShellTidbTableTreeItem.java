@@ -46,11 +46,6 @@ public class ShellTidbTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTre
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellTidbDatabaseTreeItem dbItem() {
         return (ShellTidbDatabaseTreeItem) this.parent().parent();

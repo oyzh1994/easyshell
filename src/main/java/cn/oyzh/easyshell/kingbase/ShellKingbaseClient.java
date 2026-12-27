@@ -268,7 +268,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             this.connManager = null;
             this.jumpForwarder = null;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Kingbase client close error.", ex);
         }
     }
@@ -360,7 +360,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return this.getConnManager().isValid(connection);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -455,7 +455,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             DBName.sortItems(list);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return list;
@@ -502,7 +502,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -543,7 +543,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return database;
@@ -567,7 +567,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             dbSchema.setDbName(database);
             return dbSchema;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -588,7 +588,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return exist;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -628,11 +628,6 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
         return true;
     }
 
-    /**
-     * 创建库
-     *
-     * @param database 库对象
-     */
     @Override
     public void createDatabase(DBDatabase database) {
         KingbaseDatabase db = (KingbaseDatabase) database;
@@ -659,7 +654,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 statement.executeUpdate(commentSql);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -678,7 +673,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -705,12 +700,6 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
 //        }
 //    }
 
-    /**
-     * 修改库
-     *
-     * @param database 库对象
-     * @return 是否成功
-     */
     @Override
     public boolean alterDatabase(DBDatabase database) {
         KingbaseDatabase db = (KingbaseDatabase) database;
@@ -746,7 +735,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             db.commitCurrentData();
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -819,7 +808,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -942,7 +931,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return table;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1034,7 +1023,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1058,7 +1047,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -1099,7 +1088,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -1148,7 +1137,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1208,7 +1197,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 } catch (Exception ignored) {
                 }
             }
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return newTableName;
@@ -1298,7 +1287,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1315,7 +1304,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1332,7 +1321,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1638,7 +1627,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return builder.toString();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1738,7 +1727,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -1839,7 +1828,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return view;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -1943,7 +1932,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2037,7 +2026,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2150,7 +2139,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -2190,7 +2179,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -2220,7 +2209,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2241,7 +2230,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2260,7 +2249,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2320,7 +2309,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return builder.toString();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2558,7 +2547,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -2752,7 +2741,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -2975,7 +2964,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3022,7 +3011,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return tables;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3109,7 +3098,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3170,7 +3159,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return primaryKeys;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3522,7 +3511,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3698,7 +3687,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3838,7 +3827,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return sortTypes(typeDefinitions);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -3999,7 +3988,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             sequence.setCreateDefinition(this.showCreateSequence(this.sequence(database, schema, sequenceName)));
             return sequence;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4116,7 +4105,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4191,7 +4180,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             //            }
             return exist;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4230,7 +4219,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4255,7 +4244,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             connection.commit();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -4284,7 +4273,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4314,7 +4303,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4332,7 +4321,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4395,7 +4384,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return builder.toString();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4440,7 +4429,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -4558,7 +4547,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return function;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4767,7 +4756,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return procedure;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -4971,7 +4960,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             // 参数顺序必须保持系统目录中的顺序，不能按名称排序
             return params;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -5055,7 +5044,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return params;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             return Collections.emptyList();
         }
     }
@@ -5120,7 +5109,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 JulLog.warn("query function identity error", ex);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5144,7 +5133,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 JulLog.warn("query procedure identity error", ex);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5169,7 +5158,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             connection.commit();
             this.refreshSpecificName(database, (DBRoutine) param.getFunction(), "f");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -5198,7 +5187,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             this.refreshSpecificName(database, (DBRoutine) param.getProcedure(), "p");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5222,7 +5211,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5370,7 +5359,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5392,7 +5381,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5414,7 +5403,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5462,7 +5451,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5484,7 +5473,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5585,7 +5574,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5632,7 +5621,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return createDefinition;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -5668,7 +5657,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -5706,7 +5695,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return size;
@@ -5778,7 +5767,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
         return count;
@@ -5924,7 +5913,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return count;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -6050,7 +6039,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -6474,7 +6463,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
     }
@@ -6522,7 +6511,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.warn("sqlList:{}", sqlList);
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -6575,7 +6564,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             long endTime = System.nanoTime();
             result.setUsed(endTime - startTime);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             result.setMsg(ex.getMessage());
         } finally {
             IOUtil.close(statement);
@@ -6643,7 +6632,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -6733,7 +6722,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -6776,7 +6765,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             DBUtil.rollback(connection);
             results.parseError(ex);
         }
@@ -6905,7 +6894,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         this.putProperty("product", product);
         return product;
@@ -6936,7 +6925,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 IOUtil.close(resultSet);
                 IOUtil.close(stmt);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         this.putProperty("version", version);
@@ -7093,7 +7082,7 @@ public class ShellKingbaseClient implements ShellBaseClient, DBClient {
                 return true;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }

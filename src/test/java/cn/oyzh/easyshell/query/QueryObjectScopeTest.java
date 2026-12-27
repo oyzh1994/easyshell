@@ -14,6 +14,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 查询对象保存时记录数据库与模式两个字段，查询时按两者匹配；
  * 两层结构数据库（MySQL / Oracle 等）没有库维度，数据库名称即模式名称。
+ *
+ * @author oyzh
+ * @since 2026-12-03
  */
 public class QueryObjectScopeTest {
 

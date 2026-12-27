@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
 import cn.oyzh.easyshell.telnet.ShellTelnetTtyConnector;
@@ -12,6 +13,9 @@ import java.util.regex.Pattern;
 
 /**
  * 使用本地 telnet 容器验证交互式登录。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public final class ShellTelnetAuthRegression {
 
@@ -34,7 +38,7 @@ public final class ShellTelnetAuthRegression {
             System.out.println("telnet auth regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

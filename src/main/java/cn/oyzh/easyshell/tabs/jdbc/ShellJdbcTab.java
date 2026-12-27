@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.jdbc;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -54,7 +55,7 @@ public class ShellJdbcTab extends ShellConnectTab implements LLMTabCapability {
             this.controller().init(connect);
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -67,10 +68,20 @@ public class ShellJdbcTab extends ShellConnectTab implements LLMTabCapability {
         return this.controller().getClient();
     }
 
+    /**
+     * 获取Tab标识。
+     *
+     * @return 处理结果。
+     */
     public String getTabId() {
         return this.tabId;
     }
 
+    /**
+     * 获取Tab名称。
+     *
+     * @return 处理结果。
+     */
     public String getTabName() {
         return this.getTabTitle();
     }

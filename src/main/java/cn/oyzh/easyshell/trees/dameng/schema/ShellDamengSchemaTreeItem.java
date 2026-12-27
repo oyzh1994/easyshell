@@ -50,6 +50,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
@@ -159,27 +160,17 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     //        return this.connect().getUser();
     //    }
 
-    /**
-     * 获取表类型子节点
-     *
-     * @return 表类型子节点
-     */
     @Override
     public ShellDBTablesTreeItem<ShellDamengClient> getTableTypeChild() {
         return this.child(ShellDBTablesTreeItem.class);
     }
 
-    /**
-     * 获取表节点列表
-     *
-     * @return 表节点列表
-     */
     @Override
     public List<ShellDamengTableTreeItem> getTableChild() {
         List<ShellDamengTableTreeItem> list = new ArrayList<>();
         ShellDBTablesTreeItem<ShellDamengClient> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDamengTableTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -188,27 +179,17 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return list;
     }
 
-    /**
-     * 获取视图类型子节点
-     *
-     * @return 视图类型子节点
-     */
     @Override
     public ShellDBViewsTreeItem<ShellDamengClient> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
     }
 
-    /**
-     * 获取视图节点列表
-     *
-     * @return 视图节点列表
-     */
     @Override
     public List<ShellDamengViewTreeItem> getViewChild() {
         List<ShellDamengViewTreeItem> list = new ArrayList<>();
         ShellDBViewsTreeItem<ShellDamengClient> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDamengViewTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -217,17 +198,12 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return list;
     }
 
-    /**
-     * 获取索引节点列表
-     *
-     * @return 索引节点列表
-     */
     @Override
     public List<ShellDBIndexTreeItem> getIndexChild() {
         List<ShellDBIndexTreeItem> list = new ArrayList<>();
         ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBIndexTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -236,27 +212,17 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return list;
     }
 
-    /**
-     * 获取函数类型子节点
-     *
-     * @return 函数类型子节点
-     */
     @Override
     public ShellDBFunctionsTreeItem<ShellDamengClient> getFunctionTypeChild() {
         return this.child(ShellDBFunctionsTreeItem.class);
     }
 
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
         ShellDBFunctionsTreeItem<ShellDamengClient> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
@@ -265,27 +231,17 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return list;
     }
 
-    /**
-     * 获取过程类型子节点
-     *
-     * @return 过程类型子节点
-     */
     @Override
     public ShellDBProceduresTreeItem<ShellDamengClient> getProcedureTypeChild() {
         return this.child(ShellDBProceduresTreeItem.class);
     }
 
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
         ShellDBProceduresTreeItem<ShellDamengClient> typeChild = this.child(ShellDBProceduresTreeItem.class);
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
@@ -854,11 +810,6 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     //        this.client().alertSequence(param);
     //    }
 
-    /**
-     * 创建方言的函数模型
-     *
-     * @return 函数模型
-     */
     @Override
     public DBFunction newFunction() {
         DamengFunction function = new DamengFunction();
@@ -866,11 +817,6 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return function;
     }
 
-    /**
-     * 创建方言的过程模型
-     *
-     * @return 过程模型
-     */
     @Override
     public DBProcedure newProcedure() {
         DamengProcedure procedure = new DamengProcedure();
@@ -878,11 +824,6 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return procedure;
     }
 
-    /**
-     * 创建方言的序列模型
-     *
-     * @return 序列模型
-     */
     @Override
     public DBSequence newSequence() {
         DamengSequence sequence = new DamengSequence();
@@ -890,33 +831,16 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return sequence;
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
     public ShellDBTableTreeItem<?, ?, ShellDamengClient, ?> newTableNode(DBTable table) {
         return new ShellDamengTableTreeItem((DamengTable) table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
     public ShellDBViewTreeItem<?, ?, ShellDamengClient, ?> newViewNode(DBView view) {
         return new ShellDamengViewTreeItem((DamengView) view, this.getTreeView());
     }
 
-    /**
-     * 创建方言的表模型
-     *
-     * @return 表模型
-     */
     @Override
     public DBTable newTable() {
         DamengTable table = new DamengTable();
@@ -925,11 +849,6 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return table;
     }
 
-    /**
-     * 创建方言的视图模型
-     *
-     * @return 视图模型
-     */
     @Override
     public DBView newView() {
         DamengView view = new DamengView();

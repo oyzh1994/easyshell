@@ -18,11 +18,6 @@ public class OceanbaseViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.OCEANBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         OceanbaseView view = (OceanbaseView) param.getView();

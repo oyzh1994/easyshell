@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.http;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.network.ProxyUtil;
@@ -301,7 +302,7 @@ public class ShellHttpClient implements ShellBaseClient {
                         Files.write(file, bytes);
                         response.setTempFile(file.toString());
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        JulLog.error("Exception caught", ex);
                     }
                 }
             }

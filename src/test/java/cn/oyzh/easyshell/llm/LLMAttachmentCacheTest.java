@@ -14,6 +14,12 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMAttachmentCacheTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-09
+ */
 public class LLMAttachmentCacheTest {
 
     private Path root;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
@@ -42,7 +43,7 @@ public class ShellSqlServerQueryPromptPopup extends ShellDBQueryPromptPopup<Shel
                 }
                 super.replaceText(editor, content);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.db.data;
 
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -45,6 +46,12 @@ import java.util.List;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "db/data/shellDBDataDump.fxml"
 )
+/**
+ * DB Data Dump 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
 public class ShellDBDataDumpController extends AbstractShellDBDataController {
 
     /**
@@ -273,7 +280,7 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.okToast(I18nHelper.operationCancel(), this.getWindow());
                 } else {
-                    e.printStackTrace();
+                    JulLog.error("Exception caught", e);
                     this.updateStatus(I18nHelper.operationFail());
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }

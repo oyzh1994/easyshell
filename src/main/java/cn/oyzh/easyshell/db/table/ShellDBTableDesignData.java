@@ -61,46 +61,101 @@ public class ShellDBTableDesignData {
      */
     private String constraints;
 
+    /**
+     * 获取表。
+     *
+     * @return 处理结果。
+     */
     public DBTable getTable() {
         return table;
     }
 
+    /**
+     * 设置表。
+     *
+     * @param table 表。
+     */
     public void setTable(DBTable table) {
         this.table = table;
     }
 
+    /**
+     * 获取列列表。
+     *
+     * @return 处理结果。
+     */
     public List<DBColumn> getColumns() {
         return columns;
     }
 
+    /**
+     * 获取Indexes。
+     *
+     * @return 处理结果。
+     */
     public List<DBIndex> getIndexes() {
         return indexes;
     }
 
+    /**
+     * 获取Foreign键列表。
+     *
+     * @return 处理结果。
+     */
     public List<DBForeignKey> getForeignKeys() {
         return foreignKeys;
     }
 
+    /**
+     * 获取Triggers。
+     *
+     * @return 处理结果。
+     */
     public List<DBTrigger> getTriggers() {
         return triggers;
     }
 
+    /**
+     * 获取Checks。
+     *
+     * @return 处理结果。
+     */
     public List<DBCheck> getChecks() {
         return checks;
     }
 
+    /**
+     * 获取注释。
+     *
+     * @return 处理结果。
+     */
     public String getComment() {
         return comment;
     }
 
+    /**
+     * 设置注释。
+     *
+     * @param comment 注释。
+     */
     public void setComment(String comment) {
         this.comment = comment;
     }
 
+    /**
+     * 获取Constraints。
+     *
+     * @return 处理结果。
+     */
     public String getConstraints() {
         return constraints;
     }
 
+    /**
+     * 设置Constraints。
+     *
+     * @param constraints 参数 constraints。
+     */
     public void setConstraints(String constraints) {
         this.constraints = constraints;
     }

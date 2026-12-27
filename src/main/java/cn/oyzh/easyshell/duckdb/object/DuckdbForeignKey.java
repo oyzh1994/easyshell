@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
@@ -105,7 +106,7 @@ public class DuckdbForeignKey extends ShellDBForeignKeyBase implements DBForeign
             // 必须整体禁用；仅 setEditable(false) 时清除按钮仍可操作，界面上会表现为名称可被清空。
             nameControl.setDisable(true);
             nameControl.setFocusTraversable(false);
-            Tooltip tooltip = new Tooltip("DuckDB 不支持自定义或重命名外键名称，名称由数据库自动生成");
+            Tooltip tooltip = new Tooltip(ShellI18nHelper.duckdbForeignKeyNameTooltip());
             Tooltip.install(nameControl, tooltip);
         }
         return nameControl;

@@ -49,20 +49,6 @@ public class ShellJdbcConnManager extends DBConnManager {
         return this.openConnection(url, props);
     }
 
-    /**
-     * 初始化作用域连接（库 + 模式）。
-     * <p>
-     * 标准 JDBC 中库通过 URL/catalog 选择（由 {@link #initConnection(String, String, String)} 完成），
-     * 模式通过 {@link Connection#setSchema(String)} 切换；部分驱动不支持 setSchema，
-     * 此时忽略切换失败（SQL 中对象名已按模式限定）。
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param user     用户名
-     * @param password 密码
-     * @return 连接
-     * @throws Exception 异常
-     */
     @Override
     protected Connection initConnection(String database, String schema, String user, String password) throws Exception {
         Connection connection = this.initConnection(database, user, password);
@@ -88,11 +74,6 @@ public class ShellJdbcConnManager extends DBConnManager {
         return jdbcConfig;
     }
 
-    /**
-     * openGauss / Kingbase 的 PostgreSQL 系驱动在 isValid 中复用带 queryTimeout 的 PreparedStatement，
-     * 其 killTimerTask 偶发与当前线程互锁导致连接校验永久挂起；这些连接改用轻量 isClosed 判断，
-     * 语句执行期的真实异常照常抛出，不会伪装连接成功。
-     */
     @Override
     public boolean isValid(Connection connection) throws SQLException {
         if (connection == null || connection.isClosed()) {

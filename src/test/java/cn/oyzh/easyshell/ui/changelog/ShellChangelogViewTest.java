@@ -27,6 +27,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 更新日志主从视图回归：左侧版本号（最新在前），右侧只显示选中版本的详情。
+ *
+ * @author oyzh
+ * @since 2026-12-21
  */
 public class ShellChangelogViewTest {
 

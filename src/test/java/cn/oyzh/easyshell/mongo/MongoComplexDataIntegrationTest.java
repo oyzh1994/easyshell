@@ -72,6 +72,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * MongoDB复杂数据编辑、导入导出与传输集成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-25
  */
 public class MongoComplexDataIntegrationTest {
 

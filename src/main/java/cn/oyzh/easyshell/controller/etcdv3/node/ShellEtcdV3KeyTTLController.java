@@ -35,6 +35,12 @@ import java.util.Date;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "etcdv3/node/shellEtcdV3KeyTTL.fxml"
 )
+/**
+ * Etcd V 3 Key TTL 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-27
+ */
 public class ShellEtcdV3KeyTTLController extends StageController {
 
     /**

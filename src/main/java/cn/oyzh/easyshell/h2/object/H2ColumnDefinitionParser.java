@@ -21,6 +21,8 @@ import java.util.regex.Pattern;
  * H2 CREATE TABLE 字段定义解析器。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class H2ColumnDefinitionParser {
 

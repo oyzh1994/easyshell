@@ -36,6 +36,12 @@ import java.util.Objects;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMPromptList.fxml"
 )
+/**
+ * LLM Prompt List 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class ShellLLMPromptListController extends StageController {
 
     @FXML

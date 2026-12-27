@@ -937,6 +937,13 @@ private ShellDamengUtil() {
         return sqlList;
     }
 
+    /**
+     * 移除模式。
+     *
+     * @param sql SQL。
+     * @param schema 模式。
+     * @return 处理结果。
+     */
     public static String removeSchema(String sql, String schema) {
         if (StringUtil.isEmpty(sql) || StringUtil.isEmpty(schema)) {
             return sql;

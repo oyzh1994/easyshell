@@ -20,6 +20,8 @@ import java.util.List;
  * <p>H2 记录网格与 MySQL 保持一致，由记录属性创建可编辑节点。</p>
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public final class ShellH2RecordUtil {
 

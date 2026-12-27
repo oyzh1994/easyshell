@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -15,6 +16,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * ShellJSchProxyRegression 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public final class ShellJSchProxyRegression {
 
     private static final String PROXY_SCRIPT = """
@@ -250,7 +257,7 @@ public final class ShellJSchProxyRegression {
             System.out.println("JSch proxy regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

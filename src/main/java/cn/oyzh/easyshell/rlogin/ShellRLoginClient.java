@@ -122,7 +122,7 @@ public class ShellRLoginClient implements ShellBaseClient {
                 this.state.set(ShellConnState.FAILED);
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("RLogin client start error", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -143,7 +143,7 @@ public class ShellRLoginClient implements ShellBaseClient {
             this.removeStateListener(this.stateListener);
             //            this.shellConnect = null;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("RLogin client close error.", ex);
         }
     }

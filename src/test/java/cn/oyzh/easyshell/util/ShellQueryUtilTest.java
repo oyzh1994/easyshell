@@ -7,6 +7,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellQueryUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-24
+ */
 public class ShellQueryUtilTest {
 
     /**

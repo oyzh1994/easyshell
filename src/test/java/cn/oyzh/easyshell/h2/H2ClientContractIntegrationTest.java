@@ -67,6 +67,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  * <p>H2 是单库、模式级方言：{@code database} 恒为空，模式名承载作用域。
  * 覆盖表/视图/索引/触发器/序列生命周期、外键父表模板、批量插入四参，
  * 以及本轮上提到 {@code DBClient} 的通用实现。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-05
  */
 public class H2ClientContractIntegrationTest {
 

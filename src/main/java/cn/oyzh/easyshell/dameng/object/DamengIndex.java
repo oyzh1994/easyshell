@@ -92,16 +92,6 @@ public class DamengIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         return ShellIndexHelper.indexMethodPrefix(this.getDialect(), this.getMethod());
     }
 
-    /**
-     * 达梦索引方式下拉框。
-     * <p>
-     * 通用下拉框会列出 HASH/FULLTEXT/FUNCTION，但这些方式在当前生成器中无法稳定落地，
-     * 选中后只会被静默创建为普通索引、刷新后显示 BTREE。这里按真实 DDL 能力裁剪选项；
-     * 若当前索引从数据库回读到了不可新建的方式，则补入该项以保证回显真实值。
-     * </p>
-     *
-     * @return 方式选择控件
-     */
     @Override
     public DBIndexMethodComboBox getMethodControl() {
         DBIndexMethodComboBox comboBox = new DBIndexMethodComboBox(this.getDialect());

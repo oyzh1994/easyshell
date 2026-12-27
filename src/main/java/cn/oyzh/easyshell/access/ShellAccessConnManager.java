@@ -70,11 +70,6 @@ public class ShellAccessConnManager extends DBConnManager {
         return this.accessConfig().getUrl();
     }
 
-    /**
-     * UCanAccess 在部分不可恢复错误后会关闭底层 HSQLDB 会话，
-     * 此时 {@link Connection#isValid(int)} 会抛出连接已关闭异常而不是返回 false。
-     * 将异常按连接失效处理，交由 {@code DBConnManager} 重建连接。
-     */
     @Override
     public boolean isValid(Connection connection) throws SQLException {
         try {

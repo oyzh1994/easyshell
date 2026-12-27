@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.s3.ShellS3RetentionMode;
 import cn.oyzh.easyshell.s3.ShellS3Util;
 import org.junit.AfterClass;
 import org.junit.Test;
+import cn.oyzh.common.file.FileNameUtil;
 
 import static org.junit.Assert.assertFalse;
 
@@ -22,6 +23,8 @@ import static org.junit.Assert.assertFalse;
  * 全部为纯逻辑场景，不依赖真服务连接。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class FileUiBusinessMatrixTest {
 
@@ -137,12 +140,12 @@ public class FileUiBusinessMatrixTest {
     @Test
     public void filePathUtil() {
         FileProtocolSupport.check(FILE, MATRIX, "ui.file-path-util", "parent/name/concat/fixFilePath/isNormal", () -> {
-            FileProtocolSupport.equals("/qa", ShellFileUtil.parent("/qa/data.bin"), "父路径");
-            FileProtocolSupport.equals("/", ShellFileUtil.parent("/data.bin"), "根级父路径");
-            FileProtocolSupport.equals("data.bin", ShellFileUtil.name("/qa/data.bin"), "文件名");
-            FileProtocolSupport.equals("/qa/data.bin", ShellFileUtil.concat("/qa", "data.bin"), "拼接-补斜杠");
-            FileProtocolSupport.equals("/qa/data.bin", ShellFileUtil.concat("/qa/", "/data.bin"), "拼接-去重斜杠");
-            FileProtocolSupport.equals("/qa/dir/data.bin", ShellFileUtil.concat("/qa\\dir", "data.bin"), "反斜杠归一化为正斜杠");
+            FileProtocolSupport.equals("/qa", FileNameUtil.parent("/qa/data.bin"), "父路径");
+            FileProtocolSupport.equals("/", FileNameUtil.parent("/data.bin"), "根级父路径");
+            FileProtocolSupport.equals("data.bin", FileNameUtil.name("/qa/data.bin"), "文件名");
+            FileProtocolSupport.equals("/qa/data.bin", FileNameUtil.concat("/qa", "data.bin"), "拼接-补斜杠");
+            FileProtocolSupport.equals("/qa/data.bin", FileNameUtil.concat("/qa/", "/data.bin"), "拼接-去重斜杠");
+            FileProtocolSupport.equals("/qa/dir/data.bin", FileNameUtil.concat("/qa\\dir", "data.bin"), "反斜杠归一化为正斜杠");
             FileProtocolSupport.isTrue(!ShellFileUtil.isNormal(".") && !ShellFileUtil.isNormal(".."), "当前/返回目录非正常文件");
             FileProtocolSupport.isTrue(ShellFileUtil.isNormal("data.bin"), "常规文件");
         });

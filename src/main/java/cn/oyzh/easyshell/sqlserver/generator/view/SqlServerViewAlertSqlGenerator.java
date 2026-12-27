@@ -21,11 +21,6 @@ public class SqlServerViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.SQLSERVER);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         SqlServerView view = (SqlServerView) param.getView();

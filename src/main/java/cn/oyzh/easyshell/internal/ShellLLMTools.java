@@ -92,6 +92,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * ShellLLMTools 类。
+ *
+ * @author oyzh
+ * @since 2026-11-01
+ */
 public class ShellLLMTools implements LLMTools {
 
     private ShellTabPane tabPane;

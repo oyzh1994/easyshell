@@ -17,11 +17,6 @@ public class KingbaseSequenceCreateSqlGenerator extends DBSequenceCreateSqlGener
         super(DBDialect.KINGBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         KingbaseSequence sequence = (KingbaseSequence) param.getSequence();

@@ -20,6 +20,8 @@ import java.util.regex.Pattern;
  * SQLite CREATE TABLE 字段定义解析器。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public final class SQLiteColumnDefinitionParser {
 

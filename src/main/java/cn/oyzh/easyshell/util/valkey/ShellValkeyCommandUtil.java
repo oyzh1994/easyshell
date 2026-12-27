@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util.valkey;
 
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 
 import java.net.URL;
@@ -35,7 +36,7 @@ public class ShellValkeyCommandUtil {
                 COMMANDS.addAll(JSONUtil.toList(json, ShellValkeyCommand.class));
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

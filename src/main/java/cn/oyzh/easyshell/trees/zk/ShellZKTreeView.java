@@ -106,7 +106,7 @@ public class ShellZKTreeView extends RichTreeView implements NodeLifeCycle {
                 this.itemFilter = new ShellZKTreeItemFilter();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return (ShellZKTreeItemFilter) this.itemFilter;
     }
@@ -239,7 +239,7 @@ public class ShellZKTreeView extends RichTreeView implements NodeLifeCycle {
 //            }
             // 父节点不存在
             if (parent == null) {
-                JulLog.warn("{}: 未找到节点的父节点，无法处理节点！", nodePath);
+                JulLog.warn("{}: parent node not found; cannot process node", nodePath);
                 return;
             }
             // 获取节点
@@ -247,15 +247,15 @@ public class ShellZKTreeView extends RichTreeView implements NodeLifeCycle {
             // 刷新节点
             if (item != null) {
                 item.refreshNode();
-                JulLog.info("节点已存在, 更新节点.");
+                JulLog.info("Node already exists; updating node");
             } else if (parent.isLoaded()) {// 添加节点
                 parent.refreshStat();
                 parent.addChild(nodePath);
-                JulLog.info("节点不存在, 添加节点.");
+                JulLog.info("Node does not exist; adding node");
             } else {// 加载子节点
                 parent.refreshStat();
                 parent.loadChild(false);
-                JulLog.info("父节点未加载, 加载父节点.");
+                JulLog.info("Parent node is not loaded; loading parent node");
             }
             // 过滤节点
             parent.doFilter(this.getItemFilter());
@@ -270,7 +270,7 @@ public class ShellZKTreeView extends RichTreeView implements NodeLifeCycle {
                 FXUtil.runPulse(() -> this.selectAndScroll(finalItem));
             }
         } catch (Exception ex) {
-            JulLog.warn("新增节点事件处理失败！", ex);
+            JulLog.warn("Failed to process node-created event", ex);
         }
     }
 

@@ -21,6 +21,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * PostgresqlJsonExportTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class PostgresqlJsonExportTest {
 
     static {

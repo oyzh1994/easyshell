@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.mariadb;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
@@ -29,7 +30,7 @@ public class ShellMariadbQueryPromptPopup extends ShellDBQueryPromptPopup<ShellM
             try {
                 super.replaceText(editor, item.wrapContent());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.valkey;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.valkey.ShellValkeyKeyFlushedEvent;
 import cn.oyzh.easyshell.event.valkey.ShellValkeyKeysCopiedEvent;
@@ -105,7 +106,7 @@ public class ShellValkeyTreeView extends RichTreeView implements FXEventListener
                 this.itemFilter = new ShellValkeyTreeItemFilter();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return (ShellValkeyTreeItemFilter) this.itemFilter;
     }

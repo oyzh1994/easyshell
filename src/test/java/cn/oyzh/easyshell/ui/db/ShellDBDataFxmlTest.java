@@ -29,6 +29,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 校验公共FXML能否正常装载、控制器是否为统一控制器，以及能力注册表对导入导出格式、
  * 传输对象列表的裁剪结果是否与旧页面一致。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class ShellDBDataFxmlTest {
 

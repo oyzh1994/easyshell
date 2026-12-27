@@ -29,6 +29,12 @@ import java.util.function.Consumer;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "connect/shellConnectMultiSelectPopup.fxml"
 )
+/**
+ * Connect Multi Select Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-18
+ */
 public class ShellConnectMultiSelectPopupController extends PopupController {
 
     /**

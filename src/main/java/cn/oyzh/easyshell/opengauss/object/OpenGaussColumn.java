@@ -179,12 +179,6 @@ public class OpenGaussColumn extends ShellDBColumnBase implements DBColumn, Obje
                 && StringUtil.containsIgnoreCase(StringUtil.blankToDefault(this.getAutoIncrementType(), ""), "ALWAYS");
     }
 
-    /**
-     * openGauss 支持生成列（{@code GENERATED ALWAYS AS (...) STORED}），
-     * 设计页需要提供生成列相关属性。
-     *
-     * @return 支持返回 {@code true}
-     */
     @Override
     public boolean supportGenerated() {
         return true;

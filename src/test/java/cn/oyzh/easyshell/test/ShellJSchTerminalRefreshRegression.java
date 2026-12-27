@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHShell;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
@@ -14,6 +15,9 @@ import java.util.regex.Pattern;
 
 /**
  * 验证终端原位刷新会创建新的远端 shell，同时保留共享 SSH 客户端。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public final class ShellJSchTerminalRefreshRegression {
 
@@ -34,7 +38,7 @@ public final class ShellJSchTerminalRefreshRegression {
             System.out.println("JSch terminal refresh regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

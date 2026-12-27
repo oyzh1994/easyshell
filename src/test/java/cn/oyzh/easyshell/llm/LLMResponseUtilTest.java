@@ -10,6 +10,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMResponseUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-09
+ */
 public class LLMResponseUtilTest {
 
     /**

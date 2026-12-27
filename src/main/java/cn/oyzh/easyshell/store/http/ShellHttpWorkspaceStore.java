@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.store.http;
 
+import cn.oyzh.common.log.JulLog;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import cn.oyzh.common.json.JSONUtil;
@@ -155,7 +156,7 @@ public class ShellHttpWorkspaceStore {
             setting.setActiveEnvironmentId(legacyActiveId == null ? null : environmentIdMap.get(legacyActiveId));
             ShellHttpSettingStore.INSTANCE.replace(setting);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

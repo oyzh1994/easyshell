@@ -33,6 +33,9 @@ import static org.junit.Assert.fail;
  * 再用 `INSERT INTO clone SELECT * FROM source` 复制数据时，
  * GreatSQL 报 "The value specified for generated column ... is not allowed"，
  * 因此数据复制必须按列清单进行并跳过生成列。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlCloneTableGeneratedColumnLiveTest {
 

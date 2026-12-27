@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test.llm;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.session.LLMSessionTab;
 import cn.oyzh.easyshell.fx.llm.LLMView;
@@ -21,6 +22,12 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
 
+/**
+ * LLMChatDemo 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 public class LLMChatDemo extends Application {
 
     /**
@@ -126,7 +133,7 @@ public class LLMChatDemo extends Application {
             try {
                 this.saveSnapshot(scene, new File(path));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
             Platform.exit();
         });

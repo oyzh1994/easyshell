@@ -31,9 +31,6 @@ import java.util.List;
  */
 public interface DbDriver extends AutoCloseable {
 
-    /**
-     * 关闭资源（不抛出受检异常，简化运行器调用）。
-     */
     @Override
     void close();
 

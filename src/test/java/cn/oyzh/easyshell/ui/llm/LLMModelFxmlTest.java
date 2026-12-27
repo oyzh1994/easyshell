@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * LLM 模型管理 FXML 装载测试。
+ *
+ * @author oyzh
+ * @since 2026-11-24
  */
 public class LLMModelFxmlTest {
 

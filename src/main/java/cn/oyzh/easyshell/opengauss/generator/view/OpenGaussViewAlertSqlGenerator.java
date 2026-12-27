@@ -20,11 +20,6 @@ public class OpenGaussViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.OPENGAUSS);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         OpenGaussView view = (OpenGaussView) param.getView();

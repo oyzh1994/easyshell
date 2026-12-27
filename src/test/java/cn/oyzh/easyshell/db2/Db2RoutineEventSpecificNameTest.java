@@ -16,6 +16,9 @@ import static org.junit.Assert.assertNull;
  * <p>
  * Tab 收敛按 name + specificName 定位，事件必须能稳定读出 specificName。
  * </p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class Db2RoutineEventSpecificNameTest {
 

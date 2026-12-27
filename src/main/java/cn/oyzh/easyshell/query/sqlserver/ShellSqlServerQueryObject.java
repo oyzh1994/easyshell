@@ -7,6 +7,9 @@ package cn.oyzh.easyshell.query.sqlserver;
  * @param schema   模式名称
  * @param name     对象名称
  * @param type     对象类型
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public record ShellSqlServerQueryObject(String database, String schema, String name, String type) {
 }

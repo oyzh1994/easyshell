@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
@@ -23,6 +24,9 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * 验证 JSch 通过本机 ssh-agent 完成公钥认证，以及连续、并发和复用连接下的可靠性。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchAgentAuthRegression {
 
@@ -43,7 +47,7 @@ public final class ShellJSchAgentAuthRegression {
             System.out.println("JSch agent authentication regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

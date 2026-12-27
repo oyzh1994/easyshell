@@ -16,6 +16,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellShortcutManagerTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-10
+ */
 public class ShellShortcutManagerTest {
 
     /**

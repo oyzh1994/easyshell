@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 定义里改了名称 = 新建一个对象：原对象保持不变，本地对象不改名，也不发事件刷新列表；
  * 同名定义修改仍由 DBClient 安全重建；新建仍发布新增事件。
+ *
+ * @author oyzh
+ * @since 2026-12-11
  */
 public class DefinitionSaveRefreshTest {
 

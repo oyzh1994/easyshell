@@ -38,6 +38,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 验证字段能力按 JDBC 标准类型码（{@link Types}）动态推导，而不是依赖具体数据库的类型名枚举；
  * 记录网格据此选择正确的编辑控件，不再把所有列都识别为文本/字符串。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcColumnTypeTest {
 

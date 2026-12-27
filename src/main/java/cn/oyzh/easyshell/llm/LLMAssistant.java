@@ -7,6 +7,12 @@ import dev.langchain4j.service.UserMessage;
 
 import java.util.List;
 
+/**
+ * LLMAssistant 接口。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public interface LLMAssistant {
 
     /**

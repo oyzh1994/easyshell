@@ -678,9 +678,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return null;
     }
 
-    /**
-     * 创建方言例程参数对象
-     */
     @Override
     public DBRoutineParam newRoutineParam(boolean functionParam) {
         return switch (this.getDialect()) {
@@ -701,9 +698,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         };
     }
 
-    /**
-     * 初始化方言例程参数（函数参数标志与客户端绑定）
-     */
     @Override
     public void initRoutineParam(DBRoutineParam param, boolean functionParam) {
         if (param instanceof MysqlRoutineParam p) {
@@ -779,9 +773,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     //     }
     // }
 
-    /**
-     * 方言函数高级面板路径（无高级特性的方言返回 null）
-     */
     @Override
     public String functionAdvancedFxml() {
         return switch (this.getDialect()) {
@@ -803,9 +794,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         };
     }
 
-    /**
-     * 方言过程高级面板路径（无高级特性的方言返回 null）
-     */
     @Override
     public String procedureAdvancedFxml() {
         return switch (this.getDialect()) {
@@ -991,7 +979,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         if (!(group instanceof RichTreeItem<?> item)) {
             return list;
         }
-        for (var child : item.richChildren()) {
+        for (RichTreeItem<?> child : item.richChildren()) {
             if (type.isInstance(child)) {
                 list.add(type.cast(child));
             }
@@ -1093,7 +1081,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1117,18 +1105,10 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
-    /**
-     * 创建方言的表模型。
-     * <p>
-     * 库级/模式级作用域节点仍保留各自的覆写；这里的方言分派主要补齐 H2、SQLite
-     * 两种没有单独覆写的作用域节点，避免公共表设计页拿到 null。
-     *
-     * @return 表模型
-     */
     @Override
     public DBTable newTable() {
         return switch (this.getDialect()) {
@@ -1149,7 +1129,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
             case DUCKDB -> new DuckdbTable();
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1173,7 +1153,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
             case DUCKDB -> new DuckdbColumn();
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1197,7 +1177,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
             case DUCKDB -> new DuckdbIndex();
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1221,7 +1201,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
             case DUCKDB -> new DuckdbForeignKey();
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1245,7 +1225,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
             case DUCKDB -> new DuckdbTrigger();
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1269,7 +1249,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();
             case DUCKDB -> new DuckdbCheck();
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -1405,7 +1385,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                     item.setSchema(this.schema());
                 }
             }
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         }
     }
 

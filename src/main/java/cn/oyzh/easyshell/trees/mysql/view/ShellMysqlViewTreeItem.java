@@ -38,11 +38,6 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeI
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellMysqlDatabaseTreeItem dbItem() {
         return (ShellMysqlDatabaseTreeItem) this.parent().parent();

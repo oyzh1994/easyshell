@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
  * <p>H2 是强类型数据库，类型能力必须按真实类型登记，不能沿用 SQLite 的弱类型规则。</p>
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class ShellH2ColumnUtil {
 

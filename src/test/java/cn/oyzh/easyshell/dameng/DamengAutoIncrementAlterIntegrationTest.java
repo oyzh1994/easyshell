@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  * <p>复现用户场景：t_log 的 id 为普通 INT 列，设计页改为自增 + 主键。
  * 修复前生成器先发 ADD COLUMN AUTO_INCREMENT 后发 ADD PRIMARY KEY，
  * 达梦报「AUTO_INCREMENT列必须为主键约束的一部分」。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengAutoIncrementAlterIntegrationTest {
 

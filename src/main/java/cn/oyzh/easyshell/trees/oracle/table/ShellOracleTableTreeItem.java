@@ -75,11 +75,6 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
     //        return this.parent().infoName();
     //    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
     @Override
     public ShellOracleSchemaTreeItem dbItem() {
         return (ShellOracleSchemaTreeItem) this.parent().parent();
@@ -171,18 +166,6 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
     //        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
     //    }
 
-    /**
-     * 执行克隆表
-     *
-     * @param includeRecord 是否包含记录
-     */
-    /**
-     * 生成克隆表名称
-     * <p>
-     * Oracle 表名有长度限制，沿用客户端提供的命名规则。
-     *
-     * @return 克隆表名称
-     */
     @Override
     protected String cloneName() {
         return this.client().cloneTableName(this.tableName());

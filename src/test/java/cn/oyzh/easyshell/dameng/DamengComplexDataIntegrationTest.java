@@ -49,6 +49,9 @@ import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * 达梦复杂字段记录编辑集成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class DamengComplexDataIntegrationTest {
 

@@ -19,6 +19,9 @@ import java.util.ResourceBundle;
 
 /**
  * 达梦字段配置弹窗。
+ *
+ * @author oyzh
+ * @since 2026-09-02
  */
 public class ShellDamengTableColumnExtraController extends ShellDBTableColumnExtraController<DamengColumn, ShellDamengClient> {
 

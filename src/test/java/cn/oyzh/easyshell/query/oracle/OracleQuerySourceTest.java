@@ -7,6 +7,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * OracleQuerySourceTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-22
+ */
 public class OracleQuerySourceTest {
 
     /**

@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * Headful 回归：验证 LLMMessageView 的流式节流不会因单元格复用而串台，
  * 且高频更新后最终内容一定完整渲染。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMMessageViewThrottleTest {
 

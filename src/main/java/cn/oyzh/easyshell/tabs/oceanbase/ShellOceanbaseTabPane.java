@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.oceanbase;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
 
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
@@ -341,7 +342,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             this.select(tab);
             tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -369,7 +370,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab2.reloadRenamed(event.getNewTableName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshTables(this.getClient());
@@ -392,7 +393,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -413,7 +414,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -438,7 +439,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshTables(this.getClient());
@@ -462,7 +463,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshTables(this.getClient());
@@ -510,7 +511,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             ShellQuery query = new ShellQuery();
             tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -532,7 +533,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 this.removeTab(tab);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -556,7 +557,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -578,7 +579,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -601,7 +602,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reloadRenamed(event.getNewEventName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshEvents(this.getClient());
@@ -626,7 +627,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reloadRenamed(event.getNewFunctionName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshFunctions(this.getClient());
@@ -651,7 +652,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reloadRenamed(event.getNewProcedureName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshProcedures(this.getClient());
@@ -714,7 +715,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -739,7 +740,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -764,7 +765,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -825,7 +826,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -871,7 +872,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -891,7 +892,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -915,7 +916,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -962,7 +963,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshIndex(this.getClient());
@@ -984,7 +985,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshIndex(this.getClient());
@@ -1011,7 +1012,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1028,7 +1029,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             return;
         }
         try {
-            var tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            ShellDBTableDesignTab tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
                 tab = new ShellDBTableDesignTab();
                 tab.init((DBTable) event.data(), target);
@@ -1037,7 +1038,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1059,7 +1060,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         ShellOceanbaseQueryUtil.refreshViews(this.getClient());
     }
@@ -1088,7 +1089,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab2.reloadRenamed(event.getNewViewName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshViews(this.getClient());
@@ -1115,7 +1116,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshViews(this.getClient());
@@ -1139,7 +1140,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshEvents(this.getClient());
@@ -1163,7 +1164,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshFunctions(this.getClient());
@@ -1187,7 +1188,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellOceanbaseQueryUtil.refreshProcedures(this.getClient());
@@ -1213,7 +1214,7 @@ public class ShellOceanbaseTabPane extends RichTabPane implements FXEventListene
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

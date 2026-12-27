@@ -19,6 +19,8 @@ import static org.junit.Assert.assertTrue;
  * SQLite触发器设计组件测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteTriggerControlTest {
 

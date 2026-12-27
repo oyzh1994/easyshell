@@ -72,6 +72,11 @@ public class TidbRoutineParam extends ShellDBRoutineParamBase {
         }
         return definition;
     }
+    /**
+     * 获取排序规则Control。
+     *
+     * @return 处理结果。
+     */
     public ShellTidbCollationComboBox getCollationControl() {
         if (this.collationControl != null) {
             return collationControl;

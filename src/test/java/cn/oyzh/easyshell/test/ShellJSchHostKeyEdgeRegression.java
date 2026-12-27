@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -22,6 +23,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 验证 known_hosts 的 IPv6、哈希 IPv6、并发首次信任和不可写路径错误语义。
+ *
+ * @author oyzh
+ * @since 2026-10-23
  */
 public final class ShellJSchHostKeyEdgeRegression {
 
@@ -44,7 +48,7 @@ public final class ShellJSchHostKeyEdgeRegression {
             System.out.println("JSch host key edge regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -18,6 +18,8 @@ import static org.junit.Assert.assertFalse;
  * 权限与 Unicode 文件名。主机键确认用回调自动接受，避免无头环境弹窗。
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class SftpProtocolMatrixTest {
 

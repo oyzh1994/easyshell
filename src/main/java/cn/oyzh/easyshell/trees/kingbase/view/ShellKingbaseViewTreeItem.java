@@ -79,11 +79,6 @@ public class ShellKingbaseViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTr
 //        return this.parent().infoName();
 //    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
     @Override
     public ShellKingbaseSchemaTreeItem dbItem() {
         return (ShellKingbaseSchemaTreeItem) this.parent().parent();

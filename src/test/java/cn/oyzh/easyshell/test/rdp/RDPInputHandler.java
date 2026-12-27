@@ -17,11 +17,11 @@ import java.nio.ByteOrder;
  * @since 2026-02-25
  */
 public class RDPInputHandler {
-    
+
     // RDP Input Event Types
     private static final int INPUT_EVENT_MOUSE = 1;
     private static final int INPUT_EVENT_KEYBOARD = 4;
-    
+
     // Mouse Event Flags
     private static final int MOUSE_MOVE = 0x0800;
     private static final int MOUSE_BUTTON1_DOWN = 0x1000;
@@ -30,14 +30,14 @@ public class RDPInputHandler {
     private static final int MOUSE_BUTTON2_UP = 0x0080;
     private static final int MOUSE_WHEEL_UP = 0x0078;
     private static final int MOUSE_WHEEL_DOWN = 0xFF88;
-    
+
     // Keyboard Event Flags
     private static final int KEYBOARD_FLAG_DOWN = 0x0000;
     private static final int KEYBOARD_FLAG_UP = 0x8000;
     private static final int KEYBOARD_FLAG_EXTENDED = 0x0100;
-    
+
     private DataOutputStream outputStream;
-    
+
     /**
      * 构造RDPInputHandler实例
      *
@@ -46,7 +46,7 @@ public class RDPInputHandler {
     public RDPInputHandler(DataOutputStream outputStream) {
         this.outputStream = outputStream;
     }
-    
+
     /**
      * 处理鼠标移动事件
      *
@@ -55,10 +55,10 @@ public class RDPInputHandler {
     public void handleMouseMove(MouseEvent event) throws IOException {
         int x = (int) event.getX();
         int y = (int) event.getY();
-        
+
         sendMouseEvent(x, y, MOUSE_MOVE, 0);
     }
-    
+
     /**
      * 处理鼠标按下事件
      *
@@ -67,7 +67,7 @@ public class RDPInputHandler {
     public void handleMousePressed(MouseEvent event) throws IOException {
         int x = (int) event.getX();
         int y = (int) event.getY();
-        
+
         switch (event.getButton()) {
             case PRIMARY:
                 sendMouseEvent(x, y, MOUSE_BUTTON1_DOWN, 0);
@@ -79,7 +79,7 @@ public class RDPInputHandler {
                 break;
         }
     }
-    
+
     /**
      * 处理鼠标释放事件
      *
@@ -88,7 +88,7 @@ public class RDPInputHandler {
     public void handleMouseReleased(MouseEvent event) throws IOException {
         int x = (int) event.getX();
         int y = (int) event.getY();
-        
+
         switch (event.getButton()) {
             case PRIMARY:
                 sendMouseEvent(x, y, MOUSE_BUTTON1_UP, 0);
@@ -100,7 +100,7 @@ public class RDPInputHandler {
                 break;
         }
     }
-    
+
     /**
      * 发送鼠标事件到 RDP 服务器
      *
@@ -112,14 +112,14 @@ public class RDPInputHandler {
     private void sendMouseEvent(int x, int y, int flags, int wheelData) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(6);
         buffer.order(ByteOrder.LITTLE_ENDIAN);
-        
+
         buffer.putShort((short) flags);
         buffer.putShort((short) x);
         buffer.putShort((short) y);
-        
+
         sendInputEvent(INPUT_EVENT_MOUSE, buffer.array());
     }
-    
+
     /**
      * 处理键盘按下事件
      *
@@ -127,17 +127,17 @@ public class RDPInputHandler {
      */
     public void handleKeyPressed(KeyEvent event) throws IOException {
         int scanCode = mapKeyToScanCode(event.getCode());
-        
+
         if (scanCode > 0) {
             int flags = KEYBOARD_FLAG_DOWN;
             if (isExtendedKey(event.getCode())) {
                 flags |= KEYBOARD_FLAG_EXTENDED;
             }
-            
+
             sendKeyboardEvent(scanCode, flags);
         }
     }
-    
+
     /**
      * 处理键盘释放事件
      *
@@ -145,17 +145,17 @@ public class RDPInputHandler {
      */
     public void handleKeyReleased(KeyEvent event) throws IOException {
         int scanCode = mapKeyToScanCode(event.getCode());
-        
+
         if (scanCode > 0) {
             int flags = KEYBOARD_FLAG_UP;
             if (isExtendedKey(event.getCode())) {
                 flags |= KEYBOARD_FLAG_EXTENDED;
             }
-            
+
             sendKeyboardEvent(scanCode, flags);
         }
     }
-    
+
     /**
      * 发送键盘事件到 RDP 服务器
      *
@@ -165,13 +165,13 @@ public class RDPInputHandler {
     private void sendKeyboardEvent(int scanCode, int flags) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(2);
         buffer.order(ByteOrder.LITTLE_ENDIAN);
-        
+
         buffer.putShort((short) flags);
         buffer.put((byte) (scanCode & 0xFF));
-        
+
         sendInputEvent(INPUT_EVENT_KEYBOARD, buffer.array());
     }
-    
+
     /**
      * JavaFX KeyCode 映射到 RDP 扫描码
      *
@@ -206,7 +206,7 @@ public class RDPInputHandler {
             case X: return 0x2D;
             case Y: return 0x15;
             case Z: return 0x2C;
-            
+
             // 数字键
             case DIGIT0: return 0x0B;
             case DIGIT1: return 0x02;
@@ -218,7 +218,7 @@ public class RDPInputHandler {
             case DIGIT7: return 0x08;
             case DIGIT8: return 0x09;
             case DIGIT9: return 0x0A;
-            
+
             // 功能键
             case ESCAPE: return 0x01;
             case TAB: return 0x0F;
@@ -229,13 +229,13 @@ public class RDPInputHandler {
             case SPACE: return 0x39;
             case ENTER: return 0x1C;
             case BACK_SPACE: return 0x0E;
-            
+
             // 方向键
             case UP: return 0x48;
             case DOWN: return 0x50;
             case LEFT: return 0x4B;
             case RIGHT: return 0x4D;
-            
+
             // Fn 键
             case F1: return 0x3B;
             case F2: return 0x3C;
@@ -249,7 +249,7 @@ public class RDPInputHandler {
             case F10: return 0x44;
             case F11: return 0x57;
             case F12: return 0x58;
-            
+
             // 其他常用键
             case DELETE: return 0x53;
             case HOME: return 0x47;
@@ -258,11 +258,11 @@ public class RDPInputHandler {
             case PAGE_DOWN: return 0x51;
             case PRINTSCREEN: return 0x37;
             case INSERT: return 0x52;
-            
+
             default: return -1;
         }
     }
-    
+
     /**
      * 检查是否为扩展键（需要设置 extended 标志）
      *
@@ -289,7 +289,7 @@ public class RDPInputHandler {
                 return false;
         }
     }
-    
+
     /**
      * 发送输入事件到 RDP 服务器
      *
@@ -299,11 +299,11 @@ public class RDPInputHandler {
     private void sendInputEvent(int eventType, byte[] eventData) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(6 + eventData.length);
         buffer.order(ByteOrder.LITTLE_ENDIAN);
-        
+
         buffer.putShort((short) eventType);
         buffer.putShort((short) eventData.length);
         buffer.put(eventData);
-        
+
         synchronized (outputStream) {
             outputStream.write(buffer.array());
             outputStream.flush();

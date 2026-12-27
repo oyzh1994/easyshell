@@ -21,11 +21,6 @@ public class H2FunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         this.sqlList.addAll(H2RoutineSqlGenerator.alert(param == null ? null : (H2Routine) param.getFunction()));

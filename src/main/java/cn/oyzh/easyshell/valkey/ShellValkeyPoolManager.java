@@ -185,7 +185,7 @@ public class ShellValkeyPoolManager {
                 }
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -295,7 +295,7 @@ public class ShellValkeyPoolManager {
             try {
                 this.jedisPool.returnResource(jedis);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 JulLog.warn("doReturnResource error", ex);
             }
         }

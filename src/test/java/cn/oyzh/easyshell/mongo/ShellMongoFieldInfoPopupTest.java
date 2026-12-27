@@ -33,6 +33,8 @@ import static org.junit.Assert.assertTrue;
  * MongoDB 字段信息弹窗测试。
  *
  * @since 2026-11-27
+ *
+ * @author oyzh
  */
 public class ShellMongoFieldInfoPopupTest {
 

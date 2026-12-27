@@ -11,6 +11,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMMcpConfigParserTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class LLMMcpConfigParserTest {
 
     /**

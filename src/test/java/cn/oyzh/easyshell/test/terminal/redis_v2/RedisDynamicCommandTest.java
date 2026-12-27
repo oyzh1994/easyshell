@@ -16,6 +16,12 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * RedisDynamicCommandTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-20
+ */
 public class RedisDynamicCommandTest {
 
     /**

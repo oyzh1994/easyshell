@@ -83,4 +83,4 @@ public class SendCommandToSerial {
 //            System.out.println("串口已关闭");
         }
     }
-}    
+}

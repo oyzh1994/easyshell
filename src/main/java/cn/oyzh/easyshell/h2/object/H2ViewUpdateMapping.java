@@ -12,6 +12,8 @@ import java.util.Map;
  * H2 简单视图到基表的更新映射。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class H2ViewUpdateMapping {
 

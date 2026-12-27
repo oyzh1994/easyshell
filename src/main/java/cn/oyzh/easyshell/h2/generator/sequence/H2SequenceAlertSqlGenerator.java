@@ -10,6 +10,8 @@ import cn.oyzh.fx.db.param.DBSequenceAlertParam;
  * H2 修改序列 SQL 生成器。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class H2SequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerator {
 
@@ -20,11 +22,6 @@ public class H2SequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改序列参数
-     */
     @Override
     protected void generateInner(DBSequenceAlertParam<?> param) {
         if (param == null || param.getSequence() == null) {

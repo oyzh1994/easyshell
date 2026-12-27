@@ -11,6 +11,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMLanguageRuleTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-16
+ */
 public class LLMLanguageRuleTest {
 
     private Locale originalLocale;

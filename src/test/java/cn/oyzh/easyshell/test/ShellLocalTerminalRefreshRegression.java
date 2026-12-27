@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.local.ShellLocalClient;
 import cn.oyzh.easyshell.local.ShellLocalTermWidget;
@@ -18,6 +19,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 验证非 SSH 终端也能原位替换，并且新终端会话可以正常渲染命令输出。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public class ShellLocalTerminalRefreshRegression extends Application {
 
@@ -83,7 +87,7 @@ public class ShellLocalTerminalRefreshRegression extends Application {
             System.out.println("local terminal refresh regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

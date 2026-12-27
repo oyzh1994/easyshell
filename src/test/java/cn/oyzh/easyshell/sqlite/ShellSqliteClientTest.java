@@ -46,6 +46,8 @@ import cn.oyzh.fx.db.param.DBIndexSelectParam;
  * SQLite 客户端、元数据、SQL 与生命周期测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteClientTest {
 

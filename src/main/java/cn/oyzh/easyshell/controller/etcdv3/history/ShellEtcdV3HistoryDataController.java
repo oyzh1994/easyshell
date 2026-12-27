@@ -26,6 +26,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "etcdv3/history/shellEtcdV3HistoryData.fxml"
 )
+/**
+ * Etcd V 3 History Data 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-27
+ */
 public class ShellEtcdV3HistoryDataController extends StageController {
 
     /**

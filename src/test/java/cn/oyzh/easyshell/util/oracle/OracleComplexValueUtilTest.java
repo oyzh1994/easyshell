@@ -12,6 +12,9 @@ import static org.junit.Assert.fail;
 
 /**
  * Oracle集合值绑定测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class OracleComplexValueUtilTest {
 

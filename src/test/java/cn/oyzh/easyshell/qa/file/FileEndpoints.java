@@ -21,6 +21,8 @@ import com.alibaba.fastjson2.JSONObject;
  * 未找到的连接返回 null，调用方对相应场景显式 SKIP。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public final class FileEndpoints {
 

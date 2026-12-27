@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>达梦 {@code DBMS_METADATA.GET_DDL('TABLE', ...)} 会把 CHECK 约束连同原始名字
  * 内嵌进建表语句，克隆时若只替换表名，CREATE TABLE 会撞「数据库对象[check_xxx]已存在」。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengCloneTableCheckIntegrationTest {
 

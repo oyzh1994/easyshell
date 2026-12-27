@@ -24,6 +24,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "mongo/document/shellMongoCollectionDocumentUpdate.fxml"
 )
+/**
+ * Mongo Collection Document Update 控制器。
+ *
+ * @author oyzh
+ * @since 2026-06-30
+ */
 public class ShellMongoCollectionDocumentUpdateController extends StageController {
 
     /**

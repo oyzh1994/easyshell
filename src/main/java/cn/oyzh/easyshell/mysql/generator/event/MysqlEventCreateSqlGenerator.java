@@ -20,11 +20,6 @@ public class MysqlEventCreateSqlGenerator extends DBEventCreateSqlGenerator {
         super(DBDialect.MYSQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建事件参数
-     */
     @Override
     protected void generateInner(DBEventCreateParam<?> param) {
         DBDialect dialect = this.getDialect();

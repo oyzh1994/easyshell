@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.redis.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.redis.ShellRedisDatabaseComboBox;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
@@ -28,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "redis/key/shellRedisKeyMove.fxml"
 )
+/**
+ * Redis Key Move 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisKeyMoveController extends StageController {
 
     /**
@@ -103,7 +110,7 @@ public class ShellRedisKeyMoveController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

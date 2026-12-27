@@ -36,6 +36,9 @@ import static org.junit.Assert.assertTrue;
  * 界面上表现为「点一下某一行，该行立刻变成已变更」，实际上字段属性已经被悄悄改掉。
  * <p>
  * 该缺陷存在于同样在 {@code init} 里重置自动递增类型选项的四种方言：PostgreSQL、DB2、Oracle、达梦。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class TableColumnExtraSwitchTest {
 

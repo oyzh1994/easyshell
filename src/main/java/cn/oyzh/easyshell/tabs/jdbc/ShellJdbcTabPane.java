@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.jdbc;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
@@ -620,7 +621,7 @@ public class ShellJdbcTabPane extends RichTabPane implements FXEventListener, DB
             this.select(tab);
             tab.init(new ShellQuery(), ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

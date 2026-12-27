@@ -32,6 +32,12 @@ import java.util.List;
         anchorLocation = PopupWindow.AnchorLocation.CONTENT_TOP_LEFT,
         value = FXConst.POPUP_PATH + "mongo/shellMongoFieldInfoPopup.fxml"
 )
+/**
+ * Mongo Field Info Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-27
+ */
 public class ShellMongoFieldInfoPopupController extends PopupController {
 
     /**

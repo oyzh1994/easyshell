@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util.zk;
 
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ShellConst;
 
 import java.io.File;
@@ -46,7 +47,7 @@ public class ShellZKCacheUtil {
                 FileUtil.writeBytes(data, fileName);
                 return true;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return deleteData(hashCode, suffix);
@@ -67,7 +68,7 @@ public class ShellZKCacheUtil {
                 return FileUtil.readBytes(fileName);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -85,7 +86,7 @@ public class ShellZKCacheUtil {
             FileUtil.del(fileName);
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -117,7 +118,7 @@ public class ShellZKCacheUtil {
                 return file.length();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return -1;
     }

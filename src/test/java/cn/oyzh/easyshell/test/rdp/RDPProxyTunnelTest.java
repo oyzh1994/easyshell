@@ -23,6 +23,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+/**
+ * RDPProxyTunnelTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-23
+ */
 public class RDPProxyTunnelTest {
 
     /**

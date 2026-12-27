@@ -25,6 +25,9 @@ import java.util.Locale;
  * {@code EASYSHELL_LLM_DIAG=1} 或系统属性 {@code -Deasyshell.llm.diag=true} 时启用，
  * 日志写入 {@code ~/easyshell-llm-diag.log}（可用 {@code -Deasyshell.llm.diag.file} 指定）。
  * 仅记录渲染帧状态与关键事件，不参与业务逻辑。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 final class LLMDiagnostics {
 

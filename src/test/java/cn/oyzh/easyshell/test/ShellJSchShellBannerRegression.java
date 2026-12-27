@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHShell;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
@@ -13,6 +14,9 @@ import java.util.UUID;
 
 /**
  * 验证 Shell 建立后能够读取首屏 MOTD、登录提示和交互提示符。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchShellBannerRegression {
 
@@ -33,7 +37,7 @@ public final class ShellJSchShellBannerRegression {
             System.out.println("JSch shell banner regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

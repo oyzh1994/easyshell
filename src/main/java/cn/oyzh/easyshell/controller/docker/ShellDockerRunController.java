@@ -45,6 +45,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "docker/shellDockerRun.fxml"
 )
+/**
+ * Docker Run 控制器。
+ *
+ * @author oyzh
+ * @since 2025-07-03
+ */
 public class ShellDockerRunController extends StageController {
 
     /**
@@ -264,7 +270,7 @@ public class ShellDockerRunController extends StageController {
                     this.closeWindow();
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

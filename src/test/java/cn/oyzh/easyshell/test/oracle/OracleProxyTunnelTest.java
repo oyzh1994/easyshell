@@ -24,6 +24,12 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * OracleProxyTunnelTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-18
+ */
 public class OracleProxyTunnelTest {
 
     /**

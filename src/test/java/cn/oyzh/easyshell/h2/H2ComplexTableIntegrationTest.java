@@ -47,6 +47,9 @@ import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 
 /**
  * H2 复杂表端到端测试：元数据、导入导出、表编辑、关联视图、查询编辑和传输。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class H2ComplexTableIntegrationTest {
 

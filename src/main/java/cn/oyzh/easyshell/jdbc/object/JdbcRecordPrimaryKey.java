@@ -14,17 +14,6 @@ import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
  */
 public class JdbcRecordPrimaryKey extends DBRecordPrimaryKey<DBColumn> {
 
-    /**
-     * 初始化主键信息
-     * <p>
-     * 字段默认值若为数据库侧求值的表达式（如序列 {@code nextval('seq'::regclass)}、时间函数等），
-     * 新增行中填入的表达式文本只是占位提示，并不是主键真实值。这里按“未指定主键”处理，
-     * 让 INSERT 省略该列并由数据库生成，再由生成键/序列回读真实主键值；否则后续按主键
-     * 刷新记录时会把表达式原文当成主键参数去匹配数值列，触发类型转换错误。</p>
-     *
-     * @param column 字段
-     * @param record 记录
-     */
     @Override
     public void init(DBColumn column, DBRecord record) {
         super.init(column, record);

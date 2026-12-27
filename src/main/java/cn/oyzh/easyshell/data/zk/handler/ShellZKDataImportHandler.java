@@ -236,7 +236,7 @@ public class ShellZKDataImportHandler extends DataImportHandler {
                             if (ex instanceof InterruptedException) {
                                 throw ex;
                             }
-                            ex.printStackTrace();
+                            JulLog.error("Exception caught", ex);
                             this.processedDecr();
                             this.message("create node[" + path + "] failed");
                         }
@@ -247,7 +247,7 @@ public class ShellZKDataImportHandler extends DataImportHandler {
                 this.message("Imported From -> " + this.config.filePath());
             }
         } else {
-            JulLog.error("未找到可用的读取器，文件类型:{}", this.fileType);
+            JulLog.error("No available reader found for file type: {}", this.fileType);
         }
         this.message("Import Finished");
     }

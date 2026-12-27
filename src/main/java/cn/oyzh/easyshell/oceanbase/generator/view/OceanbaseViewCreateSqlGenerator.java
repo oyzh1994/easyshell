@@ -19,11 +19,6 @@ public class OceanbaseViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.OCEANBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         OceanbaseView view = (OceanbaseView) param.getView();

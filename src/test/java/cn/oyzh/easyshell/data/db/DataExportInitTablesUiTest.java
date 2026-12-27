@@ -45,6 +45,9 @@ import static org.junit.Assert.assertTrue;
  * initTables 既会在 FX 线程（onWindowShown）调用，也会被 StageManager.showMask 在后台线程回调；
  * 旧实现直接在回调线程清空/填充表格、读取 fileType 选中项且未判空 button，存在跨线程访问控件与 NPE。
  * 本测试从后台线程直接调用 initTables，覆盖未选文件类型与查询导出的分支。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class DataExportInitTablesUiTest {
 

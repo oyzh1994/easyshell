@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.tabs.redis.key;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.redis.ShellRedisKeyRowTableView;
@@ -125,7 +126,7 @@ public abstract class ShellRedisRowKeyController<T extends ShellRedisRowKeyTreeI
                 // 刷新内存占用
                 this.treeItem.flushMemoryUsage();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

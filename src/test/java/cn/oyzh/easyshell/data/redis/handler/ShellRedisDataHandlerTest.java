@@ -30,6 +30,9 @@ import static org.junit.Assert.fail;
 /**
  * Redis 导入处理器的内存测试，不依赖外部 Redis 实例。
  * 重点覆盖 Excel 单元格类型、非法行、中断和备份键安全性。
+ *
+ * @author oyzh
+ * @since 2026-11-27
  */
 public class ShellRedisDataHandlerTest {
 

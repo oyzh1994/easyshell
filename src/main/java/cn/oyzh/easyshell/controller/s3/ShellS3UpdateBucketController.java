@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.s3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.s3.ShellS3RetentionModeComboBox;
 import cn.oyzh.easyshell.fx.s3.ShellS3RetentionValidityTypeComboBox;
 import cn.oyzh.easyshell.s3.ShellS3Bucket;
@@ -29,6 +30,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "s3/shellS3UpdateBucket.fxml"
 )
+/**
+ * S 3 Update Bucket 控制器。
+ *
+ * @author oyzh
+ * @since 2025-07-03
+ */
 public class ShellS3UpdateBucketController extends StageController {
 
     /**
@@ -118,7 +125,7 @@ public class ShellS3UpdateBucketController extends StageController {
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

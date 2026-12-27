@@ -30,6 +30,12 @@ import javafx.stage.WindowEvent;
         multipliable = true,
         value = FXConst.FXML_PATH + "db/info/shellDBSequenceInfo.fxml"
 )
+/**
+ * DB Sequence Info 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
 public class ShellDBSequenceInfoController extends StageController {
 
     /**

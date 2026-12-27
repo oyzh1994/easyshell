@@ -20,6 +20,8 @@ import java.util.List;
  * H2 记录过滤条件。
  *
  * @since 2025-11-06
+ *
+ * @author oyzh
  */
 public class H2RecordFilter extends DBRecordFilter {
 

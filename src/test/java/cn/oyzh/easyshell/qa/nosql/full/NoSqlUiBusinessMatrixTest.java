@@ -37,6 +37,8 @@ import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
  * 纯逻辑场景无需 FX 弹窗，ZK ACL 做真服务端到端回读。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class NoSqlUiBusinessMatrixTest {

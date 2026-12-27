@@ -31,6 +31,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "tool/shellTool.fxml"
 )
+/**
+ * Tool 控制器。
+ *
+ * @author oyzh
+ * @since 2025-03-15
+ */
 public class ShellToolController extends ParentStageController {
 
     /**

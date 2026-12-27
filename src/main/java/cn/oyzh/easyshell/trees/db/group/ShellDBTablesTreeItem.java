@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBTablesTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.collections.ObservableList;
@@ -294,7 +295,7 @@ public class ShellDBTablesTreeItem<C extends ShellBaseClient & DBClient>
             return;
         }
         // 同一对象重复新增（例如 SQL 编辑器执行 DDL 后回调）只刷新数量，不再挂载第二个节点
-        for (var child : this.richChildren()) {
+        for (RichTreeItem<?> child : this.richChildren()) {
             if (child instanceof ShellDBTableTreeItem<?, ?, ?, ?> item
                     && StringUtil.equals(item.objectName(), table.getName())) {
                 this.refreshCount();
@@ -345,14 +346,6 @@ public class ShellDBTablesTreeItem<C extends ShellBaseClient & DBClient>
         ShellDataViewFactory.importData(this.client(), this.dataScope());
     }
 
-    /**
-     * 获取数据工作流作用域名称
-     * <p>
-     * 表分组本身不拥有作用域维度，直接沿用所属作用域节点（库节点、模式节点或根节点）的答案，
-     * 因此各方言的表分组不需要再各自拼装作用域名称。
-     *
-     * @return 作用域名称
-     */
     @Override
     public String dataScope() {
         return this.parent() instanceof ShellDBScopeItem scope ? scope.dataScope() : this.dbName();

@@ -14,6 +14,12 @@ import java.util.List;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * SqlQueryCompletionParityTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-24
+ */
 public class SqlQueryCompletionParityTest {
 
     /**

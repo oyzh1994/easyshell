@@ -156,11 +156,6 @@ public class ShellSqlServerProxySocketFactory extends SocketFactory {
         return buildArg(config, connectTimeout, null, 0);
     }
 
-    /**
-     * mssql-jdbc 通过 {@code socketFactoryClass} 实例化后调用无参 {@code createSocket()} 再 connect；
-     * JDK 的 SocketFactory#createSocket() 默认抛出 "Unconnected sockets not implemented"，
-     * 因此必须返回已通过代理连到目标主机的 socket（携带目标来自 socketFactoryConstructorArg）。
-     */
     @Override
     public Socket createSocket() throws IOException {
         if (StringUtil.isBlank(this.targetHost) || this.targetPort <= 0) {

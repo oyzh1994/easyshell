@@ -16,6 +16,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMCompactionSummaryTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-13
+ */
 public class LLMCompactionSummaryTest {
 
     private static final LLMCompactionConfig CONFIG = LLMCompactionConfig.DEFAULT;

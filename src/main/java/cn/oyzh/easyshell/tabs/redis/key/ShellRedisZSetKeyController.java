@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
@@ -186,7 +187,7 @@ public class ShellRedisZSetKeyController extends ShellRedisRowKeyController<Shel
                     this.saveNodeData.disable();
                     this.treeItem.flushMemoryUsage();
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             });

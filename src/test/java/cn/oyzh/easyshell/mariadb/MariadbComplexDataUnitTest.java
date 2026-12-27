@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * MariaDB 复杂字段参数化回归测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class MariadbComplexDataUnitTest {
 

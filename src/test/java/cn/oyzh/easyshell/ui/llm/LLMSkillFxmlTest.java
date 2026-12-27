@@ -22,6 +22,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMSkillFxmlTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class LLMSkillFxmlTest {
 
     /**

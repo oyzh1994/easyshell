@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.svg.glyph.redis.KeysSVGGlyph;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -94,7 +95,7 @@ public class ShellRedisKeysTreeItemValue extends RichTreeItemValue {
             }
             return extra;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return super.extra();
     }

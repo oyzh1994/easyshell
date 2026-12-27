@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mysql;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
 
 import cn.oyzh.common.thread.TaskManager;
@@ -339,7 +340,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             this.select(tab);
             tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -367,7 +368,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab2.reloadRenamed(event.getNewTableName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshTables(this.getClient());
@@ -390,7 +391,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -411,7 +412,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -436,7 +437,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshTables(this.getClient());
@@ -460,7 +461,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshTables(this.getClient());
@@ -508,7 +509,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             ShellQuery query = new ShellQuery();
             tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -530,7 +531,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 this.removeTab(tab);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -554,7 +555,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -576,7 +577,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -599,7 +600,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reloadRenamed(event.getNewEventName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshEvents(this.getClient());
@@ -624,7 +625,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reloadRenamed(event.getNewFunctionName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshFunctions(this.getClient());
@@ -649,7 +650,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reloadRenamed(event.getNewProcedureName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshProcedures(this.getClient());
@@ -712,7 +713,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -737,7 +738,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -762,7 +763,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -823,7 +824,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -869,7 +870,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -889,7 +890,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -913,7 +914,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -960,7 +961,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshIndex(this.getClient());
@@ -982,7 +983,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshIndex(this.getClient());
@@ -1009,7 +1010,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1026,7 +1027,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             return;
         }
         try {
-            var tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            ShellDBTableDesignTab tab = ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
                 tab = new ShellDBTableDesignTab();
                 tab.init((DBTable) event.data(), target);
@@ -1035,7 +1036,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1057,7 +1058,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab.reload();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         ShellMysqlQueryUtil.refreshViews(this.getClient());
     }
@@ -1086,7 +1087,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab2.reloadRenamed(event.getNewViewName());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshViews(this.getClient());
@@ -1113,7 +1114,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshViews(this.getClient());
@@ -1137,7 +1138,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshEvents(this.getClient());
@@ -1161,7 +1162,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshFunctions(this.getClient());
@@ -1185,7 +1186,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshProcedures(this.getClient());
@@ -1211,7 +1212,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             }
             this.select(tab);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.internal;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -95,7 +96,7 @@ public class ShellClientChecker {
             CLIENTS.clear();
             TaskManager.cancel(taskFuture);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

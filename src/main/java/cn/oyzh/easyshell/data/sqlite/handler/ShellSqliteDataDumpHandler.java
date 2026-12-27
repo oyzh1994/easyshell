@@ -21,6 +21,8 @@ import cn.oyzh.fx.db.param.DBIndexSelectParam;
  * SQLite 数据转储处理器。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteDataDumpHandler extends DBDataDumpHandler {
 

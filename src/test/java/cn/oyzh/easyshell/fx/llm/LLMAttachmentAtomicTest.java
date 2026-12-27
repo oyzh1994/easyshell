@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 验证编辑器内附件标记的原子化保护：光标不进入附件内部、退格整块删除、结构损坏回滚。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMAttachmentAtomicTest {
 

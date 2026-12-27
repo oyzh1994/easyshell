@@ -33,6 +33,9 @@ import static org.junit.Assert.assertTrue;
  * 此前 H2 固定返回 PUBLIC、PostgreSQL 固定优先 public、SQLServer 固定优先 dbo，
  * 均未检查该模式是否包含表；业务表只建在自定义模式时，导出/传输页会选中空模式导致对象列表为空。
  * 修复后：默认模式为空时回退到首个含用户表的非系统模式，并保证在该作用域下能列出对象。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class DataExportDefaultScopeLiveTest {
 

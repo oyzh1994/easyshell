@@ -4,6 +4,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -48,7 +49,7 @@ public class DuckdbCheck extends ShellDBCheckBase implements DBCheck, ObjectCopi
             // 与外键名称一样整体禁用，避免清除按钮仍可操作造成“看起来能改名/清空”。
             nameControl.setDisable(true);
             nameControl.setFocusTraversable(false);
-            Tooltip tooltip = new Tooltip("DuckDB 不支持自定义或重命名检查约束名称，名称由数据库自动生成");
+            Tooltip tooltip = new Tooltip(ShellI18nHelper.duckdbCheckNameTooltip());
             Tooltip.install(nameControl, tooltip);
         }
         return nameControl;

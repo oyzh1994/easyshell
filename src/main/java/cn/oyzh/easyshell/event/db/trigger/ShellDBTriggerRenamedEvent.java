@@ -62,11 +62,6 @@ public class ShellDBTriggerRenamedEvent extends Event<DBTrigger> implements Shel
         return this.target == null ? null : this.target.triggerScope();
     }
 
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
     @Override
     public DBDialect getDialect() {
         return this.target == null ? null : this.target.getDialect();

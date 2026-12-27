@@ -31,6 +31,8 @@ import static org.junit.Assert.assertTrue;
  * 视图分组节点为异步加载，需等待视图节点就绪后再触发导航。
  *
  * @since 2026-11-04
+ *
+ * @author oyzh
  */
 public class ShellSqliteBrokenViewNavigationTest {
 

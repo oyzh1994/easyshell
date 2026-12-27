@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -255,9 +256,9 @@ public class ShellDamengHelper {
             String sql = """
                         SELECT
                             READ_ONLY AS IS_UPDATABLE
-                        FROM 
+                        FROM
                             USER_VIEWS
-                        WHERE 
+                        WHERE
                             VIEW_NAME = ?
                     """;
             DBUtil.printSql(sql);
@@ -275,7 +276,7 @@ public class ShellDamengHelper {
             IOUtil.close(statement);
             return isUpdatable == null || StringUtil.equalsIgnoreCase(isUpdatable, "N");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -294,9 +295,9 @@ public class ShellDamengHelper {
             String sql = """
                         SELECT
                             READ_ONLY
-                        FROM 
+                        FROM
                             USER_VIEWS
-                        WHERE 
+                        WHERE
                             VIEW_NAME = ?
                     """;
             DBUtil.printSql(sql);
@@ -314,7 +315,7 @@ public class ShellDamengHelper {
             IOUtil.close(statement);
             return readOnly;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -502,46 +503,13 @@ public class ShellDamengHelper {
             if (excludes.contains(columnLabel)) {
                 continue;
             }
-            int columnType = resultSetMetaData.getColumnType(i);
             String columnTypeName = resultSetMetaData.getColumnTypeName(i);
             int displaySize = resultSetMetaData.getColumnDisplaySize(i);
-            boolean signed = resultSetMetaData.isSigned(i);
-            boolean readOnly = resultSetMetaData.isReadOnly(i);
-            boolean writable = resultSetMetaData.isWritable(i);
-            boolean searchable = resultSetMetaData.isSearchable(i);
-            int precision = resultSetMetaData.getPrecision(i);
-            boolean caseSensitive = resultSetMetaData.isCaseSensitive(i);
-            boolean currency = resultSetMetaData.isCurrency(i);
-            boolean autoIncrement = resultSetMetaData.isAutoIncrement(i);
-            boolean definitelyWritable = resultSetMetaData.isDefinitelyWritable(i);
             int nullable = resultSetMetaData.isNullable(i);
             int scale = resultSetMetaData.getScale(i);
             String tableName = resultSetMetaData.getTableName(i);
             String schemaName = resultSetMetaData.getSchemaName(i);
-            String catalogName = resultSetMetaData.getCatalogName(i);
-            String columnClassName = resultSetMetaData.getColumnClassName(i);
-
-            System.out.println("columnType=" + columnType);
-            System.out.println("columnTypeName=" + columnTypeName);
-//            System.out.println("columnName=" + columnName);
-            System.out.println("columnLabel=" + columnLabel);
-            System.out.println("displaySize=" + displaySize);
-            System.out.println("signed=" + signed);
-            System.out.println("readOnly=" + readOnly);
-            System.out.println("writable=" + writable);
-            System.out.println("searchable=" + searchable);
-            System.out.println("precision=" + precision);
-            System.out.println("caseSensitive=" + caseSensitive);
-            System.out.println("currency=" + currency);
-            System.out.println("autoIncrement=" + autoIncrement);
-            System.out.println("definitelyWritable=" + definitelyWritable);
-            System.out.println("nullable=" + nullable);
-            System.out.println("scale=" + scale);
-            System.out.println("tableName=" + tableName);
-            System.out.println("schemaName=" + schemaName);
-            System.out.println("catalogName=" + catalogName);
-            System.out.println("columnClassName=" + columnClassName);
-            System.out.println("---------------");
+            boolean autoIncrement = resultSetMetaData.isAutoIncrement(i);
 
             DamengColumn dbColumn = new DamengColumn();
             dbColumn.setDigits(scale);

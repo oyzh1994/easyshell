@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.rlogin.ShellRLoginClient;
 import cn.oyzh.easyshell.rlogin.ShellRLoginTtyConnector;
@@ -12,6 +13,9 @@ import java.util.regex.Pattern;
 
 /**
  * 使用本地 rlogin 容器验证交互式登录。
+ *
+ * @author oyzh
+ * @since 2026-10-26
  */
 public final class ShellRLoginAuthRegression {
 
@@ -34,7 +38,7 @@ public final class ShellRLoginAuthRegression {
             System.out.println("rlogin auth regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

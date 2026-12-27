@@ -15,6 +15,7 @@ import javafx.beans.property.LongProperty;
 import javafx.beans.property.SimpleLongProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -214,8 +215,8 @@ public class ShellFileDownloadTask extends ShellFileTask {
                     localFilePath = this.getDestPath();
                 } else {// 文件夹
                     String pPath = file.getParentPath().replace(this.remoteFile.getFilePath(), "");
-                    String localDir = ShellFileUtil.concat(this.getDestPath(), pPath);
-                    localFilePath = ShellFileUtil.concat(localDir, file.getFileName());
+                    String localDir = FileNameUtil.concat(this.getDestPath(), pPath);
+                    localFilePath = FileNameUtil.concat(localDir, file.getFileName());
                     // 创建父目录
                     if (!FileUtil.exists(localDir)) {
                         FileUtil.mkdir(localDir);
@@ -285,7 +286,7 @@ public class ShellFileDownloadTask extends ShellFileTask {
                 if (!this.isCanceled() && !ExceptionUtil.isInterrupt(ex)) {
                     this.error = ex;
                     this.updateStatus(this.status);
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, StageManager.getFrontWindow());
                 }
             }
@@ -421,7 +422,7 @@ public class ShellFileDownloadTask extends ShellFileTask {
      * @return 目标文件路径
      */
     public String getDestPath() {
-        return ShellFileUtil.concat(this.localPath, this.remoteFile.getFileName());
+        return FileNameUtil.concat(this.localPath, this.remoteFile.getFileName());
     }
 
     @Override

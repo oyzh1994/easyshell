@@ -19,6 +19,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+/**
+ * LLMFileContentUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public class LLMFileContentUtilTest {
 
     private final List<Path> tempFiles = new ArrayList<>();

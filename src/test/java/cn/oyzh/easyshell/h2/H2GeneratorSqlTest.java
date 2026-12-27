@@ -34,6 +34,8 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  * H2 SQL 生成器测试：标识符、字面量、建表、视图、记录语句。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class H2GeneratorSqlTest {
 
@@ -384,9 +386,9 @@ public class H2GeneratorSqlTest {
         assertEquals("CREATE INDEX \"PUBLIC\".\"IDX_X\" ON \"PUBLIC\".\"DST\" (\"A\");",
                 H2GeneratorUtil.replaceTableReference(
                         "CREATE INDEX \"PUBLIC\".\"IDX_X\" ON \"PUBLIC\".\"SRC\" (\"A\");", "SRC", "DST"));
-        assertEquals("SELECT * FROM PUBLIC.DST", 
+        assertEquals("SELECT * FROM PUBLIC.DST",
                 H2GeneratorUtil.replaceTableReference("SELECT * FROM PUBLIC.SRC", "SRC", "DST"));
-        assertEquals("SELECT * FROM \"DST\"", 
+        assertEquals("SELECT * FROM \"DST\"",
                 H2GeneratorUtil.replaceTableReference("SELECT * FROM \"SRC\"", "SRC", "DST"));
     }
 

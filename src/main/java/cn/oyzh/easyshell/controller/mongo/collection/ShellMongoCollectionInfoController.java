@@ -32,6 +32,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "mongo/collection/shellMongoCollectionInfo.fxml"
 )
+/**
+ * Mongo Collection Info 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-26
+ */
 public class ShellMongoCollectionInfoController extends StageController {
 
     @FXML

@@ -16,6 +16,9 @@ import static org.junit.Assert.fail;
  *
  * <p>用户日志：新建函数未填返回值时生成 {@code RETURN null}，达梦报「null 附近语法分析出错」。
  * 与 Oracle/DB2 一致，保存入口应先抛业务异常，而不是把 null 拼进 SQL。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengFunctionReturnTypeValidationTest {
 

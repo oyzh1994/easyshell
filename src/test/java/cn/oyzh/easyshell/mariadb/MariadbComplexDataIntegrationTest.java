@@ -50,6 +50,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * MariaDB 复杂字段记录编辑、导入导出与传输集成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class MariadbComplexDataIntegrationTest {
 

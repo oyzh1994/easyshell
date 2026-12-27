@@ -91,7 +91,7 @@ public class OpenSSHEd25519Generator1 {
             // 写入算法标识符
             dos.writeInt("ssh-ed25519".length());
             dos.write("ssh-ed25519".getBytes());
-            
+
             // 写入密钥数据
             dos.writeInt(keyBytes.length);
             dos.write(keyBytes);

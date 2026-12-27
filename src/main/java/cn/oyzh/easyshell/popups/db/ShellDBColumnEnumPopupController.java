@@ -28,6 +28,12 @@ import java.util.List;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "db/shellDBColumnEnumPopup.fxml"
 )
+/**
+ * DB Column Enum Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-09-04
+ */
 public class ShellDBColumnEnumPopupController extends PopupController {
 
     /**

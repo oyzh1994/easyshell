@@ -47,11 +47,6 @@ public class OracleTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
      */
     private boolean identitySupported = true;
 
-    /**
-     * 执行SQL生成，依次处理字段、主键、索引、外键、检查、表空间、触发器和表注释
-     *
-     * @param param 建表参数
-     */
     @Override
     protected void generateInner(DBTableCreateParam<?> param) {
         this.identitySupported = param.isIdentitySupported();

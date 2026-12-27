@@ -40,11 +40,6 @@ public class ShellPolardbxViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTr
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellPolardbxDatabaseTreeItem dbItem() {
         return (ShellPolardbxDatabaseTreeItem) this.parent().parent();
@@ -73,24 +68,11 @@ public class ShellPolardbxViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTr
         this.dbItem().dropView(this.value());
     }
 
-    /**
-     * 记录查询是否只读
-     *
-     * @return 只读返回 true
-     */
     @Override
     protected boolean recordReadonly() {
         return !this.isUpdatable();
     }
 
-    /**
-     * 记录写入的目标表名称
-     * <p>
-     * PolarDB-X 不支持直接在视图上 INSERT/UPDATE/DELETE，且 IS_UPDATABLE 恒为 NO；
-     * 对「单表 + 简单字段投影」的视图，按视图定义把写入映射到基础表。
-     *
-     * @return 写入目标表名称
-     */
     @Override
     protected String writeTableName() {
         String baseTable = ShellPolardbxHelper.updatableViewBaseTable(this.value().getDefinition());

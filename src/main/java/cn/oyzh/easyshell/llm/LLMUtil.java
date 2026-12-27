@@ -33,6 +33,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * LLMUtil 类。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public final class LLMUtil {
 
     /**

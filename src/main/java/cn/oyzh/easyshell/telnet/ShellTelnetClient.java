@@ -98,7 +98,7 @@ public class ShellTelnetClient implements ShellBaseClient {
                 this.state.set(ShellConnState.FAILED);
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Telnet client start error.", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -118,7 +118,7 @@ public class ShellTelnetClient implements ShellBaseClient {
             this.state.set(ShellConnState.CLOSED);
             this.state.removeListener(this.stateListener);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Telnet client close error.", ex);
         }
     }
@@ -144,7 +144,7 @@ public class ShellTelnetClient implements ShellBaseClient {
             this.sizeHandler = new WindowSizeOptionHandler(cols, rows, true, true, true, true);
             this.client.addOptionHandler(this.sizeHandler);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

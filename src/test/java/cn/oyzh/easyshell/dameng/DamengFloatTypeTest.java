@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
  * 记录页单元格按列类型选编辑器和背景色：{@code supportDigits()} 为 true 时是浮点
  * （浅蓝背景 + 小数输入框），为 false 时落到默认的字符类型（粉红背景 + 普通文本框）。
  * FLOAT/DOUBLE/DOUBLE PRECISION 必须识别为浮点，长度标记保持关闭。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengFloatTypeTest {
 

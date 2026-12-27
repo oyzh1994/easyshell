@@ -30,32 +30,32 @@ public class HandwritingApp extends Application {
     private GraphicsContext gc;
     private double strokeWidth = 3.0;
     private Color strokeColor = Color.BLACK;
-    
+
     // 绘图历史管理
     private Stack<List<PathPoint>> undoStack = new Stack<>();
     private Stack<List<PathPoint>> redoStack = new Stack<>();
     private List<PathPoint> currentPath = new ArrayList<>();
-    
+
     @Override
     public void start(Stage primaryStage) {
         canvas = new Canvas(800, 600);
         gc = canvas.getGraphicsContext2D();
-        
+
         // 初始化工具栏
         VBox toolbar = createToolbar();
-        
+
         // 设置绘图事件
         setupDrawingEvents();
-        
+
         BorderPane root = new BorderPane();
         root.setCenter(canvas);
         root.setBottom(toolbar);
-        
+
         primaryStage.setScene(new Scene(root, 800, 650));
         primaryStage.setTitle("JavaFX 手写输入");
         primaryStage.show();
     }
-    
+
     /**
      * 创建Toolbar
      *
@@ -65,7 +65,7 @@ public class HandwritingApp extends Application {
         // 颜色选择器
         ColorPicker colorPicker = new ColorPicker(strokeColor);
         colorPicker.setOnAction(e -> strokeColor = colorPicker.getValue());
-        
+
         // 笔触粗细滑块
         Slider widthSlider = new Slider(1, 10, strokeWidth);
         widthSlider.setShowTickLabels(true);
@@ -74,19 +74,19 @@ public class HandwritingApp extends Application {
         widthSlider.valueProperty().addListener((obs, oldVal, newVal) ->
             strokeWidth = newVal.doubleValue()
         );
-        
+
         // 撤销按钮
         Button undoBtn = new Button("撤销");
         undoBtn.setOnAction(e -> undo());
-        
+
         // 重做按钮
         Button redoBtn = new Button("重做");
         redoBtn.setOnAction(e -> redo());
-        
+
         // 清除按钮
         Button clearBtn = new Button("清除");
         clearBtn.setOnAction(e -> clearCanvas());
-        
+
         // 组合工具栏
         HBox controls = new HBox(15);
         controls.getChildren().addAll(
@@ -94,10 +94,10 @@ public class HandwritingApp extends Application {
             new VBox(5, new javafx.scene.control.Label("粗细"), widthSlider),
             undoBtn, redoBtn, clearBtn
         );
-        
+
         return new VBox(10, controls);
     }
-    
+
     /**
      * 初始化DrawingEvents
      */
@@ -108,13 +108,13 @@ public class HandwritingApp extends Application {
             currentPath.add(new PathPoint(e.getX(), e.getY(), strokeWidth, strokeColor));
             redoStack.clear(); // 开始新操作后清除重做栈
         });
-        
+
         // 鼠标拖动 - 记录路径点
         canvas.setOnMouseDragged(e -> {
             currentPath.add(new PathPoint(e.getX(), e.getY(), strokeWidth, strokeColor));
             redrawCanvas();
         });
-        
+
         // 鼠标释放 - 完成路径并保存到撤销栈
         canvas.setOnMouseReleased(e -> {
             if (!currentPath.isEmpty()) {
@@ -123,24 +123,24 @@ public class HandwritingApp extends Application {
             }
         });
     }
-    
+
     /**
      * 执行redrawCanvas处理
      */
     private void redrawCanvas() {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        
+
         // 绘制所有已保存的路径
         for (List<PathPoint> path : undoStack) {
             drawPath(path);
         }
-        
+
         // 绘制当前正在绘制的路径
         if (!currentPath.isEmpty()) {
             drawPath(currentPath);
         }
     }
-    
+
     /**
      * 执行draw路径处理
      *
@@ -148,25 +148,25 @@ public class HandwritingApp extends Application {
      */
     private void drawPath(List<PathPoint> path) {
         if (path.isEmpty()) return;
-        
+
         PathPoint firstPoint = path.get(0);
         gc.setLineWidth(firstPoint.width);
         gc.setStroke(firstPoint.color);
-        
+
         gc.beginPath();
         gc.moveTo(firstPoint.x, firstPoint.y);
-        
+
         for (int i = 1; i < path.size(); i++) {
             PathPoint p = path.get(i);
             gc.lineTo(p.x, p.y);
             gc.setLineWidth(p.width);
             gc.setStroke(p.color);
         }
-        
+
         gc.stroke();
         gc.closePath();
     }
-    
+
     /**
      * 执行undo处理
      */
@@ -176,7 +176,7 @@ public class HandwritingApp extends Application {
             redrawCanvas();
         }
     }
-    
+
     /**
      * 执行redo处理
      */
@@ -186,7 +186,7 @@ public class HandwritingApp extends Application {
             redrawCanvas();
         }
     }
-    
+
     /**
      * 清空Canvas
      */
@@ -197,13 +197,13 @@ public class HandwritingApp extends Application {
             redrawCanvas();
         }
     }
-    
+
     // 路径点类 - 记录坐标、笔触宽度和颜色
     private static class PathPoint {
         double x, y;
         double width;
         Color color;
-        
+
         /**
          * 构造PathPoint实例
          *
@@ -219,7 +219,7 @@ public class HandwritingApp extends Application {
             this.color = color;
         }
     }
-    
+
     /**
      * 程序入口
      *

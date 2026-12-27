@@ -18,6 +18,8 @@ import static org.junit.Assert.assertEquals;
  * 全部丢失，单元格会一律按字符串渲染（整数列也变成字符串输入框）。
  *
  * @since 2026-12-09
+ *
+ * @author oyzh
  */
 public class PostgresqlRecordCompletionScopeTest {
 

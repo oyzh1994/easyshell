@@ -34,6 +34,8 @@ import java.util.Objects;
  * <p>SQLite 不支持持久化存储函数，设计动作分别生成 SQL 表达式、表函数视图或生成列。</p>
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteFunctionDesignTabController extends RichTabController {
 

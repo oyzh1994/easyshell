@@ -51,6 +51,9 @@ import static org.junit.Assert.fail;
  * <p>
  * 验证导出（CSV/SQL/查询结果）、导入（CSV/JSON、追加/复制、遇错继续）在
  * 库作用域（MySQL）与「库.模式」作用域（PostgreSQL）下的完整链路。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcDataWorkflowLiveTest {
 

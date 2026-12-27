@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 记录页编辑控件返回文本，插入/更新前必须按字段能力还原为 Java 类型，
  * 否则 PostgreSQL 系会把参数按 character varying 发送并在 numeric 等列报错。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcValueUtilTest {
 

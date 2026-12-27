@@ -40,6 +40,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>覆盖：从 init 脚本创建 schema/复杂类型表/自引用外键/检查/索引，
  * 再一次保存同时改字段长度、新增字段、替换检查约束，并验证样例数据保留。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class PostgresqlInitScriptDeepLiveTest {
 

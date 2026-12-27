@@ -31,6 +31,7 @@ import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPSClient;
 import org.apache.commons.net.util.TrustManagerUtils;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.FileOutputStream;
@@ -122,7 +123,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
             this.downloadTasks.clear();
             this.transportTasks.clear();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("FTP client close error.", ex);
         } finally {
             // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
@@ -209,7 +210,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
             ShellClientChecker.push(this);
             JulLog.info("FTP client connected used:{}ms.", (endTime - starTime));
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             this.state.set(ShellConnState.FAILED);
             JulLog.warn("FTP client start error", ex);
             throw ex;
@@ -323,7 +324,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
                 this.client.completePendingCommand();
             }
         } catch (IOException ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -374,7 +375,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
     @Override
     public boolean rename(ShellFTPFile file, String newName) throws Exception {
         String filePath = file.getFilePath();
-        String newPath = ShellFileUtil.concat(file.getParentPath(), newName);
+        String newPath = FileNameUtil.concat(file.getParentPath(), newName);
         // 操作
         ShellClientActionUtil.forAction(this.connectName(), "rename " + filePath + " " + newPath);
         return this.client.rename(filePath, newPath);
@@ -544,8 +545,8 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
         if (file != null) {
             return file;
         }
-        String pPath = ShellFileUtil.parent(filePath);
-        String fName = ShellFileUtil.name(filePath);
+        String pPath = FileNameUtil.parent(filePath);
+        String fName = FileNameUtil.name(filePath);
         FTPFile[] files = this.client.listFiles(pPath);
         if (files != null) {
             for (FTPFile ftpFile : files) {
@@ -617,7 +618,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
         ShellClientActionUtil.forAction(this.connectName(), "fileInfo " + filePath);
         FTPFile file = this.getFile(filePath);
         if (file != null) {
-            String pPath = ShellFileUtil.parent(filePath);
+            String pPath = FileNameUtil.parent(filePath);
             FTPFile linkFile = null;
             if (file.isSymbolicLink()) {
                 linkFile = this.getFile("/" + file.getLink());

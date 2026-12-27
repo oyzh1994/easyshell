@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
  * ShellMongoUtil 日期格式化线程安全回归测试。
  * 原 public static SimpleDateFormat 在并发 format/parse 下会串数据，
  * 这里验证 ThreadLocal 改造后各线程结果互不干扰。
+ *
+ * @author oyzh
+ * @since 2026-12-21
  */
 public class ShellMongoDateFormatTest {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.http.script;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
 import org.openjdk.nashorn.api.scripting.ScriptObjectMirror;
@@ -97,7 +98,7 @@ public class ShellHttpScriptEngine {
                 }
                 builder.append(value);
             }
-            System.out.println("[HTTP Script] " + builder);
+            JulLog.info("[HTTP Script] {}", builder);
         }
     }
 }

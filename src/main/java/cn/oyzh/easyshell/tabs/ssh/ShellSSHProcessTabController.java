@@ -114,7 +114,7 @@ public class ShellSSHProcessTabController extends SubTabController {
                 JulLog.debug("RefreshTask started.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("initRefreshTask error", ex);
         }
     }
@@ -130,7 +130,7 @@ public class ShellSSHProcessTabController extends SubTabController {
                 JulLog.debug("RefreshTask closed.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("closeRefreshTask error", ex);
         }
     }
@@ -153,7 +153,7 @@ public class ShellSSHProcessTabController extends SubTabController {
                 JulLog.info("render process finished.");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("renderPane error", ex);
         }
     }

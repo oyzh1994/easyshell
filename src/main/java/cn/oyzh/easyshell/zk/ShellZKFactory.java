@@ -63,11 +63,11 @@ public class ShellZKFactory {
         ShellZKSASLConfig saslConfig = this.connect.zkSaslConfig();
         // 判断是否开启sasl配置
         if (ShellZKSASLUtil.isNeedSasl(iid, saslConfig)) {
-            JulLog.info("连接:{} 执行sasl认证", iid);
+            JulLog.info("Connection {} performing SASL authentication", iid);
             clientConfig.setProperty(ZKClientConfig.ENABLE_CLIENT_SASL_KEY, "true");
             clientConfig.setProperty(ZKClientConfig.LOGIN_CONTEXT_NAME_KEY, iid);
         } else {// 重置sasl配置
-            JulLog.debug("连接:{} 无需sasl认证", iid);
+            JulLog.debug("Connection {} does not require SASL authentication", iid);
             clientConfig.setProperty(ZKClientConfig.ENABLE_CLIENT_SASL_KEY, "false");
             clientConfig.setProperty(ZKClientConfig.LOGIN_CONTEXT_NAME_KEY, ZKClientConfig.LOGIN_CONTEXT_NAME_KEY_DEFAULT);
         }

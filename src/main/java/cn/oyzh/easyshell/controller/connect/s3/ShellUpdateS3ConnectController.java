@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.s3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -38,6 +39,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/s3/shellUpdateS3Connect.fxml"
 )
+/**
+ * S3 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2025-06-14
+ */
 public class ShellUpdateS3ConnectController extends StageController {
     /**
      * 代理配置面板
@@ -236,7 +243,7 @@ public class ShellUpdateS3ConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -254,7 +261,7 @@ public class ShellUpdateS3ConnectController extends StageController {
                         this.region.setText(region);
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });

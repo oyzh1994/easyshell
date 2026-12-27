@@ -33,6 +33,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Headful JavaFX regression for inline agent-trace rendering.
+ *
+ * @author oyzh
+ * @since 2026-11-21
  */
 public class LLMListViewAgentTraceInlineTest {
 

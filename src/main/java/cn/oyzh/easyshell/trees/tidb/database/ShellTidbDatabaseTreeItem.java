@@ -94,14 +94,6 @@ public class ShellTidbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBSc
         ShellTidbViewFactory.databaseUpdate(this.value(), this.parent());
     }
 
-    /**
-     * 填充修改表参数中的「原表主键」信息
-     * <p>
-     * TiDB 系方言按主键索引是否存在判定，而不是按字段上的主键标记判定。
-     *
-     * @param param     修改表参数
-     * @param tableName 表名称
-     */
     @Override
     public void fillAlertTableParam(DBTableAlertParam<?> param, String tableName) {
         param.setExistPrimaryKey(this.client().existPrimaryKey(this.client().table(this.dbName(), null, tableName)));

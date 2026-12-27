@@ -35,10 +35,20 @@ public class ShellVNCConnection extends VncConnection {
      */
     private ShellProxyConfig proxyConfig;
 
+    /**
+     * 设置Proxy配置。
+     *
+     * @param proxyConfig proxy配置。
+     */
     public void setProxyConfig(ShellProxyConfig proxyConfig) {
         this.proxyConfig = proxyConfig;
     }
 
+    /**
+     * 获取Proxy配置。
+     *
+     * @return 处理结果。
+     */
     public ShellProxyConfig getProxyConfig() {
         return proxyConfig;
     }

@@ -10,6 +10,9 @@ import java.util.List;
  *
  * @param schema 模式
  * @param table  表或视图
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 record ShellSqlServerQuerySource(String schema, String table) {
 

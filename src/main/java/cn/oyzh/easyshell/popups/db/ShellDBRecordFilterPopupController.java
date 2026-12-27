@@ -25,6 +25,12 @@ import java.util.function.Supplier;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "db/shellDBRecordFilterPopup.fxml"
 )
+/**
+ * DB Record Filter Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
 public class ShellDBRecordFilterPopupController extends PopupController {
 
     /**

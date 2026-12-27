@@ -32,6 +32,8 @@ import static org.junit.Assert.assertTrue;
  * 未启动 DB2 时自动跳过。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class Db2CatalogSqlIntegrationTest {
 

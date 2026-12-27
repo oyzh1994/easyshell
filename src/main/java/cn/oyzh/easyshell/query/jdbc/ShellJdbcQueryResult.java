@@ -107,12 +107,6 @@ public abstract class ShellJdbcQueryResult extends DBExecuteResult<DBColumn, Jdb
                 StringUtil.isBlank(tableName) ? null : tableName);
     }
 
-    /**
-     * 只回填模式与表名，不把模式镜像进库名。
-     * <p>
-     * 基类默认用同一个「模式」同时补 dbName 与 schema；PostgreSQL 系驱动的结果元数据
-     * 不返回 catalog，会把模式名误当成库名，保存记录时按错误库名建立连接。
-     */
     @Override
     public void fillColumnSource(String schema, String tableName) {
         if (this.columns == null) {
@@ -305,12 +299,6 @@ public abstract class ShellJdbcQueryResult extends DBExecuteResult<DBColumn, Jdb
         return new JdbcRecord(columns, readonly);
     }
 
-    /**
-     * 初始化主键字段。
-     * <p>
-     * 优先按来源 schema 查询（同名表不同模式时避免误标），未命中再依次回退
-     * catalog、catalog 当 schema（MySQL 等）、schema 作为 catalog 等组合。
-     */
     @Override
     protected boolean initPrimaryKeys(Connection connection, String schema, String tableName) throws Exception {
         if (connection == null || StringUtil.isBlank(tableName)) {

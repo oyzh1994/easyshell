@@ -34,6 +34,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * MariaDB 生成列设计、DDL 执行和元数据回读集成测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class MariadbGeneratedColumnIntegrationTest {
 

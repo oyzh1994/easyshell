@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test.mosh;
 
+import cn.oyzh.common.log.JulLog;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -73,7 +74,7 @@ public class MoshFxTerminal extends Application {
             System.out.println("✅ Mosh 连接成功！");
             // 然后启动渲染线程...
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
             terminal.appendText("❌ 连接失败: " + e.getMessage());
         }
 

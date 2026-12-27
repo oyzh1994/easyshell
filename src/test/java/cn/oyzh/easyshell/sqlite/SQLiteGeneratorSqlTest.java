@@ -36,6 +36,8 @@ import cn.oyzh.fx.db.generator.DBViewCreateSqlGenerator;
  * SQLite SQL生成器测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteGeneratorSqlTest {
 

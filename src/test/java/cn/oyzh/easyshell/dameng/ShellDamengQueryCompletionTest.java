@@ -15,6 +15,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellDamengQueryCompletionTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-24
+ */
 public class ShellDamengQueryCompletionTest {
 
     /**

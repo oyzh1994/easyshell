@@ -26,8 +26,10 @@ import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -397,7 +399,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <F extends DBFunction> F selectFunction(String functionName, String specificName) {
-        var param = this.client().functionParam(this.dbName(), this.schema(), functionName);
+        DBFunctionSelectParam param = this.client().functionParam(this.dbName(), this.schema(), functionName);
         param.setSpecificName(specificName);
         return (F) this.client().selectFunction(param);
     }
@@ -489,7 +491,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <P extends DBProcedure> P selectProcedure(String procedureName, String specificName) {
-        var param = this.client().procedureParam(this.dbName(), this.schema(), procedureName);
+        DBProcedureSelectParam param = this.client().procedureParam(this.dbName(), this.schema(), procedureName);
         param.setSpecificName(specificName);
         return (P) this.client().selectProcedure(param);
     }

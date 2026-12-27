@@ -92,6 +92,9 @@ import cn.oyzh.fx.db.generator.DBViewAlertSqlGenerator;
 
 /**
  * SQL Server表设计UI装载测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class SqlServerDesignUiTest {
 

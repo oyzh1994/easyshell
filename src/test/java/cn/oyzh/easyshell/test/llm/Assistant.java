@@ -4,6 +4,12 @@ import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.UserMessage;
 
+/**
+ * Assistant 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-30
+ */
 interface Assistant {
     /**
      * 获取chat

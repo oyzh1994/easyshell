@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
  * <p>公共属性、原始快照与变更判断由 {@link DBCheck} 统一维护。</p>
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class H2Check extends ShellDBCheckBase implements DBCheck, ObjectCopier<H2Check> {
 

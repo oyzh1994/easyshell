@@ -33,11 +33,6 @@ public class SQLiteTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
         super(DBDialect.SQLITE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建表参数
-     */
     @Override
     protected void generateInner(DBTableCreateParam<?> param) {
         this.sqlBuilder.append(createTable(param.tableName(), new ArrayList<>(param.getColumns()),

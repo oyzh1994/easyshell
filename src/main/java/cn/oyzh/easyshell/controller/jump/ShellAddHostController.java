@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.jump;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
@@ -30,6 +31,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "jump/shellAddHost.fxml"
 )
+/**
+ * Add Host 控制器。
+ *
+ * @author oyzh
+ * @since 2025-04-15
+ */
 public class ShellAddHostController extends StageController {
 
     /**
@@ -112,7 +119,7 @@ public class ShellAddHostController extends StageController {
             this.setProp("jumpConfig", config);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

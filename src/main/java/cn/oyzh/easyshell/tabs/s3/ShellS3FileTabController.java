@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.s3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.file.ShellFileDraggedEvent;
 import cn.oyzh.easyshell.file.ShellFile;
@@ -216,7 +217,7 @@ public class ShellS3FileTabController extends SubTabController {
         try {
             this.fileTable.loadFile();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -229,7 +230,7 @@ public class ShellS3FileTabController extends SubTabController {
         try {
             this.fileTable.deleteFile(this.fileTable.getSelectedItems());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -242,7 +243,7 @@ public class ShellS3FileTabController extends SubTabController {
         try {
             this.fileTable.returnDir();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -255,7 +256,7 @@ public class ShellS3FileTabController extends SubTabController {
         try {
             this.fileTable.intoHome();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -301,7 +302,7 @@ public class ShellS3FileTabController extends SubTabController {
             List<File> files = event.data();
             this.fileTable.uploadFile(files);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

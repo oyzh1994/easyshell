@@ -46,11 +46,6 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBTable
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellMariadbDatabaseTreeItem dbItem() {
         return (ShellMariadbDatabaseTreeItem) this.parent().parent();

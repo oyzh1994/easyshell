@@ -158,38 +158,16 @@ public class PolardbxRecordDriver implements RecordDriver {
         return name + " " + type + " GENERATED ALWAYS AS (" + expression + ") STORED";
     }
 
-    /**
-     * PolarDB-X 的 information_schema.VIEWS 对简单视图也固定返回 IS_UPDATABLE=NO，
-     * 客户端据此把视图标为只读，矩阵按只读视图断言并显式跳过视图写用例。
-     *
-     * @return 支持返回 true
-     */
     @Override
     public boolean supportsUpdatableView() {
         return !this.client.isPolardbxServer();
     }
 
-    /**
-     * PolarDB-X 生成列表达式无法回读，矩阵显式 SKIP；标准 MySQL 兼容库支持。
-     *
-     * @return 结果
-     */
     @Override
     public boolean supportsGeneratedColumn() {
         return !this.client.isPolardbxServer();
     }
 
-    /**
-     * PolarDB-X 不支持外键与 CHECK 约束，矩阵显式 SKIP；标准 MySQL 兼容库支持。
-     *
-     * @return 结果
-     */
-    /**
-     * PolarDB-X 的 TIMESTAMP 隐式 NOT NULL DEFAULT CURRENT_TIMESTAMP，写 NULL 会被替换为当前时间；
-     * 该单元格显式 SKIP，标准 MySQL 兼容库支持。
-     *
-     * @return 结果
-     */
     @Override
     public boolean supportsNullableTimestamp() {
         return !this.client.isPolardbxServer();

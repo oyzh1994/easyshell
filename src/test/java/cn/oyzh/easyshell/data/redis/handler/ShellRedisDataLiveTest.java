@@ -42,6 +42,9 @@ import static org.junit.Assert.fail;
  *
  * <p>默认连接 127.0.0.1:6379（密码 redis@2026），可用 -Dredis.host / -Dredis.password 覆盖；
  * 连不上时自动跳过。所有键使用随机前缀，且只操作 DB 0/1 中该前缀的键，测试结束清理。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-27
  */
 public class ShellRedisDataLiveTest {
 

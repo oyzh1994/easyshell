@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.http;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -87,7 +88,7 @@ public class ShellHttpTabController extends ShellBaseTabController {
         try {
             StageManager.showMask(this.getWindow(), () -> FXUtil.runLater(this::initWorkspace));
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
             this.closeTab();
         }
@@ -109,7 +110,7 @@ public class ShellHttpTabController extends ShellBaseTabController {
             this.initFilter();
             this.hideLeft();
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
             this.closeTab();
         }

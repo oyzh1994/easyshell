@@ -22,6 +22,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "file/shellFileError.fxml"
 )
+/**
+ * File Error 控制器。
+ *
+ * @author oyzh
+ * @since 2025-06-26
+ */
 public class ShellFileErrorController extends StageController {
 
     /**

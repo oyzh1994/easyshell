@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.db2;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
@@ -103,7 +104,7 @@ public class ShellDb2ViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -122,7 +123,7 @@ public class ShellDb2ViewFactory {
             adapter.setProp("dbItem", dbItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -140,7 +141,7 @@ public class ShellDb2ViewFactory {
             adapter.showAndWait();
             return adapter.getProp("schemaName");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -159,7 +160,7 @@ public class ShellDb2ViewFactory {
             adapter.setProp("dbItem", dbItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

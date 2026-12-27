@@ -83,18 +83,38 @@ public class IpmiDcmiTemperature {
         };
     }
 
+    /**
+     * 获取Entity标识。
+     *
+     * @return 处理结果。
+     */
     public int getEntityId() {
         return this.entityId;
     }
 
+    /**
+     * 获取Entity名称。
+     *
+     * @return 处理结果。
+     */
     public String getEntityName() {
         return entityName(this.entityId);
     }
 
+    /**
+     * 获取Instance。
+     *
+     * @return 处理结果。
+     */
     public int getInstance() {
         return this.instance;
     }
 
+    /**
+     * 获取Temperature。
+     *
+     * @return 处理结果。
+     */
     public int getTemperature() {
         return this.temperature;
     }

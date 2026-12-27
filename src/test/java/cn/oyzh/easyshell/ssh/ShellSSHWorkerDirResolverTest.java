@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 终端工作目录解析测试
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public class ShellSSHWorkerDirResolverTest {
 

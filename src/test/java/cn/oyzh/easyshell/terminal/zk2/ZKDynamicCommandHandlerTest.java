@@ -7,6 +7,12 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * ZKDynamicCommandHandlerTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-22
+ */
 public class ZKDynamicCommandHandlerTest {
 
     /**

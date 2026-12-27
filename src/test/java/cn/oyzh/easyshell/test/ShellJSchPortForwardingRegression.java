@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -33,6 +34,9 @@ import java.util.concurrent.Future;
 
 /**
  * 使用多台真实主机验证本地、远程、动态和多层跳板端口转发。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchPortForwardingRegression {
 
@@ -53,7 +57,7 @@ public final class ShellJSchPortForwardingRegression {
             System.out.println("JSch port forwarding regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

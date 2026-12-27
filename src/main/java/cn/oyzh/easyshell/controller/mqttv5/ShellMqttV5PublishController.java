@@ -38,6 +38,12 @@ import java.util.List;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "mqttv5/shellMqttV5Publish.fxml"
 )
+/**
+ * Mqtt V 5 Publish 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-26
+ */
 public class ShellMqttV5PublishController extends StageController {
 
     /**

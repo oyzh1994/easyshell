@@ -52,6 +52,11 @@ public class ShellDBFunctionDesignTab extends RichTab {
         }
     }
 
+    /**
+     * 执行 function 操作。
+     *
+     * @return 处理结果。
+     */
     public DBFunction function() {
         return this.controller().getFunction();
     }
@@ -65,11 +70,21 @@ public class ShellDBFunctionDesignTab extends RichTab {
         return this.controller().specificName();
     }
 
+    /**
+     * 执行 functionName 操作。
+     *
+     * @return 处理结果。
+     */
     public String functionName() {
         DBFunction function = this.function();
         return function == null ? null : function.getName();
     }
 
+    /**
+     * 执行 scope 操作。
+     *
+     * @return 处理结果。
+     */
     public String scope() {
         ShellFunctionTarget<?> target = this.target();
         if (target == null) {
@@ -78,11 +93,21 @@ public class ShellDBFunctionDesignTab extends RichTab {
         return StringUtil.isBlank(target.schema()) ? target.dbName() : target.schema();
     }
 
+    /**
+     * 执行 connectName 操作。
+     *
+     * @return 处理结果。
+     */
     public String connectName() {
         ShellFunctionTarget<?> target = this.target();
         return target == null ? null : target.connectName();
     }
 
+    /**
+     * 执行 target 操作。
+     *
+     * @return 处理结果。
+     */
     public ShellFunctionTarget<?> target() {
         return this.controller().getTarget();
     }
@@ -114,6 +139,11 @@ public class ShellDBFunctionDesignTab extends RichTab {
         return (ShellDBFunctionDesignTabController) super.controller();
     }
 
+    /**
+     * 判断是否Unsaved。
+     *
+     * @return 判断结果。
+     */
     public boolean isUnsaved() {
         return this.controller().isUnsaved();
     }

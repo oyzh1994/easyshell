@@ -39,6 +39,12 @@ import java.nio.file.Path;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/sqlite/shellAddSqliteConnect.fxml"
 )
+/**
+ * SQLite 新增连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-03
+ */
 public class ShellAddSqliteConnectController extends StageController {
 
     @FXML

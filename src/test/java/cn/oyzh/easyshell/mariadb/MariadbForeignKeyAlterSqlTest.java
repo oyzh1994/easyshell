@@ -20,6 +20,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  *
  * <p>与 MySQL 一致：同名外键改动必须拆成两条语句且删除在前，
  * 同一条 ALTER 里先 DROP 再 ADD 会报 Duplicate foreign key constraint name。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MariadbForeignKeyAlterSqlTest {
 

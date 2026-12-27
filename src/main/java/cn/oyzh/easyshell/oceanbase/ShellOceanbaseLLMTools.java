@@ -8,6 +8,9 @@ import java.util.List;
 
 /**
  * LLM tools bound to a oceanbase connection.
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class ShellOceanbaseLLMTools extends AbstractJdbcLLMTools<ShellOceanbaseClient> {
 

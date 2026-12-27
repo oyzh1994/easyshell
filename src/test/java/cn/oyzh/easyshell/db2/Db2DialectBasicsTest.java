@@ -18,6 +18,8 @@ import static org.junit.Assert.assertTrue;
  * 覆盖标识符引用、字面量转义、二进制字面量与分页语法。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class Db2DialectBasicsTest {
 

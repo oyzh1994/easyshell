@@ -40,6 +40,12 @@ import java.nio.file.Path;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "connect/access/shellUpdateAccessConnect.fxml"
 )
+/**
+ * Access 编辑连接控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-18
+ */
 public class ShellUpdateAccessConnectController extends StageController {
 
     @FXML

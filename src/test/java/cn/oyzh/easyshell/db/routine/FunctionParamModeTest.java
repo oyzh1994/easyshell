@@ -36,6 +36,9 @@ import cn.oyzh.fx.db.generator.DBFunctionCreateSqlGenerator;
  * 函数参数模式能力矩阵测试：
  * MySQL、SQL Server 函数仅支持 IN；MariaDB 10.8+、DB2 SQL 标量函数、Oracle、
  * PostgreSQL、达梦函数支持 OUT/INOUT，设计页模式下拉不得被锁成仅 IN。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class FunctionParamModeTest {
 

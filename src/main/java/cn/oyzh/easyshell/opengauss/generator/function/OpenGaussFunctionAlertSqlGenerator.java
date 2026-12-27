@@ -26,11 +26,6 @@ public class OpenGaussFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenera
         super(DBDialect.OPENGAUSS);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         OpenGaussFunction function = (OpenGaussFunction) param.getFunction();

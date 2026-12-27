@@ -36,6 +36,9 @@ import static org.junit.Assert.assertTrue;
  * 该文本不是真实主键值，INSERT 必须省略该列，主键由数据库序列生成后在同一连接上回读。
  * 修复前会把这个表达式原文当作主键参数回查记录，触发
  * {@code invalid input syntax for type bigint: "nextval('seq_demo'::regclass)"}。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcRecordDefaultLiveTest {
 

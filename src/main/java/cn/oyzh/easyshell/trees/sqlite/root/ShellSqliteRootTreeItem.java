@@ -88,10 +88,6 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     // 旧实现：函数分组查找已由 ShellDBTreeItem#getFunctionTypeChild 统一提供，原文注释保留待清理
 
-    /**
-     * SQLite 的函数列表来自 PRAGMA function_list，均为不可持久化的内置函数，
-     * 因此公共函数节点不展示重命名、删除与克隆入口。
-     */
     @Override
     public boolean supportFunctionRename() {
         return false;
@@ -107,21 +103,11 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         return false;
     }
 
-    /**
-     * 获取视图分组子节点（集中式视图设计页新建挂树用）
-     *
-     * @return 视图分组节点
-     */
     @Override
     public ShellDBViewsTreeItem<ShellSqliteClient> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
     }
 
-    /**
-     * 新建 SQLite 视图对象
-     *
-     * @return 视图对象
-     */
     @Override
     public DBView newView() {
         return new SQLiteView();
@@ -336,23 +322,11 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         return this.client().existIndex(this.client().index(this.dbName(), null, indexName));
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
     public ShellDBTableTreeItem<?, ?, ShellSqliteClient, ?> newTableNode(DBTable table) {
         return new ShellSqliteTableTreeItem((SQLiteTable) table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
     public ShellDBViewTreeItem<?, ?, ShellSqliteClient, ?> newViewNode(DBView view) {
         return new ShellSqliteViewTreeItem((SQLiteView) view, this.getTreeView());

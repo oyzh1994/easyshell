@@ -50,6 +50,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
@@ -173,27 +174,17 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
     //        return this.connect().getUser();
     //    }
 
-    /**
-     * 获取表类型子节点
-     *
-     * @return 表类型子节点
-     */
     @Override
     public ShellDBTablesTreeItem<ShellDb2Client> getTableTypeChild() {
         return this.child(ShellDBTablesTreeItem.class);
     }
 
-    /**
-     * 获取表节点列表
-     *
-     * @return 表节点列表
-     */
     @Override
     public List<ShellDb2TableTreeItem> getTableChild() {
         List<ShellDb2TableTreeItem> list = new ArrayList<>();
         ShellDBTablesTreeItem<ShellDb2Client> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDb2TableTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -202,27 +193,17 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return list;
     }
 
-    /**
-     * 获取视图类型子节点
-     *
-     * @return 视图类型子节点
-     */
     @Override
     public ShellDBViewsTreeItem<ShellDb2Client> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
     }
 
-    /**
-     * 获取视图节点列表
-     *
-     * @return 视图节点列表
-     */
     @Override
     public List<ShellDb2ViewTreeItem> getViewChild() {
         List<ShellDb2ViewTreeItem> list = new ArrayList<>();
         ShellDBViewsTreeItem<ShellDb2Client> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDb2ViewTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -231,17 +212,12 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return list;
     }
 
-    /**
-     * 获取索引节点列表
-     *
-     * @return 索引节点列表
-     */
     @Override
     public List<ShellDBIndexTreeItem> getIndexChild() {
         List<ShellDBIndexTreeItem> list = new ArrayList<>();
         ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBIndexTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -250,27 +226,17 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return list;
     }
 
-    /**
-     * 获取函数类型子节点
-     *
-     * @return 函数类型子节点
-     */
     @Override
     public ShellDBFunctionsTreeItem<ShellDb2Client> getFunctionTypeChild() {
         return this.child(ShellDBFunctionsTreeItem.class);
     }
 
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
         ShellDBFunctionsTreeItem<ShellDb2Client> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
@@ -279,27 +245,17 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return list;
     }
 
-    /**
-     * 获取过程类型子节点
-     *
-     * @return 过程类型子节点
-     */
     @Override
     public ShellDBProceduresTreeItem<ShellDb2Client> getProcedureTypeChild() {
         return this.child(ShellDBProceduresTreeItem.class);
     }
 
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
         ShellDBProceduresTreeItem<ShellDb2Client> typeChild = this.child(ShellDBProceduresTreeItem.class);
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
@@ -867,11 +823,6 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
     //        this.client().alertSequence(param);
     //    }
 
-    /**
-     * 创建方言的函数模型
-     *
-     * @return 函数模型
-     */
     @Override
     public DBFunction newFunction() {
         Db2Function function = new Db2Function();
@@ -879,11 +830,6 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return function;
     }
 
-    /**
-     * 创建方言的过程模型
-     *
-     * @return 过程模型
-     */
     @Override
     public DBProcedure newProcedure() {
         Db2Procedure procedure = new Db2Procedure();
@@ -891,11 +837,6 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return procedure;
     }
 
-    /**
-     * 创建方言的序列模型
-     *
-     * @return 序列模型
-     */
     @Override
     public DBSequence newSequence() {
         Db2Sequence sequence = new Db2Sequence();
@@ -903,33 +844,16 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return sequence;
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
     public ShellDBTableTreeItem<?, ?, ShellDb2Client, ?> newTableNode(DBTable table) {
         return new ShellDb2TableTreeItem((Db2Table) table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
     public ShellDBViewTreeItem<?, ?, ShellDb2Client, ?> newViewNode(DBView view) {
         return new ShellDb2ViewTreeItem((Db2View) view, this.getTreeView());
     }
 
-    /**
-     * 创建方言的表模型
-     *
-     * @return 表模型
-     */
     @Override
     public DBTable newTable() {
         Db2Table table = new Db2Table();
@@ -938,11 +862,6 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         return table;
     }
 
-    /**
-     * 创建方言的视图模型
-     *
-     * @return 视图模型
-     */
     @Override
     public DBView newView() {
         Db2View view = new Db2View();

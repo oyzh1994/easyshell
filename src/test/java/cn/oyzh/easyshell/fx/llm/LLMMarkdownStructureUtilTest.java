@@ -7,6 +7,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * {@link LLMMarkdownStructureUtil} 纯逻辑测试，无 JavaFX 依赖。
+ *
+ * @author oyzh
+ * @since 2026-12-12
  */
 public class LLMMarkdownStructureUtilTest {
 

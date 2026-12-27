@@ -22,11 +22,6 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSequenceAlertSqlGener
         super(DBDialect.POSTGRESQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改序列参数
-     */
     @Override
     protected void generateInner(DBSequenceAlertParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();

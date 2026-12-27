@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * LLM 聊天文件查看器与附件标记测试。
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class ShellLLMFileViewTest {
 

@@ -28,6 +28,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>覆盖方言能力、驱动清单默认值、专用适配器/原型注册、图标与原型常量等接入点，
  * 保证 GreatSQL 作为独立协议存在，而不是退化为通用 JDBC。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlProtocolArchitectureTest {
 

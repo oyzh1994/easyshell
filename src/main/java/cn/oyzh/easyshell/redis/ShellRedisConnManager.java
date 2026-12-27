@@ -143,7 +143,7 @@ public class ShellRedisConnManager {
                 this.resources.add(new ShellRedisConn(connection, 0));
             }
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("init redis resources error", ex);
         }
     }
@@ -259,7 +259,7 @@ public class ShellRedisConnManager {
         try {
             this.pool.returnResource(connection);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("doReturnResource error", ex);
         }
     }

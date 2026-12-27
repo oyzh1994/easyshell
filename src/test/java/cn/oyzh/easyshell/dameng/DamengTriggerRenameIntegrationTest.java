@@ -29,6 +29,9 @@ import static org.junit.Assert.assertTrue;
  * <p>达梦 {@code DBMS_METADATA.GET_DDL('TRIGGER', ...)} 会返回
  * {@code CREATE OR REPLACE TRIGGER "name" ...}。设计页把定义里的名称改成新名后，
  * 若不再删除原触发器，REPLACE 语句会新建一个触发器，导致改名后多出一个触发器。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class DamengTriggerRenameIntegrationTest {
 

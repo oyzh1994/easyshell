@@ -935,7 +935,7 @@ public final class ShellBackgroundManager {
         } else if (current != null) {
             // 当前已经是透明背景，说明主题切换后 RGB 可能变化了；
             // 用当前透明主题的 RGB 更新缓存的“不透明原始主题”。
-            var background = current.background();
+            Color background = current.background();
             original = current.withBackground(new Color(
                     background.getRed(),
                     background.getGreen(),

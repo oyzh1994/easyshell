@@ -20,11 +20,6 @@ public class H2ViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         this.sqlBuilder.append(createView(

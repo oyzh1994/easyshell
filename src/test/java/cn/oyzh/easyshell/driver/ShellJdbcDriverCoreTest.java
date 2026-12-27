@@ -52,6 +52,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * JDBC 驱动管理核心测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class ShellJdbcDriverCoreTest {
 

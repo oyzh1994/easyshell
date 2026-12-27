@@ -179,11 +179,6 @@ public class ShellPostgresqlRootTreeItem extends ShellDBTreeItem<ShellDBRootTree
         return this.client().dropDatabase(dbName);
     }
 
-    /**
-     * 新增数据库节点
-     *
-     * @param databaseName 数据库名称
-     */
     @Override
     public void addDatabase(String databaseName) {
         this.addScopeNode(databaseName);

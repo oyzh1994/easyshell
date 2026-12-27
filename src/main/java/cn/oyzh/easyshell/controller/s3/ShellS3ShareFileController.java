@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.s3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.s3.ShellS3EffectiveTimeCombobox;
 import cn.oyzh.easyshell.s3.ShellS3ClientV2;
 import cn.oyzh.easyshell.s3.ShellS3File;
@@ -30,6 +31,12 @@ import java.time.Duration;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "s3/shellS3ShareFile.fxml"
 )
+/**
+ * S 3 Share File 控制器。
+ *
+ * @author oyzh
+ * @since 2025-07-03
+ */
 public class ShellS3ShareFileController extends StageController {
 
     /**
@@ -86,7 +93,7 @@ public class ShellS3ShareFileController extends StageController {
             String url = this.client.generatePresignedUrl(this.s3File.getBucketName(), this.s3File.getFileKey(), duration);
             this.shareUrl.setText(url);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -100,7 +107,7 @@ public class ShellS3ShareFileController extends StageController {
             ClipboardUtil.copy(this.shareUrl.getText());
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

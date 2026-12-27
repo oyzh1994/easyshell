@@ -9,6 +9,12 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.event.DBEvent;
 import org.junit.Test;
 
+/**
+ * GreatsqlEventProbeTempTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-25
+ */
 public class GreatsqlEventProbeTempTest {
 
     @Test

@@ -26,6 +26,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "etcdv3/auth/shellEtcdV3UserPassword.fxml"
 )
+/**
+ * Etcd V 3 User Password 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-27
+ */
 public class ShellEtcdV3UserPasswordController extends StageController {
 
     /**

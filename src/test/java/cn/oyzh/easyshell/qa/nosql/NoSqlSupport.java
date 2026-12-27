@@ -11,6 +11,8 @@ import java.util.Objects;
  * 非 SQL 协议矩阵公共脚手架：连通性探测、断言包装与统一跳过。
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public final class NoSqlSupport {
 

@@ -36,11 +36,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTree
         this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
-    /**
-     * 获取数据库树节点
-     *
-     * @return 数据库树节点
-     */
     @Override
     public ShellSqliteRootTreeItem dbItem() {
         return this.scopeItem();
@@ -104,13 +99,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTree
     //        return (DBColumns<SQLiteColumn>) this.value().getColumns();
     //    }
 
-    /**
-     * 获取视图列列表
-     * <p>
-     * 记录页参数需要具体列类型，这里把父类的统一查询结果做类型化封装。
-     *
-     * @return 视图列列表
-     */
     @Override
     public DBColumns<SQLiteColumn> columns() {
         return DBColumns.of(super.columns());
@@ -312,13 +300,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTree
 //        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
 //    }
 
-    /**
-     * 记录查询是否只读
-     * <p>
-     * SQLite 视图不支持直接写入，记录页按只读处理。
-     *
-     * @return 只读返回 true
-     */
     @Override
     protected boolean recordReadonly() {
         return true;

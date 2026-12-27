@@ -29,6 +29,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "etcdv3/auth/shellEtcdV3PermissionAdd.fxml"
 )
+/**
+ * Etcd V 3 Permission Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-27
+ */
 public class ShellEtcdV3PermissionAddController extends StageController {
 
     /**

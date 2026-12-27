@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 函数克隆后回读必须使用完整查询，保证挂到树上的对象带返回值等详情。
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class ShellDBFunctionTreeItemCloneTest {
 

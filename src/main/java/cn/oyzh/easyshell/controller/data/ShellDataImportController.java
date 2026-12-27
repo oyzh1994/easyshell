@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.data;
 
 import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.ShellDataExport;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.sync.ShellSyncManager;
@@ -33,6 +34,12 @@ import java.io.File;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "data/shellDataImport.fxml"
 )
+/**
+ * Data Import 控制器。
+ *
+ * @author oyzh
+ * @since 2025-10-11
+ */
 public class ShellDataImportController extends StageController {
 
     /**
@@ -164,7 +171,7 @@ public class ShellDataImportController extends StageController {
             //     MessageBox.warn(I18nHelper.importDataFail());
             // }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, I18nHelper.importDataFail(), this.getWindow());
         }
     }

@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
  * 新建行直接把它填入单元格并绑定参数，会把整段表达式字符串写进 varchar(16) 列，
  * 报 value too long for type character varying(16)。新增行必须剥离类型转换并还原字面量；
  * 函数/表达式/复合类型默认值返回 null，插入时省略该列交由数据库计算。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class PostgresqlDefaultValueTest {
 

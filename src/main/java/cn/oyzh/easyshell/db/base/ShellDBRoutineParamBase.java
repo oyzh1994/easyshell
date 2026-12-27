@@ -49,10 +49,20 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
         super(dialect);
     }
 
+    /**
+     * 判断是否Function参数。
+     *
+     * @return 判断结果。
+     */
     public boolean isFunctionParam() {
         return this.functionParam;
     }
 
+    /**
+     * 设置Function参数。
+     *
+     * @param functionParam function参数。
+     */
     public void setFunctionParam(boolean functionParam) {
         this.functionParam = functionParam;
         // 不可一概而论「函数参数只能 IN」：MySQL、OceanBase MySQL 模式、SQL Server 的函数参数仅支持 IN；

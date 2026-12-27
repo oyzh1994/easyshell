@@ -32,6 +32,12 @@ import javafx.stage.WindowEvent;
         multipliable = true,
         value = FXConst.FXML_PATH + "db/info/shellDBTypeInfo.fxml"
 )
+/**
+ * DB Type Info 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-09
+ */
 public class ShellDBTypeInfoController extends StageController {
 
     /**

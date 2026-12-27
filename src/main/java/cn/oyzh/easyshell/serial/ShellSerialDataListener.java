@@ -70,7 +70,7 @@ public class ShellSerialDataListener implements SerialPortDataListener {
                 this.characters.add(aChar);
             }
             if (JulLog.isDebugEnabled()) {
-                JulLog.debug("串口返回数据:{}", str);
+                JulLog.debug("Serial port data received: {}", str);
             }
         }
     }
@@ -93,7 +93,7 @@ public class ShellSerialDataListener implements SerialPortDataListener {
         try {
             return this.characters.poll();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

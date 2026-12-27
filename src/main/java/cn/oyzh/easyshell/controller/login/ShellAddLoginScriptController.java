@@ -28,6 +28,12 @@ import java.util.regex.Pattern;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "login/shellAddLoginScript.fxml"
 )
+/**
+ * Add Login Script 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-22
+ */
 public class ShellAddLoginScriptController extends StageController {
 
     /**

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.easyshell.tabs.ShellTabPane;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -37,7 +38,7 @@ public final class ShellRecordViewFactory {
         }
         ShellRecordTarget target = ShellRecordTargets.of(treeItem);
         if (target == null) {
-            MessageBox.warn("当前对象不支持统一记录页", StageManager.getFrontWindow());
+            MessageBox.warn(ShellI18nHelper.recordUnsupported(), StageManager.getFrontWindow());
             return null;
         }
         ShellDBRecordTab recordTab = findTab(tabPane, target);

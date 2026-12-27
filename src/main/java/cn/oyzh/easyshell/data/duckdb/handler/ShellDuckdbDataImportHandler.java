@@ -14,6 +14,7 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.common.util.StringUtil;
 
 import java.io.File;
 import java.util.List;
@@ -44,7 +45,7 @@ public class ShellDuckdbDataImportHandler extends DBDataImportHandler<String> {
     public ShellDuckdbDataImportHandler(ShellDuckdbClient client, String dbName) {
         super(DBDialect.DUCKDB);
         this.dbName = dbName;
-        this.schema = cn.oyzh.common.util.StringUtil.isBlank(dbName) ? "main" : dbName;
+        this.schema = StringUtil.isBlank(dbName) ? "main" : dbName;
         this.client = client;
         this.config = new DBDataImportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");

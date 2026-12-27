@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.h2;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -122,7 +123,7 @@ public class ShellH2TabController extends ShellBaseTabController {
                     return;
                 }
                 if (!ThreadUtil.isInterrupted()) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
                 this.closeTab();

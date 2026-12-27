@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerCommit;
@@ -31,6 +32,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "docker/shellDockerCommit.fxml"
 )
+/**
+ * Docker Commit 控制器。
+ *
+ * @author oyzh
+ * @since 2025-07-03
+ */
 public class ShellDockerCommitController extends StageController {
 
     /**
@@ -143,7 +150,7 @@ public class ShellDockerCommitController extends StageController {
                     this.closeWindow();
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

@@ -30,6 +30,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 查询结果页使用非 schema 作用域连接执行 UPDATE，类型名 ?::mood 必须能在
  * 结果所属模式的 search_path 下解析，否则报 type "mood" does not exist。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class PostgresqlEnumRecordIntegrationTest {
 

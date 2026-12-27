@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.etcdv3.root;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.EtcdSVGGlyph;
@@ -36,7 +37,7 @@ public class ShellEtcdV3RootTreeItemValue extends RichTreeItemValue {
                 return connect.getName();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

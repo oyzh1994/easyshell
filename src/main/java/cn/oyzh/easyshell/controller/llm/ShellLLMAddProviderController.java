@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -37,6 +38,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMAddProvider.fxml"
 )
+/**
+ * LLM Add Provider 控制器。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public class ShellLLMAddProviderController extends StageController {
 
     @FXML
@@ -149,7 +156,7 @@ public class ShellLLMAddProviderController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * SSH 进程监控 FXML 装载测试。
+ *
+ * @author oyzh
+ * @since 2026-11-23
  */
 public class ShellSSHProcessTabFxmlTest {
 

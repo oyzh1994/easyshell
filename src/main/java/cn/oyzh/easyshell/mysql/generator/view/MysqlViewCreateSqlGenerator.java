@@ -19,11 +19,6 @@ public class MysqlViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.MYSQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         MysqlView view = (MysqlView) param.getView();

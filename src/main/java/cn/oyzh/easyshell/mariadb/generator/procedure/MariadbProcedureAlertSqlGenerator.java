@@ -22,11 +22,6 @@ public class MariadbProcedureAlertSqlGenerator extends DBProcedureAlertSqlGenera
         super(DBDialect.MARIADB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), this.getDialect());

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.tabs.mongo.collection;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -324,7 +325,7 @@ public class ShellMongoCollectionRecordTabController extends RichTabController {
                 this.initCount(this.pageData.count() + 1);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -377,7 +378,7 @@ public class ShellMongoCollectionRecordTabController extends RichTabController {
                 this.initCount(this.pageData.count() + 1);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -424,7 +425,7 @@ public class ShellMongoCollectionRecordTabController extends RichTabController {
             this.correctRecords();
             this.apply.disable();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

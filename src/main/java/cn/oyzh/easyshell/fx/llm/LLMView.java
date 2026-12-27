@@ -108,6 +108,12 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
+/**
+ * LLMView 类。
+ *
+ * @author oyzh
+ * @since 2026-10-31
+ */
 public class LLMView extends FXSplitPane {
 
     private static final double SELECTOR_LABEL_WIDTH = 40;

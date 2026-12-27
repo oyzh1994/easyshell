@@ -32,6 +32,8 @@ import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
+import cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory;
+import cn.oyzh.fx.db.DBSchema;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,11 +101,6 @@ public class ShellJdbcDatabaseTreeItem extends ShellJdbcScopeItemTreeItem<ShellD
         return this.scopeName();
     }
 
-    /**
-     * 库节点自身没有模式维度。
-     *
-     * @return null
-     */
     @Override
     public String schema() {
         return null;
@@ -116,7 +113,7 @@ public class ShellJdbcDatabaseTreeItem extends ShellJdbcScopeItemTreeItem<ShellD
      */
     protected List<TreeItem<?>> createSchemaNodes() {
         List<TreeItem<?>> list = new ArrayList<>();
-        for (cn.oyzh.fx.db.DBSchema schema : this.client().selectSchemas(this.dbName())) {
+        for (DBSchema schema : this.client().selectSchemas(this.dbName())) {
             if (schema instanceof JdbcSchema jdbcSchema) {
                 list.add(new ShellJdbcSchemaTreeItem(jdbcSchema, this.getTreeView()));
             }
@@ -190,7 +187,7 @@ public class ShellJdbcDatabaseTreeItem extends ShellJdbcScopeItemTreeItem<ShellD
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.refreshData(this::reloadChild));
         items.add(MenuItemHelper.separator());
-        items.add(MenuItemHelper.runSqlFile(() -> cn.oyzh.easyshell.util.jdbc.ShellJdbcViewFactory.runSqlFile(
+        items.add(MenuItemHelper.runSqlFile(() -> ShellJdbcViewFactory.runSqlFile(
                 this.client(), this.scopeName())));
         ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
                 this.getDialect(), this.dbName()));

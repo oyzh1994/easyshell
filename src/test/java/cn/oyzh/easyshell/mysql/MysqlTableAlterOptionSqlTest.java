@@ -29,6 +29,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  * COMMENT = '111'
  * </pre>
  * <p>这种缺逗号的语句，MySQL 报 syntax error near 'COMMENT = ...'。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlTableAlterOptionSqlTest {
 

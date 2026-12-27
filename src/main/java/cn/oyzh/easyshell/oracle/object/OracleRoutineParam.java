@@ -49,6 +49,11 @@ public class OracleRoutineParam extends ShellDBRoutineParamBase {
         definition += " " + routineType(this.getType());
         return definition;
     }
+    /**
+     * 获取类型Definition。
+     *
+     * @return 处理结果。
+     */
     public String getTypeDefinition() {
         if (StringUtil.isBlank(this.getType())) {
             return "";

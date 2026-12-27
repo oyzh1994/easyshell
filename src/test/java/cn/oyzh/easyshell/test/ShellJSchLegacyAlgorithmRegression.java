@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -18,6 +19,9 @@ import java.util.UUID;
 
 /**
  * 验证只提供 diffie-hellman-group14-sha1 与 ssh-rsa 的旧 SSH 服务端兼容性。
+ *
+ * @author oyzh
+ * @since 2026-10-23
  */
 public final class ShellJSchLegacyAlgorithmRegression {
 
@@ -38,7 +42,7 @@ public final class ShellJSchLegacyAlgorithmRegression {
             System.out.println("JSch legacy algorithm regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

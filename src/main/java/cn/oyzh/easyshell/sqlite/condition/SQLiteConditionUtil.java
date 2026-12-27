@@ -15,6 +15,8 @@ import java.util.List;
  * SQLite 查询条件工具。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteConditionUtil {
 

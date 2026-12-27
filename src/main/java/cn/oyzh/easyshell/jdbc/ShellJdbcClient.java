@@ -70,6 +70,9 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.column.DBColumns;
 
 import java.lang.reflect.UndeclaredThrowableException;
 import java.sql.Connection;
@@ -221,21 +224,6 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return this.supportSchemas;
     }
 
-    /**
-     * 按库与模式获取连接。
-     * <p>
-     * 标准 JDBC 中库即 catalog、模式即 schema：
-     * <ul>
-     *     <li>目标库与当前库不同且驱动存在库层级时，按库建立独立连接（部分数据库一个连接只能访问一个库）；</li>
-     *     <li>目标模式存在且驱动存在模式层级时，按模式建立独立连接并切换会话模式；</li>
-     *     <li>两者都无差异或驱动无对应层级时，复用当前连接。</li>
-     * </ul>
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 连接
-     * @throws Exception 异常
-     */
     @Override
     public Connection connection(String database, String schema) throws Exception {
         String db = StringUtil.isBlank(database) ? null : database;
@@ -484,11 +472,6 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return StringUtil.isBlank(this.shellConnect.getDatabase()) ? null : this.shellConnect.getDatabase();
     }
 
-    /**
-     * 获取当前（最近一次使用）的数据库名称
-     *
-     * @return 数据库名称
-     */
     @Override
     public String currentDatabase() {
         if (!this.supportCatalogs()) {
@@ -501,11 +484,6 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return this.currentCatalog();
     }
 
-    /**
-     * 获取当前连接的 schema
-     *
-     * @return schema，驱动不支持时返回 null
-     */
     @Override
     public String currentSchema() {
         String recorded = this.getConnManager().recordedSchema();
@@ -536,7 +514,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return catalog
      */
-    protected String scopeCatalog(cn.oyzh.fx.db.DBScope param) {
+    protected String scopeCatalog(DBScope param) {
         if (param != null && StringUtil.isNotBlank(param.getDbName())) {
             return param.getDbName();
         }
@@ -549,7 +527,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return schema
      */
-    protected String scopeSchema(cn.oyzh.fx.db.DBScope param) {
+    protected String scopeSchema(DBScope param) {
         if (param != null && StringUtil.isNotBlank(param.getSchema())) {
             return param.getSchema();
         }
@@ -623,7 +601,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public <T extends cn.oyzh.fx.db.DBSchema> List<T> selectSchemas(String database) {
+    public <T extends DBSchema> List<T> selectSchemas(String database) {
         List<T> schemas = new ArrayList<>();
         try {
             String catalog = StringUtil.isBlank(database) ? this.currentCatalog() : database;
@@ -1114,12 +1092,6 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return prefix + qualified + " AS\n" + text;
     }
 
-    /**
-     * 查询建视图语句
-     *
-     * @param view 视图
-     * @return 建视图语句
-     */
     @Override
     public String showCreateView(DBView view) {
         if (view == null) {
@@ -1208,17 +1180,6 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return columns;
     }
 
-    /**
-     * 查询视图字段
-     * <p>
-     * 标准 JDBC 中视图与表共用 {@link DatabaseMetaData#getColumns}，
-     * 直接复用 {@link #selectColumns(DBColumnSelectParam)}，
-     * 避免落入 {@link DBClient#viewColumns(DBColumnSelectParam)} 的空列表默认实现，
-     * 导致视图记录页字段为空、页面空白。
-     *
-     * @param param 字段查询参数
-     * @return 字段列表
-     */
     @Override
     public List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
         return this.selectColumns(param);
@@ -3040,7 +3001,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     if (limit >= 0 && records.size() >= limit) {
                         break;
                     }
-                    JdbcRecord record = new JdbcRecord(new cn.oyzh.fx.db.column.DBColumns<>(columns), param.isReadonly());
+                    JdbcRecord record = new JdbcRecord(new DBColumns<>(columns), param.isReadonly());
                     for (DBColumn column : columns) {
                         Object value = null;
                         try {
@@ -3100,7 +3061,7 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                     if (!resultSet.next()) {
                         return null;
                     }
-                    JdbcRecord record = new JdbcRecord(new cn.oyzh.fx.db.column.DBColumns<>(columns), param.isReadonly());
+                    JdbcRecord record = new JdbcRecord(new DBColumns<>(columns), param.isReadonly());
                     for (DBColumn column : columns) {
                         Object value = null;
                         try {
@@ -3703,16 +3664,6 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
                 || value.startsWith("RELEASE") || value.startsWith("SET AUTOCOMMIT");
     }
 
-    /**
-     * 执行原始 SQL（单作用域入口）
-     * <p>
-     * 通用 JDBC 的作用域约定为「库」或「库.模式」，按当前驱动元数据能力解析后执行。
-     *
-     * @param name 作用域名称，可为空
-     * @param sql  SQL
-     * @return 原始结果集
-     * @throws Exception 异常
-     */
     @Override
     public DBRawQueryResults executeSqlRaw(String name, String sql) throws Exception {
         String[] parts = ShellJdbcHelper.scopeParts(this, name);

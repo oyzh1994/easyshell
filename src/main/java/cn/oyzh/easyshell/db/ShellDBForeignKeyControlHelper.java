@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -61,7 +62,7 @@ public class ShellDBForeignKeyControlHelper {
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;

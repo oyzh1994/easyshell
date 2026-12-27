@@ -21,6 +21,12 @@ import java.util.List;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "mongo/shellMongoRecordFilterPopup.fxml"
 )
+/**
+ * Mongo Record Filter Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-06-30
+ */
 public class ShellMongoRecordFilterPopupController extends PopupController {
 
     /**

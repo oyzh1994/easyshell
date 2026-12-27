@@ -30,6 +30,12 @@ import java.sql.Date;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/key/shellValkeyKeyTTL.fxml"
 )
+/**
+ * Valkey Key TTL 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyKeyTTLController extends StageController {
 
     /**

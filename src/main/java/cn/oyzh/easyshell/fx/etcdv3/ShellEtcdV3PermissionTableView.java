@@ -42,26 +42,56 @@ public class ShellEtcdV3PermissionTableView extends FXTableView<ShellEtcdV3Permi
      */
     private boolean builtinRole;
 
+    /**
+     * 判断是否Readonly。
+     *
+     * @return 判断结果。
+     */
     public boolean isReadonly() {
         return readonly;
     }
 
+    /**
+     * 设置Readonly。
+     *
+     * @param readonly 参数 readonly。
+     */
     public void setReadonly(boolean readonly) {
         this.readonly = readonly;
     }
 
+    /**
+     * 设置OnGrant。
+     *
+     * @param onGrant 参数 onGrant。
+     */
     public void setOnGrant(Runnable onGrant) {
         this.onGrant = onGrant;
     }
 
+    /**
+     * 设置OnRevoke。
+     *
+     * @param onRevoke 参数 onRevoke。
+     */
     public void setOnRevoke(Consumer<ShellEtcdV3Permission> onRevoke) {
         this.onRevoke = onRevoke;
     }
 
+    /**
+     * 判断是否BuiltinRole。
+     *
+     * @return 判断结果。
+     */
     public boolean isBuiltinRole() {
         return builtinRole;
     }
 
+    /**
+     * 设置BuiltinRole。
+     *
+     * @param builtinRole 参数 builtinRole。
+     */
     public void setBuiltinRole(boolean builtinRole) {
         this.builtinRole = builtinRole;
     }

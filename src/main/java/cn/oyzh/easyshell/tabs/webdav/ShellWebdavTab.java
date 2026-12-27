@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.webdav;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.file.ShellFileLLMTools;
@@ -58,7 +59,7 @@ public class ShellWebdavTab extends ShellConnectTab implements LLMTabCapability,
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -99,11 +100,6 @@ public class ShellWebdavTab extends ShellConnectTab implements LLMTabCapability,
 //        super.onTabClosed(event);
 //        this.destroy();
 //    }
-    /**
-     * 标签页关闭：父类完成控制器销毁和客户端异步关闭后归还模块租约。
-     *
-     * @param event 事件
-     */
     @Override
     protected void onTabClosed(Event event) {
         try {

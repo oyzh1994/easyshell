@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.valkey.row;
 
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyStreamKeyTreeItem;
@@ -32,6 +33,12 @@ import java.util.Map;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/row/shellValkeyStreamMessageAdd.fxml"
 )
+/**
+ * Valkey Stream Message Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyStreamMessageAddController extends StageController {
 
     /**
@@ -94,7 +101,7 @@ public class ShellValkeyStreamMessageAddController extends StageController {
             // ShellEventUtil.redisStreamMessageAdded(this.treeItem, key, rowValue);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

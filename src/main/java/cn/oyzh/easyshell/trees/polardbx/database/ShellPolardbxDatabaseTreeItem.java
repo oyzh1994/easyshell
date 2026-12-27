@@ -102,15 +102,6 @@ public class ShellPolardbxDatabaseTreeItem extends ShellDBDatabaseTreeItem<Shell
         ShellPolardbxViewFactory.databaseUpdate(this.value(), this.parent());
     }
 
-    /**
-     * 视图高级特性面板 FXML 路径
-     * <p>
-     * PolarDB-X 服务端会忽略视图的 ALGORITHM、DEFINER、SQL SECURITY、CHECK OPTION
-     * （建视图/改视图后元数据仍是 DEFINER / NONE，定义者也是当前连接用户），
-     * 隐藏高级特性页签，避免出现「能编辑却保存不上」的假象。
-     *
-     * @return FXML 路径；PolarDB-X 返回 null 不展示高级特性页签
-     */
     @Override
     public String viewAdvancedFxml() {
         if (this.client().isPolardbxServer()) {
@@ -119,14 +110,6 @@ public class ShellPolardbxDatabaseTreeItem extends ShellDBDatabaseTreeItem<Shell
         return super.viewAdvancedFxml();
     }
 
-    /**
-     * 填充修改表参数中的「原表主键」信息
-     * <p>
-     * MySQL 系方言按主键索引是否存在判定，而不是按字段上的主键标记判定。
-     *
-     * @param param     修改表参数
-     * @param tableName 表名称
-     */
     @Override
     public void fillAlertTableParam(DBTableAlertParam<?> param, String tableName) {
         param.setExistPrimaryKey(this.client().existPrimaryKey(this.client().table(this.dbName(), null, tableName)));
@@ -184,11 +167,6 @@ public class ShellPolardbxDatabaseTreeItem extends ShellDBDatabaseTreeItem<Shell
         return sequence;
     }
 
-    /**
-     * PolarDB-X 序列不支持 ORDER 选项。
-     *
-     * @return 是否支持
-     */
     @Override
     public boolean supportsSequenceOrder() {
         return false;

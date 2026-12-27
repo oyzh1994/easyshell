@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
 import cn.oyzh.easyshell.sftp.ShellSFTPUtil;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -10,6 +11,9 @@ import java.util.List;
 
 /**
  * 验证目录列举阶段只识别链接类型，不提前解析链接目标。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchSftpLinkPerformanceRegression {
 
@@ -33,7 +37,7 @@ public final class ShellJSchSftpLinkPerformanceRegression {
             System.out.println("JSch SFTP link performance regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

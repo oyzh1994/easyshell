@@ -70,6 +70,8 @@ import cn.oyzh.fx.db.param.DBRenameParam;
  * SQLite 设计器与数据管理核心测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class SQLiteDesignAndDataTest {
 

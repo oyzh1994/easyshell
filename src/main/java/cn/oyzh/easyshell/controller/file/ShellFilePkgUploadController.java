@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.file;
 
 import cn.oyzh.common.compress.CompressUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
@@ -28,6 +29,12 @@ import java.util.List;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "file/shellFilePkgUpload.fxml"
 )
+/**
+ * File Pkg Upload 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-26
+ */
 public class ShellFilePkgUploadController extends StageController {
 
     /**
@@ -57,7 +64,7 @@ public class ShellFilePkgUploadController extends StageController {
                 this.setProp("compressFile", compressFile);
                 this.closeWindow();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
                 this.root.appendLine(I18nHelper.compressFailed());
             }

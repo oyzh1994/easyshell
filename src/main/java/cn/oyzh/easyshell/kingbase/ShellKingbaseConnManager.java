@@ -109,11 +109,6 @@ public class ShellKingbaseConnManager extends DBConnManager {
         return "jdbc:kingbase8://" + this.config.getHost() + ":" + this.config.getPort() + "/";
     }
 
-    /**
-     * Kingbase 的 PostgreSQL 系驱动在 isValid 中复用带 queryTimeout 的 PreparedStatement，
-     * 其 killTimerTask 偶发与当前线程互锁导致连接校验永久挂起；连接校验改用轻量 isClosed 判断，
-     * 语句执行期的真实异常照常抛出，不会伪装连接成功。
-     */
     @Override
     public boolean isValid(Connection connection) throws java.sql.SQLException {
         return connection != null && !connection.isClosed();

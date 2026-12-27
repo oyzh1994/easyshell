@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * DB2 同名重载例程的 SPECIFICNAME 定位测试。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class Db2SpecificNameTest {
 

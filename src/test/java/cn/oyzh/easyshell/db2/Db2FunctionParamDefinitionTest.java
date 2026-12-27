@@ -14,6 +14,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * DB2 例程参数定义测试：函数支持 IN/OUT/INOUT、类型长度、编译型函数体。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class Db2FunctionParamDefinitionTest {
 

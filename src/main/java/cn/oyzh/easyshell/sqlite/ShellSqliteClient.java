@@ -1884,15 +1884,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return full == null ? null : full.getDefinition();
     }
 
-    /**
-     * 删除函数。
-     * <p>
-     * SQLite 没有服务端持久化函数，只有「生成列」与「表函数视图」两种以函数形式呈现的对象，
-     * 因此按种类分派到对应的真实对象删除；内置函数与纯表达式模板无法持久化，明确拒绝。
-     *
-     * @param function 函数
-     * @throws Exception 删除失败
-     */
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         if (function == null || StringUtil.isBlank(function.getName())) {
@@ -2905,45 +2896,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList, newConnection)
 
-    /**
-     * 开启/关闭外键检查。
-     * <p>
-     * SQLite 用 {@code PRAGMA foreign_keys} 表达与 MySQL {@code FOREIGN_KEY_CHECKS}
-     * 等价的会话级开关；连接按 (database, schema) 缓存，因此开关对后续语句生效。
-     *
-     * @param database 库名称，可为空
-     * @param enabled  是否启用
-     */
     @Override
     public void setForeignKeyChecks(String database, boolean enabled) {
         this.executeSqlSimple(database, null, "PRAGMA foreign_keys = " + (enabled ? "ON" : "OFF") + ";");
     }
 
-    /**
-     * 创建存储过程。SQLite 无存储过程，明确拒绝而不是静默成功。
-     *
-     * @param param 创建参数
-     */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         throw new ShellException("SQLite does not support stored procedures");
     }
 
-    /**
-     * 修改存储过程。SQLite 无存储过程，明确拒绝。
-     *
-     * @param param 修改参数
-     */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         throw new ShellException("SQLite does not support stored procedures");
     }
 
-    /**
-     * 重命名存储过程。SQLite 无存储过程，明确拒绝。
-     *
-     * @param entry 库名称；模式名称；原名称；新名称
-     */
     @Override
     public void renameProcedure(DBRenameParam entry) {
         throw new ShellException("SQLite does not support stored procedures");

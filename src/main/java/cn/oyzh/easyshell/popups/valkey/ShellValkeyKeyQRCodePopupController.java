@@ -27,6 +27,12 @@ import java.awt.image.BufferedImage;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "valkey/shellValkeyKeyQRCodePopup.fxml"
 )
+/**
+ * Valkey Key QR Code Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyKeyQRCodePopupController extends PopupController {
 
     /**
@@ -64,7 +70,7 @@ public class ShellValkeyKeyQRCodePopupController extends PopupController {
             if (ExceptionUtil.hasMessage(ex, "Data too big")) {
                 MessageBox.warn(I18nHelper.dataTooLarge(), this.getWindow());
             } else {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 JulLog.warn("initQRCode error, ex:{}", ex.getMessage());
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }

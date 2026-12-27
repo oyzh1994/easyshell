@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.file;
 
 import cn.oyzh.common.exception.ExceptionUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
@@ -37,60 +38,6 @@ public class ShellFileUtil {
      */
     public static boolean isNormal(String fileName) {
         return !StringUtil.equalsAny(fileName, ".", "..");
-    }
-
-    /**
-     * 获取父路径
-     *
-     * @param path 路径
-     * @return 父路径
-     */
-    public static String parent(String path) {
-        if (StringUtil.isEmpty(path)) {
-            return path;
-        }
-        if (!path.contains("/")) {
-            return null;
-        }
-        int index = path.lastIndexOf("/");
-        if (index == 0) {
-            return "/";
-        }
-        return path.substring(0, index);
-    }
-
-    /**
-     * 获取文件名
-     *
-     * @param path 路径
-     * @return 文件名
-     */
-    public static String name(String path) {
-        if (StringUtil.isEmpty(path)) {
-            return path;
-        }
-        return path.substring(path.lastIndexOf("/") + 1);
-    }
-
-    /**
-     * 拼接路径
-     *
-     * @param src  源路径
-     * @param name 名称
-     * @return 拼接后的路径
-     */
-    public static String concat(String src, String name) {
-        src = src.replace("\\", "/");
-        name = name.replace("\\", "/");
-        String path;
-        if (src.endsWith("/") && name.startsWith("/")) {
-            path = src + name.substring(1);
-        } else if (!src.endsWith("/") && !name.startsWith("/")) {
-            path = src + "/" + name;
-        } else {
-            path = src + name;
-        }
-        return path;
     }
 
     /**
@@ -416,7 +363,7 @@ public class ShellFileUtil {
                         collects.add(fileCollect);
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     if (ExceptionUtil.hasMessage(ex, "No such file")) {
                         FILE_COLLECT_STORE.delete(fileCollect.getId());
                     }

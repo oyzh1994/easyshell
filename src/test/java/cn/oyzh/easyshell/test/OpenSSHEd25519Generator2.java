@@ -27,7 +27,7 @@ public class OpenSSHEd25519Generator2 {
     public static void main(String[] args) throws Exception {
         // 生成Ed25519密钥对
         KeyPair keyPair = generateEd25519KeyPair();
-        
+
         // 生成OpenSSH格式公钥
         String publicKey = generateSSHPublicKey(keyPair.getPublic());
         System.out.println("Public Key (OpenSSH):");
@@ -74,7 +74,7 @@ public class OpenSSHEd25519Generator2 {
             // 写入算法标识符
             dos.writeInt("ssh-ed25519".length());
             dos.write("ssh-ed25519".getBytes());
-            
+
             // 写入密钥数据
             dos.writeInt(keyBytes.length);
             dos.write(keyBytes);

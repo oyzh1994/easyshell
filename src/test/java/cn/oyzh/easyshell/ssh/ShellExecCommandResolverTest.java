@@ -14,6 +14,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Exec PATH 注入的命令包装边界测试。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public class ShellExecCommandResolverTest {
 

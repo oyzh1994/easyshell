@@ -24,6 +24,12 @@ import static javafx.stage.PopupWindow.AnchorLocation.WINDOW_TOP_LEFT;
         arrowLocation = BOTTOM_LEFT,
         anchorLocation = WINDOW_TOP_LEFT
 )
+/**
+ * Redis Page Setting Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-04
+ */
 public class ShellRedisPageSettingPopupController extends PopupController {
 
     /**

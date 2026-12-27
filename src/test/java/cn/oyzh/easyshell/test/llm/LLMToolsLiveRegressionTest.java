@@ -62,6 +62,9 @@ import static org.junit.Assert.assertTrue;
  * Live regression tests for LLM database tools.
  *
  * <p>Run MongoDB tests with {@code -Dllm.live=true -Dmongo.password=...}.</p>
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public class LLMToolsLiveRegressionTest {
 

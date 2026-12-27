@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.ssh.docker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
@@ -54,7 +55,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                     ShellViewFactory.dockerInfo(output);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -80,7 +81,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                     ShellViewFactory.dockerVersion(output);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -97,7 +98,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                 String output = exec.docker_compose_version();
                 MessageBox.info(output, this.getWindow());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -123,7 +124,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                     MessageBox.warn(output, this.getWindow());
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -143,7 +144,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                 exec.docker_container_prune_f();
                 this.parent().loadContainer();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -163,7 +164,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                 exec.docker_image_prune_f();
                 this.parent().loadImage();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -182,7 +183,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
             try {
                 exec.docker_network_prune_f();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -201,7 +202,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
             try {
                 exec.docker_volume_prune_f();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 MessageBox.exception(ex, this.getWindow());
             }
         });

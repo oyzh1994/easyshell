@@ -8,6 +8,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * OSC 工作目录上报配置测试
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public class ShellSSHOscWorkerDirSettingTest {
 

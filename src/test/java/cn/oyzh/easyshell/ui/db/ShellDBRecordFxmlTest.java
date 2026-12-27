@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 统一数据库记录页装载与基础适配测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class ShellDBRecordFxmlTest {
 

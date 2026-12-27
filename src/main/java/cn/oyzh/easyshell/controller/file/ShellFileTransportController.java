@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.file;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.file.ShellFile;
@@ -49,6 +50,12 @@ import java.util.List;
         //        modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "file/shellFileTransport.fxml"
 )
+/**
+ * File Transport 控制器。
+ *
+ * @author oyzh
+ * @since 2025-05-12
+ */
 public class ShellFileTransportController extends StageController {
 
     /**
@@ -208,7 +215,7 @@ public class ShellFileTransportController extends StageController {
             String remotePath = this.targetFile.getLocation();
             this.doTransport(files, remotePath, this.sourceClient, this.targetClient);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -240,7 +247,7 @@ public class ShellFileTransportController extends StageController {
             String remotePath = this.sourceFile.getLocation();
             this.doTransport(files, remotePath, this.targetClient, this.sourceClient);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -280,7 +287,7 @@ public class ShellFileTransportController extends StageController {
                     this.sourceClient.close();
                     this.sourceClient = null;
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });
@@ -298,7 +305,7 @@ public class ShellFileTransportController extends StageController {
                     this.targetClient.close();
                     this.targetClient = null;
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });
@@ -411,7 +418,7 @@ public class ShellFileTransportController extends StageController {
                         // 初始化表格
                         this.initFileTable();
                     } catch (Throwable ex) {
-                        ex.printStackTrace();
+                        JulLog.error("Exception caught", ex);
                         MessageBox.exception(ex, this.getWindow());
                     }
                 });
@@ -423,7 +430,7 @@ public class ShellFileTransportController extends StageController {
                 this.initFileTable();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -532,7 +539,7 @@ public class ShellFileTransportController extends StageController {
                 this.sourceClient.close();
                 this.sourceClient = null;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         if (this.targetClient != null) {
@@ -540,7 +547,7 @@ public class ShellFileTransportController extends StageController {
                 this.targetClient.close();
                 this.targetClient = null;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         super.onWindowCloseRequest(event);

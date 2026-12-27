@@ -21,11 +21,6 @@ public class H2ProcedureAlertSqlGenerator extends DBProcedureAlertSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改过程参数
-     */
     @Override
     protected void generateInner(DBProcedureAlertParam<?> param) {
         this.sqlList.addAll(H2RoutineSqlGenerator.alert(param == null ? null : (H2Routine) param.getProcedure()));

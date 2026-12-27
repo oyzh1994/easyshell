@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
  * 编辑器不绑定上下文时补全只拿得到关键字（表名永远搜不到），
  * 这里校验绑定入口把连接标识、索引作用域、激活与就绪判断都接到编辑器上，
  * 并保证不支持的来源不会把已有上下文弄脏。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class ShellQueryEditorCompletionTest {
 

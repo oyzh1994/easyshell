@@ -97,7 +97,7 @@ public class OpenSSHEd25519Generator {
         // 使用BC加密器构建（兼容OpenSSH格式）
         JcePEMEncryptorBuilder encryptorBuilder = new JcePEMEncryptorBuilder("AES-256-CBC");
         encryptorBuilder.setSecureRandom(SecureRandom.getInstanceStrong());
-        
+
         // 构造PKCS#8格式的加密私钥
         PemObject pemObject = new PemObject("ENCRYPTED PRIVATE KEY", privateKey.getEncoded());
 

@@ -21,11 +21,6 @@ public class Db2ViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.DB2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         Db2View view = param.view();

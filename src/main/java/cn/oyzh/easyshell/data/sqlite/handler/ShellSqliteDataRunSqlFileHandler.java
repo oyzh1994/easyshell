@@ -13,6 +13,8 @@ import java.util.List;
  * SQLite SQL 文件执行处理器。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 

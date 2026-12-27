@@ -33,6 +33,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  * <p>设计页索引定义是可编辑文本，可能残留旧表名、大小写不一致或未限定模式。
  * 原样拼进改表批次会报 {@code Table xxx not found}（H2 error 42102）。
  * 生成器必须以当前表的模式/名称重写 CREATE INDEX，并把 DROP 放在改字段前、CREATE 放在改名后。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public class H2TableAlertIndexDdlTest {
 

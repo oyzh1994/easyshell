@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.mongo.document;
 
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
 import cn.oyzh.easyshell.mongo.script.MongoScriptUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonEditor;
@@ -27,6 +28,12 @@ import org.bson.Document;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "mongo/document/shellMongoBucketDocumentUpdate.fxml"
 )
+/**
+ * Mongo Bucket Document Update 控制器。
+ *
+ * @author oyzh
+ * @since 2026-06-30
+ */
 public class ShellMongoBucketDocumentUpdateController extends StageController {
 
     /**
@@ -84,7 +91,7 @@ public class ShellMongoBucketDocumentUpdateController extends StageController {
             this.setProp("document", bucketFile);
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

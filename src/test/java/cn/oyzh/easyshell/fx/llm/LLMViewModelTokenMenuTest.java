@@ -24,6 +24,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 自定义模型输入/输出Token菜单绑定测试。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class LLMViewModelTokenMenuTest {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mongo.query;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -303,7 +304,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
                 this.initCount(this.recordTable.getItemSize());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

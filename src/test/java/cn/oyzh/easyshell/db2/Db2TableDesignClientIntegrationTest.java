@@ -66,6 +66,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
  * <p>所有表结构操作都通过 {@link ShellDb2Client#createTable} 和
  * {@link ShellDb2Client#alertTable} 执行，并通过客户端目录查询和真实数据操作
  * 验证结构、注释、约束及触发器行为。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class Db2TableDesignClientIntegrationTest {
 

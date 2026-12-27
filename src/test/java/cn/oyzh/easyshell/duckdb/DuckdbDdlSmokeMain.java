@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.duckdb;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
@@ -38,6 +39,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DuckdbDdlSmokeMain 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-24
+ */
 public class DuckdbDdlSmokeMain {
 
     private static void check(boolean ok, String message) {
@@ -83,7 +90,7 @@ public class DuckdbDdlSmokeMain {
         try {
             run();
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
         System.exit(0);

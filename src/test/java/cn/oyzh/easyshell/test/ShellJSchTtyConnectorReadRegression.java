@@ -1,11 +1,17 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
 
 import java.util.UUID;
 
-/** 验证 ShellSSHTtyConnector 的 read 重写在非 Windows 主机上保持原行为。 */
+/**
+ * 验证 ShellSSHTtyConnector 的 read 重写在非 Windows 主机上保持原行为。
+ *
+ * @author oyzh
+ * @since 2026-10-23
+ */
 public final class ShellJSchTtyConnectorReadRegression {
 
     /**
@@ -25,7 +31,7 @@ public final class ShellJSchTtyConnectorReadRegression {
             System.out.println("JSch tty connector read regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

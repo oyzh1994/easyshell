@@ -25,11 +25,6 @@ public class KingbaseFunctionAlertSqlGenerator extends DBFunctionAlertSqlGenerat
         super(DBDialect.KINGBASE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改函数参数
-     */
     @Override
     protected void generateInner(DBFunctionAlertParam<?> param) {
         KingbaseFunction function = (KingbaseFunction) param.getFunction();

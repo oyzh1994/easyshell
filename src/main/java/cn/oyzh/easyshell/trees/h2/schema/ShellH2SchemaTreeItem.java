@@ -156,11 +156,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 //        ShellH2ViewFactory.transportData(this.connect(), this.schema());
 //    }
 
-    /**
-     * 创建方言的序列模型
-     *
-     * @return 序列模型
-     */
     @Override
     public DBSequence newSequence() {
         H2Sequence sequence = new H2Sequence();
@@ -168,23 +163,11 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         return sequence;
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
     public ShellDBTableTreeItem<?, ?, ShellH2Client, ?> newTableNode(DBTable table) {
         return new ShellH2TableTreeItem((H2Table) table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
     public ShellDBViewTreeItem<?, ?, ShellH2Client, ?> newViewNode(DBView view) {
         return new ShellH2ViewTreeItem((H2View) view, this.getTreeView());
@@ -213,12 +196,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         sequence.setIncrementBy(BigInteger.ONE);
     }
 
-    /**
-     * 创建预览 SQL：把公共参数中的作用域补齐到 H2 序列对象。
-     *
-     * @param param 创建参数
-     * @return SQL
-     */
     @Override
     public String createSequenceSql(DBSequenceCreateParam<?> param) {
         H2Sequence sequence = (H2Sequence) param.getSequence();
@@ -231,12 +208,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         return H2SequenceSqlGenerator.create(sequence);
     }
 
-    /**
-     * 修改预览 SQL：直接使用公共参数，由生成器读取 originalSequence。
-     *
-     * @param param 修改参数
-     * @return SQL
-     */
     @Override
     public String alertSequenceSql(DBSequenceAlertParam<?> param) {
         return DBSequenceAlertSqlGenerator.generateSqlSingle(param, H2SequenceAlertSqlGenerator.class);
@@ -280,31 +251,16 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
     //    }
 
     // ===== 分组节点 =====
-    /**
-     * 获取表分组节点
-     *
-     * @return 表分组节点
-     */
     @Override
     public ShellDBTablesTreeItem<ShellH2Client> getTableTypeChild() {
         return this.child(ShellDBTablesTreeItem.class);
     }
 
-    /**
-     * 获取视图分组节点
-     *
-     * @return 视图分组节点
-     */
     @Override
     public ShellDBViewsTreeItem<ShellH2Client> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
     }
 
-    /**
-     * 新建 H2 视图对象（集中式视图设计页新建用）
-     *
-     * @return 视图对象
-     */
     @Override
     public DBView newView() {
         H2View view = new H2View();
@@ -313,14 +269,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         return view;
     }
 
-    /**
-     * 绑定视图定义编辑器的补全上下文。
-     * <p>
-     * H2 的查询目标按根节点构造，模式节点无法转换为统一查询目标，
-     * 因此覆写为按连接直接绑定补全入口，方言特化归位到本节点而非公共接口。
-     *
-     * @param editor 定义编辑器
-     */
     @Override
     public void bindViewCompletion(ShellQueryEditor editor) {
         ShellH2QueryUtil.bindCompletion(editor, this.client());
@@ -465,11 +413,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         }
     }
 
-    /**
-     * 创建 H2 函数模型。
-     *
-     * @return 函数模型
-     */
     @Override
     public DBFunction newFunction() {
         H2Routine function = new H2Routine();
@@ -479,11 +422,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         return function;
     }
 
-    /**
-     * 创建 H2 过程模型。
-     *
-     * @return 过程模型
-     */
     @Override
     public DBProcedure newProcedure() {
         H2Routine procedure = new H2Routine();

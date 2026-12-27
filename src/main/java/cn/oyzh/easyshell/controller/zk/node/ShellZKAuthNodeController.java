@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.zk.node;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
 import cn.oyzh.easyshell.fx.zk.ShellZKAuthComboBox;
@@ -35,6 +36,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "zk/node/shellZKAuthNode.fxml"
 )
+/**
+ * ZK Auth Node 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-05
+ */
 public class ShellZKAuthNodeController extends StageController {
 
     /**
@@ -137,7 +144,7 @@ public class ShellZKAuthNodeController extends StageController {
                 this.auth(user, password);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -172,7 +179,7 @@ public class ShellZKAuthNodeController extends StageController {
                 MessageBox.warn(I18nHelper.authFailTip1(), this.getWindow());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, I18nHelper.operationFail(), this.getWindow());
         }
     }

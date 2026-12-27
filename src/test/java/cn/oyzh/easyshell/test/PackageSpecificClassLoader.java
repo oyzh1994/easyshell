@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,7 +65,7 @@ public class PackageSpecificClassLoader extends ClassLoader {
                 byte[] bytes = is.readAllBytes();
                 return defineClass(name, bytes, 0, bytes.length);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return super.findClass(name);

@@ -87,6 +87,9 @@ import cn.oyzh.fx.db.view.DBView;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
+import cn.oyzh.fx.db.DBException;
+import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.column.DBColumns;
 
 import java.lang.reflect.UndeclaredThrowableException;
 import java.nio.file.Path;
@@ -200,14 +203,6 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 按库与模式获取连接；Access 单文件连接忽略库/模式作用域，始终返回当前连接。
-     *
-     * @param database 库名称（忽略）
-     * @param schema   模式名称（忽略）
-     * @return 连接
-     * @throws Exception 异常
-     */
     @Override
     public Connection connection(String database, String schema) throws Exception {
         Connection connection = this.connection();
@@ -1038,12 +1033,6 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         return prefix + qualified + " AS\n" + text;
     }
 
-    /**
-     * 查询建视图语句
-     *
-     * @param view 视图
-     * @return 建视图语句
-     */
     @Override
     public String showCreateView(DBView view) {
         if (view == null) {
@@ -1139,17 +1128,6 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         return columns;
     }
 
-    /**
-     * 查询视图字段
-     * <p>
-     * 标准 JDBC 中视图与表共用 {@link DatabaseMetaData#getColumns}，
-     * 直接复用 {@link #selectColumns(DBColumnSelectParam)}，
-     * 避免落入 {@link DBClient#viewColumns(DBColumnSelectParam)} 的空列表默认实现，
-     * 导致视图记录页字段为空、页面空白。
-     *
-     * @param param 字段查询参数
-     * @return 字段列表
-     */
     @Override
     public List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
 //        return this.selectColumnsWithQueryFallback(param);
@@ -1699,12 +1677,6 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         return List.of();
     }
 
-    /**
-     * 查询检查约束
-     * <p>
-     * UCanAccess 将 CHECK 约束仅保存在内部 HSQLDB 内存镜像中，不会持久化到 Access 文件，
-     * 关闭连接重新打开文件后约束即丢失，因此 Access 不支持 CHECK，恒返回空集合。
-     */
     @Override
     public <T extends DBCheck> List<T> selectChecks(DBCheckSelectParam param) {
         return List.of();
@@ -2250,7 +2222,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                     if (limit >= 0 && records.size() >= limit) {
                         break;
                     }
-                    AccessRecord record = new AccessRecord(new cn.oyzh.fx.db.column.DBColumns<>(columns), param.isReadonly());
+                    AccessRecord record = new AccessRecord(new DBColumns<>(columns), param.isReadonly());
                     for (DBColumn column : columns) {
                         Object value = null;
                         try {
@@ -2310,7 +2282,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                     if (!resultSet.next()) {
                         return null;
                     }
-                    AccessRecord record = new AccessRecord(new cn.oyzh.fx.db.column.DBColumns<>(columns), param.isReadonly());
+                    AccessRecord record = new AccessRecord(new DBColumns<>(columns), param.isReadonly());
                     for (DBColumn column : columns) {
                         Object value = null;
                         try {
@@ -2955,7 +2927,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean isSupportFeature(cn.oyzh.fx.db.DBFeature feature) {
+    public boolean isSupportFeature(DBFeature feature) {
         // UCanAccess 仅在内存 HSQLDB 镜像中保存 CHECK 约束，不会写回 .accdb 文件，
         // 关闭连接重新打开后检查约束会丢失，因此 Access 不声明支持 CHECK（设计页隐藏检查页签）
         return false;
@@ -2969,12 +2941,21 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 校验Writable。
+     */
     protected void checkWritable() {
         if (this.isReadonly()) {
             throw new ShellException("Access connection is read-only");
         }
     }
 
+    /**
+     * 构造不支持操作的异常。
+     *
+     * @param operation 操作类型。
+     * @return 处理结果。
+     */
     protected ShellException unsupported(String operation) {
         return new ShellException("Access does not support: " + operation);
     }
@@ -3003,7 +2984,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                 }
                 DBQueryResults<? extends DBQueryResult> results = this.executeSql(database, schema, item);
                 if (!results.isSuccess()) {
-                    throw new cn.oyzh.fx.db.DBException(new ShellException(results.getErrMsg()));
+                    throw new DBException(new ShellException(results.getErrMsg()));
                 }
             }
             return;
@@ -3133,7 +3114,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
             if (existing.isEmpty()) {
                 throw new ShellException("Access table requires at least one column: " + originalName);
             }
-            param.setColumns(cn.oyzh.fx.db.column.DBColumns.of(existing));
+            param.setColumns(DBColumns.of(existing));
         }
         List<DBColumn> retainedColumns = AccessDdlUtil.effectiveColumns(param.getColumns());
         if (retainedColumns.isEmpty()) {

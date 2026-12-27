@@ -153,7 +153,7 @@ public class JdbcDataAdapter implements ShellDataAdapter {
 
     @Override
     public DataDumpHandler createDumpHandler(Object client, String scope) {
-        throw this.unsupported("转储");
+        throw this.unsupported("dump");
     }
 
     @Override
@@ -173,7 +173,7 @@ public class JdbcDataAdapter implements ShellDataAdapter {
 
     @Override
     public DataTransportHandler createTransportHandler() {
-        throw this.unsupported("传输");
+        throw this.unsupported("transfer");
     }
 
     @Override
@@ -217,7 +217,7 @@ public class JdbcDataAdapter implements ShellDataAdapter {
                                       String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
-        throw this.unsupported("传输");
+        throw this.unsupported("transfer");
     }
 
     @Override
@@ -244,6 +244,6 @@ public class JdbcDataAdapter implements ShellDataAdapter {
      * @return 异常
      */
     private UnsupportedOperationException unsupported(String action) {
-        return new UnsupportedOperationException("通用 JDBC 兼容模式不提供数据" + action + "能力");
+        return new UnsupportedOperationException("Generic JDBC compatibility mode does not provide " + action + " capability");
     }
 }

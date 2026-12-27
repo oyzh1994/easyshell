@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 覆盖用户场景：在查询页用 SQL 建表后，补全索引必须能看到新表；
  * 仅靠重新展开模式树不会刷新索引。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class PostgresqlQueryIndexRefreshIntegrationTest {
 

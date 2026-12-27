@@ -19,11 +19,6 @@ public class TidbViewAlertSqlGenerator extends DBViewAlertSqlGenerator {
         super(DBDialect.TIDB);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改视图参数
-     */
     @Override
     protected void generateInner(DBViewAlertParam<?> param) {
         TidbView view = (TidbView) param.getView();

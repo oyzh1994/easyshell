@@ -175,26 +175,56 @@ public class IpmiUserAccount {
         };
     }
 
+    /**
+     * 获取用户标识。
+     *
+     * @return 处理结果。
+     */
     public int getUserId() {
         return this.userId;
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return this.name;
     }
 
+    /**
+     * 获取Privilege。
+     *
+     * @return 处理结果。
+     */
     public int getPrivilege() {
         return this.privilege;
     }
 
+    /**
+     * 判断是否IpmiMessaging。
+     *
+     * @return 判断结果。
+     */
     public boolean isIpmiMessaging() {
         return this.ipmiMessaging;
     }
 
+    /**
+     * 判断是否链接Auth。
+     *
+     * @return 判断结果。
+     */
     public boolean isLinkAuth() {
         return this.linkAuth;
     }
 
+    /**
+     * 判断是否CallIn。
+     *
+     * @return 判断结果。
+     */
     public boolean isCallIn() {
         return this.callIn;
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlite;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -17,6 +18,8 @@ import java.util.Locale;
  * SQLite 连接标签页。
  *
  * @since 2025-09-01
+ *
+ * @author oyzh
  */
 public class ShellSqliteTab extends ShellConnectTab implements LLMTabCapability {
 
@@ -53,7 +56,7 @@ public class ShellSqliteTab extends ShellConnectTab implements LLMTabCapability 
             this.controller().init(connect);
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

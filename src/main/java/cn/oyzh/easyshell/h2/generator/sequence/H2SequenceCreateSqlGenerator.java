@@ -10,6 +10,8 @@ import cn.oyzh.fx.db.param.DBSequenceCreateParam;
  * H2 创建序列 SQL 生成器。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public class H2SequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
 
@@ -20,11 +22,6 @@ public class H2SequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         H2Sequence sequence = param.sequence();

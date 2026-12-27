@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  * <p>验证 GreatSQL 服务端产品识别与关键系统变量，以及默认开启
  * {@code sql_generate_invisible_primary_key} 时自动补出的不可见主键
  * {@code my_row_id} 不会泄漏到可见字段元数据中。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlProtocolIntegrationTest {
 

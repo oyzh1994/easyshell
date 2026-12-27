@@ -15,6 +15,9 @@ import static org.junit.Assert.assertNull;
  * URL 匹配会命中多条驱动线（MySQL 命中 mysql-6-or-later / mysql-5.x / tidb-jdbc，
  * H2 命中 h2-2-to-2.4 / h2-2.5-or-later，PostgreSQL 命中 postgresql-42 / questdb-jdbc），
  * 自动选择必须优先已安装驱动线，其次默认驱动线，最后才按清单顺序。
+ *
+ * @author oyzh
+ * @since 2026-12-20
  */
 public class JdbcDriverSelectionTest {
 

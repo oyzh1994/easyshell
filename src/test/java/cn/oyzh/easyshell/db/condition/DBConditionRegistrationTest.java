@@ -20,6 +20,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * SQL数据库通用条件注册测试。
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class DBConditionRegistrationTest {
 

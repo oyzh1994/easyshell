@@ -32,6 +32,12 @@ import javafx.stage.WindowEvent;
         multipliable = true,
         value = FXConst.FXML_PATH + "db/info/shellDBIndexInfo.fxml"
 )
+/**
+ * DB Index Info 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-09
+ */
 public class ShellDBIndexInfoController extends StageController {
 
     /**

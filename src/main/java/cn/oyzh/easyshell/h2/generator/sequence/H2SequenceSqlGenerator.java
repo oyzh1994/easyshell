@@ -17,6 +17,8 @@ import java.util.Objects;
  * 公共语义，供两个生成器及业务侧复用。
  *
  * @since 2026-11-29
+ *
+ * @author oyzh
  */
 public final class H2SequenceSqlGenerator {
 

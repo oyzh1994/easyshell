@@ -23,6 +23,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * PolarDB-X 生成列设计与 DDL 测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class PolardbxGeneratedColumnTest {
 

@@ -22,11 +22,6 @@ public class DamengProcedureCreateSqlGenerator extends DBProcedureCreateSqlGener
         super(DBDialect.DAMENG);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         DamengProcedure procedure = (DamengProcedure) param.getProcedure();

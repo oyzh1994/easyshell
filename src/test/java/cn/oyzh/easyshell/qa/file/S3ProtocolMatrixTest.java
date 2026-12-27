@@ -22,6 +22,8 @@ import static org.junit.Assert.assertFalse;
  * 连不上或凭据缺失时对全部场景显式 SKIP，绝不静默跳过。</p>
  *
  * @author oyzh
+ *
+ * @since 2026-12-13
  */
 public class S3ProtocolMatrixTest {
 

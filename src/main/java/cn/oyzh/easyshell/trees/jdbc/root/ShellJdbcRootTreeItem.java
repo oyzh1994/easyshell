@@ -34,6 +34,13 @@ import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
+import cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.jdbc.table.ShellJdbcTableTreeItem;
+import cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewTreeItem;
+import cn.oyzh.fx.db.DBDatabase;
+import cn.oyzh.fx.db.DBSchema;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,8 +136,8 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
      * @return 执行结果
      */
     @SuppressWarnings("unchecked")
-    public DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult> executeSql(String sql) {
-        return (DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
+    public DBQueryResults<ShellJdbcExecuteResult> executeSql(String sql) {
+        return (DBQueryResults<ShellJdbcExecuteResult>) this.client().executeSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -139,7 +146,7 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
      * @param sql SQL
      * @return 执行结果
      */
-    public cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult executeSingleSql(String sql) {
+    public ShellJdbcExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
@@ -150,8 +157,8 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
      * @return 解释结果
      */
     @SuppressWarnings("unchecked")
-    public DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult> explainSql(String sql) {
-        return (DBQueryResults<cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult>) this.client().explainSql(this.dbName(), this.schema(), sql);
+    public DBQueryResults<ShellJdbcExecuteResult> explainSql(String sql) {
+        return (DBQueryResults<ShellJdbcExecuteResult>) this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -181,7 +188,7 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
      */
     protected List<TreeItem<?>> createDatabaseNodes() {
         List<TreeItem<?>> list = new ArrayList<>();
-        for (cn.oyzh.fx.db.DBDatabase database : this.client().selectDatabases()) {
+        for (DBDatabase database : this.client().selectDatabases()) {
             if (database instanceof JdbcDatabase jdbcDatabase) {
                 list.add(new ShellJdbcDatabaseTreeItem(jdbcDatabase, this.getTreeView()));
             }
@@ -196,7 +203,7 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
      */
     protected List<TreeItem<?>> createSchemaNodes() {
         List<TreeItem<?>> list = new ArrayList<>();
-        for (cn.oyzh.fx.db.DBSchema schema : this.client().selectSchemas(null)) {
+        for (DBSchema schema : this.client().selectSchemas(null)) {
             if (schema instanceof JdbcSchema jdbcSchema) {
                 list.add(new ShellJdbcSchemaTreeItem(jdbcSchema, this.getTreeView()));
             }
@@ -388,25 +395,13 @@ public class ShellJdbcRootTreeItem extends ShellJdbcScopeItemTreeItem<ShellDBRoo
         return items;
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
-    public cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem<?, ?, ShellJdbcClient, ?> newTableNode(DBTable table) {
-        return new cn.oyzh.easyshell.trees.jdbc.table.ShellJdbcTableTreeItem(table, this.getTreeView());
+    public ShellDBTableTreeItem<?, ?, ShellJdbcClient, ?> newTableNode(DBTable table) {
+        return new ShellJdbcTableTreeItem(table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
-    public cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem<?, ?, ShellJdbcClient, ?> newViewNode(DBView view) {
-        return new cn.oyzh.easyshell.trees.jdbc.view.ShellJdbcViewTreeItem(view, this.getTreeView());
+    public ShellDBViewTreeItem<?, ?, ShellJdbcClient, ?> newViewNode(DBView view) {
+        return new ShellJdbcViewTreeItem(view, this.getTreeView());
     }
 }

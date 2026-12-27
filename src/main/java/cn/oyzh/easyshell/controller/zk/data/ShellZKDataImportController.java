@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.zk.data;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -46,6 +47,12 @@ import java.io.File;
         //        modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "zk/data/shellZKDataImport.fxml"
 )
+/**
+ * ZK Data Import 控制器。
+ *
+ * @author oyzh
+ * @since 2026-10-20
+ */
 public class ShellZKDataImportController extends StageController {
 
     /**
@@ -233,7 +240,7 @@ public class ShellZKDataImportController extends StageController {
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.warn(I18nHelper.operationCancel(), this.getWindow());
                 } else {
-                    e.printStackTrace();
+                    JulLog.error("Exception caught", e);
                     this.updateStatus(I18nHelper.operationFail());
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }

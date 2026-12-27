@@ -43,6 +43,12 @@ import java.util.Locale;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMSkillList.fxml"
 )
+/**
+ * LLM Skill List 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class ShellLLMSkillListController extends StageController {
 
     @FXML

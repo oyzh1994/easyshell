@@ -34,6 +34,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
  * {@code pg_type.typname=char}（单字节内部类型）与 {@code bpchar}（char(n)）是两种类型，
  * FORMAT_TYPE 对前者输出带引号的 {@code "char"}。约定：类型名保持数据库原始写法，界面显示 {@code "char"}，
  * 不能再被大写归一成不存在的 {@code "CHAR"}。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class PostgresqlInternalCharTypeIntegrationTest {
 

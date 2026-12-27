@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.zk.node;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
@@ -70,7 +71,7 @@ public class ShellZKNodeQuotaTabController extends SubTabController {
             ClipboardUtil.setStringAndTip(builder);
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.split;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.split.ShellSplitListView;
@@ -26,6 +27,12 @@ import javafx.stage.WindowEvent;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "split/shellSplitGuid.fxml"
 )
+/**
+ * Split Guid 控制器。
+ *
+ * @author oyzh
+ * @since 2025-05-29
+ */
 public class ShellSplitGuidController extends StageController {
 
     /**
@@ -95,7 +102,7 @@ public class ShellSplitGuidController extends StageController {
             ShellEventUtil.showSplit(type, this.splitListView.getSelectedConnects());
             this.closeWindow();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

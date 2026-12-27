@@ -50,6 +50,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * GreatSQL 复杂字段记录编辑、导入导出与传输集成测试。
+ *
+ * @author oyzh
+ * @since 2026-12-24
  */
 public class GreatsqlComplexDataIntegrationTest {
 

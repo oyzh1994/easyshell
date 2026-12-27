@@ -36,11 +36,6 @@ public class H2TableCreateSqlGenerator extends DBTableCreateSqlGenerator {
         super(DBDialect.H2);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建表参数
-     */
     @Override
     protected void generateInner(DBTableCreateParam<?> param) {
         this.sqlBuilder.append(createTable(

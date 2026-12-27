@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.test;
+import cn.oyzh.common.log.JulLog;
 import java.util.Locale;
 
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -6,6 +7,9 @@ import cn.oyzh.easyshell.ssh.ShellSSHUtil;
 
 /**
  * 验证 PATH 注入不会改变 Exec 命令语义，并覆盖 cmd、PowerShell、POSIX 与 csh。
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public final class ShellJSchExecCommandRegression {
 
@@ -26,7 +30,7 @@ public final class ShellJSchExecCommandRegression {
             System.out.println("JSch exec command regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

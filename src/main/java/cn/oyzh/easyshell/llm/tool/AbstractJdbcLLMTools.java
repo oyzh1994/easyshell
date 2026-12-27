@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.llm.LLMUtil;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.table.DBTableBase;
 import cn.oyzh.fx.db.view.DBView;
@@ -27,6 +28,9 @@ import java.util.List;
  * 子类重写的注解方法会覆盖基类同签名方法，因此 {@code @Tool} 注解必须声明在子类上。</p>
  *
  * @param <C> 具体数据库客户端类型
+ *
+ * @author oyzh
+ * @since 2026-12-13
  */
 public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMTools {
 
@@ -427,7 +431,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
                     + " | definition: " + index.getCreateDefinition();
         }
         StringBuilder columns = new StringBuilder();
-        for (var column : index.getColumns()) {
+        for (DBIndexColumn column : index.getColumns()) {
             if (!columns.isEmpty()) {
                 columns.append(',');
             }
@@ -604,7 +608,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         try {
             this.recordScope(scope);
             List<String> names = new ArrayList<>();
-            for (var table : this.selectTables(scope)) {
+            for (DBTable table : this.selectTables(scope)) {
                 names.add(table.getName());
             }
             return LLMDBToolsUtil.formatList("table", names, filter, maxResults);
@@ -632,7 +636,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         try {
             this.recordScope(scope);
             List<String> names = new ArrayList<>();
-            for (var view : this.selectViews(scope)) {
+            for (DBView view : this.selectViews(scope)) {
                 names.add(view.getName());
             }
             return LLMDBToolsUtil.formatList("view", names, filter, maxResults);
@@ -719,7 +723,7 @@ public abstract class AbstractJdbcLLMTools<C extends DBClient> implements LLMToo
         try {
             this.recordScope(scope);
             List<String> indexes = new ArrayList<>();
-            for (var index : this.selectIndexes(scope, table)) {
+            for (DBIndex index : this.selectIndexes(scope, table)) {
                 indexes.add(this.formatIndex(index));
             }
             return LLMDBToolsUtil.formatList("index", indexes, null, 500);

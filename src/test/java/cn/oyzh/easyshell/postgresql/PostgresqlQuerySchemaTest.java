@@ -8,6 +8,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * PostgresqlQuerySchemaTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-12
+ */
 public class PostgresqlQuerySchemaTest {
 
     /**

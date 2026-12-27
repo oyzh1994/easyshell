@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHShell;
 
@@ -14,6 +15,9 @@ import java.util.regex.Pattern;
 
 /**
  * 验证短时间内连续 resize 只向远端发送最终 PTY 尺寸。
+ *
+ * @author oyzh
+ * @since 2026-10-23
  */
 public final class ShellJSchTerminalResizeRegression {
 
@@ -34,7 +38,7 @@ public final class ShellJSchTerminalResizeRegression {
             System.out.println("JSch terminal resize regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

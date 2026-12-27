@@ -72,6 +72,7 @@ import cn.oyzh.fx.tty.TtyTerminalEngine;
 import cn.oyzh.fx.xserver.XAuthorityCookie;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nManager;
+import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
@@ -95,6 +96,12 @@ import java.util.Objects;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "setting.fxml"
 )
+/**
+ * SettingController 类。
+ *
+ * @author oyzh
+ * @since 2023-08-16
+ */
 public class SettingController extends StageController {
 
     /**
@@ -1129,7 +1136,7 @@ public class SettingController extends StageController {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -1172,7 +1179,7 @@ public class SettingController extends StageController {
             this.windowBackgroundImage.textProperty().addListener(
                     (observable, oldValue, newValue) -> this.updateBackgroundCarouselAvailable());
         }
-        var shortcutControlsDisabled = this.enableShortcutKey.selectedProperty().not();
+        BooleanBinding shortcutControlsDisabled = this.enableShortcutKey.selectedProperty().not();
         this.shortcutKeyMapComboBox.disableProperty().bind(shortcutControlsDisabled);
         this.copyShortcutKeyMapButton.disableProperty().bind(shortcutControlsDisabled);
         this.resetShortcutKeyMapButton.disableProperty().bind(shortcutControlsDisabled);

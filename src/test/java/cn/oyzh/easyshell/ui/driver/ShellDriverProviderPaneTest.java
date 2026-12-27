@@ -19,6 +19,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 驱动选择面板的行为测试。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class ShellDriverProviderPaneTest {
 

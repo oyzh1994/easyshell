@@ -25,6 +25,12 @@ import java.util.function.Consumer;
 @PopupAttribute(
         value = FXConst.POPUP_PATH + "db/shellDBSetPopup.fxml"
 )
+/**
+ * DB Set Popup 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class ShellDBSetPopupController extends PopupController {
 
     /**

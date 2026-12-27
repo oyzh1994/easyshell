@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mongo.bucket;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 
@@ -375,7 +376,7 @@ public class ShellMongoBucketRecordTabController extends RichTabController {
                 this.reload();
             });
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -617,7 +618,7 @@ public class ShellMongoBucketRecordTabController extends RichTabController {
             List<File> files = event.data();
             this.fileTable.uploadFile(files);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

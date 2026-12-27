@@ -29,6 +29,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>验证既有 {@code ShellProcessTermWidget} + pty4j 连接器无需改动即可被 Ghostty 使用，
  * 并验证 PTY 输出能够经过 {@code TtyConnectorTerminal} 进入 libghostty-vt。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 public class ShellGhosttyIntegrationTest {
 

@@ -209,38 +209,83 @@ public class IpmiSensorRow {
         return text == null || text.isBlank() ? "-" : text;
     }
 
+    /**
+     * 获取Sensor。
+     *
+     * @return 处理结果。
+     */
     public Sensor getSensor() {
         return sensor;
     }
 
+    /**
+     * 获取Number。
+     *
+     * @return 处理结果。
+     */
     public String getNumber() {
         return number;
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 获取Threshold。
+     *
+     * @return 处理结果。
+     */
     public String getThreshold() {
         return threshold;
     }
 
+    /**
+     * 获取类型。
+     *
+     * @return 处理结果。
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 获取Entity。
+     *
+     * @return 处理结果。
+     */
     public String getEntity() {
         return entity;
     }
 
+    /**
+     * 获取Reading。
+     *
+     * @return 处理结果。
+     */
     public String getReading() {
         return reading;
     }
 
+    /**
+     * 获取状态。
+     *
+     * @return 处理结果。
+     */
     public String getStatus() {
         return status;
     }
 
+    /**
+     * 获取Problem。
+     *
+     * @return 处理结果。
+     */
     public String getProblem() {
         return problem;
     }

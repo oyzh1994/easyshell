@@ -12,6 +12,12 @@ import java.util.stream.Stream;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * TreeObjectCountCacheTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-22
+ */
 public class TreeObjectCountCacheTest {
 
     private static final Pattern ADD_METHOD = Pattern.compile(

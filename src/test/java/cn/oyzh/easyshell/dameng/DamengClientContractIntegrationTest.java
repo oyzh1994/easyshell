@@ -63,6 +63,9 @@ import cn.oyzh.fx.db.column.DBColumns;
  * {@code (database, schema, ...)} 三级参数调用（库名传 {@code null}）。
  * 覆盖表/视图/索引/触发器/序列/类型/例程生命周期、外键父表模板、
  * 批量插入四参与模式级「不支持改名」的显式行为。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-05
  */
 public class DamengClientContractIntegrationTest {
 

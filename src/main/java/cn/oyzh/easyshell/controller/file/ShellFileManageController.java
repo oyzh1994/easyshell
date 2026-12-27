@@ -22,6 +22,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "file/shellFileManage.fxml"
 )
+/**
+ * File Manage 控制器。
+ *
+ * @author oyzh
+ * @since 2025-05-13
+ */
 public class ShellFileManageController extends StageController {
 
     /**

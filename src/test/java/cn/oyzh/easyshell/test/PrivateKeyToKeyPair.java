@@ -28,7 +28,7 @@ public class PrivateKeyToKeyPair {
         // 从私钥参数提取公钥参数（RSA示例）
         RSAPrivateCrtKeyParameters rsaParams = (RSAPrivateCrtKeyParameters) privateKeyInfo.parsePrivateKey();
         RSAPublicKeySpec publicKeySpec = new RSAPublicKeySpec(
-            rsaParams.getModulus(), 
+            rsaParams.getModulus(),
             rsaParams.getPublicExponent()
         );
         PublicKey publicKey = KeyFactory.getInstance("RSA").generatePublic(publicKeySpec);

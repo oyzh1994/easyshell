@@ -24,6 +24,8 @@ import cn.oyzh.fx.db.param.DBIndexSelectParam;
  * SQLite 数据库间表、视图和数据传输处理器。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class ShellSqliteDataTransportHandler extends DBDataTransportHandler<String> {
 

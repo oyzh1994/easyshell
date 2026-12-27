@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle.home;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -59,7 +60,7 @@ public class ShellOracleHomeTabController extends RichTabController {
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

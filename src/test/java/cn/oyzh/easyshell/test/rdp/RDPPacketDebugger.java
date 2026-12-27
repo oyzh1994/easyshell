@@ -10,9 +10,9 @@ import java.util.Locale;
  * @since 2026-02-25
  */
 public class RDPPacketDebugger {
-    
+
     private static final int BYTES_PER_LINE = 16;
-    
+
     /**
      * 获取hexDump
      *
@@ -22,7 +22,7 @@ public class RDPPacketDebugger {
     public static String hexDump(byte[] data) {
         return hexDump(data, 0, data.length);
     }
-    
+
     /**
      * 获取hexDump
      *
@@ -33,11 +33,11 @@ public class RDPPacketDebugger {
      */
     public static String hexDump(byte[] data, int offset, int length) {
         StringBuilder sb = new StringBuilder();
-        
+
         for (int i = 0; i < length; i += BYTES_PER_LINE) {
             // 偏移量
             sb.append(String.format(Locale.ROOT, "%04X: ", offset + i));
-            
+
             // Hex 值
             for (int j = 0; j < BYTES_PER_LINE; j++) {
                 if (i + j < length) {
@@ -46,9 +46,9 @@ public class RDPPacketDebugger {
                     sb.append("   ");
                 }
             }
-            
+
             sb.append(" | ");
-            
+
             // ASCII 值
             for (int j = 0; j < BYTES_PER_LINE; j++) {
                 if (i + j < length) {
@@ -62,13 +62,13 @@ public class RDPPacketDebugger {
                     sb.append(" ");
                 }
             }
-            
+
             sb.append("\n");
         }
-        
+
         return sb.toString();
     }
-    
+
     /**
      * 打印数据包
      *
@@ -82,7 +82,7 @@ public class RDPPacketDebugger {
         System.out.print(hexDump(data));
         System.out.println("=".repeat(80) + "\n");
     }
-    
+
     /**
      * 解析 TPKT 头
      *
@@ -93,16 +93,16 @@ public class RDPPacketDebugger {
             System.out.println("[TPKT] Invalid: too short");
             return;
         }
-        
+
         byte version = data[0];
         byte reserved = data[1];
         int length = ((data[2] & 0xFF) << 8) | (data[3] & 0xFF);
-        
+
         System.out.println("[TPKT] Version: " + (version & 0xFF));
         System.out.println("[TPKT] Reserved: " + (reserved & 0xFF));
         System.out.println("[TPKT] Length: " + length);
     }
-    
+
     /**
      * 解析 X.224 头
      *
@@ -113,13 +113,13 @@ public class RDPPacketDebugger {
             System.out.println("[X.224] Invalid: too short");
             return;
         }
-        
+
         byte li = data[4];
         byte type = data[5];
         byte routing = data[6];
-        
+
         System.out.println("[X.224] LI: " + (li & 0xFF));
-        System.out.println("[X.224] Type: " + (type & 0xFF) + 
+        System.out.println("[X.224] Type: " + (type & 0xFF) +
                           (type == 0xF0 ? " (DT TPDU)" : ""));
         System.out.println("[X.224] Routing: " + (routing & 0xFF));
     }

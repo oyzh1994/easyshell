@@ -13,6 +13,9 @@ import java.util.List;
 
 /**
  * 驱动行「支持的服务端范围」取值测试。
+ *
+ * @author oyzh
+ * @since 2026-12-08
  */
 public class ShellDriverItemTest {
 

@@ -40,6 +40,9 @@ import static org.junit.Assert.fail;
  *
  * <p>默认连接 127.0.0.1:2181，可用 -Dzk.host=host:port 覆盖；连不上时自动跳过。
  * 所有数据都写在独立的随机根节点下，测试结束递归清理，不触碰已有节点。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-27
  */
 public class ShellZKDataLiveTest {
 

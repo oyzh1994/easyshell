@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.controller.zk.node;
 
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
@@ -44,6 +45,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "zk/node/shellZKAddNode.fxml"
 )
+/**
+ * ZK Add Node 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-05
+ */
 public class ShellZKAddNodeController extends StageController {
 
     /**
@@ -183,7 +190,7 @@ public class ShellZKAddNodeController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

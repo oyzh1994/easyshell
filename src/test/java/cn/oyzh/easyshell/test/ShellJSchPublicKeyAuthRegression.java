@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -29,6 +30,9 @@ import java.util.UUID;
 
 /**
  * 公钥认证实机回归。先通过密码会话上传公钥，再分别验证密钥管理器和私钥文件认证。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchPublicKeyAuthRegression {
 
@@ -51,7 +55,7 @@ public final class ShellJSchPublicKeyAuthRegression {
             System.out.println("JSch public key authentication regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.info;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.info.ShellDBDatabaseInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBEventInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBFunctionInfoController;
@@ -127,7 +128,7 @@ public final class ShellInfoViewFactory {
             adapter.setProp("provider", provider);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

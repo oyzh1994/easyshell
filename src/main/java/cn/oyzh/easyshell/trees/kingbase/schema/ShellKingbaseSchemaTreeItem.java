@@ -50,6 +50,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.SchemaSVGGlyph;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
@@ -129,13 +130,6 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
     //        ShellKingbaseViewFactory.dumpData(this.client(), KingbaseDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
     //    }
 
-    /**
-     * 数据操作使用的作用域名称
-     * <p>
-     * 本方言的库与模式分层，数据页面按「库.模式」定位对象，因此覆写基类默认的纯模式名称。
-     *
-     * @return 作用域名称
-     */
     @Override
     public String dataScope() {
         return KingbaseDataAdapter.scopeName(this.dbName(), this.schema());
@@ -172,27 +166,17 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
     //        return this.connect().getUser();
     //    }
 
-    /**
-     * 获取表类型子节点
-     *
-     * @return 表类型子节点
-     */
     @Override
     public ShellDBTablesTreeItem<ShellKingbaseClient> getTableTypeChild() {
         return this.child(ShellDBTablesTreeItem.class);
     }
 
-    /**
-     * 获取表节点列表
-     *
-     * @return 表节点列表
-     */
     @Override
     public List<ShellKingbaseTableTreeItem> getTableChild() {
         List<ShellKingbaseTableTreeItem> list = new ArrayList<>();
         ShellDBTablesTreeItem<ShellKingbaseClient> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellKingbaseTableTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -201,27 +185,17 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return list;
     }
 
-    /**
-     * 获取视图类型子节点
-     *
-     * @return 视图类型子节点
-     */
     @Override
     public ShellDBViewsTreeItem<ShellKingbaseClient> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
     }
 
-    /**
-     * 获取视图节点列表
-     *
-     * @return 视图节点列表
-     */
     @Override
     public List<ShellKingbaseViewTreeItem> getViewChild() {
         List<ShellKingbaseViewTreeItem> list = new ArrayList<>();
         ShellDBViewsTreeItem<ShellKingbaseClient> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellKingbaseViewTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -230,17 +204,12 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return list;
     }
 
-    /**
-     * 获取索引节点列表
-     *
-     * @return 索引节点列表
-     */
     @Override
     public List<ShellDBIndexTreeItem> getIndexChild() {
         List<ShellDBIndexTreeItem> list = new ArrayList<>();
         ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBIndexTreeItem treeItem) {
                     list.add(treeItem);
                 }
@@ -249,27 +218,17 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return list;
     }
 
-    /**
-     * 获取函数类型子节点
-     *
-     * @return 函数类型子节点
-     */
     @Override
     public ShellDBFunctionsTreeItem<ShellKingbaseClient> getFunctionTypeChild() {
         return this.child(ShellDBFunctionsTreeItem.class);
     }
 
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
         ShellDBFunctionsTreeItem<ShellKingbaseClient> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
@@ -278,27 +237,17 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return list;
     }
 
-    /**
-     * 获取过程类型子节点
-     *
-     * @return 过程类型子节点
-     */
     @Override
     public ShellDBProceduresTreeItem<ShellKingbaseClient> getProcedureTypeChild() {
         return this.child(ShellDBProceduresTreeItem.class);
     }
 
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
         ShellDBProceduresTreeItem<ShellKingbaseClient> typeChild = this.child(ShellDBProceduresTreeItem.class);
         if (typeChild != null) {
-            for (var child : typeChild.richChildren()) {
+            for (RichTreeItem<?> child : typeChild.richChildren()) {
                 if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
@@ -882,11 +831,6 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
     //        this.client().alertSequence(param);
     //    }
 
-    /**
-     * 创建方言的函数模型
-     *
-     * @return 函数模型
-     */
     @Override
     public DBFunction newFunction() {
         KingbaseFunction function = new KingbaseFunction();
@@ -894,11 +838,6 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return function;
     }
 
-    /**
-     * 创建方言的过程模型
-     *
-     * @return 过程模型
-     */
     @Override
     public DBProcedure newProcedure() {
         KingbaseProcedure procedure = new KingbaseProcedure();
@@ -906,11 +845,6 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return procedure;
     }
 
-    /**
-     * 创建方言的序列模型
-     *
-     * @return 序列模型
-     */
     @Override
     public DBSequence newSequence() {
         KingbaseSequence sequence = new KingbaseSequence();
@@ -918,33 +852,16 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return sequence;
     }
 
-    /**
-     * 创建表节点
-     *
-     * @param table 表对象
-     * @return 表节点
-     */
     @Override
     public ShellDBTableTreeItem<?, ?, ShellKingbaseClient, ?> newTableNode(DBTable table) {
         return new ShellKingbaseTableTreeItem((KingbaseTable) table, this.getTreeView());
     }
 
-    /**
-     * 创建视图节点
-     *
-     * @param view 视图对象
-     * @return 视图节点
-     */
     @Override
     public ShellDBViewTreeItem<?, ?, ShellKingbaseClient, ?> newViewNode(DBView view) {
         return new ShellKingbaseViewTreeItem((KingbaseView) view, this.getTreeView());
     }
 
-    /**
-     * 创建方言的表模型
-     *
-     * @return 表模型
-     */
     @Override
     public DBTable newTable() {
         KingbaseTable table = new KingbaseTable();
@@ -953,11 +870,6 @@ public class ShellKingbaseSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
         return table;
     }
 
-    /**
-     * 创建方言的视图模型
-     *
-     * @return 视图模型
-     */
     @Override
     public DBView newView() {
         KingbaseView view = new KingbaseView();

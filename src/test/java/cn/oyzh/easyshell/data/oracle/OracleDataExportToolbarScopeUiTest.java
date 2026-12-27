@@ -41,6 +41,9 @@ import static org.junit.Assert.assertTrue;
  * 此前 Oracle 适配器 defaultScope 返回 null，导出页在步骤 2 回退选中 ALL_USERS 排序首个系统用户
  * （如 ANONYMOUS），用户表列表为空。修复后默认选中登录用户同名模式并列出该模式下所有表，
  * 当前表节点预选仍保持正常。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class OracleDataExportToolbarScopeUiTest {
 

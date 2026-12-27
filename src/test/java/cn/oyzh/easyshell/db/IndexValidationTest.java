@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 索引必填校验测试。
+ *
+ * @author oyzh
+ * @since 2026-12-10
  */
 public class IndexValidationTest {
 

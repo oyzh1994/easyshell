@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.redis.key.ShellRedisJsonValue;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 
@@ -39,7 +40,7 @@ public class ShellRedisJsonKeyTreeItem extends ShellRedisKeyTreeItem {
                 this.clearData();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -61,7 +62,7 @@ public class ShellRedisJsonKeyTreeItem extends ShellRedisKeyTreeItem {
             // 清空未保存的数据
             this.clearData();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

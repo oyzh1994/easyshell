@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 
 import java.util.Arrays;
@@ -7,6 +8,9 @@ import java.util.Locale;
 
 /**
  * 对主机矩阵执行只读平台、压缩协商和 Docker CLI 可用性探测。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchPlatformRegression {
 
@@ -40,7 +44,7 @@ public final class ShellJSchPlatformRegression {
             System.out.println("JSch platform regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

@@ -15,6 +15,9 @@ import java.util.Map;
 
 /**
  * 从本地主机清单读取集成测试配置。凭据只保留在运行内存中，不输出到日志。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchTestHosts {
 

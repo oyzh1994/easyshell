@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.file.ShellFileUtil;
 import com.hierynomus.msfscc.FileAttributes;
 import com.hierynomus.msfscc.fileinformation.FileAllInformation;
 import com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation;
+import cn.oyzh.common.file.FileNameUtil;
 
 import java.util.Date;
 
@@ -66,8 +67,8 @@ public class ShellSMBFile implements ShellFile {
      */
     public ShellSMBFile(String filePath, FileAllInformation information) {
         this.allInformation = information;
-        this.fileName = ShellFileUtil.name(filePath);
-        this.parentPath = ShellFileUtil.parent(filePath);
+        this.fileName = FileNameUtil.name(filePath);
+        this.parentPath = FileNameUtil.parent(filePath);
     }
 
     /**

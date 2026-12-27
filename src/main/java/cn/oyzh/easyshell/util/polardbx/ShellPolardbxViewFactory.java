@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.polardbx;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
@@ -89,7 +90,7 @@ public class ShellPolardbxViewFactory {
             adapter.setProp("connectItem", treeItem);
             adapter.display();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -117,7 +118,7 @@ public class ShellPolardbxViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;

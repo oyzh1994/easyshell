@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.http;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -68,7 +69,7 @@ public class ShellHttpTab extends ShellConnectTab implements LLMTabCapability {
             this.controller().init(connect);
             super.init(connect);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

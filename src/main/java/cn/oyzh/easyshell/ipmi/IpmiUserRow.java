@@ -85,26 +85,56 @@ public class IpmiUserRow {
         return rows;
     }
 
+    /**
+     * 获取用户标识。
+     *
+     * @return 处理结果。
+     */
     public String getUserId() {
         return this.userId;
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return this.name;
     }
 
+    /**
+     * 获取Privilege。
+     *
+     * @return 处理结果。
+     */
     public String getPrivilege() {
         return this.privilege;
     }
 
+    /**
+     * 获取IpmiMessaging。
+     *
+     * @return 处理结果。
+     */
     public String getIpmiMessaging() {
         return this.ipmiMessaging;
     }
 
+    /**
+     * 获取链接Auth。
+     *
+     * @return 处理结果。
+     */
     public String getLinkAuth() {
         return this.linkAuth;
     }
 
+    /**
+     * 获取CallIn。
+     *
+     * @return 处理结果。
+     */
     public String getCallIn() {
         return this.callIn;
     }

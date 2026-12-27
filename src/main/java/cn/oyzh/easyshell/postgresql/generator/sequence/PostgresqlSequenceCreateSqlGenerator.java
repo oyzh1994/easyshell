@@ -17,11 +17,6 @@ public class PostgresqlSequenceCreateSqlGenerator extends DBSequenceCreateSqlGen
         super(DBDialect.POSTGRESQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();

@@ -38,6 +38,9 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>测试默认跳过；通过 EASY_SHELL_RUSTFS_* 或 EASY_SHELL_ALIYUN_* 环境变量提供
  * 临时测试凭据即可运行。测试会在存储中创建唯一桶并在 finally 中清理。</p>
+ *
+ * @author oyzh
+ * @since 2026-10-08
  */
 public class ShellS3ClientV2IntegrationTest {
 

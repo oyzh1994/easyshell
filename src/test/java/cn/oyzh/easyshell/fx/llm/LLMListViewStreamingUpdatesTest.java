@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * Headful 回归：流式回调在后台线程高频追加/替换消息时，更新必须合并到 FX 脉冲执行，
  * 且替换操作要先清掉此前排队的旧片段，避免旧 token 在替换后回灌正文。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class LLMListViewStreamingUpdatesTest {
 

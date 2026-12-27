@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.valkey.key;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -43,6 +44,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "valkey/key/shellValkeyKeyBatchOperation.fxml"
 )
+/**
+ * Valkey Key Batch Operation 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-07
+ */
 public class ShellValkeyKeyBatchOperationController extends StageController {
 
     /**
@@ -248,7 +255,7 @@ public class ShellValkeyKeyBatchOperationController extends StageController {
                 }
             }, 200);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -274,7 +281,7 @@ public class ShellValkeyKeyBatchOperationController extends StageController {
                 }, 200);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -326,7 +333,7 @@ public class ShellValkeyKeyBatchOperationController extends StageController {
                 }, 200);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -379,7 +386,7 @@ public class ShellValkeyKeyBatchOperationController extends StageController {
                 }, 200);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, this.getWindow());
         }
     }

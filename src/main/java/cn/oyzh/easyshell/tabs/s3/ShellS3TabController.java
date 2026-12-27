@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.s3;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -92,7 +93,7 @@ public class ShellS3TabController extends ShellParentTabController {
                 // this.bucketTabController.init();
             } catch (Throwable ex) {
                 if (!ThreadUtil.isInterrupted()) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
                 this.closeTab();

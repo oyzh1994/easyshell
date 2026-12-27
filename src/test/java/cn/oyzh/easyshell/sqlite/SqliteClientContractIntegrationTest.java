@@ -47,6 +47,9 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
  * <p>SQLite 无模式层级，库为 {@code main}（或附加库），因此三参契约的库参数承载作用域。
  * 覆盖表/视图/索引/触发器生命周期、外键父表模板、批量插入四参，以及本轮上提到
  * {@code DBClient} 的通用实现。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-05
  */
 public class SqliteClientContractIntegrationTest {
 

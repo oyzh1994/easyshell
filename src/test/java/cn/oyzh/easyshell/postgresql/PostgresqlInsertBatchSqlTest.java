@@ -6,6 +6,12 @@ import org.junit.Test;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
+/**
+ * PostgresqlInsertBatchSqlTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-12
+ */
 public class PostgresqlInsertBatchSqlTest {
 
     /**

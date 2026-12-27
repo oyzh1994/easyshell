@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
  * 再用 `INSERT INTO clone SELECT * FROM source` 复制数据时，
  * PostgreSQL 报 "cannot insert a non-DEFAULT value into column"，
  * 因此数据复制必须按列清单进行并跳过生成列。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class PostgresqlCloneTableGeneratedColumnIntegrationTest {
 

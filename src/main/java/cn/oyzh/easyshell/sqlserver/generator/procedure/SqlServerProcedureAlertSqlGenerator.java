@@ -25,11 +25,6 @@ public class SqlServerProcedureAlertSqlGenerator extends DBProcedureAlertSqlGene
         super(DBDialect.SQLSERVER);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureAlertParam<?> param) {
         SqlServerProcedure procedure = (SqlServerProcedure) param.getProcedure();

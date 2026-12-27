@@ -100,6 +100,11 @@ public final class LLMAskUserRequest {
         this.timeoutMillis = timeoutMillis > 0 ? timeoutMillis : DEFAULT_TIMEOUT_MILLIS;
     }
 
+    /**
+     * 获取标识。
+     *
+     * @return 处理结果。
+     */
     public String getId() {
         return id;
     }
@@ -119,6 +124,11 @@ public final class LLMAskUserRequest {
         return this.steps.get(0).getOptions();
     }
 
+    /**
+     * 判断是否AllowCustomInput。
+     *
+     * @return 判断结果。
+     */
     public boolean isAllowCustomInput() {
         return allowCustomInput;
     }
@@ -128,20 +138,40 @@ public final class LLMAskUserRequest {
         return this.steps.size() > 1;
     }
 
+    /**
+     * 执行 stepCount 操作。
+     *
+     * @return 处理结果。
+     */
     public int stepCount() {
         return this.steps.size();
     }
 
+    /**
+     * 获取超时时间Millis。
+     *
+     * @return 处理结果。
+     */
     public long getTimeoutMillis() {
         return timeoutMillis;
     }
 
+    /**
+     * 获取Outcome。
+     *
+     * @return 处理结果。
+     */
     public Outcome getOutcome() {
         synchronized (this.lock) {
             return this.outcome;
         }
     }
 
+    /**
+     * 判断是否Done。
+     *
+     * @return 判断结果。
+     */
     public boolean isDone() {
         synchronized (this.lock) {
             return this.done;

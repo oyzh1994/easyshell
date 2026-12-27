@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
@@ -33,6 +34,9 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 生产节点是富文本模式且带 extra() 数量文本，RichTreeItemBox 会生成多层子节点，
  * 右键命中数量文本时事件 target 链与纯文本节点不同。
+ *
+ * @author oyzh
+ * @since 2026-12-14
  */
 public class RealMouseH2ViewsGroupTest {
 
@@ -141,7 +145,7 @@ public class RealMouseH2ViewsGroupTest {
                 built.countDown();
             } catch (Throwable ex) {
                 error.set(ex);
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 built.countDown();
             }
         });

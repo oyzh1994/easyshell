@@ -10,7 +10,7 @@ import java.util.List; /**
 public class BitmapUpdate {
     private short updateType;
     private List<BitmapData> bitmaps = new ArrayList<>();
-    
+
     /**
      * 获取更新类型
      *
@@ -23,7 +23,7 @@ public class BitmapUpdate {
      * @param updateType 更新类型
      */
     public void setUpdateType(short updateType) { this.updateType = updateType; }
-    
+
     /**
      * 获取Bitmaps
      *

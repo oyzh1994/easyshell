@@ -296,7 +296,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 
@@ -325,7 +325,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
             case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
-            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+            default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
 

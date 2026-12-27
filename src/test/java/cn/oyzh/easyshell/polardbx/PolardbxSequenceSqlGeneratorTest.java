@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * PolarDB-X 序列按类型生成 DDL 的单元测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class PolardbxSequenceSqlGeneratorTest {
 

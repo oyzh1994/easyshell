@@ -15,6 +15,9 @@ import java.util.List;
 
 /**
  * Valkey 命令会话。非集群模式下复用同一个连接，保证 MULTI、WATCH、SELECT 等连接状态命令的语义。
+ *
+ * @author oyzh
+ * @since 2026-10-20
  */
 public final class ShellValkeyCommandSession implements AutoCloseable {
 

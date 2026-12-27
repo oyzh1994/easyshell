@@ -21,6 +21,9 @@ import java.util.ResourceBundle;
 
 /**
  * OceanBase 字段配置弹窗。
+ *
+ * @author oyzh
+ * @since 2025-11-06
  */
 public class ShellOceanbaseTableColumnExtraController extends ShellDBTableColumnExtraController<OceanbaseColumn, ShellOceanbaseClient> {
 

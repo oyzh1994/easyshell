@@ -78,6 +78,11 @@ public class PolardbxRoutineParam extends ShellDBRoutineParamBase {
         }
         return definition;
     }
+    /**
+     * 获取排序规则Control。
+     *
+     * @return 处理结果。
+     */
     public ShellPolardbxCollationComboBox getCollationControl() {
         if (this.collationControl != null) {
             return collationControl;

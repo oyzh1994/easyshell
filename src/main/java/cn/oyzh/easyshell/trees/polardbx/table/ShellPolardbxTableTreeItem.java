@@ -46,11 +46,6 @@ public class ShellPolardbxTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
     //        return this.objectName();
     //    }
 
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
     @Override
     public ShellPolardbxDatabaseTreeItem dbItem() {
         return (ShellPolardbxDatabaseTreeItem) this.parent().parent();

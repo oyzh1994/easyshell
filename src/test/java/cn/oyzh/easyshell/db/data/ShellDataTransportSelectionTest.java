@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 数据传输对象选择规则测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class ShellDataTransportSelectionTest {
 

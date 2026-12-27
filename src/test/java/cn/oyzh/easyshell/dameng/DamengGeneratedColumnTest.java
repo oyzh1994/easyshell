@@ -25,6 +25,9 @@ import cn.oyzh.fx.db.generator.DBTableCreateSqlGenerator;
 
 /**
  * 达梦虚列设计、DDL、记录和 UI 测试。
+ *
+ * @author oyzh
+ * @since 2026-11-22
  */
 public class DamengGeneratedColumnTest {
 

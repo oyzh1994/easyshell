@@ -685,7 +685,7 @@ public class ShellDockerExec implements AutoCloseable {
                     return daemonFile;
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                JulLog.error("Exception caught", e);
             }
             return "C:\\Users\\Administrator\\.docker\\daemon.json";
         }

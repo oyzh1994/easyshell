@@ -29,6 +29,12 @@ import java.io.File;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMAddSkill.fxml"
 )
+/**
+ * LLM Add Skill 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class ShellLLMAddSkillController extends StageController {
 
     @FXML

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.redis;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.redis.ShellRedisConnectInfo;
@@ -148,7 +149,7 @@ public class ShellRedisConnectUtil {
             }
             return connect;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

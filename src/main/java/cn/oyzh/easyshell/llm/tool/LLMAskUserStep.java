@@ -64,6 +64,14 @@ public final class LLMAskUserStep {
         this.allowCustomInput = allowCustomInput;
     }
 
+    /**
+     * 执行 of 操作。
+     *
+     * @param question 参数 question。
+     * @param options 选项。
+     * @param allowCustomInput 参数 allowCustomInput。
+     * @return 处理结果。
+     */
     public static LLMAskUserStep of(String question, List<String> options,
                                     boolean allowCustomInput) {
         return new LLMAskUserStep("", question, options, allowCustomInput);
@@ -73,26 +81,56 @@ public final class LLMAskUserStep {
         return text == null ? "" : text.trim();
     }
 
+    /**
+     * 获取标题。
+     *
+     * @return 处理结果。
+     */
     public String getTitle() {
         return title == null ? "" : title;
     }
 
+    /**
+     * 设置标题。
+     *
+     * @param title 标题。
+     */
     public void setTitle(String title) {
         this.title = clean(title);
     }
 
+    /**
+     * 获取Question。
+     *
+     * @return 处理结果。
+     */
     public String getQuestion() {
         return question == null ? "" : question;
     }
 
+    /**
+     * 设置Question。
+     *
+     * @param question 参数 question。
+     */
     public void setQuestion(String question) {
         this.question = clean(question);
     }
 
+    /**
+     * 获取选项。
+     *
+     * @return 处理结果。
+     */
     public List<String> getOptions() {
         return options == null ? List.of() : options;
     }
 
+    /**
+     * 设置选项。
+     *
+     * @param options 选项。
+     */
     public void setOptions(List<String> options) {
         List<String> copy = new ArrayList<>();
         if (options != null) {
@@ -109,10 +147,20 @@ public final class LLMAskUserStep {
         this.options = List.copyOf(copy);
     }
 
+    /**
+     * 判断是否AllowCustomInput。
+     *
+     * @return 判断结果。
+     */
     public boolean isAllowCustomInput() {
         return allowCustomInput;
     }
 
+    /**
+     * 设置AllowCustomInput。
+     *
+     * @param allowCustomInput 参数 allowCustomInput。
+     */
     public void setAllowCustomInput(boolean allowCustomInput) {
         this.allowCustomInput = allowCustomInput;
     }

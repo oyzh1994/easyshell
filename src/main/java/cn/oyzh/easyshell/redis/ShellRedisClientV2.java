@@ -211,7 +211,7 @@ public class ShellRedisClientV2 implements ShellBaseClient {
             // 添加到状态监听器队列
             ShellClientChecker.push(this);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             this.state.set(ShellConnState.FAILED);
             JulLog.warn("Redis client start error", ex);
             throw new ShellException(ex);
@@ -241,7 +241,7 @@ public class ShellRedisClientV2 implements ShellBaseClient {
             this.commandObjects = null;
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Redis client close error.", ex);
         }
     }
@@ -751,7 +751,7 @@ public class ShellRedisClientV2 implements ShellBaseClient {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             this.databases = 16;
         }
         return this.databases;

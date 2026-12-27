@@ -29,6 +29,12 @@ import java.util.Locale;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMMcpImport.fxml"
 )
+/**
+ * LLM Mcp Import 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-20
+ */
 public class ShellLLMMcpImportController extends StageController {
 
     @FXML

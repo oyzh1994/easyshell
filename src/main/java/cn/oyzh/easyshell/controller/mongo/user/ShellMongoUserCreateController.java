@@ -31,6 +31,12 @@ import java.util.List;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "mongo/user/shellMongoUserCreate.fxml"
 )
+/**
+ * Mongo User Create 控制器。
+ *
+ * @author oyzh
+ * @since 2026-07-02
+ */
 public class ShellMongoUserCreateController extends StageController {
 
     /**

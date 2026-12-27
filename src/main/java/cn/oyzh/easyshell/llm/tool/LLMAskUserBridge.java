@@ -39,6 +39,11 @@ public final class LLMAskUserBridge {
     private LLMAskUserBridge() {
     }
 
+    /**
+     * 执行 get 操作。
+     *
+     * @return 处理结果。
+     */
     public static LLMAskUserBridge get() {
         return INSTANCE;
     }
@@ -52,6 +57,11 @@ public final class LLMAskUserBridge {
         this.presenter = presenter;
     }
 
+    /**
+     * 判断是否存在Presenter。
+     *
+     * @return 判断结果。
+     */
     public boolean hasPresenter() {
         return this.presenter != null;
     }

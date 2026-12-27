@@ -28,6 +28,9 @@ import java.util.Set;
 
 /**
  * Oracle对象/集合类型与JSON结构互转。
+ *
+ * @author oyzh
+ * @since 2026-11-20
  */
 public final class ShellOracleComplexValueUtil {
 

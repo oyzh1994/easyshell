@@ -17,11 +17,6 @@ public class OracleSequenceCreateSqlGenerator extends DBSequenceCreateSqlGenerat
         super(DBDialect.ORACLE);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建序列参数
-     */
     @Override
     protected void generateInner(DBSequenceCreateParam<?> param) {
         OracleSequence sequence = (OracleSequence) param.getSequence();

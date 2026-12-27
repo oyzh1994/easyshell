@@ -19,6 +19,12 @@ import cn.oyzh.i18n.I18nResourceBundle;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellHttpRequestSyncTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-08
+ */
 public class ShellHttpRequestSyncTest {
 
     /**

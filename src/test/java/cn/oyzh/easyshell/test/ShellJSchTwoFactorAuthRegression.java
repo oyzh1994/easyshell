@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.test;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
@@ -20,6 +21,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 验证 JSch 的 keyboard-interactive 密码 + TOTP 双因素认证。
+ *
+ * @author oyzh
+ * @since 2026-10-22
  */
 public final class ShellJSchTwoFactorAuthRegression {
 
@@ -40,7 +44,7 @@ public final class ShellJSchTwoFactorAuthRegression {
             System.out.println("JSch 2FA authentication regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             System.exit(1);
         }
     }

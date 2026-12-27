@@ -138,6 +138,11 @@ public final class LLMAskUserCard extends FXVBox {
         });
     }
 
+    /**
+     * 获取Request。
+     *
+     * @return 处理结果。
+     */
     public LLMAskUserRequest getRequest() {
         return this.request;
     }

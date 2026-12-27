@@ -71,11 +71,6 @@ public class ShellEtcdV3FolderTreeItem extends ShellEtcdV3TreeItem<ShellEtcdV3Fo
         return this.kv;
     }
 
-    /**
-     * 设置当前目录路径对应的键
-     *
-     * @param kv 键值信息
-     */
     @Override
     public void kv(ShellEtcdV3KV kv) {
         this.kv = kv;

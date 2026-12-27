@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.zk.history;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.zk.ShellZKHistoryData;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.fx.zk.ShellZKHistoryDataTableView;
@@ -29,6 +30,12 @@ import javafx.stage.WindowEvent;
         stageStyle = FXStageStyle.EXTENDED,
         value = FXConst.FXML_PATH + "zk/history/shellZKHistoryData.fxml"
 )
+/**
+ * ZK History Data 控制器。
+ *
+ * @author oyzh
+ * @since 2025-09-06
+ */
 public class ShellZKHistoryDataController extends StageController {
 
     /**
@@ -78,7 +85,7 @@ public class ShellZKHistoryDataController extends StageController {
                     this.editor.showData(bytes);
                     this.editor.enable();
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     MessageBox.exception(ex, this.getWindow());
                 }
             });

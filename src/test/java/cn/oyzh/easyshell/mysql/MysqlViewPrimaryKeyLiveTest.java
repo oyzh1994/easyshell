@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
  * <p>视图列在 information_schema.COLUMNS 里没有 COLUMN_KEY，记录页会一直提示
  * 「缺少主键」。可更新视图实际写回基表，这里验证单表简单投影视图能补回基表主键，
  * 而多表、表达式、复合主键视图保持不标记。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MysqlViewPrimaryKeyLiveTest {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.store;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.store.jdbc.JdbcStandardStore;
@@ -38,7 +39,7 @@ public class ShellJumpConfigStore extends JdbcStandardStore<ShellJumpConfig> {
             }
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }

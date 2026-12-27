@@ -20,11 +20,6 @@ public class MysqlEventAlertSqlGenerator extends DBEventAlertSqlGenerator {
         super(DBDialect.MYSQL);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 修改事件参数
-     */
     @Override
     protected void generateInner(DBEventAlertParam<?> param) {
         DBDialect dialect = this.getDialect();

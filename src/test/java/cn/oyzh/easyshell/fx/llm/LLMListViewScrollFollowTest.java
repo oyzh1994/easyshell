@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Headful JavaFX regression for manual chat scrolling.
+ *
+ * @author oyzh
+ * @since 2026-11-21
  */
 public class LLMListViewScrollFollowTest {
 

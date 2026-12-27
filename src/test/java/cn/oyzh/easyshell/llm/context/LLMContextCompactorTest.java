@@ -16,6 +16,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LLMContextCompactorTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-13
+ */
 public class LLMContextCompactorTest {
 
     private static final LLMCompactionConfig CONFIG =

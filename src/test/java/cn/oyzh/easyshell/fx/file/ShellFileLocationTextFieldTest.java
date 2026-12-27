@@ -30,6 +30,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 文件位置栏（面包屑 + 可编辑输入框）回归测试。
+ *
+ * @author oyzh
+ * @since 2026-12-22
  */
 public class ShellFileLocationTextFieldTest {
 

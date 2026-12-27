@@ -7,6 +7,9 @@ import static org.junit.Assert.assertNull;
 
 /**
  * 远端 shell 类型探测测试
+ *
+ * @author oyzh
+ * @since 2026-10-25
  */
 public class ShellServerExecTest {
 

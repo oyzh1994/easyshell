@@ -6,6 +6,12 @@ import org.junit.Test;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * ShellLocalLLMToolsTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-01
+ */
 public class ShellLocalLLMToolsTest {
 
     /**

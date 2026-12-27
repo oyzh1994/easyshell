@@ -20,11 +20,6 @@ public class DamengViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建视图参数
-     */
     @Override
     protected void generateInner(DBViewCreateParam<?> param) {
         DamengView view = param.view();

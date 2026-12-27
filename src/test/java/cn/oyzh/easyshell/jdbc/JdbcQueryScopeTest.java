@@ -32,6 +32,9 @@ import static org.junit.Assert.assertNotNull;
  * 查询结果页控制器按 {@code target.scope(result) + ":" + result.tableName()} 注册监听器，
  * 修改单元格时记录属性按 {@code column.schema（空则 dbName） + ":" + tableName} 通知；
  * PostgreSQL 等库+模式结构的查询结果若作用域取了库名，保存按钮不会被启用。
+ *
+ * @author oyzh
+ * @since 2026-12-19
  */
 public class JdbcQueryScopeTest {
 

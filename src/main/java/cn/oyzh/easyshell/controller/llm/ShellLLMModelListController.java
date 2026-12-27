@@ -33,6 +33,12 @@ import java.util.Locale;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "llm/shellLLMModelList.fxml"
 )
+/**
+ * LLM Model List 控制器。
+ *
+ * @author oyzh
+ * @since 2026-11-24
+ */
 public class ShellLLMModelListController extends StageController {
 
     @FXML

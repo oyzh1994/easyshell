@@ -216,15 +216,6 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      */
     public abstract void editDB();
 
-    /**
-     * 数据操作使用的作用域名称
-     * <p>
-     * 转储、运行 SQL 文件、数据传输都按此名称定位数据对象。默认只有模式维度
-     * （H2、DB2、Oracle、达梦等方言的库名不对数据页面生效，混入库名反而找不到对象）；
-     * 库与模式分层且数据页面按「库.模式」定位的方言（PostgreSQL、SQL Server）覆写本方法。
-     *
-     * @return 作用域名称
-     */
     @Override
     public String dataScope() {
         return this.schema();
@@ -361,7 +352,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @param objectType 对象类型
      */
     public void dropType(String typeName, String objectType) {
-        var object = this.client().type(this.dbName(), this.typeScope(), typeName);
+        DBType object = this.client().type(this.dbName(), this.typeScope(), typeName);
         object.setObjectType(objectType);
         this.client().dropType(object);
     }

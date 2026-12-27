@@ -15,6 +15,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * LocalPublicIpResolverTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-21
+ */
 public class LocalPublicIpResolverTest {
 
     /**

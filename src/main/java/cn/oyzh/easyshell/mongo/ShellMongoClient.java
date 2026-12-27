@@ -51,6 +51,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoNodeUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.ssh.SSHException;
 import cn.oyzh.ssh.domain.SSHConnect;
@@ -190,7 +191,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             }
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -204,7 +205,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             this.removeStateListener(this.stateListener);
             this.state.set(ShellConnState.CLOSED);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("Zookeeper client close error.", ex);
         }
     }
@@ -383,7 +384,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             ssl.invalidHostNameAllowed(true);
             ssl.context(sslContext);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("MongoDB SSL init error, fallback to default", ex);
             ssl.enabled(true);
         }
@@ -595,7 +596,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             MongoIterable<String> iterable = database.listCollectionNames();
             return iterable.first() != null;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -616,7 +617,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             database.drop();
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -834,7 +835,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         String collectionName = record.getColumns().getFirst().getTableName();
         Document document = new Document();
         for (MongoColumn column : record.getColumns()) {
-            var property = record.getProperty(column.getName());
+            DBRecordProperty property = record.getProperty(column.getName());
             Object value = column.is_id()
                     ? (record.isCreated() && property != null ? property.get() : record._idValue())
                     : record.getValue(column.getName());
@@ -1782,7 +1783,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             this.parseResult(result, obj, dbName, null);
             result.setMsg("ok");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             result.setSuccess(false);
             result.setMsg(ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage());
         }
@@ -1921,7 +1922,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             results.parseError(ex);
         }
         return results;

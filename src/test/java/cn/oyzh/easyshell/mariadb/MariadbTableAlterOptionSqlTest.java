@@ -24,6 +24,9 @@ import cn.oyzh.fx.db.generator.DBTableAlertSqlGenerator;
  *
  * <p>与 MySQL 一致：表选项追加在变更子句之后，必须有逗号分隔，
  * 否则会生成 `CHECK (...)\n COMMENT = '...'` 这种非法语句。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class MariadbTableAlterOptionSqlTest {
 

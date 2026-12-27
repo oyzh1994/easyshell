@@ -67,22 +67,10 @@ public class ShellZKACLUtil {
     public static FriendlyInfo<ACL> parseId( Id idVal) {
         FriendlyInfo<ACL> idInfo = new FriendlyInfo<>();
         idInfo.name("id");
-        if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
-            idInfo.friendlyName("标识");
-        } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
-            idInfo.friendlyName("標識");
-        } else {
-            idInfo.friendlyName("id");
-        }
+        idInfo.friendlyName(ShellI18nHelper.zkAclTag());
         idInfo.value(idVal.getId());
         if (idVal.getScheme().equalsIgnoreCase("WORLD")) {
-            if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
-                idInfo.friendlyValue("任何人");
-            } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
-                idInfo.friendlyValue("任何人");
-            } else {
-                idInfo.friendlyValue("anyone");
-            }
+            idInfo.friendlyValue(ShellI18nHelper.zkAclAnyone());
         } else {
             idInfo.friendlyValue(idVal.getId());
         }
@@ -102,15 +90,7 @@ public class ShellZKACLUtil {
         scheme.friendlyName(I18nHelper.schema());
         switch (schemeStr.toUpperCase(Locale.ROOT)) {
             case "IP" -> scheme.friendlyValue("IP");
-            case "WORLD" -> {
-                if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
-                    scheme.friendlyValue("开放认证");
-                } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
-                    scheme.friendlyValue("開放認證");
-                } else {
-                    scheme.friendlyValue("world");
-                }
-            }
+            case "WORLD" -> scheme.friendlyValue(ShellI18nHelper.zkAclWorldShort());
             case "DIGEST" -> scheme.friendlyValue(I18nHelper.digest());
             default -> scheme.friendlyValue(I18nHelper.unknown());
         }

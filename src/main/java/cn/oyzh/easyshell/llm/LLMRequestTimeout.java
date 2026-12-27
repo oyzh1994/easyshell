@@ -2,6 +2,12 @@ package cn.oyzh.easyshell.llm;
 
 import java.time.Duration;
 
+/**
+ * LLMRequestTimeout 枚举。
+ *
+ * @author oyzh
+ * @since 2026-11-12
+ */
 public enum LLMRequestTimeout {
 
     MINUTES_10(10),

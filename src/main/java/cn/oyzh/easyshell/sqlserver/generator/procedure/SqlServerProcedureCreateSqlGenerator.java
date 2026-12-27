@@ -25,11 +25,6 @@ public class SqlServerProcedureCreateSqlGenerator extends DBProcedureCreateSqlGe
         super(DBDialect.SQLSERVER);
     }
 
-    /**
-     * 生成SQL片段
-     *
-     * @param param 创建存储过程参数
-     */
     @Override
     protected void generateInner(DBProcedureCreateParam<?> param) {
         SqlServerProcedure procedure = (SqlServerProcedure) param.getProcedure();

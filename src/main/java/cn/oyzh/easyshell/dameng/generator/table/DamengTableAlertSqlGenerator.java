@@ -37,11 +37,6 @@ public class DamengTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         super(DBDialect.DAMENG);
     }
 
-    /**
-     * 执行SQL生成，依次处理主键、字段、索引、外键、检查、触发器、表空间和表注释的变更
-     *
-     * @param param 表修改参数
-     */
     @Override
     protected void generateInner(DBTableAlertParam<?> param) {
         DamengTable table = (DamengTable) param.getTable();

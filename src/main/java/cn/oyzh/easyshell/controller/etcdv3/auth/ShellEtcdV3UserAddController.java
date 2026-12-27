@@ -30,6 +30,12 @@ import java.util.List;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "etcdv3/auth/shellEtcdV3UserAdd.fxml"
 )
+/**
+ * Etcd V 3 User Add 控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-27
+ */
 public class ShellEtcdV3UserAddController extends StageController {
 
     /**
