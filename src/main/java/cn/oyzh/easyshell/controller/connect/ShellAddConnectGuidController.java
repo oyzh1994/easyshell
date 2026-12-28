@@ -336,8 +336,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addZKConnect(group);
             } else if (ShellPrototype.ETCDV3.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addEtcdV3Connect(group);
-            } else if (ShellPrototype.MQTTV5.equalsIgnoreCase(userData)) {
-                ShellViewFactory.addMqttV5Connect(group);
+            } else if (ShellPrototype.MQTT.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addMqttConnect(group);
             } else if (ShellPrototype.RDP.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addRDPConnect(group);
             } else if (ShellPrototype.WEBDAV.equalsIgnoreCase(userData)) {

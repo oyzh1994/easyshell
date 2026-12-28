@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.mqtt.ShellMqttSubscriptionController"
+        realWidth="620" realHeight="480">
+    <FXHeaderBar/>
+    <InfoLabel text="%shell.mqtt.sub.topicFilter">
+        <VBox.margin>
+            <Insets left="30" top="8"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ClearableTextField fx:id="topicFilter" realHeight="30" flexWidth="100% - 180" require="true"
+                        tipText="%shell.mqtt.sub.topicFilterTip">
+        <VBox.margin>
+            <Insets left="30" top="4"/>
+        </VBox.margin>
+    </ClearableTextField>
+    <InfoLabel text="%shell.mqtt.sub.qos">
+        <VBox.margin>
+            <Insets left="30" top="12"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXComboBox fx:id="qos" realHeight="30" flexWidth="100% - 180">
+        <VBox.margin>
+            <Insets left="30" top="4"/>
+        </VBox.margin>
+    </FXComboBox>
+    <InfoLabel text="%shell.mqtt.sub.qosOptions">
+        <VBox.margin>
+            <Insets left="30" top="12"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXHBox fx:id="v5OptionsRow" alignment="CENTER_LEFT" spacing="24" flexWidth="100%">
+        <VBox.margin>
+            <Insets left="30" top="6"/>
+        </VBox.margin>
+        <FXCheckBox fx:id="noLocal" text="%shell.mqtt.sub.noLocal" tipText="%shell.mqtt.sub.noLocalTip"/>
+        <FXCheckBox fx:id="rap" text="%shell.mqtt.sub.rap" tipText="%shell.mqtt.sub.rapTip"/>
+    </FXHBox>
+    <InfoLabel fx:id="retainHandlingLabel" text="%shell.mqtt.sub.retainHandling">
+        <VBox.margin>
+            <Insets left="30" top="12"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXComboBox fx:id="retainHandling" realHeight="30" flexWidth="100% - 180">
+        <VBox.margin>
+            <Insets left="30" top="4"/>
+        </VBox.margin>
+    </FXComboBox>
+    <InfoLabel fx:id="subscriptionIdLabel" text="%shell.mqtt.sub.subId">
+        <VBox.margin>
+            <Insets left="30" top="12"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ClearableTextField fx:id="subscriptionId" realHeight="30" flexWidth="100% - 180"
+                        tipText="%shell.mqtt.sub.subIdTip">
+        <VBox.margin>
+            <Insets left="30" top="4"/>
+        </VBox.margin>
+    </ClearableTextField>
+    <FXHBox flexWidth="100%" realHeight="56">
+        <SubmitButton onAction="#submit">
+            <HBox.margin>
+                <Insets left="30" top="16"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="16"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>

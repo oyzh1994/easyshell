@@ -8,19 +8,20 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5BrokerInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5ClientListener;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5PublishRequest;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5SessionInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5UserProperty;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttBrokerInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttClientListener;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttMessage;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttPublishRequest;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttSessionInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttSubscription;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttTopicInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttUserProperty;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
+import cn.oyzh.easyshell.mqtt.ShellMqttClient;
 import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
@@ -66,7 +67,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author oyzh
  * @since 2026-12-26
  */
-public class ShellMqttV5Client implements ShellBaseClient {
+public class ShellMqttV5Client implements ShellMqttClient {
 
     /**
      * 全局消息历史上限
@@ -103,12 +104,12 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * 状态监听
      */
     private final ChangeListener<ShellConnState> stateListener =
-            (observable, oldValue, newValue) -> ShellBaseClient.super.onStateChanged(newValue);
+            (observable, oldValue, newValue) -> ShellMqttClient.super.onStateChanged(newValue);
 
     /**
      * 事件监听器
      */
-    private final CopyOnWriteArrayList<ShellMqttV5ClientListener> listeners = new CopyOnWriteArrayList<>();
+    private final CopyOnWriteArrayList<ShellMqttClientListener> listeners = new CopyOnWriteArrayList<>();
 
     /**
      * Paho 客户端
@@ -133,17 +134,17 @@ public class ShellMqttV5Client implements ShellBaseClient {
     /**
      * 会话信息
      */
-    private volatile ShellMqttV5SessionInfo sessionInfo;
+    private volatile ShellMqttSessionInfo sessionInfo;
 
     /**
      * Broker 信息
      */
-    private volatile ShellMqttV5BrokerInfo brokerInfo = new ShellMqttV5BrokerInfo();
+    private volatile ShellMqttBrokerInfo brokerInfo = new ShellMqttBrokerInfo();
 
     /**
      * 订阅表（按订阅顺序）
      */
-    private final Map<String, ShellMqttV5Subscription> subscriptions = new LinkedHashMap<>();
+    private final Map<String, ShellMqttSubscription> subscriptions = new LinkedHashMap<>();
 
     /**
      * 订阅锁
@@ -153,12 +154,12 @@ public class ShellMqttV5Client implements ShellBaseClient {
     /**
      * 全局消息历史
      */
-    private final Deque<ShellMqttV5Message> globalMessages = new ArrayDeque<>();
+    private final Deque<ShellMqttMessage> globalMessages = new ArrayDeque<>();
 
     /**
      * 主题消息历史
      */
-    private final Map<String, Deque<ShellMqttV5Message>> topicMessages = new LinkedHashMap<>();
+    private final Map<String, Deque<ShellMqttMessage>> topicMessages = new LinkedHashMap<>();
 
     /**
      * 主题消息计数
@@ -168,7 +169,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
     /**
      * 主题最近消息
      */
-    private final Map<String, ShellMqttV5Message> topicLast = new HashMap<>();
+    private final Map<String, ShellMqttMessage> topicLast = new HashMap<>();
 
     /**
      * 主题最近消息时间
@@ -221,6 +222,11 @@ public class ShellMqttV5Client implements ShellBaseClient {
     }
 
     @Override
+    public boolean supportsV5Features() {
+        return true;
+    }
+
+    @Override
     public void start(int timeout) {
         if (this.isConnected()) {
             return;
@@ -239,8 +245,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
             IMqttToken token = newClient.connect(options);
             token.waitForCompletion(Math.max(timeout, 1000));
             // 采集连接握手报文
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNECT, true, 0, null, 0);
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNACK, false, 0, null, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_CONNECT, true, 0, null, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_CONNACK, false, 0, null, 0);
             // 记录会话与 CONNACK 协商信息
             this.sessionInfo = this.buildSessionInfo(clientId, uri, token, options);
             int connectTimeout = Math.max(this.shellConnect.connectTimeOutMs(), 1000);
@@ -308,7 +314,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             try {
                 if (current.isConnected()) {
                     current.disconnect().waitForCompletion(Math.min(this.executeTimeout(), 3000));
-                    this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_DISCONNECT, true, 0, null, 0);
+                    this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_DISCONNECT, true, 0, null, 0);
                 }
             } catch (Exception ex) {
                 JulLog.warn("mqttv5 disconnect error", ex);
@@ -454,9 +460,9 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param options  连接选项
      * @return 会话信息
      */
-    private ShellMqttV5SessionInfo buildSessionInfo(String clientId, String uri, IMqttToken token,
+    private ShellMqttSessionInfo buildSessionInfo(String clientId, String uri, IMqttToken token,
                                                     MqttConnectionOptions options) {
-        ShellMqttV5SessionInfo info = new ShellMqttV5SessionInfo();
+        ShellMqttSessionInfo info = new ShellMqttSessionInfo();
         info.setRequestedClientId(clientId);
         info.setClientId(clientId);
         info.setServerUri(uri);
@@ -558,7 +564,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @param listener 监听器
      */
-    public void addListener(ShellMqttV5ClientListener listener) {
+    public void addListener(ShellMqttClientListener listener) {
         if (listener != null) {
             this.listeners.addIfAbsent(listener);
         }
@@ -569,7 +575,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @param listener 监听器
      */
-    public void removeListener(ShellMqttV5ClientListener listener) {
+    public void removeListener(ShellMqttClientListener listener) {
         if (listener != null) {
             this.listeners.remove(listener);
         }
@@ -580,8 +586,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @param message 消息
      */
-    private void notifyMessage(ShellMqttV5Message message) {
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+    private void notifyMessage(ShellMqttMessage message) {
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onMessage(message);
             } catch (Exception ex) {
@@ -594,7 +600,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * 通知订阅变化
      */
     private void notifySubscriptionsChanged() {
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onSubscriptionsChanged();
             } catch (Exception ex) {
@@ -607,11 +613,11 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * 通知会话变化
      */
     private void notifySessionChanged() {
-        ShellMqttV5SessionInfo info = this.sessionInfo;
+        ShellMqttSessionInfo info = this.sessionInfo;
         if (info == null) {
             return;
         }
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onSessionChanged(info);
             } catch (Exception ex) {
@@ -624,8 +630,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * 通知 Broker 信息变化
      */
     private void notifyBrokerInfoChanged() {
-        ShellMqttV5BrokerInfo info = this.brokerInfo;
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+        ShellMqttBrokerInfo info = this.brokerInfo;
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onBrokerInfoChanged(info);
             } catch (Exception ex) {
@@ -640,7 +646,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param reconnect 是否重连
      */
     private void notifyConnected(boolean reconnect) {
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onConnected(reconnect);
             } catch (Exception ex) {
@@ -656,7 +662,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param reason     原因
      */
     private void notifyDisconnected(int reasonCode, String reason) {
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onDisconnected(reasonCode, reason);
             } catch (Exception ex) {
@@ -673,7 +679,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param subscription 订阅
      * @return 订阅结果（含授予QoS）
      */
-    public ShellMqttV5Subscription subscribe(ShellMqttV5Subscription subscription) {
+    public ShellMqttSubscription subscribe(ShellMqttSubscription subscription) {
         if (subscription == null) {
             throw new ShellException("Subscription is empty");
         }
@@ -688,7 +694,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @param subscription 订阅
      */
-    private void validateSubscriptionOptions(ShellMqttV5Subscription subscription) {
+    private void validateSubscriptionOptions(ShellMqttSubscription subscription) {
         int qos = subscription.getQos();
         if (qos < 0 || qos > 2) {
             throw new ShellException("Invalid MQTT QoS: " + qos);
@@ -709,7 +715,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param subscription 订阅
      * @param updateState  是否更新状态并通知
      */
-    private void doSubscribe(ShellMqttV5Subscription subscription, boolean updateState) {
+    private void doSubscribe(ShellMqttSubscription subscription, boolean updateState) {
         MqttAsyncClient current = this.requireClient();
         MqttSubscription mqttSub = new MqttSubscription(subscription.getTopicFilter(), subscription.getQos());
         mqttSub.setNoLocal(subscription.isNoLocal());
@@ -723,7 +729,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
         try {
             IMqttToken token = current.subscribe(new MqttSubscription[]{mqttSub}, null, null, props);
             token.waitForCompletion(this.executeTimeout());
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_SUBSCRIBE, true,
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_SUBSCRIBE, true,
                     token.getMessageId(), subscription.getTopicFilter(), subscription.getQos());
             int[] reasonCodes = token.getReasonCodes();
             if (reasonCodes == null || reasonCodes.length == 0) {
@@ -734,7 +740,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             if (reasonCodes != null && reasonCodes.length > 0) {
                 subackQos = reasonCodes[0];
             }
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_SUBACK, false,
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_SUBACK, false,
                     token.getMessageId(), subscription.getTopicFilter(), subackQos);
             if (reasonCodes != null && reasonCodes.length > 0 && subackQos >= 0x80) {
                 throw new ShellException("Subscribe failed: " + ShellMqttV5Util.reasonCodeText(subackQos));
@@ -767,8 +773,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
         try {
             IMqttToken token = current.unsubscribe(topicFilter);
             token.waitForCompletion(this.executeTimeout());
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_UNSUBSCRIBE, true, token.getMessageId(), topicFilter, 0);
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_UNSUBACK, false, token.getMessageId(), topicFilter, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_UNSUBSCRIBE, true, token.getMessageId(), topicFilter, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_UNSUBACK, false, token.getMessageId(), topicFilter, 0);
             synchronized (this.subscriptionLock) {
                 this.subscriptions.remove(topicFilter);
             }
@@ -787,7 +793,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param subscription 订阅
      * @return 订阅结果
      */
-    public ShellMqttV5Subscription resubscribe(ShellMqttV5Subscription subscription) {
+    public ShellMqttSubscription resubscribe(ShellMqttSubscription subscription) {
         if (subscription == null) {
             throw new ShellException("Subscription is empty");
         }
@@ -802,7 +808,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @return 订阅列表
      */
-    public List<ShellMqttV5Subscription> getSubscriptions() {
+    public List<ShellMqttSubscription> getSubscriptions() {
         synchronized (this.subscriptionLock) {
             return new ArrayList<>(this.subscriptions.values());
         }
@@ -814,7 +820,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param topicFilter 主题过滤器
      * @return 订阅
      */
-    public ShellMqttV5Subscription getSubscription(String topicFilter) {
+    public ShellMqttSubscription getSubscription(String topicFilter) {
         if (topicFilter == null) {
             return null;
         }
@@ -845,11 +851,11 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * 重连后恢复订阅
      */
     private void restoreSubscriptions() {
-        List<ShellMqttV5Subscription> snapshot;
+        List<ShellMqttSubscription> snapshot;
         synchronized (this.subscriptionLock) {
             snapshot = new ArrayList<>(this.subscriptions.values());
         }
-        for (ShellMqttV5Subscription subscription : snapshot) {
+        for (ShellMqttSubscription subscription : snapshot) {
             if (!subscription.isActive()) {
                 continue;
             }
@@ -872,7 +878,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param request 发布请求
      * @return 发布记录
      */
-    public ShellMqttV5Message publish(ShellMqttV5PublishRequest request) {
+    public ShellMqttMessage publish(ShellMqttPublishRequest request) {
         if (request == null) {
             throw new ShellException("Publish request is empty");
         }
@@ -926,9 +932,9 @@ public class ShellMqttV5Client implements ShellBaseClient {
         try {
             IMqttToken token = current.publish(request.getTopic(), message);
             token.waitForCompletion(this.executeTimeout());
-            ShellMqttV5Message outbound = new ShellMqttV5Message();
+            ShellMqttMessage outbound = new ShellMqttMessage();
             outbound.setId(this.messageSeq.incrementAndGet());
-            outbound.setPacketType(ShellMqttV5Message.PACKET_TYPE_PUBLISH);
+            outbound.setPacketType(ShellMqttMessage.PACKET_TYPE_PUBLISH);
             outbound.setTopic(request.getTopic());
             outbound.setPayload(payload);
             outbound.setQos(request.getQos());
@@ -937,7 +943,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             outbound.setTimestamp(System.currentTimeMillis());
             outbound.setPacketId(token.getMessageId());
             outbound.setPayloadFormat(request.getPayloadFormat() == null
-                    ? ShellMqttV5Message.PAYLOAD_FORMAT_UNSPECIFIED : request.getPayloadFormat());
+                    ? ShellMqttMessage.PAYLOAD_FORMAT_UNSPECIFIED : request.getPayloadFormat());
             outbound.setContentType(request.getContentType());
             outbound.setResponseTopic(request.getResponseTopic());
             outbound.setCorrelationData(request.getCorrelationData());
@@ -960,7 +966,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      */
     public void clearRetained(String topic) {
         this.checkWritable();
-        ShellMqttV5PublishRequest request = new ShellMqttV5PublishRequest();
+        ShellMqttPublishRequest request = new ShellMqttPublishRequest();
         request.setTopic(topic);
         request.setPayload(new byte[0]);
         request.setQos(0);
@@ -975,14 +981,14 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @param message 消息
      */
-    private void recordMessage(ShellMqttV5Message message) {
+    private void recordMessage(ShellMqttMessage message) {
         String topic = message.getTopic();
         synchronized (this.historyLock) {
             this.globalMessages.addLast(message);
             while (this.globalMessages.size() > MAX_GLOBAL_MESSAGES) {
                 this.globalMessages.removeFirst();
             }
-            Deque<ShellMqttV5Message> deque = this.topicMessages.get(topic);
+            Deque<ShellMqttMessage> deque = this.topicMessages.get(topic);
             if (deque == null) {
                 if (this.topicMessages.size() >= MAX_TOPICS) {
                     String oldest = this.topicMessages.keySet().iterator().next();
@@ -1023,8 +1029,8 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param qos        QoS
      * @return 报文记录
      */
-    private ShellMqttV5Message recordControlPacket(String packetType, boolean outbound, int packetId, String topic, int qos) {
-        ShellMqttV5Message message = new ShellMqttV5Message();
+    private ShellMqttMessage recordControlPacket(String packetType, boolean outbound, int packetId, String topic, int qos) {
+        ShellMqttMessage message = new ShellMqttMessage();
         message.setId(this.messageSeq.incrementAndGet());
         message.setPacketType(packetType);
         message.setOutbound(outbound);
@@ -1053,12 +1059,12 @@ public class ShellMqttV5Client implements ShellBaseClient {
     private void recordPublishAckPackets(int packetId, int qos, boolean outbound) {
         if (qos == 1) {
             // QoS 1：接收方回复 PUBACK
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBACK, !outbound, packetId, null, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_PUBACK, !outbound, packetId, null, 0);
         } else if (qos == 2) {
             // QoS 2：PUBREC -> PUBREL -> PUBCOMP，发送方与接收方方向相反
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBREC, !outbound, packetId, null, 0);
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBREL, outbound, packetId, null, 0);
-            this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_PUBCOMP, !outbound, packetId, null, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_PUBREC, !outbound, packetId, null, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_PUBREL, outbound, packetId, null, 0);
+            this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_PUBCOMP, !outbound, packetId, null, 0);
         }
     }
 
@@ -1080,9 +1086,9 @@ public class ShellMqttV5Client implements ShellBaseClient {
             this.notifyBrokerInfoChanged();
             return;
         }
-        ShellMqttV5Message msg = new ShellMqttV5Message();
+        ShellMqttMessage msg = new ShellMqttMessage();
         msg.setId(this.messageSeq.incrementAndGet());
-        msg.setPacketType(ShellMqttV5Message.PACKET_TYPE_PUBLISH);
+        msg.setPacketType(ShellMqttMessage.PACKET_TYPE_PUBLISH);
         msg.setTopic(topic);
         msg.setPayload(payload);
         msg.setQos(message.getQos());
@@ -1094,7 +1100,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
         MqttProperties props = message.getProperties();
         if (props != null) {
             if (props.getPayloadFormat()) {
-                msg.setPayloadFormat(ShellMqttV5Message.PAYLOAD_FORMAT_UTF8);
+                msg.setPayloadFormat(ShellMqttMessage.PAYLOAD_FORMAT_UTF8);
             }
             msg.setContentType(props.getContentType());
             msg.setResponseTopic(props.getResponseTopic());
@@ -1112,7 +1118,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
         // 更新订阅统计
         boolean changed = false;
         synchronized (this.subscriptionLock) {
-            for (ShellMqttV5Subscription subscription : this.subscriptions.values()) {
+            for (ShellMqttSubscription subscription : this.subscriptions.values()) {
                 if (subscription.isActive() && ShellMqttV5Util.topicMatches(subscription.getTopicFilter(), topic)) {
                     subscription.setMessageCount(subscription.getMessageCount() + 1);
                     subscription.setLastMessageAt(msg.getTimestamp());
@@ -1134,7 +1140,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @return 消息列表
      */
-    public List<ShellMqttV5Message> getMessages() {
+    public List<ShellMqttMessage> getMessages() {
         synchronized (this.historyLock) {
             return new ArrayList<>(this.globalMessages);
         }
@@ -1146,12 +1152,12 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param topic 主题
      * @return 消息列表
      */
-    public List<ShellMqttV5Message> getTopicMessages(String topic) {
+    public List<ShellMqttMessage> getTopicMessages(String topic) {
         if (topic == null) {
             return new ArrayList<>();
         }
         synchronized (this.historyLock) {
-            Deque<ShellMqttV5Message> deque = this.topicMessages.get(topic);
+            Deque<ShellMqttMessage> deque = this.topicMessages.get(topic);
             return deque == null ? new ArrayList<>() : new ArrayList<>(deque);
         }
     }
@@ -1161,12 +1167,12 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @return 主题摘要列表
      */
-    public List<ShellMqttV5TopicInfo> getTopicInfos() {
-        List<ShellMqttV5TopicInfo> infos = new ArrayList<>();
+    public List<ShellMqttTopicInfo> getTopicInfos() {
+        List<ShellMqttTopicInfo> infos = new ArrayList<>();
         synchronized (this.historyLock) {
             for (Map.Entry<String, Long> entry : this.topicCounts.entrySet()) {
                 String topic = entry.getKey();
-                ShellMqttV5TopicInfo info = new ShellMqttV5TopicInfo();
+                ShellMqttTopicInfo info = new ShellMqttTopicInfo();
                 info.setTopic(topic);
                 info.setMessageCount(entry.getValue());
                 info.setRetained(this.retainedTopics.contains(topic));
@@ -1188,7 +1194,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param topic 主题
      * @return 主题信息（不存在返回null）
      */
-    public ShellMqttV5TopicInfo getTopicInfo(String topic) {
+    public ShellMqttTopicInfo getTopicInfo(String topic) {
         if (StringUtil.isBlank(topic)) {
             return null;
         }
@@ -1196,7 +1202,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             if (!this.topicCounts.containsKey(topic) && !this.topicLast.containsKey(topic) && !this.retainedTopics.contains(topic)) {
                 return null;
             }
-            ShellMqttV5TopicInfo info = new ShellMqttV5TopicInfo();
+            ShellMqttTopicInfo info = new ShellMqttTopicInfo();
             info.setTopic(topic);
             Long count = this.topicCounts.get(topic);
             info.setMessageCount(count == null ? 0 : count);
@@ -1214,14 +1220,14 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @return 主题列表
      */
-    public List<ShellMqttV5TopicInfo> getTopicList() {
-        Map<String, ShellMqttV5TopicInfo> infos = new LinkedHashMap<>();
-        for (ShellMqttV5TopicInfo info : this.getTopicInfos()) {
+    public List<ShellMqttTopicInfo> getTopicList() {
+        Map<String, ShellMqttTopicInfo> infos = new LinkedHashMap<>();
+        for (ShellMqttTopicInfo info : this.getTopicInfos()) {
             if (info != null && StringUtil.isNotEmpty(info.getTopic())) {
                 infos.put(info.getTopic(), info);
             }
         }
-        for (ShellMqttV5Subscription subscription : this.getSubscriptions()) {
+        for (ShellMqttSubscription subscription : this.getSubscriptions()) {
             if (subscription == null || !subscription.isActive()) {
                 continue;
             }
@@ -1229,15 +1235,15 @@ public class ShellMqttV5Client implements ShellBaseClient {
             if (!ShellMqttV5Util.isConcreteTopicFilter(filter)) {
                 continue;
             }
-            ShellMqttV5TopicInfo info = infos.get(filter);
+            ShellMqttTopicInfo info = infos.get(filter);
             if (info == null) {
-                info = new ShellMqttV5TopicInfo();
+                info = new ShellMqttTopicInfo();
                 info.setTopic(filter);
                 infos.put(filter, info);
             }
             info.setSubscribed(true);
         }
-        List<ShellMqttV5TopicInfo> list = new ArrayList<>(infos.values());
+        List<ShellMqttTopicInfo> list = new ArrayList<>(infos.values());
         list.sort((a, b) -> CharSequence.compare(a.getTopic() == null ? "" : a.getTopic(),
                 b.getTopic() == null ? "" : b.getTopic()));
         return list;
@@ -1292,7 +1298,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
             this.topicLastTime.clear();
             this.retainedTopics.clear();
         }
-        for (ShellMqttV5ClientListener listener : this.listeners) {
+        for (ShellMqttClientListener listener : this.listeners) {
             try {
                 listener.onMessagesCleared();
             } catch (Exception ex) {
@@ -1324,7 +1330,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @return 会话信息
      */
-    public ShellMqttV5SessionInfo getSessionInfo() {
+    public ShellMqttSessionInfo getSessionInfo() {
         return this.sessionInfo;
     }
 
@@ -1333,7 +1339,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      *
      * @return Broker 信息
      */
-    public ShellMqttV5BrokerInfo getBrokerInfo() {
+    public ShellMqttBrokerInfo getBrokerInfo() {
         return this.brokerInfo;
     }
 
@@ -1398,15 +1404,15 @@ public class ShellMqttV5Client implements ShellBaseClient {
             if (!reconnect) {
                 return;
             }
-            ShellMqttV5Client.this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNECT, true, 0, null, 0);
-            ShellMqttV5Client.this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_CONNACK, false, 0, null, 0);
+            ShellMqttV5Client.this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_CONNECT, true, 0, null, 0);
+            ShellMqttV5Client.this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_CONNACK, false, 0, null, 0);
             JulLog.info("mqttv5 client reconnected, serverURI: {}", serverURI);
             ThreadUtil.start(() -> {
                 try {
                     if (!ShellMqttV5Client.this.isConnected() && ShellMqttV5Client.this.closing) {
                         return;
                     }
-                    ShellMqttV5SessionInfo info = ShellMqttV5Client.this.sessionInfo;
+                    ShellMqttSessionInfo info = ShellMqttV5Client.this.sessionInfo;
                     if (info != null) {
                         info.setConnectedAt(System.currentTimeMillis());
                         info.setReconnectCount(info.getReconnectCount() + 1);
@@ -1423,7 +1429,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
 
         @Override
         public void authPacketArrived(int reasonCode, MqttProperties properties) {
-            ShellMqttV5Client.this.recordControlPacket(ShellMqttV5Message.PACKET_TYPE_AUTH, false, 0, null, 0);
+            ShellMqttV5Client.this.recordControlPacket(ShellMqttMessage.PACKET_TYPE_AUTH, false, 0, null, 0);
         }
     }
 
@@ -1433,7 +1439,7 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param topic 主题
      * @return 最近消息
      */
-    public ShellMqttV5Message getLastMessage(String topic) {
+    public ShellMqttMessage getLastMessage(String topic) {
         if (topic == null) {
             return null;
         }
@@ -1472,12 +1478,12 @@ public class ShellMqttV5Client implements ShellBaseClient {
      * @param message 消息
      * @return 文本
      */
-    public static String userPropertiesText(ShellMqttV5Message message) {
+    public static String userPropertiesText(ShellMqttMessage message) {
         if (message == null || message.getUserProperties() == null) {
             return "";
         }
         StringBuilder builder = new StringBuilder();
-        for (ShellMqttV5UserProperty property : message.getUserProperties()) {
+        for (ShellMqttUserProperty property : message.getUserProperties()) {
             if (builder.length() > 0) {
                 builder.append("\n");
             }

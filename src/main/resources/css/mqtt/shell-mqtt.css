@@ -1,0 +1,200 @@
+/* MQTT v5 浏览器样式，参考 MQTTX / MQTT Explorer 的卡片与消息流视觉 */
+
+.mqtt-root {
+    -fx-background-color: transparent;
+}
+
+.mqtt-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+}
+
+.mqtt-card:hover {
+    -fx-border-color: #7C3AED;
+}
+
+.mqtt-card-accent {
+    -fx-border-color: #7C3AED;
+    -fx-background-color: linear-gradient(to bottom right, rgba(124, 58, 237, 0.10), -color-bg-subtle);
+}
+
+.mqtt-card-title {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.mqtt-card-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.mqtt-card-value-accent {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7C3AED;
+}
+
+.mqtt-section-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.mqtt-panel {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+}
+
+.mqtt-publish-panel {
+    -fx-background-color: linear-gradient(to bottom right, rgba(124, 58, 237, 0.12), -color-bg-subtle);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(124, 58, 237, 0.45);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+}
+
+.mqtt-chip {
+    -fx-background-radius: 10;
+    -fx-padding: 1 8 1 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: #64748B;
+}
+
+.mqtt-chip-qos0 {
+    -fx-background-color: #64748B;
+}
+
+.mqtt-chip-qos1 {
+    -fx-background-color: #2563EB;
+}
+
+.mqtt-chip-qos2 {
+    -fx-background-color: #7C3AED;
+}
+
+.mqtt-chip-publish {
+    -fx-background-color: #D97706;
+}
+
+.mqtt-chip-receive {
+    -fx-background-color: #16A34A;
+}
+
+.mqtt-chip-retain {
+    -fx-background-color: #DB2777;
+}
+
+.mqtt-chip-muted {
+    -fx-background-color: -color-neutral-muted;
+    -fx-text-fill: -color-fg-default;
+}
+
+.mqtt-toolbar-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.mqtt-field-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.mqtt-topic-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7C3AED;
+}
+
+.mqtt-payload-area {
+    -fx-font-family: "JetBrains Mono", "Consolas", "Menlo", monospace;
+    -fx-font-size: 12px;
+}
+
+.mqtt-publish-button {
+    -fx-background-color: #7C3AED;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 6 18 6 18;
+    -fx-cursor: hand;
+}
+
+.mqtt-publish-button:hover {
+    -fx-background-color: #6D28D9;
+}
+
+.mqtt-publish-button:pressed {
+    -fx-background-color: #5B21B6;
+}
+
+.mqtt-toolbar-publish {
+    -fx-background-color: #7C3AED;
+    -fx-background-radius: 5;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12 0 12;
+    -fx-cursor: hand;
+}
+
+.mqtt-toolbar-publish:hover {
+    -fx-background-color: #6D28D9;
+}
+
+.mqtt-toolbar-publish:pressed {
+    -fx-background-color: #5B21B6;
+}
+
+.mqtt-topic-actions {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.mqtt-row-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 4;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 11px;
+    -fx-padding: 2 8 2 8;
+    -fx-cursor: hand;
+}
+
+.mqtt-row-button:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.mqtt-row-button:pressed {
+    -fx-background-color: -color-bg-inset;
+}
+
+.mqtt-detail-box {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-subtle;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 8 10 8 10;
+}
+
+.mqtt-broker-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7C3AED;
+}
+
+.mqtt-broker-version {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}

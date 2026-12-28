@@ -1547,13 +1547,13 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
-     * 是否MQTT v5类型
+     * 是否MQTT类型
      *
      * @return 结果
      */
     @JSONField(serialize = false, deserialize = false)
-    public boolean isMqttV5Type() {
-        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.MQTTV5);
+    public boolean isMqttType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.MQTT);
     }
 
     /**

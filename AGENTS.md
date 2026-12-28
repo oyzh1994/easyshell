@@ -49,7 +49,29 @@
 - 门控统一走 `ShellProtocolDriverGuard.verifyBeforeExcel()/verifyBeforeTerminal()/verifyBeforeQRCode()`：只认驱动目录真装过，未装/锚点类加载不到就打开安装页并拦下本次操作。
 - **pty4j 与 POI 关键差异**：PtyProcess 在 widget 方法签名/FXML 元素里，反射（`getDeclaredMethods`）就 `NoClassDefFoundError`，门控必须在构造 widget/加载 FXML 之前；入口=ShellTabPane.localTerminal + connectionOpened(local) + ShellSplitTermController.init(local)。zxing 是惰性引用，5 个二维码入口在 parsePopup 前拦即可。
 - 共享库 kotlin/jna/jna-platform/slf4j-api/annotations/commons-compress/codec 被多组件复用，必须内置，不随 pty4j/POI/LLM 外置。
-- **基线已知失败**：`ShellProtocolDriverTest#listShowsProtocolTagOnlyAndMarksMissingDrivers`（期望 `[s3]` 实际 `[s3, 标准]`）在 HEAD 就失败，非新改动引入。
+- 历史基线失败 `ShellProtocolDriverTest#listShowsProtocolTagOnlyAndMarksMissingDrivers` 已在 2026-12-27 修复（全套 19/19 通过）；如再出现，先按当前代码复现并修复，不沿用“已知失败”跳过。
+
+## 审查例外与质量门禁（2026-12-27 补充）
+- **审查例外**：以下内容不按手写代码规范整改，但不得被当作活动代码中的坏示例引用：
+  - `legacy/` 归档代码与原路径归档资源不参与编译、加载和审查；
+  - 生成代码 `fx-tty/.../ghostty/bindings/*`（jextract 生成）；
+  - vendored 源码 `base-zookeeper` 中的 `org.apache.zookeeper` / `org.apache.jute` 及外部引入库代码；
+  - 数据匹配、正则、LLM 语言名/提示词、系统输出识别词、异常错误码识别词、布尔文本映射、协议名/技术格式占位等数据字面量（详见 `docs/file-watch-i18n-assessment.md`）。
+- **活动代码质量扫描**：
+  - 禁止 `var`、全限定符（同名冲突等合法例外除外）、`printStackTrace()`、`System.out`/`System.err` 日志、硬编码界面文案；
+  - 顶层类 Javadoc 必须含 `@author oyzh` 与首次提交日期 `@since`；`@Override` 方法不写 Javadoc；
+  - 方法之间只留一个空行，文件以 LF 保存；日志统一 `JulLog`，日志/异常文案用英文；旧局部实现整段 `//` 注释并写明取代说明；
+  - 改动涉及 i18n 时同步 8 个语言包并运行 `I18nResourceIntegrityTest`；不得在代码中拼接 i18n 文案。
+- **提交前质量门禁**（定向执行，禁止全量 `mvn test`）：
+  1. `git diff --check` 为 0 错误；检查是否误带入 `target/`、临时日志或 IDE 文件；
+  2. `mvn -o -q -DskipTests test-compile` 通过（改 `base`/`fx-base` 时按上文先安装对应模块）；
+  3. 至少运行受影响模块的定向测试；涉及协议/真实环境时按 `docs/regression-runbook.md` 执行对应矩阵；
+  4. 真库/协议矩阵中 `SKIP` 视为未验证，必须在结果记录中说明原因或补齐环境；不得把连接拒绝/容器未启动当成 PASS；
+  5. 代码审查完成后更新 `docs/review-and-todo-checklist.md` 勾选状态；新增审查例外同步写入本节。
+- **文档入口**：
+  - 审查整改与 TODO 状态：`docs/review-and-todo-checklist.md`
+  - 回归命令与结果记录：`docs/regression-runbook.md`
+  - 文件监听/自动刷新与 i18n 评估：`docs/file-watch-i18n-assessment.md`
 
 ## 数据库方言与驱动坑
 - 方言坑（H2 多模式、SQLite 删列重建、PG 事务 aborted、SQLServer 按库连接、DB2 REORG、达梦、Oracle 例程、OceanBase、TDengine、Derby 等）详见每日日志与集成矩阵。

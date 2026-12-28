@@ -1257,6 +1257,22 @@
 			]
 		},
 		{
+			"id": "mqttv3",
+			"name": "MQTT v3",
+			"protocols": [
+				"mqttv3"
+			],
+			"tags": [
+				"standard"
+			],
+			"version": "1.2.5",
+			"maven": "org.eclipse.paho:org.eclipse.paho.client.mqttv3:{version}",
+			"driverClass": "org.eclipse.paho.client.mqttv3.MqttAsyncClient",
+			"libraries": [
+				"org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5"
+			]
+		},
+		{
 			"id": "mqttv5",
 			"name": "MQTT v5",
 			"protocols": [

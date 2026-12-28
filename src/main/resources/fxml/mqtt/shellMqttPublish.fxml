@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXButton?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXBorderPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXGridPane?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.NumberTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.controller.mqtt.ShellMqttPublishController"
+        realWidth="860" realHeight="680" flexWidth="100%" flexHeight="100%">
+    <FXHeaderBar/>
+    <FXBorderPane styleClass="mqtt-root" flexWidth="100%" flexHeight="100% - 30">
+        <padding>
+            <Insets left="12" right="12" top="10" bottom="10"/>
+        </padding>
+        <top>
+            <FXVBox>
+                <padding>
+                    <Insets bottom="8"/>
+                </padding>
+                <FXVBox styleClass="mqtt-publish-panel" spacing="4">
+                    <FXHBox alignment="CENTER_LEFT" spacing="8">
+                        <FXLabel text="%shell.mqtt.publish.title" styleClass="mqtt-topic-title"/>
+                        <FXLabel text="MQTT v5" styleClass="mqtt-chip, mqtt-chip-qos2"/>
+                    </FXHBox>
+                </FXVBox>
+            </FXVBox>
+        </top>
+        <center>
+            <FXTabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" maxWidth="Infinity" maxHeight="Infinity">
+                <FixedTab text="%shell.mqtt.publish.basic">
+                    <FXVBox styleClass="mqtt-root" spacing="8" flexWidth="100%" flexHeight="100%">
+                        <FXVBox styleClass="mqtt-panel" spacing="8" flexWidth="100%">
+                            <FXGridPane hgap="10" vgap="8" maxWidth="Infinity">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="34"/>
+                                    <ColumnConstraints percentWidth="28"/>
+                                    <ColumnConstraints percentWidth="38"/>
+                                </columnConstraints>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.columnSpan="3"
+                                        maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.topic" styleClass="mqtt-field-label"/>
+                                    <ClearableTextField fx:id="topic" promptText="%shell.mqtt.publish.topicTip"
+                                                        realHeight="30" maxWidth="Infinity" maxLen="1024"
+                                                        require="true"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                                        maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.format" styleClass="mqtt-field-label"/>
+                                    <FXComboBox fx:id="format" realHeight="28" maxWidth="Infinity"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                        maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.qos" styleClass="mqtt-field-label"/>
+                                    <FXComboBox fx:id="qos" realHeight="28" maxWidth="Infinity"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="1"
+                                        maxWidth="Infinity">
+                                    <FXLabel text=" " styleClass="mqtt-field-label"/>
+                                    <FXHBox alignment="CENTER_LEFT" realHeight="31" maxWidth="Infinity">
+                                        <FXCheckBox fx:id="retain" text="%shell.mqtt.publish.retain"/>
+                                    </FXHBox>
+                                </FXVBox>
+                            </FXGridPane>
+                        </FXVBox>
+                        <FXVBox styleClass="mqtt-panel" spacing="0" flexWidth="100%" minHeight="0" maxWidth="Infinity"
+                                maxHeight="Infinity" VBox.vgrow="ALWAYS">
+                            <FXHBox alignment="CENTER_LEFT" spacing="0" flexWidth="100%" realHeight="26">
+                                <FXLabel text="%shell.mqtt.publish.payload" styleClass="mqtt-section-title"/>
+                            </FXHBox>
+                            <ShellDataEditor fx:id="payload" flexWidth="100%" minHeight="0" maxWidth="Infinity"
+                                             maxHeight="Infinity" VBox.vgrow="ALWAYS"/>
+                        </FXVBox>
+                    </FXVBox>
+                </FixedTab>
+                <FixedTab fx:id="advancedTab" text="%shell.mqtt.publish.advanced">
+                    <FXVBox styleClass="mqtt-root" flexWidth="100%" flexHeight="100%" maxWidth="Infinity"
+                            maxHeight="Infinity">
+                        <FXVBox styleClass="mqtt-panel" spacing="8" flexWidth="100%" minHeight="0"
+                                maxWidth="Infinity" maxHeight="Infinity" VBox.vgrow="ALWAYS">
+                            <FXLabel text="MQTT v5" styleClass="mqtt-section-title"/>
+                            <FXGridPane hgap="10" vgap="8" maxWidth="Infinity">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="50"/>
+                                </columnConstraints>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.contentType" styleClass="mqtt-field-label"/>
+                                    <ClearableTextField fx:id="contentType" promptText="application/json"
+                                                        realHeight="28"
+                                                        maxWidth="Infinity" maxLen="256"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.responseTopic"
+                                             styleClass="mqtt-field-label"/>
+                                    <ClearableTextField fx:id="responseTopic" realHeight="28" maxWidth="Infinity"
+                                                        maxLen="1024"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.expiry" styleClass="mqtt-field-label"/>
+                                    <NumberTextField fx:id="expiry" realHeight="28" maxWidth="Infinity" min="0"
+                                                     max="4294967" value="0"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.payloadFormat"
+                                             styleClass="mqtt-field-label"/>
+                                    <FXComboBox fx:id="payloadFormat" realHeight="28" maxWidth="Infinity"/>
+                                </FXVBox>
+                                <FXVBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2"
+                                        GridPane.columnSpan="2" maxWidth="Infinity">
+                                    <FXLabel text="%shell.mqtt.publish.correlationData"
+                                             styleClass="mqtt-field-label"/>
+                                    <ClearableTextField fx:id="correlationData" realHeight="28" maxWidth="Infinity"
+                                                        maxLen="1024"/>
+                                </FXVBox>
+                            </FXGridPane>
+                            <FXVBox spacing="4" flexWidth="100%" minHeight="0" maxWidth="Infinity" maxHeight="Infinity"
+                                    VBox.vgrow="ALWAYS">
+                                <FXLabel text="%shell.mqtt.publish.userProps" styleClass="mqtt-field-label"/>
+                                <FXTextArea fx:id="userProps" flexWidth="100%" minHeight="0" maxWidth="Infinity"
+                                            maxHeight="Infinity" VBox.vgrow="ALWAYS" promptText="key=value"
+                                            styleClass="mqtt-payload-area"/>
+                            </FXVBox>
+                        </FXVBox>
+                    </FXVBox>
+                </FixedTab>
+            </FXTabPane>
+        </center>
+        <bottom>
+            <FXVBox spacing="8">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+                <FXHBox alignment="CENTER_LEFT" spacing="10" maxWidth="Infinity">
+                    <FXButton text="%shell.mqtt.publish.send" onAction="#publish" styleClass="mqtt-publish-button"/>
+                    <FXButton text="%shell.mqtt.publish.clear" onAction="#clearForm"/>
+                </FXHBox>
+            </FXVBox>
+        </bottom>
+    </FXBorderPane>
+</FXVBox>
+

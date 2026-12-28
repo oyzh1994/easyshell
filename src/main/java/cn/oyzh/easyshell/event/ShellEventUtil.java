@@ -32,6 +32,7 @@ import cn.oyzh.easyshell.event.window.ShellShowMessageEvent;
 import cn.oyzh.easyshell.event.window.ShellShowSplitEvent;
 import cn.oyzh.easyshell.event.window.ShellShowTerminalEvent;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
 import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.plus.gui.event.Layout1Event;
@@ -67,9 +68,13 @@ public class ShellEventUtil {
      * @param connect 连接
      */
     public static void connectionOpened(ShellConnect connect) {
-        if (connect != null && !ShellProtocolDriverGuard.verifyBeforeConnect(
-                connect.getType(), StageManager.getPrimaryStage())) {
-            return;
+        if (connect != null) {
+            String protocol = connect.isMqttType()
+                    ? ShellMqttProtocolVersion.get(connect).getDriverProtocol()
+                    : connect.getType();
+            if (!ShellProtocolDriverGuard.verifyBeforeConnect(protocol, StageManager.getPrimaryStage())) {
+                return;
+            }
         }
         ShellConnectOpenedEvent event = new ShellConnectOpenedEvent();
         event.data(connect);

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.mqttv5;
 
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5BrokerInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5UserProperty;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttBrokerInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttMessage;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttUserProperty;
 import org.eclipse.paho.mqttv5.common.packet.MqttReturnCode;
 import org.eclipse.paho.mqttv5.common.packet.UserProperty;
 import org.junit.Test;
@@ -200,9 +200,9 @@ public class ShellMqttV5UtilTest {
 
     @Test
     public void userPropertiesConversion() {
-        ShellMqttV5UserProperty valid = new ShellMqttV5UserProperty("k1", "v1");
-        ShellMqttV5UserProperty emptyKey = new ShellMqttV5UserProperty("", "v2");
-        ShellMqttV5UserProperty nullValue = new ShellMqttV5UserProperty("k3", null);
+        ShellMqttUserProperty valid = new ShellMqttUserProperty("k1", "v1");
+        ShellMqttUserProperty emptyKey = new ShellMqttUserProperty("", "v2");
+        ShellMqttUserProperty nullValue = new ShellMqttUserProperty("k3", null);
         assertTrue(valid.isValid());
         assertFalse(emptyKey.isValid());
         List<UserProperty> paho = ShellMqttV5Util.toPahoUserProperties(Arrays.asList(valid, emptyKey, null, nullValue));
@@ -211,7 +211,7 @@ public class ShellMqttV5UtilTest {
         assertEquals("v1", paho.get(0).getValue());
         assertEquals("k3", paho.get(1).getKey());
         assertEquals("", paho.get(1).getValue());
-        List<ShellMqttV5UserProperty> back = ShellMqttV5Util.fromPahoUserProperties(paho);
+        List<ShellMqttUserProperty> back = ShellMqttV5Util.fromPahoUserProperties(paho);
         assertEquals(2, back.size());
         assertEquals(valid, back.get(0));
         assertEquals("k3", back.get(1).getKey());
@@ -221,17 +221,17 @@ public class ShellMqttV5UtilTest {
 
     @Test
     public void messagePropertiesSummary() {
-        ShellMqttV5Message message = new ShellMqttV5Message();
+        ShellMqttMessage message = new ShellMqttMessage();
         assertEquals("", ShellMqttV5Util.propertiesSummary(null));
         assertEquals("", ShellMqttV5Util.propertiesSummary(message));
-        message.setPayloadFormat(ShellMqttV5Message.PAYLOAD_FORMAT_UTF8);
+        message.setPayloadFormat(ShellMqttMessage.PAYLOAD_FORMAT_UTF8);
         message.setContentType("application/json");
         message.setResponseTopic("resp/topic");
         message.setCorrelationData("cid".getBytes(StandardCharsets.UTF_8));
         message.setMessageExpiryInterval(60L);
         message.setSubscriptionIdentifiers(Collections.singletonList(7));
         message.setTopicAlias(2);
-        message.setUserProperties(Collections.singletonList(new ShellMqttV5UserProperty("a", "b")));
+        message.setUserProperties(Collections.singletonList(new ShellMqttUserProperty("a", "b")));
         assertTrue(message.hasProperties());
         String summary = ShellMqttV5Util.propertiesSummary(message);
         assertTrue(summary.contains("Payload Format: UTF-8"));
@@ -262,7 +262,7 @@ public class ShellMqttV5UtilTest {
 
     @Test
     public void systemTopicMapping() {
-        ShellMqttV5BrokerInfo info = new ShellMqttV5BrokerInfo();
+        ShellMqttBrokerInfo info = new ShellMqttBrokerInfo();
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/version", "mosquitto version 2.0.21");
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/uptime", "123 seconds");
         ShellMqttV5Util.applySystemTopic(info, "$SYS/broker/clients/connected", "4");
@@ -291,7 +291,7 @@ public class ShellMqttV5UtilTest {
         assertTrue(info.getUpdatedAt() > 0);
         assertTrue(info.getRawValues().containsKey("$SYS/broker/version"));
         // EMQX 风格主题
-        ShellMqttV5BrokerInfo emqx = new ShellMqttV5BrokerInfo();
+        ShellMqttBrokerInfo emqx = new ShellMqttBrokerInfo();
         ShellMqttV5Util.applySystemTopic(emqx, "$SYS/brokers/emqx@127.0.0.1/stats/connections.count", "5");
         ShellMqttV5Util.applySystemTopic(emqx, "$SYS/brokers/emqx@127.0.0.1/sysdescr", "EMQX");
         ShellMqttV5Util.applySystemTopic(emqx, "$SYS/brokers/emqx@127.0.0.1/version", "5.8.0");

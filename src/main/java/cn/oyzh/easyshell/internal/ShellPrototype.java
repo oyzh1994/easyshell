@@ -211,7 +211,7 @@ public class ShellPrototype {
     public static final String ETCDV3 = "EtcdV3";
 
     /**
-     * MQTT v5 连接类型（原生 MQTT 5.0 协议）
+     * MQTT 连接类型
      */
-    public static final String MQTTV5 = "Mqttv5";
+    public static final String MQTT = "Mqtt";
 }

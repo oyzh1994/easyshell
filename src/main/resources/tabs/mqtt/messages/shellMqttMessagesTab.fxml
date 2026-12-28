@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.mqtt.ShellMqttMessageTableView?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.llm.SendSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
+<FXVBox spacing="8" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" styleClass="mqtt-root"
+        fx:controller="cn.oyzh.easyshell.tabs.mqtt.messages.ShellMqttMessagesTabController">
+    <padding>
+        <Insets left="12" right="12" top="10" bottom="10"/>
+    </padding>
+    <FXVBox styleClass="mqtt-card, mqtt-card-accent" prefHeight="84" flexWidth="100% - 24">
+        <FXHBox alignment="CENTER_LEFT" spacing="8" maxWidth="Infinity">
+            <FXLabel text="%shell.mqtt.root.messages" styleClass="mqtt-topic-title"/>
+            <FXLabel fx:id="infoLabel" styleClass="mqtt-toolbar-meta"/>
+        </FXHBox>
+        <FXHBox alignment="CENTER_LEFT" spacing="8" maxWidth="Infinity">
+            <ClearableTextField fx:id="searchMsg" realHeight="26" realWidth="260" promptText="%base.searchKWTip"
+                                maxLen="128"/>
+            <FXLabel text="%shell.mqtt.msg.packetType" styleClass="mqtt-field-label"/>
+            <FXComboBox fx:id="packetTypeFilter" realHeight="26" realWidth="100"/>
+            <FXLabel text="%shell.mqtt.msg.dir" styleClass="mqtt-field-label"/>
+            <FXComboBox fx:id="dirFilter" realHeight="26" realWidth="90"/>
+            <FXLabel text="%shell.mqtt.msg.qos" styleClass="mqtt-field-label"/>
+            <FXComboBox fx:id="qosFilter" realHeight="26" realWidth="90"/>
+            <FXLabel text="%shell.mqtt.msg.retain" styleClass="mqtt-field-label"/>
+            <FXComboBox fx:id="retainFilter" realHeight="26" realWidth="110"/>
+            <SendSVGGlyph tipText="%shell.mqtt.tab.publish" onMousePrimaryClicked="#publishMessage"/>
+            <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refreshData"/>
+            <ClearSVGGlyph tipText="%shell.mqtt.home.clearMessages" onMousePrimaryClicked="#clearMessages"/>
+        </FXHBox>
+    </FXVBox>
+    <ShellMqttMessageTableView fx:id="messageTable" flexWidth="100% -  24" flexHeight="100% - 320" VBox.vgrow="ALWAYS">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
+        <columns>
+            <FXTableColumn valueName="topic" text="%shell.mqtt.msg.topic" flexWidth="25%" sortable="false"/>
+            <FXTableColumn valueName="directionText" text="%shell.mqtt.msg.dir" prefWidth="60" sortable="false"/>
+            <FXTableColumn valueName="packetType" text="%shell.mqtt.msg.packetType" prefWidth="85" sortable="false"/>
+            <FXTableColumn valueName="qosText" text="%shell.mqtt.msg.qos" prefWidth="75" sortable="false"/>
+            <FXTableColumn valueName="retainedText" text="%shell.mqtt.msg.retain" prefWidth="75" sortable="false"/>
+            <FXTableColumn valueName="timeText" text="%shell.mqtt.msg.time" prefWidth="100" sortable="false"/>
+            <FXTableColumn valueName="payloadPreview" text="%shell.mqtt.msg.payload" sortable="false"/>
+            <FXTableColumn valueName="sizeText" text="%shell.mqtt.msg.size" sortable="false"/>
+        </columns>
+    </ShellMqttMessageTableView>
+    <FXVBox spacing="6" flexWidth="100% - 24" prefHeight="200" minHeight="140">
+        <FXHBox alignment="CENTER_LEFT" spacing="12" maxWidth="Infinity">
+            <FXLabel text="%shell.mqtt.publish.payload" styleClass="mqtt-section-title"/>
+            <FXLabel fx:id="payloadTime" styleClass="mqtt-toolbar-meta"/>
+            <FXLabel fx:id="propertiesLabel" styleClass="mqtt-toolbar-meta"/>
+        </FXHBox>
+        <FXTextArea fx:id="payloadArea" flexWidth="100%" minHeight="0" maxHeight="Infinity" VBox.vgrow="ALWAYS"
+                    editable="false" wrapText="true" styleClass="mqtt-payload-area"/>
+    </FXVBox>
+</FXVBox>

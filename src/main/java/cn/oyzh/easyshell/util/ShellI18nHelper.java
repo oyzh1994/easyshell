@@ -9744,8 +9744,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5SubAdd() {
-        return text("shell.mqttv5.sub.add");
+    public static String mqttSubAdd() {
+        return text("shell.mqtt.sub.add");
     }
 
     /**
@@ -9753,8 +9753,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5SubscriptionsTitle() {
-        return text("shell.mqttv5.root.subscriptions");
+    public static String mqttSubscriptionsTitle() {
+        return text("shell.mqtt.root.subscriptions");
     }
 
     /**
@@ -9762,8 +9762,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5TopicsTitle() {
-        return text("shell.mqttv5.root.topics");
+    public static String mqttTopicsTitle() {
+        return text("shell.mqtt.root.topics");
     }
 
     /**
@@ -9771,8 +9771,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5TopicsOperation() {
-        return text("shell.mqttv5.topics.operation");
+    public static String mqttTopicsOperation() {
+        return text("shell.mqtt.topics.operation");
     }
 
     /**
@@ -9780,8 +9780,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5TopicsDetail() {
-        return text("shell.mqttv5.topics.detail");
+    public static String mqttTopicsDetail() {
+        return text("shell.mqtt.topics.detail");
     }
 
     /**
@@ -9789,8 +9789,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5View() {
-        return text("shell.mqttv5.action.view");
+    public static String mqttView() {
+        return text("shell.mqtt.action.view");
     }
 
     /**
@@ -9798,8 +9798,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5ConfirmClearMessages() {
-        return text("shell.mqttv5.confirm.clearMessages");
+    public static String mqttConfirmClearMessages() {
+        return text("shell.mqtt.confirm.clearMessages");
     }
 
     /**
@@ -9808,8 +9808,8 @@ public class ShellI18nHelper {
      * @param topicFilter 主题过滤器
      * @return 结果字符串
      */
-    public static String mqttv5UnsubscribeConfirm(Object topicFilter) {
-        return text("shell.mqttv5.sub.deleteConfirm", topicFilter);
+    public static String mqttUnsubscribeConfirm(Object topicFilter) {
+        return text("shell.mqtt.sub.deleteConfirm", topicFilter);
     }
 
     /**
@@ -9817,8 +9817,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5MessagesTitle() {
-        return text("shell.mqttv5.root.messages");
+    public static String mqttMessagesTitle() {
+        return text("shell.mqtt.root.messages");
     }
 
     /**
@@ -9826,7 +9826,7 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5ServerTitle() {
+    public static String mqttServerTitle() {
         return I18nHelper.server();
     }
 
@@ -9835,7 +9835,7 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5OpenServer() {
+    public static String mqttOpenServer() {
         return I18nHelper.openServer();
     }
 
@@ -9844,8 +9844,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5OpenTopic() {
-        return text("shell.mqttv5.action.openTopic");
+    public static String mqttOpenTopic() {
+        return text("shell.mqtt.action.openTopic");
     }
 
     /**
@@ -9853,8 +9853,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5OpenSubscription() {
-        return text("shell.mqttv5.action.openSubscription");
+    public static String mqttOpenSubscription() {
+        return text("shell.mqtt.action.openSubscription");
     }
 
     /**
@@ -9862,8 +9862,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5PublishMessage() {
-        return text("shell.mqttv5.action.publish");
+    public static String mqttPublishMessage() {
+        return text("shell.mqtt.action.publish");
     }
 
     /**
@@ -9871,8 +9871,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Subscribe() {
-        return text("shell.mqttv5.action.subscribe");
+    public static String mqttSubscribe() {
+        return text("shell.mqtt.action.subscribe");
     }
 
     /**
@@ -9880,8 +9880,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Unsubscribe() {
-        return text("shell.mqttv5.action.unsubscribe");
+    public static String mqttUnsubscribe() {
+        return text("shell.mqtt.action.unsubscribe");
     }
 
     /**
@@ -9889,8 +9889,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Unsubscribed() {
-        return text("shell.mqttv5.action.unsubscribed");
+    public static String mqttUnsubscribed() {
+        return text("shell.mqtt.action.unsubscribed");
     }
 
     /**
@@ -9898,17 +9898,44 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5ClearRetained() {
-        return text("shell.mqttv5.action.clearRetained");
+    public static String mqttClearRetained() {
+        return text("shell.mqtt.action.clearRetained");
     }
 
     /**
-     * 获取MQTT v5主题页签文案
+     * 获取MQTT协议版本文案
      *
      * @return 结果字符串
      */
-    public static String mqttv5TabTopic() {
-        return text("shell.mqttv5.tab.topic");
+    public static String mqttProtocolVersion() {
+        return text("shell.mqtt.protocolVersion");
+    }
+
+    /**
+     * 获取MQTT Clean Session文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttCleanSession() {
+        return text("shell.mqtt.cleanSession");
+    }
+
+    /**
+     * 获取MQTT Clean Start文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttCleanStart() {
+        return text("shell.mqtt.cleanStart");
+    }
+
+    /**
+     * 获取MQTT主题页签文案
+     *
+     * @return 结果字符串
+     */
+    public static String mqttTabTopic() {
+        return text("shell.mqtt.tab.topic");
     }
 
     /**
@@ -9916,8 +9943,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5TabPublish() {
-        return text("shell.mqttv5.tab.publish");
+    public static String mqttTabPublish() {
+        return text("shell.mqtt.tab.publish");
     }
 
     /**
@@ -9925,8 +9952,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5TabSubscriptions() {
-        return text("shell.mqttv5.tab.subscriptions");
+    public static String mqttTabSubscriptions() {
+        return text("shell.mqtt.tab.subscriptions");
     }
 
     /**
@@ -9934,7 +9961,7 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5TabServer() {
+    public static String mqttTabServer() {
         return I18nHelper.server();
     }
 
@@ -9943,8 +9970,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Subscribed() {
-        return text("shell.mqttv5.topic.subscribed");
+    public static String mqttSubscribed() {
+        return text("shell.mqtt.topic.subscribed");
     }
 
     /**
@@ -9952,8 +9979,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5NotSubscribed() {
-        return text("shell.mqttv5.topic.notSubscribed");
+    public static String mqttNotSubscribed() {
+        return text("shell.mqtt.topic.notSubscribed");
     }
 
     /**
@@ -9961,8 +9988,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5FilterAll() {
-        return text("shell.mqttv5.filter.all");
+    public static String mqttFilterAll() {
+        return text("shell.mqtt.filter.all");
     }
 
     /**
@@ -9970,8 +9997,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5MsgRetain() {
-        return text("shell.mqttv5.msg.retain");
+    public static String mqttMsgRetain() {
+        return text("shell.mqtt.msg.retain");
     }
 
     /**
@@ -9979,8 +10006,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5FilterNotRetain() {
-        return text("shell.mqttv5.filter.notRetain");
+    public static String mqttFilterNotRetain() {
+        return text("shell.mqtt.filter.notRetain");
     }
 
     /**
@@ -9988,8 +10015,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5OperationSuccess() {
-        return text("shell.mqttv5.operation.success");
+    public static String mqttOperationSuccess() {
+        return text("shell.mqtt.operation.success");
     }
 
     /**
@@ -9997,8 +10024,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5PublishNeedTopic() {
-        return text("shell.mqttv5.publish.needTopic");
+    public static String mqttPublishNeedTopic() {
+        return text("shell.mqtt.publish.needTopic");
     }
 
     /**
@@ -10006,8 +10033,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5PublishFormatUnspecified() {
-        return text("shell.mqttv5.publish.formatUnspecified");
+    public static String mqttPublishFormatUnspecified() {
+        return text("shell.mqtt.publish.formatUnspecified");
     }
 
     /**
@@ -10015,8 +10042,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5PublishFormatUtf8() {
-        return text("shell.mqttv5.publish.formatUtf8");
+    public static String mqttPublishFormatUtf8() {
+        return text("shell.mqtt.publish.formatUtf8");
     }
 
     /**
@@ -10024,8 +10051,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5WillTopicRequired() {
-        return text("shell.mqttv5.willTopicRequired");
+    public static String mqttWillTopicRequired() {
+        return text("shell.mqtt.willTopicRequired");
     }
 
     /**
@@ -10033,8 +10060,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5SubDialogAdd() {
-        return text("shell.mqttv5.sub.dialogTitle.add");
+    public static String mqttSubDialogAdd() {
+        return text("shell.mqtt.sub.dialogTitle.add");
     }
 
     /**
@@ -10042,8 +10069,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5SubDialogEdit() {
-        return text("shell.mqttv5.sub.dialogTitle.edit");
+    public static String mqttSubDialogEdit() {
+        return text("shell.mqtt.sub.dialogTitle.edit");
     }
 
     /**
@@ -10051,8 +10078,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5SubNeedFilter() {
-        return text("shell.mqttv5.sub.needFilter");
+    public static String mqttSubNeedFilter() {
+        return text("shell.mqtt.sub.needFilter");
     }
 
     /**
@@ -10060,8 +10087,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5SubIdInvalid() {
-        return text("shell.mqttv5.sub.subIdInvalid");
+    public static String mqttSubIdInvalid() {
+        return text("shell.mqtt.sub.subIdInvalid");
     }
 
     /**
@@ -10069,8 +10096,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Qos0() {
-        return text("shell.mqttv5.sub.qos0");
+    public static String mqttQos0() {
+        return text("shell.mqtt.sub.qos0");
     }
 
     /**
@@ -10078,8 +10105,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Qos1() {
-        return text("shell.mqttv5.sub.qos1");
+    public static String mqttQos1() {
+        return text("shell.mqtt.sub.qos1");
     }
 
     /**
@@ -10087,8 +10114,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5Qos2() {
-        return text("shell.mqttv5.sub.qos2");
+    public static String mqttQos2() {
+        return text("shell.mqtt.sub.qos2");
     }
 
     /**
@@ -10096,8 +10123,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5RetainHandlingSend() {
-        return text("shell.mqttv5.sub.retainHandling.send");
+    public static String mqttRetainHandlingSend() {
+        return text("shell.mqtt.sub.retainHandling.send");
     }
 
     /**
@@ -10105,8 +10132,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5RetainHandlingSendNew() {
-        return text("shell.mqttv5.sub.retainHandling.sendNew");
+    public static String mqttRetainHandlingSendNew() {
+        return text("shell.mqtt.sub.retainHandling.sendNew");
     }
 
     /**
@@ -10114,8 +10141,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5RetainHandlingDoNotSend() {
-        return text("shell.mqttv5.sub.retainHandling.doNotSend");
+    public static String mqttRetainHandlingDoNotSend() {
+        return text("shell.mqtt.sub.retainHandling.doNotSend");
     }
 
     /**
@@ -10125,8 +10152,8 @@ public class ShellI18nHelper {
      * @param shown  显示数
      * @return 结果字符串
      */
-    public static String mqttv5SubCountText(int total, int shown) {
-        return text("shell.mqttv5.sub.countText", total, shown);
+    public static String mqttSubCountText(int total, int shown) {
+        return text("shell.mqtt.sub.countText", total, shown);
     }
 
     /**
@@ -10134,8 +10161,8 @@ public class ShellI18nHelper {
      *
      * @return 结果字符串
      */
-    public static String mqttv5BrokerEmpty() {
-        return text("shell.mqttv5.broker.empty");
+    public static String mqttBrokerEmpty() {
+        return text("shell.mqtt.broker.empty");
     }
 
     /**

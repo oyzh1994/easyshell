@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox flexHeight="100%" flexWidth="100%" xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.mqtt.home.ShellMqttHomeTabController">
+    <InfoLabel text="%base.version">
+        <VBox.margin>
+            <Insets left="30" top="20"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="version">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.mqtt.home.serverName">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="serverName">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.mqtt.clientId">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="clientId">
+        <VBox.margin>
+            <Insets left="30" top="3"/>
+        </VBox.margin>
+    </FXLabel>
+    <InfoLabel text="%shell.mqtt.home.messageCount">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXLabel realHeight="26" fx:id="messageCount">
+        <VBox.margin>
+            <Insets left="30" top="3" bottom="20"/>
+        </VBox.margin>
+    </FXLabel>
+</FXVBox>

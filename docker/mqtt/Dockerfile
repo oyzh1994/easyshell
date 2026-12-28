@@ -1,4 +1,4 @@
-# EasyShell MQTT v5 本地测试 Broker 镜像
+# EasyShell MQTT（v3.1 / 3.1.1 / v5.0）本地测试 Broker 镜像
 # 将配置、账号与自签测试证书直接打入镜像，避免 Windows Docker Desktop 绑定挂载目录不可用的问题
 FROM eclipse-mosquitto:2
 

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.driver.DriverVersionCheck;
-import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -25,7 +25,7 @@ public class MqttV5ExternalDriverDeclarationTest {
     private static final String MQTTV5_VERSION = "1.2.5";
 
     @Test
-    public void mqttv5DriverIsDeclared() {
+    public void mqttDriverIsDeclared() {
         DriverPackage driver = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mqttv5");
         Assert.assertNotNull("missing mqttv5 driver declaration in drivers.json", driver);
         Assert.assertEquals("mqttv5", driver.getId());
@@ -39,22 +39,22 @@ public class MqttV5ExternalDriverDeclarationTest {
     }
 
     @Test
-    public void mqttv5AnchorIsOnBuildClasspath() {
+    public void mqttAnchorIsOnBuildClasspath() {
         Assert.assertTrue("mqttv5 anchor class missing from build classpath",
                 ShellProtocolDriverGuard.classpathAvailable("mqttv5"));
     }
 
     @Test
-    public void mqttv5ConnectTypeResolvesDriver() {
-        Assert.assertEquals("mqttv5", ShellProtocolDriverRegistry.protocolOf(ShellPrototype.MQTTV5));
-        DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(ShellPrototype.MQTTV5);
+    public void mqttConnectTypeResolvesDriver() {
+        Assert.assertEquals("mqttv5", ShellMqttProtocolVersion.V5.getDriverProtocol());
+        DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(ShellMqttProtocolVersion.V5.getDriverProtocol());
         Assert.assertNotNull("mqttv5 guard cannot resolve mqttv5 driver", check);
         Assert.assertEquals("mqttv5", check.driverId());
         Assert.assertTrue(check.protocols().contains("mqttv5"));
     }
 
     @Test
-    public void mqttv5RequiresInstalledDriverWhenStrict() throws Exception {
+    public void mqttRequiresInstalledDriverWhenStrict() throws Exception {
         Path emptyDriversDir = Files.createTempDirectory("easyshell-mqttv5-guard");
         String previous = System.getProperty("easyshell.driver.strict");
         try {

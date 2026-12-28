@@ -707,13 +707,13 @@
                                     </graphic>
                                 </FXRadioButton>
                                 <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
-                                               userData="mqttv5" onMouseClicked="#onCardClicked">
+                                               userData="mqtt" onMouseClicked="#onCardClicked">
                                     <graphic>
                                         <FXVBox spacing="5" alignment="CENTER_LEFT">
                                             <FXStackPane styleClass="connect-card-icon">
                                                 <MqttSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
-                                            <FXLabel text="MQTT v5" styleClass="connect-card-name"/>
+                                            <FXLabel text="MQTT" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.other" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

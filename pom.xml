@@ -40,6 +40,8 @@
         <valkey.version>5.5.0</valkey.version>
         <!-- etcd v3 客户端（etcdv3 协议驱动）：取 Maven 中央仓库最新版本 -->
         <etcdv3.version>0.8.8</etcdv3.version>
+        <!-- MQTT v3 客户端（mqttv3 协议驱动）：Eclipse Paho MQTTv3，支持 MQTT 3.1/3.1.1 -->
+        <mqttv3.version>1.2.5</mqttv3.version>
         <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，单 jar 自包含零运行时依赖 -->
         <mqttv5.version>1.2.5</mqttv5.version>
         <!-- netty 统一版本：jetcd 0.8.8 的 grpc-netty 1.84.0 依赖 netty 4.2.x（netty-codec-http2/netty-codec-base 4.2.16）；
@@ -585,6 +587,13 @@
             <groupId>io.etcd</groupId>
             <artifactId>jetcd-core</artifactId>
             <version>${etcdv3.version}</version>
+        </dependency>
+
+        <!-- MQTT v3 客户端（mqttv3 协议驱动）：Eclipse Paho MQTTv3，开发态随构建类路径，发行包由 excludes 剪掉 -->
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+            <version>${mqttv3.version}</version>
         </dependency>
 
         <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，开发态随构建类路径，发行包由 excludes 剪掉 -->
@@ -1386,6 +1395,11 @@
                         <exclude>
                             <groupId>dev.failsafe</groupId>
                             <artifactId>failsafe</artifactId>
+                        </exclude>
+                        <!-- MQTT v3 驱动（Paho MQTTv3）：由驱动包按 mqttv3 清单声明安装 -->
+                        <exclude>
+                            <groupId>org.eclipse.paho</groupId>
+                            <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
                         </exclude>
                         <!-- MQTT v5 驱动（Paho MQTTv5）：由驱动包按 mqttv5 清单声明安装 -->
                         <exclude>

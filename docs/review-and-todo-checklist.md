@@ -108,10 +108,16 @@
 - [x] `easyshell` `mvn -o -q -DskipTests test-compile` 成功。
 - [x] 相关定向测试通过：`NewRecordDefaultValueTest`、`JdbcRecordDefaultTest`、`ShellServerExecTest`、`ShellDriverVersionRefreshTest`、`ShellDriverFxmlTest`、`ShellAccessArchitectureTest`、`SqlServerDataScopeTest`、`SMBTest#test1` 共 52 项全部通过。
 
-## 三、后续计划（待开始）
+### 2.9 MQTT v3 接入与统一协议类型验证（2026-12-28）
 
-- [ ] 扩大 Docker / 本地真实环境回归覆盖：etcdv3、MQTT v5、Zookeeper、DB2、Oracle、PostgreSQL、Kingbase、openGauss、DuckDB 等。
-- [ ] 整理可重复执行的回归命令清单与测试结果记录。
-- [ ] 评估 EtcdV2、早期 MQTT 协议版本的接入。
-- [ ] 评估文件监听/自动刷新功能缺口及剩余文案国际化范围。
-- [ ] 将审查例外与质量检查规则补充到 `AGENTS.md` / 项目文档。
+- [x] `ShellPrototype` 统一为 `MQTT = "Mqtt"`，移除 `MQTTV5` 与 `isMqttV5Type`，公共 MQTT 分支统一使用 `isMqttType()`。
+- [x] MQTT 子版本通过 `ShellConnect` extras 的 `mqttProtocolVersion` 保存 `5.0`、`3.1.1`、`3.1`，新增和编辑页共用 MQTT 页面并支持切换子版本。
+- [x] MQTT v3 客户端与 Paho MQTTv3 驱动声明（`mqttv3` 1.2.5）已接入，公共 DTO、工具和页面下沉到 `mqtt` 包，V3 实现位于 `mqttv3`，V5 实现保留在 `mqttv5`。
+- [x] 定向单测、UI、驱动声明测试及 Docker 真实回归通过：MQTT v3 协议矩阵 18/18 PASS、MQTT v5 协议矩阵 20/20 PASS、V5 客户端集成测试通过。
+## 三、后续计划
+
+- [ ] 扩大 Docker / 本地真实环境回归覆盖：etcdv3、MQTT v5、Zookeeper、DB2、Oracle、PostgreSQL、Kingbase、openGauss、DuckDB 等。（NoSQL 主力矩阵、SQL Server/PostgreSQL/MySQL/MariaDB/GreatSQL/PolarDB/openGauss/Kingbase 等已覆盖；Oracle、DB2 容器当前未运行，最近一次 JDBC 矩阵因此失败，其余专项矩阵仍按需补跑）
+- [x] 整理可重复执行的回归命令清单与测试结果记录，见 [regression-runbook.md](regression-runbook.md)。
+- [x] 评估 EtcdV2、早期 MQTT 协议版本的接入。（EtcdV2 已完成驱动互斥、实际使用面与工作量评估，结论暂不接入；MQTT 3.1/3.1.1 已接入，与 MQTT v5 统一为 MQTT 协议类型并通过 extras 子版本区分）
+- [x] 评估文件监听/自动刷新功能缺口及剩余文案国际化范围，见 [file-watch-i18n-assessment.md](file-watch-i18n-assessment.md)。
+- [x] 将审查例外与质量检查规则补充到 `AGENTS.md` / 项目文档，见仓库根目录 `AGENTS.md` 的“审查例外与质量门禁”。

@@ -86,8 +86,9 @@ import cn.oyzh.easyshell.controller.connect.vnc.ShellUpdateVNCConnectController;
 //import cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController;
 import cn.oyzh.easyshell.controller.connect.etcdv3.ShellAddEtcdV3ConnectController;
 import cn.oyzh.easyshell.controller.connect.etcdv3.ShellUpdateEtcdV3ConnectController;
-import cn.oyzh.easyshell.controller.connect.mqttv5.ShellAddMqttV5ConnectController;
-import cn.oyzh.easyshell.controller.connect.mqttv5.ShellUpdateMqttV5ConnectController;
+import cn.oyzh.easyshell.controller.connect.mqtt.ShellAddMqttConnectController;
+import cn.oyzh.easyshell.controller.connect.mqtt.ShellUpdateMqttConnectController;
+import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.controller.connect.zk.ShellAddZKConnectController;
 import cn.oyzh.easyshell.controller.connect.zk.ShellUpdateZKConnectController;
 import cn.oyzh.easyshell.controller.data.ShellDataExportController;
@@ -470,13 +471,13 @@ public class ShellViewFactory {
     }
 
     /**
-     * 新增MQTT v5连接
+     * 新增MQTT连接
      *
      * @param group 分组
      */
-    public static void addMqttV5Connect(ShellGroup group) {
+    public static void addMqttConnect(ShellGroup group) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellAddMqttV5ConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellAddMqttConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1141,13 +1142,13 @@ public class ShellViewFactory {
     }
 
     /**
-     * 修改MQTT v5连接
+     * 修改MQTT连接
      *
      * @param connect 连接
      */
-    public static void updateMqttV5Connect(ShellConnect connect) {
+    public static void updateMqttConnect(ShellConnect connect) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellUpdateMqttV5ConnectController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateMqttConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

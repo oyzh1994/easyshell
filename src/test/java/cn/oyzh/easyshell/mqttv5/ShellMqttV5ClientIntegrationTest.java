@@ -1,14 +1,15 @@
 package cn.oyzh.easyshell.mqttv5;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5BrokerInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5ClientListener;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5PublishRequest;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5SessionInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5UserProperty;
+import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttBrokerInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttClientListener;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttMessage;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttPublishRequest;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttSessionInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttSubscription;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttTopicInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttUserProperty;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -85,7 +86,7 @@ public class ShellMqttV5ClientIntegrationTest {
 
     private static ShellConnect connect(String hostPort, boolean ssl, String user, String password, boolean readonly) {
         ShellConnect connect = new ShellConnect();
-        connect.setType("Mqttv5");
+        ShellMqttProtocolVersion.V5.storeTo(connect);
         connect.setName("it-mqttv5");
         connect.setHost(hostPort);
         connect.setUser(user);
@@ -107,8 +108,8 @@ public class ShellMqttV5ClientIntegrationTest {
         return "qa/mqttv5-it/" + UUID.randomUUID().toString().substring(0, 8) + "/" + suffix;
     }
 
-    private static ShellMqttV5PublishRequest publishRequest(String topic, String payload, int qos) {
-        ShellMqttV5PublishRequest request = new ShellMqttV5PublishRequest();
+    private static ShellMqttPublishRequest publishRequest(String topic, String payload, int qos) {
+        ShellMqttPublishRequest request = new ShellMqttPublishRequest();
         request.setTopic(topic);
         request.setPayloadText(payload);
         request.setQos(qos);
@@ -131,9 +132,9 @@ public class ShellMqttV5ClientIntegrationTest {
         return condition.getAsBoolean();
     }
 
-    private static List<ShellMqttV5Message> inbound(ShellMqttV5Client client, String topic) {
-        List<ShellMqttV5Message> result = new ArrayList<>();
-        for (ShellMqttV5Message message : client.getTopicMessages(topic)) {
+    private static List<ShellMqttMessage> inbound(ShellMqttV5Client client, String topic) {
+        List<ShellMqttMessage> result = new ArrayList<>();
+        for (ShellMqttMessage message : client.getTopicMessages(topic)) {
             if (!message.isOutbound()) {
                 result.add(message);
             }
@@ -148,7 +149,7 @@ public class ShellMqttV5ClientIntegrationTest {
         try {
             assertTrue(client.isConnected());
             assertEquals("tcp://" + host, client.getEndpoint());
-            ShellMqttV5SessionInfo session = client.getSessionInfo();
+            ShellMqttSessionInfo session = client.getSessionInfo();
             assertNotNull(session);
             assertEquals("5.0", session.getProtocolVersion());
             assertEquals("tcp://" + host, session.getServerUri());
@@ -158,16 +159,16 @@ public class ShellMqttV5ClientIntegrationTest {
             assertTrue("CONNACK 应协商 Receive Maximum", session.getReceiveMaximum() != null && session.getReceiveMaximum() > 0);
             assertTrue("CONNACK 应协商 Topic Alias Maximum", session.getTopicAliasMaximum() != null);
             // 等待 $SYS 指标刷新（broker sys_interval 2 秒）
-            ShellMqttV5BrokerInfo broker = client.getBrokerInfo();
+            ShellMqttBrokerInfo broker = client.getBrokerInfo();
             assertTrue("应收到 $SYS 版本", await(10000, () -> broker.getVersion() != null && !broker.getVersion().isEmpty()));
             assertTrue(broker.getName().toLowerCase().contains("mosquitto"));
             assertTrue("应收到在线客户端数", await(10000, () -> broker.getClientsConnected() != null && broker.getClientsConnected() >= 1));
             assertTrue("应收到已发送字节数", await(10000, () -> broker.getBytesSent() != null && broker.getBytesSent() > 0));
             assertTrue("应收到运行时间", await(10000, () -> broker.getUptime() != null && !broker.getUptime().isEmpty()));
             AtomicInteger notified = new AtomicInteger();
-            ShellMqttV5ClientListener listener = new ShellMqttV5ClientListener() {
+            ShellMqttClientListener listener = new ShellMqttClientListener() {
                 @Override
-                public void onBrokerInfoChanged(ShellMqttV5BrokerInfo info) {
+                public void onBrokerInfoChanged(ShellMqttBrokerInfo info) {
                     notified.incrementAndGet();
                 }
             };
@@ -186,22 +187,22 @@ public class ShellMqttV5ClientIntegrationTest {
         ShellMqttV5Client client = open(host, false, "", "");
         String base = topic("qos");
         try {
-            ShellMqttV5Subscription subscription = new ShellMqttV5Subscription();
+            ShellMqttSubscription subscription = new ShellMqttSubscription();
             subscription.setTopicFilter(base + "/#");
             subscription.setQos(2);
-            ShellMqttV5Subscription result = client.subscribe(subscription);
+            ShellMqttSubscription result = client.subscribe(subscription);
             assertTrue(result.isActive());
             assertEquals(2, result.getGrantedQos());
             assertNotNull(client.getSubscription(base + "/#"));
 
             for (int qos = 0; qos <= 2; qos++) {
                 String t = base + "/" + qos;
-                ShellMqttV5Message out = client.publish(publishRequest(t, "payload-" + qos, qos));
+                ShellMqttMessage out = client.publish(publishRequest(t, "payload-" + qos, qos));
                 assertEquals(qos, out.getQos());
                 assertTrue(out.isOutbound());
-                assertEquals("RX", new ShellMqttV5Message().getDirectionText());
+                assertEquals("RX", new ShellMqttMessage().getDirectionText());
                 assertTrue("QoS " + qos + " 消息应收到", await(8000, () -> !inbound(client, t).isEmpty()));
-                ShellMqttV5Message in = inbound(client, t).get(0);
+                ShellMqttMessage in = inbound(client, t).get(0);
                 assertEquals("payload-" + qos, in.payloadText());
                 assertEquals(qos, in.getQos());
                 assertFalse(in.isOutbound());
@@ -211,7 +212,7 @@ public class ShellMqttV5ClientIntegrationTest {
             assertEquals(3, client.getPublishedCount());
             assertTrue(client.getReceivedCount() >= 3);
             assertTrue(client.getSubscriptions().stream().anyMatch(s -> base.concat("/#").equals(s.getTopicFilter())));
-            ShellMqttV5Subscription received = client.getSubscription(base + "/#");
+            ShellMqttSubscription received = client.getSubscription(base + "/#");
             assertNotNull(received);
             assertTrue("订阅统计消息数应 >= 3: " + received.getMessageCount(), received.getMessageCount() >= 3);
             assertNotNull(received.getLastTimeText());
@@ -220,7 +221,7 @@ public class ShellMqttV5ClientIntegrationTest {
             assertNotNull(client.getTopicInfo(base + "/1"));
             assertTrue(client.getTopics().contains(base + "/1"));
             assertFalse("通配符订阅下的具体主题不应显示已订阅", client.getTopicInfo(base + "/1").isSubscribed());
-            ShellMqttV5Subscription exact = new ShellMqttV5Subscription();
+            ShellMqttSubscription exact = new ShellMqttSubscription();
             exact.setTopicFilter(base + "/exact");
             exact.setQos(0);
             client.subscribe(exact);
@@ -250,7 +251,7 @@ public class ShellMqttV5ClientIntegrationTest {
         ShellMqttV5Client client = open(host, false, "", "");
         String t = topic("props");
         try {
-            ShellMqttV5Subscription subscription = new ShellMqttV5Subscription();
+            ShellMqttSubscription subscription = new ShellMqttSubscription();
             subscription.setTopicFilter(t);
             subscription.setQos(1);
             subscription.setSubscriptionIdentifier(77);
@@ -259,21 +260,21 @@ public class ShellMqttV5ClientIntegrationTest {
             subscription.setNoLocal(false);
             client.subscribe(subscription);
             assertEquals(Integer.valueOf(77), subscription.getSubscriptionIdentifier());
-            assertEquals(ShellI18nHelper.mqttv5RetainHandlingDoNotSend(), subscription.getRetainHandlingText());
+            assertEquals(ShellI18nHelper.mqttRetainHandlingDoNotSend(), subscription.getRetainHandlingText());
             assertFalse(subscription.getQosText().isEmpty());
             assertEquals("ON", subscription.getStateText());
             assertEquals("77", subscription.getSubscriptionIdText());
 
-            ShellMqttV5PublishRequest request = publishRequest(t, "{\"ok\":true}", 1);
+            ShellMqttPublishRequest request = publishRequest(t, "{\"ok\":true}", 1);
             request.setPayloadFormat(1);
             request.setContentType("application/json");
             request.setResponseTopic(t + "/reply");
             request.setCorrelationData("corr-1".getBytes(StandardCharsets.UTF_8));
             request.setMessageExpiryInterval(60L);
-            request.setUserProperties(Arrays.asList(new ShellMqttV5UserProperty("trace", "abc"), new ShellMqttV5UserProperty("lang", "zh")));
+            request.setUserProperties(Arrays.asList(new ShellMqttUserProperty("trace", "abc"), new ShellMqttUserProperty("lang", "zh")));
             client.publish(request);
             assertTrue("应收到带 v5 属性的消息", await(8000, () -> !inbound(client, t).isEmpty()));
-            ShellMqttV5Message in = inbound(client, t).get(0);
+            ShellMqttMessage in = inbound(client, t).get(0);
             assertEquals("{\"ok\":true}", in.payloadText());
             assertEquals(1, in.getPayloadFormat());
             assertEquals("application/json", in.getContentType());
@@ -285,8 +286,8 @@ public class ShellMqttV5ClientIntegrationTest {
             assertTrue("应收到订阅标识符: " + in.getSubscriptionIdentifiers(),
                     in.getSubscriptionIdentifiers() != null && in.getSubscriptionIdentifiers().contains(77));
             assertEquals(2, in.getUserProperties().size());
-            assertTrue(in.getUserProperties().contains(new ShellMqttV5UserProperty("trace", "abc")));
-            assertTrue(in.getUserProperties().contains(new ShellMqttV5UserProperty("lang", "zh")));
+            assertTrue(in.getUserProperties().contains(new ShellMqttUserProperty("trace", "abc")));
+            assertTrue(in.getUserProperties().contains(new ShellMqttUserProperty("lang", "zh")));
             assertTrue(in.hasProperties());
             assertTrue(in.getPropertiesText().contains("Content Type: application/json"));
             assertTrue(ShellMqttV5Client.userPropertiesText(in).contains("trace=abc"));
@@ -302,17 +303,17 @@ public class ShellMqttV5ClientIntegrationTest {
         ShellMqttV5Client subscriber = open(host, false, "", "");
         String t = topic("retained");
         try {
-            ShellMqttV5PublishRequest request = publishRequest(t, "retained-value", 1);
+            ShellMqttPublishRequest request = publishRequest(t, "retained-value", 1);
             request.setRetained(true);
             publisher.publish(request);
             assertTrue(publisher.isRetained(t));
-            ShellMqttV5Subscription subscription = new ShellMqttV5Subscription();
+            ShellMqttSubscription subscription = new ShellMqttSubscription();
             subscription.setTopicFilter(t);
             subscription.setQos(1);
             subscription.setRetainHandling(ShellMqttV5Util.RETAIN_HANDLING_SEND);
             subscriber.subscribe(subscription);
             assertTrue("新订阅应收到保留消息", await(8000, () -> !inbound(subscriber, t).isEmpty()));
-            ShellMqttV5Message retained = inbound(subscriber, t).get(0);
+            ShellMqttMessage retained = inbound(subscriber, t).get(0);
             assertEquals("retained-value", retained.payloadText());
             assertTrue(retained.isRetained());
             assertEquals("RETAIN", retained.getRetainedText());
@@ -321,7 +322,7 @@ public class ShellMqttV5ClientIntegrationTest {
             assertFalse(publisher.isRetained(t));
             ShellMqttV5Client late = open(host, false, "", "");
             try {
-                ShellMqttV5Subscription lateSub = new ShellMqttV5Subscription();
+                ShellMqttSubscription lateSub = new ShellMqttSubscription();
                 lateSub.setTopicFilter(t);
                 lateSub.setQos(0);
                 lateSub.setRetainHandling(ShellMqttV5Util.RETAIN_HANDLING_SEND);
@@ -332,10 +333,10 @@ public class ShellMqttV5ClientIntegrationTest {
             }
             // retainHandling=2 不发送保留消息
             String t2 = topic("retained-nosend");
-            ShellMqttV5PublishRequest request2 = publishRequest(t2, "keep2", 0);
+            ShellMqttPublishRequest request2 = publishRequest(t2, "keep2", 0);
             request2.setRetained(true);
             publisher.publish(request2);
-            ShellMqttV5Subscription noSend = new ShellMqttV5Subscription();
+            ShellMqttSubscription noSend = new ShellMqttSubscription();
             noSend.setTopicFilter(t2);
             noSend.setRetainHandling(ShellMqttV5Util.RETAIN_HANDLING_DO_NOT_SEND);
             subscriber.subscribe(noSend);
@@ -354,7 +355,7 @@ public class ShellMqttV5ClientIntegrationTest {
         ShellMqttV5Client clientB = open(host, false, "", "");
         String t = topic("nolocal");
         try {
-            ShellMqttV5Subscription noLocal = new ShellMqttV5Subscription();
+            ShellMqttSubscription noLocal = new ShellMqttSubscription();
             noLocal.setTopicFilter(t);
             noLocal.setQos(1);
             noLocal.setNoLocal(true);
@@ -377,7 +378,7 @@ public class ShellMqttV5ClientIntegrationTest {
         try {
             String filter = "$share/qa-group/" + shared;
             for (ShellMqttV5Client worker : Arrays.asList(worker1, worker2)) {
-                ShellMqttV5Subscription sub = new ShellMqttV5Subscription();
+                ShellMqttSubscription sub = new ShellMqttSubscription();
                 sub.setTopicFilter(filter);
                 sub.setQos(1);
                 worker.subscribe(sub);
@@ -415,7 +416,7 @@ public class ShellMqttV5ClientIntegrationTest {
             assertEquals(clientId, client1.getSessionInfo().getClientId());
             assertFalse(client1.getSessionInfo().isSessionPresent());
             assertEquals(120L, client1.getSessionInfo().getSessionExpiryInterval());
-            ShellMqttV5Subscription sub = new ShellMqttV5Subscription();
+            ShellMqttSubscription sub = new ShellMqttSubscription();
             sub.setTopicFilter(t);
             sub.setQos(1);
             client1.subscribe(sub);
@@ -455,7 +456,7 @@ public class ShellMqttV5ClientIntegrationTest {
         ShellMqttV5Client watcher = open(host, false, "", "");
         String willTopic = topic("will");
         try {
-            ShellMqttV5Subscription sub = new ShellMqttV5Subscription();
+            ShellMqttSubscription sub = new ShellMqttSubscription();
             sub.setTopicFilter(willTopic);
             sub.setQos(1);
             watcher.subscribe(sub);
@@ -475,7 +476,7 @@ public class ShellMqttV5ClientIntegrationTest {
             // 强制断开且不发送 DISCONNECT 报文，Broker 应发布遗嘱消息
             raw.disconnectForcibly(0, 100, false);
             assertTrue("异常断开应触发遗嘱消息", await(8000, () -> !inbound(watcher, willTopic).isEmpty()));
-            ShellMqttV5Message message = inbound(watcher, willTopic).get(0);
+            ShellMqttMessage message = inbound(watcher, willTopic).get(0);
             assertEquals("offline", message.payloadText());
             assertEquals(1, message.getQos());
             raw.close();
@@ -492,7 +493,7 @@ public class ShellMqttV5ClientIntegrationTest {
             assertTrue(auth.isConnected());
             assertEquals("tcp://" + authHost, auth.getEndpoint());
             String t = topic("auth");
-            ShellMqttV5Subscription sub = new ShellMqttV5Subscription();
+            ShellMqttSubscription sub = new ShellMqttSubscription();
             sub.setTopicFilter(t);
             auth.subscribe(sub);
             auth.publish(publishRequest(t, "secret", 1));
@@ -521,7 +522,7 @@ public class ShellMqttV5ClientIntegrationTest {
             assertTrue(tls.isConnected());
             assertEquals("ssl://" + tlsHost, tls.getEndpoint());
             String t = topic("tls");
-            ShellMqttV5Subscription sub = new ShellMqttV5Subscription();
+            ShellMqttSubscription sub = new ShellMqttSubscription();
             sub.setTopicFilter(t);
             sub.setQos(1);
             tls.subscribe(sub);
@@ -554,7 +555,7 @@ public class ShellMqttV5ClientIntegrationTest {
             } catch (ShellReadonlyOperationException expected) {
                 // 预期异常
             }
-            ShellMqttV5Subscription sub = new ShellMqttV5Subscription();
+            ShellMqttSubscription sub = new ShellMqttSubscription();
             sub.setTopicFilter(t);
             reader.subscribe(sub);
             writer.publish(publishRequest(t, "from-writer", 0));
@@ -582,7 +583,7 @@ public class ShellMqttV5ClientIntegrationTest {
                 // 预期异常
             }
             try {
-                ShellMqttV5Subscription invalid = new ShellMqttV5Subscription();
+                ShellMqttSubscription invalid = new ShellMqttSubscription();
                 invalid.setTopicFilter("bad/#/filter");
                 writer.subscribe(invalid);
                 fail("非法过滤器应被拒绝");
@@ -590,7 +591,7 @@ public class ShellMqttV5ClientIntegrationTest {
                 // 预期异常
             }
             try {
-                ShellMqttV5Subscription invalid = new ShellMqttV5Subscription();
+                ShellMqttSubscription invalid = new ShellMqttSubscription();
                 invalid.setTopicFilter(t + "/x");
                 invalid.setSubscriptionIdentifier(0);
                 writer.subscribe(invalid);
@@ -604,8 +605,8 @@ public class ShellMqttV5ClientIntegrationTest {
         }
     }
 
-    private static boolean hasPacket(List<ShellMqttV5Message> messages, String packetType, boolean outbound) {
-        for (ShellMqttV5Message message : messages) {
+    private static boolean hasPacket(List<ShellMqttMessage> messages, String packetType, boolean outbound) {
+        for (ShellMqttMessage message : messages) {
             if (packetType.equals(message.getPacketType()) && message.isOutbound() == outbound) {
                 return true;
             }
@@ -619,46 +620,46 @@ public class ShellMqttV5ClientIntegrationTest {
         ShellMqttV5Client client = open(host, false, "", "");
         String base = topic("ctrl");
         try {
-            List<ShellMqttV5Message> messages = client.getMessages();
-            assertTrue("连接后应记录 CONNECT 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_CONNECT, true));
-            assertTrue("连接后应记录 CONNACK 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_CONNACK, false));
+            List<ShellMqttMessage> messages = client.getMessages();
+            assertTrue("连接后应记录 CONNECT 报文", hasPacket(messages, ShellMqttMessage.PACKET_TYPE_CONNECT, true));
+            assertTrue("连接后应记录 CONNACK 报文", hasPacket(messages, ShellMqttMessage.PACKET_TYPE_CONNACK, false));
 
-            ShellMqttV5Subscription subscription = new ShellMqttV5Subscription();
+            ShellMqttSubscription subscription = new ShellMqttSubscription();
             subscription.setTopicFilter(base + "/#");
             subscription.setQos(2);
             client.subscribe(subscription);
             messages = client.getMessages();
-            assertTrue("订阅后应记录 SUBSCRIBE 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_SUBSCRIBE, true));
-            assertTrue("订阅后应记录 SUBACK 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_SUBACK, false));
+            assertTrue("订阅后应记录 SUBSCRIBE 报文", hasPacket(messages, ShellMqttMessage.PACKET_TYPE_SUBSCRIBE, true));
+            assertTrue("订阅后应记录 SUBACK 报文", hasPacket(messages, ShellMqttMessage.PACKET_TYPE_SUBACK, false));
             assertTrue("订阅确认报文不应进入主题统计", client.getTopicMessages(base + "/#").isEmpty());
             assertFalse("订阅确认报文不应进入主题列表", client.getTopics().contains(base + "/#"));
 
             client.publish(publishRequest(base + "/1", "q1", 1));
             assertTrue("QoS 1 消息应收到", await(8000, () -> !inbound(client, base + "/1").isEmpty()));
             assertTrue("QoS 1 往返应记录 PUBACK 报文",
-                    await(3000, () -> hasPacket(client.getMessages(), ShellMqttV5Message.PACKET_TYPE_PUBACK, false)
-                            && hasPacket(client.getMessages(), ShellMqttV5Message.PACKET_TYPE_PUBACK, true)));
+                    await(3000, () -> hasPacket(client.getMessages(), ShellMqttMessage.PACKET_TYPE_PUBACK, false)
+                            && hasPacket(client.getMessages(), ShellMqttMessage.PACKET_TYPE_PUBACK, true)));
 
             client.publish(publishRequest(base + "/2", "q2", 2));
             assertTrue("QoS 2 消息应收到", await(8000, () -> !inbound(client, base + "/2").isEmpty()));
             assertTrue("QoS 2 往返应记录 PUBREC/PUBREL/PUBCOMP 报文", await(3000, () -> {
-                List<ShellMqttV5Message> all = client.getMessages();
-                return hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREC, false)
-                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREC, true)
-                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREL, true)
-                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBREL, false)
-                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBCOMP, false)
-                        && hasPacket(all, ShellMqttV5Message.PACKET_TYPE_PUBCOMP, true);
+                List<ShellMqttMessage> all = client.getMessages();
+                return hasPacket(all, ShellMqttMessage.PACKET_TYPE_PUBREC, false)
+                        && hasPacket(all, ShellMqttMessage.PACKET_TYPE_PUBREC, true)
+                        && hasPacket(all, ShellMqttMessage.PACKET_TYPE_PUBREL, true)
+                        && hasPacket(all, ShellMqttMessage.PACKET_TYPE_PUBREL, false)
+                        && hasPacket(all, ShellMqttMessage.PACKET_TYPE_PUBCOMP, false)
+                        && hasPacket(all, ShellMqttMessage.PACKET_TYPE_PUBCOMP, true);
             }));
 
             client.unsubscribe(base + "/#");
             messages = client.getMessages();
-            assertTrue("取消订阅后应记录 UNSUBSCRIBE 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_UNSUBSCRIBE, true));
-            assertTrue("取消订阅后应记录 UNSUBACK 报文", hasPacket(messages, ShellMqttV5Message.PACKET_TYPE_UNSUBACK, false));
+            assertTrue("取消订阅后应记录 UNSUBSCRIBE 报文", hasPacket(messages, ShellMqttMessage.PACKET_TYPE_UNSUBSCRIBE, true));
+            assertTrue("取消订阅后应记录 UNSUBACK 报文", hasPacket(messages, ShellMqttMessage.PACKET_TYPE_UNSUBACK, false));
 
             client.close();
             assertTrue("断开连接后应记录 DISCONNECT 报文",
-                    hasPacket(client.getMessages(), ShellMqttV5Message.PACKET_TYPE_DISCONNECT, true));
+                    hasPacket(client.getMessages(), ShellMqttMessage.PACKET_TYPE_DISCONNECT, true));
         } finally {
             client.close();
         }
@@ -669,14 +670,14 @@ public class ShellMqttV5ClientIntegrationTest {
         Assume.assumeTrue("MQTT 匿名端点不可达: " + host, available);
         ShellMqttV5Client client = new ShellMqttV5Client(connect(host, false, "", "", false));
         List<String> events = new ArrayList<>();
-        client.addListener(new ShellMqttV5ClientListener() {
+        client.addListener(new ShellMqttClientListener() {
             @Override
             public void onConnected(boolean reconnect) {
                 events.add("connected:" + reconnect);
             }
 
             @Override
-            public void onSessionChanged(ShellMqttV5SessionInfo sessionInfo) {
+            public void onSessionChanged(ShellMqttSessionInfo sessionInfo) {
                 events.add("session");
             }
         });

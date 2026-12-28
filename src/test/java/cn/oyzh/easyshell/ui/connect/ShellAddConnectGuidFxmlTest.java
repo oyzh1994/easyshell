@@ -144,7 +144,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(45, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
-        // etcdv3 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT v5/HTTP 同组
+        // etcdv3 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT/HTTP 同组
         FXRadioButton other = category(root, "OTHER");
         runOnFx(other::fire);
         assertEquals(6, visibleCards(sectionBox).size());
@@ -176,7 +176,7 @@ public class ShellAddConnectGuidFxmlTest {
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
         List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcdv3", "ftp", "greatsql", "h2",
                         "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
-                        "mqttv5", "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
+                        "mqtt", "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",
                         "sftp", "smb", "sqlite", "sqlserver", "ssh", "telnet", "tidb", "valkey",
                         "vnc", "webdav", "wsl", "zookeeper")

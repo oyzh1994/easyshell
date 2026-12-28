@@ -1,16 +1,17 @@
 package cn.oyzh.easyshell.qa.nosql;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5BrokerInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Message;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5PublishRequest;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5SessionInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5Subscription;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5TopicInfo;
-import cn.oyzh.easyshell.dto.mqttv5.ShellMqttV5UserProperty;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttBrokerInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttMessage;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttPublishRequest;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttSessionInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttSubscription;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttTopicInfo;
+import cn.oyzh.easyshell.dto.mqtt.ShellMqttUserProperty;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Client;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Options;
 import cn.oyzh.easyshell.mqttv5.ShellMqttV5Util;
@@ -100,7 +101,7 @@ public class Mqttv5ProtocolMatrixTest {
 
     private static ShellConnect connect(String hostPort, boolean ssl, String user, String password, boolean readonly) {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.MQTTV5);
+        ShellMqttProtocolVersion.V5.storeTo(connect);
         connect.setName("qa-mqttv5");
         connect.setHost(hostPort);
         connect.setUser(user);
@@ -122,16 +123,16 @@ public class Mqttv5ProtocolMatrixTest {
         return "qa/mqttv5-matrix/" + NoSqlSupport.suffix() + "/" + suffix;
     }
 
-    private static ShellMqttV5PublishRequest request(String topic, String payload, int qos) {
-        ShellMqttV5PublishRequest request = new ShellMqttV5PublishRequest();
+    private static ShellMqttPublishRequest request(String topic, String payload, int qos) {
+        ShellMqttPublishRequest request = new ShellMqttPublishRequest();
         request.setTopic(topic);
         request.setPayloadText(payload);
         request.setQos(qos);
         return request;
     }
 
-    private static ShellMqttV5Subscription subscription(String filter, int qos) {
-        ShellMqttV5Subscription subscription = new ShellMqttV5Subscription();
+    private static ShellMqttSubscription subscription(String filter, int qos) {
+        ShellMqttSubscription subscription = new ShellMqttSubscription();
         subscription.setTopicFilter(filter);
         subscription.setQos(qos);
         return subscription;
@@ -153,9 +154,9 @@ public class Mqttv5ProtocolMatrixTest {
         return condition.getAsBoolean();
     }
 
-    private static List<ShellMqttV5Message> inbound(ShellMqttV5Client client, String topic) {
-        List<ShellMqttV5Message> result = new ArrayList<>();
-        for (ShellMqttV5Message message : client.getTopicMessages(topic)) {
+    private static List<ShellMqttMessage> inbound(ShellMqttV5Client client, String topic) {
+        List<ShellMqttMessage> result = new ArrayList<>();
+        for (ShellMqttMessage message : client.getTopicMessages(topic)) {
             if (!message.isOutbound()) {
                 result.add(message);
             }
@@ -174,7 +175,7 @@ public class Mqttv5ProtocolMatrixTest {
                 assertTrue(client.isConnected());
                 assertEquals("tcp://" + host, client.getEndpoint());
                 assertEquals("127.0.0.1", client.getEndpointHost());
-                ShellMqttV5SessionInfo session = client.getSessionInfo();
+                ShellMqttSessionInfo session = client.getSessionInfo();
                 assertNotNull(session);
                 assertEquals("5.0", session.getProtocolVersion());
                 assertEquals("tcp://" + host, session.getServerUri());
@@ -203,16 +204,16 @@ public class Mqttv5ProtocolMatrixTest {
         String t = topic("basic");
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "publish-subscribe", "订阅、发布、接收、取消订阅", () -> {
-                ShellMqttV5Subscription sub = client.subscribe(subscription(t, 1));
+                ShellMqttSubscription sub = client.subscribe(subscription(t, 1));
                 assertTrue(sub.isActive());
                 assertEquals(1, sub.getGrantedQos());
                 assertEquals("ON", sub.getStateText());
-                ShellMqttV5Message out = client.publish(request(t, "hello-mqtt5", 1));
+                ShellMqttMessage out = client.publish(request(t, "hello-mqtt5", 1));
                 assertTrue(out.isOutbound());
                 assertEquals("TX", out.getDirectionText());
                 assertEquals("QoS 1", out.getQosText());
                 assertTrue(await(8000, () -> !inbound(client, t).isEmpty()));
-                ShellMqttV5Message in = inbound(client, t).get(0);
+                ShellMqttMessage in = inbound(client, t).get(0);
                 assertEquals("hello-mqtt5", in.payloadText());
                 assertEquals(1, in.getQos());
                 assertFalse(in.isOutbound());
@@ -240,13 +241,13 @@ public class Mqttv5ProtocolMatrixTest {
         String base = topic("qos");
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "qos-0-1-2", "QoS 0/1/2 端到端收发", () -> {
-                ShellMqttV5Subscription sub = client.subscribe(subscription(base + "/#", 2));
+                ShellMqttSubscription sub = client.subscribe(subscription(base + "/#", 2));
                 assertEquals(2, sub.getGrantedQos());
                 for (int qos = 0; qos <= 2; qos++) {
                     String t = base + "/" + qos;
                     client.publish(request(t, "q" + qos, qos));
                     assertTrue("QoS " + qos + " 未收到消息", await(8000, () -> !inbound(client, t).isEmpty()));
-                    ShellMqttV5Message in = inbound(client, t).get(0);
+                    ShellMqttMessage in = inbound(client, t).get(0);
                     assertEquals("q" + qos, in.payloadText());
                     assertEquals(qos, in.getQos());
                 }
@@ -294,14 +295,14 @@ public class Mqttv5ProtocolMatrixTest {
         String t = topic("retained");
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "retained-lifecycle", "发布保留、回放保留、清除保留", () -> {
-                ShellMqttV5PublishRequest retained = request(t, "retained-value", 1);
+                ShellMqttPublishRequest retained = request(t, "retained-value", 1);
                 retained.setRetained(true);
                 publisher.publish(retained);
                 assertTrue(publisher.isRetained(t));
                 assertEquals("RETAIN", publisher.getLastMessage(t).getRetainedText());
                 subscriber.subscribe(subscription(t, 1));
                 assertTrue(await(8000, () -> !inbound(subscriber, t).isEmpty()));
-                ShellMqttV5Message message = inbound(subscriber, t).get(0);
+                ShellMqttMessage message = inbound(subscriber, t).get(0);
                 assertEquals("retained-value", message.payloadText());
                 assertTrue(message.isRetained());
                 publisher.clearRetained(t);
@@ -329,20 +330,20 @@ public class Mqttv5ProtocolMatrixTest {
         String t = topic("props");
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "v5-properties", "Payload Format/Content Type/Response Topic/Correlation Data/Expiry/User Properties/Subscription Identifier", () -> {
-                ShellMqttV5Subscription sub = subscription(t, 1);
+                ShellMqttSubscription sub = subscription(t, 1);
                 sub.setSubscriptionIdentifier(77);
                 client.subscribe(sub);
-                ShellMqttV5PublishRequest request = request(t, "{\"ok\":true}", 1);
+                ShellMqttPublishRequest request = request(t, "{\"ok\":true}", 1);
                 request.setPayloadFormat(1);
                 request.setContentType("application/json");
                 request.setResponseTopic(t + "/reply");
                 request.setCorrelationData("corr-1".getBytes(StandardCharsets.UTF_8));
                 request.setMessageExpiryInterval(60L);
-                request.setUserProperties(Arrays.asList(new ShellMqttV5UserProperty("trace", "abc"),
-                        new ShellMqttV5UserProperty("lang", "zh")));
+                request.setUserProperties(Arrays.asList(new ShellMqttUserProperty("trace", "abc"),
+                        new ShellMqttUserProperty("lang", "zh")));
                 client.publish(request);
                 assertTrue(await(8000, () -> !inbound(client, t).isEmpty()));
-                ShellMqttV5Message in = inbound(client, t).get(0);
+                ShellMqttMessage in = inbound(client, t).get(0);
                 assertEquals(1, in.getPayloadFormat());
                 assertEquals("application/json", in.getContentType());
                 assertEquals(t + "/reply", in.getResponseTopic());
@@ -351,7 +352,7 @@ public class Mqttv5ProtocolMatrixTest {
                 assertTrue(in.getMessageExpiryInterval() > 0 && in.getMessageExpiryInterval() <= 60);
                 assertTrue(in.getSubscriptionIdentifiers() != null && in.getSubscriptionIdentifiers().contains(77));
                 assertEquals(2, in.getUserProperties().size());
-                assertTrue(in.getUserProperties().contains(new ShellMqttV5UserProperty("trace", "abc")));
+                assertTrue(in.getUserProperties().contains(new ShellMqttUserProperty("trace", "abc")));
                 assertTrue(in.getPropertiesText().contains("Content Type: application/json"));
                 assertTrue(ShellMqttV5Client.userPropertiesText(in).contains("lang=zh"));
             });
@@ -372,31 +373,31 @@ public class Mqttv5ProtocolMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "subscription-options", "Subscription Identifier、Retain Handling、Retain As Published、重订阅与取消订阅", () -> {
                 publisher.publish(request(t2, "keep", 0));
-                ShellMqttV5PublishRequest retained = request(t2, "keep", 0);
+                ShellMqttPublishRequest retained = request(t2, "keep", 0);
                 retained.setRetained(true);
                 publisher.publish(retained);
                 publisher.clearRetained(t2);
                 publisher.publish(retained);
 
-                ShellMqttV5Subscription doNotSend = subscription(t2, 1);
+                ShellMqttSubscription doNotSend = subscription(t2, 1);
                 doNotSend.setRetainHandling(ShellMqttV5Util.RETAIN_HANDLING_DO_NOT_SEND);
                 doNotSend.setRetainAsPublished(true);
                 doNotSend.setNoLocal(true);
                 doNotSend.setSubscriptionIdentifier(123);
                 subscriber.subscribe(doNotSend);
-                assertEquals(ShellI18nHelper.mqttv5RetainHandlingDoNotSend(), doNotSend.getRetainHandlingText());
+                assertEquals(ShellI18nHelper.mqttRetainHandlingDoNotSend(), doNotSend.getRetainHandlingText());
                 assertEquals("ON", doNotSend.getRetainAsPublishedText());
                 assertEquals("ON", doNotSend.getNoLocalText());
                 assertEquals("123", doNotSend.getSubscriptionIdText());
                 assertFalse(await(600, () -> !inbound(subscriber, t2).isEmpty()));
                 // 重订阅改回立即发送保留消息
-                ShellMqttV5Subscription sendNow = subscription(t2, 1);
+                ShellMqttSubscription sendNow = subscription(t2, 1);
                 sendNow.setRetainHandling(ShellMqttV5Util.RETAIN_HANDLING_SEND);
                 subscriber.resubscribe(sendNow);
                 assertTrue("重订阅应收到保留消息", await(8000, () -> !inbound(subscriber, t2).isEmpty()));
                 assertTrue(inbound(subscriber, t2).get(0).isRetained());
 
-                ShellMqttV5Subscription normal = subscriber.subscribe(subscription(t, 1));
+                ShellMqttSubscription normal = subscriber.subscribe(subscription(t, 1));
                 assertTrue(normal.isActive());
                 publisher.publish(request(t, "opts", 1));
                 assertTrue(await(8000, () -> !inbound(subscriber, t).isEmpty()));
@@ -420,7 +421,7 @@ public class Mqttv5ProtocolMatrixTest {
         String t = topic("nolocal");
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "no-local", "No Local 阻止自身消息回发，第三方消息正常接收", () -> {
-                ShellMqttV5Subscription sub = subscription(t, 1);
+                ShellMqttSubscription sub = subscription(t, 1);
                 sub.setNoLocal(true);
                 clientA.subscribe(sub);
                 clientA.publish(request(t, "from-a", 1));
@@ -537,7 +538,7 @@ public class Mqttv5ProtocolMatrixTest {
                 raw.connect(options).waitForCompletion(5000);
                 raw.disconnectForcibly(0, 100, false);
                 assertTrue("应收到遗嘱消息", await(8000, () -> !inbound(watcher, t).isEmpty()));
-                ShellMqttV5Message message = inbound(watcher, t).get(0);
+                ShellMqttMessage message = inbound(watcher, t).get(0);
                 assertEquals("offline", message.payloadText());
                 assertEquals(1, message.getQos());
                 raw.close();
@@ -666,7 +667,7 @@ public class Mqttv5ProtocolMatrixTest {
         ShellMqttV5Client client = open(host, false, "", "");
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "broker-sys-monitor", "$SYS/# 指标采集与刷新", () -> {
-                ShellMqttV5BrokerInfo broker = client.getBrokerInfo();
+                ShellMqttBrokerInfo broker = client.getBrokerInfo();
                 assertTrue("应采集 $SYS 版本", await(10000, () -> broker.getVersion() != null && !broker.getVersion().isEmpty()));
                 assertTrue(broker.getName().toLowerCase().contains("mosquitto"));
                 assertTrue("应采集在线客户端数", await(10000, () -> broker.getClientsConnected() != null && broker.getClientsConnected() >= 1));
@@ -699,7 +700,7 @@ public class Mqttv5ProtocolMatrixTest {
                     client.publish(request(t, "history-" + i, 1));
                 }
                 assertTrue(await(8000, () -> inbound(client, t).size() == 3));
-                ShellMqttV5TopicInfo info = client.getTopicInfo(t);
+                ShellMqttTopicInfo info = client.getTopicInfo(t);
                 assertNotNull(info);
                 assertEquals(t, info.getTopic());
                 assertTrue("主题计数应包含发布与接收: " + info.getMessageCount(), info.getMessageCount() >= 6);
@@ -712,7 +713,7 @@ public class Mqttv5ProtocolMatrixTest {
                 assertEquals(client.getTopicMessageCount(t), info.getMessageCount());
                 assertTrue(client.getTopics().contains(t));
 
-                ShellMqttV5PublishRequest retained = request(t, "hist-retained", 1);
+                ShellMqttPublishRequest retained = request(t, "hist-retained", 1);
                 retained.setRetained(true);
                 client.publish(retained);
                 assertTrue(await(8000, () -> client.getTopicInfo(t).isRetained()));
@@ -754,13 +755,13 @@ public class Mqttv5ProtocolMatrixTest {
                 // 真实发送二进制负载并校验摘要预览
                 String binTopic = base + "/bin";
                 client.subscribe(subscription(binTopic, 1));
-                ShellMqttV5PublishRequest request = new ShellMqttV5PublishRequest();
+                ShellMqttPublishRequest request = new ShellMqttPublishRequest();
                 request.setTopic(binTopic);
                 request.setPayload(binary);
                 request.setQos(1);
                 client.publish(request);
                 assertTrue(await(8000, () -> !inbound(client, binTopic).isEmpty()));
-                ShellMqttV5Message in = inbound(client, binTopic).get(0);
+                ShellMqttMessage in = inbound(client, binTopic).get(0);
                 assertArrayEquals(binary, in.getPayload());
                 assertEquals("00 01 FF", in.getPayloadPreview());
                 assertEquals("3 B", in.getSizeText());
@@ -769,7 +770,7 @@ public class Mqttv5ProtocolMatrixTest {
                 client.subscribe(subscription(jsonTopic, 1));
                 client.publish(request(jsonTopic, "{\"k\":\"v\"}", 1));
                 assertTrue(await(8000, () -> !inbound(client, jsonTopic).isEmpty()));
-                ShellMqttV5Message jsonMsg = inbound(client, jsonTopic).get(0);
+                ShellMqttMessage jsonMsg = inbound(client, jsonTopic).get(0);
                 assertEquals(ShellMqttV5Util.FORMAT_JSON, ShellMqttV5Util.detectFormat(jsonMsg.getPayload()));
                 assertTrue(ShellMqttV5Util.formatPayload(jsonMsg.getPayload(), ShellMqttV5Util.FORMAT_JSON).contains("\n"));
             });
@@ -812,14 +813,14 @@ public class Mqttv5ProtocolMatrixTest {
                     assertTrue(expected.getMessage().contains("Invalid MQTT topic filter"));
                 }
                 try {
-                    ShellMqttV5Subscription sub = subscription(t, 3);
+                    ShellMqttSubscription sub = subscription(t, 3);
                     client.subscribe(sub);
                     fail("非法订阅 QoS 应被拒绝");
                 } catch (ShellException expected) {
                     assertTrue(expected.getMessage().contains("Invalid MQTT QoS"));
                 }
                 try {
-                    ShellMqttV5Subscription sub = subscription(t, 1);
+                    ShellMqttSubscription sub = subscription(t, 1);
                     sub.setRetainHandling(3);
                     client.subscribe(sub);
                     fail("非法 Retain Handling 应被拒绝");
@@ -827,14 +828,14 @@ public class Mqttv5ProtocolMatrixTest {
                     assertTrue(expected.getMessage().contains("retain handling"));
                 }
                 try {
-                    ShellMqttV5Subscription sub = subscription(t, 1);
+                    ShellMqttSubscription sub = subscription(t, 1);
                     sub.setSubscriptionIdentifier(0);
                     client.subscribe(sub);
                     fail("非法订阅标识符应被拒绝");
                 } catch (ShellException expected) {
                     assertTrue(expected.getMessage().contains("subscription identifier"));
                 }
-                ShellMqttV5PublishRequest badFormat = request(t, "x", 0);
+                ShellMqttPublishRequest badFormat = request(t, "x", 0);
                 badFormat.setPayloadFormat(9);
                 try {
                     client.publish(badFormat);

@@ -17,57 +17,57 @@ public final class ShellMqttV5Options {
     /**
      * 客户端ID扩展键
      */
-    public static final String EXTRA_CLIENT_ID = "mqttv5ClientId";
+    public static final String EXTRA_CLIENT_ID = "mqttClientId";
 
     /**
      * Clean Start扩展键
      */
-    public static final String EXTRA_CLEAN_START = "mqttv5CleanStart";
+    public static final String EXTRA_CLEAN_START = "mqttCleanStart";
 
     /**
      * 会话过期时间（秒）扩展键
      */
-    public static final String EXTRA_SESSION_EXPIRY = "mqttv5SessionExpiry";
+    public static final String EXTRA_SESSION_EXPIRY = "mqttSessionExpiry";
 
     /**
      * Keep Alive（秒）扩展键
      */
-    public static final String EXTRA_KEEP_ALIVE = "mqttv5KeepAlive";
+    public static final String EXTRA_KEEP_ALIVE = "mqttKeepAlive";
 
     /**
      * 自动重连扩展键
      */
-    public static final String EXTRA_AUTO_RECONNECT = "mqttv5AutoReconnect";
+    public static final String EXTRA_AUTO_RECONNECT = "mqttAutoReconnect";
 
     /**
      * 遗嘱消息启用扩展键
      */
-    public static final String EXTRA_WILL_ENABLED = "mqttv5WillEnabled";
+    public static final String EXTRA_WILL_ENABLED = "mqttWillEnabled";
 
     /**
      * 遗嘱主题扩展键
      */
-    public static final String EXTRA_WILL_TOPIC = "mqttv5WillTopic";
+    public static final String EXTRA_WILL_TOPIC = "mqttWillTopic";
 
     /**
      * 遗嘱负载扩展键
      */
-    public static final String EXTRA_WILL_PAYLOAD = "mqttv5WillPayload";
+    public static final String EXTRA_WILL_PAYLOAD = "mqttWillPayload";
 
     /**
      * 遗嘱QoS扩展键
      */
-    public static final String EXTRA_WILL_QOS = "mqttv5WillQos";
+    public static final String EXTRA_WILL_QOS = "mqttWillQos";
 
     /**
      * 遗嘱Retain扩展键
      */
-    public static final String EXTRA_WILL_RETAIN = "mqttv5WillRetain";
+    public static final String EXTRA_WILL_RETAIN = "mqttWillRetain";
 
     /**
      * 遗嘱延迟间隔（秒）扩展键
      */
-    public static final String EXTRA_WILL_DELAY = "mqttv5WillDelay";
+    public static final String EXTRA_WILL_DELAY = "mqttWillDelay";
 
     /**
      * 默认 Clean Start

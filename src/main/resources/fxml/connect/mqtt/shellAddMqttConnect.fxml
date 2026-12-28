@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane?>
+<?import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane?>
+<?import cn.oyzh.easyshell.fx.ShellOsTypeComboBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.button.TestButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.NumberTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.PasswordTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.PortTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.connect.mqtt.ShellAddMqttConnectController" realWidth="760"
+        realHeight="560">
+    <FXHeaderBar/>
+    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 90">
+        <FixedTab text="%base.base">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <InfoLabel text="%base.name">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <ClearableTextField fx:id="name" tipText="%base.nameTip" maxLen="30" require="true" realHeight="30"
+                                    flexWidth="100% - 180">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </ClearableTextField>
+                <InfoLabel text="%base.host">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <ClearableTextField fx:id="hostIp" tipText="%base.hostTip" require="true" realHeight="30"
+                                        flexWidth="60%" maxLen="1024">
+                        <HBox.margin>
+                            <Insets left="30" top="4"/>
+                        </HBox.margin>
+                    </ClearableTextField>
+                    <PortTextField require="true" flexWidth="40% - 190" fx:id="hostPort" realHeight="30" value="1883">
+                        <HBox.margin>
+                            <Insets left="10" top="4"/>
+                        </HBox.margin>
+                    </PortTextField>
+                </FXHBox>
+                <InfoLabel text="%base.userName">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <ClearableTextField fx:id="userName" tipText="%base.userNameTip" realHeight="30"
+                                    flexWidth="100% - 180" maxLen="1024">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </ClearableTextField>
+                <InfoLabel text="%base.password">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <PasswordTextField fx:id="password" tipText="%base.passwordTip" realHeight="30"
+                                   flexWidth="100% - 180">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </PasswordTextField>
+                <InfoLabel text="%base.options">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <FXCheckBox fx:id="readonlyMode" text="%base.readonlyMode">
+                        <HBox.margin>
+                            <Insets left="30" top="4"/>
+                        </HBox.margin>
+                    </FXCheckBox>
+                    <FXCheckBox fx:id="enableSSL" text="%base.enableSSL">
+                        <HBox.margin>
+                            <Insets left="20" top="4"/>
+                        </HBox.margin>
+                    </FXCheckBox>
+                </FXHBox>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.mqtt.tab.options">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <InfoLabel text="%shell.mqtt.protocolVersion">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXComboBox fx:id="protocolVersion" realHeight="30" flexWidth="100% - 180">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </FXComboBox>
+                <InfoLabel text="%shell.mqtt.clientId">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <ClearableTextField fx:id="clientId" tipText="%shell.mqtt.clientIdTip" realHeight="30"
+                                    flexWidth="100% - 180" maxLen="256">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </ClearableTextField>
+                <FXHBox alignment="CENTER_LEFT">
+                    <FXCheckBox fx:id="cleanStart" text="%shell.mqtt.cleanStart" selected="true">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </FXCheckBox>
+                    <FXCheckBox fx:id="autoReconnect" text="%shell.mqtt.autoReconnect">
+                        <VBox.margin>
+                            <Insets left="10" top="10"/>
+                        </VBox.margin>
+                    </FXCheckBox>
+                </FXHBox>
+                <InfoLabel fx:id="sessionExpiryLabel" text="%shell.mqtt.sessionExpiry">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox fx:id="sessionExpiryRow">
+                    <NumberTextField realHeight="30" flexWidth="100% - 180" min="0" max="2592000" fx:id="sessionExpiry"
+                                     tipText="%shell.mqtt.sessionExpiryTip" value="0" require="true">
+                        <HBox.margin>
+                            <Insets left="30" top="4"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%base.second">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
+                <InfoLabel text="%shell.mqtt.keepAlive">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <NumberTextField realHeight="30" flexWidth="100% - 180" min="5" max="3600" fx:id="keepAlive"
+                                     tipText="%shell.mqtt.keepAliveTip" value="60" require="true">
+                        <HBox.margin>
+                            <Insets left="30" top="4"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%base.second">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.mqtt.tab.will">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <FXCheckBox fx:id="willEnabled" text="%shell.mqtt.willEnabled">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </FXCheckBox>
+                <InfoLabel text="%shell.mqtt.willTopic">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <ClearableTextField fx:id="willTopic" tipText="%shell.mqtt.willTopicTip" realHeight="30"
+                                    flexWidth="100% - 180" maxLen="1024">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </ClearableTextField>
+                <InfoLabel text="%shell.mqtt.willPayload">
+                    <VBox.margin>
+                        <Insets left="30" top="8"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXTextArea fx:id="willPayload" realHeight="60" flexWidth="100% - 180" maxLen="4096">
+                    <VBox.margin>
+                        <Insets left="30" top="4"/>
+                    </VBox.margin>
+                </FXTextArea>
+                <FXHBox alignment="CENTER_LEFT">
+                    <HBox.margin>
+                        <Insets left="30" top="10"/>
+                    </HBox.margin>
+                    <InfoLabel text="%shell.mqtt.willQos"/>
+                    <FXComboBox fx:id="willQos" realHeight="30" realWidth="120">
+                        <HBox.margin>
+                            <Insets left="10"/>
+                        </HBox.margin>
+                    </FXComboBox>
+                    <FXCheckBox fx:id="willRetain" text="%shell.mqtt.willRetain">
+                        <HBox.margin>
+                            <Insets left="24"/>
+                        </HBox.margin>
+                    </FXCheckBox>
+                </FXHBox>
+                <InfoLabel fx:id="willDelayLabel" text="%shell.mqtt.willDelay">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox fx:id="willDelayRow">
+                    <NumberTextField realHeight="30" flexWidth="100% - 180" min="0" max="86400" fx:id="willDelay"
+                                     tipText="%shell.mqtt.willDelayTip" value="0">
+                        <HBox.margin>
+                            <Insets left="30" top="4"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%base.second">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%base.extra">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <InfoLabel text="%base.protocolType">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <ShellOsTypeComboBox fx:id="osType" prefWidth="200" prefHeight="30">
+                    <VBox.margin>
+                        <Insets left="30" top="5"/>
+                    </VBox.margin>
+                </ShellOsTypeComboBox>
+                <InfoLabel text="%base.executeTimeout">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <NumberTextField realHeight="30" flexWidth="100% - 180" min="3" max="30" fx:id="executeTimOut"
+                                     tipText="%shell.mqtt.executeTimeoutTip" value="5" require="true">
+                        <HBox.margin>
+                            <Insets left="30" top="5"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%base.second">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
+                <InfoLabel text="%base.connectTimeout">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXHBox>
+                    <NumberTextField realHeight="30" flexWidth="100% - 180" min="3" max="30" fx:id="connectTimeOut"
+                                     tipText="%shell.info.connectTimeoutTip" value="5" require="true">
+                        <HBox.margin>
+                            <Insets left="30" top="5"/>
+                        </HBox.margin>
+                    </NumberTextField>
+                    <FXLabel text="%base.second">
+                        <HBox.margin>
+                            <Insets left="10" top="9"/>
+                        </HBox.margin>
+                    </FXLabel>
+                </FXHBox>
+                <InfoLabel text="%base.remark">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <FXTextArea fx:id="remark" realHeight="60" flexWidth="100% - 180" tipText="%base.remarkTip"
+                            maxLen="100">
+                    <VBox.margin>
+                        <Insets left="30" top="5"/>
+                    </VBox.margin>
+                </FXTextArea>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%base.proxy" fx:id="proxyTab">
+            <ShellProxyProviderPane fx:id="proxyPane"/>
+        </FixedTab>
+        <FixedTab text="%base.jumpHosts">
+            <ShellJumpProviderPane fx:id="jumpPane"/>
+        </FixedTab>
+    </FXTabPane>
+    <FXHBox flexWidth="100%" realHeight="50">
+        <TestButton onAction="#testConnect">
+            <HBox.margin>
+                <Insets left="30" top="10"/>
+            </HBox.margin>
+        </TestButton>
+        <SubmitButton onAction="#add">
+            <HBox.margin>
+                <Insets left="15" top="10"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="10"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>
