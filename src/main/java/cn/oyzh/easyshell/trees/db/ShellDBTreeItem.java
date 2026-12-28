@@ -1,6 +1,13 @@
 package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.easyshell.access.object.AccessCheck;
+import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseCheck;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseColumn;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseForeignKey;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseIndex;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseTrigger;
 import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
 import cn.oyzh.easyshell.duckdb.object.DuckdbForeignKey;
@@ -1081,6 +1088,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
+            case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableOptions.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1105,6 +1113,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
+            case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableColumnExtra.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1129,6 +1138,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
             case DUCKDB -> new DuckdbTable();
+            case CLICKHOUSE -> new ClickhouseTable();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1153,6 +1163,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
             case DUCKDB -> new DuckdbColumn();
+            case CLICKHOUSE -> new ClickhouseColumn();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1177,6 +1188,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
             case DUCKDB -> new DuckdbIndex();
+            case CLICKHOUSE -> new ClickhouseIndex();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1201,6 +1213,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
             case DUCKDB -> new DuckdbForeignKey();
+            case CLICKHOUSE -> new ClickhouseForeignKey();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1225,6 +1238,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
             case DUCKDB -> new DuckdbTrigger();
+            case CLICKHOUSE -> new ClickhouseTrigger();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1249,6 +1263,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();
             case DUCKDB -> new DuckdbCheck();
+            case CLICKHOUSE -> new ClickhouseCheck();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1384,6 +1399,11 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                     item.setDbName(this.dbName());
                     item.setSchema(this.schema());
                 }
+            }
+            case CLICKHOUSE -> {
+                ClickhouseForeignKey item = (ClickhouseForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((ShellClickhouseClient) this.client());
             }
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         }

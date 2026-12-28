@@ -96,6 +96,13 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.SEQUENCE);
 
     /**
+     * ClickHouse传输对象：仅表与视图，无序列/函数/过程/触发器/事件
+     */
+    private static final List<ShellDataObjectType> CLICKHOUSE_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW);
+
+    /**
      * MongoDB传输对象
      */
     private static final List<ShellDataObjectType> MONGO_OBJECTS = List.of(
@@ -154,6 +161,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.DUCKDB, new ShellDataCapabilities(DBDialect.DUCKDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, DUCKDB_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.CLICKHOUSE, new ShellDataCapabilities(DBDialect.CLICKHOUSE,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, CLICKHOUSE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,
                 "base.collectionName", MONGO_EXPORT_FORMATS, MONGO_IMPORT_FORMATS, MONGO_OBJECTS, "js", "js", true));
         map.put(DBDialect.JDBC, new ShellDataCapabilities(DBDialect.JDBC,

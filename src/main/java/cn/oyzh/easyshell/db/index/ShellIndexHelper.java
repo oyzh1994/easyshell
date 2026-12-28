@@ -58,7 +58,13 @@ public class ShellIndexHelper {
      * 删除索引语句匹配模式
      */
     private static final Pattern DROP_INDEX_PATTERN = Pattern.compile(
-            "(?is)^\\s*DROP\\s+INDEX\\s+");
+            "(?is)^\\s*(?:DROP\\s+INDEX|ALTER\\s+TABLE\\s+\\S+\\s+DROP\\s+INDEX)\\s+");
+
+    /**
+     * ClickHouse 通过 ALTER TABLE 增加/删除数据跳过索引
+     */
+    private static final Pattern ALTER_ADD_INDEX_PATTERN = Pattern.compile(
+            "(?is)^\\s*ALTER\\s+TABLE\\s+\\S+\\s+ADD\\s+INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([^\\s(]+)");
 
     /**
      * 是否创建索引语句
@@ -67,7 +73,8 @@ public class ShellIndexHelper {
      * @return 是否创建索引语句
      */
     public static boolean isCreateIndexSql(String sql) {
-        return sql != null && CREATE_INDEX_PATTERN.matcher(sql).find();
+        return sql != null && (CREATE_INDEX_PATTERN.matcher(sql).find()
+                || ALTER_ADD_INDEX_PATTERN.matcher(sql).find());
     }
 
     /**
@@ -104,7 +111,10 @@ public class ShellIndexHelper {
         }
         Matcher matcher = CREATE_INDEX_PATTERN.matcher(sql);
         if (!matcher.find()) {
-            return null;
+            matcher = ALTER_ADD_INDEX_PATTERN.matcher(sql);
+            if (!matcher.find()) {
+                return null;
+            }
         }
         String name = matcher.group(1).strip();
         // 去掉模式前缀
@@ -194,6 +204,9 @@ public class ShellIndexHelper {
      * @return 替换后的定义
      */
     public static String renameDefinition(String definition, String newName) {
+        if (StringUtil.isNotBlank(definition) && ALTER_ADD_INDEX_PATTERN.matcher(definition).find()) {
+            return replaceDefinitionName(definition, ALTER_ADD_INDEX_PATTERN, newName);
+        }
         return replaceDefinitionName(definition, CREATE_INDEX_PATTERN, newName);
     }
 

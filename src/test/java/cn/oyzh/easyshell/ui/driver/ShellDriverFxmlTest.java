@@ -363,7 +363,9 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/sqlite/shellAddSqliteConnect.fxml",
                 "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml",
                 "/fxml/connect/h2/shellAddH2Connect.fxml",
-                "/fxml/connect/h2/shellUpdateH2Connect.fxml"
+                "/fxml/connect/h2/shellUpdateH2Connect.fxml",
+                "/fxml/connect/clickhouse/shellAddClickhouseConnect.fxml",
+                "/fxml/connect/clickhouse/shellUpdateClickhouseConnect.fxml"
         );
         for (String resource : jdbc) {
             String content = this.read(resource);
@@ -443,8 +445,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(64, proxyForms);
-        assertEquals(42, jumpForms);
+        assertEquals(66, proxyForms);
+        assertEquals(44, jumpForms);
     }
 
     /**

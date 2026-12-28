@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -67,6 +68,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter ACCESS = new AccessDataAdapter();
 
     private static final ShellDataAdapter DUCKDB = new DuckdbDataAdapter();
+
+    private static final ShellDataAdapter CLICKHOUSE = new ClickhouseDataAdapter();
 
     /**
      * 构造ShellDataAdapters实例
@@ -138,6 +141,9 @@ public final class ShellDataAdapters {
         if (client instanceof ShellDuckdbClient) {
             return DUCKDB;
         }
+        if (client instanceof ShellClickhouseClient) {
+            return CLICKHOUSE;
+        }
         return null;
     }
 
@@ -207,6 +213,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.DUCKDB) {
             return DUCKDB;
+        }
+        if (dialect == DBDialect.CLICKHOUSE) {
+            return CLICKHOUSE;
         }
         return null;
         // return switch (dialect) {
@@ -293,6 +302,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.DUCKDB) {
             return ShellPrototype.DUCKDB;
+        }
+        if (dialect == DBDialect.CLICKHOUSE) {
+            return ShellPrototype.CLICKHOUSE;
         }
         return null;
         // return switch (dialect) {

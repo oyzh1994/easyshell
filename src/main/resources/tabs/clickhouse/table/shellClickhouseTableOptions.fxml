@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.clickhouse.table.ShellClickhouseTableOptionsController" flexWidth="100%" flexHeight="100%">
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.tableEngine">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="engine" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.orderBy">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="orderBy" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.partitionBy">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="partitionBy" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.primaryKey">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="primaryKey" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.sampleBy">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="sampleBy" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.ttl">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="ttl" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="110" text="%shell.clickhouse.settings">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="settings" flexWidth="100% - 160" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+</FXVBox>

@@ -191,6 +191,11 @@ public class ShellPrototype {
     public static final String DUCKDB = "Duckdb";
 
     /**
+     * ClickHouse 连接类型（专有协议，HTTP/JDBC 访问）
+     */
+    public static final String CLICKHOUSE = "Clickhouse";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

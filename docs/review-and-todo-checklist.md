@@ -114,6 +114,13 @@
 - [x] MQTT 子版本通过 `ShellConnect` extras 的 `mqttProtocolVersion` 保存 `5.0`、`3.1.1`、`3.1`，新增和编辑页共用 MQTT 页面并支持切换子版本。
 - [x] MQTT v3 客户端与 Paho MQTTv3 驱动声明（`mqttv3` 1.2.5）已接入，公共 DTO、工具和页面下沉到 `mqtt` 包，V3 实现位于 `mqttv3`，V5 实现保留在 `mqttv5`。
 - [x] 定向单测、UI、驱动声明测试及 Docker 真实回归通过：MQTT v3 协议矩阵 18/18 PASS、MQTT v5 协议矩阵 20/20 PASS、V5 客户端集成测试通过。
+### 2.10 ClickHouse 专用协议接入验证（2026-12-28）
+
+- [x] ClickHouse 以专用协议接入（`ShellClickhouseClient`、树/页签/终端/数据工作流/LLM 工具/连接页/`ClickhouseSVGGlyph`），驱动清单标记为 `standard`，不归入通用 JDBC 兼容模式。
+- [x] 8 语言 i18n 同步并通过 `I18nResourceIntegrityTest`；`ClickhouseProtocolArchitectureTest` 6/6、`ClickhouseProtocolIntegrationTest` 3/3 真库通过。
+- [x] 定向矩阵回归：`TableDesignMatrixTest` 500 PASS / 0 FAIL / 21 SKIP、`TerminalProtocolMatrixTest` 68 PASS / 0 FAIL / 34 SKIP、`ShellTreeArchitectureTest` 36/36，其余定向用例通过；`IndexMethodDialectMatrixTest` 2 项既有 DAMENG 断言失败与本任务无关。
+- [x] 2026-12-28 补测：新增真实 JavaFX 集成测试 `ClickhouseUiIntegrationTest`（8/8），连同架构 6/6、真库协议 3/3、数据工作流 6/6，ClickHouse 合计 23/23 PASS；该轮修复树查找自递归、索引存在判断、只读 SETTINGS 误改、视图空白高级页签与表选项重复注释。
+
 ## 三、后续计划
 
 - [ ] 扩大 Docker / 本地真实环境回归覆盖：etcdv3、MQTT v5、Zookeeper、DB2、Oracle、PostgreSQL、Kingbase、openGauss、DuckDB 等。（NoSQL 主力矩阵、SQL Server/PostgreSQL/MySQL/MariaDB/GreatSQL/PolarDB/openGauss/Kingbase 等已覆盖；Oracle、DB2 容器当前未运行，最近一次 JDBC 矩阵因此失败，其余专项矩阵仍按需补跑）

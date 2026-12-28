@@ -3,6 +3,11 @@ package cn.oyzh.easyshell.db.terminal;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
+import cn.oyzh.easyshell.query.clickhouse.ShellClickhouseQueryUtil;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -182,7 +187,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardbx" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardbx", "clickhouse" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -321,6 +326,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
             case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
             case "access" -> ShellAccessQueryUtil.updateIndex((ShellAccessClient) client);
             case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
+            case "clickhouse" -> {
+                ShellClickhouseClient c = (ShellClickhouseClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellClickhouseQueryUtil.updateIndex(c);
+                } else {
+                    ShellClickhouseQueryUtil.useScope(c, scope);
+                }
+            }
             default -> {
             }
         }
@@ -406,6 +419,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellDuckdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDuckdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellDuckdbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "clickhouse" -> combine(
+                    names(ShellClickhouseQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellClickhouseQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellClickhouseQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "jdbc" -> {
                 // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取终端当前作用域的库/模式/表/视图
                 if (terminal.getClient() instanceof ShellJdbcClient jdbc) {

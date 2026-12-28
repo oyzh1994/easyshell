@@ -61,7 +61,7 @@ public class JdbcCompatManifestTest {
     public void compatTemplatesDeclared() {
         List<String> ids = ShellJdbcHelper.templates().stream().map(JdbcDriver::getId).toList();
         assertTrue(ids.containsAll(List.of(
-                "clickhouse-jdbc", "questdb-jdbc", "hsqldb-jdbc",
+                "questdb-jdbc", "hsqldb-jdbc",
                 "trino-jdbc", "taos-jdbcdriver", "derby-jdbc")));
         assertTrue(!ids.contains("duckdb-jdbc"));
         assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.containsAll(List.of(
@@ -72,15 +72,15 @@ public class JdbcCompatManifestTest {
         assertTrue(tidb.hasTag(ShellJdbcHelper.TAG_STANDARD));
         assertTrue(!tidb.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("TIDB", tidb.getType());
-        assertEquals("CLICKHOUSE", template("clickhouse-jdbc").getType());
+        assertEquals("CLICKHOUSE", standard("clickhouse-jdbc").getType());
         assertEquals("QUESTDB", template("questdb-jdbc").getType());
         assertEquals("DUCKDB", standard("duckdb-jdbc").getType());
         assertEquals("HSQLDB", template("hsqldb-jdbc").getType());
         assertEquals("TRINO", template("trino-jdbc").getType());
         assertEquals("TDENGINE", template("taos-jdbcdriver").getType());
         assertEquals("DERBY", template("derby-jdbc").getType());
-        assertTrue(template("clickhouse-jdbc").isVersionVerified());
-        assertEquals("com.clickhouse.jdbc.ClickHouseDriver", template("clickhouse-jdbc").getDriverClass());
+        assertTrue(standard("clickhouse-jdbc").isVersionVerified());
+        assertEquals("com.clickhouse.jdbc.ClickHouseDriver", standard("clickhouse-jdbc").getDriverClass());
         assertEquals("org.duckdb.DuckDBDriver", standard("duckdb-jdbc").getDriverClass());
         assertEquals("org.hsqldb.jdbc.JDBCDriver", template("hsqldb-jdbc").getDriverClass());
 
@@ -118,8 +118,8 @@ public class JdbcCompatManifestTest {
                 .filter(driver -> "clickhouse-jdbc".equals(driver.getId()))
                 .findFirst().orElse(null);
         assertNotNull(clickhouse);
-        assertTrue(clickhouse.hasTag(ShellJdbcHelper.TAG_COMPAT));
-        assertTrue(!clickhouse.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertTrue(clickhouse.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertTrue(!clickhouse.hasTag(ShellJdbcHelper.TAG_COMPAT));
         // 非 JDBC 外置驱动（协议驱动）同样带标准标签，且不依赖本地元数据
         for (String id : List.of("mongodb", "redis", "valkey", "serial", "smb", "s3", "http",
                 "webdav", "telnet", "rsh", "rlogin", "ftp", "mosh", "zookeeper", "llm")) {
@@ -159,7 +159,7 @@ public class JdbcCompatManifestTest {
     @Test
     public void templateUrls() {
         assertEquals("jdbc:clickhouse://127.0.0.1:8123/database?compress=0",
-                ShellJdbcHelper.templateUrl(template("clickhouse-jdbc")));
+                ShellJdbcHelper.templateUrl(standard("clickhouse-jdbc")));
         assertEquals("jdbc:postgresql://127.0.0.1:8812/database",
                 ShellJdbcHelper.templateUrl(template("questdb-jdbc")));
         assertEquals("jdbc:duckdb:./data", ShellJdbcHelper.templateUrl(standard("duckdb-jdbc")));
