@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.etcdv3;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3HistoryData;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3HistoryResult;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHistoryData;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHistoryResult;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import org.junit.After;
 import org.junit.Assume;
@@ -61,7 +61,7 @@ public class EtcdV3HistoryIntegrationTest {
     public void setUp() {
         Assume.assumeTrue("本地 etcdv3(127.0.0.1:2379) 未运行，跳过集成测试", available());
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-history-test");
         connect.setHost("127.0.0.1:2379");
         this.client = new ShellEtcdV3Client(connect);
@@ -95,8 +95,8 @@ public class EtcdV3HistoryIntegrationTest {
         this.client.put(key, bytes("v2"), null);
         this.client.put(key, bytes("v3"), null);
         this.client.delete(key);
-        ShellEtcdV3HistoryResult result = this.client.keyHistory(key);
-        List<ShellEtcdV3HistoryData> histories = result.getHistories();
+        ShellEtcdHistoryResult result = this.client.keyHistory(key);
+        List<ShellEtcdHistoryData> histories = result.getHistories();
         assertFalse(result.isCompacted());
         assertEquals(4, histories.size());
         // 最新在前：DELETE -> v3 -> v2 -> v1
@@ -130,8 +130,8 @@ public class EtcdV3HistoryIntegrationTest {
         this.client.put(key, bytes("v1"), null);
         this.client.delete(key);
         this.client.put(key, bytes("v2"), null);
-        ShellEtcdV3HistoryResult result = this.client.keyHistory(key);
-        List<ShellEtcdV3HistoryData> histories = result.getHistories();
+        ShellEtcdHistoryResult result = this.client.keyHistory(key);
+        List<ShellEtcdHistoryData> histories = result.getHistories();
         assertEquals(3, histories.size());
         assertEquals("v2", text(histories.get(0)));
         assertEquals(1, histories.get(0).getVersion());
@@ -149,7 +149,7 @@ public class EtcdV3HistoryIntegrationTest {
         String key = PREFIX + "bin";
         byte[] value = new byte[]{0x00, 0x01, 0x7F, (byte) 0x80, (byte) 0xFF};
         this.client.put(key, value, null);
-        ShellEtcdV3HistoryResult result = this.client.keyHistory(key);
+        ShellEtcdHistoryResult result = this.client.keyHistory(key);
         assertEquals(1, result.getHistories().size());
         assertArrayEquals(value, result.getHistories().get(0).getData());
         assertEquals(value.length, result.getHistories().get(0).getDataLength());
@@ -160,7 +160,7 @@ public class EtcdV3HistoryIntegrationTest {
      */
     @Test
     public void keyHistoryForMissingKeyIsEmpty() {
-        ShellEtcdV3HistoryResult result = this.client.keyHistory(PREFIX + "missing");
+        ShellEtcdHistoryResult result = this.client.keyHistory(PREFIX + "missing");
         assertTrue(result.getHistories().isEmpty());
         assertFalse(result.isCompacted());
     }
@@ -174,14 +174,14 @@ public class EtcdV3HistoryIntegrationTest {
     public void keyHistoryAfterCompaction() throws Exception {
         String key = PREFIX + "compact";
         this.client.put(key, bytes("old"), null);
-        ShellEtcdV3HistoryData old = this.client.keyHistory(key).getHistories().get(0);
+        ShellEtcdHistoryData old = this.client.keyHistory(key).getHistories().get(0);
         this.client.put(key, bytes("new"), null);
         // 通过底层jetcd客户端压缩到旧版本，模拟服务端开启自动压缩
         Field clientField = ShellEtcdV3Client.class.getDeclaredField("client");
         clientField.setAccessible(true);
         io.etcd.jetcd.Client rawClient = (io.etcd.jetcd.Client) clientField.get(this.client);
         rawClient.getKVClient().compact(old.getRevision()).get();
-        ShellEtcdV3HistoryResult result = this.client.keyHistory(key);
+        ShellEtcdHistoryResult result = this.client.keyHistory(key);
         assertTrue(result.isCompacted());
         assertTrue(result.getCompactedRevision() >= old.getRevision());
         assertEquals(1, result.getHistories().size());
@@ -194,7 +194,7 @@ public class EtcdV3HistoryIntegrationTest {
      * @param history 历史数据
      * @return 文本
      */
-    private static String text(ShellEtcdV3HistoryData history) {
+    private static String text(ShellEtcdHistoryData history) {
         return new String(history.getData(), StandardCharsets.UTF_8);
     }
 

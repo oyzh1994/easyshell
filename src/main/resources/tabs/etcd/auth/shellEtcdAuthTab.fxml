@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.etcd.ShellEtcdPermissionTableView?>
+<?import cn.oyzh.easyshell.fx.etcd.ShellEtcdRoleTableView?>
+<?import cn.oyzh.easyshell.fx.etcd.ShellEtcdUserTableView?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.pane.FXSplitPane?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTab?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.LockSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PermissionSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.etcd.auth.ShellEtcdAuthTabController"
+        flexWidth="100%" flexHeight="100%">
+    <FXHBox realHeight="38" flexWidth="100%" alignment="CENTER_LEFT" spacing="8">
+        <padding>
+            <Insets left="8" right="10"/>
+        </padding>
+        <RefreshSVGGlyph tipText="%base.refreshTip1" onMousePrimaryClicked="#refresh"/>
+        <FXToggleSwitch fx:id="authSwitch" realHeight="18"/>
+    </FXHBox>
+    <FXTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 40">
+        <FXTab closable="false" text="%shell.etcd.auth.tab.users">
+            <FXVBox flexWidth="100%" flexHeight="100%" spacing="6">
+                <padding>
+                    <Insets left="8" right="8" top="6" bottom="6"/>
+                </padding>
+                <FXHBox alignment="CENTER_LEFT" spacing="6" flexWidth="100%">
+                    <ClearableTextField fx:id="userSearch" realHeight="26" realWidth="260" tipText="%base.searchKWTip"/>
+                    <RefreshSVGGlyph tipText="%base.refresh" onMousePrimaryClicked="#refresh"/>
+                    <AddSVGGlyph fx:id="addUserGlyph" tipText="%shell.etcd.auth.user.add" onMousePrimaryClicked="#addUser"/>
+                    <DeleteSVGGlyph fx:id="deleteUserGlyph" tipText="%base.delete" onMousePrimaryClicked="#deleteUser"/>
+                    <CopySVGGlyph fx:id="copyUserGlyph" tipText="%base.copyOnSelected" onMousePrimaryClicked="#copyUser"/>
+                    <PermissionSVGGlyph fx:id="rolesUserGlyph" tipText="%shell.etcd.auth.user.rolesTitle" onMousePrimaryClicked="#manageRoles"/>
+                    <LockSVGGlyph fx:id="passwordUserGlyph" tipText="%shell.etcd.auth.user.password" onMousePrimaryClicked="#changePassword"/>
+                </FXHBox>
+                <ShellEtcdUserTableView fx:id="userTable" flexWidth="100%" flexHeight="100% - 40" copyCellDataOnDoubleClicked="true">
+                    <columns>
+                        <FXTableColumn valueName="name" flexWidth="35%" text="%base.userName"/>
+                        <FXTableColumn valueName="rolesText" flexWidth="65% - 10" text="%shell.etcd.auth.user.roles" sortable="false"/>
+                    </columns>
+                </ShellEtcdUserTableView>
+            </FXVBox>
+        </FXTab>
+        <FXTab closable="false" text="%shell.etcd.auth.tab.roles">
+            <FXSplitPane orientation="VERTICAL" dividerPositions="0.42" flexWidth="100%" flexHeight="100%">
+                <FXVBox spacing="6" flexWidth="100%" flexHeight="100%">
+                    <padding>
+                        <Insets left="8" right="8" top="6" bottom="6"/>
+                    </padding>
+                    <FXHBox alignment="CENTER_LEFT" spacing="6" flexWidth="100%">
+                        <ClearableTextField fx:id="roleSearch" realHeight="26" realWidth="260" tipText="%base.searchKWTip"/>
+                        <RefreshSVGGlyph tipText="%base.refresh" onMousePrimaryClicked="#refresh"/>
+                        <AddSVGGlyph fx:id="addRoleGlyph" tipText="%shell.etcd.auth.role.add" onMousePrimaryClicked="#addRole"/>
+                        <DeleteSVGGlyph fx:id="deleteRoleGlyph" tipText="%base.delete" onMousePrimaryClicked="#deleteRole"/>
+                    </FXHBox>
+                    <ShellEtcdRoleTableView fx:id="roleTable" flexWidth="100%" flexHeight="100% - 40" copyCellDataOnDoubleClicked="true">
+                        <columns>
+                            <FXTableColumn valueName="name" flexWidth="40%" text="%base.role"/>
+                            <FXTableColumn valueName="permissionCount" flexWidth="25%" text="%shell.etcd.auth.role.permissionCount" sortable="false"/>
+                            <FXTableColumn valueName="builtinText" flexWidth="35% - 10" text="%shell.etcd.auth.role.builtin" sortable="false"/>
+                        </columns>
+                    </ShellEtcdRoleTableView>
+                </FXVBox>
+                <FXVBox spacing="6" flexWidth="100%" flexHeight="100%">
+                    <padding>
+                        <Insets left="8" right="8" top="6" bottom="6"/>
+                    </padding>
+                    <FXHBox alignment="CENTER_LEFT" spacing="6" flexWidth="100%">
+                        <AddSVGGlyph fx:id="grantPermGlyph" tipText="%shell.etcd.auth.perm.grant" onMousePrimaryClicked="#grantPermission"/>
+                        <DeleteSVGGlyph fx:id="revokePermGlyph" tipText="%shell.etcd.auth.perm.revoke" onMousePrimaryClicked="#revokePermission"/>
+                    </FXHBox>
+                    <ShellEtcdPermissionTableView fx:id="permTable" flexWidth="100%" flexHeight="100% - 40" copyCellDataOnDoubleClicked="true">
+                        <columns>
+                            <FXTableColumn valueName="permType" flexWidth="20%" text="%shell.etcd.auth.perm.type"/>
+                            <FXTableColumn valueName="keyText" flexWidth="40%" text="%base.key" sortable="false"/>
+                            <FXTableColumn valueName="rangeText" flexWidth="40% - 10" text="%shell.etcd.auth.perm.range" sortable="false"/>
+                        </columns>
+                    </ShellEtcdPermissionTableView>
+                </FXVBox>
+            </FXSplitPane>
+        </FXTab>
+    </FXTabPane>
+</FXVBox>

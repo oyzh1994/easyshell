@@ -31,6 +31,7 @@ import cn.oyzh.easyshell.event.window.ShellShowKeyEvent;
 import cn.oyzh.easyshell.event.window.ShellShowMessageEvent;
 import cn.oyzh.easyshell.event.window.ShellShowSplitEvent;
 import cn.oyzh.easyshell.event.window.ShellShowTerminalEvent;
+import cn.oyzh.easyshell.etcd.ShellEtcdProtocolVersion;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
@@ -69,9 +70,19 @@ public class ShellEventUtil {
      */
     public static void connectionOpened(ShellConnect connect) {
         if (connect != null) {
-            String protocol = connect.isMqttType()
-                    ? ShellMqttProtocolVersion.get(connect).getDriverProtocol()
-                    : connect.getType();
+            String protocol;
+            if (connect.isMqttType()) {
+                protocol = ShellMqttProtocolVersion.get(connect).getDriverProtocol();
+            } else if (connect.isEtcdType()) {
+                ShellEtcdProtocolVersion version = ShellEtcdProtocolVersion.get(connect);
+                if (version.isV2()) {
+                    protocol = null;
+                } else {
+                    protocol = version.getProtocol();
+                }
+            } else {
+                protocol = connect.getType();
+            }
             if (!ShellProtocolDriverGuard.verifyBeforeConnect(protocol, StageManager.getPrimaryStage())) {
                 return;
             }

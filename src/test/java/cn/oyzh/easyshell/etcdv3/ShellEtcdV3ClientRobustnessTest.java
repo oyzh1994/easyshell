@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.etcdv3;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import org.junit.Assume;
@@ -26,7 +26,7 @@ import static org.junit.Assert.fail;
  * etcdv3客户端健壮性测试（jetcd gRPC 路径：不可达端点、握手挂起超时、失败后状态保护、关闭幂等与租约ID校验）
  * <p>
  * 不使用伪HTTP服务端：jetcd 走 gRPC（HTTP/2），与旧版HTTP/JSON网关的协议差异较大，
- * 旧版健壮性测试已归档到 legacy/src/test/java/cn/oyzh/easyshell/etcdv3/ShellEtcdV3ClientRobustnessTest.java。
+ * 旧版健壮性测试已归档到 legacy/src/test/java/cn/oyzh/easyshell/etcd/ShellEtcdV3ClientRobustnessTest.java。
  *
  * @author oyzh
  * @since 2026-12-24
@@ -76,7 +76,7 @@ public class ShellEtcdV3ClientRobustnessTest {
      */
     private static ShellConnect connect(String host, String user, String pass, int timeout) {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-robust-test");
         connect.setHost(host);
         connect.setUser(user);
@@ -244,7 +244,7 @@ public class ShellEtcdV3ClientRobustnessTest {
             client.start(3000);
             client.delete(key);
             client.put(key, null, null);
-            ShellEtcdV3KV kv = client.get(key);
+            ShellEtcdKV kv = client.get(key);
             assertNotNull("空值键应存在", kv);
             assertEquals("空值应按空字节保存", 0, kv.valueSize());
             assertEquals("", kv.valueText());
@@ -283,7 +283,7 @@ public class ShellEtcdV3ClientRobustnessTest {
             client.start(3000);
             assertTrue("关闭后应可重新连接", client.isConnected());
             client.put(key, "ok".getBytes(StandardCharsets.UTF_8), null);
-            ShellEtcdV3KV kv = client.get(key);
+            ShellEtcdKV kv = client.get(key);
             assertNotNull(kv);
             assertEquals("ok", kv.valueText());
             assertEquals(1, client.delete(key));

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.etcdv3;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
-import cn.oyzh.easyshell.terminal.etcdv3.EtcdV3TerminalPane;
+import cn.oyzh.easyshell.terminal.etcd.EtcdTerminalPane;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import javafx.application.Platform;
@@ -63,7 +63,7 @@ public class EtcdV3TerminalIntegrationTest {
         Assume.assumeTrue("本地 etcdv3(127.0.0.1:2379) 未运行，跳过集成测试", available());
         JavaFxToolkitSupport.ensureStarted();
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-terminal-test");
         connect.setHost("127.0.0.1:2379");
         this.client = new ShellEtcdV3Client(connect);
@@ -97,13 +97,13 @@ public class EtcdV3TerminalIntegrationTest {
         AtomicReference<Throwable> error = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
-            EtcdV3TerminalPane pane = null;
+            EtcdTerminalPane pane = null;
             try {
-                pane = new EtcdV3TerminalPane();
+                pane = new EtcdTerminalPane();
                 pane.initNode();
                 pane.init(this.client);
                 // 终端名称与命令注册
-                assertNotNull(TerminalManager.findHandler(EtcdV3TerminalPane.TERMINAL_NAME, "help"));
+                assertNotNull(TerminalManager.findHandler(EtcdTerminalPane.TERMINAL_NAME, "help"));
                 // put
                 TerminalExecuteResult put = pane.eval("put " + PREFIX + "term hello");
                 assertTrue(put.isSuccess());

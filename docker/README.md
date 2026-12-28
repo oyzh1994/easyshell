@@ -34,7 +34,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - MongoDB：`mongo/docker.txt`（复杂 BSON 初始化脚本：`mongo/complex-init.js`）
 - Valkey：`valkey/README.md`（单节点、ACL、主从/哨兵、集群、TLS）
 - IPMI：`ipmi/README.md`（OpenIPMI ipmi_sim 模拟 BMC，Compose：`ipmi/docker-compose.yml`，UDP 623；支持 RMCP+ 会话、传感器/SEL/FRU/机箱状态、电源控制与识别灯、SOL 串口控制台）
-- etcd：`etcd/README.md`（etcd v3.5.17，Compose：`etcd/docker-compose.yml`；无认证 2379 与认证 2381 root/123456 两个实例）
+- etcd（v3 / v2）：`etcd/README.md`（etcd v3.5.17，Compose：`etcd/docker-compose.yml`；v3 无认证 2379 与认证 2381 root/123456，v2 无认证 23790 与认证 23792 root/123456）
 - MQTT（v3.1 / 3.1.1 / 5.0）：`mqtt/README.md`（Eclipse Mosquitto 2，Compose：`mqtt/docker-compose.yml`；1883 匿名、1884 账号密码 easyshell/123456、8883 TLS 自签证书，v3 与 v5 共用同一组端口，开启 `$SYS` 指标）
 
 ###### 测试对象覆盖

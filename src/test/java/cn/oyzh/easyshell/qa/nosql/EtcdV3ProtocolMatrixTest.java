@@ -1,12 +1,13 @@
 package cn.oyzh.easyshell.qa.nosql;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Alarm;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Lease;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Member;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Status;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Version;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdLease;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
+import cn.oyzh.easyshell.etcd.ShellEtcdClient;
 import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Client;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
@@ -77,8 +78,8 @@ public class EtcdV3ProtocolMatrixTest {
      */
     @BeforeClass
     public static void setUp() {
-        host = System.getProperty("etcdv3.host", "127.0.0.1:2379");
-        authHost = System.getProperty("etcdv3.auth.host", "127.0.0.1:2381");
+        host = System.getProperty("etcd.host", "127.0.0.1:2379");
+        authHost = System.getProperty("etcd.auth.host", "127.0.0.1:2381");
         available = NoSqlSupport.reachable(host);
         authAvailable = NoSqlSupport.reachable(authHost);
         if (!available) {
@@ -105,7 +106,7 @@ public class EtcdV3ProtocolMatrixTest {
     private static ShellEtcdV3Client open() {
         Assume.assumeTrue("etcdv3 端点不可达", available);
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("qa-etcdv3-protocol");
         connect.setHost(host);
         connect.setConnectTimeOut(5);
@@ -125,7 +126,7 @@ public class EtcdV3ProtocolMatrixTest {
      */
     private static ShellEtcdV3Client openAuth(String user, String password) {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("qa-etcdv3-auth");
         connect.setHost(authHost);
         connect.setUser(user);
@@ -176,11 +177,11 @@ public class EtcdV3ProtocolMatrixTest {
             NoSqlSupport.checkThrows(ID, MATRIX, "conn-metadata", "连接、版本、status、members、alarms", () -> {
                 assertTrue("应已连接", client.isConnected());
                 assertTrue("connectName 不应为空", client.connectName() != null && !client.connectName().isBlank());
-                ShellEtcdV3Version version = client.version();
+                ShellEtcdVersion version = client.version();
                 assertNotNull("版本信息不应为空", version);
                 assertFalse("服务端版本不应为空", version.getServerVersion().isBlank());
                 assertFalse("集群版本不应为空", version.getClusterVersion().isBlank());
-                ShellEtcdV3Status status = client.status();
+                ShellEtcdStatus status = client.status();
                 assertNotNull("端点状态不应为空", status);
                 assertNotNull("响应头不应为空", status.getHeader());
                 assertFalse("成员 ID 不应为空", status.getHeader().getMemberId().isBlank());
@@ -188,15 +189,15 @@ public class EtcdV3ProtocolMatrixTest {
                 assertEquals("单节点 leader 应等于自身成员 ID", status.getHeader().getMemberId(), status.getLeader());
                 assertTrue("dbSize 应大于 0", status.getDbSize() > 0);
                 assertTrue("dbSizeInUse 应大于 0", status.getDbSizeInUse() > 0);
-                List<ShellEtcdV3Member> members = client.members();
+                List<ShellEtcdMember> members = client.members();
                 assertFalse("集群成员不应为空", members.isEmpty());
-                ShellEtcdV3Member member = members.get(0);
+                ShellEtcdMember member = members.get(0);
                 assertNotNull("成员名称不应为空", member.getName());
                 assertTrue("成员 clientURL 应包含测试端口", member.primaryClientURL() != null
                         && member.primaryClientURL().contains(host.substring(host.lastIndexOf(':') + 1)));
                 assertTrue("成员应标记为 leader", member.isLeader(status.getLeader()));
                 assertFalse("默认端点不应开启认证", client.authEnabled());
-                List<ShellEtcdV3Alarm> alarms = client.alarms();
+                List<ShellEtcdAlarm> alarms = client.alarms();
                 assertNotNull("告警列表不应为空", alarms);
             });
         } finally {
@@ -218,7 +219,7 @@ public class EtcdV3ProtocolMatrixTest {
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "kv-crud", "put/get/覆盖写入/delete/不存在键", () -> {
                 client.put(key, "hello".getBytes(StandardCharsets.UTF_8), null);
-                ShellEtcdV3KV kv = client.get(key);
+                ShellEtcdKV kv = client.get(key);
                 assertNotNull("写入后应可回读", kv);
                 assertEquals("键名应回读一致", key, kv.keyText());
                 assertEquals("值应回读一致", "hello", kv.valueText());
@@ -260,7 +261,7 @@ public class EtcdV3ProtocolMatrixTest {
                 client.put(prefix + "app/db/url", "2".getBytes(StandardCharsets.UTF_8), null);
                 client.put(prefix + "app/db/user", "3".getBytes(StandardCharsets.UTF_8), null);
                 client.put(prefix + "z", "4".getBytes(StandardCharsets.UTF_8), null);
-                List<ShellEtcdV3KV> keys = client.keys(prefix);
+                List<ShellEtcdKV> keys = client.keys(prefix);
                 assertEquals("前缀扫描应返回 4 个键", 4, keys.size());
                 assertEquals("键应按字典序返回", prefix + "app/config", keys.get(0).keyText());
                 assertEquals("键应按字典序返回", prefix + "app/db/url", keys.get(1).keyText());
@@ -268,7 +269,7 @@ public class EtcdV3ProtocolMatrixTest {
                 assertEquals("键应按字典序返回", prefix + "z", keys.get(3).keyText());
                 assertTrue("keys_only 扫描不应回读值", keys.get(0).valueText().isEmpty());
                 assertEquals("前缀计数应一致", 4L, client.count(prefix));
-                List<ShellEtcdV3KV> dbKeys = client.keys(prefix + "app/db/");
+                List<ShellEtcdKV> dbKeys = client.keys(prefix + "app/db/");
                 assertEquals("子前缀扫描应返回 2 个键", 2, dbKeys.size());
                 assertEquals("子前缀计数应一致", 2L, client.count(prefix + "app/db/"));
                 assertEquals("不存在前缀计数应为 0", 0L, client.count(prefix + "none/"));
@@ -297,13 +298,13 @@ public class EtcdV3ProtocolMatrixTest {
             client.put(base + "a/b", "3".getBytes(StandardCharsets.UTF_8), null);
             client.put(base + "b", "4".getBytes(StandardCharsets.UTF_8), null);
             NoSqlSupport.checkThrows(ID, MATRIX, "prefix-boundary", "keys/deletePrefix 按 [prefix, prefixEnd) 语义区分兄弟键", () -> {
-                List<ShellEtcdV3KV> keys = client.keys(base + "a");
+                List<ShellEtcdKV> keys = client.keys(base + "a");
                 assertEquals("前缀 a 应命中 [a, b) 内的 3 个键", 3, keys.size());
                 assertEquals("前缀 a 应包含 a", base + "a", keys.get(0).keyText());
                 assertEquals("前缀 a 应包含 a/b", base + "a/b", keys.get(1).keyText());
                 assertEquals("前缀 a 应包含 ab", base + "ab", keys.get(2).keyText());
                 assertEquals("前缀 a 计数应为 3", 3L, client.count(base + "a"));
-                List<ShellEtcdV3KV> subKeys = client.keys(base + "a/");
+                List<ShellEtcdKV> subKeys = client.keys(base + "a/");
                 assertEquals("子前缀 a/ 只应命中 a/b", 1, subKeys.size());
                 assertEquals("子前缀 a/ 计数应为 1", 1L, client.count(base + "a/"));
                 assertEquals("删除 a/ 只应删除 a/b", 1, client.deletePrefix(base + "a/"));
@@ -341,7 +342,7 @@ public class EtcdV3ProtocolMatrixTest {
                 client.put(key, String.valueOf(i).getBytes(StandardCharsets.UTF_8), null);
             }
             NoSqlSupport.checkThrows(ID, MATRIX, "pagination", "keys 跨页扫描完整、有序、无重复", () -> {
-                List<ShellEtcdV3KV> keys = client.keys(base);
+                List<ShellEtcdKV> keys = client.keys(base);
                 assertEquals("跨页扫描应返回全部键", total, keys.size());
                 Set<String> unique = new HashSet<>();
                 for (int i = 0; i < total; i++) {
@@ -401,27 +402,27 @@ public class EtcdV3ProtocolMatrixTest {
         String key = prefix + "ttl/key";
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "lease-lifecycle", "grantLease/put带租约/timeToLive/keepAlive/revokeLease", () -> {
-                ShellEtcdV3Lease lease = client.grantLease(60);
+                ShellEtcdLease lease = client.grantLease(60);
                 assertNotNull("租约 ID 不应为空", lease.getId());
                 assertEquals("授予的 TTL 应一致", 60, lease.getTtl());
                 client.put(key, "temp".getBytes(StandardCharsets.UTF_8), lease.getId());
-                ShellEtcdV3KV kv = client.get(key);
+                ShellEtcdKV kv = client.get(key);
                 assertNotNull("带租约写入后应可回读", kv);
                 assertEquals("键应绑定租约 ID", lease.getId(), kv.getLease());
-                ShellEtcdV3Lease ttl = client.timeToLive(lease.getId(), true);
+                ShellEtcdLease ttl = client.timeToLive(lease.getId(), true);
                 assertNotNull("租约查询结果不应为空", ttl);
                 assertEquals("租约 ID 应一致", lease.getId(), ttl.getId());
                 assertTrue("剩余 TTL 应在 (0, 60]", ttl.getTtl() > 0 && ttl.getTtl() <= 60);
                 assertEquals("授予 TTL 应回读一致", 60, ttl.getGrantedTtl());
                 assertEquals("租约应关联 1 个键", 1, ttl.getKeys().size());
                 assertEquals("关联键应为原始键文本", key, ttl.getKeys().get(0));
-                ShellEtcdV3Lease kept = client.keepAlive(lease.getId());
+                ShellEtcdLease kept = client.keepAlive(lease.getId());
                 assertNotNull("续期结果不应为空", kept);
                 assertEquals("续期租约 ID 应一致", lease.getId(), kept.getId());
                 assertEquals("续期后 TTL 应重置为 60", 60, kept.getTtl());
                 client.revokeLease(lease.getId());
                 assertNull("撤销租约后关联键应被删除", client.get(key));
-                ShellEtcdV3Lease revoked = client.timeToLive(lease.getId(), false);
+                ShellEtcdLease revoked = client.timeToLive(lease.getId(), false);
                 assertTrue("已撤销租约 TTL 应 <= 0", revoked.getTtl() <= 0);
             });
         } finally {
@@ -443,7 +444,7 @@ public class EtcdV3ProtocolMatrixTest {
         String key = prefix + "expire/key";
         try {
             NoSqlSupport.checkThrows(ID, MATRIX, "lease-expire", "短 TTL 租约到期后键自动消失", () -> {
-                ShellEtcdV3Lease lease = client.grantLease(2);
+                ShellEtcdLease lease = client.grantLease(2);
                 client.put(key, "expire".getBytes(StandardCharsets.UTF_8), lease.getId());
                 assertNotNull("租约有效期内键应存在", client.get(key));
                 long deadline = System.currentTimeMillis() + 15000;
@@ -509,7 +510,7 @@ public class EtcdV3ProtocolMatrixTest {
                 } catch (ShellReadonlyOperationException expected) {
                     // 预期异常
                 }
-                ShellEtcdV3KV kv = client.get(key);
+                ShellEtcdKV kv = client.get(key);
                 assertNotNull("只读模式读操作应不受影响", kv);
                 assertEquals("只读模式读取值应一致", "v", kv.valueText());
             });
@@ -539,7 +540,7 @@ public class EtcdV3ProtocolMatrixTest {
                 assertTrue("认证连接应成功", client.isConnected());
                 assertTrue("认证端点应报告已开启认证", client.authEnabled());
                 client.put(key, "secret".getBytes(StandardCharsets.UTF_8), null);
-                ShellEtcdV3KV kv = client.get(key);
+                ShellEtcdKV kv = client.get(key);
                 assertNotNull("认证连接应可回读键值", kv);
                 assertEquals("认证连接回读值应一致", "secret", kv.valueText());
                 assertEquals("认证连接应可删除键", 1, client.delete(key));
@@ -550,7 +551,7 @@ public class EtcdV3ProtocolMatrixTest {
         }
         // 未认证客户端写操作应被服务端拒绝
         ShellConnect anonymous = new ShellConnect();
-        anonymous.setType(ShellPrototype.ETCDV3);
+        anonymous.setType(ShellPrototype.ETCD);
         anonymous.setName("qa-etcdv3-anonymous");
         anonymous.setHost(authHost);
         anonymous.setConnectTimeOut(5);

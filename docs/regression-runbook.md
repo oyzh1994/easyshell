@@ -44,7 +44,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 
 | 类别 | 启动/文档 | 默认端点或说明 |
 | --- | --- | --- |
-| etcdv3 | `docker compose -f docker/etcd/docker-compose.yml up -d`；`docker/etcd/README.md` | `127.0.0.1:2379`；认证实例 `127.0.0.1:2381` |
+| etcd（v3/v2） | v3：`docker compose -f docker/etcd/docker-compose.yml up -d`；`docker/etcd/README.md`；v2：etcd 3.5.17 镜像加 `--enable-v2=true` | v3 `127.0.0.1:2379`、认证 `2381`；v2 `127.0.0.1:23790`、认证 `23792` |
 | MQTT（v3/v5） | `docker compose -f docker/mqtt/docker-compose.yml up -d --build`；`docker/mqtt/README.md` | `127.0.0.1:1883`；认证 `1884`；TLS `8883`（MQTT 3.1 / 3.1.1 / 5.0 共用） |
 | Zookeeper | `docker/zk/README.md`、`docker/zk/cluster/` | `127.0.0.1:2181`；集群节点 `12181-12187` |
 | Redis / Valkey | `docker/redis/README.md`、`docker/valkey/README.md` 及 `auth/`、`cluster/`、`ssl/` | Redis `127.0.0.1:16379`；Valkey `16380` |
@@ -75,8 +75,8 @@ mvn -o "-Dtest=EtcdV3ProtocolMatrixTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolM
 按需补跑深入用例：
 
 ```powershell
-# etcdv3 客户端、树、认证、命令、历史、监控、终端、FXML、驱动声明
-mvn -o "-Dtest=ShellEtcdV3ClientIntegrationTest,ShellEtcdV3TreeIntegrationTest,ShellEtcdV3AuthIntegrationTest,ShellEtcdV3AuthDtoTest,ShellEtcdV3ClientRobustnessTest,ShellEtcdV3DtoTest,ShellEtcdV3MetricsTest,ShellEtcdV3UtilTest,EtcdV3CommandIntegrationTest,EtcdV3HistoryIntegrationTest,EtcdV3ServerMonitorIntegrationTest,EtcdV3TerminalIntegrationTest,EtcdV3ExternalDriverDeclarationTest,ShellEtcdV3FxmlTest" test
+# etcd v3 客户端、树、认证、命令、历史、监控、终端、FXML、驱动声明 + v2 真机集成
+mvn -o "-Dtest=ShellEtcdV3ClientIntegrationTest,ShellEtcdV3TreeIntegrationTest,ShellEtcdV3AuthIntegrationTest,ShellEtcdV3AuthDtoTest,ShellEtcdV3ClientRobustnessTest,ShellEtcdV3DtoTest,ShellEtcdMetricsTest,ShellEtcdUtilTest,EtcdV3CommandIntegrationTest,EtcdV3HistoryIntegrationTest,EtcdV3ServerMonitorIntegrationTest,EtcdV3TerminalIntegrationTest,EtcdV3ExternalDriverDeclarationTest,ShellEtcdFxmlTest,ShellEtcdV2ClientIntegrationTest" test
 
 # MQTT 子版本、v3/v5 选项、工具、驱动声明、FXML、客户端与矩阵
 mvn -o "-Dtest=ShellMqttProtocolVersionTest,ShellMqttV3OptionsTest,ShellMqttV5OptionsTest,ShellMqttV5UtilTest,MqttV3ExternalDriverDeclarationTest,MqttV5ExternalDriverDeclarationTest,ShellMqttFxmlTest,ShellMqttV5ClientIntegrationTest,Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest" test
@@ -131,6 +131,7 @@ mvn -o "-Dtest=IpmiProtocolMatrixTest,IpmiTest" test
 | 时间 | 范围 | 命令/用例 | 结果 | 备注 |
 | --- | --- | --- | --- | --- |
 | 2026-12-28 | MQTT 单协议类型与 v3 接入 | `ShellMqttProtocolVersionTest,ShellMqttV3OptionsTest,ShellMqttV5OptionsTest,ShellMqttFxmlTest,ShellAddConnectGuidFxmlTest,MqttV3ExternalDriverDeclarationTest,MqttV5ExternalDriverDeclarationTest`；`Mqttv3ProtocolMatrixTest,Mqttv5ProtocolMatrixTest,ShellMqttV5ClientIntegrationTest` | **通过**：定向单测/UI/驱动测试通过；MQTT v3 矩阵 18/18 PASS、MQTT v5 矩阵 20/20 PASS、V5 集成通过 | Docker `easyshell-mqtt`：1883/1884/8883 |
+| 2026-12-28 | etcd 统一协议（v3/v2）融合 | `base-etcd`：`EtcdV2ClientTest`；easyshell：`ShellEtcdFxmlTest,ShellEtcdV3DtoTest,ShellEtcdV3AuthDtoTest,ShellEtcdMetricsTest,ShellEtcdUtilTest,EtcdV3ExternalDriverDeclarationTest,ShellEtcdV3ClientRobustnessTest,ShellAddConnectGuidFxmlTest,I18nResourceIntegrityTest`、`ShellEtcdV2ClientIntegrationTest`、`EtcdV3ProtocolMatrixTest` | **通过**：base-etcd 单测通过；定向单测/FXML/i18n/驱动声明通过；v2 集成 7/7 PASS；v3 协议矩阵 12/12 PASS（0 失败、0 跳过） | Docker `easyshell-etcd-v2` 23790 / `easyshell-etcd-v2-auth` 23792；v3 2379/2381。`NoSqlClassicCaseMatrixTest` 未提供 `-Deasyshell.conn` 连接文件，0 场景执行，不计为验证 |
 
 ### 2026-12-27 最新一轮（提交 `a8558f1cf` 之后）
 

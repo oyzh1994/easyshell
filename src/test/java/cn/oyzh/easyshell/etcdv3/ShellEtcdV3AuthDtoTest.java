@@ -1,8 +1,10 @@
 package cn.oyzh.easyshell.etcdv3;
 
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Permission;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Role;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3User;
+import cn.oyzh.easyshell.etcd.ShellEtcdUtil;
+
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdPermission;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdRole;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdUser;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import com.google.protobuf.ByteString;
 import io.etcd.jetcd.auth.AuthRoleGetResponse;
@@ -53,38 +55,38 @@ public class ShellEtcdV3AuthDtoTest {
         byte[] prefix = "/app/".getBytes(StandardCharsets.UTF_8);
         byte[] single = "/app/config".getBytes(StandardCharsets.UTF_8);
         io.etcd.jetcd.api.AuthRoleGetResponse proto = io.etcd.jetcd.api.AuthRoleGetResponse.newBuilder()
-                .addPerm(proto(io.etcd.jetcd.api.Permission.Type.READWRITE, prefix, ShellEtcdV3Util.prefixEnd(prefix)))
+                .addPerm(proto(io.etcd.jetcd.api.Permission.Type.READWRITE, prefix, ShellEtcdUtil.prefixEnd(prefix)))
                 .addPerm(proto(io.etcd.jetcd.api.Permission.Type.READ, single, new byte[0]))
                 .addPerm(proto(io.etcd.jetcd.api.Permission.Type.READWRITE, new byte[]{0}, new byte[]{0}))
                 .build();
-        ShellEtcdV3Role role = ShellEtcdV3Role.from("ops", new AuthRoleGetResponse(proto));
+        ShellEtcdRole role = ShellEtcdV3Mapper.role("ops", new AuthRoleGetResponse(proto));
         assertEquals("ops", role.getName());
         assertFalse(role.isRoot());
         assertFalse(role.isBuiltin());
         assertEquals(3, role.getPermissionCount());
-        assertEquals(ShellI18nHelper.etcdv3No(), role.getBuiltinText());
+        assertEquals(ShellI18nHelper.etcdNo(), role.getBuiltinText());
 
-        ShellEtcdV3Permission prefixPerm = role.getPermissions().get(0);
-        assertEquals(ShellEtcdV3Permission.READWRITE, prefixPerm.getPermType());
+        ShellEtcdPermission prefixPerm = role.getPermissions().get(0);
+        assertEquals(ShellEtcdPermission.READWRITE, prefixPerm.getPermType());
         assertEquals("/app/", prefixPerm.getKeyText());
         assertTrue(prefixPerm.isPrefix());
         assertFalse(prefixPerm.isSingleKey());
         assertFalse(prefixPerm.isAllRange());
-        assertEquals(ShellI18nHelper.etcdv3PermPrefix("/app/"), prefixPerm.getRangeText());
+        assertEquals(ShellI18nHelper.etcdPermPrefix("/app/"), prefixPerm.getRangeText());
 
-        ShellEtcdV3Permission singlePerm = role.getPermissions().get(1);
-        assertEquals(ShellEtcdV3Permission.READ, singlePerm.getPermType());
+        ShellEtcdPermission singlePerm = role.getPermissions().get(1);
+        assertEquals(ShellEtcdPermission.READ, singlePerm.getPermType());
         assertTrue(singlePerm.isSingleKey());
         assertFalse(singlePerm.isPrefix());
         assertFalse(singlePerm.isAllRange());
-        assertEquals(ShellI18nHelper.etcdv3PermSingleKey(), singlePerm.getRangeText());
+        assertEquals(ShellI18nHelper.etcdPermSingleKey(), singlePerm.getRangeText());
 
-        ShellEtcdV3Permission allPerm = role.getPermissions().get(2);
+        ShellEtcdPermission allPerm = role.getPermissions().get(2);
         assertTrue(allPerm.isAllRange());
         assertFalse(allPerm.isSingleKey());
         assertFalse(allPerm.isPrefix());
-        assertEquals(ShellI18nHelper.etcdv3PermAllKeys(), allPerm.getRangeText());
-        assertEquals("READWRITE · \\0 · " + ShellI18nHelper.etcdv3PermAllKeys(), allPerm.summary());
+        assertEquals(ShellI18nHelper.etcdPermAllKeys(), allPerm.getRangeText());
+        assertEquals("READWRITE · \\0 · " + ShellI18nHelper.etcdPermAllKeys(), allPerm.summary());
     }
 
     /**
@@ -92,15 +94,15 @@ public class ShellEtcdV3AuthDtoTest {
      */
     @Test
     public void formatsCustomRangePermission() {
-        ShellEtcdV3Permission permission = new ShellEtcdV3Permission();
-        permission.setPermType(ShellEtcdV3Permission.WRITE);
+        ShellEtcdPermission permission = new ShellEtcdPermission();
+        permission.setPermType(ShellEtcdPermission.WRITE);
         permission.setKey("a".getBytes(StandardCharsets.UTF_8));
         permission.setRangeEnd("z".getBytes(StandardCharsets.UTF_8));
         assertFalse(permission.isPrefix());
         assertFalse(permission.isSingleKey());
         assertFalse(permission.isAllRange());
-        assertEquals(ShellI18nHelper.etcdv3PermRange("a", "z"), permission.getRangeText());
-        assertEquals("WRITE · a · " + ShellI18nHelper.etcdv3PermRange("a", "z"), permission.summary());
+        assertEquals(ShellI18nHelper.etcdPermRange("a", "z"), permission.getRangeText());
+        assertEquals("WRITE · a · " + ShellI18nHelper.etcdPermRange("a", "z"), permission.summary());
     }
 
     /**
@@ -108,12 +110,12 @@ public class ShellEtcdV3AuthDtoTest {
      */
     @Test
     public void normalizesPermissionTypes() {
-        assertArrayEquals(new String[]{ShellEtcdV3Permission.READWRITE, ShellEtcdV3Permission.READ, ShellEtcdV3Permission.WRITE}, ShellEtcdV3Permission.types());
-        assertEquals(ShellEtcdV3Permission.READWRITE, ShellEtcdV3Permission.normalizeType(" readwrite "));
-        assertEquals(ShellEtcdV3Permission.READ, ShellEtcdV3Permission.normalizeType("read"));
-        assertEquals(ShellEtcdV3Permission.WRITE, ShellEtcdV3Permission.normalizeType("Write"));
-        assertNull(ShellEtcdV3Permission.normalizeType("delete"));
-        assertNull(ShellEtcdV3Permission.normalizeType(null));
+        assertArrayEquals(new String[]{ShellEtcdPermission.READWRITE, ShellEtcdPermission.READ, ShellEtcdPermission.WRITE}, ShellEtcdPermission.types());
+        assertEquals(ShellEtcdPermission.READWRITE, ShellEtcdPermission.normalizeType(" readwrite "));
+        assertEquals(ShellEtcdPermission.READ, ShellEtcdPermission.normalizeType("read"));
+        assertEquals(ShellEtcdPermission.WRITE, ShellEtcdPermission.normalizeType("Write"));
+        assertNull(ShellEtcdPermission.normalizeType("delete"));
+        assertNull(ShellEtcdPermission.normalizeType(null));
     }
 
     /**
@@ -121,19 +123,19 @@ public class ShellEtcdV3AuthDtoTest {
      */
     @Test
     public void buildsBuiltinRootRole() {
-        assertTrue(ShellEtcdV3Role.isRoot("root"));
-        assertFalse(ShellEtcdV3Role.isRoot("ops"));
-        assertFalse(ShellEtcdV3Role.isRoot(null));
+        assertTrue(ShellEtcdRole.isRoot("root"));
+        assertFalse(ShellEtcdRole.isRoot("ops"));
+        assertFalse(ShellEtcdRole.isRoot(null));
 
-        ShellEtcdV3Role root = ShellEtcdV3Role.root();
-        assertEquals(ShellEtcdV3Role.ROOT, root.getName());
+        ShellEtcdRole root = ShellEtcdRole.root();
+        assertEquals(ShellEtcdRole.ROOT, root.getName());
         assertTrue(root.isRoot());
         assertTrue(root.isBuiltin());
         assertEquals(1, root.getPermissionCount());
-        assertEquals(ShellI18nHelper.etcdv3Yes(), root.getBuiltinText());
-        ShellEtcdV3Permission permission = root.getPermissions().get(0);
+        assertEquals(ShellI18nHelper.etcdYes(), root.getBuiltinText());
+        ShellEtcdPermission permission = root.getPermissions().get(0);
         assertTrue(permission.isAllRange());
-        assertEquals(ShellEtcdV3Permission.READWRITE, permission.getPermType());
+        assertEquals(ShellEtcdPermission.READWRITE, permission.getPermType());
         assertTrue(Arrays.equals(new byte[]{0}, permission.getKeyBytes()));
         assertTrue(Arrays.equals(new byte[]{0}, permission.getRangeEndBytes()));
     }
@@ -147,7 +149,7 @@ public class ShellEtcdV3AuthDtoTest {
                 .addRoles("root")
                 .addRoles("ops")
                 .build();
-        ShellEtcdV3User user = ShellEtcdV3User.from("alice", new AuthUserGetResponse(proto));
+        ShellEtcdUser user = ShellEtcdV3Mapper.user("alice", new AuthUserGetResponse(proto));
         assertEquals("alice", user.getName());
         assertEquals(2, user.getRoles().size());
         assertTrue(user.hasRole("root"));
@@ -157,7 +159,7 @@ public class ShellEtcdV3AuthDtoTest {
         assertTrue(user.getRolesText().contains("root"));
         assertTrue(user.getRolesText().contains("ops"));
 
-        ShellEtcdV3User empty = ShellEtcdV3User.from("bob", null);
+        ShellEtcdUser empty = ShellEtcdV3Mapper.user("bob", null);
         assertEquals("bob", empty.getName());
         assertNotNull(empty.getRoles());
         assertTrue(empty.getRoles().isEmpty());
@@ -169,10 +171,10 @@ public class ShellEtcdV3AuthDtoTest {
      */
     @Test
     public void displaysBinaryBytes() {
-        assertEquals("中文/key", ShellEtcdV3Util.display("中文/key".getBytes(StandardCharsets.UTF_8)));
-        assertEquals("\\0", ShellEtcdV3Util.display(new byte[]{0}));
-        assertEquals("a\\x01b", ShellEtcdV3Util.display(new byte[]{'a', 1, 'b'}));
-        assertEquals("", ShellEtcdV3Util.display(new byte[0]));
+        assertEquals("中文/key", ShellEtcdUtil.display("中文/key".getBytes(StandardCharsets.UTF_8)));
+        assertEquals("\\0", ShellEtcdUtil.display(new byte[]{0}));
+        assertEquals("a\\x01b", ShellEtcdUtil.display(new byte[]{'a', 1, 'b'}));
+        assertEquals("", ShellEtcdUtil.display(new byte[0]));
     }
 
     /**

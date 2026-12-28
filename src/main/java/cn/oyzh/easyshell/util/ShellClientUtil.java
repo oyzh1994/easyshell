@@ -5,6 +5,9 @@ import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.etcd.ShellEtcdClient;
+import cn.oyzh.easyshell.etcd.ShellEtcdProtocolVersion;
+import cn.oyzh.easyshell.etcdv2.ShellEtcdV2Client;
 import cn.oyzh.easyshell.etcdv3.ShellEtcdV3Client;
 import cn.oyzh.easyshell.mqtt.ShellMqttProtocolVersion;
 import cn.oyzh.easyshell.mqttv3.ShellMqttV3Client;
@@ -176,8 +179,12 @@ public class ShellClientUtil {
             client = new ShellDb2Client(connect);
         } else if (connect.isHttpType()) {
             client = new ShellHttpClient(connect);
-        } else if (connect.isEtcdV3Type()) {
-            client = new ShellEtcdV3Client(connect);
+        } else if (connect.isEtcdType()) {
+            if (ShellEtcdProtocolVersion.get(connect).isV2()) {
+                client = new ShellEtcdV2Client(connect);
+            } else {
+                client = new ShellEtcdV3Client(connect);
+            }
         } else if (connect.isMqttType()) {
             if (ShellMqttProtocolVersion.get(connect).isV3()) {
                 client = new ShellMqttV3Client(connect);

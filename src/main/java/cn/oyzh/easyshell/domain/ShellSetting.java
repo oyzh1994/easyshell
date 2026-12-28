@@ -1002,8 +1002,8 @@ public class ShellSetting extends AppSetting {
             //            this.authMode = setting.authMode;
             this.nodeLoadLimit = setting.nodeLoadLimit;
             this.zkContentViewport = setting.zkContentViewport;
-            // etcdv3
-            this.etcdv3Viewport = setting.etcdv3Viewport;
+            // etcd
+            this.etcdViewport = setting.etcdViewport;
             // xserver
             this.x11Glx = setting.x11Glx;
             this.x11Port = setting.x11Port;
@@ -1528,12 +1528,12 @@ public class ShellSetting extends AppSetting {
     private Byte viewport;
 
     /**
-     * etcdv3 节点视图
+     * etcd 节点视图
      * 0|null 节点名称
      * 1 节点路径
      */
     @Column
-    private Byte etcdv3Viewport;
+    private Byte etcdViewport;
 
     /**
      * zookeeper 内容视图
@@ -1607,23 +1607,23 @@ public class ShellSetting extends AppSetting {
     }
 
     /**
-     * etcdv3 是否显示节点名称
+     * etcd 是否显示节点名称
      *
      * @return 结果
      */
     @JSONField(serialize = false, deserialize = false)
-    public boolean isShowEtcdV3NodeName() {
-        return this.etcdv3Viewport != null && this.etcdv3Viewport == 0;
+    public boolean isShowEtcdNodeName() {
+        return this.etcdViewport != null && this.etcdViewport == 0;
     }
 
     /**
-     * etcdv3 是否显示节点路径
+     * etcd 是否显示节点路径
      *
      * @return 结果
      */
     @JSONField(serialize = false, deserialize = false)
-    public boolean isShowEtcdV3NodePath() {
-        return this.etcdv3Viewport == null || this.etcdv3Viewport == 1;
+    public boolean isShowEtcdNodePath() {
+        return this.etcdViewport == null || this.etcdViewport == 1;
     }
 
     /**
@@ -1689,21 +1689,21 @@ public class ShellSetting extends AppSetting {
     }
 
     /**
-     * 获取etcdv3节点视图
+     * 获取etcd节点视图
      *
      * @return 结果
      */
-    public Byte getEtcdV3Viewport() {
-        return etcdv3Viewport;
+    public Byte getEtcdViewport() {
+        return etcdViewport;
     }
 
     /**
-     * 设置etcdv3节点视图
+     * 设置etcd节点视图
      *
-     * @param etcdv3Viewport 参数
+     * @param etcdViewport 参数
      */
-    public void setEtcdV3Viewport(Byte etcdv3Viewport) {
-        this.etcdv3Viewport = etcdv3Viewport;
+    public void setEtcdViewport(Byte etcdViewport) {
+        this.etcdViewport = etcdViewport;
     }
 
     /**

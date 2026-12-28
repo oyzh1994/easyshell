@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.etcdv3;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Lease;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Member;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Status;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Version;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdLease;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -73,7 +73,7 @@ public class ShellEtcdV3ClientIntegrationTest {
     public void setUp() {
         Assume.assumeTrue("本地 etcdv3(127.0.0.1:2379) 未运行，跳过集成测试", available(2379));
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-test");
         connect.setHost("127.0.0.1:2379");
         this.client = new ShellEtcdV3Client(connect);
@@ -104,19 +104,19 @@ public class ShellEtcdV3ClientIntegrationTest {
     @Test
     public void testConnectAndMeta() {
         assertTrue(this.client.isConnected());
-        ShellEtcdV3Version version = this.client.version();
+        ShellEtcdVersion version = this.client.version();
         assertNotNull(version.getServerVersion());
         assertFalse(version.getServerVersion().isBlank());
         assertNotNull(version.getClusterVersion());
-        ShellEtcdV3Status status = this.client.status();
+        ShellEtcdStatus status = this.client.status();
         assertNotNull(status.getHeader());
         assertEquals(status.getHeader().getMemberId(), status.getLeader());
         assertNotNull(status.getVersion());
         assertTrue(status.getDbSize() > 0);
         assertFalse(status.isLearner());
-        List<ShellEtcdV3Member> members = this.client.members();
+        List<ShellEtcdMember> members = this.client.members();
         assertFalse(members.isEmpty());
-        ShellEtcdV3Member member = members.get(0);
+        ShellEtcdMember member = members.get(0);
         assertNotNull(member.getName());
         assertNotNull(member.primaryClientURL());
         assertTrue(member.primaryClientURL().contains("2379"));
@@ -138,7 +138,7 @@ public class ShellEtcdV3ClientIntegrationTest {
         this.client.put(key2, "postgres://".getBytes(StandardCharsets.UTF_8), null);
         this.client.put(key3, "admin".getBytes(StandardCharsets.UTF_8), null);
         // 单键查询
-        ShellEtcdV3KV kv = this.client.get(key1);
+        ShellEtcdKV kv = this.client.get(key1);
         assertNotNull(kv);
         assertEquals(key1, kv.keyText());
         assertEquals("hello", kv.valueText());
@@ -154,14 +154,14 @@ public class ShellEtcdV3ClientIntegrationTest {
         assertEquals(2, kv.getVersion());
         assertTrue(kv.getModRevision() > kv.getCreateRevision());
         // 前缀列表（键按字典序返回）
-        List<ShellEtcdV3KV> keys = this.client.keys(PREFIX);
+        List<ShellEtcdKV> keys = this.client.keys(PREFIX);
         assertEquals(3, keys.size());
         assertEquals(key1, keys.get(0).keyText());
         assertEquals(key2, keys.get(1).keyText());
         assertEquals(key3, keys.get(2).keyText());
         assertEquals(3, this.client.count(PREFIX));
         // 子前缀
-        List<ShellEtcdV3KV> dbKeys = this.client.keys(PREFIX + "app/db/");
+        List<ShellEtcdKV> dbKeys = this.client.keys(PREFIX + "app/db/");
         assertEquals(2, dbKeys.size());
         // 单键删除
         assertEquals(1, this.client.delete(key3));
@@ -178,16 +178,16 @@ public class ShellEtcdV3ClientIntegrationTest {
     @Test
     public void testLeaseLifecycle() {
         String key = PREFIX + "ttl/key";
-        ShellEtcdV3Lease lease = this.client.grantLease(60);
+        ShellEtcdLease lease = this.client.grantLease(60);
         assertNotNull(lease.getId());
         assertFalse(lease.getId().isEmpty());
         assertEquals(60, lease.getTtl());
         this.client.put(key, "temp".getBytes(StandardCharsets.UTF_8), lease.getId());
-        ShellEtcdV3KV kv = this.client.get(key);
+        ShellEtcdKV kv = this.client.get(key);
         assertNotNull(kv);
         assertEquals(lease.getId(), kv.getLease());
         // 存活时间与关联键
-        ShellEtcdV3Lease ttl = this.client.timeToLive(lease.getId(), true);
+        ShellEtcdLease ttl = this.client.timeToLive(lease.getId(), true);
         assertEquals(lease.getId(), ttl.getId());
         assertTrue(ttl.getTtl() > 0 && ttl.getTtl() <= 60);
         assertEquals(60, ttl.getGrantedTtl());
@@ -195,14 +195,14 @@ public class ShellEtcdV3ClientIntegrationTest {
         // jetcd 的 TimeToLive 直接返回原始键文本；租约列表能力（LeaseLeases RPC）jetcd 未开放，已移除
         assertEquals(key, ttl.getKeys().get(0));
         // 续期
-        ShellEtcdV3Lease kept = this.client.keepAlive(lease.getId());
+        ShellEtcdLease kept = this.client.keepAlive(lease.getId());
         assertNotNull(kept);
         assertEquals(lease.getId(), kept.getId());
         assertEquals(60, kept.getTtl());
         // 撤销（关联键随之删除）
         this.client.revokeLease(lease.getId());
         assertNull(this.client.get(key));
-        ShellEtcdV3Lease revoked = this.client.timeToLive(lease.getId(), false);
+        ShellEtcdLease revoked = this.client.timeToLive(lease.getId(), false);
         // 租约不存在时etcdv3返回TTL为-1
         assertTrue(revoked.getTtl() <= 0);
     }
@@ -242,7 +242,7 @@ public class ShellEtcdV3ClientIntegrationTest {
     public void testAuthenticatedAccess() {
         Assume.assumeTrue("认证etcdv3(127.0.0.1:2381)未运行，跳过", available(2381));
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-auth-test");
         connect.setHost("127.0.0.1:2381");
         connect.setUser("root");
@@ -254,7 +254,7 @@ public class ShellEtcdV3ClientIntegrationTest {
             assertTrue(authClient.authEnabled());
             String key = PREFIX + "auth/key";
             authClient.put(key, "secret".getBytes(StandardCharsets.UTF_8), null);
-            ShellEtcdV3KV kv = authClient.get(key);
+            ShellEtcdKV kv = authClient.get(key);
             assertNotNull(kv);
             assertEquals("secret", kv.valueText());
             assertEquals(1, authClient.delete(key));
@@ -263,7 +263,7 @@ public class ShellEtcdV3ClientIntegrationTest {
         }
         // 错误密码应连接失败并携带etcdv3的错误说明
         ShellConnect badConnect = new ShellConnect();
-        badConnect.setType(ShellPrototype.ETCDV3);
+        badConnect.setType(ShellPrototype.ETCD);
         badConnect.setName("etcdv3-auth-bad");
         badConnect.setHost("127.0.0.1:2381");
         badConnect.setUser("root");
@@ -286,7 +286,7 @@ public class ShellEtcdV3ClientIntegrationTest {
     @Test
     public void testConnectFailure() {
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-bad");
         connect.setHost("127.0.0.1:1");
         ShellEtcdV3Client badClient = new ShellEtcdV3Client(connect);
@@ -312,14 +312,14 @@ public class ShellEtcdV3ClientIntegrationTest {
         this.client.put(base + "a/b", "3".getBytes(StandardCharsets.UTF_8), null);
         this.client.put(base + "b", "4".getBytes(StandardCharsets.UTF_8), null);
         // 前缀"a"的范围为[a, b)：包含 a、a/b、ab，不包含 b
-        List<ShellEtcdV3KV> keys = this.client.keys(base + "a");
+        List<ShellEtcdKV> keys = this.client.keys(base + "a");
         assertEquals(3, keys.size());
         assertEquals(base + "a", keys.get(0).keyText());
         assertEquals(base + "a/b", keys.get(1).keyText());
         assertEquals(base + "ab", keys.get(2).keyText());
         assertEquals(3, this.client.count(base + "a"));
         // 子前缀"a/"只包含 a/b
-        List<ShellEtcdV3KV> subKeys = this.client.keys(base + "a/");
+        List<ShellEtcdKV> subKeys = this.client.keys(base + "a/");
         assertEquals(1, subKeys.size());
         assertEquals(base + "a/b", subKeys.get(0).keyText());
         assertEquals(1, this.client.count(base + "a/"));
@@ -349,10 +349,10 @@ public class ShellEtcdV3ClientIntegrationTest {
             expected.add(key);
             this.client.put(key, String.valueOf(i).getBytes(StandardCharsets.UTF_8), null);
         }
-        List<ShellEtcdV3KV> keys = this.client.keys(base);
+        List<ShellEtcdKV> keys = this.client.keys(base);
         assertEquals("分页扫描数量应完整", total, keys.size());
         TreeSet<String> unique = new TreeSet<>();
-        for (ShellEtcdV3KV kv : keys) {
+        for (ShellEtcdKV kv : keys) {
             unique.add(kv.keyText());
         }
         assertEquals("分页结果不应有重复", total, unique.size());
@@ -384,7 +384,7 @@ public class ShellEtcdV3ClientIntegrationTest {
                         String key = base + tid + "/" + i;
                         String value = "v-" + tid + "-" + i;
                         this.client.put(key, value.getBytes(StandardCharsets.UTF_8), null);
-                        ShellEtcdV3KV kv = this.client.get(key);
+                        ShellEtcdKV kv = this.client.get(key);
                         assertNotNull("并发写入后应可回读: " + key, kv);
                         assertEquals("并发回读值应一致", value, kv.valueText());
                     }
@@ -425,7 +425,7 @@ public class ShellEtcdV3ClientIntegrationTest {
         this.client.start(3000);
         assertTrue(this.client.isConnected());
         this.client.put(PREFIX + "after-restart", "ok".getBytes(StandardCharsets.UTF_8), null);
-        ShellEtcdV3KV kv = this.client.get(PREFIX + "after-restart");
+        ShellEtcdKV kv = this.client.get(PREFIX + "after-restart");
         assertNotNull(kv);
         assertEquals("ok", kv.valueText());
     }

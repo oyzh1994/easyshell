@@ -1,19 +1,19 @@
 package cn.oyzh.easyshell.etcdv3;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Alarm;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Metrics;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3ServerSnapshot;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Status;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Version;
-import cn.oyzh.easyshell.fx.etcdv3.ShellEtcdV3ServerMonitorPane;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMetrics;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdServerSnapshot;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
+import cn.oyzh.easyshell.fx.etcd.ShellEtcdServerMonitorPane;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
-import cn.oyzh.easyshell.tabs.etcdv3.server.ShellEtcdV3AlarmTabController;
-import cn.oyzh.easyshell.tabs.etcdv3.server.ShellEtcdV3ClusterTabController;
-import cn.oyzh.easyshell.tabs.etcdv3.server.ShellEtcdV3InfoTabController;
-import cn.oyzh.easyshell.tabs.etcdv3.server.ShellEtcdV3MonitorTabController;
-import cn.oyzh.easyshell.tabs.etcdv3.server.ShellEtcdV3ServerTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdAlarmTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdClusterTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdInfoTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdMonitorTabController;
+import cn.oyzh.easyshell.tabs.etcd.server.ShellEtcdServerTabController;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.chart.FXLineChart;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
@@ -90,7 +90,7 @@ public class EtcdV3ServerMonitorIntegrationTest {
     public void setUp() {
         Assume.assumeTrue("本地 etcdv3(127.0.0.1:2379) 未运行，跳过集成测试", available());
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-monitor-test");
         connect.setHost("127.0.0.1:2379");
         this.client = new ShellEtcdV3Client(connect);
@@ -120,7 +120,7 @@ public class EtcdV3ServerMonitorIntegrationTest {
      */
     @Test
     public void collectMetricsAndSnapshot() {
-        ShellEtcdV3Metrics metrics = this.client.metrics();
+        ShellEtcdMetrics metrics = this.client.metrics();
         assertNotNull("应能从本地etcdv3读取/metrics", metrics);
         assertTrue(metrics.isAvailable());
         assertEquals(Boolean.TRUE, metrics.getHasLeader());
@@ -138,9 +138,9 @@ public class EtcdV3ServerMonitorIntegrationTest {
         assertNotNull(metrics.getBackendCommitP99Millis());
         assertTrue(metrics.getBackendCommitP99Millis() >= 0);
 
-        ShellEtcdV3Status status = this.client.status();
-        ShellEtcdV3Version version = this.client.version();
-        ShellEtcdV3ServerSnapshot snapshot = this.buildSnapshot(status, version, metrics);
+        ShellEtcdStatus status = this.client.status();
+        ShellEtcdVersion version = this.client.version();
+        ShellEtcdServerSnapshot snapshot = this.buildSnapshot(status, version, metrics);
         assertTrue(snapshot.isHealthy());
         assertTrue(snapshot.hasLeader());
         assertNotNull(snapshot.getLeaderName());
@@ -168,23 +168,23 @@ public class EtcdV3ServerMonitorIntegrationTest {
      */
     @Test
     public void serverTabRendersSnapshot() throws Throwable {
-        ShellEtcdV3ServerSnapshot snapshot = this.buildSnapshot(this.client.status(), this.client.version(), this.client.metrics());
+        ShellEtcdServerSnapshot snapshot = this.buildSnapshot(this.client.status(), this.client.version(), this.client.metrics());
         AtomicReference<Throwable> error = new AtomicReference<>();
         CountDownLatch latch = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/etcdv3/server/shellEtcdV3ServerTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/etcd/server/shellEtcdServerTab.fxml");
                 assertNotNull(result);
-                ShellEtcdV3ServerTabController controller = (ShellEtcdV3ServerTabController) result.getController();
+                ShellEtcdServerTabController controller = (ShellEtcdServerTabController) result.getController();
                 assertNotNull(controller);
-                ShellEtcdV3ServerMonitorPane monitorPane = (ShellEtcdV3ServerMonitorPane) field(controller, "monitorPane");
-                ShellEtcdV3MonitorTabController monitor = (ShellEtcdV3MonitorTabController) field(controller, "monitorController");
-                ShellEtcdV3InfoTabController infoBasic = (ShellEtcdV3InfoTabController) field(controller, "infoBasicController");
-                ShellEtcdV3InfoTabController infoStorage = (ShellEtcdV3InfoTabController) field(controller, "infoStorageController");
-                ShellEtcdV3InfoTabController infoRaft = (ShellEtcdV3InfoTabController) field(controller, "infoRaftController");
-                ShellEtcdV3InfoTabController infoRuntime = (ShellEtcdV3InfoTabController) field(controller, "infoRuntimeController");
-                ShellEtcdV3ClusterTabController cluster = (ShellEtcdV3ClusterTabController) field(controller, "clusterController");
-                ShellEtcdV3AlarmTabController alarms = (ShellEtcdV3AlarmTabController) field(controller, "alarmsController");
+                ShellEtcdServerMonitorPane monitorPane = (ShellEtcdServerMonitorPane) field(controller, "monitorPane");
+                ShellEtcdMonitorTabController monitor = (ShellEtcdMonitorTabController) field(controller, "monitorController");
+                ShellEtcdInfoTabController infoBasic = (ShellEtcdInfoTabController) field(controller, "infoBasicController");
+                ShellEtcdInfoTabController infoStorage = (ShellEtcdInfoTabController) field(controller, "infoStorageController");
+                ShellEtcdInfoTabController infoRaft = (ShellEtcdInfoTabController) field(controller, "infoRaftController");
+                ShellEtcdInfoTabController infoRuntime = (ShellEtcdInfoTabController) field(controller, "infoRuntimeController");
+                ShellEtcdClusterTabController cluster = (ShellEtcdClusterTabController) field(controller, "clusterController");
+                ShellEtcdAlarmTabController alarms = (ShellEtcdAlarmTabController) field(controller, "alarmsController");
                 monitorPane.update(snapshot);
                 monitor.update(snapshot);
                 infoBasic.update(snapshot);
@@ -195,16 +195,16 @@ public class EtcdV3ServerMonitorIntegrationTest {
                 alarms.update(snapshot);
 
                 FXTableView<KeyValueProperty<String, Object>> basicTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoBasic, "infoTable");
-                assertEquals(snapshot.getStatus().getVersion(), rowValue(basicTable, ShellI18nHelper.etcdv3ServerVersion()));
+                assertEquals(snapshot.getStatus().getVersion(), rowValue(basicTable, ShellI18nHelper.etcdServerVersion()));
                 FXTableView<KeyValueProperty<String, Object>> storageTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoStorage, "infoTable");
-                assertEquals(String.valueOf(snapshot.getKeyCount()), rowValue(storageTable, ShellI18nHelper.etcdv3KeyCount()));
+                assertEquals(String.valueOf(snapshot.getKeyCount()), rowValue(storageTable, ShellI18nHelper.etcdKeyCount()));
                 FXTableView<KeyValueProperty<String, Object>> raftTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoRaft, "infoTable");
-                assertEquals(snapshot.getLeaderName(), rowValue(raftTable, ShellI18nHelper.etcdv3Leader()));
+                assertEquals(snapshot.getLeaderName(), rowValue(raftTable, ShellI18nHelper.etcdLeader()));
                 FXTableView<KeyValueProperty<String, Object>> runtimeTable = (FXTableView<KeyValueProperty<String, Object>>) field(infoRuntime, "infoTable");
-                assertEquals(String.valueOf(snapshot.getAlarms().size()), rowValue(runtimeTable, ShellI18nHelper.etcdv3Alarms()));
+                assertEquals(String.valueOf(snapshot.getAlarms().size()), rowValue(runtimeTable, ShellI18nHelper.etcdAlarms()));
                 FXLabel summary = (FXLabel) field(cluster, "summary");
                 assertTrue(summary.getText().contains(String.valueOf(snapshot.getMembers().size())));
-                FXTableView<ShellEtcdV3Alarm> alarmTable = (FXTableView<ShellEtcdV3Alarm>) field(alarms, "alarmTable");
+                FXTableView<ShellEtcdAlarm> alarmTable = (FXTableView<ShellEtcdAlarm>) field(alarms, "alarmTable");
                 assertEquals(snapshot.getAlarms().size(), alarmTable.getItems().size());
                 FXLineChart<?, ?> revisionChart = (FXLineChart<?, ?>) field(monitor, "revisionChart");
                 assertNotNull(revisionChart.getChartData(0));
@@ -232,8 +232,8 @@ public class EtcdV3ServerMonitorIntegrationTest {
      * @param metrics 指标
      * @return 快照
      */
-    private ShellEtcdV3ServerSnapshot buildSnapshot(ShellEtcdV3Status status, ShellEtcdV3Version version, ShellEtcdV3Metrics metrics) {
-        ShellEtcdV3ServerSnapshot snapshot = new ShellEtcdV3ServerSnapshot();
+    private ShellEtcdServerSnapshot buildSnapshot(ShellEtcdStatus status, ShellEtcdVersion version, ShellEtcdMetrics metrics) {
+        ShellEtcdServerSnapshot snapshot = new ShellEtcdServerSnapshot();
         snapshot.setEndpoint(this.client.endpoint());
         snapshot.setStatus(status);
         snapshot.setVersion(version);

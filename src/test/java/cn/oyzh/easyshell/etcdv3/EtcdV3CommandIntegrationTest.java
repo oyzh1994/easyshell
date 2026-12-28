@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.etcdv3;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.etcdv3.ShellEtcdV3QueryResult;
-import cn.oyzh.easyshell.terminal.etcdv3.EtcdV3CommandExecutor;
-import cn.oyzh.easyshell.terminal.etcdv3.EtcdV3CommandResult;
-import cn.oyzh.easyshell.terminal.etcdv3.EtcdV3CommandTokenizer;
+import cn.oyzh.easyshell.query.etcd.ShellEtcdQueryResult;
+import cn.oyzh.easyshell.terminal.etcd.EtcdCommandExecutor;
+import cn.oyzh.easyshell.terminal.etcd.EtcdCommandResult;
+import cn.oyzh.easyshell.terminal.etcd.EtcdCommandTokenizer;
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
@@ -44,7 +44,7 @@ public class EtcdV3CommandIntegrationTest {
     /**
      * 执行器
      */
-    private final EtcdV3CommandExecutor executor = new EtcdV3CommandExecutor();
+    private final EtcdCommandExecutor executor = new EtcdCommandExecutor();
 
     /**
      * 检查本地etcdv3是否可用
@@ -67,7 +67,7 @@ public class EtcdV3CommandIntegrationTest {
     public void setUp() {
         Assume.assumeTrue("本地 etcdv3(127.0.0.1:2379) 未运行，跳过集成测试", available());
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-command-test");
         connect.setHost("127.0.0.1:2379");
         this.client = new ShellEtcdV3Client(connect);
@@ -96,7 +96,7 @@ public class EtcdV3CommandIntegrationTest {
      */
     @Test
     public void tokenizerSupportsQuotes() {
-        List<String> args = EtcdV3CommandTokenizer.tokenize("put \"a b\" 'c d' --ttl 10");
+        List<String> args = EtcdCommandTokenizer.tokenize("put \"a b\" 'c d' --ttl 10");
         assertEquals(List.of("put", "a b", "c d", "--ttl", "10"), args);
     }
 
@@ -114,8 +114,8 @@ public class EtcdV3CommandIntegrationTest {
         assertTrue(getResult, getResult.contains(PREFIX + "a"));
         assertTrue(getResult, getResult.contains("v1"));
         // 引号值
-        this.executor.execute(this.client, EtcdV3CommandTokenizer.tokenize("put " + PREFIX + "b \"hello world\""));
-        ShellEtcdV3KV b = this.client.get(PREFIX + "b");
+        this.executor.execute(this.client, EtcdCommandTokenizer.tokenize("put " + PREFIX + "b \"hello world\""));
+        ShellEtcdKV b = this.client.get(PREFIX + "b");
         assertNotNull(b);
         assertEquals("hello world", b.valueText());
         // ls / get --prefix / --keys-only
@@ -151,7 +151,7 @@ public class EtcdV3CommandIntegrationTest {
         String put = this.executor.execute(this.client,
                 List.of("put", PREFIX + "ttl", "x", "--ttl", "30"));
         assertEquals("OK", put);
-        ShellEtcdV3KV kv = this.client.get(PREFIX + "ttl");
+        ShellEtcdKV kv = this.client.get(PREFIX + "ttl");
         assertNotNull(kv);
         assertTrue(kv.hasLease());
         String ttlResult = this.executor.execute(this.client, List.of("lease", "timetolive", kv.getLease()));
@@ -196,13 +196,13 @@ public class EtcdV3CommandIntegrationTest {
     @Test
     public void queryScriptExecutionAndLineError() {
         String script = "# comment\nput " + PREFIX + "q/v1 hello\nls " + PREFIX + "\n";
-        ShellEtcdV3QueryResult result = ShellEtcdV3QueryResult.execute(this.client, script);
+        ShellEtcdQueryResult result = ShellEtcdQueryResult.execute(this.client, script);
         assertTrue(result.getMessage(), result.isSuccess());
-        assertTrue(result.getOutput(), result.getOutput().contains("etcdv3> put " + PREFIX + "q/v1 hello"));
+        assertTrue(result.getOutput(), result.getOutput().contains("etcd> put " + PREFIX + "q/v1 hello"));
         assertTrue(result.getOutput(), result.getOutput().contains("OK"));
         assertTrue(result.getOutput(), result.getOutput().contains(PREFIX + "q/v1"));
 
-        ShellEtcdV3QueryResult failed = ShellEtcdV3QueryResult.execute(this.client,
+        ShellEtcdQueryResult failed = ShellEtcdQueryResult.execute(this.client,
                 "put " + PREFIX + "q/v2 world\nbad-command arg\n");
         assertFalse(failed.isSuccess());
         assertTrue(failed.getMessage(), failed.getMessage().startsWith("Line 2:"));
@@ -218,62 +218,62 @@ public class EtcdV3CommandIntegrationTest {
         // 单键 get：键值 + 租约TTL
         this.executor.execute(this.client, List.of("put", PREFIX + "r/v1", "hello"));
         this.executor.execute(this.client, List.of("put", PREFIX + "r/t", "leased", "--ttl", "30"));
-        EtcdV3CommandResult single = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/v1"));
+        EtcdCommandResult single = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/v1"));
         assertNotNull(single.getKv());
         assertEquals("hello", single.getKv().valueText());
-        EtcdV3CommandResult leased = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/t"));
+        EtcdCommandResult leased = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/t"));
         assertNotNull(leased.getKv());
         assertTrue(leased.getKv().hasLease());
         assertTrue("expected remaining ttl > 0", leased.getLeaseTtl() > 0);
         // 不存在的键不产生键值页数据
-        EtcdV3CommandResult missing = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/none"));
+        EtcdCommandResult missing = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/none"));
         assertNull(missing.getKv());
         assertTrue(missing.getOutput().startsWith("Key not found"));
         // 前缀 get / keys-only / ls
-        EtcdV3CommandResult prefixGet = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/", "--prefix"));
+        EtcdCommandResult prefixGet = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/", "--prefix"));
         assertNotNull(prefixGet.getKvs());
         assertEquals(2, prefixGet.getKvs().size());
         assertTrue(prefixGet.isValuesLoaded());
-        EtcdV3CommandResult prefixKeys = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/", "--prefix", "--keys-only"));
+        EtcdCommandResult prefixKeys = this.executor.executeResult(this.client, List.of("get", PREFIX + "r/", "--prefix", "--keys-only"));
         assertNotNull(prefixKeys.getKvs());
         assertEquals(2, prefixKeys.getKvs().size());
         assertFalse(prefixKeys.isValuesLoaded());
-        EtcdV3CommandResult ls = this.executor.executeResult(this.client, List.of("ls", PREFIX + "r/"));
+        EtcdCommandResult ls = this.executor.executeResult(this.client, List.of("ls", PREFIX + "r/"));
         assertNotNull(ls.getKvs());
         assertEquals(2, ls.getKvs().size());
         assertFalse(ls.isValuesLoaded());
         // status / version / member / alarm
-        EtcdV3CommandResult status = this.executor.executeResult(this.client, List.of("status"));
+        EtcdCommandResult status = this.executor.executeResult(this.client, List.of("status"));
         assertNotNull(status.getStatus());
         assertNotNull(status.getStatus().getVersion());
         assertNotNull(status.getTarget());
-        EtcdV3CommandResult version = this.executor.executeResult(this.client, List.of("version"));
+        EtcdCommandResult version = this.executor.executeResult(this.client, List.of("version"));
         assertNotNull(version.getVersion());
         assertNotNull(version.getVersion().getServerVersion());
-        EtcdV3CommandResult members = this.executor.executeResult(this.client, List.of("member", "list"));
+        EtcdCommandResult members = this.executor.executeResult(this.client, List.of("member", "list"));
         assertNotNull(members.getMembers());
         assertFalse(members.getMembers().isEmpty());
-        EtcdV3CommandResult alarms = this.executor.executeResult(this.client, List.of("alarm", "list"));
+        EtcdCommandResult alarms = this.executor.executeResult(this.client, List.of("alarm", "list"));
         assertNotNull(alarms.getAlarms());
         // lease：grant / timetolive
-        EtcdV3CommandResult grant = this.executor.executeResult(this.client, List.of("lease", "grant", "30"));
+        EtcdCommandResult grant = this.executor.executeResult(this.client, List.of("lease", "grant", "30"));
         assertNotNull(grant.getLease());
         assertNotNull(grant.getLease().getId());
         this.client.revokeLease(grant.getLease().getId());
         String leasedKey = this.client.get(PREFIX + "r/t").getLease();
-        EtcdV3CommandResult leaseInfo = this.executor.executeResult(this.client, List.of("lease", "timetolive", leasedKey));
+        EtcdCommandResult leaseInfo = this.executor.executeResult(this.client, List.of("lease", "timetolive", leasedKey));
         assertNotNull(leaseInfo.getLease());
         assertEquals(leasedKey, leaseInfo.getLease().getId());
         assertTrue(leaseInfo.getLease().getKeys().contains(PREFIX + "r/t"));
         this.client.revokeLease(leasedKey);
         // 无信息页的命令只产生消息输出
-        EtcdV3CommandResult put = this.executor.executeResult(this.client, List.of("put", PREFIX + "r/v2", "x"));
+        EtcdCommandResult put = this.executor.executeResult(this.client, List.of("put", PREFIX + "r/v2", "x"));
         assertNull(put.getKv());
         assertNull(put.getKvs());
         assertNull(put.getStatus());
         assertEquals("OK", put.getOutput());
         // 查询脚本按行收集结构化结果，错误行保留已成功执行的结果
-        ShellEtcdV3QueryResult result = ShellEtcdV3QueryResult.execute(this.client,
+        ShellEtcdQueryResult result = ShellEtcdQueryResult.execute(this.client,
                 "get " + PREFIX + "r/v1\nstatus\nversion\nmember list\nalarm list\n");
         assertTrue(result.getMessage(), result.isSuccess());
         assertEquals(5, result.getCommands().size());
@@ -282,7 +282,7 @@ public class EtcdV3CommandIntegrationTest {
         assertNotNull(result.getCommands().get(2).getVersion());
         assertNotNull(result.getCommands().get(3).getMembers());
         assertNotNull(result.getCommands().get(4).getAlarms());
-        ShellEtcdV3QueryResult failed = ShellEtcdV3QueryResult.execute(this.client,
+        ShellEtcdQueryResult failed = ShellEtcdQueryResult.execute(this.client,
                 "get " + PREFIX + "r/v1\nbad-command arg\n");
         assertFalse(failed.isSuccess());
         assertTrue(failed.getMessage().startsWith("Line 2:"));

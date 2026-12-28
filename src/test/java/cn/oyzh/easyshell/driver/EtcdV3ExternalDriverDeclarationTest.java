@@ -24,7 +24,7 @@ import java.util.List;
 public class EtcdV3ExternalDriverDeclarationTest {
 
     /**
-     * jetcd 版本，与 pom 的 etcdv3.version 及清单声明一致（Maven 中央仓库最新稳定版）。
+     * jetcd 版本，与 pom 的 etcd.version 及清单声明一致（Maven 中央仓库最新稳定版）。
      */
     private static final String ETCD_VERSION = "0.8.8";
 
@@ -121,12 +121,12 @@ public class EtcdV3ExternalDriverDeclarationTest {
     }
 
     /**
-     * 连接类型 EtcdV3 经协议归一后必须命中 etcdv3 驱动声明，连接前校验才能生效。
+     * 统一连接类型 Etcd 经协议归一后必须命中 etcdv3 驱动声明，v3 连接前校验才能生效。
      */
     @Test
     public void etcdv3ConnectTypeResolvesDriver() {
-        Assert.assertEquals("etcdv3", ShellProtocolDriverRegistry.protocolOf(ShellPrototype.ETCDV3));
-        DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(ShellPrototype.ETCDV3);
+        Assert.assertEquals("etcdv3", ShellProtocolDriverRegistry.protocolOf(ShellPrototype.ETCD));
+        DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(ShellPrototype.ETCD);
         Assert.assertNotNull("etcdv3 guard cannot resolve etcdv3 driver", check);
         Assert.assertEquals("etcdv3", check.driverId());
         Assert.assertTrue(check.protocols().contains("etcdv3"));

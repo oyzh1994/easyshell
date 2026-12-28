@@ -273,6 +273,11 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-mongodb</artifactId>
         </dependency>
+        <!-- etcd v2 HTTP 客户端（JDK 内置 HttpClient，无外置驱动） -->
+        <dependency>
+            <groupId>io.github.oyzh1994</groupId>
+            <artifactId>base-etcd</artifactId>
+        </dependency>
         <!-- &lt;!&ndash; MongoDB 客户端类库由协议驱动提供，发行包排除；这里保留编译与开发态可见性 &ndash;&gt; -->
         <!-- <dependency> -->
         <!--     <groupId>org.mongodb</groupId> -->

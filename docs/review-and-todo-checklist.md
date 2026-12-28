@@ -118,6 +118,6 @@
 
 - [ ] 扩大 Docker / 本地真实环境回归覆盖：etcdv3、MQTT v5、Zookeeper、DB2、Oracle、PostgreSQL、Kingbase、openGauss、DuckDB 等。（NoSQL 主力矩阵、SQL Server/PostgreSQL/MySQL/MariaDB/GreatSQL/PolarDB/openGauss/Kingbase 等已覆盖；Oracle、DB2 容器当前未运行，最近一次 JDBC 矩阵因此失败，其余专项矩阵仍按需补跑）
 - [x] 整理可重复执行的回归命令清单与测试结果记录，见 [regression-runbook.md](regression-runbook.md)。
-- [x] 评估 EtcdV2、早期 MQTT 协议版本的接入。（EtcdV2 已完成驱动互斥、实际使用面与工作量评估，结论暂不接入；MQTT 3.1/3.1.1 已接入，与 MQTT v5 统一为 MQTT 协议类型并通过 extras 子版本区分）
+- [x] 评估 EtcdV2、早期 MQTT 协议版本的接入。（MQTT 3.1/3.1.1 已接入，与 MQTT v5 统一为 MQTT 协议类型并通过 extras 子版本区分；EtcdV2 已接入：新增 `base-etcd` 模块实现 JDK HttpClient v2 客户端，EasyShell 统一为 `Etcd` 协议并通过 extras 的 `etcdProtocolVersion` 区分 v3/v2，公共页面与 DTO 下沉到 `etcd` 包）
 - [x] 评估文件监听/自动刷新功能缺口及剩余文案国际化范围，见 [file-watch-i18n-assessment.md](file-watch-i18n-assessment.md)。
 - [x] 将审查例外与质量检查规则补充到 `AGENTS.md` / 项目文档，见仓库根目录 `AGENTS.md` 的“审查例外与质量门禁”。

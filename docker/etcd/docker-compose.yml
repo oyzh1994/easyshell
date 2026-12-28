@@ -22,3 +22,73 @@ services:
     ports:
       - "2381:2379"
       - "2382:2380"
+
+  # 无认证 etcd v2：127.0.0.1:23790
+  etcd-v2:
+    image: bitnamilegacy/etcd:3.5.17
+    container_name: easyshell-etcd-v2
+    restart: unless-stopped
+    command: ["/opt/bitnami/scripts/etcd/run.sh", "--enable-v2=true"]
+    environment:
+      ALLOW_NONE_AUTHENTICATION: "yes"
+      ETCD_ADVERTISE_CLIENT_URLS: "http://127.0.0.1:23790"
+    ports:
+      - "23790:2379"
+      - "23791:2380"
+
+  # 认证 etcd v2：127.0.0.1:23792，用户名 root / 密码 123456
+  etcd-v2-auth:
+    image: bitnamilegacy/etcd:3.5.17
+    container_name: easyshell-etcd-v2-auth
+    restart: unless-stopped
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        # 沿用镜像默认启动脚本与 v3 认证初始化，并开启 v2 API
+        /opt/bitnami/scripts/etcd/entrypoint.sh /opt/bitnami/scripts/etcd/run.sh --enable-v2=true &
+        ETCD_PID=$$!
+        cleanup() {
+          kill -TERM "$$ETCD_PID" 2>/dev/null || true
+          wait "$$ETCD_PID" 2>/dev/null || true
+        }
+        trap cleanup TERM INT
+        AUTH_HEADER="Authorization: Basic $$(printf 'root:123456' | base64 | tr -d '\n')"
+        request() {
+          local method="$$1"
+          local path="$$2"
+          local body="$${3:-}"
+          local content_length=$${#body}
+          local fd
+          exec {fd}<>/dev/tcp/127.0.0.1/2379 || return 1
+          printf '%s %s HTTP/1.1\r\nHost: 127.0.0.1:2379\r\n%s\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s' \
+            "$$method" "$$path" "$$AUTH_HEADER" "$$content_length" "$$body" >&"$$fd"
+          cat <&"$$fd"
+          exec {fd}>&-
+        }
+        initialized=0
+        for _ in $$(seq 1 60); do
+          if request PUT /v2/auth/users/root '{"user":"root","password":"123456"}' >/dev/null 2>&1; then
+            request PUT /v2/auth/enable '' >/dev/null 2>&1 || true
+            users="$$(request GET /v2/auth/users '' 2>/dev/null || true)"
+            status="$$(request GET /v2/auth/enable '' 2>/dev/null || true)"
+            if [[ "$$users" == *'"root"'* && "$$status" == *'"enabled":true'* ]]; then
+              initialized=1
+              break
+            fi
+          fi
+          sleep 1
+        done
+        if [[ "$$initialized" -ne 1 ]]; then
+          echo "Failed to initialize etcd v2 authentication" >&2
+          cleanup
+          exit 1
+        fi
+        wait "$$ETCD_PID"
+    environment:
+      ETCD_ROOT_PASSWORD: "123456"
+      ETCD_ADVERTISE_CLIENT_URLS: "http://127.0.0.1:23792"
+    ports:
+      - "23792:2379"
+      - "23793:2380"

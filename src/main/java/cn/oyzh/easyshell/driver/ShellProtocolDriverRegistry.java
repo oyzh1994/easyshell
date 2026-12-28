@@ -576,6 +576,8 @@ public final class ShellProtocolDriverRegistry {
             // 不归一的话 ZK 连接查不到驱动的 protocols，守卫会当成「不需要驱动」放行，
             // 发行包里 zk 类又已被 excludes 排除，真正 new ZooKeeper 时抛 NoClassDefFoundError。
             case "zk" -> "zookeeper";
+            // 统一 Etcd 协议默认/子版本为 v3 时仍沿用 etcdv3 驱动包，v2 由内置 base-etcd 实现不经驱动门控
+            case "etcd" -> "etcdv3";
             default -> type;
         };
     }

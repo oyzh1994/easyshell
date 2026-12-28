@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.easyshell.fx.etcd.ShellEtcdHistoryDataTableView?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.etcd.history.ShellEtcdHistoryDataController"
+        prefHeight="480" prefWidth="860">
+    <FXHeaderBar/>
+    <FXHBox flexHeight="100% - 54" flexWidth="100%">
+        <ShellEtcdHistoryDataTableView flexHeight="100%" flexWidth="50%" fx:id="listTable">
+            <columns>
+                <FXTableColumn realWidth="90" text="%base.type" valueName="eventType"/>
+                <FXTableColumn realWidth="120" text="%shell.etcd.history.revision" valueName="revision"/>
+                <FXTableColumn realWidth="90" text="%base.version" valueName="version"/>
+                <FXTableColumn flexWidth="100% - 312" text="%base.size" valueName="dataSize"/>
+            </columns>
+        </ShellEtcdHistoryDataTableView>
+        <ShellDataEditor flexHeight="100%" flexWidth="50%" fx:id="editor" disable="true" editable="false">
+        </ShellDataEditor>
+    </FXHBox>
+    <FXLabel fx:id="historyTip" realHeight="24" flexWidth="100%" styleClass="etcd-toolbar-meta"/>
+</FXVBox>

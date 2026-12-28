@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.fx.editor.incubator.Editor?>
+<?import cn.oyzh.fx.plus.gui.button.CancelButton?>
+<?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.ClearSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.JSONSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.DisabledTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.NumberTextField?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.etcd.node.ShellEtcdAddKeyController" realWidth="750" realHeight="650">
+    <FXHeaderBar/>
+    <FXVBox fx:id="parentPrefixBox">
+        <InfoLabel text="%base.parentNode">
+            <VBox.margin>
+                <Insets left="30" top="10"/>
+            </VBox.margin>
+        </InfoLabel>
+        <DisabledTextField fx:id="parentPrefix" realHeight="30" flexWidth="100% - 140">
+            <VBox.margin>
+                <Insets left="30" top="5"/>
+            </VBox.margin>
+        </DisabledTextField>
+    </FXVBox>
+    <InfoLabel text="%base.path">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <ClearableTextField fx:id="keyPath" realHeight="30.0" flexWidth="100% - 140"
+                        tipText="%shell.etcd.keyPathTip" require="true">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </ClearableTextField>
+    <InfoLabel text="%base.ttl">
+        <VBox.margin>
+            <Insets left="30" top="10"/>
+        </VBox.margin>
+    </InfoLabel>
+    <NumberTextField fx:id="ttl" realHeight="30" flexWidth="100% - 140" tipText="%shell.etcd.key.ttlTip"
+                     value="0" min="0" step="60">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </NumberTextField>
+    <FXVBox flexWidth="100%" flexHeight="100% - 400">
+        <InfoLabel text="%base.data">
+            <VBox.margin>
+                <Insets left="30" top="10"/>
+            </VBox.margin>
+        </InfoLabel>
+        <FXHBox flexHeight="100% - 40">
+            <Editor fx:id="keyData" flexHeight="100%"
+                        tipText="%base.dataTip"
+                        flexWidth="100% - 140">
+                <HBox.margin>
+                    <Insets left="30" top="5"/>
+                </HBox.margin>
+            </Editor>
+            <FXVBox>
+                <PasteSVGGlyph tipText="%base.paste" onMousePrimaryClicked="#pasteData">
+                    <VBox.margin>
+                        <Insets left="5" top="10"/>
+                    </VBox.margin>
+                </PasteSVGGlyph>
+                <ClearSVGGlyph tipText="%base.clear" onMousePrimaryClicked="#clearData">
+                    <VBox.margin>
+                        <Insets left="5" top="10"/>
+                    </VBox.margin>
+                </ClearSVGGlyph>
+                <JSONSVGGlyph tipText="%base.json" onMousePrimaryClicked="#parseToJson">
+                    <VBox.margin>
+                        <Insets left="5" top="10"/>
+                    </VBox.margin>
+                </JSONSVGGlyph>
+            </FXVBox>
+        </FXHBox>
+    </FXVBox>
+    <FXVBox>
+        <InfoLabel text="%base.preview">
+            <VBox.margin>
+                <Insets left="30" top="10"/>
+            </VBox.margin>
+        </InfoLabel>
+        <DisabledTextField fx:id="keyPathPreview" flexWidth="100% - 140" style="-fx-text-fill: #808080"
+                           realHeight="30.0">
+            <VBox.margin>
+                <Insets left="30" top="5"/>
+            </VBox.margin>
+        </DisabledTextField>
+    </FXVBox>
+    <FXHBox flexWidth="100%" realHeight="50">
+        <SubmitButton onAction="#addKey">
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </SubmitButton>
+        <CancelButton>
+            <HBox.margin>
+                <Insets left="15" top="15"/>
+            </HBox.margin>
+        </CancelButton>
+    </FXHBox>
+</FXVBox>

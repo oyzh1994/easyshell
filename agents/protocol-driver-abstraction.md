@@ -577,10 +577,7 @@ jfxvnc/fx-vnc 原先带 netty 4.1.142（fx-vnc 注释「netty 4.2 与 jfxvnc 二
 清单里 `jfxvnc` 的 netty 从 10 个 4.1 制品改为 11 个 4.2 制品（去掉 netty-codec，新增 codec-base/codec-compression），
 `etcdv3` 列出 15 个 4.2 制品 + `netty-tcnative-classes:2.0.78.Final`。实测真实 VNC 容器 `VncProtocolLiveTest` 在 4.2.16 下握手/渲染通过。
 
-**门控与形态**：etcdv3 实现代码（`ShellEtcdV3Client`）随应用发布（与 mosh 相同），只有 jetcd 及中间件类库外置；
-连接类型 `EtcdV3` 经 `protocolOf` 归一到 `etcdv3` 命中声明，通用连接前守卫
-`ShellEventUtil.connectionOpened → ShellProtocolDriverGuard.verifyBeforeConnect(connect.getType(), ...)`
-与新增/编辑表单「测试连接」前置门控同时生效；严格模式（`-Deasyshell.driver.strict=true`）下未装驱动直接拦截并打开安装页。
+**门控与形态**：EasyShell 对外统一连接类型 `Etcd`（`ShellPrototype.ETCD = "Etcd"`），通过 extras 的 `etcdProtocolVersion` 区分 v3/v2。v3 子版本实现代码（`ShellEtcdV3Client`）随应用发布（与 mosh 相同），只有 jetcd 及中间件类库外置；统一连接类型经 `protocolOf` 归一到 `etcdv3` 命中声明，连接前守卫在 v3 子版本走 `ShellEventUtil.connectionOpened → ShellProtocolDriverGuard.verifyBeforeConnect("etcdv3", ...)` 与新增/编辑表单「测试连接」前置门控，严格模式（`-Deasyshell.driver.strict=true`）下未装驱动直接拦截并打开安装页。v2 子版本由内置 `base-etcd`（JDK `HttpClient`）实现，不声明也不依赖外置驱动，连接前守卫与测试连接都跳过驱动门控。
 
 **能力取舍**（jetcd 0.8.8 边界）：无 `LeaseLeases`/`AuthStatus` RPC，客户端移除租约列表、认证是否启用用
 `userList()` 成功/失败推断；无网关前缀概念，旧 `ShellEtcdOptions`（`etcdApiPrefix`）归档到 `../legacy/src/main/java`，
@@ -604,7 +601,7 @@ jfxvnc/fx-vnc 原先带 netty 4.1.142（fx-vnc 注释「netty 4.2 与 jfxvnc 二
   「zk 一条线两个版本、各自声明服务端范围」「zk 的 jute 只随 3.10 安装」；
   `EtcdV3ExternalDriverDeclarationTest`（5 项）锁定 etcdv3 外置驱动：清单 id/版本 0.8.8/坐标/入口类/`dependencyMode=pom`、
   `libraries` 显式完整（jetcd 4 + grpc 8 + vertx 2 + netty 4.2.16 15 + tcnative/guava/protobuf/failsafe 等，无重复无占位符、不含 slf4j）、
-  锚点类 `io.etcd.jetcd.Client` 在构建类路径、`EtcdV3` 连接类型归一命中声明、空驱动目录 + 严格模式不放行；
+  锚点类 `io.etcd.jetcd.Client` 在构建类路径、统一 `Etcd` 连接类型归一命中声明、空驱动目录 + 严格模式不放行；
   `VNCExternalDriverDeclarationTest`（6 项）的 netty 断言同步到 4.2.16.Final 与 4.2 拆分后的 codec-base/codec-compression；
   `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品在构建类路径上可见
   （直接声明的不得写 `provided`，靠 base 模块传递的按 `driverClass` 实际加载判断），

@@ -7,19 +7,21 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Alarm;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Header;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3HistoryData;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3HistoryResult;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Lease;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Member;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Metrics;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Permission;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Role;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Status;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3User;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Version;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHeader;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHistoryData;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHistoryResult;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdLease;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMetrics;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdPermission;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdRole;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdUser;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
+import cn.oyzh.easyshell.etcd.ShellEtcdClient;
+import cn.oyzh.easyshell.etcd.ShellEtcdUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -98,7 +100,7 @@ import java.util.concurrent.TimeoutException;
  * @author oyzh
  * @since 2026-12-24
  */
-public class ShellEtcdV3Client implements ShellBaseClient {
+public class ShellEtcdV3Client implements ShellEtcdClient {
 
     /**
      * 分页单页大小
@@ -120,7 +122,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * 状态监听
      */
     private final ChangeListener<ShellConnState> stateListener =
-            (observable, oldValue, newValue) -> ShellBaseClient.super.onStateChanged(newValue);
+            (observable, oldValue, newValue) -> ShellEtcdClient.super.onStateChanged(newValue);
 
     /**
      * jetcd客户端
@@ -504,14 +506,14 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 版本信息
      */
-    public ShellEtcdV3Version version() {
-        ShellEtcdV3Version version = this.httpVersion();
+    public ShellEtcdVersion version() {
+        ShellEtcdVersion version = this.httpVersion();
         if (version != null) {
             return version;
         }
         Client current = this.requireClient();
         StatusResponse status = this.await(current.getMaintenanceClient().statusMember(this.endpoint), "version");
-        return ShellEtcdV3Version.from(status);
+        return ShellEtcdV3Mapper.version(status);
     }
 
     /**
@@ -519,13 +521,13 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 版本信息
      */
-    private ShellEtcdV3Version httpVersion() {
+    private ShellEtcdVersion httpVersion() {
         String body = this.httpGet("/version", this.executeTimeout());
         if (body == null) {
             return null;
         }
         try {
-            return ShellEtcdV3Version.parse(JSON.parseObject(body));
+            return ShellEtcdVersion.parse(JSON.parseObject(body));
         } catch (Exception ex) {
             JulLog.debug("etcdv3 http version parse failed: {}", ex.getMessage());
             return null;
@@ -537,7 +539,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 监控指标
      */
-    public ShellEtcdV3Metrics metrics() {
+    public ShellEtcdMetrics metrics() {
         if (!this.isConnected()) {
             return null;
         }
@@ -546,7 +548,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
             return null;
         }
         try {
-            ShellEtcdV3Metrics metrics = ShellEtcdV3Metrics.from(body);
+            ShellEtcdMetrics metrics = ShellEtcdMetrics.from(body);
             return metrics.isAvailable() ? metrics : null;
         } catch (Exception ex) {
             JulLog.debug("etcdv3 metrics parse failed: {}", ex.getMessage());
@@ -626,10 +628,10 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 端点状态
      */
-    public ShellEtcdV3Status status() {
+    public ShellEtcdStatus status() {
         Client current = this.requireClient();
         StatusResponse status = this.await(current.getMaintenanceClient().statusMember(this.endpoint), "status");
-        return ShellEtcdV3Status.from(status);
+        return ShellEtcdV3Mapper.status(status);
     }
 
     /**
@@ -637,12 +639,12 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 集群成员
      */
-    public List<ShellEtcdV3Member> members() {
+    public List<ShellEtcdMember> members() {
         Client current = this.requireClient();
         MemberListResponse response = this.await(current.getClusterClient().listMember(), "members");
-        List<ShellEtcdV3Member> members = new ArrayList<>();
+        List<ShellEtcdMember> members = new ArrayList<>();
         for (Member member : response.getMembers()) {
-            ShellEtcdV3Member item = ShellEtcdV3Member.from(member);
+            ShellEtcdMember item = ShellEtcdV3Mapper.member(member);
             if (item != null) {
                 members.add(item);
             }
@@ -655,12 +657,12 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 告警列表
      */
-    public List<ShellEtcdV3Alarm> alarms() {
+    public List<ShellEtcdAlarm> alarms() {
         Client current = this.requireClient();
         AlarmResponse response = this.await(current.getMaintenanceClient().listAlarms(), "alarms");
-        List<ShellEtcdV3Alarm> alarms = new ArrayList<>();
+        List<ShellEtcdAlarm> alarms = new ArrayList<>();
         for (AlarmMember member : response.getAlarms()) {
-            ShellEtcdV3Alarm alarm = ShellEtcdV3Alarm.from(member);
+            ShellEtcdAlarm alarm = ShellEtcdV3Mapper.alarm(member);
             if (alarm != null) {
                 alarms.add(alarm);
             }
@@ -778,10 +780,10 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param name 用户名
      * @return 用户
      */
-    public ShellEtcdV3User user(String name) {
+    public ShellEtcdUser user(String name) {
         Client current = this.requireClient();
         AuthUserGetResponse response = this.await(current.getAuthClient().userGet(utf8(name)), "user get");
-        return ShellEtcdV3User.from(name, response);
+        return ShellEtcdV3Mapper.user(name, response);
     }
 
     /**
@@ -789,8 +791,8 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 用户列表
      */
-    public List<ShellEtcdV3User> users() {
-        List<ShellEtcdV3User> users = new ArrayList<>();
+    public List<ShellEtcdUser> users() {
+        List<ShellEtcdUser> users = new ArrayList<>();
         for (String name : this.userNames()) {
             users.add(this.user(name));
         }
@@ -874,13 +876,13 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param name 角色名
      * @return 角色
      */
-    public ShellEtcdV3Role role(String name) {
-        if (ShellEtcdV3Role.isRoot(name)) {
-            return ShellEtcdV3Role.root();
+    public ShellEtcdRole role(String name) {
+        if (ShellEtcdRole.isRoot(name)) {
+            return ShellEtcdRole.root();
         }
         Client current = this.requireClient();
         AuthRoleGetResponse response = this.await(current.getAuthClient().roleGet(utf8(name)), "role get");
-        return ShellEtcdV3Role.from(name, response);
+        return ShellEtcdV3Mapper.role(name, response);
     }
 
     /**
@@ -888,11 +890,11 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      *
      * @return 角色列表
      */
-    public List<ShellEtcdV3Role> roles() {
-        List<ShellEtcdV3Role> roles = new ArrayList<>();
-        roles.add(ShellEtcdV3Role.root());
+    public List<ShellEtcdRole> roles() {
+        List<ShellEtcdRole> roles = new ArrayList<>();
+        roles.add(ShellEtcdRole.root());
         for (String name : this.roleNames()) {
-            if (ShellEtcdV3Role.isRoot(name)) {
+            if (ShellEtcdRole.isRoot(name)) {
                 continue;
             }
             roles.add(this.role(name));
@@ -931,8 +933,8 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param permType 权限类型（READ / WRITE / READWRITE）
      */
     public void roleGrantPermission(String role, String key, boolean prefix, String permType) {
-        byte[] keyBytes = ShellEtcdV3Util.bytes(key);
-        byte[] rangeEnd = prefix ? ShellEtcdV3Util.prefixEnd(keyBytes) : new byte[0];
+        byte[] keyBytes = ShellEtcdUtil.bytes(key);
+        byte[] rangeEnd = prefix ? ShellEtcdUtil.prefixEnd(keyBytes) : new byte[0];
         this.roleGrantPermission(role, keyBytes, rangeEnd, permType);
     }
 
@@ -946,13 +948,13 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      */
     public void roleGrantPermission(String role, byte[] key, byte[] rangeEnd, String permType) {
         this.checkWritable();
-        String type = ShellEtcdV3Permission.normalizeType(permType);
+        String type = ShellEtcdPermission.normalizeType(permType);
         if (type == null) {
             throw new ShellException("Invalid permission type: " + permType);
         }
         Permission.Type permissionType = switch (type) {
-            case ShellEtcdV3Permission.READ -> Permission.Type.READ;
-            case ShellEtcdV3Permission.WRITE -> Permission.Type.WRITE;
+            case ShellEtcdPermission.READ -> Permission.Type.READ;
+            case ShellEtcdPermission.WRITE -> Permission.Type.WRITE;
             default -> Permission.Type.READWRITE;
         };
         Client current = this.requireClient();
@@ -983,7 +985,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @return 字节序列
      */
     private static ByteSequence utf8(String text) {
-        return ByteSequence.from(ShellEtcdV3Util.bytes(text));
+        return ByteSequence.from(ShellEtcdUtil.bytes(text));
     }
 
     /**
@@ -992,12 +994,12 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param prefix 键前缀（空表示全部）
      * @return 键列表
      */
-    public List<ShellEtcdV3KV> keys(String prefix) {
+    public List<ShellEtcdKV> keys(String prefix) {
         Client current = this.requireClient();
-        List<ShellEtcdV3KV> result = new ArrayList<>();
+        List<ShellEtcdKV> result = new ArrayList<>();
         boolean all = StringUtil.isEmpty(prefix);
-        byte[] start = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.bytes(prefix);
-        byte[] end = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.prefixEnd(start);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
         byte[] key = start;
         while (true) {
             GetOption option = GetOption.newBuilder()
@@ -1011,7 +1013,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
                 break;
             }
             for (KeyValue kv : kvs) {
-                ShellEtcdV3KV item = ShellEtcdV3KV.from(kv);
+                ShellEtcdKV item = ShellEtcdV3Mapper.kv(kv);
                 if (item != null) {
                     result.add(item);
                 }
@@ -1020,9 +1022,9 @@ public class ShellEtcdV3Client implements ShellBaseClient {
                 break;
             }
             byte[] last = result.get(result.size() - 1).getKey();
-            key = ShellEtcdV3Util.nextKey(last);
+            key = ShellEtcdUtil.nextKey(last);
             // 超出前缀范围则结束
-            if (!Arrays.equals(end, ShellEtcdV3Util.ALL_KEY) && Arrays.compareUnsigned(key, end) >= 0) {
+            if (!Arrays.equals(end, ShellEtcdUtil.ALL_KEY) && Arrays.compareUnsigned(key, end) >= 0) {
                 break;
             }
         }
@@ -1036,22 +1038,22 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param limit  最大数量（小于等于0表示不限制）
      * @return 键值列表
      */
-    public List<ShellEtcdV3KV> entries(String prefix, int limit) {
+    public List<ShellEtcdKV> entries(String prefix, int limit) {
         Client current = this.requireClient();
         boolean all = StringUtil.isEmpty(prefix);
-        byte[] start = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.bytes(prefix);
-        byte[] end = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.prefixEnd(start);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
         GetOption.Builder builder = GetOption.newBuilder()
                 .withRange(ByteSequence.from(end));
         if (limit > 0) {
             builder.withLimit(limit);
         }
         GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(start), builder.build()), "get");
-        List<ShellEtcdV3KV> result = new ArrayList<>();
+        List<ShellEtcdKV> result = new ArrayList<>();
         List<KeyValue> kvs = response.getKvs();
         if (kvs != null) {
             for (KeyValue kv : kvs) {
-                ShellEtcdV3KV item = ShellEtcdV3KV.from(kv);
+                ShellEtcdKV item = ShellEtcdV3Mapper.kv(kv);
                 if (item != null) {
                     result.add(item);
                 }
@@ -1078,8 +1080,8 @@ public class ShellEtcdV3Client implements ShellBaseClient {
     public long count(String prefix) {
         Client current = this.requireClient();
         boolean all = StringUtil.isEmpty(prefix);
-        byte[] start = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.bytes(prefix);
-        byte[] end = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.prefixEnd(start);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
         GetOption option = GetOption.newBuilder()
                 .withRange(ByteSequence.from(end))
                 .withCountOnly(true)
@@ -1094,14 +1096,14 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param key 键
      * @return 键值，不存在返回null
      */
-    public ShellEtcdV3KV get(String key) {
+    public ShellEtcdKV get(String key) {
         Client current = this.requireClient();
-        GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(ShellEtcdV3Util.bytes(key))), "get");
+        GetResponse response = this.await(current.getKVClient().get(ByteSequence.from(ShellEtcdUtil.bytes(key))), "get");
         List<KeyValue> kvs = response.getKvs();
         if (kvs == null || kvs.isEmpty()) {
             return null;
         }
-        return ShellEtcdV3KV.from(kvs.get(0));
+        return ShellEtcdV3Mapper.kv(kvs.get(0));
     }
 
     /**
@@ -1110,9 +1112,9 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param key 键
      * @return 历史版本结果
      */
-    public ShellEtcdV3HistoryResult keyHistory(String key) {
+    public ShellEtcdHistoryResult keyHistory(String key) {
         Client current = this.requireClient();
-        ByteSequence keySequence = ByteSequence.from(ShellEtcdV3Util.bytes(key));
+        ByteSequence keySequence = ByteSequence.from(ShellEtcdUtil.bytes(key));
         // 先取当前revision作为快照上限，避免读取过程中新产生的变更混入本次历史
         GetResponse response = this.await(current.getKVClient().get(keySequence, GetOption.newBuilder().withKeysOnly(true).build()), "key history");
         long endRevision = response.getHeader().getRevision();
@@ -1127,13 +1129,13 @@ public class ShellEtcdV3Client implements ShellBaseClient {
                 startRevision = compactedRevision + 1;
                 // 全部历史均已被压缩
                 if (startRevision > endRevision) {
-                    return new ShellEtcdV3HistoryResult(new ArrayList<>(), false, compactedRevision);
+                    return new ShellEtcdHistoryResult(new ArrayList<>(), false, compactedRevision);
                 }
                 continue;
             }
-            return new ShellEtcdV3HistoryResult(result.histories, compacted && isHistoryTruncated(result.histories, compactedRevision), compactedRevision);
+            return new ShellEtcdHistoryResult(result.histories, compacted && isHistoryTruncated(result.histories, compactedRevision), compactedRevision);
         }
-        return new ShellEtcdV3HistoryResult(new ArrayList<>(), false, compactedRevision);
+        return new ShellEtcdHistoryResult(new ArrayList<>(), false, compactedRevision);
     }
 
     /**
@@ -1143,11 +1145,11 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param compactedRevision 压缩点版本
      * @return 结果
      */
-    private static boolean isHistoryTruncated(List<ShellEtcdV3HistoryData> histories, long compactedRevision) {
+    private static boolean isHistoryTruncated(List<ShellEtcdHistoryData> histories, long compactedRevision) {
         if (histories == null || histories.isEmpty()) {
             return false;
         }
-        ShellEtcdV3HistoryData earliest = histories.get(histories.size() - 1);
+        ShellEtcdHistoryData earliest = histories.get(histories.size() - 1);
         return earliest.getCreateRevision() <= compactedRevision;
     }
 
@@ -1219,13 +1221,13 @@ public class ShellEtcdV3Client implements ShellBaseClient {
                     idleTimeout = 150;
                 }
             }
-            List<ShellEtcdV3HistoryData> histories = new ArrayList<>(events.size());
+            List<ShellEtcdHistoryData> histories = new ArrayList<>(events.size());
             for (WatchEvent event : events) {
                 KeyValue kv = event.getKeyValue();
                 if (kv == null || kv.getModRevision() > endRevision) {
                     continue;
                 }
-                ShellEtcdV3HistoryData history = new ShellEtcdV3HistoryData();
+                ShellEtcdHistoryData history = new ShellEtcdHistoryData();
                 history.setRevision(kv.getModRevision());
                 history.setCreateRevision(kv.getCreateRevision());
                 history.setVersion(kv.getVersion());
@@ -1278,18 +1280,18 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param leaseId 租约id（空或0表示不附加租约）
      * @return 响应头
      */
-    public ShellEtcdV3Header put(String key, byte[] value, String leaseId) {
+    public ShellEtcdHeader put(String key, byte[] value, String leaseId) {
         this.checkWritable();
         Client current = this.requireClient();
         PutOption.Builder builder = PutOption.newBuilder();
         if (StringUtil.isNotBlank(leaseId) && !"0".equals(leaseId)) {
             builder.withLeaseId(this.parseLeaseId(leaseId));
         }
-        ByteSequence keySequence = ByteSequence.from(ShellEtcdV3Util.bytes(key));
+        ByteSequence keySequence = ByteSequence.from(ShellEtcdUtil.bytes(key));
         ByteSequence valueSequence = ByteSequence.from(value == null ? new byte[0] : value);
         PutResponse response = this.await(current.getKVClient().put(keySequence, valueSequence, builder.build()), "put");
         Response.Header header = response.getHeader();
-        return ShellEtcdV3Header.from(header);
+        return ShellEtcdV3Mapper.header(header);
     }
 
     /**
@@ -1301,7 +1303,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
     public long delete(String key) {
         this.checkWritable();
         Client current = this.requireClient();
-        DeleteResponse response = this.await(current.getKVClient().delete(ByteSequence.from(ShellEtcdV3Util.bytes(key))), "delete");
+        DeleteResponse response = this.await(current.getKVClient().delete(ByteSequence.from(ShellEtcdUtil.bytes(key))), "delete");
         return response.getDeleted();
     }
 
@@ -1315,8 +1317,8 @@ public class ShellEtcdV3Client implements ShellBaseClient {
         this.checkWritable();
         Client current = this.requireClient();
         boolean all = StringUtil.isEmpty(prefix);
-        byte[] start = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.bytes(prefix);
-        byte[] end = all ? ShellEtcdV3Util.ALL_KEY : ShellEtcdV3Util.prefixEnd(start);
+        byte[] start = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.bytes(prefix);
+        byte[] end = all ? ShellEtcdUtil.ALL_KEY : ShellEtcdUtil.prefixEnd(start);
         DeleteOption option = DeleteOption.newBuilder()
                 .withRange(ByteSequence.from(end))
                 .build();
@@ -1330,11 +1332,11 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param ttl 存活时间（秒）
      * @return 租约
      */
-    public ShellEtcdV3Lease grantLease(long ttl) {
+    public ShellEtcdLease grantLease(long ttl) {
         this.checkWritable();
         Client current = this.requireClient();
         LeaseGrantResponse response = this.await(current.getLeaseClient().grant(ttl), "grant lease");
-        return ShellEtcdV3Lease.fromGrant(response);
+        return ShellEtcdV3Mapper.leaseGrant(response);
     }
 
     /**
@@ -1355,11 +1357,11 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param keys    是否包含关联键
      * @return 租约
      */
-    public ShellEtcdV3Lease timeToLive(String leaseId, boolean keys) {
+    public ShellEtcdLease timeToLive(String leaseId, boolean keys) {
         Client current = this.requireClient();
         LeaseOption option = keys ? LeaseOption.newBuilder().withAttachedKeys().build() : LeaseOption.DEFAULT;
         LeaseTimeToLiveResponse response = this.await(current.getLeaseClient().timeToLive(this.parseLeaseId(leaseId), option), "time to live");
-        return ShellEtcdV3Lease.fromTimeToLive(response);
+        return ShellEtcdV3Mapper.leaseTimeToLive(response);
     }
 
     /**
@@ -1368,11 +1370,11 @@ public class ShellEtcdV3Client implements ShellBaseClient {
      * @param leaseId 租约id
      * @return 租约
      */
-    public ShellEtcdV3Lease keepAlive(String leaseId) {
+    public ShellEtcdLease keepAlive(String leaseId) {
         this.checkWritable();
         Client current = this.requireClient();
         LeaseKeepAliveResponse response = this.await(current.getLeaseClient().keepAliveOnce(this.parseLeaseId(leaseId)), "keep alive");
-        return ShellEtcdV3Lease.fromKeepAlive(response);
+        return ShellEtcdV3Mapper.leaseKeepAlive(response);
     }
 
     // 获取租约列表已由 jetcd 0.8.8 的能力范围取代：jetcd 未生成 LeaseLeases RPC，
@@ -1415,7 +1417,7 @@ public class ShellEtcdV3Client implements ShellBaseClient {
         /**
          * 历史版本
          */
-        private List<ShellEtcdV3HistoryData> histories = new ArrayList<>();
+        private List<ShellEtcdHistoryData> histories = new ArrayList<>();
 
         /**
          * 压缩点版本（大于0表示起始版本已被压缩）

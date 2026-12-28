@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.etcdv3;
 
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Alarm;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Header;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3KV;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Lease;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Member;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Status;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Version;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdAlarm;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdHeader;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdKV;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdLease;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdMember;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdStatus;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdVersion;
 import com.alibaba.fastjson2.JSON;
 import com.google.protobuf.ByteString;
 import io.etcd.jetcd.ByteSequence;
@@ -180,12 +180,12 @@ public class ShellEtcdV3DtoTest {
      */
     @Test
     public void alarmKeepsUnsignedMemberId() {
-        ShellEtcdV3Alarm alarm = ShellEtcdV3Alarm.from(new AlarmMember(-1L, AlarmType.NOSPACE));
+        ShellEtcdAlarm alarm = ShellEtcdV3Mapper.alarm(new AlarmMember(-1L, AlarmType.NOSPACE));
         assertNotNull(alarm);
         assertEquals("18446744073709551615", alarm.getMemberId());
         assertEquals("NOSPACE", alarm.getAlarm());
-        assertNotNull("未知类型不应报错", ShellEtcdV3Alarm.from(new AlarmMember(1L, AlarmType.UNRECOGNIZED)));
-        assertNull("空响应应返回null", ShellEtcdV3Alarm.from(null));
+        assertNotNull("未知类型不应报错", ShellEtcdV3Mapper.alarm(new AlarmMember(1L, AlarmType.UNRECOGNIZED)));
+        assertNull("空响应应返回null", ShellEtcdV3Mapper.alarm(null));
     }
 
     /**
@@ -194,13 +194,13 @@ public class ShellEtcdV3DtoTest {
     @Test
     public void headerKeepsUnsignedIds() {
         // long 负数即 uint64 高位为1的值：-1 → 18446744073709551615
-        ShellEtcdV3Header converted = ShellEtcdV3Header.from(header(-1L, -2L, 12L, 2L));
+        ShellEtcdHeader converted = ShellEtcdV3Mapper.header(header(-1L, -2L, 12L, 2L));
         assertNotNull(converted);
         assertEquals("18446744073709551615", converted.getClusterId());
         assertEquals("18446744073709551614", converted.getMemberId());
         assertEquals(12, converted.getRevision());
         assertEquals(2, converted.getRaftTerm());
-        assertNull("空响应应返回null", ShellEtcdV3Header.from(null));
+        assertNull("空响应应返回null", ShellEtcdV3Mapper.header(null));
     }
 
     /**
@@ -210,7 +210,7 @@ public class ShellEtcdV3DtoTest {
     public void kvConvertsBinaryAndLease() {
         String key = "a/b";
         byte[] value = new byte[]{0, 1, 2, (byte) 0xff};
-        ShellEtcdV3KV kv = ShellEtcdV3KV.from(new KeyValue(
+        ShellEtcdKV kv = ShellEtcdV3Mapper.kv(new KeyValue(
                 protoKv(key.getBytes(StandardCharsets.UTF_8), value, -1L, 3, 5, 2), ByteSequence.EMPTY));
         assertNotNull(kv);
         assertEquals(key, kv.keyText());
@@ -222,14 +222,14 @@ public class ShellEtcdV3DtoTest {
         assertEquals(4, kv.valueSize());
         assertTrue("二进制值应原样保留", Arrays.equals(value, kv.getValue()));
         // 无租约/0租约
-        ShellEtcdV3KV kv0 = ShellEtcdV3KV.from(new KeyValue(
+        ShellEtcdKV kv0 = ShellEtcdV3Mapper.kv(new KeyValue(
                 protoKv("k".getBytes(StandardCharsets.UTF_8), new byte[0], 0L, 0, 0, 0), ByteSequence.EMPTY));
         assertNotNull(kv0);
         assertNull("0租约应映射为null", kv0.getLease());
         assertFalse("缺省租约不应判定存在", kv0.hasLease());
         assertEquals("缺省值应为空", "", kv0.valueText());
         assertEquals(0, kv0.valueSize());
-        assertNull("空响应应返回null", ShellEtcdV3KV.from(null));
+        assertNull("空响应应返回null", ShellEtcdV3Mapper.kv(null));
     }
 
     /**
@@ -237,11 +237,11 @@ public class ShellEtcdV3DtoTest {
      */
     @Test
     public void leaseConvertsAllShapes() {
-        ShellEtcdV3Lease grant = ShellEtcdV3Lease.fromGrant(new LeaseGrantResponse(protoGrant(-1L, 60)));
+        ShellEtcdLease grant = ShellEtcdV3Mapper.leaseGrant(new LeaseGrantResponse(protoGrant(-1L, 60)));
         assertEquals("18446744073709551615", grant.getId());
         assertEquals(60, grant.getTtl());
         assertEquals(60, grant.getGrantedTtl());
-        ShellEtcdV3Lease kept = ShellEtcdV3Lease.fromKeepAlive(new LeaseKeepAliveResponse(protoKeepAlive(7L, 30)));
+        ShellEtcdLease kept = ShellEtcdV3Mapper.leaseKeepAlive(new LeaseKeepAliveResponse(protoKeepAlive(7L, 30)));
         assertNotNull(kept);
         assertEquals("7", kept.getId());
         assertEquals(30, kept.getTtl());
@@ -252,17 +252,17 @@ public class ShellEtcdV3DtoTest {
                 .addKeys(ByteString.copyFromUtf8("a"))
                 .addKeys(ByteString.copyFromUtf8("中文"))
                 .build();
-        ShellEtcdV3Lease ttl = ShellEtcdV3Lease.fromTimeToLive(new LeaseTimeToLiveResponse(ttlApi));
+        ShellEtcdLease ttl = ShellEtcdV3Mapper.leaseTimeToLive(new LeaseTimeToLiveResponse(ttlApi));
         assertEquals("7", ttl.getId());
         assertEquals(45, ttl.getTtl());
         assertEquals(60, ttl.getGrantedTtl());
         assertEquals(2, ttl.getKeys().size());
         assertEquals("关联键应为原始键文本", "a", ttl.getKeys().get(0));
         assertEquals("中文", ttl.getKeys().get(1));
-        assertNull("空响应应返回null", ShellEtcdV3Lease.fromKeepAlive(null));
-        assertNotNull("空响应应返回空对象", ShellEtcdV3Lease.fromGrant(null));
-        assertNotNull("空响应应返回空对象", ShellEtcdV3Lease.fromTimeToLive(null));
-        assertTrue("空响应关联键应为空", ShellEtcdV3Lease.fromTimeToLive(null).getKeys().isEmpty());
+        assertNull("空响应应返回null", ShellEtcdV3Mapper.leaseKeepAlive(null));
+        assertNotNull("空响应应返回空对象", ShellEtcdV3Mapper.leaseGrant(null));
+        assertNotNull("空响应应返回空对象", ShellEtcdV3Mapper.leaseTimeToLive(null));
+        assertTrue("空响应关联键应为空", ShellEtcdV3Mapper.leaseTimeToLive(null).getKeys().isEmpty());
     }
 
     /**
@@ -271,19 +271,19 @@ public class ShellEtcdV3DtoTest {
     @Test
     public void versionConvertsBothSources() {
         // HTTP /version 返回服务端与集群版本
-        ShellEtcdV3Version version = ShellEtcdV3Version.parse(JSON.parseObject("{\"etcdserver\":\"3.5.17\",\"etcdcluster\":\"3.5.0\"}"));
+        ShellEtcdVersion version = ShellEtcdVersion.parse(JSON.parseObject("{\"etcdserver\":\"3.5.17\",\"etcdcluster\":\"3.5.0\"}"));
         assertEquals("3.5.17", version.getServerVersion());
         assertEquals("3.5.0", version.getClusterVersion());
-        ShellEtcdV3Version empty = ShellEtcdV3Version.parse(null);
+        ShellEtcdVersion empty = ShellEtcdVersion.parse(null);
         assertNotNull(empty);
         assertNull(empty.getServerVersion());
         assertNull(empty.getClusterVersion());
         // gRPC 状态只提供服务端版本，集群版本留空
-        ShellEtcdV3Version fromStatus = ShellEtcdV3Version.from(new StatusResponse(protoStatus()));
+        ShellEtcdVersion fromStatus = ShellEtcdV3Mapper.version(new StatusResponse(protoStatus()));
         assertEquals("3.5.17", fromStatus.getServerVersion());
         assertNull(fromStatus.getClusterVersion());
-        assertNotNull(ShellEtcdV3Version.from(null));
-        assertNull(ShellEtcdV3Version.from(null).getServerVersion());
+        assertNotNull(ShellEtcdV3Mapper.version(null));
+        assertNull(ShellEtcdV3Mapper.version(null).getServerVersion());
     }
 
     /**
@@ -293,7 +293,7 @@ public class ShellEtcdV3DtoTest {
     public void memberConvertsUrlsAndLearner() {
         Member member = new Member(protoMember(-3L, "node-1",
                 new String[]{"http://127.0.0.1:2380"}, new String[]{"http://127.0.0.1:2379"}, true));
-        ShellEtcdV3Member converted = ShellEtcdV3Member.from(member);
+        ShellEtcdMember converted = ShellEtcdV3Mapper.member(member);
         assertNotNull(converted);
         assertEquals("18446744073709551613", converted.getId());
         assertEquals("node-1", converted.getName());
@@ -303,13 +303,13 @@ public class ShellEtcdV3DtoTest {
         assertTrue("应与leaderID匹配", converted.isLeader("18446744073709551613"));
         assertFalse("不匹配的leaderID不应判定为leader", converted.isLeader("1"));
         assertFalse("空leaderID不应判定为leader", converted.isLeader(null));
-        ShellEtcdV3Member empty = ShellEtcdV3Member.from(new Member(protoMember(0L, "", new String[0], new String[0], false)));
+        ShellEtcdMember empty = ShellEtcdV3Mapper.member(new Member(protoMember(0L, "", new String[0], new String[0], false)));
         assertNotNull(empty);
         assertTrue(empty.getPeerURLs().isEmpty());
         assertTrue(empty.getClientURLs().isEmpty());
         assertNull("无客户端地址时应返回null", empty.primaryClientURL());
         assertFalse(empty.isLearner());
-        assertNull("空响应应返回null", ShellEtcdV3Member.from(null));
+        assertNull("空响应应返回null", ShellEtcdV3Mapper.member(null));
     }
 
     /**
@@ -317,7 +317,7 @@ public class ShellEtcdV3DtoTest {
      */
     @Test
     public void statusConvertsFields() {
-        ShellEtcdV3Status status = ShellEtcdV3Status.from(new StatusResponse(protoStatus()));
+        ShellEtcdStatus status = ShellEtcdV3Mapper.status(new StatusResponse(protoStatus()));
         assertNotNull(status);
         assertNotNull(status.getHeader());
         assertEquals(9, status.getHeader().getRevision());
@@ -329,7 +329,7 @@ public class ShellEtcdV3DtoTest {
         assertEquals(15, status.getRaftAppliedIndex());
         assertEquals(3, status.getRaftTerm());
         assertFalse(status.isLearner());
-        ShellEtcdV3Status empty = ShellEtcdV3Status.from(null);
+        ShellEtcdStatus empty = ShellEtcdV3Mapper.status(null);
         assertNotNull(empty);
         assertNull(empty.getHeader());
         assertNull(empty.getVersion());

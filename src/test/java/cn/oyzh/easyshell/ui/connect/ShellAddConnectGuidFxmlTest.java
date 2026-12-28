@@ -131,10 +131,10 @@ public class ShellAddConnectGuidFxmlTest {
         runOnFx(() -> search.setText("s3"));
         assertEquals(5, visibleCards(sectionBox).size());
 
-        // etcdv3 必须能被 "et" 搜索到（与 Telnet 并列），不能因分类区块放错而漏掉
+        // etcd 必须能被 "et" 搜索到（与 Telnet 并列），不能因分类区块放错而漏掉
         runOnFx(() -> search.setText("et"));
         assertEquals(2, visibleCards(sectionBox).size());
-        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcdv3".equals(node.getUserData())));
+        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcd".equals(node.getUserData())));
 
         runOnFx(() -> search.setText("zzzz-not-exist"));
         assertEquals(0, visibleCards(sectionBox).size());
@@ -144,13 +144,13 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(45, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
-        // etcdv3 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT/HTTP 同组
+        // etcd 属于「其他」分类，与 Redis/Valkey/Zookeeper/MQTT/HTTP 同组
         FXRadioButton other = category(root, "OTHER");
         runOnFx(other::fire);
         assertEquals(6, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "OTHER".equals(node.getParent().getParent().getUserData())));
-        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcdv3".equals(node.getUserData())));
+        assertTrue(visibleCards(sectionBox).stream().anyMatch(node -> "etcd".equals(node.getUserData())));
 
         FXRadioButton database = category(root, "DATABASE");
         runOnFx(database::fire);
@@ -174,7 +174,7 @@ public class ShellAddConnectGuidFxmlTest {
         Parent sectionBox = sectionBox(result);
 
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
-        List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcdv3", "ftp", "greatsql", "h2",
+        List<String> expectedIds = List.of("access", "dameng", "db2", "duckdb", "etcd", "ftp", "greatsql", "h2",
                         "http", "ipmi", "jdbc", "kingbase", "local", "mariadb", "mongodb", "mosh",
                         "mqtt", "mysql", "oceanbase", "opengauss", "oracle", "polardbx", "postgresql", "rdp", "redis",
                         "rlogin", "rsh", "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial",

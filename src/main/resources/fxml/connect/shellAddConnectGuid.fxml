@@ -695,13 +695,13 @@
                                     </graphic>
                                 </FXRadioButton>
                                 <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
-                                               userData="etcdv3" onMouseClicked="#onCardClicked">
+                                               userData="etcd" onMouseClicked="#onCardClicked">
                                     <graphic>
                                         <FXVBox spacing="5" alignment="CENTER_LEFT">
                                             <FXStackPane styleClass="connect-card-icon">
                                                 <EtcdSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
-                                            <FXLabel text="etcd v3" styleClass="connect-card-name"/>
+                                            <FXLabel text="%shell.etcd.title" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.other" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

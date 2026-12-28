@@ -1,21 +1,21 @@
 package cn.oyzh.easyshell.etcdv3;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.etcdv3.ShellEtcdV3Lease;
+import cn.oyzh.easyshell.dto.etcd.ShellEtcdLease;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
-import cn.oyzh.easyshell.trees.etcdv3.ShellEtcdV3TreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.ShellEtcdV3TreeView;
-import cn.oyzh.easyshell.trees.etcdv3.auth.ShellEtcdV3AuthTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.folder.ShellEtcdV3FolderTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.folder.ShellEtcdV3FolderTreeItemValue;
-import cn.oyzh.easyshell.trees.etcdv3.key.ShellEtcdV3KeyTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.key.ShellEtcdV3KeyTreeItemValue;
-import cn.oyzh.easyshell.trees.etcdv3.keys.ShellEtcdV3KeysTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.query.ShellEtcdV3QueriesTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.server.ShellEtcdV3ServerTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.terminal.ShellEtcdV3TerminalTreeItem;
-import cn.oyzh.easyshell.trees.etcdv3.root.ShellEtcdV3RootTreeItem;
+import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeItem;
+import cn.oyzh.easyshell.trees.etcd.ShellEtcdTreeView;
+import cn.oyzh.easyshell.trees.etcd.auth.ShellEtcdAuthTreeItem;
+import cn.oyzh.easyshell.trees.etcd.folder.ShellEtcdFolderTreeItem;
+import cn.oyzh.easyshell.trees.etcd.folder.ShellEtcdFolderTreeItemValue;
+import cn.oyzh.easyshell.trees.etcd.key.ShellEtcdKeyTreeItem;
+import cn.oyzh.easyshell.trees.etcd.key.ShellEtcdKeyTreeItemValue;
+import cn.oyzh.easyshell.trees.etcd.keys.ShellEtcdKeysTreeItem;
+import cn.oyzh.easyshell.trees.etcd.query.ShellEtcdQueriesTreeItem;
+import cn.oyzh.easyshell.trees.etcd.server.ShellEtcdServerTreeItem;
+import cn.oyzh.easyshell.trees.etcd.terminal.ShellEtcdTerminalTreeItem;
+import cn.oyzh.easyshell.trees.etcd.root.ShellEtcdRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.plus.gui.svg.glyph.TimeSVGGlyph;
@@ -81,7 +81,7 @@ public class ShellEtcdV3TreeIntegrationTest {
         Assume.assumeTrue("本地 etcdv3(127.0.0.1:2379) 未运行，跳过集成测试", available());
         JavaFxToolkitSupport.ensureStarted();
         ShellConnect connect = new ShellConnect();
-        connect.setType(ShellPrototype.ETCDV3);
+        connect.setType(ShellPrototype.ETCD);
         connect.setName("etcdv3-tree-test");
         connect.setHost("127.0.0.1:2379");
         this.client = new ShellEtcdV3Client(connect);
@@ -120,34 +120,34 @@ public class ShellEtcdV3TreeIntegrationTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                ShellEtcdV3TreeView treeView = new ShellEtcdV3TreeView();
+                ShellEtcdTreeView treeView = new ShellEtcdTreeView();
                 treeView.client(this.client);
                 treeView.loadItems();
-                ShellEtcdV3RootTreeItem root = treeView.root();
+                ShellEtcdRootTreeItem root = treeView.root();
                 assertNotNull(root);
                 // 对齐 ZK：根节点下为键空间/查询/用户/终端/服务分类节点
                 List<TreeItem<?>> rootChildren = root.unfilteredChildren();
                 assertEquals(5, rootChildren.size());
-                assertTrue(rootChildren.get(0) instanceof ShellEtcdV3KeysTreeItem);
-                assertTrue(rootChildren.get(1) instanceof ShellEtcdV3QueriesTreeItem);
-                assertTrue(rootChildren.get(2) instanceof ShellEtcdV3AuthTreeItem);
-                assertTrue(rootChildren.get(3) instanceof ShellEtcdV3TerminalTreeItem);
-                assertTrue(rootChildren.get(4) instanceof ShellEtcdV3ServerTreeItem);
-                ShellEtcdV3AuthTreeItem authItem = root.getAuthChild();
+                assertTrue(rootChildren.get(0) instanceof ShellEtcdKeysTreeItem);
+                assertTrue(rootChildren.get(1) instanceof ShellEtcdQueriesTreeItem);
+                assertTrue(rootChildren.get(2) instanceof ShellEtcdAuthTreeItem);
+                assertTrue(rootChildren.get(3) instanceof ShellEtcdTerminalTreeItem);
+                assertTrue(rootChildren.get(4) instanceof ShellEtcdServerTreeItem);
+                ShellEtcdAuthTreeItem authItem = root.getAuthChild();
                 assertNotNull(authItem);
-                assertEquals(ShellI18nHelper.etcdv3AuthNode(), authItem.getValue().name());
+                assertEquals(ShellI18nHelper.etcdAuthNode(), authItem.getValue().name());
                 assertNotNull(authItem.getMenuItems());
                 assertFalse(authItem.getMenuItems().isEmpty());
-                ShellEtcdV3KeysTreeItem keysItem = root.getKeysChild();
+                ShellEtcdKeysTreeItem keysItem = root.getKeysChild();
                 assertNotNull(keysItem);
                 // 默认不展开键空间，但仍加载键总数
                 assertFalse(keysItem.isExpanded());
                 assertTrue(keysItem.isLoaded());
                 assertTrue(root.getKeyCount() >= 3);
                 // 键空间分类节点下查找测试前缀对应的目录节点
-                ShellEtcdV3FolderTreeItem folder = null;
+                ShellEtcdFolderTreeItem folder = null;
                 for (TreeItem<?> item : keysItem.unfilteredChildren()) {
-                    if (item instanceof ShellEtcdV3FolderTreeItem folderItem && PREFIX.equals(folderItem.prefix())) {
+                    if (item instanceof ShellEtcdFolderTreeItem folderItem && PREFIX.equals(folderItem.prefix())) {
                         folder = folderItem;
                         break;
                     }
@@ -156,22 +156,22 @@ public class ShellEtcdV3TreeIntegrationTest {
                 // 目录下：a/ 目录 + x 键（按名称排序）
                 List<TreeItem<?>> children = folder.unfilteredChildren();
                 assertEquals(2, children.size());
-                assertTrue(children.get(0) instanceof ShellEtcdV3FolderTreeItem);
-                assertTrue(children.get(1) instanceof ShellEtcdV3KeyTreeItem);
-                assertEquals(PREFIX + "x", ((ShellEtcdV3KeyTreeItem) children.get(1)).key());
+                assertTrue(children.get(0) instanceof ShellEtcdFolderTreeItem);
+                assertTrue(children.get(1) instanceof ShellEtcdKeyTreeItem);
+                assertEquals(PREFIX + "x", ((ShellEtcdKeyTreeItem) children.get(1)).key());
                 // a/ 目录下：b/ 目录 + d 键
-                ShellEtcdV3FolderTreeItem aFolder = (ShellEtcdV3FolderTreeItem) children.get(0);
+                ShellEtcdFolderTreeItem aFolder = (ShellEtcdFolderTreeItem) children.get(0);
                 assertEquals(PREFIX + "a/", aFolder.prefix());
                 List<TreeItem<?>> aChildren = aFolder.unfilteredChildren();
                 assertEquals(2, aChildren.size());
-                assertTrue(aChildren.get(0) instanceof ShellEtcdV3FolderTreeItem);
-                assertTrue(aChildren.get(1) instanceof ShellEtcdV3KeyTreeItem);
+                assertTrue(aChildren.get(0) instanceof ShellEtcdFolderTreeItem);
+                assertTrue(aChildren.get(1) instanceof ShellEtcdKeyTreeItem);
                 // b/ 目录下：c 键
-                ShellEtcdV3FolderTreeItem bFolder = (ShellEtcdV3FolderTreeItem) aChildren.get(0);
+                ShellEtcdFolderTreeItem bFolder = (ShellEtcdFolderTreeItem) aChildren.get(0);
                 assertEquals(PREFIX + "a/b/", bFolder.prefix());
                 List<TreeItem<?>> bChildren = bFolder.unfilteredChildren();
                 assertEquals(1, bChildren.size());
-                ShellEtcdV3KeyTreeItem cKey = (ShellEtcdV3KeyTreeItem) bChildren.get(0);
+                ShellEtcdKeyTreeItem cKey = (ShellEtcdKeyTreeItem) bChildren.get(0);
                 assertEquals(PREFIX + "a/b/c", cKey.key());
                 // 查找与定位
                 assertNotNull(treeView.findKeyItem(PREFIX + "a/b/c"));
@@ -203,7 +203,7 @@ public class ShellEtcdV3TreeIntegrationTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                ShellEtcdV3TreeView treeView = new ShellEtcdV3TreeView();
+                ShellEtcdTreeView treeView = new ShellEtcdTreeView();
                 treeView.client(this.client);
                 treeView.loadItems();
                 assertNotNull(treeView.findKeyItem(PREFIX + "existing"));
@@ -213,15 +213,15 @@ public class ShellEtcdV3TreeIntegrationTest {
                 treeView.reloadAll();
                 treeView.selectKey(newKey);
 
-                ShellEtcdV3TreeItem<?> added = treeView.findKeyItem(newKey);
+                ShellEtcdTreeItem<?> added = treeView.findKeyItem(newKey);
                 assertNotNull("新增键未出现在键空间", added);
-                ShellEtcdV3KeysTreeItem keysItem = treeView.root().getKeysChild();
+                ShellEtcdKeysTreeItem keysItem = treeView.root().getKeysChild();
                 assertNotNull(keysItem);
                 assertTrue(keysItem.isExpanded());
                 assertTrue("键总数未刷新", keysItem.getKeyCount() >= 2);
                 // 新键路径上的父目录必须全部展开，否则键仍不可见
                 TreeItem<?> parent = added.getParent();
-                while (parent instanceof ShellEtcdV3FolderTreeItem folder) {
+                while (parent instanceof ShellEtcdFolderTreeItem folder) {
                     assertTrue("目录未展开: " + folder.prefix(), folder.isExpanded());
                     parent = parent.getParent();
                 }
@@ -252,14 +252,14 @@ public class ShellEtcdV3TreeIntegrationTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                ShellEtcdV3TreeView treeView = new ShellEtcdV3TreeView();
+                ShellEtcdTreeView treeView = new ShellEtcdTreeView();
                 treeView.client(this.client);
                 treeView.loadItems();
-                ShellEtcdV3KeysTreeItem keysItem = treeView.root().getKeysChild();
+                ShellEtcdKeysTreeItem keysItem = treeView.root().getKeysChild();
                 assertNotNull(keysItem);
-                ShellEtcdV3FolderTreeItem folder = null;
+                ShellEtcdFolderTreeItem folder = null;
                 for (TreeItem<?> item : keysItem.unfilteredChildren()) {
-                    if (item instanceof ShellEtcdV3FolderTreeItem folderItem && PREFIX.equals(folderItem.prefix())) {
+                    if (item instanceof ShellEtcdFolderTreeItem folderItem && PREFIX.equals(folderItem.prefix())) {
                         folder = folderItem;
                         break;
                     }
@@ -269,7 +269,7 @@ public class ShellEtcdV3TreeIntegrationTest {
                 assertEquals("easyshell-tree-test", folder.displayName());
                 assertEquals("easyshell-tree-test", folder.path());
                 assertEquals(4, folder.keyCount());
-                ShellEtcdV3FolderTreeItemValue folderValue = folder.getValue();
+                ShellEtcdFolderTreeItemValue folderValue = folder.getValue();
                 boolean showNodePath = ShellSettingStore.SETTING.isShowNodePath();
                 assertEquals(showNodePath ? folder.path() : folder.displayName(), folderValue.name());
                 assertEquals("(4)", folderValue.extra());
@@ -277,24 +277,24 @@ public class ShellEtcdV3TreeIntegrationTest {
                 // a 键与 a/ 目录重合，合并为同一个目录节点，不再出现重复的 a 节点
                 List<TreeItem<?>> children = folder.unfilteredChildren();
                 assertEquals(2, children.size());
-                ShellEtcdV3FolderTreeItem aFolder = (ShellEtcdV3FolderTreeItem) children.get(0);
+                ShellEtcdFolderTreeItem aFolder = (ShellEtcdFolderTreeItem) children.get(0);
                 assertEquals(PREFIX + "a/", aFolder.prefix());
                 assertEquals("a", aFolder.displayName());
                 assertTrue(aFolder.hasKey());
                 assertEquals(PREFIX + "a", aFolder.key());
                 assertEquals(3, aFolder.keyCount());
-                assertEquals("(3)", ((ShellEtcdV3FolderTreeItemValue) aFolder.getValue()).extra());
+                assertEquals("(3)", ((ShellEtcdFolderTreeItemValue) aFolder.getValue()).extra());
                 assertSame(aFolder, treeView.findKeyItem(PREFIX + "a"));
                 List<TreeItem<?>> aChildren = aFolder.unfilteredChildren();
                 assertEquals(2, aChildren.size());
-                assertTrue(aChildren.get(0) instanceof ShellEtcdV3FolderTreeItem);
-                assertTrue(aChildren.get(1) instanceof ShellEtcdV3KeyTreeItem);
-                assertEquals(PREFIX + "a/d", ((ShellEtcdV3KeyTreeItem) aChildren.get(1)).key());
-                assertEquals("d", ((ShellEtcdV3KeyTreeItem) aChildren.get(1)).displayName());
-                ShellEtcdV3FolderTreeItem bFolder = (ShellEtcdV3FolderTreeItem) aChildren.get(0);
+                assertTrue(aChildren.get(0) instanceof ShellEtcdFolderTreeItem);
+                assertTrue(aChildren.get(1) instanceof ShellEtcdKeyTreeItem);
+                assertEquals(PREFIX + "a/d", ((ShellEtcdKeyTreeItem) aChildren.get(1)).key());
+                assertEquals("d", ((ShellEtcdKeyTreeItem) aChildren.get(1)).displayName());
+                ShellEtcdFolderTreeItem bFolder = (ShellEtcdFolderTreeItem) aChildren.get(0);
                 assertEquals("b", bFolder.displayName());
                 assertEquals(1, bFolder.keyCount());
-                ShellEtcdV3KeyTreeItem cKey = (ShellEtcdV3KeyTreeItem) bFolder.unfilteredChildren().get(0);
+                ShellEtcdKeyTreeItem cKey = (ShellEtcdKeyTreeItem) bFolder.unfilteredChildren().get(0);
                 assertEquals("c", cKey.displayName());
                 assertNotNull(treeView.findKeyItem(PREFIX + "a/b/c"));
             } catch (Throwable ex) {
@@ -316,20 +316,20 @@ public class ShellEtcdV3TreeIntegrationTest {
      */
     @Test
     public void leaseKeyUsesLeaseGlyph() throws Throwable {
-        ShellEtcdV3Lease lease = this.client.grantLease(60);
+        ShellEtcdLease lease = this.client.grantLease(60);
         String key = PREFIX + "lease-key";
         this.client.put(key, "v".getBytes(), lease.getId());
         AtomicReference<Throwable> error = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                ShellEtcdV3TreeView treeView = new ShellEtcdV3TreeView();
+                ShellEtcdTreeView treeView = new ShellEtcdTreeView();
                 treeView.client(this.client);
                 treeView.loadItems();
-                ShellEtcdV3TreeItem<?> item = treeView.findKeyItem(key);
+                ShellEtcdTreeItem<?> item = treeView.findKeyItem(key);
                 assertNotNull(item);
                 assertTrue(item.hasLease());
-                ShellEtcdV3KeyTreeItemValue value = (ShellEtcdV3KeyTreeItemValue) item.getValue();
+                ShellEtcdKeyTreeItemValue value = (ShellEtcdKeyTreeItemValue) item.getValue();
                 assertTrue(value.graphic() instanceof TimeSVGGlyph);
             } catch (Throwable ex) {
                 error.set(ex);
