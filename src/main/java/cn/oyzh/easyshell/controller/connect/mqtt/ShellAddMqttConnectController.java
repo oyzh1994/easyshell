@@ -24,6 +24,7 @@ import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
+import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
@@ -173,7 +174,7 @@ public class ShellAddMqttConnectController extends StageController {
      * 启用遗嘱消息
      */
     @FXML
-    private FXCheckBox willEnabled;
+    private FXToggleSwitch willEnabled;
 
     /**
      * 遗嘱主题

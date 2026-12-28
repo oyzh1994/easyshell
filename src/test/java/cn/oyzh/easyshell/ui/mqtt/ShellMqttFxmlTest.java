@@ -82,7 +82,8 @@ public class ShellMqttFxmlTest {
     @Test
     public void publishWindowLoads() throws Throwable {
         verify("/fxml/mqtt/shellMqttPublish.fxml", ShellMqttPublishController.class,
-                "tabPane", "advancedTab", "root", "topic", "format", "qos", "retain", "payloadFormat", "contentType", "responseTopic",
+                "tabPane", "advancedTab", "root", "topic", "format", "qos",
+                "retain", "payloadFormat", "contentType", "responseTopic",
                 "correlationData", "expiry", "userProps", "payload");
     }
 

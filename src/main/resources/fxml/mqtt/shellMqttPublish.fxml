@@ -34,7 +34,6 @@
                 <FXVBox styleClass="mqtt-publish-panel" spacing="4">
                     <FXHBox alignment="CENTER_LEFT" spacing="8">
                         <FXLabel text="%shell.mqtt.publish.title" styleClass="mqtt-topic-title"/>
-                        <FXLabel text="MQTT v5" styleClass="mqtt-chip, mqtt-chip-qos2"/>
                     </FXHBox>
                 </FXVBox>
             </FXVBox>
@@ -91,7 +90,7 @@
                             maxHeight="Infinity">
                         <FXVBox styleClass="mqtt-panel" spacing="8" flexWidth="100%" minHeight="0"
                                 maxWidth="Infinity" maxHeight="Infinity" VBox.vgrow="ALWAYS">
-                            <FXLabel text="MQTT v5" styleClass="mqtt-section-title"/>
+                            <FXLabel text="MQTT" styleClass="mqtt-section-title"/>
                             <FXGridPane hgap="10" vgap="8" maxWidth="Infinity">
                                 <columnConstraints>
                                     <ColumnConstraints percentWidth="50"/>
