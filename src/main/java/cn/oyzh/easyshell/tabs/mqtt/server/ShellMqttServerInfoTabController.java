@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * MQTT 服务信息标签页控制器
@@ -31,9 +32,21 @@ public class ShellMqttServerInfoTabController extends SubTabController {
     private FXTableView<ShellMqttInfoItem> infoTable;
 
     /**
+     * MQTT 5.0 专属信息行
+     */
+    private static final Set<String> V5_ONLY_KEYS = Set.of("sessionExpiry", "maxQos", "retainAvailable",
+            "wildcardAvailable", "subIdAvailable", "sharedAvailable", "receiveMaximum", "maxPacketSize",
+            "topicAliasMax");
+
+    /**
      * 服务信息行
      */
     private final Map<String, ShellMqttInfoItem> infoItems = new LinkedHashMap<>();
+
+    /**
+     * 当前是否展示 MQTT 5.0 专属信息行
+     */
+    private Boolean v5Protocol;
 
     @Override
     public ShellMqttServerTabController parent() {
@@ -106,6 +119,29 @@ public class ShellMqttServerInfoTabController extends SubTabController {
     }
 
     /**
+     * 按协议版本调整信息行
+     *
+     * @param v5 是否支持 MQTT 5.0 专属能力
+     */
+    private void applyProtocol(boolean v5) {
+        ShellMqttInfoItem cleanStartItem = this.infoItems.get("cleanStart");
+        if (cleanStartItem != null) {
+            cleanStartItem.setName(this.i18nText(v5 ? "shell.mqtt.home.cleanStart" : "shell.mqtt.cleanSession"));
+        }
+        if (this.v5Protocol != null && this.v5Protocol == v5) {
+            return;
+        }
+        this.v5Protocol = v5;
+        ArrayList<ShellMqttInfoItem> items = new ArrayList<>();
+        for (Map.Entry<String, ShellMqttInfoItem> entry : this.infoItems.entrySet()) {
+            if (v5 || !V5_ONLY_KEYS.contains(entry.getKey())) {
+                items.add(entry.getValue());
+            }
+        }
+        this.infoTable.setItem(items);
+    }
+
+    /**
      * 获取国际化文本
      *
      * @param key 键
@@ -122,6 +158,7 @@ public class ShellMqttServerInfoTabController extends SubTabController {
      */
     public void updateHeader(ShellMqttClient client) {
         this.initInfoTable();
+        this.applyProtocol(client != null && client.supportsV5Features());
         if (client == null) {
             this.setInfoValue("endpoint", "-");
             this.setInfoValue("clientId", "-");

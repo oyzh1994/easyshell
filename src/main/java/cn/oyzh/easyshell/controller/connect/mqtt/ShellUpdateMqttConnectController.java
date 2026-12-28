@@ -349,14 +349,13 @@ public class ShellUpdateMqttConnectController extends StageController {
         if (StringUtil.isBlank(host) || StringUtil.isBlank(host.split(":")[0])) {
             return;
         }
-        String type = ShellPrototype.MQTT;
         if (!ShellProtocolDriverGuard.verifyBeforeConnect(this.selectedVersion().getDriverProtocol(), this.getWindow())) {
             return;
         }
         int timeout = this.connectTimeOut.getIntValue();
         ShellConnect testConnect = new ShellConnect();
         testConnect.setId(this.shellConnect.getId());
-        testConnect.setType(type);
+        testConnect.setType(ShellPrototype.MQTT);
         testConnect.setHost(host);
         testConnect.setConnectTimeOut(timeout);
         testConnect.setUser(this.userName.getTextTrim());

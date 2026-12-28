@@ -15,7 +15,6 @@ import cn.oyzh.easyshell.dto.mqtt.ShellMqttPublishRequest;
 import cn.oyzh.easyshell.dto.mqtt.ShellMqttSessionInfo;
 import cn.oyzh.easyshell.dto.mqtt.ShellMqttSubscription;
 import cn.oyzh.easyshell.dto.mqtt.ShellMqttTopicInfo;
-import cn.oyzh.easyshell.dto.mqtt.ShellMqttUserProperty;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
@@ -1238,25 +1237,5 @@ public class ShellMqttV3Client implements ShellMqttClient {
         } catch (Exception ex) {
             return null;
         }
-    }
-
-    /**
-     * 获取用户属性文本
-     *
-     * @param message 消息
-     * @return 文本
-     */
-    public static String userPropertiesText(ShellMqttMessage message) {
-        if (message == null || message.getUserProperties() == null) {
-            return "";
-        }
-        StringBuilder builder = new StringBuilder();
-        for (ShellMqttUserProperty property : message.getUserProperties()) {
-            if (builder.length() > 0) {
-                builder.append("\n");
-            }
-            builder.append(property.toString());
-        }
-        return builder.toString();
     }
 }
