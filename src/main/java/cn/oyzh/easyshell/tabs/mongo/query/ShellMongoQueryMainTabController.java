@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.mongo.query;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
@@ -330,7 +329,7 @@ public class ShellMongoQueryMainTabController extends RichTabController {
                 this.unsaved = false;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         } finally {
             this.flushTab();

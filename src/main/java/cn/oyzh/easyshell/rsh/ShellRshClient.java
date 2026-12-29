@@ -156,7 +156,7 @@ public class ShellRshClient implements ShellBaseClient {
                 this.state.set(ShellConnState.FAILED);
             }
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Rsh client start error", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -177,7 +177,7 @@ public class ShellRshClient implements ShellBaseClient {
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Rsh client close error.", ex);
         }
     }

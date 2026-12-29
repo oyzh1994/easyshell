@@ -250,7 +250,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             this.connManager = null;
             this.jumpForwarder = null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Dameng client close error.", ex);
         }
     }
@@ -360,7 +360,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -434,7 +434,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -447,7 +447,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -468,7 +468,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -564,7 +564,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return table;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -630,7 +630,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -651,7 +651,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -691,7 +691,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             // 补偿：重建批次里被 DROP 的索引，恢复保存前状态（恢复失败以 suppressed 附加）
             ShellDdlHelper.restoreIndexes(this, indexBackup, ex);
@@ -717,7 +717,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -846,7 +846,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             if (cloneCreated && connection != null) {
                 this.dropCloneTableQuietly(connection, schema, newTableName);
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return newTableName;
@@ -881,7 +881,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -899,7 +899,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -917,7 +917,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1046,7 +1046,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return view;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1114,7 +1114,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1199,7 +1199,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1297,7 +1297,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -1326,7 +1326,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -1351,7 +1351,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             // 删除旧的
             this.dropView(view);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1378,7 +1378,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1491,7 +1491,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (SQLException ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1617,7 +1617,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1660,7 +1660,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                             column.setAutoIncrementType("AUTO_INCREMENT");
                         }
                     } catch (Exception ex) {
-                        JulLog.error("Exception caught", ex);
+                        ex.printStackTrace();
                     }
                 }
             }
@@ -1726,7 +1726,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1779,7 +1779,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1890,7 +1890,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1967,7 +1967,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return primaryKeys;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2005,7 +2005,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return names;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2227,7 +2227,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2494,7 +2494,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return sequence;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2558,7 +2558,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2585,7 +2585,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             return exist;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2602,7 +2602,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2631,7 +2631,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2653,7 +2653,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             sequence.setName(oldSequenceName);
             this.dropSequence(sequence);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2704,7 +2704,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -2795,7 +2795,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return function;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2973,7 +2973,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return procedure;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3123,7 +3123,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBName.sortItems(params);
             return params;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -3236,7 +3236,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3250,7 +3250,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3277,7 +3277,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3291,7 +3291,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3310,7 +3310,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             function.setName(oldFunctionName);
             this.dropFunction(function);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3329,7 +3329,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             procedure.setName(oldProcedureName);
             this.dropProcedure(procedure);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3468,7 +3468,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return count;
@@ -3589,7 +3589,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return count;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3683,7 +3683,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3885,7 +3885,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3928,7 +3928,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
         }
         return result;
@@ -3976,7 +3976,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -4130,7 +4130,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return product;
     }
@@ -4151,7 +4151,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return version;
     }
@@ -4169,7 +4169,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

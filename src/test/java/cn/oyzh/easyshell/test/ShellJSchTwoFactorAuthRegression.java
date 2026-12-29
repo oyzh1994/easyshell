@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
@@ -44,7 +43,7 @@ public final class ShellJSchTwoFactorAuthRegression {
             System.out.println("JSch 2FA authentication regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

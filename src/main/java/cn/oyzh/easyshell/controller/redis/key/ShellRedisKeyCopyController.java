@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.redis.ShellRedisDatabaseComboBox;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
@@ -98,7 +97,7 @@ public class ShellRedisKeyCopyController extends StageController {
                 MessageBox.warn(ShellI18nHelper.redisCopyTip1(), this.getWindow());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

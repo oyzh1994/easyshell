@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
@@ -38,7 +37,7 @@ public final class ShellJSchStandaloneSftpRegression {
             System.out.println("standalone SFTP regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.mongo;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.mongo.ShellMongoConnectInfo;
@@ -59,7 +58,7 @@ public class ShellMongoConnectUtil {
                 }
                 return connect;
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return null;

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.zk.history;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.zk.ShellZKHistoryData;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.fx.zk.ShellZKHistoryDataTableView;
@@ -85,7 +84,7 @@ public class ShellZKHistoryDataController extends StageController {
                     this.editor.showData(bytes);
                     this.editor.enable();
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             });

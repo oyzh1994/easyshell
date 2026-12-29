@@ -293,7 +293,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             this.connManager = null;
             this.jumpForwarder = null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Db2 client close error.", ex);
         }
     }
@@ -383,7 +383,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -445,7 +445,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             DBName.sortItems(list);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return list;
@@ -471,7 +471,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         if (StringUtil.isBlank(name)) {
             DBConnConfig config = this.getConnManager().getConfig();
@@ -506,7 +506,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -529,7 +529,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -583,7 +583,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             this.rollbackQuietly(connection);
             this.restoreAutoCommitQuietly(connection, autoCommit);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -853,7 +853,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return table;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -912,7 +912,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -935,7 +935,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -966,7 +966,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -1012,7 +1012,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 this.renameTableWithDependencies(schema, oldTableName, newTableName);
                 return;
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1117,7 +1117,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             this.rollbackQuietly(connection);
             this.restoreAutoCommitQuietly(connection, autoCommit);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1477,7 +1477,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             if (cloneCreated) {
                 this.dropCloneTableQuietly(connection, schema, newTableName);
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return newTableName;
@@ -1863,7 +1863,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1882,7 +1882,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1900,7 +1900,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2025,7 +2025,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getTableDefinition(connection, schema, tableName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2112,7 +2112,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return view;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2192,7 +2192,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2305,7 +2305,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2570,7 +2570,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2600,7 +2600,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2679,7 +2679,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 删除旧的
             this.dropView(view);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2701,7 +2701,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             param.setView(clone);
             this.createView(param);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2715,7 +2715,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2730,7 +2730,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getViewDefinition(connection, schema, viewName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2844,7 +2844,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         column.setTypeMeta(ShellDb2ComplexValueUtil.loadTypeMeta(
                                 connection, column.getTypeOwner(), column.getType()));
                     } catch (SQLException ex) {
-                        JulLog.error("Exception caught", ex);
+                        ex.printStackTrace();
                     }
                 }
             }
@@ -2857,7 +2857,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3081,7 +3081,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3112,7 +3112,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3199,7 +3199,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3225,7 +3225,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return primaryKeys;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3340,7 +3340,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getIndexDefinition(connection, schema, indexName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3534,7 +3534,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3568,7 +3568,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getTriggerDefinition(connection, schema, triggerName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3806,7 +3806,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return sequence;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3875,7 +3875,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3901,7 +3901,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return exist;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3916,7 +3916,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3971,7 +3971,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -3991,7 +3991,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             sequence.setName(oldSequenceName);
             this.dropSequence(sequence);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4012,7 +4012,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4028,7 +4028,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String scope = this.scopeOf(sequence.getDbName(), sequence.getSchema());
             this.sequenceRestartValues.remove(sequenceRestartKey(scope, sequence.getName()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4042,7 +4042,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getSequenceDefinition(connection, schema, sequenceName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4070,7 +4070,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -4187,7 +4187,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return function;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4387,7 +4387,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return procedure;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4590,7 +4590,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBName.sortItems(params);
             return params;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -4773,7 +4773,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4787,7 +4787,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4822,7 +4822,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4844,7 +4844,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 this.dropAndCreateRoutineInTransaction(param.getSchema(), dropSql, sql, "Alter procedure");
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4882,7 +4882,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String dropSql = this.routineDropSql(schema, oldFunctionName, "FUNCTION", specificName);
             this.renameRoutineInTransaction(schema, dropSql, sql);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4903,7 +4903,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String dropSql = this.routineDropSql(schema, oldProcedureName, "PROCEDURE", specificName);
             this.renameRoutineInTransaction(schema, dropSql, sql);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5010,7 +5010,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5039,7 +5039,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5070,7 +5070,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
         } catch (Exception ex) {
             if (!quiet) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
             throw new ShellException(ex);
         }
@@ -5102,7 +5102,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
         } catch (Exception ex) {
             if (!quiet) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
             throw new ShellException(ex);
         }
@@ -5119,7 +5119,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getFunctionDefinition(connection, schema, functionName, specificName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5135,7 +5135,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getProcedureDefinition(connection, schema, procedureName, specificName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5237,7 +5237,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return count;
@@ -5341,7 +5341,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             return this.insertRecordDirect(connection, insertSql, insertColumns, recordData, primaryKey,
                     param.getSchema(), param.getTableName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -6180,7 +6180,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -6296,7 +6296,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -6324,7 +6324,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.warn("sqlList:{}", sqlList);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -6370,7 +6370,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
         }
         return result;
@@ -6421,7 +6421,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -6491,7 +6491,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         }
@@ -6569,7 +6569,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             product = connection.getMetaData().getDatabaseProductName();
             this.putProperty("product", product);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return product;
     }
@@ -6588,7 +6588,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             this.putProperty("version", version);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return version;
     }
@@ -6650,7 +6650,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

@@ -162,7 +162,7 @@ public class MainController extends ParentStageController {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("onStageInitialize error", ex);
         }
     }

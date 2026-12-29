@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.oracle;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaUpdateController;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -100,7 +99,7 @@ public class ShellOracleViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -119,7 +118,7 @@ public class ShellOracleViewFactory {
             adapter.setProp("connectItem", connectItem);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

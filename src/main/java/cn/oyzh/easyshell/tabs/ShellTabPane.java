@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.system.OSUtil;
@@ -520,7 +519,7 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
             if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                 return;
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

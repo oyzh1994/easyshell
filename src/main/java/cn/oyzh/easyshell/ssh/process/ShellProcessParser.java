@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.ssh.process;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
@@ -106,7 +105,7 @@ public class ShellProcessParser {
             }
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -244,7 +243,7 @@ public class ShellProcessParser {
             }
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -556,7 +555,7 @@ public class ShellProcessParser {
                     optional.get().setNetworkRecv(value[1]);
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
     }
@@ -587,7 +586,7 @@ public class ShellProcessParser {
                     }
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
     }
@@ -649,7 +648,7 @@ public class ShellProcessParser {
                     optional.get().setNetworkRecv(value[1]);
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
     }

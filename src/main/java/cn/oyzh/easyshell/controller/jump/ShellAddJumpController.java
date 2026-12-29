@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.jump;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -226,7 +225,7 @@ public class ShellAddJumpController extends StageController {
             this.setProp("jumpConfig", config);
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

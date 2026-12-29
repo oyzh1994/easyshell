@@ -286,7 +286,7 @@ public class ShellFileDownloadTask extends ShellFileTask {
                 if (!this.isCanceled() && !ExceptionUtil.isInterrupt(ex)) {
                     this.error = ex;
                     this.updateStatus(this.status);
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, StageManager.getFrontWindow());
                 }
             }

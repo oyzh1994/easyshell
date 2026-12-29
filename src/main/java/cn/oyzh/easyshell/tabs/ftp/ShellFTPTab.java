@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.ftp;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ftp.ShellFTPClient;
@@ -62,7 +61,7 @@ public class ShellFTPTab extends ShellConnectTab implements NodeLifeCycle, LLMTa
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

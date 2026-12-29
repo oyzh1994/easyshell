@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.llm;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.llm.LLMModelContextWindowComboBox;
 import cn.oyzh.easyshell.fx.llm.LLMModelOutputTokenComboBox;
 import cn.oyzh.easyshell.llm.model.LLMCustomModel;
@@ -97,7 +96,7 @@ public class ShellLLMAddModelController extends StageController {
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

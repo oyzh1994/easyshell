@@ -1144,7 +1144,7 @@ public class ShellHttpRequestTabController extends RichTabController {
                 try {
                     scriptEngine.evalTests(testsScript);
                 } catch (Throwable testEx) {
-                    JulLog.error("Exception caught", testEx);
+                    testEx.printStackTrace();
                     testError = testEx.getMessage() == null ? testEx.toString() : testEx.getMessage();
                     JulLog.warn("[HTTP Test Error] {}", testError);
                 }
@@ -1159,7 +1159,7 @@ public class ShellHttpRequestTabController extends RichTabController {
                     }
                 });
             } catch (Throwable ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 FXUtil.runLater(() -> {
                     this.send.setDisable(false);
                     this.responseStatus.text(ShellI18nHelper.httpRequestFailed());
@@ -1316,7 +1316,7 @@ public class ShellHttpRequestTabController extends RichTabController {
             try {
                 return Files.readAllBytes(Path.of(this.response.getTempFile()));
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         if (this.response.getBody() == null) {

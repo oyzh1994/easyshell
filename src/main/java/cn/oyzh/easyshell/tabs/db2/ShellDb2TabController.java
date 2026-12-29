@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.db2;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -112,7 +111,7 @@ public class ShellDb2TabController extends ShellBaseTabController {
                             return;
                         }
                         if (!ThreadUtil.isInterrupted()) {
-                            JulLog.error("Exception caught", ex);
+                            ex.printStackTrace();
                             MessageBox.exception(ex, this.getWindow());
                         }
                         this.closeTab();

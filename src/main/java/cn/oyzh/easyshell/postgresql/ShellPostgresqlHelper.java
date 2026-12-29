@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -189,7 +188,7 @@ public class ShellPostgresqlHelper {
             IOUtil.close(statement);
             return StringUtil.equalsIgnoreCase(isUpdatable, "YES");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -231,7 +230,7 @@ public class ShellPostgresqlHelper {
             IOUtil.close(statement);
             return readOnly;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

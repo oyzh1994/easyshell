@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.valkey.database;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -81,7 +80,7 @@ public class ShellValkeyDatabaseTreeItem extends ShellValkeyTreeItem<ShellValkey
                 this.dbSize = this.client().dbSize(this.dbIndex);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

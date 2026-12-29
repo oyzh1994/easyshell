@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
 import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
 
@@ -218,7 +217,7 @@ public class PrivateKeyInfoToKeyPair {
 
             return java.util.Arrays.equals(originalData, decryptedData);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
             return false;
         }
     }

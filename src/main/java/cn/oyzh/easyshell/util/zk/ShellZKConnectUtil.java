@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -138,7 +137,7 @@ public class ShellZKConnectUtil {
                 }
                 return connect;
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return null;

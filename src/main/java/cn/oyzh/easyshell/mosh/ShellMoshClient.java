@@ -113,7 +113,7 @@ public class ShellMoshClient implements ShellBaseClient {
                 JulLog.info("Mosh client connected used:{}ms.", (endTime - starTime));
             }
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             this.state.set(ShellConnState.FAILED);
             JulLog.warn("Mosh client start error", ex);
             throw new ShellException(ex);
@@ -147,7 +147,7 @@ public class ShellMoshClient implements ShellBaseClient {
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Mosh client close error.", ex);
         }
     }

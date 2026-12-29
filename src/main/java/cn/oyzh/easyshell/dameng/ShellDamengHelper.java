@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dameng;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -276,7 +275,7 @@ public class ShellDamengHelper {
             IOUtil.close(statement);
             return isUpdatable == null || StringUtil.equalsIgnoreCase(isUpdatable, "N");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -315,7 +314,7 @@ public class ShellDamengHelper {
             IOUtil.close(statement);
             return readOnly;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

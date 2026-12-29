@@ -167,7 +167,7 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleMana
             // 添加到状态监听器队列
             ShellClientChecker.push(this);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("SMB client close error.", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -237,7 +237,7 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile>, ModuleMana
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("SMB client close error.", ex);
         } finally {
             // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据

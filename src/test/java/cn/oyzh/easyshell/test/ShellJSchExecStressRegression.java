@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -47,7 +46,7 @@ public final class ShellJSchExecStressRegression {
             System.out.println("JSch exec stress regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

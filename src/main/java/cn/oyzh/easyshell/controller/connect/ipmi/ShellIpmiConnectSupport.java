@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.connect.ipmi;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -147,7 +146,7 @@ final class ShellIpmiConnectSupport {
                 if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                     return;
                 }
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.warn(I18nHelper.connectFail() + "\n" + IpmiDiagnosis.advice(ex), adapter);
             }
         });

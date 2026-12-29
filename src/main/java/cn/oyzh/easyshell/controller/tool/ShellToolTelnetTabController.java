@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.tool;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -90,7 +89,7 @@ public class ShellToolTelnetTabController extends SubStageController {
                             }
                         } catch (Exception ex) {
                             if (!(ex instanceof InterruptedIOException)) {
-                                JulLog.error("Exception caught", ex);
+                                ex.printStackTrace();
                                 this.telnetArea.appendLine(ex.getMessage());
                             }
                         } finally {

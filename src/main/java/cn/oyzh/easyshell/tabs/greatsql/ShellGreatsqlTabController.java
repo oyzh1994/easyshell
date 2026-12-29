@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.greatsql;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -111,7 +110,7 @@ public class ShellGreatsqlTabController extends ShellBaseTabController {
                     return;
                 }
                 if (!ThreadUtil.isInterrupted()) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
                 this.closeTab();

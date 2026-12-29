@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.test.rdp;
 
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import com.sun.jna.platform.win32.Crypt32;
 import com.sun.jna.platform.win32.Crypt32Util;
 import com.sun.jna.platform.win32.WinCrypt;
@@ -114,7 +113,7 @@ public class RdpTest {
             Runtime.getRuntime().exec("cmd.exe /c " + command);
             flag = true;
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return flag;
     }
@@ -174,7 +173,7 @@ public class RdpTest {
         try {
             return new String(Crypt32Util.cryptUnprotectData(toBytes(password)), "UTF-16LE");
         } catch (Exception e1) {
-            JulLog.error("Exception caught", e1);
+            e1.printStackTrace();
             return "ERROR";
         }
     }

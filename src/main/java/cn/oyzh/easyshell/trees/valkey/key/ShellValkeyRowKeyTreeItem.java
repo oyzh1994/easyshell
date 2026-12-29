@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.valkey.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKeyRow;
 
@@ -88,7 +87,7 @@ public abstract class ShellValkeyRowKeyTreeItem<R extends ShellValkeyKeyRow> ext
         try {
             this.refreshKeyValue();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         if (this.value.isSetKey()) {

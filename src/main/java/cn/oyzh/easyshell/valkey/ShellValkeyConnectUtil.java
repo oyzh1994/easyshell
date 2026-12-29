@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.valkey;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyConnectInfo;
@@ -149,7 +148,7 @@ public class ShellValkeyConnectUtil {
             }
             return connect;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

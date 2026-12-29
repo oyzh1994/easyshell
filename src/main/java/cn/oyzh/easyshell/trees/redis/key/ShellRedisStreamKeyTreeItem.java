@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.redis.key.ShellRedisStreamValue;
 
@@ -36,7 +35,7 @@ public class ShellRedisStreamKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellR
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         return false;

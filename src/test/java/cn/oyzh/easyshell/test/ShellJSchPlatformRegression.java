@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 
 import java.util.Arrays;
@@ -44,7 +43,7 @@ public final class ShellJSchPlatformRegression {
             System.out.println("JSch platform regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

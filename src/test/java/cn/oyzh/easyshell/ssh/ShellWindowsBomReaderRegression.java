@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.ssh;
 
-import cn.oyzh.common.log.JulLog;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
@@ -37,7 +36,7 @@ public final class ShellWindowsBomReaderRegression {
             System.out.println("Windows BOM reader regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

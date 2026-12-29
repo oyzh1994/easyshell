@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.file;
 
 import cn.oyzh.common.exception.ExceptionUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
@@ -363,7 +362,7 @@ public class ShellFileUtil {
                         collects.add(fileCollect);
                     }
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     if (ExceptionUtil.hasMessage(ex, "No such file")) {
                         FILE_COLLECT_STORE.delete(fileCollect.getId());
                     }

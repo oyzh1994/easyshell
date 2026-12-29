@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.kingbase.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.tabs.kingbase.ShellKingbaseTabPane;
@@ -70,7 +69,7 @@ public class ShellKingbaseHomeTabController extends RichTabController implements
             this.database.text(StringUtil.isBlank(database) ? "kingbase" : database);
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

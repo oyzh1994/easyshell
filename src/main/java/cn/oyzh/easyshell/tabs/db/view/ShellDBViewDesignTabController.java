@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.db.view;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
@@ -224,7 +223,7 @@ public class ShellDBViewDesignTabController extends RichTabController {
                 this.advancedBox.addChild(node);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

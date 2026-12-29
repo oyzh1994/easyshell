@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.http.root;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.http.ShellHttpClient;
 import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph;
@@ -38,7 +37,7 @@ public class ShellHttpRootTreeItemValue extends RichTreeItemValue {
                 return StringUtil.blankToDefault(client.connectName(), "HTTP");
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return "HTTP";
     }

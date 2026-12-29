@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.controller.file;
 
 import cn.oyzh.common.compress.CompressUtil;
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
@@ -64,7 +63,7 @@ public class ShellFilePkgUploadController extends StageController {
                 this.setProp("compressFile", compressFile);
                 this.closeWindow();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
                 this.root.appendLine(I18nHelper.compressFailed());
             }

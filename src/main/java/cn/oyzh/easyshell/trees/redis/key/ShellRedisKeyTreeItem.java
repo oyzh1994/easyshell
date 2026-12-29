@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
@@ -360,7 +359,7 @@ public abstract class ShellRedisKeyTreeItem extends ShellRedisTreeItem<ShellRedi
             // // 发送事件
             // ShellEventUtil.redisKeyDeleted(this.shellConnect(), this.key(), this.dbIndex());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -405,7 +404,7 @@ public abstract class ShellRedisKeyTreeItem extends ShellRedisTreeItem<ShellRedi
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -420,7 +419,7 @@ public abstract class ShellRedisKeyTreeItem extends ShellRedisTreeItem<ShellRedi
             this.value.setTtl(this.client().ttl(this.dbIndex(), this.key()));
             return this.value.getTtl();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         return -1L;
@@ -480,7 +479,7 @@ public abstract class ShellRedisKeyTreeItem extends ShellRedisTreeItem<ShellRedi
             // 刷新键数量
             this.keysItem.refresh();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -493,7 +492,7 @@ public abstract class ShellRedisKeyTreeItem extends ShellRedisTreeItem<ShellRedi
         try {
             return this.client().memoryUsage(this.dbIndex(), this.key());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             return -1L;
         }
     }

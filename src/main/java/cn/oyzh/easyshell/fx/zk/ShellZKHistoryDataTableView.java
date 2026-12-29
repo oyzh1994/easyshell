@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.fx.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.dto.zk.ShellZKHistoryData;
 import cn.oyzh.easyshell.event.zk.ShellZKEventUtil;
@@ -185,7 +184,7 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
                 //                MessageBox.info(I18nHelper.operationSuccess());
                 ShellZKEventUtil.zkHistoryRestoreUpdated(this.client, this.nodePath);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

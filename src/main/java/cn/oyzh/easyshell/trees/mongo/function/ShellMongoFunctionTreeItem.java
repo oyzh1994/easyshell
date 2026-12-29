@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.mongo.function;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mongo.ShellMongoEventUtil;
@@ -178,7 +177,7 @@ public class ShellMongoFunctionTreeItem extends ShellMongoTreeItem<ShellMongoFun
             }
         } catch (Exception ex) {
             this.setLoaded(false);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         } finally {
             this.setLoading(false);
@@ -223,7 +222,7 @@ public class ShellMongoFunctionTreeItem extends ShellMongoTreeItem<ShellMongoFun
             this.refresh();
             ShellMongoEventUtil.functionRenamed(oldName, newName, this.dbItem());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

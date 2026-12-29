@@ -1,5 +1,4 @@
 package cn.oyzh.easyshell.tabs.telnet;
-import cn.oyzh.common.log.JulLog;
 import java.util.Locale;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -45,7 +44,7 @@ public class ShellTelnetTab extends ShellTermTab {
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

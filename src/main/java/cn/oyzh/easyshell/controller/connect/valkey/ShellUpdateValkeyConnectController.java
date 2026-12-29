@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.connect.valkey;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSSLConfig;
@@ -300,7 +299,7 @@ public class ShellUpdateValkeyConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -316,7 +315,7 @@ public class ShellUpdateValkeyConnectController extends StageController {
                     this.hostIp.setText(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                 }
             }
         });

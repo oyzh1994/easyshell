@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.redis;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.exception.redis.ShellRedisUnsupportedCommandException;
 
 /**
@@ -81,7 +80,7 @@ public class ShellRedisVersionUtil {
                 String s33 = str2[2];
                 return Double.parseDouble(s3) >= Double.parseDouble(s33);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return false;

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.connect.mosh;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -352,7 +351,7 @@ public class ShellAddMoshConnectController extends StageController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -368,7 +367,7 @@ public class ShellAddMoshConnectController extends StageController {
                     this.hostIp.setText(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                 }
             }
         });

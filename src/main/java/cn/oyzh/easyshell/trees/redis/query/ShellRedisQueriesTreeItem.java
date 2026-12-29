@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.redis.query;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -152,7 +151,7 @@ public class ShellRedisQueriesTreeItem extends ShellRedisTreeItem<ShellRedisQuer
             int dbIndex = this.dbIndex();
             return queries.stream().filter(query -> query.getDbIndex() == dbIndex).toList();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return List.of();
     }

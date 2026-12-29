@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.redis;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.test.PrivateKeyInfoConverter;
 import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
 import org.bouncycastle.cert.X509CertificateHolder;
@@ -86,7 +85,7 @@ public class JedisPEMKeyPairExample {
             System.out.println(jedisPool.getResource().get("s1"));
 
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
     }
 

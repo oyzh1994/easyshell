@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.valkey.row;
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyStreamKeyTreeItem;
@@ -101,7 +100,7 @@ public class ShellValkeyStreamMessageAddController extends StageController {
             // ShellEventUtil.redisStreamMessageAdded(this.treeItem, key, rowValue);
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

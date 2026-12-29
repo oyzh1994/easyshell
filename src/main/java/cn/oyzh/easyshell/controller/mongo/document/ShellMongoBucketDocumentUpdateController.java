@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.mongo.document;
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
 import cn.oyzh.easyshell.mongo.script.MongoScriptUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonEditor;
@@ -91,7 +90,7 @@ public class ShellMongoBucketDocumentUpdateController extends StageController {
             this.setProp("document", bucketFile);
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

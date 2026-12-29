@@ -97,7 +97,7 @@ public class ShellSerialClient implements ShellBaseClient {
                 ShellClientChecker.push(this);
             }
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Serial client start error", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -144,7 +144,7 @@ public class ShellSerialClient implements ShellBaseClient {
             this.removeStateListener(this.stateListener);
             //            this.shellConnect = null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Serial client close error.", ex);
         }
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.db;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
@@ -276,7 +275,7 @@ public class ShellDBIndexDesignTabController extends RichTabController {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

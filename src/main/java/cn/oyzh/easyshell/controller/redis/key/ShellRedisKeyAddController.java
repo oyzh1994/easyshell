@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.redis.key;
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.fx.redis.ShellRedisKeyTypeComboBox;
@@ -327,7 +326,7 @@ public class ShellRedisKeyAddController extends StageController {
             // MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

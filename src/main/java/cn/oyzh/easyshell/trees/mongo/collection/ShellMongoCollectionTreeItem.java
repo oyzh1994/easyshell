@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.mongo.collection;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
@@ -235,7 +234,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
             this.refresh();
             ShellMongoEventUtil.collectionRenamed(oldName, collectionName, this.dbItem());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

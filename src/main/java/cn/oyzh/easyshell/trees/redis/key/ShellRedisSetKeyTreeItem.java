@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.redis.key.ShellRedisSetValue;
 
@@ -59,7 +58,7 @@ public class ShellRedisSetKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellRedi
                 this.clearData();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -77,7 +76,7 @@ public class ShellRedisSetKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellRedi
                 // 添加成员
                 this.client().sadd(this.dbIndex(), this.key(), rowValue);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         }
@@ -92,7 +91,7 @@ public class ShellRedisSetKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellRedi
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         return false;
@@ -107,7 +106,7 @@ public class ShellRedisSetKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellRedi
             // 清空未保存的数据
             this.clearData();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

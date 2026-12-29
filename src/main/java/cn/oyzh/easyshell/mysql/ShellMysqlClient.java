@@ -235,7 +235,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             this.jumpForwarder = null;
             this.closeProxyTunnel();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Mysql client close error.", ex);
         }
     }
@@ -338,7 +338,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -424,7 +424,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -437,7 +437,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             database.setCharsetAndCollation(this.databaseCollation(dbName));
             return database;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -501,7 +501,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -584,7 +584,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -692,7 +692,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             //            }
             return table;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -784,7 +784,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -805,7 +805,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -842,7 +842,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             // 补偿：按快照重建批次里被 DROP 的外键/触发器，恢复保存前状态（恢复失败以 suppressed 附加）
             ShellDdlHelper.restoreForeignKeys(this, fkBackup, ex);
@@ -885,7 +885,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1008,7 +1008,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 } catch (Exception ignored) {
                 }
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return newTableName;
@@ -1027,7 +1027,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1045,7 +1045,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1063,7 +1063,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1088,7 +1088,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1119,7 +1119,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return size;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         // int size = 0;
@@ -1309,7 +1309,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             return view;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1416,7 +1416,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1652,7 +1652,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1684,7 +1684,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1797,7 +1797,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1818,7 +1818,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return size;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1893,7 +1893,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1965,7 +1965,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2045,7 +2045,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2068,7 +2068,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return exist;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2418,7 +2418,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2489,7 +2489,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2695,7 +2695,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             return procedure;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2817,7 +2817,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(params);
             return params;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -2888,7 +2888,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2902,7 +2902,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2922,7 +2922,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2943,7 +2943,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -2963,7 +2963,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             mysqlFunction.setName(oldFunctionName);
             this.dropFunction(mysqlFunction);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2982,7 +2982,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             mysqlProcedure.setName(oldProcedureName);
             this.dropProcedure(mysqlProcedure);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3004,7 +3004,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3026,7 +3026,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3041,7 +3041,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3056,7 +3056,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3081,7 +3081,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3106,7 +3106,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3154,7 +3154,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -3229,7 +3229,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -3303,7 +3303,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return count;
@@ -3406,7 +3406,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return count;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3483,7 +3483,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3541,7 +3541,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3580,7 +3580,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sqlList);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -3627,7 +3627,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
         }
         return result;
@@ -3679,7 +3679,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -3726,7 +3726,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         }
@@ -3833,7 +3833,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return character;
     }
@@ -3855,7 +3855,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return product;
     }
@@ -3877,7 +3877,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return version;
     }
@@ -4059,7 +4059,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -255,7 +254,7 @@ public class ShellRedisKeyBatchOperationController extends StageController {
                 }
             }, 200);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -281,7 +280,7 @@ public class ShellRedisKeyBatchOperationController extends StageController {
                 }, 200);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -333,7 +332,7 @@ public class ShellRedisKeyBatchOperationController extends StageController {
                 }, 200);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -386,7 +385,7 @@ public class ShellRedisKeyBatchOperationController extends StageController {
                 }, 200);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

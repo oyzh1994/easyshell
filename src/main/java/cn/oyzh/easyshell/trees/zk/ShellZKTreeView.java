@@ -106,7 +106,7 @@ public class ShellZKTreeView extends RichTreeView implements NodeLifeCycle {
                 this.itemFilter = new ShellZKTreeItemFilter();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return (ShellZKTreeItemFilter) this.itemFilter;
     }

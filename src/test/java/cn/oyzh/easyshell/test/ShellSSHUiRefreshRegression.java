@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHTermWidget;
 import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
@@ -97,7 +96,7 @@ public class ShellSSHUiRefreshRegression extends Application {
             Platform.exit();
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

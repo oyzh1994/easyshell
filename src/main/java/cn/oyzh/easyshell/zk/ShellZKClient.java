@@ -345,7 +345,7 @@ public class ShellZKClient implements ShellBaseClient {
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Zookeeper client close error.", ex);
         }
     }
@@ -612,7 +612,7 @@ public class ShellZKClient implements ShellBaseClient {
         try {
             return this.checkExists(path) != null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -1244,7 +1244,7 @@ public class ShellZKClient implements ShellBaseClient {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return servers;
     }
@@ -1312,7 +1312,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "whoami");
             return this.zooKeeper.whoAmI();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1345,7 +1345,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "envi");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "envi");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1383,7 +1383,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "srvr");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "srvr");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1421,7 +1421,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "mntr");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "mntr");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1459,7 +1459,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "stat");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "stat");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1497,7 +1497,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "conf");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "conf");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1535,7 +1535,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "cons");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "cons");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1550,7 +1550,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "ruok");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "ruok");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1565,7 +1565,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "crst");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "crst");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1580,7 +1580,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "srst");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "srst");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1595,7 +1595,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "wchc");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "wchc");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1610,7 +1610,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "wchs");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "wchs");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1625,7 +1625,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "wchp");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "wchp");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1640,7 +1640,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "dump");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "dump");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1655,7 +1655,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "reqs");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "reqs");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -1670,7 +1670,7 @@ public class ShellZKClient implements ShellBaseClient {
             ShellZKClientActionUtil.forAction(this.connectName(), "dirs");
             return FourLetterWordMain.send4LetterWord(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "dirs");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.tabs.ssh.config;
 
 import cn.oyzh.common.exception.ExceptionUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
@@ -85,7 +84,7 @@ public abstract class ShellSSHBaseConfigTabController extends SubTabController {
                 String output = this.fileContent();
                 this.data.text(output);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -136,7 +135,7 @@ public abstract class ShellSSHBaseConfigTabController extends SubTabController {
             } catch (Exception ex) {
                 // 忽略No such file错误
                 if (!ExceptionUtil.hasMessage(ex, "No such file")) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             }
@@ -160,7 +159,7 @@ public abstract class ShellSSHBaseConfigTabController extends SubTabController {
                     MessageBox.warn(output, this.getWindow());
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

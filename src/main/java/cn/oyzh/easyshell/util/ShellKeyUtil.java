@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -243,7 +242,7 @@ private ShellKeyUtil() {
             }
             return true;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

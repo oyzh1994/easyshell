@@ -321,7 +321,7 @@ public class ShellValkeyDataExportHandler extends DataExportHandler {
                     if (ex instanceof RuntimeException) {
                         ex = (Exception) ex.getCause();
                     } else {
-                        JulLog.error("Exception caught", ex);
+                        ex.printStackTrace();
                     }
                     // 针对中断异常不处理
                     if (ex instanceof InterruptedException) {

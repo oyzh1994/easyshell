@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.greatsql;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
@@ -52,7 +51,7 @@ public class GreatsqlQueryEditorProbeTempTest {
         });
         assertTrue(done.await(20, TimeUnit.SECONDS));
         if (err.get() != null) {
-            JulLog.error("Exception caught", err.get());
+            err.get().printStackTrace();
         }
         System.out.println("PROBE-EDITOR " + out.get());
         if (err.get() != null) {

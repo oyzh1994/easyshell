@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.rdp;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellConnState;
@@ -129,7 +128,7 @@ public class NativeRDPClient implements ShellBaseClient {
                     // 连接已关闭
                     break;
                 } catch (Exception e) {
-                    JulLog.error("Exception caught", e);
+                    e.printStackTrace();
                     if (running) {
                         Thread.sleep(100); // 避免频繁异常
                     }
@@ -137,7 +136,7 @@ public class NativeRDPClient implements ShellBaseClient {
             }
 
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         } finally {
             try {
                 close();
@@ -168,7 +167,7 @@ public class NativeRDPClient implements ShellBaseClient {
             try {
                 inputHandler.handleMouseMove(event);
             } catch (Exception e) {
-                JulLog.error("Exception caught", e);
+                e.printStackTrace();
             }
         });
 
@@ -176,7 +175,7 @@ public class NativeRDPClient implements ShellBaseClient {
             try {
                 inputHandler.handleMousePressed(event);
             } catch (Exception e) {
-                JulLog.error("Exception caught", e);
+                e.printStackTrace();
             }
         });
 
@@ -184,7 +183,7 @@ public class NativeRDPClient implements ShellBaseClient {
             try {
                 inputHandler.handleMouseReleased(event);
             } catch (Exception e) {
-                JulLog.error("Exception caught", e);
+                e.printStackTrace();
             }
         });
 
@@ -192,7 +191,7 @@ public class NativeRDPClient implements ShellBaseClient {
             try {
                 inputHandler.handleKeyPressed(event);
             } catch (Exception e) {
-                JulLog.error("Exception caught", e);
+                e.printStackTrace();
             }
         });
 
@@ -200,7 +199,7 @@ public class NativeRDPClient implements ShellBaseClient {
             try {
                 inputHandler.handleKeyReleased(event);
             } catch (Exception e) {
-                JulLog.error("Exception caught", e);
+                e.printStackTrace();
             }
         });
 

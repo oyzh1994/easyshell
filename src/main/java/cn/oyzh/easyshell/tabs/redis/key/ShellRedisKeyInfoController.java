@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
@@ -117,7 +116,7 @@ public class ShellRedisKeyInfoController extends RichTabController {
                 this.objectRefcount.text(ShellI18nHelper.label(I18nHelper.refcount(), this.redisKey.objectRefcountString()));
                 this.objectEncoding.text(ShellI18nHelper.label(I18nHelper.encoding(), this.redisKey.objectedEncodingString()));
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         }

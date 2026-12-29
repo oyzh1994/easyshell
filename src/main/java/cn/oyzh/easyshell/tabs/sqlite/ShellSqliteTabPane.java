@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.sqlite;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
 
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAddedEvent;
@@ -581,7 +580,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -881,7 +880,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -927,7 +926,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
                 tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -947,7 +946,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -971,7 +970,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1018,7 +1017,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellSqliteQueryUtil.refreshIndex(this.getClient());
@@ -1040,7 +1039,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellSqliteQueryUtil.refreshIndex(this.getClient());
@@ -1171,7 +1170,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             this.select(tab);
             tab.init(new ShellQuery(), ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

@@ -221,7 +221,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -237,7 +237,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -253,7 +253,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -285,7 +285,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -301,7 +301,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -317,7 +317,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -337,7 +337,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController",
                     StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -355,7 +355,7 @@ public class ShellViewFactory {
             adapter.setProp("s3Type", s3Type);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -371,7 +371,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -387,7 +387,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -403,7 +403,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -423,7 +423,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.smb.ShellAddSMBConnectController",
                     StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -439,7 +439,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -455,7 +455,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -471,7 +471,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -487,7 +487,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -503,7 +503,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -519,7 +519,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -539,7 +539,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.webdav.ShellAddWebdavConnectController",
                     StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -556,7 +556,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.ipmi.ShellAddIpmiConnectController",
                     StageManager.getPrimaryStage(), "group", group);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -572,7 +572,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -588,7 +588,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -604,7 +604,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -620,7 +620,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -636,7 +636,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -652,7 +652,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -684,7 +684,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -700,7 +700,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -716,7 +716,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -732,7 +732,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -748,7 +748,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -764,7 +764,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -795,7 +795,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -811,7 +811,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -827,7 +827,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -843,7 +843,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -859,7 +859,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -876,7 +876,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -892,7 +892,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -908,7 +908,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -925,7 +925,7 @@ public class ShellViewFactory {
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -941,7 +941,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -957,7 +957,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -989,7 +989,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1005,7 +1005,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1021,7 +1021,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1041,7 +1041,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.ftp.ShellUpdateFTPConnectController",
                     StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1057,7 +1057,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1073,7 +1073,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1089,7 +1089,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1105,7 +1105,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1125,7 +1125,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.smb.ShellUpdateSMBConnectController",
                     StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1141,7 +1141,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1157,7 +1157,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1173,7 +1173,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1189,7 +1189,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1205,7 +1205,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1221,7 +1221,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1241,7 +1241,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.webdav.ShellUpdateWebdavConnectController",
                     StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1258,7 +1258,7 @@ public class ShellViewFactory {
                     "cn.oyzh.easyshell.controller.connect.ipmi.ShellUpdateIpmiConnectController",
                     StageManager.getPrimaryStage(), "shellConnect", connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1274,7 +1274,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1322,7 +1322,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1338,7 +1338,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1354,7 +1354,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1370,7 +1370,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1386,7 +1386,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1418,7 +1418,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1434,7 +1434,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1450,7 +1450,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1466,7 +1466,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1482,7 +1482,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1498,7 +1498,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1529,7 +1529,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1545,7 +1545,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1561,7 +1561,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1577,7 +1577,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1593,7 +1593,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1610,7 +1610,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1626,7 +1626,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1642,7 +1642,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1659,7 +1659,7 @@ public class ShellViewFactory {
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1675,7 +1675,7 @@ public class ShellViewFactory {
             }
             StageManager.showStage(clazz);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1730,7 +1730,7 @@ public class ShellViewFactory {
                 StageManager.showStage(SettingController.class, StageManager.getPrimaryStage());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1749,7 +1749,7 @@ public class ShellViewFactory {
         try {
             StageManager.showStage(ShellToolController.class, StageManager.getPrimaryStage());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1761,7 +1761,7 @@ public class ShellViewFactory {
         try {
             StageManager.showStage(AboutController.class, StageManager.getPrimaryStage());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1773,7 +1773,7 @@ public class ShellViewFactory {
         try {
             StageManager.showStage(ShellDataExportController.class);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1797,7 +1797,7 @@ public class ShellViewFactory {
             adapter.setProp("file", file);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1815,7 +1815,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -1836,7 +1836,7 @@ public class ShellViewFactory {
             adapter.setProp("sourceConnect", sourceConnect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1926,7 +1926,7 @@ public class ShellViewFactory {
             adapter.setProp("client", client);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1943,7 +1943,7 @@ public class ShellViewFactory {
             adapter.setProp("file", file);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -1965,7 +1965,7 @@ public class ShellViewFactory {
             adapter.setProp("client", client);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1989,7 +1989,7 @@ public class ShellViewFactory {
             adapter.setProp("client", client);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2031,7 +2031,7 @@ public class ShellViewFactory {
             adapter.setProp("client", client);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2057,7 +2057,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -2074,7 +2074,7 @@ public class ShellViewFactory {
             adapter.setProp("info", info);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2090,7 +2090,7 @@ public class ShellViewFactory {
             adapter.setProp("version", version);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2106,7 +2106,7 @@ public class ShellViewFactory {
             adapter.setProp("histories", histories);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2124,7 +2124,7 @@ public class ShellViewFactory {
             adapter.setProp("image", image);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2144,7 +2144,7 @@ public class ShellViewFactory {
             adapter.setProp("id", id);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2160,7 +2160,7 @@ public class ShellViewFactory {
             adapter.setProp("logs", logs);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2176,7 +2176,7 @@ public class ShellViewFactory {
             adapter.setProp("ports", ports);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2193,7 +2193,7 @@ public class ShellViewFactory {
             adapter.setProp("keys", keys);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2212,7 +2212,7 @@ public class ShellViewFactory {
             adapter.setProp("key", key);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2225,7 +2225,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellAddKeyController.class, StageManager.getPrimaryStage());
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2238,7 +2238,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellImportKeyController.class, StageManager.getPrimaryStage());
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2252,7 +2252,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -2270,7 +2270,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -2284,7 +2284,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellSplitGuidController.class, StageManager.getPrimaryStage());
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2305,7 +2305,7 @@ public class ShellViewFactory {
             adapter.setSubmitHandler(callback);
             adapter.showPopup(parent);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2322,7 +2322,7 @@ public class ShellViewFactory {
             adapter.setSubmitHandler(callback);
             adapter.showPopup(parent);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2338,7 +2338,7 @@ public class ShellViewFactory {
             }
             StageManager.showStage(clazz);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2371,7 +2371,7 @@ public class ShellViewFactory {
                 adapter.display();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2388,7 +2388,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -2408,7 +2408,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -2426,7 +2426,7 @@ public class ShellViewFactory {
             adapter.setProp("task", task);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2445,7 +2445,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2464,7 +2464,7 @@ public class ShellViewFactory {
             adapter.setProp("image", image);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2486,7 +2486,7 @@ public class ShellViewFactory {
             adapter.setProp("image", image);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2504,7 +2504,7 @@ public class ShellViewFactory {
             adapter.setProp("image", image);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2526,7 +2526,7 @@ public class ShellViewFactory {
             adapter.setProp("container", container);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2544,7 +2544,7 @@ public class ShellViewFactory {
             adapter.setProp("client", client);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -2561,7 +2561,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2581,7 +2581,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2599,7 +2599,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2619,7 +2619,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2637,7 +2637,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2657,7 +2657,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2673,7 +2673,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellLLMProviderListController.class, owner);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2688,7 +2688,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellLLMModelListController.class, owner);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2705,7 +2705,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2725,7 +2725,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2741,7 +2741,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellLLMMcpServerListController.class, owner);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2756,7 +2756,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellLLMPromptListController.class, owner);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2773,7 +2773,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2793,7 +2793,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2809,7 +2809,7 @@ public class ShellViewFactory {
             StageAdapter adapter = StageManager.parseStage(ShellLLMSkillListController.class, owner);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
     }
@@ -2826,7 +2826,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2846,7 +2846,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2864,7 +2864,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2882,7 +2882,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2902,7 +2902,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;
@@ -2920,7 +2920,7 @@ public class ShellViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, owner);
         }
         return null;

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.snippet;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSnippet;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -128,7 +127,7 @@ public class ShellSnippetController extends StageController {
             }
             this.setUnsaved(false);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

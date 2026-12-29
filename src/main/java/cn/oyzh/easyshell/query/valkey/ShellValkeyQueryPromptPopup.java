@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.valkey;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyKeyUtil;
 import cn.oyzh.fx.db.query.DBQueryEditor;
@@ -42,7 +41,7 @@ public class ShellValkeyQueryPromptPopup extends DBQueryPromptPopup<ShellValkeyQ
                 List<String> keys = ShellValkeyKeyUtil.scanKeys(this.dbIndex, this.redisClient, "*", 30);
                 ShellValkeyQueryUtil.setKeys(keys);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         } else {
             ShellValkeyQueryUtil.setKeys(null);

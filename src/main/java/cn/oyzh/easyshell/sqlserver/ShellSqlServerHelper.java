@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -177,7 +176,7 @@ public class ShellSqlServerHelper {
             String definition = getViewDefinition(connection, schema, viewName);
             return !updatableViewPrimaryKeys(connection, schema, viewName, definition).isEmpty();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -195,7 +194,7 @@ public class ShellSqlServerHelper {
         try {
             return isViewUpdatable(connection, schema, viewName) ? "N" : "Y";
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

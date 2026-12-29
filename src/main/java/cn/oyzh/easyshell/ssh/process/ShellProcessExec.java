@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.ssh.process;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.thread.DownLatch;
@@ -423,7 +422,7 @@ public class ShellProcessExec implements AutoCloseable {
             }
             return result;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return result;
     }
@@ -468,7 +467,7 @@ public class ShellProcessExec implements AutoCloseable {
             String output = currentClient.exec("nettop -P -x -L 1 -n");
             return ShellProcessParser.parseNetworkSpeedOutputMacos(output);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return new HashMap<>();
     }
@@ -511,7 +510,7 @@ public class ShellProcessExec implements AutoCloseable {
             }
             return result;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return result;
     }

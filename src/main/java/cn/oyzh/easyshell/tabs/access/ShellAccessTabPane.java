@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.access;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
@@ -519,7 +518,7 @@ public class ShellAccessTabPane extends RichTabPane implements FXEventListener, 
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -768,7 +767,7 @@ public class ShellAccessTabPane extends RichTabPane implements FXEventListener, 
             this.select(tab);
             tab.init(new ShellQuery(), ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -936,7 +935,7 @@ public class ShellAccessTabPane extends RichTabPane implements FXEventListener, 
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -956,7 +955,7 @@ public class ShellAccessTabPane extends RichTabPane implements FXEventListener, 
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -976,7 +975,7 @@ public class ShellAccessTabPane extends RichTabPane implements FXEventListener, 
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

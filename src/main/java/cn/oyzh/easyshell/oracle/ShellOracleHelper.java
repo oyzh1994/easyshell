@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.oracle;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -267,7 +266,7 @@ public class ShellOracleHelper {
             IOUtil.close(statement);
             return StringUtil.equalsIgnoreCase(isUpdatable, "Y");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -306,7 +305,7 @@ public class ShellOracleHelper {
             IOUtil.close(statement);
             return readOnly;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

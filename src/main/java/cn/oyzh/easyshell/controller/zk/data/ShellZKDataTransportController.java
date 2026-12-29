@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.zk.data;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -253,7 +252,7 @@ public class ShellZKDataTransportController extends StageController {
                 if (ex instanceof InterruptedException || ex.getCause() instanceof InterruptedException) {
                     this.updateStatus(I18nHelper.operationCancel());
                 } else {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     this.updateStatus(I18nHelper.operationFail());
                 }
             } finally {

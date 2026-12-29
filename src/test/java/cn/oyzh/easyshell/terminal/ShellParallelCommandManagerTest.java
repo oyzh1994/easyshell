@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.terminal;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.tty.TtyTermWidget;
 import cn.oyzh.fx.tty.TtyTerminalEngine;
 import com.jediterm.core.util.TermSize;
@@ -73,7 +72,7 @@ public class ShellParallelCommandManagerTest {
                 try {
                     widget.close();
                 } catch (Throwable ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                 }
             }
         });

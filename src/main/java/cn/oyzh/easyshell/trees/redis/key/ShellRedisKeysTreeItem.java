@@ -300,7 +300,7 @@ public class ShellRedisKeysTreeItem extends ShellRedisTreeItem<ShellRedisKeysTre
             this.addChild(addList);
         } catch (Exception ex) {
             this.setLoaded(false);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw ex;
         } finally {
             this.setLoading(false);

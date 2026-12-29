@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.util.valkey;
 
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.ShellConst;
 
@@ -59,7 +58,7 @@ public class ShellValkeyCacheUtil {
                 FileUtil.writeBytes(bytes1, fileName);
                 return true;
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return deleteValue(hashCode, suffix);
@@ -88,7 +87,7 @@ public class ShellValkeyCacheUtil {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -106,7 +105,7 @@ public class ShellValkeyCacheUtil {
             FileUtil.del(fileName);
             return true;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -123,7 +122,7 @@ public class ShellValkeyCacheUtil {
             String fileName = baseDir + "." + suffix;
             return FileUtil.exists(fileName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

@@ -191,7 +191,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             }
             return true;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -205,7 +205,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             this.removeStateListener(this.stateListener);
             this.state.set(ShellConnState.CLOSED);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Zookeeper client close error.", ex);
         }
     }
@@ -384,7 +384,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             ssl.invalidHostNameAllowed(true);
             ssl.context(sslContext);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("MongoDB SSL init error, fallback to default", ex);
             ssl.enabled(true);
         }
@@ -596,7 +596,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             MongoIterable<String> iterable = database.listCollectionNames();
             return iterable.first() != null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -617,7 +617,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             database.drop();
             return true;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -1783,7 +1783,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             this.parseResult(result, obj, dbName, null);
             result.setMsg("ok");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             result.setSuccess(false);
             result.setMsg(ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage());
         }
@@ -1922,7 +1922,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             results.parseError(ex);
         }
         return results;

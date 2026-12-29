@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.h2;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
@@ -30,7 +29,7 @@ public class ShellH2QueryPromptPopup extends ShellDBQueryPromptPopup<ShellH2Quer
             try {
                 super.replaceText(editor, item.wrapContent());
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
     }

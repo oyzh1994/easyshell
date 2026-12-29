@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.tabs.valkey.key;
 
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
@@ -236,7 +235,7 @@ public class ShellValkeyStringKeyController extends ShellValkeyKeyController<She
                 // 刷新内存占用
                 this.treeItem.flushMemoryUsage();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -261,7 +260,7 @@ public class ShellValkeyStringKeyController extends ShellValkeyKeyController<She
                     // 刷新内存占用
                     this.treeItem.flushMemoryUsage();
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             });
@@ -360,7 +359,7 @@ public class ShellValkeyStringKeyController extends ShellValkeyKeyController<She
             adapter.setProp("keyData", this.nodeData.getTextTrim());
             adapter.showPopup((Node) event.getSource());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.s3;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.s3.ShellS3EffectiveTimeCombobox;
 import cn.oyzh.easyshell.s3.ShellS3ClientV2;
 import cn.oyzh.easyshell.s3.ShellS3File;
@@ -93,7 +92,7 @@ public class ShellS3ShareFileController extends StageController {
             String url = this.client.generatePresignedUrl(this.s3File.getBucketName(), this.s3File.getFileKey(), duration);
             this.shareUrl.setText(url);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -107,7 +106,7 @@ public class ShellS3ShareFileController extends StageController {
             ClipboardUtil.copy(this.shareUrl.getText());
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

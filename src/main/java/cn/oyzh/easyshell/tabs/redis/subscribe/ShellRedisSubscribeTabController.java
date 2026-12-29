@@ -107,11 +107,11 @@ public class ShellRedisSubscribeTabController extends RichTabController {
                     this.getClient().psubscribe(this.pubSub, channel);
                     JulLog.info("subscribe:{} success", channel);
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                 }
             });
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -131,7 +131,7 @@ public class ShellRedisSubscribeTabController extends RichTabController {
             }
             JulLog.info("unsubscribe:{} success", this.channel == null ? null : this.channel.getText());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -150,7 +150,7 @@ public class ShellRedisSubscribeTabController extends RichTabController {
             this.getClient().publish(channel, this.publishMsg.getTextTrim());
             MessageBox.okToast(I18nHelper.messageSent(), this.getWindow());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

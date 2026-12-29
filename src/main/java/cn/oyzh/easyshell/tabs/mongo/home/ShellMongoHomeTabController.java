@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.mongo.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.tabs.mongo.ShellMongoTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -65,7 +64,7 @@ public class ShellMongoHomeTabController extends RichTabController {
             this.system.text(os.get("type") + "_" + system.get("cpuArch"));
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

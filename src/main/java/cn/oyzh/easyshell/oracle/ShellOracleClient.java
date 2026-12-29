@@ -239,7 +239,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             this.connManager = null;
             this.jumpForwarder = null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Oracle client close error.", ex);
         }
     }
@@ -329,7 +329,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -400,7 +400,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -413,7 +413,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -446,7 +446,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -580,7 +580,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return table;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -649,7 +649,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -673,7 +673,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -715,7 +715,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             // 补偿：按快照重建批次里被 DROP 的索引/外键，恢复保存前状态（恢复失败以 suppressed 附加）
             ShellDdlHelper.restoreIndexes(this, indexBackup, ex);
@@ -759,7 +759,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -873,7 +873,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             if (cloneCreated) {
                 this.dropCloneTableQuietly(connection, schema, newTableName);
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return newTableName;
@@ -1163,7 +1163,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1181,7 +1181,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1199,7 +1199,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1311,7 +1311,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getTableDefinition(connection, schema, tableName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1429,7 +1429,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return view;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1530,7 +1530,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1640,7 +1640,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1808,7 +1808,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -1839,7 +1839,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -1989,7 +1989,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 删除旧的
             this.dropView(view);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         //try {
@@ -2022,7 +2022,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2037,7 +2037,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2052,7 +2052,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getViewDefinition(connection, schema, viewName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2263,7 +2263,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         column.setTypeMeta(ShellOracleComplexValueUtil.loadTypeMeta(
                                 connection, column.getTypeOwner(), column.getType()));
                     } catch (SQLException ex) {
-                        JulLog.error("Exception caught", ex);
+                        ex.printStackTrace();
                     }
                 }
             }
@@ -2276,7 +2276,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2479,7 +2479,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2544,7 +2544,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2634,7 +2634,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2660,7 +2660,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return primaryKeys;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2810,7 +2810,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getIndexDefinition(connection, schema, indexName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2920,7 +2920,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2945,7 +2945,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getTriggerDefinition(connection, schema, triggerName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3249,7 +3249,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return sequence;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3317,7 +3317,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3371,7 +3371,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             //            }
             return exist;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3409,7 +3409,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3440,7 +3440,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         }
@@ -3460,7 +3460,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             sequence.setName(oldSequenceName);
             this.dropSequence(sequence);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3490,7 +3490,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3504,7 +3504,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3518,7 +3518,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getSequenceDefinition(connection, schema, sequenceName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3548,7 +3548,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -3656,7 +3656,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return function;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3870,7 +3870,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return procedure;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4026,7 +4026,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBName.sortItems(params);
             return params;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -4178,7 +4178,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4192,7 +4192,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4220,7 +4220,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4234,7 +4234,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4253,7 +4253,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             function.setName(oldFunctionName);
             this.dropFunction(function);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4272,7 +4272,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             procedure.setName(oldProcedureName);
             this.dropProcedure(procedure);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4294,7 +4294,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4316,7 +4316,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4330,7 +4330,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4344,7 +4344,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4359,7 +4359,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getFunctionDefinition(connection, schema, functionName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4374,7 +4374,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getProcedureDefinition(connection, schema, procedureName);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4500,7 +4500,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return count;
@@ -4645,7 +4645,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return count;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5366,7 +5366,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5489,7 +5489,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5529,7 +5529,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.warn("sqlList:{}", sqlList);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -5576,7 +5576,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
         }
         return result;
@@ -5625,7 +5625,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -5657,7 +5657,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             if (!ShellOracleHelper.isIgnorableDropError(sql, ex)) {
                 JulLog.warn("sql:\n{}", sql);
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
             DBUtil.rollback(connection);
             throw new ShellException(ex);
@@ -5701,7 +5701,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         }
@@ -5796,7 +5796,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             product = connection.getMetaData().getDatabaseProductName();
             this.putProperty("product", product);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return product;
     }
@@ -5815,7 +5815,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             this.putProperty("version", version);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         return version;
     }
@@ -5871,7 +5871,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

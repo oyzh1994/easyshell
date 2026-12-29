@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.store;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.store.jdbc.JdbcKeyValueStore;
 
@@ -32,7 +31,7 @@ public class ShellSettingStore extends JdbcKeyValueStore<ShellSetting> {
         try {
             setting = super.select();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         if (setting == null) {
             setting = new ShellSetting();

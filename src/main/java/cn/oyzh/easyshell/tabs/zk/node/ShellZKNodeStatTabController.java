@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.tabs.zk.node;
 
 import cn.oyzh.common.dto.FriendlyInfo;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
@@ -65,7 +64,7 @@ public class ShellZKNodeStatTabController extends SubTabController {
             this.activeItem().refreshStat();
             this.initStat();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

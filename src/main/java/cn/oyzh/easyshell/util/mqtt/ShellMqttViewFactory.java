@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.mqtt;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.mqtt.ShellMqttPublishController;
 import cn.oyzh.easyshell.controller.mqtt.ShellMqttSubscriptionController;
 import cn.oyzh.easyshell.dto.mqtt.ShellMqttSubscription;
@@ -38,7 +37,7 @@ public final class ShellMqttViewFactory {
             Boolean changed = adapter.getProp("changed");
             return Boolean.TRUE.equals(changed) ? adapter : null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
             return null;
         }
@@ -60,7 +59,7 @@ public final class ShellMqttViewFactory {
             Boolean changed = adapter.getProp("changed");
             return Boolean.TRUE.equals(changed) ? adapter : null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
             return null;
         }
@@ -84,7 +83,7 @@ public final class ShellMqttViewFactory {
             adapter.setProp("topicLocked", topicLocked);
             adapter.showAndWait();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

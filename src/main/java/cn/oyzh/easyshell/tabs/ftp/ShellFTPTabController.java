@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.ftp;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -189,7 +188,7 @@ public class ShellFTPTabController extends ShellBaseTabController {
                         }, this.taskTypes);
                     } catch (Throwable ex) {
                         if (!ThreadUtil.isInterrupted()) {
-                            JulLog.error("Exception caught", ex);
+                            ex.printStackTrace();
                             MessageBox.exception(ex, this.getWindow());
                         }
                         this.closeTab();
@@ -256,7 +255,7 @@ public class ShellFTPTabController extends ShellBaseTabController {
         try {
             this.fileTable.loadFile();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -269,7 +268,7 @@ public class ShellFTPTabController extends ShellBaseTabController {
         try {
             this.fileTable.deleteFile(this.fileTable.getSelectedItems());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -282,7 +281,7 @@ public class ShellFTPTabController extends ShellBaseTabController {
         try {
             this.fileTable.returnDir();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -295,7 +294,7 @@ public class ShellFTPTabController extends ShellBaseTabController {
         try {
             this.fileTable.intoHome();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -349,7 +348,7 @@ public class ShellFTPTabController extends ShellBaseTabController {
             List<File> files = event.data();
             this.fileTable.uploadFile(files);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

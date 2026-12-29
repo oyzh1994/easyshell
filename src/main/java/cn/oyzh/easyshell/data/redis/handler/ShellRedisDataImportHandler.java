@@ -269,7 +269,7 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
                             if (backupKey != null) {
                                 this.restoreBackup(key, backupKey, dbIndex);
                             }
-                            JulLog.error("Exception caught", ex);
+                            ex.printStackTrace();
                             this.processedDecr();
                             this.message("create key[" + key + "] failed");
                         }

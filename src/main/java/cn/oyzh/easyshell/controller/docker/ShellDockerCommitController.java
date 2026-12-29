@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.docker;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerCommit;
@@ -150,7 +149,7 @@ public class ShellDockerCommitController extends StageController {
                     this.closeWindow();
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

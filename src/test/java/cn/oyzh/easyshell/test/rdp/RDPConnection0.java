@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.rdp;
 
-import cn.oyzh.common.log.JulLog;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
@@ -92,7 +91,7 @@ public class RDPConnection0 {
             System.out.println("[RDP] ✓ Connected successfully!");
         } catch (Exception e) {
             System.err.println("[RDP] ✗ Connection failed: " + e.getMessage());
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
             disconnect();
             throw e;
         }

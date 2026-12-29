@@ -282,7 +282,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                 this.refresh();
             } catch (Exception ex) {
                 if (!ExceptionUtil.isInterrupt(ex) && !this.client.isClosed()) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             } finally {
@@ -382,7 +382,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             this.loadFileInnerBatch();
             super.refresh();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -577,7 +577,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -724,7 +724,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             }
             this.refreshFile();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -773,12 +773,12 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                         MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                     }
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             });
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -799,7 +799,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                 }
             } catch (Exception ex) {
                 if (!this.client.isClosed()) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             }
@@ -844,7 +844,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             String name = MessageBox.prompt(I18nHelper.pleaseInputFileName(), this.getWindow());
             this.touch(name);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -878,7 +878,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             String name = MessageBox.prompt(I18nHelper.pleaseInputDirName(), this.getWindow());
             this.createDir(name);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -936,7 +936,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             // 添加文件
             this.addFile(file);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -976,7 +976,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
                     true, false, List.of());
             this.uploadFile(files);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.fx.s3;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.s3.ShellS3Bucket;
 import cn.oyzh.easyshell.s3.ShellS3ClientV2;
@@ -83,13 +82,13 @@ public class ShellS3BucketTableView extends FXTableView<ShellS3Bucket> {
                         List<ShellS3Bucket> buckets = this.client.listBuckets();
                         this.setItem(buckets);
                     } catch (Exception ex) {
-                        JulLog.error("Exception caught", ex);
+                        ex.printStackTrace();
                         MessageBox.exception(ex, this.getWindow());
                     }
                 });
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -107,7 +106,7 @@ public class ShellS3BucketTableView extends FXTableView<ShellS3Bucket> {
                     this.client.deleteBucket(bucket, force);
                     this.loadBucket();
                 } catch (Exception ex) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             });
@@ -128,7 +127,7 @@ public class ShellS3BucketTableView extends FXTableView<ShellS3Bucket> {
                 this.loadBucket();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -145,7 +144,7 @@ public class ShellS3BucketTableView extends FXTableView<ShellS3Bucket> {
                 this.refresh();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

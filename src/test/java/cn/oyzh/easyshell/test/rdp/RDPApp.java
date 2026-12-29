@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.rdp;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -46,7 +45,7 @@ public class RDPApp extends Application {
 
             rdpClient.start(1500);
         } catch (Throwable e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
     }
 

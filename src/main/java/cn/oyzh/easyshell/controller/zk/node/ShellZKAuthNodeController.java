@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.zk.node;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
 import cn.oyzh.easyshell.fx.zk.ShellZKAuthComboBox;
@@ -144,7 +143,7 @@ public class ShellZKAuthNodeController extends StageController {
                 this.auth(user, password);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -179,7 +178,7 @@ public class ShellZKAuthNodeController extends StageController {
                 MessageBox.warn(I18nHelper.authFailTip1(), this.getWindow());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, I18nHelper.operationFail(), this.getWindow());
         }
     }

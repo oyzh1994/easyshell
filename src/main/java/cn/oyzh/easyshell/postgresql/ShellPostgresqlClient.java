@@ -268,7 +268,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.connManager = null;
             this.jumpForwarder = null;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Postgresql client close error.", ex);
         }
     }
@@ -360,7 +360,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }
@@ -455,7 +455,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             DBName.sortItems(list);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return list;
@@ -500,7 +500,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -541,7 +541,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return database;
@@ -565,7 +565,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             dbSchema.setDbName(database);
             return dbSchema;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -586,7 +586,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return exist;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -652,7 +652,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 statement.executeUpdate(commentSql);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -671,7 +671,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -733,7 +733,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             db.commitCurrentData();
             return true;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -806,7 +806,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             return true;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -915,7 +915,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return table;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1007,7 +1007,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(tables);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1031,7 +1031,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -1072,7 +1072,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -1121,7 +1121,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1181,7 +1181,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 } catch (Exception ignored) {
                 }
             }
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return newTableName;
@@ -1271,7 +1271,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1288,7 +1288,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1305,7 +1305,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1611,7 +1611,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return builder.toString();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1711,7 +1711,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -1812,7 +1812,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return view;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -1916,7 +1916,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2010,7 +2010,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2123,7 +2123,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -2163,7 +2163,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             connection.commit();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -2193,7 +2193,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2214,7 +2214,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2233,7 +2233,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2293,7 +2293,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return builder.toString();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2370,7 +2370,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -2564,7 +2564,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2840,7 +2840,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(checks);
             return checks;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2887,7 +2887,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             return tables;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -2974,7 +2974,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3035,7 +3035,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return primaryKeys;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3387,7 +3387,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3563,7 +3563,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3703,7 +3703,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return sortTypes(typeDefinitions);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3863,7 +3863,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             sequence.setCreateDefinition(this.showCreateSequence(this.sequence(database, schema, sequenceName)));
             return sequence;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -3980,7 +3980,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBName.sortItems(list);
             return list;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4055,7 +4055,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             //            }
             return exist;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4094,7 +4094,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4119,7 +4119,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             connection.commit();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -4148,7 +4148,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4178,7 +4178,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4196,7 +4196,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4259,7 +4259,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return builder.toString();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4304,7 +4304,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -4422,7 +4422,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return function;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4631,7 +4631,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return procedure;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4831,7 +4831,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             // 参数顺序必须保持系统目录中的顺序，不能按名称排序
             return params;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return Collections.emptyList();
     }
@@ -4911,7 +4911,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return params;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             return Collections.emptyList();
         }
     }
@@ -4976,7 +4976,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 JulLog.warn("query function identity error", ex);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5000,7 +5000,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 JulLog.warn("query procedure identity error", ex);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5023,7 +5023,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             connection.commit();
             this.refreshSpecificName(database, (DBRoutine) param.getFunction(), "f");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -5050,7 +5050,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             this.refreshSpecificName(database, (DBRoutine) param.getProcedure(), "p");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5074,7 +5074,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5222,7 +5222,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5244,7 +5244,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5266,7 +5266,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5314,7 +5314,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5336,7 +5336,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5437,7 +5437,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5484,7 +5484,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(stmt);
             return createDefinition;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5520,7 +5520,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -5558,7 +5558,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return size;
@@ -5630,7 +5630,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
         return count;
@@ -5776,7 +5776,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             return count;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -5902,7 +5902,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -6314,7 +6314,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             return updateCount;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -6362,7 +6362,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.warn("sqlList:{}", sqlList);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
         } finally {
@@ -6415,7 +6415,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             long endTime = System.nanoTime();
             result.setUsed(endTime - startTime);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             result.setMsg(ex.getMessage());
         } finally {
             IOUtil.close(statement);
@@ -6483,7 +6483,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         } finally {
@@ -6573,7 +6573,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.execute(sql);
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             throw new ShellException(ex);
         } finally {
             IOUtil.close(statement);
@@ -6616,7 +6616,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
         }
@@ -6745,7 +6745,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(stmt);
         } catch (Exception e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
         this.putProperty("product", product);
         return product;
@@ -6776,7 +6776,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 IOUtil.close(resultSet);
                 IOUtil.close(stmt);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         this.putProperty("version", version);
@@ -6933,7 +6933,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return false;
     }

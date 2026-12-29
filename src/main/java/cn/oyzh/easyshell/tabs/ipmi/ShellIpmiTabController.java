@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.ipmi;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -111,7 +110,7 @@ public class ShellIpmiTabController extends ShellParentTabController {
             } catch (Throwable ex) {
                 if (!ThreadUtil.isInterrupted()) {
                     // 取代说明：原直接弹出异常堆栈；现按 IPMI 诊断类别显示排查建议，保留日志便于定位
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     Throwable cause = this.client != null && this.client.getLastError() != null
                             ? this.client.getLastError() : ex;
                     MessageBox.warn(I18nHelper.connectFail() + "\n" + IpmiDiagnosis.advice(cause), this.getWindow());

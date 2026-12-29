@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.duckdb;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbLLMTools;
@@ -55,7 +54,7 @@ public class ShellDuckdbTab extends ShellConnectTab implements LLMTabCapability 
             this.controller().init(connect);
             super.init(connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerContainer;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
@@ -44,7 +43,7 @@ public final class ShellJSchDockerReadOnlyRegression {
             }
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

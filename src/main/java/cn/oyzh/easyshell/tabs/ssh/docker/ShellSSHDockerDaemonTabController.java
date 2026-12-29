@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.tabs.ssh.docker;
 
 import cn.oyzh.common.exception.ExceptionUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
@@ -65,7 +64,7 @@ public class ShellSSHDockerDaemonTabController extends SubTabController {
                     this.data.text(output);
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -113,7 +112,7 @@ public class ShellSSHDockerDaemonTabController extends SubTabController {
                 }
             } catch (Exception ex) {
                 if (!ExceptionUtil.hasMessage(ex, "No such file")) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
             }

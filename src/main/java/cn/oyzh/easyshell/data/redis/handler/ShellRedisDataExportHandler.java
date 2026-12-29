@@ -326,7 +326,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
                     if (cause instanceof InterruptedException) {
                         throw new RuntimeException(cause);
                     }
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     this.message("export key[" + key + "] failed");
                     this.processedDecr();
                 };

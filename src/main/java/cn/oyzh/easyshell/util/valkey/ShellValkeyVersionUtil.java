@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.valkey;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.exception.valkey.ShellValkeyUnsupportedCommandException;
 
 /**
@@ -81,7 +80,7 @@ public class ShellValkeyVersionUtil {
                 String s33 = str2[2];
                 return Double.parseDouble(s3) >= Double.parseDouble(s33);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return false;

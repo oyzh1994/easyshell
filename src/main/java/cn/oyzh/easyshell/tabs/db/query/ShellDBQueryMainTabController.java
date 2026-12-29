@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.db.query;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
@@ -405,7 +404,7 @@ public class ShellDBQueryMainTabController extends RichTabController {
                 this.unsaved = false;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         } finally {
             this.flushTab();

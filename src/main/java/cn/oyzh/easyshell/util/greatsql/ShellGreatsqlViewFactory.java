@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.greatsql;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
@@ -90,7 +89,7 @@ public class ShellGreatsqlViewFactory {
             adapter.setProp("connectItem", treeItem);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -118,7 +117,7 @@ public class ShellGreatsqlViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;

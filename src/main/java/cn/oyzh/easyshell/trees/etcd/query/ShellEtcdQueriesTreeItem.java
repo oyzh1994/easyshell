@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.etcd.query;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -113,7 +112,7 @@ public class ShellEtcdQueriesTreeItem extends ShellEtcdTreeItem<ShellEtcdQueries
             List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(this.client().iid());
             return queries == null ? List.of() : queries;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return List.of();
     }

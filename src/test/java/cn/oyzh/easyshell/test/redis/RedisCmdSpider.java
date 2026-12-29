@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.test.redis;
 
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CharsetUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.terminal.redis2.RedisTerminalManager;
@@ -80,7 +79,7 @@ public class RedisCmdSpider {
                 this.getDetail(cmdName, command);
                 list1.add(command);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             } finally {
                 System.out.println("count:" + count + " ,sum:" + ++sum);
             }

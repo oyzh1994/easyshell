@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.docker;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
@@ -185,7 +184,7 @@ public class ShellDockerSaveController extends StageController {
                                 this.process.setProgress(process);
                             }
                         } catch (Exception ex) {
-                            JulLog.error("Exception caught", ex);
+                            ex.printStackTrace();
                         }
                     }
                     MessageBox.info(I18nHelper.fileSaved(), this.getWindow());
@@ -203,7 +202,7 @@ public class ShellDockerSaveController extends StageController {
                 }
             });
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

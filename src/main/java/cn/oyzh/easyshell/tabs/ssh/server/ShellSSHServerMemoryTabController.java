@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.ssh.server;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.exec.ShellSSHExec;
 import cn.oyzh.easyshell.tabs.ssh.ShellSSHServerTabController;
@@ -56,7 +55,7 @@ public class ShellSSHServerMemoryTabController extends SubTabController {
                 String output = exec.memory_info();
                 this.memoryInfo.text(output);
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

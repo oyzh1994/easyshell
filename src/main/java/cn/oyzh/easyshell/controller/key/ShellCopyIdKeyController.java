@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
@@ -109,7 +108,7 @@ public class ShellCopyIdKeyController extends StageController {
                     return;
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 this.message.appendLine("client connect fail");
                 MessageBox.warn(I18nHelper.connectFail(), this.getWindow());
                 return;

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.sftp;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.file.ShellFileLLMTools;
@@ -51,7 +50,7 @@ public class ShellSFTPTab extends ShellConnectTab implements LLMTabCapability {
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

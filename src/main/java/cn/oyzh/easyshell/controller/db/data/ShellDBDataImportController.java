@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.db.data;
 
 import cn.oyzh.common.date.DateUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -289,7 +288,7 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.okToast(I18nHelper.operationCancel(), this.getWindow());
                 } else {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     this.updateStatus(I18nHelper.operationFail());
                     MessageBox.exception(ex, this.getWindow());
                 }

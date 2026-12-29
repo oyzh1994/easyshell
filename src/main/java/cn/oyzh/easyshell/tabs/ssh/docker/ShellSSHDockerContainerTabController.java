@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.ssh.docker;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.event.docker.ShellContainerRunEvent;
 import cn.oyzh.easyshell.fx.docker.ShellDockerContainerStatusComboBox;
 import cn.oyzh.easyshell.fx.docker.ShellDockerContainerTableView;
@@ -80,7 +79,7 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
         try {
             this.containerTable.setExec(exec);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -118,7 +117,7 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
             this.filterContainer.setTipKeyCombination(KeyboardUtil.search_keyCombination);
             this.refreshContainer.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -150,7 +149,7 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
             try {
                 this.containerTable.loadContainer();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

@@ -136,7 +136,7 @@ public class ShellDockerResourceController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

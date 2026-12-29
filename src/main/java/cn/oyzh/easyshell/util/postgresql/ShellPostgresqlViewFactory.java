@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.postgresql;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseAddController;
 import cn.oyzh.easyshell.controller.db.database.ShellDBDatabaseUpdateController;
 import cn.oyzh.easyshell.controller.db.schema.ShellDBSchemaAddController;
@@ -104,7 +103,7 @@ public class ShellPostgresqlViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -123,7 +122,7 @@ public class ShellPostgresqlViewFactory {
             adapter.setProp("dbItem", dbItem);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -141,7 +140,7 @@ public class ShellPostgresqlViewFactory {
             adapter.showAndWait();
             return adapter.getProp("schemaName");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -160,7 +159,7 @@ public class ShellPostgresqlViewFactory {
             adapter.setProp("dbItem", dbItem);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

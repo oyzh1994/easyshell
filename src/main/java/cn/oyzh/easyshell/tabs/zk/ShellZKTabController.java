@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -117,7 +116,7 @@ public class ShellZKTabController extends ShellBaseTabController {
                 this.hideLeft();
             } catch (Throwable ex) {
                 if (!ThreadUtil.isInterrupted()) {
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());
                 }
                 this.closeTab();

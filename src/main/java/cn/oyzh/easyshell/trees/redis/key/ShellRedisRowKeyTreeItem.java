@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.redis.key.ShellRedisKeyRow;
 
@@ -88,7 +87,7 @@ public abstract class ShellRedisRowKeyTreeItem<R extends ShellRedisKeyRow> exten
         try {
             this.refreshKeyValue();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         if (this.value.isSetKey()) {

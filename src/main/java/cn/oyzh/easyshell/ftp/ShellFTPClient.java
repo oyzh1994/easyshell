@@ -123,7 +123,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
             this.downloadTasks.clear();
             this.transportTasks.clear();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("FTP client close error.", ex);
         } finally {
             // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据
@@ -210,7 +210,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
             ShellClientChecker.push(this);
             JulLog.info("FTP client connected used:{}ms.", (endTime - starTime));
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             this.state.set(ShellConnState.FAILED);
             JulLog.warn("FTP client start error", ex);
             throw ex;
@@ -324,7 +324,7 @@ public class ShellFTPClient implements ShellFileClient<ShellFTPFile>, ModuleMana
                 this.client.completePendingCommand();
             }
         } catch (IOException ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

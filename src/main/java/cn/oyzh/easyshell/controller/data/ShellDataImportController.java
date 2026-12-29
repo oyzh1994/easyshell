@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.controller.data;
 
 import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.ShellDataExport;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.sync.ShellSyncManager;
@@ -171,7 +170,7 @@ public class ShellDataImportController extends StageController {
             //     MessageBox.warn(I18nHelper.importDataFail());
             // }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, I18nHelper.importDataFail(), this.getWindow());
         }
     }

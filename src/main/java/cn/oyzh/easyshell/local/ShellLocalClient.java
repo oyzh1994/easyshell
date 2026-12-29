@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.local;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -58,7 +57,7 @@ public class ShellLocalClient implements ShellBaseClient {
             this.state.set(ShellConnState.CONNECTING);
             this.state.set(ShellConnState.CONNECTED);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             this.state.set(ShellConnState.FAILED);
             throw ex;
         } finally {
@@ -73,7 +72,7 @@ public class ShellLocalClient implements ShellBaseClient {
             this.state.set(ShellConnState.CLOSED);
             this.removeStateListener(this.stateListener);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

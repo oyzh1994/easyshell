@@ -289,7 +289,7 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
             }
             return this.in;
         } catch (IOException ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -308,7 +308,7 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
             }
             return this.out;
         } catch (IOException ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

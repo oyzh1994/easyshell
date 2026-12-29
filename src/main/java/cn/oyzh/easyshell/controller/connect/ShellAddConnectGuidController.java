@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.connect;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -395,7 +394,7 @@ public class ShellAddConnectGuidController extends StageController {
             }
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.tunneling;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellTunnelingConfig;
 import cn.oyzh.easyshell.fx.tunneling.ShellTunnelingTypeComboBox;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -114,7 +113,7 @@ public class ShellAddTunnelingController extends StageController {
             this.setProp("tunnelingConfig", config);
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

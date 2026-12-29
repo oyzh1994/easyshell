@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.oceanbase.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.tabs.oceanbase.ShellOceanbaseTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -61,7 +60,7 @@ public class ShellOceanbaseHomeTabController extends RichTabController implement
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

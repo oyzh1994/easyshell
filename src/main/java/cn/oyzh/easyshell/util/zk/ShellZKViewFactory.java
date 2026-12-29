@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.zk.acl.ShellZKAddACLController;
 import cn.oyzh.easyshell.controller.zk.acl.ShellZKUpdateACLController;
 import cn.oyzh.easyshell.controller.zk.auth.ShellZKAddAuthController;
@@ -41,7 +40,7 @@ public class ShellZKViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -62,7 +61,7 @@ public class ShellZKViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -82,7 +81,7 @@ public class ShellZKViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -104,7 +103,7 @@ public class ShellZKViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -125,7 +124,7 @@ public class ShellZKViewFactory {
             adapter.setProp("connect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -147,7 +146,7 @@ public class ShellZKViewFactory {
             adapter.setProp("nodePath", nodePath);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -167,7 +166,7 @@ public class ShellZKViewFactory {
             adapter.setProp("sourceConnect", connect);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -185,7 +184,7 @@ public class ShellZKViewFactory {
             adapter.showAndWait();
             return adapter;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
         return null;
@@ -208,7 +207,7 @@ public class ShellZKViewFactory {
             adapter.setProp("nodePath", nodePath);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

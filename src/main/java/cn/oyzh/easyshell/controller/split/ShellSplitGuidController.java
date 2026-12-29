@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.split;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.split.ShellSplitListView;
@@ -102,7 +101,7 @@ public class ShellSplitGuidController extends StageController {
             ShellEventUtil.showSplit(type, this.splitListView.getSelectedConnects());
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

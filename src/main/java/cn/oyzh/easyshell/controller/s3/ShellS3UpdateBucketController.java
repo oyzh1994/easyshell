@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.s3;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.s3.ShellS3RetentionModeComboBox;
 import cn.oyzh.easyshell.fx.s3.ShellS3RetentionValidityTypeComboBox;
 import cn.oyzh.easyshell.s3.ShellS3Bucket;
@@ -125,7 +124,7 @@ public class ShellS3UpdateBucketController extends StageController {
             MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
             this.closeWindow();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

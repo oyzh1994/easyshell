@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.rdp;
 
-import cn.oyzh.common.log.JulLog;
 import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -59,7 +58,7 @@ public class BitmapRenderer {
                     gc.drawImage(image, x, y);
                 }
             } catch (Exception e) {
-                JulLog.error("Exception caught", e);
+                e.printStackTrace();
             }
         });
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.mysql.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -61,7 +60,7 @@ public class ShellMysqlHomeTabController extends RichTabController implements In
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

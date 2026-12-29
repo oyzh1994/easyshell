@@ -206,7 +206,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "301", "401", "404")) {
                 throw ex;
             } else {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return false;
@@ -232,7 +232,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "301", "401", "404")) {
                 throw ex;
             } else {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return false;
@@ -366,7 +366,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
                 throw ex;
             } else {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return false;
@@ -392,7 +392,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
                 throw ex;
             } else {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         return false;
@@ -564,7 +564,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             // 添加到状态监听器队列
             ShellClientChecker.push(this);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Webdav client start error.", ex);
             this.state.set(ShellConnState.FAILED);
             throw ex;
@@ -605,7 +605,7 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
             this.downloadTasks.clear();
             this.transportTasks.clear();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("Webdav client close error.", ex);
         } finally {
             // 连接关闭后归还模块租约，空闲宽限期满由加载器池回收类元数据

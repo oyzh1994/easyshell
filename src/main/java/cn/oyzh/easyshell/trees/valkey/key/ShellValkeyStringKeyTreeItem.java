@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.valkey.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyStringValue;
@@ -39,7 +38,7 @@ public class ShellValkeyStringKeyTreeItem extends ShellValkeyKeyTreeItem {
                 this.clearData();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -69,7 +68,7 @@ public class ShellValkeyStringKeyTreeItem extends ShellValkeyKeyTreeItem {
             // 清空未保存的数据
             this.clearData();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -146,7 +145,7 @@ public class ShellValkeyStringKeyTreeItem extends ShellValkeyKeyTreeItem {
             if (StringUtil.containsAny(ex.getMessage(), "WRONGTYPE Key is not a valid HyperLogLog string value")) {
                 stringValue.setHyLog(false);
             } else {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
     }

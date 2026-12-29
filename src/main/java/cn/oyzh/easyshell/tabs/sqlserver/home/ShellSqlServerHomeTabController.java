@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.sqlserver.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane;
@@ -70,7 +69,7 @@ public class ShellSqlServerHomeTabController extends RichTabController implement
             this.database.text(StringUtil.isBlank(database) ? "master" : database);
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

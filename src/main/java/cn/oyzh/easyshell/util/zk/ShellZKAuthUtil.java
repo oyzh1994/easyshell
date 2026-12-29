@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.easyshell.zk.ShellZKNode;
@@ -84,7 +83,7 @@ public class ShellZKAuthUtil {
                 client.setAuthed(user, password);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             result = 2;
         }
         return result;
@@ -101,7 +100,7 @@ public class ShellZKAuthUtil {
         try {
             return DigestAuthenticationProvider.generateDigest(user + ":" + password);
         } catch (NoSuchAlgorithmException ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

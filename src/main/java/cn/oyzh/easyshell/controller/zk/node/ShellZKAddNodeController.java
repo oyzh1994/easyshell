@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.zk.node;
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
@@ -190,7 +189,7 @@ public class ShellZKAddNodeController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

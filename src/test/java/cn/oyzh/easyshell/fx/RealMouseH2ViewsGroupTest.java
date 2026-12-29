@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.fx;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
@@ -145,7 +144,7 @@ public class RealMouseH2ViewsGroupTest {
                 built.countDown();
             } catch (Throwable ex) {
                 error.set(ex);
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 built.countDown();
             }
         });

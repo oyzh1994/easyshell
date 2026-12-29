@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisStringKeyTreeItem;
@@ -79,7 +78,7 @@ public class ShellRedisHylogKeyController extends ShellRedisKeyController<ShellR
                 // 刷新内存占用
                 this.treeItem.flushMemoryUsage();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

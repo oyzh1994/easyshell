@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.mosh;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mosh.ShellMoshClient;
 import cn.oyzh.easyshell.mosh.ShellMoshTermWidget;
@@ -74,7 +73,7 @@ public class MoshTerminalApp extends Application {
 //            });
 
         } catch (Throwable e) {
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
         }
     }
 

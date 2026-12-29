@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.zk.query;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -165,7 +164,7 @@ public class ShellZKQueryTabController extends RichTabController {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -264,7 +263,7 @@ public class ShellZKQueryTabController extends RichTabController {
                 }
                 this.content.parentAutosize();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 import org.apache.zookeeper.CreateMode;
@@ -423,7 +422,7 @@ public class ShellZKQueryParam {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }
@@ -455,7 +454,7 @@ public class ShellZKQueryParam {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.test.rdp;
 
 import java.io.*;
-import cn.oyzh.common.log.JulLog;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
@@ -89,7 +88,7 @@ public class RDPConnection1 {
 
         } catch (Exception e) {
             System.err.println("[RDP] ✗ Connection failed: " + e.getMessage());
-            JulLog.error("Exception caught", e);
+            e.printStackTrace();
             disconnect();
             throw e;
         }

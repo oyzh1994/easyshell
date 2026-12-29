@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.duckdb;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.duckdb.object.DuckdbCheck;
 import cn.oyzh.easyshell.duckdb.object.DuckdbColumn;
@@ -90,7 +89,7 @@ public class DuckdbDdlSmokeMain {
         try {
             run();
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
         System.exit(0);

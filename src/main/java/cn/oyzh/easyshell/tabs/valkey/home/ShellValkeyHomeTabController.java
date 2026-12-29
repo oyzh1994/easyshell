@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.valkey.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyInfoProp;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.tabs.valkey.ShellValkeyTabPane;
@@ -97,7 +96,7 @@ public class ShellValkeyHomeTabController extends RichTabController {
             this.commands.text(String.valueOf(prop.getTotalCommandsProcessed()));
             this.uptime.text(ShellI18nHelper.uptimeDays(prop.getUptimeInSeconds() / 86400));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test.llm;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.session.LLMSessionTab;
 import cn.oyzh.easyshell.fx.llm.LLMView;
@@ -133,7 +132,7 @@ public class LLMChatDemo extends Application {
             try {
                 this.saveSnapshot(scene, new File(path));
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
             Platform.exit();
         });

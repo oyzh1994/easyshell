@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.valkey.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.event.valkey.ShellValkeyEventUtil;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
@@ -186,7 +185,7 @@ public class ShellValkeyZSetKeyTreeItem extends ShellValkeyRowKeyTreeItem<ShellV
             // 清除旧数据
             this.clearData();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -210,7 +209,7 @@ public class ShellValkeyZSetKeyTreeItem extends ShellValkeyRowKeyTreeItem<ShellV
                     this.client().zadd(this.dbIndex(), this.key(), rowScore, rowValue);
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         }
@@ -225,7 +224,7 @@ public class ShellValkeyZSetKeyTreeItem extends ShellValkeyRowKeyTreeItem<ShellV
                 return true;
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         return false;
@@ -244,7 +243,7 @@ public class ShellValkeyZSetKeyTreeItem extends ShellValkeyRowKeyTreeItem<ShellV
             }
             this.clearData();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

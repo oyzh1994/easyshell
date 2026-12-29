@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.zk.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.dto.zk.ShellZKEnvNode;
 import cn.oyzh.easyshell.dto.zk.ShellZKServerInfo;
 import cn.oyzh.easyshell.tabs.zk.ShellZKTabPane;
@@ -86,7 +85,7 @@ public class ShellZKHomeTabController extends RichTabController {
             this.command.text(info.getCommandInfo());
             this.connections.text(info.getConnections());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

@@ -248,7 +248,7 @@ public class ShellValkeyDataImportHandler extends DataImportHandler {
                             this.processedIncr();
                             this.message("key[ " + key + "] is exists, update it");
                         } catch (Exception ex) {
-                            JulLog.error("Exception caught", ex);
+                            ex.printStackTrace();
                             this.processedDecr();
                             this.message("create key[" + key + "] failed");
                         }

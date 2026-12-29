@@ -236,7 +236,7 @@ public class ShellZKDataImportHandler extends DataImportHandler {
                             if (ex instanceof InterruptedException) {
                                 throw ex;
                             }
-                            JulLog.error("Exception caught", ex);
+                            ex.printStackTrace();
                             this.processedDecr();
                             this.message("create node[" + path + "] failed");
                         }

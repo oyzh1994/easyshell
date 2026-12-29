@@ -64,7 +64,7 @@ public class ShellZKNodeQRCodePopupController extends PopupController {
             this.qrcode.setImage(FXUtil.toImage(source));
         } catch (Exception ex) {
             this.closeWindow();
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.warn("initQRCode error, ex:{}", ex.getMessage());
             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
         }

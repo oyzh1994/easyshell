@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.test;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.terminal.ShellTermWidgetUtil;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -40,7 +39,7 @@ public class ShellTermWidgetUtilRegression extends Application {
             stage.close();
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

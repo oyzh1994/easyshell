@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.db2.home;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2TabPane;
 import cn.oyzh.fx.plus.gui.tabs.RichTabController;
@@ -60,7 +59,7 @@ public class ShellDb2HomeTabController extends RichTabController {
             this.type.text(client.selectProduct());
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

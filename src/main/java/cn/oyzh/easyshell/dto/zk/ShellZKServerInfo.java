@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.dto.zk;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import javafx.beans.property.SimpleStringProperty;
 
@@ -115,7 +114,7 @@ public class ShellZKServerInfo {
                 val = Integer.parseInt(commandInfo.split("/")[0]);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -136,7 +135,7 @@ public class ShellZKServerInfo {
                 val = Integer.parseInt(commandInfo.split("/")[1]);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -157,7 +156,7 @@ public class ShellZKServerInfo {
                 val = Integer.parseInt(commandInfo.split("/")[2]);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -225,7 +224,7 @@ public class ShellZKServerInfo {
                 val = Integer.parseInt(connections);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -253,7 +252,7 @@ public class ShellZKServerInfo {
                 val = Integer.parseInt(nodeCount);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -321,7 +320,7 @@ public class ShellZKServerInfo {
                 val = Double.parseDouble(latencyInfo.split("/")[0]);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -342,7 +341,7 @@ public class ShellZKServerInfo {
                 val = Double.parseDouble(latencyInfo.split("/")[1]);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;
@@ -363,7 +362,7 @@ public class ShellZKServerInfo {
                 val = Double.parseDouble(latencyInfo.split("/")[2]);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             val = 0;
         }
         return val;

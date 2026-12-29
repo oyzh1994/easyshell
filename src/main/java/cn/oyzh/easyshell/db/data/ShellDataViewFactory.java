@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.db.data;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.controller.db.data.ShellDBDataDumpController;
 import cn.oyzh.easyshell.controller.db.data.ShellDBDataExportController;
 import cn.oyzh.easyshell.controller.db.data.ShellDBDataImportController;
@@ -61,7 +60,7 @@ public class ShellDataViewFactory {
             }
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -116,7 +115,7 @@ public class ShellDataViewFactory {
             adapter.setProp("viewObjects", viewObjects);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -138,7 +137,7 @@ public class ShellDataViewFactory {
             adapter.setProp("dbClient", client);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -162,7 +161,7 @@ public class ShellDataViewFactory {
             adapter.setProp("dbClient", client);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -186,7 +185,7 @@ public class ShellDataViewFactory {
             adapter.setProp("dbName", dbName);
             adapter.display();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.zk.terminal;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.terminal.zk2.ZKTerminalPane;
@@ -56,7 +55,7 @@ public class ShellZKTerminalTabController extends RichTabController {
                 this.terminalClient = this.client.forkClient();
                 this.terminal.init(this.terminalClient);
             } catch (Throwable ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         }

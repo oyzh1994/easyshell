@@ -1,5 +1,4 @@
 package cn.oyzh.easyshell.tabs.rdp;
-import cn.oyzh.common.log.JulLog;
 import java.util.Locale;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -40,7 +39,7 @@ public class ShellRdpTab extends ShellConnectTab {
             // 刷新图标
             super.init(connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.polardbx;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
 
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
@@ -347,7 +346,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             this.select(tab);
             tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -374,7 +373,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab2.reloadRenamed(event.getNewTableName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshTables(this.getClient());
@@ -397,7 +396,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -418,7 +417,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -443,7 +442,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshTables(this.getClient());
@@ -467,7 +466,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshTables(this.getClient());
@@ -515,7 +514,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             ShellQuery query = new ShellQuery();
             tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -537,7 +536,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 this.removeTab(tab);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -561,7 +560,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -583,7 +582,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -606,7 +605,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reloadRenamed(event.getNewEventName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshEvents(this.getClient());
@@ -631,7 +630,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reloadRenamed(event.getNewFunctionName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshFunctions(this.getClient());
@@ -656,7 +655,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reloadRenamed(event.getNewProcedureName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshProcedures(this.getClient());
@@ -719,7 +718,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -744,7 +743,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -769,7 +768,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -830,7 +829,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -876,7 +875,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -896,7 +895,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -920,7 +919,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -967,7 +966,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshIndex(this.getClient());
@@ -989,7 +988,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshIndex(this.getClient());
@@ -1016,7 +1015,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1042,7 +1041,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1064,7 +1063,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         ShellPolardbxQueryUtil.refreshViews(this.getClient());
     }
@@ -1092,7 +1091,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab2.reloadRenamed(event.getNewViewName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshViews(this.getClient());
@@ -1119,7 +1118,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshViews(this.getClient());
@@ -1143,7 +1142,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshEvents(this.getClient());
@@ -1167,7 +1166,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshFunctions(this.getClient());
@@ -1191,7 +1190,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellPolardbxQueryUtil.refreshProcedures(this.getClient());
@@ -1217,7 +1216,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1293,7 +1292,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1315,7 +1314,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1337,7 +1336,7 @@ public class ShellPolardbxTabPane extends RichTabPane implements FXEventListener
                 tab.reloadRenamed(event.getNewSequenceName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.mqtt;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.mqtt.ShellMqttClient;
@@ -49,7 +48,7 @@ public class ShellMqttTab extends ShellConnectTab {
             this.controller().init(connect);
             super.init(connect);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.valkey.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.fx.valkey.ShellValkeyDatabaseComboBox;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyKeyTreeItem;
@@ -110,7 +109,7 @@ public class ShellValkeyKeyMoveController extends StageController {
                 this.closeWindow();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }

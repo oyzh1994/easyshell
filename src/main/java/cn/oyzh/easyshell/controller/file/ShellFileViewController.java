@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.controller.file;
 
 import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -182,7 +181,7 @@ public class ShellFileViewController extends StageController {
                 this.file.setModifyTime(DateHelper.formatDateTime());
                 this.restoreTitle();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
@@ -198,7 +197,7 @@ public class ShellFileViewController extends StageController {
                 this.client.get(this.file, this.destPath);
                 this.initView();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.db.data;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -391,7 +390,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.okToast(I18nHelper.operationCancel(), this.getWindow());
                 } else {
-                    JulLog.error("Exception caught", e);
+                    e.printStackTrace();
                     this.updateStatus(I18nHelper.operationFail());
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }
@@ -538,7 +537,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
             this.clearList();
         } catch (Throwable ex) {
             MessageBox.warn(I18nHelper.connectInitFail(), this.getWindow());
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -579,14 +578,14 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
                 sourceClient.close();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         try {
             if (this.targetClient instanceof ShellBaseClient targetClient) {
                 targetClient.close();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

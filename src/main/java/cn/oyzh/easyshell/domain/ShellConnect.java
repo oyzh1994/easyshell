@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.domain;
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.BooleanUtil;
@@ -2471,7 +2470,7 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
                 json = JSONUtil.parseObject(this.extras);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             json = new JSONObject();
         }
         return json;

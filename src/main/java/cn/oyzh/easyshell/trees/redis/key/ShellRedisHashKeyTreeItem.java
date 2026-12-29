@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.redis.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisHashValue;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
@@ -92,7 +91,7 @@ public class ShellRedisHashKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellRed
             // 清除数据
             this.clearData();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
@@ -120,7 +119,7 @@ public class ShellRedisHashKeyTreeItem extends ShellRedisRowKeyTreeItem<ShellRed
             }
             return false;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
         return false;

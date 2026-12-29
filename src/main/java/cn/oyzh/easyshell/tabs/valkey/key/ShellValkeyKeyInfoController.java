@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.valkey.key;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyKeyUtil;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
@@ -117,7 +116,7 @@ public class ShellValkeyKeyInfoController extends RichTabController {
                 this.objectRefcount.text(ShellI18nHelper.label(I18nHelper.refcount(), this.redisKey.objectRefcountString()));
                 this.objectEncoding.text(ShellI18nHelper.label(I18nHelper.encoding(), this.redisKey.objectedEncodingString()));
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         }

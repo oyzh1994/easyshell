@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.file;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.file.ShellFile;
 import cn.oyzh.easyshell.file.ShellFileClient;
 import cn.oyzh.easyshell.file.ShellFileUtil;
@@ -162,7 +161,7 @@ public class ShellFilePermissionController extends StageController {
                     }
                 }
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });

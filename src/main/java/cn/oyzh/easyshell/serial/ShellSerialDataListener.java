@@ -93,7 +93,7 @@ public class ShellSerialDataListener implements SerialPortDataListener {
         try {
             return this.characters.poll();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

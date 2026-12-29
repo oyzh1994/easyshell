@@ -90,7 +90,7 @@ public class ShellRDPClient implements ShellBaseClient {
             this.client = new RdpClient(this.frontend);
             this.client.setOnDisconnected((s, throwable) -> {
                 if (throwable != null) {
-                    JulLog.error("Exception caught", throwable);
+                    throwable.printStackTrace();
                 }
                 JulLog.warn("RdpClient disconnected reason:{}", s, throwable);
             });
@@ -184,7 +184,7 @@ public class ShellRDPClient implements ShellBaseClient {
                         this.client.connect(host, port, user, password, domain, width, height, color,
                                 sslMode, redirectClipboard, remoteAudio, enableWallpaper);
                     } catch (Exception ex) {
-                        JulLog.error("Exception caught", ex);
+                        ex.printStackTrace();
                         ref.set(ex);
                     } finally {
                         latch.countDown();
@@ -296,7 +296,7 @@ public class ShellRDPClient implements ShellBaseClient {
             this.removeStateListener(this.stateListener);
             this.stateProperty().unbind();
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

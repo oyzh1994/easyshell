@@ -152,7 +152,7 @@ public class ShellZKDataExportHandler extends DataExportHandler {
                     if (cause instanceof InterruptedException) {
                         throw new RuntimeException(cause);
                     }
-                    JulLog.error("Exception caught", ex);
+                    ex.printStackTrace();
                     this.message("export node[" + path + "] failed");
                     this.processedDecr();
                 };

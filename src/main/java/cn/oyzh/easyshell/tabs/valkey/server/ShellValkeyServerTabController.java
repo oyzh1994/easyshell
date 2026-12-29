@@ -136,7 +136,7 @@ public class ShellValkeyServerTabController extends ParentTabController {
                 JulLog.debug("RefreshTask started.");
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.error("initRefreshTask error", ex);
         }
     }
@@ -150,7 +150,7 @@ public class ShellValkeyServerTabController extends ParentTabController {
             this.refreshTask = null;
             JulLog.debug("RefreshTask closed.");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.error("closeRefreshTask error", ex);
         }
     }
@@ -182,7 +182,7 @@ public class ShellValkeyServerTabController extends ParentTabController {
             }
             JulLog.info("renderPane finished.");
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             JulLog.error("renderPane error", ex);
         }
     }

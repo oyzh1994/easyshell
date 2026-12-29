@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.greatsql;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.db.event.ShellEventTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
@@ -80,7 +79,7 @@ public class GreatsqlEventDesignProbeTempTest {
         assertTrue(done.await(30, TimeUnit.SECONDS));
         System.out.println("PROBE-UI " + out.get());
         if (err.get() != null) {
-            JulLog.error("Exception caught", err.get());
+            err.get().printStackTrace();
         }
         client.close();
         if (err.get() != null) {

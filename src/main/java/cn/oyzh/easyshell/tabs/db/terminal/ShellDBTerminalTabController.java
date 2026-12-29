@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.db.terminal;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -81,7 +80,7 @@ public class ShellDBTerminalTabController extends RichTabController {
             try {
                 client.close();
             } catch (Exception ex) {
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
             }
         }
         super.onTabClosed(event);

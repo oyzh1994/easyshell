@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.query.etcd;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
@@ -69,7 +68,7 @@ public class ShellEtcdQueryTokenAnalyzer extends DBQueryTokenAnalyzer<ShellEtcdQ
             token.setContent(tokenContent.trim());
             return token;
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         return null;
     }

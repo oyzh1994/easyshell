@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.mongo;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -231,7 +230,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -305,7 +304,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -328,7 +327,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 designTab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -395,7 +394,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
             this.addTab(tab);
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -415,7 +414,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -472,7 +471,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 terminalTab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -505,7 +504,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -525,7 +524,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -542,7 +541,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -564,7 +563,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 designTab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         ShellMongoQueryUtil.refreshCollections(this.getClient(), event.dbName());
     }
@@ -588,7 +587,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 designTab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -631,7 +630,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -666,7 +665,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -683,7 +682,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 }

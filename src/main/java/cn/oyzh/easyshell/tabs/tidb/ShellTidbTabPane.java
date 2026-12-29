@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.tabs.tidb;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
 
 import cn.oyzh.common.thread.TaskManager;
@@ -352,7 +351,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             this.select(tab);
             tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -379,7 +378,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab2.reloadRenamed(event.getNewTableName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshTables(this.getClient());
@@ -402,7 +401,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -423,7 +422,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -448,7 +447,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshTables(this.getClient());
@@ -472,7 +471,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshTables(this.getClient());
@@ -520,7 +519,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             ShellQuery query = new ShellQuery();
             tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -542,7 +541,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 this.removeTab(tab);
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -566,7 +565,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -588,7 +587,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -611,7 +610,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reloadRenamed(event.getNewEventName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshEvents(this.getClient());
@@ -636,7 +635,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reloadRenamed(event.getNewFunctionName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshFunctions(this.getClient());
@@ -661,7 +660,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reloadRenamed(event.getNewProcedureName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshProcedures(this.getClient());
@@ -724,7 +723,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -749,7 +748,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -774,7 +773,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -835,7 +834,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -881,7 +880,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -901,7 +900,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -925,7 +924,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -972,7 +971,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshIndex(this.getClient());
@@ -994,7 +993,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshIndex(this.getClient());
@@ -1021,7 +1020,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1047,7 +1046,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             this.select(tab);
             tab.selectSubItem(event.getSubTabId(), event.getItemName());
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 
@@ -1069,7 +1068,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab.reload();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         ShellTidbQueryUtil.refreshViews(this.getClient());
     }
@@ -1097,7 +1096,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab2.reloadRenamed(event.getNewViewName());
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshViews(this.getClient());
@@ -1124,7 +1123,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab2.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshViews(this.getClient());
@@ -1148,7 +1147,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshEvents(this.getClient());
@@ -1172,7 +1171,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshFunctions(this.getClient());
@@ -1196,7 +1195,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
                 tab1.closeTab();
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellTidbQueryUtil.refreshProcedures(this.getClient());
@@ -1222,7 +1221,7 @@ public class ShellTidbTabPane extends RichTabPane implements FXEventListener, DB
             }
             this.select(tab);
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
         }
     }
 

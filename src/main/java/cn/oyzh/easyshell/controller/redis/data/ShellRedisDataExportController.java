@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.redis.data;
 
 import cn.oyzh.common.file.FileUtil;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
@@ -341,7 +340,7 @@ public class ShellRedisDataExportController extends StageController {
                     this.updateStatus(I18nHelper.operationCancel());
                     MessageBox.warn(I18nHelper.operationCancel(), this.getWindow());
                 } else {
-                    JulLog.error("Exception caught", e);
+                    e.printStackTrace();
                     this.updateStatus(I18nHelper.operationFail());
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 }

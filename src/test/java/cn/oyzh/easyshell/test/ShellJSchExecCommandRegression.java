@@ -1,5 +1,4 @@
 package cn.oyzh.easyshell.test;
-import cn.oyzh.common.log.JulLog;
 import java.util.Locale;
 
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -30,7 +29,7 @@ public final class ShellJSchExecCommandRegression {
             System.out.println("JSch exec command regression passed");
             System.exit(0);
         } catch (Throwable ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             System.exit(1);
         }
     }

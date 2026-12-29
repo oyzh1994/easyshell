@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.exception;
 
-import cn.oyzh.common.log.JulLog;
 import java.util.function.Function;
 
 /**
@@ -30,7 +29,7 @@ public class ShellExceptionParser implements Function<Throwable, String> {
                 || target instanceof IllegalArgumentException) {
             return message;
         }
-        JulLog.error("Exception caught", e);
+        e.printStackTrace();
         return message;
     }
 

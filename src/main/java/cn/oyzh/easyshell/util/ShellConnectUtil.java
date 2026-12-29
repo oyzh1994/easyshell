@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -237,7 +236,7 @@ public class ShellConnectUtil {
                 if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                     return;
                 }
-                JulLog.error("Exception caught", ex);
+                ex.printStackTrace();
                 MessageBox.exception(ex, adapter.stage());
             }
         });

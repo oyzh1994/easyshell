@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.controller.zk.acl;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.trees.zk.node.ShellZKNodeTreeItem;
@@ -128,7 +127,7 @@ public class ShellZKUpdateACLController extends StageController {
                 }
             }
         } catch (Exception ex) {
-            JulLog.error("Exception caught", ex);
+            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
