@@ -1447,6 +1447,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否Firebird类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isFirebirdType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.FIREBIRD);
+    }
+
+    /**
      * 是否PostgreSQL类型
      *
      * @return 结果

@@ -347,6 +347,33 @@
 			"autoDownload": true
 		},
 		{
+			"id": "firebird-jdbc",
+			"name": "Firebird",
+			"type": "FIREBIRD",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"firebird",
+				"jaybird"
+			],
+			"default": true,
+			"maven": "org.firebirdsql.jdbc:jaybird:6.0.7",
+			"latestVersion": "6.0.7",
+			"versionPrefix": "6.",
+			"jarFile": "jaybird-6.0.7.jar",
+			"driverClass": "org.firebirdsql.jdbc.FBDriver",
+			"urlPatterns": [
+				"jdbc:firebirdsql://{host}:{port}/{database}"
+			],
+			"defaultPort": 3050,
+			"license": "LGPL-2.1",
+			"autoDownload": true
+		},
+		{
 			"id": "sqlserver-13",
 			"name": "SQL Server",
 			"type": "SQLSERVER",

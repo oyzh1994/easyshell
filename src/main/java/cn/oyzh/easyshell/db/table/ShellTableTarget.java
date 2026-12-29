@@ -6,6 +6,8 @@ import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableAlertSqlGenerator;
+import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
@@ -295,6 +297,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case SQLSERVER -> DBTableCreateSqlGenerator.generateSqlSingle(param, SqlServerTableCreateSqlGenerator.class);
             case DB2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, Db2TableCreateSqlGenerator.class);
             case DAMENG -> DBTableCreateSqlGenerator.generateSqlSingle(param, DamengTableCreateSqlGenerator.class);
+            case FIREBIRD -> DBTableCreateSqlGenerator.generateSqlSingle(param, FirebirdTableCreateSqlGenerator.class);
             case H2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
             case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
@@ -325,6 +328,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case SQLSERVER -> DBTableAlertSqlGenerator.generateSqlSingle(param, SqlServerTableAlertSqlGenerator.class);
             case DB2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, Db2TableAlertSqlGenerator.class);
             case DAMENG -> DBTableAlertSqlGenerator.generateSqlSingle(param, DamengTableAlertSqlGenerator.class);
+            case FIREBIRD -> DBTableAlertSqlGenerator.generateSqlSingle(param, FirebirdTableAlertSqlGenerator.class);
             case H2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
@@ -400,7 +404,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.OPENGAUSS || dialect == DBDialect.KINGBASE || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
-                || dialect == DBDialect.DAMENG;
+                || dialect == DBDialect.DAMENG || dialect == DBDialect.FIREBIRD;
     }
 
     /**

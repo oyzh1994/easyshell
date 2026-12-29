@@ -154,6 +154,11 @@ public class ShellPrototype {
     public static final String DAMENG = "Dameng";
 
     /**
+     * Firebird连接类型
+     */
+    public static final String FIREBIRD = "Firebird";
+
+    /**
      * PostgreSQL连接类型
      */
     public static final String POSTGRESQL = "PostgreSQL";

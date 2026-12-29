@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.terminal.duckdb.ShellDuckdbTerminalPane;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -27,6 +28,7 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.terminal.access.ShellAccessTerminalPane;
 import cn.oyzh.easyshell.terminal.db2.Db2TerminalPane;
+import cn.oyzh.easyshell.terminal.firebird.FirebirdTerminalPane;
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
@@ -156,6 +158,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.DB2) {
                     Db2TerminalPane pane = new Db2TerminalPane();
                     pane.init((ShellDb2Client) client, scope);
+                    return finish(pane);
+                }
+                // Firebird：模式终端
+                if (item.getDialect() == DBDialect.FIREBIRD) {
+                    FirebirdTerminalPane pane = new FirebirdTerminalPane();
+                    pane.init((ShellFirebirdClient) client, scope);
                     return finish(pane);
                 }
                 // MariaDB：数据库终端

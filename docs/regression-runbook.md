@@ -179,3 +179,8 @@ mvn -o "-Dtest=IpmiProtocolMatrixTest,IpmiTest" test
 | --- | --- | --- | --- | --- |
 | HH:mm | 模块/协议 | mvn -o "-Dtest=..." test | N/N PASS（失败/跳过数） | 容器/跳过原因/报告路径 |
 ```
+### 2026-12-29 Firebird 专用协议接入
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 01:43 | Firebird 真库（容器 `easyshell-firebird`，127.0.0.1:13050，库 `/firebird/data/easyshell.fdb`） | `mvn -o -q "-Dtest=FirebirdClientIntegrationTest,FirebirdDataHandlersIntegrationTest,FirebirdIntegrationArchitectureTest" test` | **通过（exit 0）** | 覆盖连接/产品版本/schema、表/列/自增/注释/约束/索引读取、表克隆与改名（DDL 提交后再 DML）、视图/函数/过程/序列生命周期与删除语法、整库转储→清空→运行 SQL 文件还原（父表先于子表、注释/索引/触发器/例程/序列）、FXML/驱动/LLM 工具/连接引导架构校验。容器由 `docker/firebird/` 自建镜像 `easyshell/firebird:5.0.5` 启动。 |

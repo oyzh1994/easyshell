@@ -2,6 +2,10 @@ package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
+import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
+import cn.oyzh.easyshell.firebird.object.FirebirdRecord;
+import cn.oyzh.easyshell.firebird.object.FirebirdRecordFilter;
+import cn.oyzh.easyshell.firebird.object.FirebirdRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
@@ -226,6 +230,7 @@ public final class ShellRecordTargets {
             case OCEANBASE -> new OceanbaseRecord(columns(columns));
             case POLARDBX -> new PolardbxRecord(columns(columns));
             case DAMENG -> new DamengRecord(columns(columns));
+            case FIREBIRD -> new FirebirdRecord(columns(columns));
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
             case POSTGRESQL -> new PostgresqlRecord(columns(columns));
@@ -256,6 +261,7 @@ public final class ShellRecordTargets {
             case OCEANBASE -> new OceanbaseRecordFilter();
             case POLARDBX -> new PolardbxRecordFilter();
             case DAMENG -> new DamengRecordFilter();
+            case FIREBIRD -> new FirebirdRecordFilter();
             case DB2 -> new Db2RecordFilter();
             case ORACLE -> new OracleRecordFilter();
             case POSTGRESQL -> new PostgresqlRecordFilter();
@@ -355,6 +361,11 @@ public final class ShellRecordTargets {
         }
         if (record instanceof PolardbxRecord r && column instanceof PolardbxColumn c) {
             PolardbxRecordPrimaryKey key = new PolardbxRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
+        if (record instanceof FirebirdRecord r && column instanceof FirebirdColumn c) {
+            FirebirdRecordPrimaryKey key = new FirebirdRecordPrimaryKey();
             key.init(c, r);
             return key;
         }

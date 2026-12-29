@@ -370,6 +370,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addH2Connect(group);
             } else if (ShellPrototype.DAMENG.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addDamengConnect(group);
+            } else if (ShellPrototype.FIREBIRD.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addFirebirdConnect(group);
             } else if (ShellPrototype.POSTGRESQL.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addPostgresqlConnect(group);
             } else if (ShellPrototype.OPENGAUSS.equalsIgnoreCase(userData)) {

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util;
 
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
+import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -168,6 +169,8 @@ public class ShellClientUtil {
             client = new ShellMoshClient(connect);
         } else if (connect.isDamengType()) {
             client = new ShellDamengClient(connect);
+        } else if (connect.isFirebirdType()) {
+            client = new ShellFirebirdClient(connect);
         } else if (connect.isPostgresqlType()) {
             client = new ShellPostgresqlClient(connect);
         } else if (connect.isOpenGaussType()) {

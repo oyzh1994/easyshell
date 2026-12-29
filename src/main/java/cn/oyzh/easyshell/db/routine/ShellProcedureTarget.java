@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.routine;
 
+import cn.oyzh.easyshell.firebird.generator.procedure.FirebirdProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.firebird.generator.procedure.FirebirdProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureAlertSqlGenerator;
@@ -84,6 +86,13 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
 
                         RETURN;
                     END;
+                    """;
+            case FIREBIRD -> """
+                    BEGIN
+                        -- Routine body goes here...
+
+                        SUSPEND;
+                    END
                     """;
             case H2 -> """
                     void execute(String value) {
@@ -202,6 +211,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case SQLSERVER -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, SqlServerProcedureCreateSqlGenerator.class);
             case DB2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, Db2ProcedureCreateSqlGenerator.class);
             case DAMENG -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, DamengProcedureCreateSqlGenerator.class);
+            case FIREBIRD -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, FirebirdProcedureCreateSqlGenerator.class);
             case H2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, H2ProcedureCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure create preview is not supported by " + this.getDialect());
         };
@@ -228,6 +238,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case SQLSERVER -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, SqlServerProcedureAlertSqlGenerator.class);
             case DB2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, Db2ProcedureAlertSqlGenerator.class);
             case DAMENG -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, DamengProcedureAlertSqlGenerator.class);
+            case FIREBIRD -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, FirebirdProcedureAlertSqlGenerator.class);
             case H2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, H2ProcedureAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure alert preview is not supported by " + this.getDialect());
         };

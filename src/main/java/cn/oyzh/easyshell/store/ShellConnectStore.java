@@ -309,6 +309,16 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
         List<ShellConnect> connects = super.selectList(selectParam);
         return connects.stream().filter(ShellConnect::isDamengType).collect(Collectors.toList());
     }
+    /**
+     * 加载firebird类型连接
+     *
+     * @return firebird类型连接
+     */
+    public List<ShellConnect> loadFirebirdType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isFirebirdType).collect(Collectors.toList());
+    }
 
     /**
      * 加载PostgreSQL类型

@@ -22,6 +22,9 @@ import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.object.AccessRecord;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
+import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
+import cn.oyzh.easyshell.firebird.object.FirebirdRecord;
+import cn.oyzh.easyshell.firebird.object.FirebirdRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
@@ -87,6 +90,8 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussRecordPrimaryKey;
 import cn.oyzh.easyshell.kingbase.object.KingbaseRecordPrimaryKey;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
+import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryEditor;
+import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
@@ -122,6 +127,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.store.ShellQueryStore;
+import cn.oyzh.easyshell.trees.firebird.schema.ShellFirebirdSchemaTreeItem;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -142,6 +148,7 @@ import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryUtil;
 import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.easyshell.util.firebird.ShellFirebirdViewFactory;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
@@ -197,6 +204,101 @@ public final class ShellQueryTargets {
      */
     @SuppressWarnings("unchecked")
     public static ShellQueryTarget of(Object source) {
+        if (source instanceof ShellFirebirdSchemaTreeItem item) {
+            return builder(item, DBDialect.FIREBIRD, item.connectName(), item.schema())
+                    .editor(ShellFirebirdQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellFirebirdQueryUtil.index(item.connect().getId()), item.schema()))
+                    .index(() -> ShellFirebirdQueryUtil.useScope(item.client(), item.schema()))
+                    .refreshIndex(() -> ShellFirebirdQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.schema());
+                        // 两级结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        // 新增查询
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {// 修改查询
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        FirebirdRecord r = (FirebirdRecord) record;
+                        FirebirdRecordPrimaryKey key = (FirebirdRecordPrimaryKey) familyKey(result, r);
+                        DBRecordInsertParam<FirebirdRecordPrimaryKey> param = new DBRecordInsertParam<>(null, result.schema());
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<FirebirdColumn, FirebirdRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            // 处理回显
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        FirebirdRecord r = (FirebirdRecord) record;
+                        FirebirdRecordPrimaryKey key = (FirebirdRecordPrimaryKey) familyKey(result, r);
+                        DBRecordUpdateParam<FirebirdRecordPrimaryKey> param = new DBRecordUpdateParam<>(null, result.schema());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        // 主键存在，则根据主键更新
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            // 如果主键未变更，则移除主键数据
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            // 更新行
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<FirebirdColumn, FirebirdRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            // 处理回显
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {// 主键不存在，则根据所有字段更新
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        FirebirdRecord r = (FirebirdRecord) record;
+                        FirebirdRecordPrimaryKey key = (FirebirdRecordPrimaryKey) familyKey(result, r);
+                        DBRecordDeleteParam<FirebirdRecordPrimaryKey> param = new DBRecordDeleteParam<>(null, result.schema());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellFirebirdViewFactory.exportData(item.client(), result.schema(), null, 1, exportTable);
+                    });
+        }
         if (source instanceof ShellDamengSchemaTreeItem item) {
             return builder(item, DBDialect.DAMENG, item.connectName(), item.schema())
                     .editor(ShellDamengQueryEditor::new)
@@ -2077,6 +2179,9 @@ public final class ShellQueryTargets {
      * @param record 达梦记录
      * @return 主键对象
      */
+    private static Object familyKey(DBQueryResult result, FirebirdRecord record) {
+        return sequenceKey(result, record, record.getColumns());
+    }
     private static Object familyKey(DBQueryResult result, DamengRecord record) {
         return sequenceKey(result, record, record.getColumns());
     }

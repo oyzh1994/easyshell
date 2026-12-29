@@ -337,6 +337,10 @@ public class ShellDBQueryMainTabController extends RichTabController {
             try {
                 FXUtil.runWait(this.resultTabPane::disable);
                 DBQueryResults<? extends DBQueryResult> results = this.target.explainSql(sql);
+                if (results == null) {
+                    FXUtil.runWait(() -> MessageBox.warn(I18nHelper.operationNotSupport(), this.getWindow()));
+                    return;
+                }
                 DBQueryResults<? extends DBQueryResult> finalResults = results;
                 FXUtil.runWait(() -> this.renderResults(finalResults, true));
             } catch (Exception ex) {

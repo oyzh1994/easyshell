@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
+import cn.oyzh.easyshell.util.firebird.ShellFirebirdViewFactory;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
@@ -190,6 +191,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isMongoType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellMongoViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isFirebirdType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellFirebirdViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isDamengType()) {
@@ -580,6 +586,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否Firebird类型
+     *
+     * @return 结果
+     */
+    public boolean isFirebirdType() {
+        return value.isFirebirdType();
+    }
+
+    /**
      * 是否Oracle类型
      *
      * @return 结果
@@ -748,6 +763,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateOceanbaseConnect(this.value);
         } else if (this.isPolardbxType()) {
             ShellViewFactory.updatePolardbxConnect(this.value);
+        } else if (this.isFirebirdType()) {
+            ShellViewFactory.updateFirebirdConnect(this.value);
         } else if (this.isDamengType()) {
             ShellViewFactory.updateDamengConnect(this.value);
         } else if (this.isPostgresqlType()) {
