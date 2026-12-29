@@ -10,6 +10,7 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMModelListController"
         realWidth="900" realHeight="500">
@@ -44,9 +45,12 @@
         </FXHBox>
         <LLMCustomModelTableView fx:id="modelTableView" flexWidth="100% - 50"
                                  flexHeight="100% - 60">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="130" valueName="name" text="%base.name"/>
-                <FXTableColumn flexWidth="100% - 720" valueName="modelId"
+                <FXTableColumn valueName="modelId"
                                text="%shell.llm.modelId"/>
                 <FXTableColumn prefWidth="120" valueName="contextWindowText"
                                text="%shell.llm.modelCapability.context"/>

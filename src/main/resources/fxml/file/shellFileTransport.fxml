@@ -22,6 +22,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXPane xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.file.ShellFileTransportController" realWidth="1400"
         realHeight="750">
@@ -180,10 +181,13 @@
                         </ClearableTextField>
                     </FXHBox>
                     <ShellFileTransportFileTableView fx:id="sourceFile" flexWidth="100% - 10" flexHeight="100% - 35">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <!-- <FXTableColumn style="-fx-padding-right:0;-fx-padding-buttom:3" prefWidth="20" -->
                             <!--                         valueName="icon"/> -->
-                            <FXTableColumn prefWidth="300" valueName="fileName" fx:id="sFileName" text="%base.name"/>
+                            <FXTableColumn valueName="fileName" fx:id="sFileName" text="%base.name"/>
                             <ShellFileSizeTableColumn prefWidth="130" valueName="fileSize" text="%base.size"/>
                             <FXTableColumn prefWidth="175" valueName="modifyTime" text="%base.modifyTime"/>
                             <FXTableColumn prefWidth="110" valueName="permissions" text="%base.permissions"/>
@@ -230,10 +234,13 @@
                         </ClearableTextField>
                     </FXHBox>
                     <ShellFileTransportFileTableView fx:id="targetFile" flexWidth="100% - 10" flexHeight="100% - 35">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <!-- <FXTableColumn style="-fx-padding-right:0;-fx-padding-buttom:3" prefWidth="20" -->
                             <!--                         valueName="icon"/> -->
-                            <FXTableColumn prefWidth="300" valueName="fileName" fx:id="tFileName"
+                            <FXTableColumn valueName="fileName" fx:id="tFileName"
                                            text="%base.name"/>
                             <ShellFileSizeTableColumn prefWidth="130" valueName="fileSize" text="%base.size"/>
                             <FXTableColumn prefWidth="175" valueName="modifyTime" text="%base.modifyTime"/>
@@ -248,11 +255,14 @@
                 </FXVBox>
             </FXHBox>
             <ShellFileTransportTaskTableView flexWidth="100%" fx:id="transportTable">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <FXTableColumn prefWidth="100" valueName="clientName" text="%base.connectionName"/>
                     <FXTableColumn prefWidth="230" valueName="srcPath" text="%base.src"/>
                     <FXTableColumn prefWidth="230" valueName="destPath" text="%base.destPath"/>
-                    <FXTableColumn flexWidth="100% - 1110" prefWidth="240" valueName="currentFile"
+                    <FXTableColumn prefWidth="240" valueName="currentFile"
                                    text="%base.currentFile"/>
                     <FXTableColumn prefWidth="70" valueName="progress" text="%base.currentProgress"/>
                     <FXTableColumn prefWidth="90" valueName="speed" text="%base.speed"/>

@@ -12,6 +12,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab text="%base.networkScan" xmlns:fx="http://javafx.com/fxml/1"
           fx:controller="cn.oyzh.easyshell.controller.tool.ShellToolNetworkScanTabController">
     <FXVBox flexHeight="100%" flexWidth="100%">
@@ -73,8 +74,11 @@
             </NumberTextField>
         </FXHBox>
         <ShellNetworkScanResultTableView fx:id="scanTable" flexHeight="100% - 190" flexWidth="100% - 40">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
-                <FXTableColumn prefWidth="100" valueName="host" text="%base.host"/>
+                <FXTableColumn valueName="host" text="%base.host"/>
                 <FXTableColumn prefWidth="65" valueName="sshStatus" text="SSH"/>
                 <FXTableColumn prefWidth="65" valueName="ftpStatus" text="FTP"/>
                 <FXTableColumn prefWidth="65" valueName="vncStatus" text="VNC"/>

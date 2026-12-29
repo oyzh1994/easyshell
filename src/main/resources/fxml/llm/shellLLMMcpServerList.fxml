@@ -15,6 +15,7 @@
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMMcpServerListController"
         realWidth="980" realHeight="560">
@@ -70,10 +71,13 @@
             </FXVBox.margin>
         </FXHBox>
         <LLMMcpServerTableView fx:id="serverTableView" flexWidth="100% - 50" flexHeight="100% - 60">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="140" valueName="name" text="%base.name"/>
                 <FXTableColumn prefWidth="110" valueName="transportName" text="%base.transport"/>
-                <FXTableColumn flexWidth="100% - 680" valueName="endpointText" text="%shell.llm.mcp.endpoint"/>
+                <FXTableColumn valueName="endpointText" text="%shell.llm.mcp.endpoint"/>
                 <FXTableColumn prefWidth="190" valueName="toolFilterText" text="%shell.llm.mcp.toolFilterShort"/>
                 <LLMMcpConnectionStatusTableColumn prefWidth="135" text="%shell.llm.mcp.connectionStatus"/>
                 <LLMMcpServerEnabledTableColumn prefWidth="90" fx:id="enabledColumn" text="%base.status"/>

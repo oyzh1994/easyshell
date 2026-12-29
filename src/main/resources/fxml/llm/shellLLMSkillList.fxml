@@ -14,6 +14,7 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMSkillListController"
         realWidth="980" realHeight="540">
@@ -59,9 +60,12 @@
         </FXHBox>
         <LLMSkillTableView fx:id="skillTableView" flexWidth="100% - 50"
                            flexHeight="100% - 60">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="150" valueName="name" text="%base.name"/>
-                <FXTableColumn flexWidth="100% - 715" valueName="filePath"
+                <FXTableColumn valueName="filePath"
                                text="%shell.llm.skill.file"/>
                 <FXTableColumn prefWidth="110" valueName="fileSizeText"
                                text="%shell.llm.skill.fileSize"/>

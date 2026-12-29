@@ -9,6 +9,7 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMPromptListController"
         realWidth="900" realHeight="500">
@@ -43,9 +44,12 @@
         </FXHBox>
         <LLMPromptTableView fx:id="promptTableView" flexWidth="100% - 50"
                             flexHeight="100% - 60">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="180" valueName="name" text="%base.name"/>
-                <FXTableColumn flexWidth="100% - 195" valueName="contentPreview"
+                <FXTableColumn valueName="contentPreview"
                                text="%shell.llm.prompt.content"/>
             </columns>
             <FXVBox.margin>

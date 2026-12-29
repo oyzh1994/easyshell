@@ -10,6 +10,7 @@
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.geometry.Insets?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMProviderListController"
         realWidth="900" realHeight="500">
@@ -43,10 +44,13 @@
             </FXVBox.margin>
         </FXHBox>
         <LLMProviderTableView fx:id="providerTableView" flexWidth="100% - 50" flexHeight="100% - 60">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="170" valueName="name" text="%base.name"/>
                 <FXTableColumn prefWidth="110" valueName="apiTypeName" text="%base.type"/>
-                <FXTableColumn flexWidth="100% - 555" valueName="baseUrl" text="%base.url"/>
+                <FXTableColumn valueName="baseUrl" text="%base.url"/>
                 <FXTableColumn prefWidth="160" valueName="defaultModel" text="%base.model"/>
                 <LLMProviderActiveTableColumn prefWidth="100" text="%base.status"/>
             </columns>

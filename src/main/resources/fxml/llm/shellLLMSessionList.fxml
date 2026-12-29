@@ -11,6 +11,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMSessionListController"
         realWidth="720" realHeight="460">
@@ -44,10 +45,13 @@
             </FXVBox.margin>
         </FXHBox>
         <LLMSessionTableView fx:id="sessionTableView" flexWidth="100% - 50" flexHeight="100% - 60">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="360" valueName="title" text="%base.title"/>
                 <FXTableColumn prefWidth="90" valueName="messageCount" text="%shell.llm.messageCount"/>
-                <FXTableColumn flexWidth="100% - 465" valueName="updateTimeText" text="%base.updateTime"/>
+                <FXTableColumn valueName="updateTimeText" text="%base.updateTime"/>
             </columns>
             <FXVBox.margin>
                 <Insets left="30" top="7"/>

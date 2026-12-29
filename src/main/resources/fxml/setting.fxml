@@ -45,6 +45,7 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.layout.*?>
 <?import cn.oyzh.fx.plus.gui.button.ApplyButton?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.SettingController" realWidth="750" realHeight="680">
     <FXHeaderBar/>
@@ -513,9 +514,12 @@
                         </FXButton>
                     </FXHBox>
                     <ShellShortcutKeyTableView fx:id="shortcutKeyTableView" flexWidth="100%" flexHeight="100% - 140">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn flexWidth="34%" valueName="key" text="%base.shortcutKey"/>
-                            <FXTableColumn flexWidth="48% - 30" valueName="value" text="%base.desc"/>
+                            <FXTableColumn valueName="value" text="%base.desc"/>
                             <FXTableColumn flexWidth="18%" valueName="state" text="%base.type"/>
                         </columns>
                         <VBox.margin>

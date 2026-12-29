@@ -6,15 +6,19 @@
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.zk.history.ShellZKHistoryDataController"
         prefHeight="480" prefWidth="800">
     <FXHeaderBar/>
     <FXHBox flexHeight="100% - 54" flexWidth="100%">
         <ShellZKHistoryDataTableView flexHeight="100%" flexWidth="50%" fx:id="listTable">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
-                <FXTableColumn realWidth="200" text="%base.saveTime" valueName="saveTimeFormated"/>
-                <FXTableColumn flexWidth="100% - 212" text="%base.size" valueName="dataSize"/>
+                <FXTableColumn prefWidth="200" text="%base.saveTime" valueName="saveTimeFormated"/>
+                <FXTableColumn text="%base.size" valueName="dataSize"/>
             </columns>
         </ShellZKHistoryDataTableView>
         <ShellDataEditor flexHeight="100%" flexWidth="50%" fx:id="editor" disable="true" editable="false">

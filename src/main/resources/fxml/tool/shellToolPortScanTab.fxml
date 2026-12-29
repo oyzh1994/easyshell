@@ -14,6 +14,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab text="%base.portScan" xmlns:fx="http://javafx.com/fxml/1"
           fx:controller="cn.oyzh.easyshell.controller.tool.ShellToolPortScanTabController">
     <FXVBox flexHeight="100%" flexWidth="100%">
@@ -69,9 +70,12 @@
             </VBox.margin>
         </FXLabel>
         <ShellPortScanResultTableView fx:id="portScanTable" flexHeight="100% - 390" flexWidth="100% - 180">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="50%" valueName="port" text="%base.port"/>
-                <FXTableColumn flexWidth="50% - 15" valueName="desc" text="%base.desc"/>
+                <FXTableColumn valueName="desc" text="%base.desc"/>
             </columns>
             <VBox.margin>
                 <Insets left="30"/>
