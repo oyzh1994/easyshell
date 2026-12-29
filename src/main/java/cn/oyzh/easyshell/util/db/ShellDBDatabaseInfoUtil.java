@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.easyshell.db.info.ShellInfoDatabase;
 import cn.oyzh.easyshell.db2.object.Db2Database;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
 import cn.oyzh.easyshell.duckdb.object.DuckdbDatabase;
 import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
@@ -104,6 +105,11 @@ public final class ShellDBDatabaseInfoUtil {
                     .encoding(sqlite.getEncoding())
                     .filePath(sqlite.getFilePath())
                     .size(fileSize(sqlite.getFileSize()))
+                    .details(join(details));
+        } else if (object instanceof ClickhouseDatabase clickhouse) {
+            List<String> details = new ArrayList<>();
+            append(details, "comment", clickhouse.getComment());
+            info.version(clickhouse.getVersion())
                     .details(join(details));
         } else if (object instanceof DuckdbDatabase duckdb) {
             List<String> details = new ArrayList<>();

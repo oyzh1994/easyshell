@@ -2,6 +2,8 @@
 -- 容器启动后手动执行（脚本通过 docker exec 标准输入送入，不挂载文件）：
 --   docker exec -i easyshell-clickhouse clickhouse-client --user easyshell --password 'ClickHouse@2026' --multiquery < init.sql
 -- 脚本可重复执行：先删除再重建对象，样例数据随表重建。
+-- ClickHouse 不支持传统 B-Tree 索引与外键/检查/触发器约束；表设计页保留“索引”页签用于数据跳过索引
+-- （INDEX name expr TYPE type GRANULARITY n），外键/检查/触发器页签已隐藏；示例见下方 object_test 的 idx_object_code。
 
 CREATE DATABASE IF NOT EXISTS demo;
 
@@ -16,7 +18,8 @@ CREATE TABLE demo.object_test
     parent_code Nullable(String),
     status String DEFAULT 'NEW',
     amount Decimal(12, 2) DEFAULT 0,
-    created_at DateTime DEFAULT now()
+    created_at DateTime DEFAULT now(),
+    INDEX idx_object_code code TYPE bloom_filter(0.01) GRANULARITY 4
 )
 ENGINE = MergeTree
 ORDER BY id

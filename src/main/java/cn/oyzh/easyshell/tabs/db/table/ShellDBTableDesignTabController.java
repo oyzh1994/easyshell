@@ -120,6 +120,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
     private FXTableColumn<?, ?> columnCommentColumn;
 
     @FXML
+    private FXTableColumn<?, ?> indexUniqueColumn;
+
+    @FXML
     private FXTableColumn<?, ?> indexTypeColumn;
 
     @FXML
@@ -282,6 +285,7 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.setVisible(this.digitsColumn, this.target.showColumnDigits());
         this.setVisible(this.columnUniqueColumn, this.target.showColumnUnique());
         this.setVisible(this.columnCommentColumn, this.target.showColumnComment());
+        this.setVisible(this.indexUniqueColumn, this.target.showIndexUnique());
         this.setVisible(this.indexTypeColumn, this.target.showIndexType());
         this.setVisible(this.indexMethodColumn, this.target.showIndexMethod());
         this.setVisible(this.indexWhereColumn, this.target.showIndexWhere());
@@ -289,6 +293,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.setVisible(this.fkDatabaseColumn, this.target.showForeignKeyDatabase());
         if (!this.target.supportCheck()) {
             this.tabPane.removeTab("checkTab");
+        }
+        if (!this.target.supportForeignKey()) {
+            this.tabPane.removeTab(this.foreignKeyTab);
         }
         if (!this.target.supportTrigger()) {
             this.tabPane.removeTab(this.triggerTab);
@@ -733,6 +740,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
     }
 
     private DBForeignKeys<DBForeignKey> buildForeignKeys() {
+        if (!this.target.supportForeignKey()) {
+            return null;
+        }
         DBForeignKeys<DBForeignKey> result = new DBForeignKeys<>();
         result.addAll(this.items(this.foreignKeyTable, DBForeignKey.class));
         return result;
@@ -852,12 +862,14 @@ public class ShellDBTableDesignTabController extends ParentTabController {
                 return false;
             }
         }
-        List<DBForeignKey> foreignKeys = this.typedItems(this.foreignKeyTable, DBForeignKey.class);
-        for (DBForeignKey item : foreignKeys) {
-            if (!item.isDeleted() && item.isInvalid()) {
-                this.tabPane.selectTab("foreignKeyTab");
-                MessageBox.warn(ShellDBInvalidUtil.invalidForeignKey(item, foreignKeys), this.getWindow());
-                return false;
+        if (this.target.supportForeignKey()) {
+            List<DBForeignKey> foreignKeys = this.typedItems(this.foreignKeyTable, DBForeignKey.class);
+            for (DBForeignKey item : foreignKeys) {
+                if (!item.isDeleted() && item.isInvalid()) {
+                    this.tabPane.selectTab("foreignKeyTab");
+                    MessageBox.warn(ShellDBInvalidUtil.invalidForeignKey(item, foreignKeys), this.getWindow());
+                    return false;
+                }
             }
         }
         if (this.target.supportTrigger()) {

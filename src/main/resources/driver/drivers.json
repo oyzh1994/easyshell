@@ -623,7 +623,7 @@
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
 			"aliases": [
 				"clickhouse",

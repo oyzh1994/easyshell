@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.db.terminal;
 
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.terminal.clickhouse.ClickhouseTerminalPane;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.terminal.duckdb.ShellDuckdbTerminalPane;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -255,6 +257,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.ACCESS) {
                     ShellAccessTerminalPane pane = new ShellAccessTerminalPane();
                     pane.init((ShellAccessClient) client, scope);
+                    return finish(pane);
+                }
+                // ClickHouse：数据库终端
+                if (item.getDialect() == DBDialect.CLICKHOUSE) {
+                    ClickhouseTerminalPane pane = new ClickhouseTerminalPane();
+                    pane.init((ShellClickhouseClient) client, scope);
                     return finish(pane);
                 }
                 // SQLite：数据库终端

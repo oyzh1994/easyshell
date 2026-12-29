@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryResult;
 import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
 import cn.oyzh.easyshell.query.tidb.ShellTidbQueryResult;
+import cn.oyzh.easyshell.query.clickhouse.ShellClickhouseQueryResult;
 import cn.oyzh.easyshell.query.dolt.ShellDoltQueryResult;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
@@ -455,6 +456,11 @@ public final class LLMDBToolsUtil {
                 && greatsqlResult.getRecords() != null
                 && !greatsqlResult.getRecords().isEmpty()) {
             return formatRows(greatsqlResult.columnList(), greatsqlResult.getRecords(), result);
+        }
+        if (result instanceof ShellClickhouseQueryResult clickhouseResult
+                && clickhouseResult.getRecords() != null
+                && !clickhouseResult.getRecords().isEmpty()) {
+            return formatRows(clickhouseResult.columnList(), clickhouseResult.getRecords(), result);
         }
         if (result instanceof ShellOceanbaseQueryResult oceanbaseResult
                 && oceanbaseResult.getRecords() != null
