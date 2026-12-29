@@ -293,6 +293,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
         if (SystemUtil.isProd()) {
             // 开启定期gc
             SystemUtil.gcInterval(60_000);
+            // 开启定期工作集换页：首次延迟跳过启动峰值，之后用部分 CPU 与磁盘页文件换取驻留内存下降
+            SystemUtil.trimWorkingSetInterval(5_000, 10_000);
             // 禁用对象观察
             ObjectWatcherManager.disable();
             //                // 打印元数据
