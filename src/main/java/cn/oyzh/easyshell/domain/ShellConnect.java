@@ -1547,6 +1547,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 ClickHouse 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isClickhouseType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.CLICKHOUSE);
+    }
+
+    /**
      * 是否 HTTP 工作区类型
      *
      * @return 结果
