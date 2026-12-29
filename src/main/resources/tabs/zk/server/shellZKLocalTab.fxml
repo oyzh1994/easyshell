@@ -24,9 +24,12 @@
             <VBox.margin>
                 <Insets top="5"/>
             </VBox.margin>
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="35%" valueName="name" text="%base.name"/>
-                <FXTableColumn flexWidth="65% - 12" valueName="value" text="%base.value"/>
+                <FXTableColumn valueName="value" text="%base.value"/>
             </columns>
         </FXTableView>
     </FXVBox>

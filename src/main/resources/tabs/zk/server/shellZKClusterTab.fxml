@@ -24,6 +24,9 @@
             <VBox.margin>
                 <Insets top="5"/>
             </VBox.margin>
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="10%" valueName="id" text="%base.No"/>
                 <FXTableColumn flexWidth="10%" valueName="weight" text="%base.weight"/>
@@ -32,7 +35,7 @@
                                sortable="false"/>
                 <FXTableColumn flexWidth="22%" valueName="addr" text="%shell.zk.node.service.tableCol.addr"
                                sortable="false"/>
-                <FXTableColumn flexWidth="22% - 10" valueName="electionAddr"
+                <FXTableColumn valueName="electionAddr"
                                text="%shell.zk.node.service.tableCol.electionAddr" sortable="false"/>
             </columns>
         </FXTableView>
