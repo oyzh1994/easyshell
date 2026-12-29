@@ -1,0 +1,20 @@
+services:
+  firebird:
+    image: easyshell/firebird:5.0.5
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: easyshell-firebird
+    ports:
+      - "13050:3050"
+    volumes:
+      - firebird_data:/firebird/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command: >
+      sh -c "if [ ! -f /firebird/data/easyshell.fdb ]; then
+      /opt/firebird/bin/isql -user SYSDBA -password masterkey -i /docker-entrypoint-initdb.d/init.sql;
+      fi; exec /opt/firebird/bin/fbguard -forever"
+    restart: unless-stopped
+
+volumes:
+  firebird_data:

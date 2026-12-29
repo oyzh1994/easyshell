@@ -371,6 +371,42 @@ public class ShellIndexHelper {
         options.add(normalized);
         return options;
     }
+    /**
+     * Firebird 可选索引方式：仅普通 B-tree（无方法前缀）
+     */
+    private static final List<String> FIREBIRD_SELECTABLE_INDEX_METHODS = List.of("");
+
+    /**
+     * 获取Firebird索引方式下拉项。
+     *
+     * @param currentMethod 当前索引已有方式，可为 null
+     * @return 下拉项；已有但不可新建的方式会补入列表，保证旧索引回显真实值
+     */
+    public static List<String> firebirdIndexMethodOptions(String currentMethod) {
+        if (StringUtil.isBlank(currentMethod)) {
+            return FIREBIRD_SELECTABLE_INDEX_METHODS;
+        }
+        String normalized = currentMethod.trim().toUpperCase(Locale.ROOT);
+        boolean exists = FIREBIRD_SELECTABLE_INDEX_METHODS.stream()
+                .anyMatch(method -> StringUtil.equalsIgnoreCase(method, normalized));
+        if (exists) {
+            return FIREBIRD_SELECTABLE_INDEX_METHODS;
+        }
+        List<String> options = new ArrayList<>(FIREBIRD_SELECTABLE_INDEX_METHODS);
+        options.add(normalized);
+        return options;
+    }
+
+    /**
+     * 校验Firebird索引合法性：Firebird不支持SPATIAL索引，无额外校验。
+     *
+     * @param index   索引
+     * @param columns 表设计页当前列列表
+     * @return 固定返回 null
+     */
+    public static String invalidFirebirdSpatialIndexMessage(DBIndex index, Collection<? extends DBColumn> columns) {
+        return null;
+    }
 
     /**
      * Oracle 表设计页允许选择的索引方式。

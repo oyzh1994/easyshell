@@ -38,6 +38,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.protol.ValkeySVGGlyph;
 import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DamengSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.FirebirdSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.KingbaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OpenGuassSVGGlyph;
@@ -120,6 +121,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.MONGO);
         this.addItem(ShellPrototype.MOSH);
         this.addItem(ShellPrototype.DAMENG);
+        this.addItem(ShellPrototype.FIREBIRD);
         this.addItem(ShellPrototype.POSTGRESQL);
         this.addItem(ShellPrototype.OPENGAUSS);
         this.addItem(ShellPrototype.KINGBASE);
@@ -305,6 +307,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "mongodb" -> new MongodbSVGGlyph();
             case "mosh" -> new MoshSVGGlyph();
             case "dameng" -> new DamengSVGGlyph();
+            case "firebird" -> new FirebirdSVGGlyph();
             case "postgresql" -> new PostgreSQLSVGGlyph();
             case "opengauss" -> new OpenGuassSVGGlyph();
             case "kingbase" -> new KingbaseSVGGlyph();

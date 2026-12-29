@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.util.ShellVersionChecker;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.firebird.ShellFirebirdColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
@@ -250,6 +251,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.GREATSQL, ShellGreatsqlColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.MONGODB, ShellMongoColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.DAMENG, ShellDamengColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.FIREBIRD, ShellFirebirdColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.H2, ShellH2ColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);

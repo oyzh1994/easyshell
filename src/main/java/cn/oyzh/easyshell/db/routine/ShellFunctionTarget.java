@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.firebird.generator.function.FirebirdFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.firebird.generator.function.FirebirdFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.greatsql.generator.function.GreatsqlFunctionAlertSqlGenerator;
@@ -86,7 +88,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         RETURN 0;
                     END
                     """;
-            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
+            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG, FIREBIRD -> """
                     BEGIN
                         -- Routine body goes here...
 
@@ -317,6 +319,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case SQLSERVER -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, SqlServerFunctionCreateSqlGenerator.class);
             case DB2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, Db2FunctionCreateSqlGenerator.class);
             case DAMENG -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, DamengFunctionCreateSqlGenerator.class);
+            case FIREBIRD -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, FirebirdFunctionCreateSqlGenerator.class);
             case H2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, H2FunctionCreateSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
@@ -343,6 +346,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case SQLSERVER -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, SqlServerFunctionAlertSqlGenerator.class);
             case DB2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, Db2FunctionAlertSqlGenerator.class);
             case DAMENG -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, DamengFunctionAlertSqlGenerator.class);
+            case FIREBIRD -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, FirebirdFunctionAlertSqlGenerator.class);
             case H2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, H2FunctionAlertSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());

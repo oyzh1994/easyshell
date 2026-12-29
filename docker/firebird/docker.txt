@@ -1,0 +1,25 @@
+Firebird 5.0.5 真库容器
+========================
+
+官方镜像拉取失败时使用官方 GitHub Release 安装包自建镜像：
+https://github.com/FirebirdSQL/firebird/releases/download/v5.0.5/Firebird-5.0.5.2084-0-linux-x64.tar.gz
+
+准备:
+  1. 将 Firebird-5.0.5.2084-0-linux-x64.tar.gz 放到本目录（与 Dockerfile 同级）。
+  2. docker compose up -d --build
+
+连接信息:
+  Host      : 127.0.0.1
+  Port      : 13050（映射容器 3050）
+  User      : SYSDBA
+  Password  : masterkey
+  Database  : /firebird/data/easyshell.fdb
+  JDBC URL  : jdbc:firebirdsql://127.0.0.1:13050//firebird/data/easyshell.fdb?charSet=UTF8
+  驱动类     : org.firebirdsql.jdbc.FBDriver（Jaybird 6.0.7）
+
+镜像配置:
+  DatabaseAccess = Full
+  ServerMode     = Super
+  WireCrypt      = Enabled
+  AuthServer     = Srp, Legacy_Auth
+  启动入口        : /opt/firebird/bin/fbguard -forever

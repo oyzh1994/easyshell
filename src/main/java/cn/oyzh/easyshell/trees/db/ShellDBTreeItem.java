@@ -34,6 +34,14 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
+import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.firebird.object.FirebirdCheck;
+import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
+import cn.oyzh.easyshell.firebird.object.FirebirdForeignKey;
+import cn.oyzh.easyshell.firebird.object.FirebirdIndex;
+import cn.oyzh.easyshell.firebird.object.FirebirdRoutineParam;
+import cn.oyzh.easyshell.firebird.object.FirebirdTable;
+import cn.oyzh.easyshell.firebird.object.FirebirdTrigger;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
@@ -694,6 +702,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerRoutineParam();
             case DB2 -> new Db2RoutineParam();
             case DAMENG -> new DamengRoutineParam();
+            case FIREBIRD -> new FirebirdRoutineParam();
             default -> throw new UnsupportedOperationException("Routine param not supported by " + this.getDialect());
         };
     }
@@ -789,6 +798,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/function/shellSqlServerFunctionAdvanced.fxml";
             case DB2 -> "/tabs/db2/function/shellDb2FunctionAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/function/shellDamengFunctionAdvanced.fxml";
+            case FIREBIRD -> "/tabs/firebird/function/shellFirebirdFunctionAdvanced.fxml";
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
@@ -810,6 +820,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/procedure/shellSqlServerProcedureAdvanced.fxml";
             case DB2 -> "/tabs/db2/procedure/shellDb2ProcedureAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/procedure/shellDamengProcedureAdvanced.fxml";
+            case FIREBIRD -> "/tabs/firebird/procedure/shellFirebirdProcedureAdvanced.fxml";
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
@@ -1077,6 +1088,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableOptions.fxml";
             case DB2 -> "/tabs/db2/table/shellDb2TableOptions.fxml";
             case DAMENG -> "/tabs/dameng/table/shellDamengTableOptions.fxml";
+            case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableOptions.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
@@ -1101,6 +1113,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableColumnExtra.fxml";
             case DB2 -> "/tabs/db2/table/shellDb2TableColumnExtra.fxml";
             case DAMENG -> "/tabs/dameng/table/shellDamengTableColumnExtra.fxml";
+            case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableColumnExtra.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
@@ -1125,6 +1138,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerTable();
             case DB2 -> new Db2Table();
             case DAMENG -> new DamengTable();
+            case FIREBIRD -> new FirebirdTable();
             case H2 -> new H2Table();
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
@@ -1149,6 +1163,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerColumn();
             case DB2 -> new Db2Column();
             case DAMENG -> new DamengColumn();
+            case FIREBIRD -> new FirebirdColumn();
             case H2 -> new H2Column();
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
@@ -1173,6 +1188,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerIndex();
             case DB2 -> new Db2Index();
             case DAMENG -> new DamengIndex();
+            case FIREBIRD -> new FirebirdIndex();
             case H2 -> new H2Index();
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
@@ -1197,6 +1213,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerForeignKey();
             case DB2 -> new Db2ForeignKey();
             case DAMENG -> new DamengForeignKey();
+            case FIREBIRD -> new FirebirdForeignKey();
             case H2 -> new H2ForeignKey();
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
@@ -1221,6 +1238,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerTrigger();
             case DB2 -> new Db2Trigger();
             case DAMENG -> new DamengTrigger();
+            case FIREBIRD -> new FirebirdTrigger();
             case H2 -> new H2Trigger();
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
@@ -1245,6 +1263,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> new SqlServerCheck();
             case DB2 -> new Db2Check();
             case DAMENG -> new DamengCheck();
+            case FIREBIRD -> new FirebirdCheck();
             case H2 -> new H2Check();
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();

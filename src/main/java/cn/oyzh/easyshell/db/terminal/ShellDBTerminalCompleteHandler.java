@@ -5,6 +5,10 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryUtil;
+import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.firebird.object.FirebirdSchema;
+import cn.oyzh.easyshell.firebird.object.FirebirdTable;
+import cn.oyzh.easyshell.firebird.object.FirebirdView;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
@@ -64,6 +68,7 @@ import cn.oyzh.easyshell.kingbase.object.KingbaseTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
 import cn.oyzh.easyshell.opengauss.object.OpenGaussView;
 import cn.oyzh.easyshell.kingbase.object.KingbaseView;
+import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
@@ -183,7 +188,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
             case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardbx" -> terminal.getDbName();
-            case "dameng", "db2", "oracle" -> terminal.getSchema();
+            case "dameng", "db2", "oracle", "firebird" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "kingbase" -> KingbaseDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());

@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.easyshell.ShellConst;
+import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellFileCollect;
@@ -904,7 +905,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, greatsql, oceanbase, polardbx, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
+            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, greatsql, oceanbase, polardbx, dameng, firebird, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -1552,6 +1553,7 @@ public class ShellLLMTools implements LLMTools {
         versions.put("oceanbaseDriver", this.packageVersion("com.oceanbase.jdbc.Driver"));
         versions.put("polarDbDriver", this.packageVersion("com.mysql.cj.conf.PropertyDefinitions"));
         versions.put("damengDriver", this.packageVersion("dm.jdbc.driver.DmDriver"));
+        versions.put("firebirdDriver", this.packageVersion("org.firebirdsql.jdbc.FBDriver"));
         versions.put("oracleDriver", this.packageVersion("oracle.jdbc.OracleDriver"));
         versions.put("mongoDriver", this.packageVersion("com.mongodb.client.MongoClient"));
         versions.put("jedis", this.packageVersion("redis.clients.jedis.JedisPooled"));
@@ -2194,6 +2196,7 @@ public class ShellLLMTools implements LLMTools {
             case "ob", "oceanbase" -> "oceanbase";
             case "polardb", "polar", "polardb-mysql", "polardbx", "polardbx-jdbc" -> "polardbx";
             case "dm", "dameng" -> "dameng";
+            case "firebird", "fb" -> "firebird";
             case "oracle" -> "oracle";
             case "sqlite" -> "sqlite";
             case "h2" -> "h2";
@@ -2391,6 +2394,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellOceanbaseClient
                 || client instanceof ShellPolardbxClient
                 || client instanceof ShellDamengClient
+                || client instanceof ShellFirebirdClient
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
                 || client instanceof ShellOpenGaussClient

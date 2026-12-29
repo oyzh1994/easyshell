@@ -652,6 +652,9 @@ public class ShellTriggerHelper {
             case SQLSERVER -> (enabled ? "ENABLE TRIGGER " : "DISABLE TRIGGER ")
                     + DBUtil.wrap(schema, triggerName, dialect)
                     + " ON " + DBUtil.wrap(schema, tableName, dialect) + ";";
+            case FIREBIRD -> "ALTER TRIGGER "
+                    + DBUtil.wrap(triggerName, dialect)
+                    + (enabled ? " ACTIVE;" : " INACTIVE;");
             default -> null;
         };
     }
