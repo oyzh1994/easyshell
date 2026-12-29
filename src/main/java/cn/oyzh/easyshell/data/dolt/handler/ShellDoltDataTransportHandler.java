@@ -17,6 +17,7 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.dolt.ShellDoltClient;
+import cn.oyzh.easyshell.dolt.ShellDoltHelper;
 import cn.oyzh.easyshell.dolt.object.DoltColumn;
 import cn.oyzh.easyshell.dolt.object.DoltRecord;
 import cn.oyzh.easyshell.dolt.object.DoltRecordPrimaryKey;
@@ -256,6 +257,8 @@ public class ShellDoltDataTransportHandler extends DBDataTransportHandler<String
             functionTarget.setSchema(null);
             functionTarget.setName(functionName);
             String createView = this.sourceClient.showCreateFunction(functionTarget);
+            // Dolt 会保留创建语句中的库限定名，传输时必须去掉才能落到目标库
+            createView = ShellDoltHelper.unqualifyRoutineDdl(createView);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -290,6 +293,8 @@ public class ShellDoltDataTransportHandler extends DBDataTransportHandler<String
             procedureTarget.setSchema(null);
             procedureTarget.setName(procedureName);
             String createView = this.sourceClient.showCreateProcedure(procedureTarget);
+            // Dolt 会保留创建语句中的库限定名，传输时必须去掉才能落到目标库
+            createView = ShellDoltHelper.unqualifyRoutineDdl(createView);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();

@@ -18,12 +18,15 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Dolt工具类
@@ -177,6 +180,34 @@ public class ShellDoltHelper {
     //}
 
     /**
+     * 创建过程/函数语句的对象名定位：CREATE [DEFINER = user@host] PROCEDURE|FUNCTION [库名.]对象名
+     */
+    private static final Pattern ROUTINE_NAME_PATTERN = Pattern.compile(
+            "(?i)(\\bCREATE\\s+(?:DEFINER\\s*=\\s*\\S+\\s+)?(?:PROCEDURE|FUNCTION)\\s+)"
+                    + "(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)\\s*\\.\\s*"
+                    + "(`(?:``|[^`])++`|[A-Za-z0-9_$]+)");
+
+    /**
+     * 去掉创建过程/函数语句中对象名的库限定前缀。
+     *
+     * <p>Dolt 会原样保存创建语句；经 EasyShell 创建的函数/过程保存了库限定名，
+     * 转储和跨库传输时若保留源库限定，会落到源库而不是目标库（源库已有同名对象时报 already exists）。</p>
+     *
+     * @param ddl 创建过程/函数的 DDL
+     * @return 去掉库限定前缀后的 DDL；无须处理时原样返回
+     */
+    public static String unqualifyRoutineDdl(String ddl) {
+        if (StringUtil.isBlank(ddl)) {
+            return ddl;
+        }
+        Matcher matcher = ROUTINE_NAME_PATTERN.matcher(ddl);
+        if (!matcher.find()) {
+            return ddl;
+        }
+        return ddl.substring(0, matcher.end(1)) + matcher.group(2) + ddl.substring(matcher.end(2));
+    }
+
+    /**
      * 获取几何类型字符串值
      *
      * @param connection 数据库连接
@@ -187,9 +218,17 @@ public class ShellDoltHelper {
     public static String getGeometryString(Connection connection, Object val) throws Exception {
         String value = null;
         if (val != null) {
-            String sql = "SELECT ST_AsText(?);";
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setObject(1, val);
+            PreparedStatement statement;
+            if (val instanceof byte[] bytes) {
+                // MySQL 协议返回的几何值内部格式为 4 字节 SRID + WKB，
+                // Dolt 的 ST_AsText 不接受原始二进制，需先剥离 SRID 再用 ST_GeomFromWKB 还原为 WKT
+                byte[] wkb = bytes.length >= 4 ? Arrays.copyOfRange(bytes, 4, bytes.length) : bytes;
+                statement = connection.prepareStatement("SELECT ST_AsText(ST_GeomFromWKB(?));");
+                statement.setBytes(1, wkb);
+            } else {
+                statement = connection.prepareStatement("SELECT ST_AsText(?);");
+                statement.setObject(1, val);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()) {

@@ -244,6 +244,11 @@ public class DoltDataWorkflowIntegrationTest {
         assertTrue("dump misses records", content.contains("alpha-value"));
         assertTrue("dump misses view", content.contains(VIEW));
         assertTrue("dump misses function", content.contains("fn_order_label"));
+        assertTrue("dump misses procedure", content.contains("sp_order_noop"));
+        assertTrue("dump must remove source database qualifier from function DDL: " + content,
+                !content.contains("FUNCTION `" + DATABASE + "`.`fn_order_label`"));
+        assertTrue("dump must remove source database qualifier from procedure DDL: " + content,
+                !content.contains("PROCEDURE `" + DATABASE + "`.`sp_order_noop`"));
         assertTrue("dump misses event", content.contains("ev_order_heartbeat"));
 
         recreateDatabase(TARGET_DATABASE);
@@ -255,6 +260,7 @@ public class DoltDataWorkflowIntegrationTest {
             assertNotNull(client.selectTable(client.tableParam(TARGET_DATABASE, null, TABLE)));
             assertNotNull(client.selectView(new DBViewSelectParam(TARGET_DATABASE, null, VIEW)));
             assertNotNull(client.selectFunction(client.functionParam(TARGET_DATABASE, null, "fn_order_label")));
+            assertNotNull(client.selectProcedure(client.procedureParam(TARGET_DATABASE, null, "sp_order_noop")));
             assertNotNull(client.selectEvent(client.eventParam(TARGET_DATABASE, null, "ev_order_heartbeat")));
             assertEquals("2", client.queryString(TARGET_DATABASE, null,
                     "SELECT COUNT(*) FROM `" + TABLE + "`"));
@@ -286,6 +292,7 @@ public class DoltDataWorkflowIntegrationTest {
             objects.put(ShellDataObjectType.TABLE, List.of(transportObject(TABLE)));
             objects.put(ShellDataObjectType.VIEW, List.of(transportObject(VIEW)));
             objects.put(ShellDataObjectType.FUNCTION, List.of(transportObject("fn_order_label")));
+            objects.put(ShellDataObjectType.PROCEDURE, List.of(transportObject("sp_order_noop")));
             objects.put(ShellDataObjectType.EVENT, List.of(transportObject("ev_order_heartbeat")));
 
             DataTransportHandler handler = adapter.createTransportHandler();
@@ -295,6 +302,7 @@ public class DoltDataWorkflowIntegrationTest {
             assertNotNull(client.selectTable(client.tableParam(TARGET_DATABASE, null, TABLE)));
             assertNotNull(client.selectView(new DBViewSelectParam(TARGET_DATABASE, null, VIEW)));
             assertNotNull(client.selectFunction(client.functionParam(TARGET_DATABASE, null, "fn_order_label")));
+            assertNotNull(client.selectProcedure(client.procedureParam(TARGET_DATABASE, null, "sp_order_noop")));
             assertNotNull(client.selectEvent(client.eventParam(TARGET_DATABASE, null, "ev_order_heartbeat")));
             assertEquals("2", client.queryString(TARGET_DATABASE, null,
                     "SELECT COUNT(*) FROM `" + TABLE + "`"));
@@ -488,8 +496,10 @@ public class DoltDataWorkflowIntegrationTest {
                 + "('beta,value', NULL, '', NULL, 0)");
         client.executeSqlSimple(DATABASE, null, "CREATE OR REPLACE VIEW `" + VIEW + "` AS "
                 + "SELECT `id`, `name`, `amount` FROM `" + TABLE + "`");
-        client.executeSqlSimple(DATABASE, null, "CREATE FUNCTION `fn_order_label`(a VARCHAR(64)) "
+        // 带库限定名的例程创建语句会原样保存在 Dolt 元数据中，用于覆盖转储/传输去限定回归
+        client.executeSqlSimple(DATABASE, null, "CREATE FUNCTION `" + DATABASE + "`.`fn_order_label`(a VARCHAR(64)) "
                 + "RETURNS VARCHAR(64) DETERMINISTIC RETURN UPPER(a)");
+        client.executeSqlSimple(DATABASE, null, "CREATE PROCEDURE `" + DATABASE + "`.`sp_order_noop`() SELECT 1");
         client.executeSqlSimple(DATABASE, null, "CREATE EVENT `ev_order_heartbeat` "
                 + "ON SCHEDULE EVERY 1 DAY ON COMPLETION PRESERVE "
                 + "DO UPDATE `" + TABLE + "` SET `name` = `name` WHERE `id` = -1");

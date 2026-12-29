@@ -83,6 +83,8 @@ public class DoltViewUpdateIntegrationTest {
                 + "SELECT id AS view_id, name, note, title_upper FROM view_source");
         client.executeSqlSimple(DATABASE, null, "CREATE VIEW view_expression AS "
                 + "SELECT id, name, UPPER(name) AS name_upper FROM view_source");
+        client.executeSqlSimple(DATABASE, null, "CREATE VIEW view_star AS SELECT * FROM view_source");
+        client.executeSqlSimple(DATABASE, null, "CREATE VIEW view_alias_star AS SELECT s.* FROM view_source s");
         client.executeSqlSimple(DATABASE, null, "CREATE VIEW view_complex AS "
                 + "SELECT s.id, s.name, t.note FROM view_source s "
                 + "JOIN (SELECT id, note FROM view_source) t ON s.id = t.id");
@@ -124,6 +126,14 @@ public class DoltViewUpdateIntegrationTest {
             assertNotNull("demo." + viewName + " should exist", view);
             assertTrue("demo." + viewName + " simple view must be editable", view.isUpdatable());
             assertNotNull("demo." + viewName + " should have base-table mapping", view.getUpdateMapping());
+        }
+        // demo 中手工创建的 SELECT * 简单视图同样应可编辑
+        DoltView starView = selectFullView("demo", "v1");
+        if (starView != null) {
+            assertTrue("demo.v1 SELECT * view must be editable", starView.isUpdatable());
+            assertNotNull("demo.v1 SELECT * view should have base-table mapping", starView.getUpdateMapping());
+            assertEquals("complex_types", starView.getUpdateMapping().getTableName());
+            assertTrue(starView.getColumns().column("id").isPrimaryKey());
         }
         onFx(() -> {
             ShellDoltTreeView treeView = new ShellDoltTreeView();
@@ -236,6 +246,61 @@ public class DoltViewUpdateIntegrationTest {
             assertEquals("after", updated.getValue("name"));
             assertEquals("keep", updated.getValue("note"));
             assertEquals("AFTER", updated.getValue("title_upper"));
+        });
+    }
+
+    /**
+     * SELECT * / alias.* 简单视图映射及通过视图保存数据。
+     */
+    @Test
+    public void starViewMappingAndRecordSave() throws Throwable {
+        DoltView star = selectFullView("view_star");
+        assertNotNull(star);
+        assertTrue("SELECT * view must be editable via base mapping", star.isUpdatable());
+        assertNotNull(star.getUpdateMapping());
+        assertEquals("view_source", star.getUpdateMapping().getTableName());
+        assertEquals("id", star.getUpdateMapping().sourceColumn("id"));
+        assertTrue("star view should inherit base primary key", star.getColumns().column("id").isPrimaryKey());
+        assertTrue("base generated column stays generated in star view", star.getColumns().column("title_upper").isGenerated());
+
+        DoltView aliasStar = selectFullView("view_alias_star");
+        assertNotNull(aliasStar);
+        assertTrue("alias.* view must be editable via base mapping", aliasStar.isUpdatable());
+        assertNotNull(aliasStar.getUpdateMapping());
+        assertEquals("id", aliasStar.getUpdateMapping().sourceColumn("id"));
+
+        onFx(() -> {
+            ShellDoltTreeView treeView = new ShellDoltTreeView();
+            treeView.setClient(client);
+            ShellDoltDatabaseTreeItem databaseItem = databaseItem(treeView);
+            ShellDoltViewTreeItem starItem = viewItem(treeView, databaseItem, "view_star");
+            ShellRecordTarget starTarget = ShellRecordTargets.of(starItem);
+            assertTrue("star view record page must show edit/save entry", starTarget.editable());
+            DBColumns<DoltColumn> viewColumns = starItem.columns();
+            DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> page =
+                    new DBRecordSelectParam<>(DATABASE, null);
+            page.setTableName("view_star");
+            page.setColumns(castColumns(viewColumns));
+            page.setReadonly(false);
+            List<? extends DBRecord> rows = client.selectRecords(page);
+            DoltRecord row = rows.stream()
+                    .map(DoltRecord.class::cast)
+                    .filter(item -> "1".equals(String.valueOf(item.getValue("id"))))
+                    .findFirst().orElseThrow();
+            DoltRecordProperty nameProperty = (DoltRecordProperty) row.getProperty("name");
+            nameProperty.set("star-after");
+            nameProperty.setChanged(true);
+            DoltRecordPrimaryKey primaryKey = new DoltRecordPrimaryKey();
+            primaryKey.setColumnName("id");
+            primaryKey.setData(row.getValue("id"));
+            primaryKey.setOriginalData(row.getValue("id"));
+            assertEquals(1, starItem.updateRecord(row.getChangedRecordData(), primaryKey));
+
+            List<DBRecord> baseRows = this.selectBaseRows();
+            DBRecord updated = baseRows.stream()
+                    .filter(item -> "1".equals(String.valueOf(item.getValue("id"))))
+                    .findFirst().orElseThrow();
+            assertEquals("star-after", updated.getValue("name"));
         });
     }
 

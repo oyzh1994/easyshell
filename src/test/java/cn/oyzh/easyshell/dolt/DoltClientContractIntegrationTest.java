@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.dolt.object.DoltEvent;
 import cn.oyzh.easyshell.dolt.object.DoltFunction;
 import cn.oyzh.easyshell.dolt.object.DoltIndex;
 import cn.oyzh.easyshell.dolt.object.DoltProcedure;
+import cn.oyzh.easyshell.dolt.object.DoltRecord;
 import cn.oyzh.easyshell.dolt.object.DoltTable;
 import cn.oyzh.easyshell.dolt.object.DoltTrigger;
 import cn.oyzh.easyshell.dolt.object.DoltView;
@@ -24,12 +25,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexBase;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -47,6 +50,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -253,6 +257,44 @@ public class DoltClientContractIntegrationTest {
     }
 
     /**
+     * 复制函数与存储过程时，SHOW CREATE 的无引号声明名必须替换为克隆名称。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void cloneFunctionAndProcedureRenameDeclaration() throws Exception {
+        String functionName = "fn_contract_clone_src";
+        String functionClone = "fn_contract_clone_dst";
+        String procedureName = "sp_contract_clone_src";
+        String procedureClone = "sp_contract_clone_dst";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE FUNCTION `" + functionName + "`(a INT, b INT) RETURNS INT DETERMINISTIC RETURN a + b");
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE PROCEDURE `" + procedureName + "`() SELECT 1");
+        try {
+            client.cloneFunction(new DBRenameParam(DATABASE, null, functionName, functionClone));
+            client.cloneProcedure(new DBRenameParam(DATABASE, null, procedureName, procedureClone));
+
+            DoltFunction sourceFunction = client.selectFunction(client.functionParam(DATABASE, null, functionName));
+            DoltFunction clonedFunction = client.selectFunction(client.functionParam(DATABASE, null, functionClone));
+            assertNotNull("source function should be kept", sourceFunction);
+            assertNotNull("cloned function should exist", clonedFunction);
+            assertEquals("3", client.queryString(DATABASE, null,
+                    "SELECT `" + functionClone + "`(1, 2)"));
+
+            DoltProcedure sourceProcedure = client.selectProcedure(client.procedureParam(DATABASE, null, procedureName));
+            DoltProcedure clonedProcedure = client.selectProcedure(client.procedureParam(DATABASE, null, procedureClone));
+            assertNotNull("source procedure should be kept", sourceProcedure);
+            assertNotNull("cloned procedure should exist", clonedProcedure);
+        } finally {
+            client.executeSqlSimple(DATABASE, null, "DROP FUNCTION IF EXISTS `" + functionClone + "`");
+            client.executeSqlSimple(DATABASE, null, "DROP FUNCTION IF EXISTS `" + functionName + "`");
+            client.executeSqlSimple(DATABASE, null, "DROP PROCEDURE IF EXISTS `" + procedureClone + "`");
+            client.executeSqlSimple(DATABASE, null, "DROP PROCEDURE IF EXISTS `" + procedureName + "`");
+        }
+    }
+
+    /**
      * Dolt 不支持序列：CREATE SEQUENCE 语法必须被真实拒绝，能力中也不包含序列。
      */
     @Test
@@ -349,6 +391,131 @@ public class DoltClientContractIntegrationTest {
         assertEquals("beta", client.queryString(DATABASE, null,
                 "SELECT `name` FROM `" + tableName + "` WHERE `id` = 1"));
         client.dropTable(client.table(DATABASE, null, tableName));
+    }
+
+    /**
+     * 几何列读取：Dolt 返回的二进制几何值需剥离 SRID 并转换为 WKT，
+     * 覆盖记录页 {@code selectRecords} 与查询结果 {@code executeSql} 两条路径。
+     */
+    @Test
+    public void geometryValuesConvertToWkt() {
+        String tableName = "contract_geometry";
+        client.executeSqlSimple(DATABASE, null, """
+                CREATE TABLE `%s` (
+                    `id` BIGINT PRIMARY KEY,
+                    `p` POINT,
+                    `ls` LINESTRING,
+                    `poly` POLYGON,
+                    `mp` MULTIPOINT,
+                    `mls` MULTILINESTRING,
+                    `mpoly` MULTIPOLYGON,
+                    `gc` GEOMETRYCOLLECTION,
+                    `g` GEOMETRY
+                )""".formatted(tableName));
+        client.executeSqlSimple(DATABASE, null, """
+                INSERT INTO `%s` VALUES (
+                    1,
+                    ST_GeomFromText('POINT(121.47 31.23)'),
+                    ST_GeomFromText('LINESTRING(0 0,1 1,2 2)'),
+                    ST_GeomFromText('POLYGON((0 0,0 1,1 1,0 0))'),
+                    ST_GeomFromText('MULTIPOINT((0 0),(1 1))'),
+                    ST_GeomFromText('MULTILINESTRING((0 0,1 1),(2 2,3 3))'),
+                    ST_GeomFromText('MULTIPOLYGON(((0 0,0 1,1 1,0 0)))'),
+                    ST_GeomFromText('GEOMETRYCOLLECTION(POINT(1 2))'),
+                    ST_GeomFromText('GEOMETRYCOLLECTION(POINT(3 4),LINESTRING(0 0,1 1))')
+                )""".formatted(tableName));
+
+        List<DoltRecord> records = client.selectRecords(new DBRecordSelectParam<>(DATABASE, null, tableName));
+        assertEquals(1, records.size());
+        DoltRecord record = records.getFirst();
+        assertEquals("POINT(121.47 31.23)", record.getValue("p"));
+        assertEquals("LINESTRING(0 0,1 1,2 2)", record.getValue("ls"));
+        assertEquals("POLYGON((0 0,0 1,1 1,0 0))", record.getValue("poly"));
+        assertEquals("MULTIPOINT((0 0),(1 1))", record.getValue("mp"));
+        assertEquals("MULTILINESTRING((0 0,1 1),(2 2,3 3))", record.getValue("mls"));
+        assertEquals("MULTIPOLYGON(((0 0,0 1,1 1,0 0)))", record.getValue("mpoly"));
+        assertEquals("GEOMETRYCOLLECTION(POINT(1 2))", record.getValue("gc"));
+        assertEquals("GEOMETRYCOLLECTION(POINT(3 4),LINESTRING(0 0,1 1))", record.getValue("g"));
+
+        DBQueryResults<? extends DBQueryResult> results = client.executeSql(DATABASE, null,
+                "SELECT `p`, `gc` FROM `" + tableName + "` WHERE `id` = 1");
+        assertTrue(results.isSuccess());
+        DBQueryResult queryResult = results.getResults().getFirst();
+        assertTrue(queryResult.isSuccess());
+        assertEquals("POINT(121.47 31.23)", queryResult.getRecords().getFirst().getValue("p"));
+        assertEquals("GEOMETRYCOLLECTION(POINT(1 2))", queryResult.getRecords().getFirst().getValue("gc"));
+        client.dropTable(client.table(DATABASE, null, tableName));
+    }
+
+    /**
+     * dolt_schemas 触发器 DDL 片段解析。
+     */
+    @Test
+    public void triggerFragmentParsing() {
+        DoltTrigger trigger = ShellDoltClient.parseTriggerFragment("trg_parse", """
+                CREATE TRIGGER `trg_parse`
+                    AFTER UPDATE
+                    ON `source_table`
+                    FOR EACH ROW
+                    BEGIN
+                        INSERT INTO `target_table` VALUES (NEW.id);
+                    END""");
+        assertNotNull(trigger);
+        assertEquals("trg_parse", trigger.getName());
+        assertEquals("source_table", trigger.getTableName());
+        assertEquals("AFTER UPDATE", trigger.getPolicy());
+        assertTrue(trigger.getDefinition().startsWith("BEGIN"));
+        assertTrue(trigger.getDefinition().contains("INSERT INTO `target_table`"));
+        assertNull(ShellDoltClient.parseTriggerFragment("trg_bad", "not a trigger"));
+        assertNull(ShellDoltClient.parseTriggerFragment("", "CREATE TRIGGER x AFTER INSERT ON t FOR EACH ROW SET @a = 1"));
+    }
+
+    /**
+     * Dolt 删除表遗留的孤儿触发器（dolt_schemas 中有记录但宿主表不存在）不能导致其他表设计页加载失败。
+     */
+    @Test
+    public void orphanTriggersDoNotBreakTriggerLoading() {
+        DBObjects<DoltTrigger> objectTestTriggers = client.selectTriggers(
+                DBTriggerSelectParam.of("demo", null, "object_test"));
+        assertTrue(objectTestTriggers.stream().anyMatch(item -> "trg_object_test_insert".equals(item.getName())));
+        assertTrue(objectTestTriggers.stream().anyMatch(item -> "trg_object_test_update".equals(item.getName())));
+        assertTrue(objectTestTriggers.stream().allMatch(item -> "object_test".equals(item.getTableName())));
+
+        List<String> tableNames = client.selectTables("demo", null).stream()
+                .map(item -> item.getName().toLowerCase(Locale.ROOT))
+                .toList();
+        DBObjects<DoltTrigger> allTriggers = client.selectTriggers(DBTriggerSelectParam.of("demo", null, null));
+        assertFalse(allTriggers.isEmpty());
+        assertTrue("不能返回宿主表已不存在的孤儿触发器",
+                allTriggers.stream().allMatch(item -> tableNames.contains(item.getTableName().toLowerCase(Locale.ROOT))));
+    }
+
+    /**
+     * 删除表时应同步清理其触发器（包括克隆表带出的触发器），不能在 dolt_schemas 留下孤儿记录。
+     */
+    @Test
+    public void dropTableCleansUpItsTriggers() {
+        String sourceTable = "trg_drop_src";
+        String cloneTable = "trg_drop_src_clone";
+        client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + cloneTable + "`");
+        client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + sourceTable + "`");
+        client.createTable(table(sourceTable, "id", "name"));
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE TRIGGER `trg_drop_src_ins` AFTER INSERT ON `" + sourceTable
+                        + "` FOR EACH ROW SET @trg_drop_last = NEW.id");
+        assertNotNull(client.cloneTable(new DBCloneParam(DATABASE, null, sourceTable, cloneTable, false)));
+        DBObjects<DoltTrigger> cloneTriggers = client.selectTriggers(
+                DBTriggerSelectParam.of(DATABASE, null, cloneTable));
+        assertEquals("克隆表应带出触发器", 1, cloneTriggers.size());
+
+        client.dropTable(client.table(DATABASE, null, cloneTable));
+        client.dropTable(client.table(DATABASE, null, sourceTable));
+
+        String leftover = client.queryString(DATABASE, null,
+                "SELECT COUNT(*) FROM `dolt_schemas` WHERE `type` = 'trigger' AND `name` LIKE '%trg_drop_src%'");
+        assertEquals("删除表后不应遗留孤儿触发器", "0", leftover);
+        assertEquals("触发元数据查询不应因孤儿触发器报错", "0", client.queryString(DATABASE, null,
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TRIGGERS WHERE TRIGGER_SCHEMA = '" + DATABASE + "'"));
     }
 
     /**

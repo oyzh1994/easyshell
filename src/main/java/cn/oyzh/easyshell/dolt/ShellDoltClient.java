@@ -119,10 +119,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1003,6 +1005,11 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
             // 克隆中途失败时库里已经留下了本次新建的表，这里清掉，
             // 避免用户看到报错后重试又撞上「表已存在」
             if (created) {
+                try {
+                    // 克隆中断时一并清掉本次建出的克隆触发器，避免留下孤儿触发器
+                    this.dropTableTriggers(database, schema, dbName, newTableName);
+                } catch (Exception ignored) {
+                }
                 try (Statement dropStmt = this.connection(database, schema).createStatement()) {
                     String dropSql = "DROP TABLE IF EXISTS " + DBUtil.wrap(dbName, newTableName, this.getDialect());
                     this.printSql(dropSql);
@@ -1059,6 +1066,9 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
         String tableName = object.getName();
         String dbName = this.scopeOf(database, schema);
         try {
+            // Dolt 在部分克隆/异常删除链路下会遗留 dolt_schemas 中的孤儿触发器，
+            // 导致 INFORMATION_SCHEMA.TRIGGERS 整体报 1146；删除表前显式清理其触发器。
+            this.dropTableTriggers(database, schema, dbName, tableName);
             Statement statement = this.connection(database, schema).createStatement();
             String sql = "DROP TABLE " + DBUtil.wrap(dbName, tableName, this.getDialect());
             this.printSql(sql);
@@ -1067,6 +1077,40 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除指定表的全部触发器（直接按 dolt_schemas 匹配宿主表，避免其他孤儿触发器拖垮元数据查询）
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param dbName    实际库名
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
+    private void dropTableTriggers(String database, String schema, String dbName, String tableName) throws Exception {
+        Connection connection = this.connection(database, schema);
+        String querySql = "SELECT `name`, `fragment` FROM " + DBUtil.wrap(dbName, this.getDialect())
+                + ".`dolt_schemas` WHERE `type` = 'trigger'";
+        List<String> triggerNames = new ArrayList<>();
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(querySql)) {
+            while (resultSet.next()) {
+                String name = resultSet.getString("name");
+                String fragment = resultSet.getString("fragment");
+                DoltTrigger trigger = parseTriggerFragment(name, fragment);
+                if (trigger != null && tableName.equalsIgnoreCase(trigger.getTableName())) {
+                    triggerNames.add(name);
+                }
+            }
+        }
+        for (String triggerName : triggerNames) {
+            String dropSql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(dbName, triggerName, this.getDialect());
+            this.printSql(dropSql);
+            try (Statement statement = connection.createStatement()) {
+                statement.executeUpdate(dropSql);
+            }
         }
     }
 
@@ -1528,7 +1572,18 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
         }
         List<DoltColumn> sourceColumns = this.selectColumns(
                 new DBColumnSelectParam(sourceDb, null, sourceTable));
-        List<String> expressions = ShellViewDefinitionUtil.selectExpressions(definition);
+        List<String> rawExpressions = ShellViewDefinitionUtil.selectExpressions(definition);
+        List<String> expressions = new ArrayList<>();
+        for (String expression : rawExpressions) {
+            if (ShellViewDefinitionUtil.isWildcardProjection(expression)) {
+                // SELECT * / alias.* 是合法的简单投影，展开为基表字段顺序后参与映射
+                for (DoltColumn sourceColumn : sourceColumns) {
+                    expressions.add(sourceColumn.getName());
+                }
+            } else {
+                expressions.add(expression);
+            }
+        }
         if (expressions.size() != viewColumns.size()) {
             return null;
         }
@@ -2643,7 +2698,24 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
             if (StringUtil.isNotBlank(triggerName)) {
                 statement.setString(index, triggerName);
             }
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet resultSet;
+            try {
+                resultSet = statement.executeQuery();
+            } catch (SQLException ex) {
+                IOUtil.close(statement);
+                // Dolt 删除表偶发未清理 dolt_schemas 中旧触发器，INFORMATION_SCHEMA.TRIGGERS / SHOW TRIGGERS 会因孤儿触发器整体报 1146；
+                // 此时改读 Dolt 原生 dolt_schemas，并按现存表过滤孤儿触发器，避免打开其他表设计页被无关残留拖垮。
+                if (this.isOrphanTriggerMetadataError(ex)) {
+                    JulLog.warn("Dolt trigger metadata contains orphan triggers, falling back to dolt_schemas", ex);
+                    try {
+                        return this.selectTriggersFromDoltSchemas(param, connection);
+                    } catch (Exception fallbackEx) {
+                        ex.addSuppressed(fallbackEx);
+                        throw ex;
+                    }
+                }
+                throw ex;
+            }
             DBObjects<DoltTrigger> list = new DBObjects<>();
             while (resultSet.next()) {
                 DoltTrigger trigger = new DoltTrigger();
@@ -2703,6 +2775,110 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
         }
     }
     */
+    /**
+     * 是否 Dolt 触发器元数据中孤儿触发器导致的 1146 错误
+     *
+     * @param ex 异常
+     * @return 是否
+     */
+    private boolean isOrphanTriggerMetadataError(SQLException ex) {
+        SQLException current = ex;
+        while (current != null) {
+            String message = current.getMessage();
+            if (current.getErrorCode() == 1146
+                    || (message != null && (message.contains("table not found") || message.contains("error in trigger")))) {
+                return true;
+            }
+            current = current.getNextException();
+        }
+        return false;
+    }
+
+    /**
+     * 从 Dolt 原生 dolt_schemas 读取触发器，并过滤掉宿主表已不存在的孤儿触发器
+     *
+     * @param param      查询参数
+     * @param connection 数据库连接
+     * @return 触发器列表
+     * @throws Exception 异常
+     */
+    private DBObjects<DoltTrigger> selectTriggersFromDoltSchemas(DBTriggerSelectParam param, Connection connection) throws Exception {
+        String dbName = param.getDbName();
+        String tableName = param.getTableName();
+        String triggerName = param.getTriggerName();
+        Set<String> existingTables = new HashSet<>();
+        String tableSql = "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ?";
+        this.printSql(tableSql);
+        try (PreparedStatement statement = connection.prepareStatement(tableSql)) {
+            statement.setString(1, dbName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String name = resultSet.getString(1);
+                    if (name != null) {
+                        existingTables.add(name.toLowerCase(Locale.ROOT));
+                    }
+                }
+            }
+        }
+        String sql = "SELECT `name`, `fragment` FROM " + DBUtil.wrap(dbName, this.getDialect())
+                + ".`dolt_schemas` WHERE `type` = 'trigger'";
+        this.printSql(sql);
+        DBObjects<DoltTrigger> list = new DBObjects<>();
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            while (resultSet.next()) {
+                String name = resultSet.getString("name");
+                String fragment = resultSet.getString("fragment");
+                DoltTrigger trigger = parseTriggerFragment(name, fragment);
+                if (trigger == null) {
+                    continue;
+                }
+                String eventTable = trigger.getTableName();
+                if (!existingTables.contains(eventTable.toLowerCase(Locale.ROOT))) {
+                    continue;
+                }
+                if (StringUtil.isNotBlank(tableName) && !tableName.equalsIgnoreCase(eventTable)) {
+                    continue;
+                }
+                if (StringUtil.isNotBlank(triggerName) && !triggerName.equalsIgnoreCase(name)) {
+                    continue;
+                }
+                trigger.setDbName(dbName);
+                if (param.isFull()) {
+                    trigger.setCreateDefinition(this.showCreateTrigger(this.trigger(dbName, null, name)));
+                }
+                list.add(trigger);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 从 dolt_schemas.fragment 的 CREATE TRIGGER 语句解析触发器
+     *
+     * @param name     触发器名称
+     * @param fragment DDL 片段
+     * @return 触发器，无法解析时返回 null
+     */
+    static DoltTrigger parseTriggerFragment(String name, String fragment) {
+        if (StringUtil.isBlank(name) || StringUtil.isBlank(fragment)) {
+            return null;
+        }
+        Pattern pattern = Pattern.compile("(?is)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:DEFINER\\s*=\\s*\\S+\\s+)?TRIGGER\\s+"
+                + "(`(?:[^`]|``)+`|\\S+)\\s+(BEFORE|AFTER)\\s+(INSERT|UPDATE|DELETE)\\s+ON\\s+"
+                + "(`(?:[^`]|``)+`|\\S+)\\s+FOR\\s+EACH\\s+ROW\\s*(.*)$");
+        Matcher matcher = pattern.matcher(fragment);
+        if (!matcher.find()) {
+            return null;
+        }
+        DoltTrigger trigger = new DoltTrigger();
+        trigger.setName(name);
+        trigger.setTableName(unquoteIdentifier(matcher.group(4)));
+        trigger.setPolicy(matcher.group(2), matcher.group(3));
+        trigger.setDefinition(matcher.group(5).trim());
+        return trigger;
+    }
+
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -3245,8 +3421,7 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateFunction(this.function(dbName, null, functionName));
         try {
-            sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, this.getDialect()), "FUNCTION " + DBUtil.wrap(newFunctionName, this.getDialect()));
-            sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, this.getDialect()), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, this.getDialect()));
+            sql = this.renameCreateRoutine(sql, "FUNCTION", newFunctionName);
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -3267,8 +3442,7 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateProcedure(this.procedure(dbName, null, procedureName));
         try {
-            sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, this.getDialect()), "PROCEDURE " + DBUtil.wrap(newProcedureName, this.getDialect()));
-            sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, this.getDialect()), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, this.getDialect()));
+            sql = this.renameCreateRoutine(sql, "PROCEDURE", newProcedureName);
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -3278,6 +3452,36 @@ public class ShellDoltClient implements ShellBaseClient, DBClient {
             JulLog.error("Exception caught", ex);
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 将 SHOW CREATE FUNCTION/PROCEDURE 结果中的例程声明名替换为新名称。
+     *
+     * <p>Dolt 返回的 DDL 声明不加反引号且可能不带库名（如 {@code CREATE FUNCTION fn_add(...)}），
+     * 不能沿用 MySQL 只替换反引号名称的方式，否则克隆时仍以原名执行。</p>
+     *
+     * @param sql 原始 DDL
+     * @param routineType 例程类型（FUNCTION/PROCEDURE）
+     * @param newName 新例程名称
+     * @return 替换声明名后的 DDL
+     */
+    private String renameCreateRoutine(String sql, String routineType, String newName) {
+        if (StringUtil.isBlank(sql)) {
+            return sql;
+        }
+        Pattern pattern = Pattern.compile("(?is)(\\b" + routineType + "\\s+)"
+                + "((?:(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)\\s*\\.\\s*)?)"
+                + "(`(?:``|[^`])+`|[A-Za-z0-9_$]+)(\\s*\\()");
+        Matcher matcher = pattern.matcher(sql);
+        if (!matcher.find()) {
+            return sql;
+        }
+        String wrappedNewName = DBUtil.wrap(newName, this.getDialect());
+        StringBuilder builder = new StringBuilder();
+        matcher.appendReplacement(builder, Matcher.quoteReplacement(
+                matcher.group(1) + matcher.group(2) + wrappedNewName + matcher.group(4)));
+        matcher.appendTail(builder);
+        return builder.toString();
     }
 
     @Override

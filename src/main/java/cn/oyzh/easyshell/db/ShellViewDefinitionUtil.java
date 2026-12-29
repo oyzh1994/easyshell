@@ -125,6 +125,9 @@ public final class ShellViewDefinitionUtil {
         // Dolt 等方言的 VIEW_DEFINITION 不输出反引号，直接给出未加引号的投影与别名（如 SELECT id AS view_id, name FROM t），
         // 此时按顶层投影逐项解析，只接受单字段投影或单字段别名。
         for (String expression : selectExpressions(definition)) {
+            if (isWildcardProjection(expression)) {
+                return sourceColumn;
+            }
             String projection = expression.trim();
             String sourceExpression = projection;
             String outputName = null;
@@ -165,6 +168,20 @@ public final class ShellViewDefinitionUtil {
             }
         }
         return unquote(value.substring(start).trim());
+    }
+
+    /**
+     * 判断投影项是否为通配投影（{@code *} 或 {@code alias.*}）
+     *
+     * @param expression 投影项
+     * @return 是否通配投影
+     */
+    public static boolean isWildcardProjection(String expression) {
+        if (StringUtil.isBlank(expression)) {
+            return false;
+        }
+        return Pattern.compile("^(?:(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)\\s*\\.\\s*)?\\*$")
+                .matcher(expression.trim()).matches();
     }
 
     /**

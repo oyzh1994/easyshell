@@ -9,6 +9,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.dolt.ShellDoltClient;
+import cn.oyzh.easyshell.dolt.ShellDoltHelper;
 import cn.oyzh.easyshell.dolt.object.DoltColumn;
 import cn.oyzh.easyshell.dolt.object.DoltEvent;
 import cn.oyzh.easyshell.dolt.object.DoltFunction;
@@ -259,8 +260,8 @@ public class ShellDoltDataDumpHandler extends DBDataDumpHandler {
                     String line4 = "delimiter ;;";
                     String line5 = ";;";
                     String line6 = "delimiter ;";
-                    String createDefinition = function.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
+                    // Dolt 会保留创建语句中的库限定名，转储时必须去掉才能按执行库落库
+                    String createDefinition = ShellDoltHelper.unqualifyRoutineDdl(function.getCreateDefinition());
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, line4, createDefinition, line5, line6));
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -290,8 +291,8 @@ public class ShellDoltDataDumpHandler extends DBDataDumpHandler {
                     String line4 = "delimiter ;;";
                     String line5 = ";;";
                     String line6 = "delimiter ;";
-                    String createDefinition = procedure.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
+                    // Dolt 会保留创建语句中的库限定名，转储时必须去掉才能按执行库落库
+                    String createDefinition = ShellDoltHelper.unqualifyRoutineDdl(procedure.getCreateDefinition());
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropProcedure, line4, createDefinition, line5, line6));
                     this.processedIncr();
                 } catch (Exception ex) {

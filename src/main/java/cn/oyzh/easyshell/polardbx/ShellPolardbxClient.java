@@ -131,6 +131,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
@@ -470,14 +471,19 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 建库后检查库是否已存在的最大次数
+     * 建库后首次检查库是否已存在的延迟（毫秒）
      */
-    private static final int CREATE_DATABASE_CHECK_TIMES = 15;
+    private static final long CREATE_DATABASE_INITIAL_CHECK_DELAY = 100L;
 
     /**
-     * 建库后检查库是否已存在的间隔（毫秒）
+     * 建库后检查库是否已存在的最大间隔（毫秒）
      */
-    private static final long CREATE_DATABASE_CHECK_INTERVAL = 1000L;
+    private static final long CREATE_DATABASE_MAX_CHECK_INTERVAL = 1000L;
+
+    /**
+     * 建库后并发检查库是否已存在的总时长上限（毫秒）
+     */
+    private static final long CREATE_DATABASE_CHECK_TIMEOUT = 15000L;
 
     @Override
     public DBDatabase newDatabase() {
@@ -542,21 +548,36 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                     IOUtil.close(createConn);
                 }
             });
+            Connection checkConnection = null;
             try {
-                for (int i = 0; i < CREATE_DATABASE_CHECK_TIMES && state.get() == 0; i++) {
+                long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(CREATE_DATABASE_CHECK_TIMEOUT);
+                long checkDelay = CREATE_DATABASE_INITIAL_CHECK_DELAY;
+                while (state.get() == 0 && System.nanoTime() < deadline) {
+                    long remainingMillis = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+                    long waitMillis = Math.max(1L, Math.min(checkDelay, remainingMillis));
                     synchronized (lock) {
                         if (state.get() == 0) {
-                            lock.wait(CREATE_DATABASE_CHECK_INTERVAL);
+                            lock.wait(waitMillis);
                         }
                     }
                     if (state.get() != 0) {
                         break;
                     }
-                    // 库已存在，直接视为成功，不再等待物理分片库预热完成
-                    if (this.databaseExists(dbName)) {
-                        state.set(3);
-                        break;
+                    try {
+                        if (checkConnection == null) {
+                            checkConnection = this.getConnManager().newConnection(null);
+                        }
+                        // 库已存在，直接视为成功，不再等待物理分片库预热完成
+                        if (this.databaseExists(dbName, checkConnection)) {
+                            state.compareAndSet(0, 3);
+                            break;
+                        }
+                    } catch (Exception ex) {
+                        IOUtil.close(checkConnection);
+                        checkConnection = null;
                     }
+                    // 首次检查尽快执行，未命中后按指数退避，兼顾快速返回与降低轮询开销
+                    checkDelay = Math.min(checkDelay * 2, CREATE_DATABASE_MAX_CHECK_INTERVAL);
                 }
                 // 检查超时放弃后，继续等待建库线程的最终结果
                 if (state.get() == 0) {
@@ -579,6 +600,8 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
                     state.set(2);
                 }
                 throw ex;
+            } finally {
+                IOUtil.close(checkConnection);
             }
         } catch (Exception ex) {
             JulLog.error("Exception caught", ex);
@@ -587,24 +610,23 @@ public class ShellPolardbxClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 检查数据库是否存在（使用独立连接）
+     * 检查数据库是否存在（复用检查连接，避免每次轮询重新建连）
      *
-     * @param dbName 数据库名称
+     * @param dbName     数据库名称
+     * @param connection 检查连接
      * @return 是否存在
+     * @throws SQLException SQL异常
      */
-    private boolean databaseExists(String dbName) {
-        try (Connection connection = this.getConnManager().newConnection(null);
-             Statement statement = connection.createStatement();
+    private boolean databaseExists(String dbName, Connection connection) throws SQLException {
+        try (Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
             while (resultSet.next()) {
                 if (dbName.equals(resultSet.getString(1))) {
                     return true;
                 }
             }
-        } catch (Exception ex) {
-            // 检查失败不视为库已存在，交由下一轮检查或建库线程结果判断
+            return false;
         }
-        return false;
     }
 
     /**
