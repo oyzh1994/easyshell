@@ -4,14 +4,18 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox prefWidth="600" prefHeight="480" xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.controller.docker.ShellDockerPortController">
     <FXHeaderBar/>
     <ShellDockerPortTableView flexWidth="100%" flexHeight="100% - 30" fx:id="portTable">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn flexWidth="50%" valueName="outerPort" text="%base.outerPort"/>
-            <FXTableColumn flexWidth="50% - 15" valueName="innerPort" text="%base.innerPort"/>
+            <FXTableColumn valueName="innerPort" text="%base.innerPort"/>
         </columns>
     </ShellDockerPortTableView>
 </FXVBox>

@@ -26,6 +26,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import cn.oyzh.fx.db.ui.DBNameComboBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.db.data.ShellDBDataExportController" realWidth="700"
         realHeight="650">
@@ -123,10 +124,13 @@
                 </VBox.margin>
             </InfoLabel>
             <ShellDataExportTableTableView fx:id="exportTableView" flexHeight="100% - 168" flexWidth="100% - 40">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <FXTableColumn realWidth="50" valueName="selectedControl"/>
                     <FXTableColumn flexWidth="35%" valueName="name" text="%base.source"/>
-                    <FXTableColumn flexWidth="65% - 65" valueName="filePathControl" text="%base.filePath"/>
+                    <FXTableColumn valueName="filePathControl" text="%base.filePath"/>
                 </columns>
                 <VBox.margin>
                     <Insets left="30" top="5"/>

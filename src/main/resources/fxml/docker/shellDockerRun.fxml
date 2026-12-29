@@ -23,6 +23,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.docker.ShellDockerRunController" prefWidth="650" realHeight="550">
     <FXHeaderBar/>
@@ -148,12 +149,13 @@
                     </DeleteSVGGlyph>
                 </FXHBox>
                 <ShellDockerRunPortTableView fx:id="portTable" flexHeight="100% - 40" flexWidth="100% - 70">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
-                        <FXTableColumn flexWidth="35%" text="%base.outerPort" valueName="outerPortControl"
-                                       sortable="false"/>
-                        <FXTableColumn flexWidth="35%" text="%base.innerPort" valueName="innerPortControl"
-                                       sortable="false"/>
-                        <FXTableColumn flexWidth="30% - 12" text="%base.type" valueName="typeControl" sortable="false"/>
+                        <FXTableColumn flexWidth="35%" text="%base.outerPort" valueName="outerPortControl"/>
+                        <FXTableColumn flexWidth="35%" text="%base.innerPort" valueName="innerPortControl"/>
+                        <FXTableColumn text="%base.type" valueName="typeControl"/>
                     </columns>
                     <VBox.margin>
                         <Insets left="30" top="10"/>
@@ -176,11 +178,12 @@
                     </DeleteSVGGlyph>
                 </FXHBox>
                 <ShellDockerRunVolumeTableView fx:id="volumeTable" flexHeight="100% - 40" flexWidth="100% - 70">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
-                        <FXTableColumn flexWidth="50%" text="%base.hostPath" valueName="outerVolumeControl"
-                                       sortable="false"/>
-                        <FXTableColumn flexWidth="50% - 12" text="%base.containerPath" valueName="innerVolumeControl"
-                                       sortable="false"/>
+                        <FXTableColumn flexWidth="50%" text="%base.hostPath" valueName="outerVolumeControl"/>
+                        <FXTableColumn text="%base.containerPath" valueName="innerVolumeControl"/>
                     </columns>
                     <VBox.margin>
                         <Insets left="30" top="10"/>
@@ -203,9 +206,12 @@
                     </DeleteSVGGlyph>
                 </FXHBox>
                 <ShellDockerRunEnvTableView fx:id="envTable" flexHeight="100% - 40" flexWidth="100% - 70">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
                         <FXTableColumn flexWidth="30%" text="%base.name" valueName="nameControl" sortable="false"/>
-                        <FXTableColumn flexWidth="70% - 12" text="%base.value" valueName="valueControl"
+                        <FXTableColumn text="%base.value" valueName="valueControl"
                                        sortable="false"/>
                     </columns>
                     <VBox.margin>
@@ -229,10 +235,12 @@
                     </DeleteSVGGlyph>
                 </FXHBox>
                 <ShellDockerRunLabelTableView fx:id="labelTable" flexHeight="100% - 40" flexWidth="100% - 70">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
-                        <FXTableColumn flexWidth="30%" text="%base.name" valueName="nameControl" sortable="false"/>
-                        <FXTableColumn flexWidth="70% - 12" text="%base.value" valueName="valueControl"
-                                       sortable="false"/>
+                        <FXTableColumn flexWidth="30%" text="%base.name" valueName="nameControl"/>
+                        <FXTableColumn text="%base.value" valueName="valueControl"/>
                     </columns>
                     <VBox.margin>
                         <Insets left="30" top="10"/>

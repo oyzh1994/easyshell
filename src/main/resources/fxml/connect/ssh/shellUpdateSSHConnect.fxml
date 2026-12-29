@@ -38,6 +38,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.connect.ssh.ShellUpdateSSHConnectController" realWidth="750"
         realHeight="560">
@@ -304,12 +305,15 @@
                     </FXVBox.margin>
                 </FXHBox>
                 <ShellTunnelingTableView fx:id="tunnelingTableView" flexWidth="100% - 50" flexHeight="100% - 50">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
                         <FXTableColumn prefWidth="150" valueName="name" text="%base.name"/>
                         <FXTableColumn prefWidth="100" valueName="typeName" text="%base.type"/>
-                        <FXTableColumn flexWidth="50% - 167.5" valueName="localHostName" text="%base.localHost"/>
-                        <FXTableColumn flexWidth="50% - 167.5" valueName="remoteHostName" text="%base.remoteHost"/>
-                        <FXTableColumn prefWidth="70" valueName="enabledStatus" text="%base.status"/>
+                        <FXTableColumn flexWidth="40%" valueName="localHostName" text="%base.localHost"/>
+                        <FXTableColumn flexWidth="40%" valueName="remoteHostName" text="%base.remoteHost"/>
+                        <FXTableColumn valueName="enabledStatus" text="%base.status"/>
                     </columns>
                     <FXVBox.margin>
                         <Insets left="30" top="7"/>

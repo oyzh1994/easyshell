@@ -4,16 +4,20 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox prefWidth="800" prefHeight="650" xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.controller.docker.ShellDockerImageHistoryController">
     <FXHeaderBar/>
     <ShellDockerImageHistoryTableView flexWidth="100%" flexHeight="100% - 30" fx:id="historyTable">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn prefWidth="120" valueName="imageId" text="%base.id"/>
             <FXTableColumn prefWidth="220" valueName="created" text="%base.created"/>
             <FXTableColumn prefWidth="220" valueName="createdBy" text="%base.createdBy"/>
-            <FXTableColumn flexWidth="100% - 695" valueName="size" text="%base.size"/>
+            <FXTableColumn valueName="size" text="%base.size"/>
             <FXTableColumn prefWidth="120" valueName="comment" text="%base.comment"/>
         </columns>
     </ShellDockerImageHistoryTableView>

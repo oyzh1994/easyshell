@@ -24,6 +24,7 @@
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox styleClass="driver-root" xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverController"
         realWidth="1140" realHeight="700">
@@ -105,8 +106,11 @@
              由版本列表页逐版本给出；驱动类只参与搜索。操作列 170 放得下「安装/升级」
              与「列表」两个按钮；批量「一键升级」在顶部工具栏。 -->
         <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320" flexWidth="100% - 44">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
-                <FXTableColumn flexWidth="100% - 940" valueName="name" text="%shell.driver.name"/>
+                <FXTableColumn valueName="name" text="%shell.driver.name"/>
                 <ShellDriverTagTableColumn prefWidth="150" text="%shell.driver.protocol.protocols"/>
                 <FXTableColumn prefWidth="200" valueName="installedText" text="%shell.driver.installedVersion"/>
                 <FXTableColumn prefWidth="100" valueName="requiredText" text="%shell.driver.requiredVersion"/>

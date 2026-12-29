@@ -26,6 +26,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.db.data.ShellDBDataImportController" realWidth="700"
         realHeight="650">
@@ -104,9 +105,12 @@
             </InfoLabel>
             <ShellDataImportFileTableView fx:id="importFileTableView" flexHeight="100% - 180"
                                                flexWidth="100% - 40">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
-                    <FXTableColumn flexWidth="70% -15" valueName="filePathControl" text="%base.filePath"/>
-                    <FXTableColumn flexWidth="30%" valueName="targetTableControl" text="%base.tableName"/>
+                    <FXTableColumn flexWidth="70%" valueName="filePathControl" text="%base.filePath"/>
+                    <FXTableColumn valueName="targetTableControl" text="%base.tableName"/>
                 </columns>
                 <VBox.margin>
                     <Insets left="30" top="5"/>
