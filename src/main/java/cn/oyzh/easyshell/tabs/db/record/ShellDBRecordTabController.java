@@ -29,6 +29,7 @@ import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -347,7 +348,7 @@ public class ShellDBRecordTabController extends RichTabController {
         if (!this.apply.isEnable()) {
             return;
         }
-        StageManager.showMask(this.getWindow(), () -> {
+        Runnable func = () -> FXUtil.runWait(() -> {
             try {
                 this.doApply();
                 this.apply.disable();
@@ -355,6 +356,7 @@ public class ShellDBRecordTabController extends RichTabController {
                 MessageBox.exception(ex, this.getWindow());
             }
         });
+        StageManager.showMask(this.getWindow(), func);
     }
 
     /**
