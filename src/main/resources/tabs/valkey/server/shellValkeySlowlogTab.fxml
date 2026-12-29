@@ -19,13 +19,16 @@
             </RefreshSVGGlyph>
         </FXHBox>
         <FXTableView flexWidth="100%" flexHeight="100% - 40" fx:id="listTable">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="7%" valueName="logId" text="ID"/>
                 <FXTableColumn flexWidth="33%" valueName="command" text="%base.cmd"/>
                 <FXTableColumn flexWidth="20%" valueName="timeStamp" text="%base.time"/>
                 <FXTableColumn flexWidth="16%" valueName="clientHost" text="%base.clientAddr"/>
                 <FXTableColumn flexWidth="12%" valueName="clientName" text="%base.clientName"/>
-                <FXTableColumn flexWidth="12% - 12" valueName="executionTime" text="%shell.valkey.slowlog.tip1"/>
+                <FXTableColumn valueName="executionTime" text="%shell.valkey.slowlog.tip1"/>
             </columns>
         </FXTableView>
     </FXVBox>

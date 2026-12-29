@@ -70,11 +70,14 @@
         <VBox.margin>
             <Insets left="30" top="6" right="30"/>
         </VBox.margin>
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn flexWidth="30%" valueName="host" text="%shell.ipmi.discoverColHost"/>
             <FXTableColumn flexWidth="12%" valueName="port" text="%shell.ipmi.discoverColPort"/>
             <FXTableColumn flexWidth="20%" valueName="versionText" text="%shell.ipmi.discoverColVersion"/>
-            <FXTableColumn flexWidth="38% - 12" valueName="authText" text="%shell.ipmi.discoverColAuth"/>
+            <FXTableColumn valueName="authText" text="%shell.ipmi.discoverColAuth"/>
         </columns>
     </FXTableView>
     <FXHBox alignment="CENTER_LEFT" spacing="12">

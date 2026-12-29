@@ -7,6 +7,9 @@
 <FXVBox xmlns:fx="http://javafx.com/fxml/1" flexWidth="100% - 15" flexHeight="100%"
         fx:controller="cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryKeysTabController">
     <FXTableView fx:id="keyTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn valueName="index" flexWidth="6%" text="%base.index"/>
             <FXTableColumn valueName="key" flexWidth="22%" text="%base.key"/>
@@ -15,7 +18,7 @@
             <FXTableColumn valueName="createRevision" flexWidth="10%" text="%shell.etcd.key.createRevision"/>
             <FXTableColumn valueName="modRevision" flexWidth="10%" text="%shell.etcd.key.modRevision"/>
             <FXTableColumn valueName="version" flexWidth="8%" text="%shell.etcd.key.version"/>
-            <FXTableColumn valueName="lease" flexWidth="10%" text="%shell.etcd.key.lease"/>
+            <FXTableColumn valueName="lease" text="%shell.etcd.key.lease"/>
         </columns>
         <VBox.margin>
             <Insets left="10" top="5"/>

@@ -36,9 +36,12 @@
         </VBox.margin>
     </InfoLabel>
     <FXTableView fx:id="roleTableView" flexHeight="100% - 200" flexWidth="100% - 20">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn text="%base.database" flexWidth="12%" valueName="db"/>
-            <FXTableColumn text="%base.permissions" flexWidth="88% - 12" valueName="rolesText"/>
+            <FXTableColumn text="%base.permissions" valueName="rolesText"/>
         </columns>
         <VBox.margin>
             <Insets left="10" top="5"/>

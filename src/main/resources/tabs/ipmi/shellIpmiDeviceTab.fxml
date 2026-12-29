@@ -212,6 +212,9 @@
                         </FXButton>
                     </FXHBox>
                     <FXTableView fx:id="sensorTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn flexWidth="5%" valueName="number" text="%shell.ipmi.number"/>
                             <FXTableColumn flexWidth="18%" valueName="name" text="%base.name"/>
@@ -220,7 +223,7 @@
                             <FXTableColumn flexWidth="10%" valueName="reading" text="%shell.ipmi.reading"/>
                             <FXTableColumn flexWidth="16%" valueName="threshold" text="%shell.ipmi.threshold"/>
                             <FXTableColumn flexWidth="10%" valueName="status" text="%base.status"/>
-                            <FXTableColumn flexWidth="14% - 12" valueName="problem" text="%shell.ipmi.problem"/>
+                            <FXTableColumn valueName="problem" text="%shell.ipmi.problem"/>
                         </columns>
                     </FXTableView>
                 </FXVBox>
@@ -248,6 +251,9 @@
                         </FXButton>
                     </FXHBox>
                     <FXTableView fx:id="fruTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn flexWidth="5%" valueName="id" text="%base.id"/>
                             <FXTableColumn flexWidth="17%" valueName="name" text="%base.name"/>
@@ -255,7 +261,7 @@
                             <FXTableColumn flexWidth="16%" valueName="vendor" text="%base.vendor"/>
                             <FXTableColumn flexWidth="14%" valueName="model" text="%base.model"/>
                             <FXTableColumn flexWidth="15%" valueName="serialNumber" text="%shell.ipmi.serialNumber"/>
-                            <FXTableColumn flexWidth="19% - 12" valueName="partNumber" text="%shell.ipmi.partNumber"/>
+                            <FXTableColumn valueName="partNumber" text="%shell.ipmi.partNumber"/>
                         </columns>
                     </FXTableView>
                 </FXVBox>
@@ -287,13 +293,16 @@
                         </FXButton>
                     </FXHBox>
                     <FXTableView fx:id="selTable" flexWidth="100%" flexHeight="100%" styleClass="ipmi-table">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn flexWidth="6%" valueName="id" text="%base.id"/>
                             <FXTableColumn flexWidth="17%" valueName="time" text="%base.time"/>
                             <FXTableColumn flexWidth="14%" valueName="type" text="%base.type"/>
                             <FXTableColumn flexWidth="18%" valueName="sensor" text="%shell.ipmi.sensor"/>
                             <FXTableColumn flexWidth="10%" valueName="direction" text="%shell.ipmi.direction"/>
-                            <FXTableColumn flexWidth="35% - 12" valueName="description" text="%shell.ipmi.description"/>
+                            <FXTableColumn valueName="description" text="%shell.ipmi.description"/>
                         </columns>
                     </FXTableView>
                 </FXVBox>
@@ -470,13 +479,16 @@
                         <FXLabel fx:id="userSummary" styleClass="ipmi-kv-title"/>
                     </FXHBox>
                     <FXTableView fx:id="userTable" flexWidth="100%" flexHeight="100% - 170" styleClass="ipmi-table">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn flexWidth="10%" valueName="userId" text="%shell.ipmi.userId"/>
                             <FXTableColumn flexWidth="28%" valueName="name" text="%base.name"/>
                             <FXTableColumn flexWidth="22%" valueName="privilege" text="%shell.ipmi.userPrivilege"/>
                             <FXTableColumn flexWidth="14%" valueName="ipmiMessaging" text="%shell.ipmi.userIpmiMsg"/>
                             <FXTableColumn flexWidth="13%" valueName="linkAuth" text="%shell.ipmi.userLinkAuth"/>
-                            <FXTableColumn flexWidth="13% - 12" valueName="callIn" text="%shell.ipmi.userCallin"/>
+                            <FXTableColumn valueName="callIn" text="%shell.ipmi.userCallin"/>
                         </columns>
                     </FXTableView>
                 </FXVBox>

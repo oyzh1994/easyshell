@@ -7,12 +7,15 @@
 <FXVBox xmlns:fx="http://javafx.com/fxml/1" flexWidth="100% - 15" flexHeight="100%"
         fx:controller="cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryMemberTabController">
     <FXTableView fx:id="memberTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn text="%shell.etcd.server.member.id" valueName="id" flexWidth="20%"/>
             <FXTableColumn text="%base.name" valueName="name" flexWidth="12%"/>
             <FXTableColumn text="%shell.etcd.server.member.peerUrls" valueName="peerUrls" flexWidth="29%"/>
             <FXTableColumn text="%shell.etcd.server.member.clientUrls" valueName="clientUrls" flexWidth="29%"/>
-            <FXTableColumn text="%shell.etcd.server.member.learner" valueName="learner" flexWidth="10%"/>
+            <FXTableColumn text="%shell.etcd.server.member.learner" valueName="learner"/>
         </columns>
         <VBox.margin>
             <Insets left="10" top="5"/>

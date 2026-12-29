@@ -9,9 +9,12 @@
         fx:controller="cn.oyzh.easyshell.tabs.etcd.query.ShellEtcdQueryAlarmTabController">
     <FXStackPane flexWidth="100% - 5" flexHeight="100% - 5">
         <FXTableView fx:id="alarmTable" flexWidth="100%" flexHeight="100%">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn text="%shell.etcd.server.member.id" valueName="memberId" flexWidth="40%"/>
-                <FXTableColumn text="%shell.etcd.server.alarm.type" valueName="alarm" flexWidth="60%"/>
+                <FXTableColumn text="%shell.etcd.server.alarm.type" valueName="alarm"/>
             </columns>
         </FXTableView>
         <SystemLabel fx:id="emptyLabel" text="%shell.etcd.server.alarmsEmpty" styleClass="etcd-empty-label"

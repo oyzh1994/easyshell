@@ -19,13 +19,16 @@
             </RefreshSVGGlyph>
         </FXHBox>
         <FXTableView flexWidth="100%" flexHeight="100% - 40" fx:id="listTable">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="10%" text="%base.No" valueName="index"/>
                 <FXTableColumn flexWidth="25%" text="%base.clientAddr" valueName="addr"/>
                 <FXTableColumn flexWidth="20%" text="%shell.valkey.server.survival" valueName="age"/>
                 <FXTableColumn flexWidth="20%" text="%base.idle" valueName="idle"/>
                 <FXTableColumn flexWidth="10%" text="%base.flags" valueName="flags"/>
-                <FXTableColumn flexWidth="15% - 12" text="%shell.valkey.server.currDB" valueName="db"/>
+                <FXTableColumn text="%shell.valkey.server.currDB" valueName="db"/>
             </columns>
         </FXTableView>
     </FXVBox>
