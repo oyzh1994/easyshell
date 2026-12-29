@@ -225,9 +225,9 @@ public class ShellAccessArchitectureTest {
         assertEquals("Microsoft Access (UCanAccess)", access.getString("name"));
         assertEquals("ACCESS", access.getString("type"));
         assertEquals(List.of("jdbc"), access.getJSONArray("protocols").toJavaList(String.class));
-        assertEquals("io.github.spannm:ucanaccess:5.4.0@uber", access.getString("maven"));
-        assertEquals("5.4.0", access.getString("latestVersion"));
-        assertEquals("ucanaccess-5.4.0-uber.jar", access.getString("jarFile"));
+        assertEquals("io.github.spannm:ucanaccess:5.5.0@uber", access.getString("maven"));
+        assertEquals("5.5.0", access.getString("latestVersion"));
+        assertEquals("ucanaccess-5.5.0-uber.jar", access.getString("jarFile"));
         assertEquals("net.ucanaccess.jdbc.UcanaccessDriver", access.getString("driverClass"));
         assertEquals("declared", access.getString("dependencyMode"));
         assertTrue(access.getBooleanValue("autoDownload"));

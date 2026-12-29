@@ -44,10 +44,10 @@
         <mqttv3.version>1.2.5</mqttv3.version>
         <!-- MQTT v5 客户端（mqttv5 协议驱动）：Eclipse Paho MQTTv5，单 jar 自包含零运行时依赖 -->
         <mqttv5.version>1.2.5</mqttv5.version>
-        <!-- netty 统一版本：jetcd 0.8.8 的 grpc-netty 1.84.0 依赖 netty 4.2.x（netty-codec-http2/netty-codec-base 4.2.16）；
+        <!-- netty 统一版本：全工程（jfxvnc 与 etcd 的 jetcd/grpc 共用）统一由 netty-bom 锁定；
              VNC（jfxvnc）原先锁定 4.1.142，两者混用会因 4.2 新类缺失在运行期 NoClassDefFoundError，
-             故全工程统一到 4.2.16.Final，jfxvnc 驱动清单同步（见 drivers.json 与 VNCExternalDriverDeclarationTest） -->
-        <netty.version>4.2.16.Final</netty.version>
+             故全工程统一到 4.2.22.Final，jfxvnc 驱动清单同步（见 drivers.json 与 VNCExternalDriverDeclarationTest） -->
+        <netty.version>4.2.22.Final</netty.version>
         <!-- 锁定 -->
         <!-- <mysql.jdbc.version>8.0.33</mysql.jdbc.version> -->
         <mysql.jdbc.version>26.10.0</mysql.jdbc.version>
@@ -59,7 +59,7 @@
         <oracle.jdbc.version>23.26.4.0.0</oracle.jdbc.version>
         <db2.jdbc.version>12.1.5.0</db2.jdbc.version>
         <postgresql.jdbc.version>42.7.15</postgresql.jdbc.version>
-<opengauss.jdbc.version>7.0.0-og</opengauss.jdbc.version>
+        <opengauss.jdbc.version>7.0.0-og</opengauss.jdbc.version>
         <kingbase.jdbc.version>9.0.1</kingbase.jdbc.version>
         <sqlserver.jdbc.version>13.6.3.jre11</sqlserver.jdbc.version>
         <!-- <druid.version>1.2.28</druid.version> -->
@@ -72,8 +72,8 @@
         <!-- 已由谁取代：curator 依赖移除（原生 ZooKeeper 改造），待清理 -->
         <!-- <curator-version>4.3.0</curator-version> -->
         <!-- <jediterm.version>3.73</jediterm.version> -->
-        <langchain4j.version>1.25.0</langchain4j.version>
-        <langchain4j-beta.version>1.25.0-beta35</langchain4j-beta.version>
+        <langchain4j.version>1.25.1</langchain4j.version>
+        <langchain4j-beta.version>1.25.1-beta35</langchain4j-beta.version>
         <jSerialComm.version>2.11.4</jSerialComm.version>
         <!-- <commons-net.version>3.13.0</commons-net.version> -->
         <nashorn.version>15.7</nashorn.version>
@@ -782,7 +782,7 @@
         </dependency>
         <!-- postgresql结束 -->
 
-<!-- opengauss开始 -->
+        <!-- opengauss开始 -->
         <dependency>
             <groupId>org.opengauss</groupId>
             <artifactId>opengauss-jdbc</artifactId>
@@ -1308,7 +1308,7 @@
                         </exclude>
                         <!-- etcd v3 协议驱动（jetcd）：按 id=etcdv3 的清单声明安装，开发态由 easyshell pom 以 compile
                              留在构建类路径，发行包由 excludes 剪掉（含 grpc/vertx/guava/protobuf-java 等传递库）。
-                             netty 已统一为 4.2.16.Final（jfxvnc 与 jetcd 共用同一套），这里补上 4.2 拆分/新增的制品。 -->
+                             netty 已统一为 4.2.22.Final（jfxvnc 与 jetcd 共用同一套），这里补上 4.2 拆分/新增的制品。 -->
                         <exclude>
                             <groupId>io.netty</groupId>
                             <artifactId>netty-codec-base</artifactId>

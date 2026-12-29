@@ -82,9 +82,9 @@ public class ShellProtocolDriverTest {
         Assert.assertNotNull(mosh);
         Assert.assertEquals("mosh", mosh.getId());
         Assert.assertEquals(List.of("mosh"), mosh.getProtocols());
-        Assert.assertEquals("4.37.0", mosh.getVersion());
+        Assert.assertEquals("4.37.1", mosh.getVersion());
         Assert.assertEquals("com.google.protobuf.ByteString", mosh.getDriverClass());
-        Assert.assertEquals(List.of("com.google.protobuf:protobuf-java:4.37.0"), mosh.getLibraries());
+        Assert.assertEquals(List.of("com.google.protobuf:protobuf-java:4.37.1"), mosh.getLibraries());
         // 开发态 protobuf 仍在构建类路径上，不能把本地能跑的连接拦下来
         Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("mosh"));
     }

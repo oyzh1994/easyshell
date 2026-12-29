@@ -255,10 +255,10 @@
 				"h2"
 			],
 			"default": true,
-			"maven": "com.h2database:h2:2.5.252",
-			"latestVersion": "2.5.252",
+			"maven": "com.h2database:h2:2.6.260",
+			"latestVersion": "2.6.260",
 			"minVersion": "2.5.0",
-			"jarFile": "h2-2.5.252.jar",
+			"jarFile": "h2-2.6.260.jar",
 			"driverClass": "org.h2.Driver",
 			"urlPatterns": [
 				"jdbc:h2:{path}"
@@ -735,9 +735,9 @@
 				"trino",
 				"presto"
 			],
-			"maven": "io.trino:trino-jdbc:435",
-			"latestVersion": "435",
-			"jarFile": "trino-jdbc-435.jar",
+			"maven": "io.trino:trino-jdbc:484",
+			"latestVersion": "484",
+			"jarFile": "trino-jdbc-484.jar",
 			"driverClass": "io.trino.jdbc.TrinoDriver",
 			"urlPatterns": [
 				"jdbc:trino://{host}:{port}/{database}"
@@ -762,9 +762,9 @@
 				"tdengine",
 				"taos"
 			],
-			"maven": "com.taosdata.jdbc:taos-jdbcdriver:3.6.0@dist",
-			"latestVersion": "3.6.0",
-			"jarFile": "taos-jdbcdriver-3.6.0-dist.jar",
+			"maven": "com.taosdata.jdbc:taos-jdbcdriver:3.10.1@dist",
+			"latestVersion": "3.10.1",
+			"jarFile": "taos-jdbcdriver-3.10.1-dist.jar",
 			"driverClass": "com.taosdata.jdbc.ws.WebSocketDriver",
 			"urlPatterns": [
 				"jdbc:TAOS-WS://{host}:{port}/{database}"
@@ -819,10 +819,10 @@
 				"accdb",
 				"msaccess"
 			],
-			"maven": "io.github.spannm:ucanaccess:5.4.0@uber",
-			"latestVersion": "5.4.0",
+			"maven": "io.github.spannm:ucanaccess:5.5.0@uber",
+			"latestVersion": "5.5.0",
 			"minVersion": "5.1.0",
-			"jarFile": "ucanaccess-5.4.0-uber.jar",
+			"jarFile": "ucanaccess-5.5.0-uber.jar",
 			"driverClass": "net.ucanaccess.jdbc.UcanaccessDriver",
 			"urlPatterns": [
 				"jdbc:ucanaccess://{path}"
@@ -1103,11 +1103,11 @@
 			"tags": [
 				"standard"
 			],
-			"version": "4.37.0",
-			"maven": "com.google.protobuf:protobuf-java:4.37.0",
+			"version": "4.37.1",
+			"maven": "com.google.protobuf:protobuf-java:4.37.1",
 			"driverClass": "com.google.protobuf.ByteString",
 			"libraries": [
-				"com.google.protobuf:protobuf-java:4.37.0"
+				"com.google.protobuf:protobuf-java:4.37.1"
 			]
 		},
 		{
@@ -1156,26 +1156,26 @@
 			"tags": [
 				"standard"
 			],
-			"version": "1.25.0",
-			"maven": "dev.langchain4j:langchain4j:1.25.0",
+			"version": "1.25.1",
+			"maven": "dev.langchain4j:langchain4j:1.25.1",
 			"driverClass": "dev.langchain4j.model.chat.ChatModel",
 			"libraries": [
-				"dev.langchain4j:langchain4j:1.25.0",
-				"dev.langchain4j:langchain4j-core:1.25.0",
-				"dev.langchain4j:langchain4j-open-ai:1.25.0",
-				"dev.langchain4j:langchain4j-anthropic:1.25.0",
-				"dev.langchain4j:langchain4j-ollama:1.25.0",
-				"dev.langchain4j:langchain4j-google-ai-gemini:1.25.0",
-				"dev.langchain4j:langchain4j-mcp:1.25.0-beta35",
-				"dev.langchain4j:langchain4j-skills:1.25.0-beta35",
-				"dev.langchain4j:langchain4j-experimental-skills-shell:1.25.0-beta35",
-				"dev.langchain4j:langchain4j-http-client:1.25.0",
-				"dev.langchain4j:langchain4j-http-client-jdk:1.25.0",
-				"dev.langchain4j:langchain4j-reactive-streaming:1.25.0-beta35",
+				"dev.langchain4j:langchain4j:1.25.1",
+				"dev.langchain4j:langchain4j-core:1.25.1",
+				"dev.langchain4j:langchain4j-open-ai:1.25.1",
+				"dev.langchain4j:langchain4j-anthropic:1.25.1",
+				"dev.langchain4j:langchain4j-ollama:1.25.1",
+				"dev.langchain4j:langchain4j-google-ai-gemini:1.25.1",
+				"dev.langchain4j:langchain4j-mcp:1.25.1-beta35",
+				"dev.langchain4j:langchain4j-skills:1.25.1-beta35",
+				"dev.langchain4j:langchain4j-experimental-skills-shell:1.25.1-beta35",
+				"dev.langchain4j:langchain4j-http-client:1.25.1",
+				"dev.langchain4j:langchain4j-http-client-jdk:1.25.1",
+				"dev.langchain4j:langchain4j-reactive-streaming:1.25.1-beta35",
 				"com.knuddels:jtokkit:1.1.0",
-				"org.apache.opennlp:opennlp-tools:2.5.12",
-				"org.commonmark:commonmark:0.28.0",
-				"org.commonmark:commonmark-ext-yaml-front-matter:0.28.0",
+				"org.apache.opennlp:opennlp-tools:2.5.13",
+				"org.commonmark:commonmark:0.32.0",
+				"org.commonmark:commonmark-ext-yaml-front-matter:0.32.0",
 				"io.smallrye.reactive:mutiny-zero:1.3.1"
 			]
 		},
@@ -1224,11 +1224,11 @@
 			"tags": [
 				"standard"
 			],
-			"version": "3.5.4",
-			"maven": "com.google.zxing:core:3.5.4",
+			"version": "3.6.0",
+			"maven": "com.google.zxing:core:3.6.0",
 			"driverClass": "com.google.zxing.MultiFormatWriter",
 			"libraries": [
-				"com.google.zxing:core:3.5.4"
+				"com.google.zxing:core:3.6.0"
 			]
 		},
 		{
@@ -1246,17 +1246,17 @@
 			"libraries": [
 				"org.jfxvnc:jfxvnc-net:2.0.0-rc10",
 				"org.jfxvnc:jfxvnc-ui:2.0.0-rc10",
-				"io.netty:netty-common:4.2.16.Final",
-				"io.netty:netty-buffer:4.2.16.Final",
-				"io.netty:netty-transport:4.2.16.Final",
-				"io.netty:netty-resolver:4.2.16.Final",
-				"io.netty:netty-handler:4.2.16.Final",
-				"io.netty:netty-transport-native-unix-common:4.2.16.Final",
-				"io.netty:netty-codec-base:4.2.16.Final",
-				"io.netty:netty-codec-compression:4.2.16.Final",
-				"io.netty:netty-codec-socks:4.2.16.Final",
-				"io.netty:netty-codec-http:4.2.16.Final",
-				"io.netty:netty-handler-proxy:4.2.16.Final"
+				"io.netty:netty-common:4.2.22.Final",
+				"io.netty:netty-buffer:4.2.22.Final",
+				"io.netty:netty-transport:4.2.22.Final",
+				"io.netty:netty-resolver:4.2.22.Final",
+				"io.netty:netty-handler:4.2.22.Final",
+				"io.netty:netty-transport-native-unix-common:4.2.22.Final",
+				"io.netty:netty-codec-base:4.2.22.Final",
+				"io.netty:netty-codec-compression:4.2.22.Final",
+				"io.netty:netty-codec-socks:4.2.22.Final",
+				"io.netty:netty-codec-http:4.2.22.Final",
+				"io.netty:netty-handler-proxy:4.2.22.Final"
 			]
 		},
 		{
@@ -1289,24 +1289,24 @@
 				"io.grpc:grpc-util:1.84.0",
 				"io.perfmark:perfmark-api:0.27.0",
 				"com.google.api.grpc:proto-google-common-protos:2.64.1",
-				"com.google.protobuf:protobuf-java:4.37.0",
+				"com.google.protobuf:protobuf-java:4.37.1",
 				"com.google.guava:guava:33.7.2-jre",
 				"dev.failsafe:failsafe:3.3.2",
-				"io.netty:netty-common:4.2.16.Final",
-				"io.netty:netty-buffer:4.2.16.Final",
-				"io.netty:netty-transport:4.2.16.Final",
-				"io.netty:netty-resolver:4.2.16.Final",
-				"io.netty:netty-handler:4.2.16.Final",
-				"io.netty:netty-transport-native-unix-common:4.2.16.Final",
-				"io.netty:netty-codec-base:4.2.16.Final",
-				"io.netty:netty-codec-compression:4.2.16.Final",
-				"io.netty:netty-codec-dns:4.2.16.Final",
-				"io.netty:netty-codec-socks:4.2.16.Final",
-				"io.netty:netty-codec-http:4.2.16.Final",
-				"io.netty:netty-codec-http2:4.2.16.Final",
-				"io.netty:netty-resolver-dns:4.2.16.Final",
-				"io.netty:netty-handler-proxy:4.2.16.Final",
-				"io.netty:netty-tcnative-classes:2.0.78.Final"
+				"io.netty:netty-common:4.2.22.Final",
+				"io.netty:netty-buffer:4.2.22.Final",
+				"io.netty:netty-transport:4.2.22.Final",
+				"io.netty:netty-resolver:4.2.22.Final",
+				"io.netty:netty-handler:4.2.22.Final",
+				"io.netty:netty-transport-native-unix-common:4.2.22.Final",
+				"io.netty:netty-codec-base:4.2.22.Final",
+				"io.netty:netty-codec-compression:4.2.22.Final",
+				"io.netty:netty-codec-dns:4.2.22.Final",
+				"io.netty:netty-codec-socks:4.2.22.Final",
+				"io.netty:netty-codec-http:4.2.22.Final",
+				"io.netty:netty-codec-http2:4.2.22.Final",
+				"io.netty:netty-resolver-dns:4.2.22.Final",
+				"io.netty:netty-handler-proxy:4.2.22.Final",
+				"io.netty:netty-tcnative-classes:2.0.86.Final"
 			]
 		},
 		{

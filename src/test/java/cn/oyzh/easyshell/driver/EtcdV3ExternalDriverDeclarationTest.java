@@ -15,7 +15,7 @@ import java.util.List;
  *
  * <p>etcdv3 协议的官方 Java 客户端 jetcd 及其中间件已从发行包剪掉，按 id=etcdv3 的协议驱动在首次
  * 连接时按需安装。这里钉住：清单声明完整（版本、坐标、入口类）、libraries 显式列全且与
- * 全工程统一的 netty 4.2.16 一致、开发态构建类路径能加载锚点类、入口校验能解析到声明、
+ * 全工程统一的 netty 4.2.22 一致、开发态构建类路径能加载锚点类、入口校验能解析到声明、
  * 以及驱动目录为空时不得放行连接。</p>
  *
  * @author oyzh
@@ -41,7 +41,7 @@ public class EtcdV3ExternalDriverDeclarationTest {
     /**
      * netty 版本，与 jfxvnc 统一由 pom 的 netty-bom 锁定。
      */
-    private static final String NETTY_VERSION = "4.2.16.Final";
+    private static final String NETTY_VERSION = "4.2.22.Final";
 
     /**
      * id=etcdv3 的声明必须存在，协议标识为自身，坐标与入口类指向 jetcd 官方客户端。
@@ -91,11 +91,11 @@ public class EtcdV3ExternalDriverDeclarationTest {
             Assert.assertTrue("missing netty library: " + artifact,
                     libs.contains("io.netty:" + artifact + ":" + NETTY_VERSION));
         }
-        Assert.assertTrue(libs.contains("io.netty:netty-tcnative-classes:2.0.78.Final"));
+        Assert.assertTrue(libs.contains("io.netty:netty-tcnative-classes:2.0.86.Final"));
         // 其余传递依赖
         Assert.assertTrue(libs.contains("io.perfmark:perfmark-api:0.27.0"));
         Assert.assertTrue(libs.contains("com.google.api.grpc:proto-google-common-protos:2.64.1"));
-        Assert.assertTrue(libs.contains("com.google.protobuf:protobuf-java:4.37.0"));
+        Assert.assertTrue(libs.contains("com.google.protobuf:protobuf-java:4.37.1"));
         Assert.assertTrue(libs.contains("com.google.guava:guava:33.7.2-jre"));
         Assert.assertTrue(libs.contains("dev.failsafe:failsafe:3.3.2"));
         // 共享/内置库不随 etcdv3 驱动安装

@@ -124,7 +124,7 @@ public class ShellJdbcDriverCoreTest {
         JdbcDriver h2 = JdbcDriverRegistry.findById(drivers, "h2-2.5-or-later");
         assertNotNull(h2);
         assertEquals("H2 2.5 or later", h2.getName());
-        assertEquals("2.5.252", h2.getLatestVersion());
+        assertEquals("2.6.260", h2.getLatestVersion());
         assertEquals("2.5.0", h2.getMinVersion());
         JdbcDriver h2Legacy2 = JdbcDriverRegistry.findById(drivers, "h2-2-to-2.4");
         assertNotNull(h2Legacy2);

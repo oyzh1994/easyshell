@@ -121,8 +121,8 @@ easyshell  cn.oyzh.easyshell.driver
 
 当前清单推荐版本：mongodb-driver-sync 4.11.5、jedis 8.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
 smbj 0.15.0、minio 9.0.4（含 okhttp-jvm 5.5.1 / okio-jvm 3.18.1）、sardine 5.13、commons-net 3.13.0、
-protobuf-java 4.37.0（mosh，绑定 base-mosh 的编译版本）、jetcd-core 0.8.8（etcdv3，官方 Java 客户端，Maven 中央仓库最新稳定版）。
-netty 类库（jfxvnc 与 etcdv3 共用）全工程统一由 pom 的 `netty-bom` 锁定为 4.2.16.Final。
+protobuf-java 4.37.1（mosh，绑定 base-mosh 的编译版本）、jetcd-core 0.8.8（etcdv3，官方 Java 客户端，Maven 中央仓库最新稳定版）。
+netty 类库（jfxvnc 与 etcdv3 共用）全工程统一由 pom 的 `netty-bom` 锁定为 4.2.22.Final。
 允许并存的第二版本（`versions`）：mongodb 4.7.2 / 5.17.0、jedis 5.2.0、jSerialComm 2.11.0、
 smbj 0.14.0、sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3、http 与 mosh 只声明一个版本。
 
@@ -433,14 +433,14 @@ JDBC 连接的新增/编辑页有「驱动」tab（`ShellDriverProviderPane`）�
 | `com.google.protobuf:protobuf-java` | mosh |
 | `org.mongodb:mongodb-driver-sync`、`mongodb-driver-core`、`bson`、`bson-record-codec` | mongodb |
 | `io.etcd:jetcd-core`/`api`/`common`/`grpc`、`io.grpc:*`（8 个）、`io.vertx:vertx-core`/`vertx-grpc`、`io.perfmark:perfmark-api`、`com.google.api.grpc:proto-google-common-protos`、`dev.failsafe:failsafe` | etcdv3 |
-| `io.netty:*`（统一 4.2.16.Final：codec-base/codec-compression/codec-dns/codec-http2/resolver-dns/tcnative-classes 等） | jfxvnc（VNC 外置运行库）、etcdv3 |
+| `io.netty:*`（统一 4.2.22.Final：codec-base/codec-compression/codec-dns/codec-http2/resolver-dns/tcnative-classes 等） | jfxvnc（VNC 外置运行库）、etcdv3 |
 
 传递依赖只会排除「发行包里没有其他使用者」的那些：gson（tm4java）、kotlin-stdlib（fx-tty/pty4j）、
 jackson（langchain4j/curator）、error_prone_annotations、httpclient/httpcore/commons-logging
 （Gist 同步）仍随包。另外把 PostgreSQL 驱动的传递注解库 checker-qual 一并剪掉（provided，运行期用不到）。
 
 mosh 这条是「代码留包、依赖外置」：`base-mosh` 的实现类与 `ShellMosh*` 随包发布，只有
-`protobuf-java:4.37.0`（约 1.76 MiB）由驱动目录提供。清单的 `driverClass` 必须写
+`protobuf-java:4.37.1`（约 1.76 MiB）由驱动目录提供。清单的 `driverClass` 必须写
 `com.google.protobuf.ByteString` 而不是 `org.mosh4j.*`——否则守卫看到实现代码本来就在包里，
 会把类库误判为可用，永远不引导安装。BC 虽然也被 mosh 的 `SspCipher` 使用，但
 `EasyShellApp`、`base-ssh`、jsch、fx-rdp、POI 都依赖它，不能随 mosh 一起外置。
@@ -566,16 +566,16 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
 etcdv3 协议首版用 JDK `HttpClient` 直连 grpc-gateway（HTTP/JSON），后改为与 ZK/Redis/Mongo 一致的
 外置协议驱动：清单 `protocols` 段新增 `id=etcdv3`（`io.etcd:jetcd-core:{version}`，`0.8.8`，`dependencyMode=pom`，
 `driverClass=io.etcd.jetcd.Client`），`libraries` 显式列全 34 个运行期制品（jetcd 4、grpc 8、vertx 2、
-netty 15、protobuf-java 4.37.0、guava 33.7.2-jre、failsafe 3.3.2、perfmark-api、proto-google-common-protos），
+netty 15、protobuf-java 4.37.1、guava 33.7.2-jre、failsafe 3.3.2、perfmark-api、proto-google-common-protos），
 共享的 slf4j-api 保持内置不随驱动安装。pom 中 `jetcd-core` 以 compile 留在构建类路径，上述制品全部写入
 `spring-boot-maven-plugin` 的 `<excludes>`（实测 `mvn -o package` 后 `BOOT-INF/lib` 无 jetcd/grpc/vertx/netty/guava/protobuf-java）。
 
 **netty 版本冲突**：jetcd 0.8.8 的 grpc-netty 1.84.0 依赖 netty 4.2.x（`netty-codec-base`/`netty-codec-http2` 4.2.16），
 jfxvnc/fx-vnc 原先带 netty 4.1.142（fx-vnc 注释「netty 4.2 与 jfxvnc 二进制不兼容」）。直接混用运行 jetcd 报
-`ClassNotFoundException: io.netty.util.LeakPresenceDetector`。解决：pom 增加 `<netty.version>4.2.16.Final</netty.version>`，
-`<dependencyManagement>` import `io.netty:netty-bom`，jfxvnc 与 jetcd 共用同一套 netty 4.2.16；
+`ClassNotFoundException: io.netty.util.LeakPresenceDetector`。解决：pom 增加 `<netty.version>4.2.22.Final</netty.version>`，
+`<dependencyManagement>` import `io.netty:netty-bom`，jfxvnc 与 jetcd 共用同一套 netty 4.2.22；
 清单里 `jfxvnc` 的 netty 从 10 个 4.1 制品改为 11 个 4.2 制品（去掉 netty-codec，新增 codec-base/codec-compression），
-`etcdv3` 列出 15 个 4.2 制品 + `netty-tcnative-classes:2.0.78.Final`。实测真实 VNC 容器 `VncProtocolLiveTest` 在 4.2.16 下握手/渲染通过。
+`etcdv3` 列出 15 个 4.2 制品 + `netty-tcnative-classes:2.0.86.Final`。实测真实 VNC 容器 `VncProtocolLiveTest` 在 4.2.16 下握手/渲染通过。
 
 **门控与形态**：EasyShell 对外统一连接类型 `Etcd`（`ShellPrototype.ETCD = "Etcd"`），通过 extras 的 `etcdProtocolVersion` 区分 v3/v2。v3 子版本实现代码（`ShellEtcdV3Client`）随应用发布（与 mosh 相同），只有 jetcd 及中间件类库外置；统一连接类型经 `protocolOf` 归一到 `etcdv3` 命中声明，连接前守卫在 v3 子版本走 `ShellEventUtil.connectionOpened → ShellProtocolDriverGuard.verifyBeforeConnect("etcdv3", ...)` 与新增/编辑表单「测试连接」前置门控，严格模式（`-Deasyshell.driver.strict=true`）下未装驱动直接拦截并打开安装页。v2 子版本由内置 `base-etcd`（JDK `HttpClient`）实现，不声明也不依赖外置驱动，连接前守卫与测试连接都跳过驱动门控。
 
@@ -602,7 +602,7 @@ jfxvnc/fx-vnc 原先带 netty 4.1.142（fx-vnc 注释「netty 4.2 与 jfxvnc 二
   `EtcdV3ExternalDriverDeclarationTest`（5 项）锁定 etcdv3 外置驱动：清单 id/版本 0.8.8/坐标/入口类/`dependencyMode=pom`、
   `libraries` 显式完整（jetcd 4 + grpc 8 + vertx 2 + netty 4.2.16 15 + tcnative/guava/protobuf/failsafe 等，无重复无占位符、不含 slf4j）、
   锚点类 `io.etcd.jetcd.Client` 在构建类路径、统一 `Etcd` 连接类型归一命中声明、空驱动目录 + 严格模式不放行；
-  `VNCExternalDriverDeclarationTest`（6 项）的 netty 断言同步到 4.2.16.Final 与 4.2 拆分后的 codec-base/codec-compression；
+  `VNCExternalDriverDeclarationTest`（6 项）的 netty 断言同步到 4.2.22.Final 与 4.2 拆分后的 codec-base/codec-compression；
   `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品在构建类路径上可见
   （直接声明的不得写 `provided`，靠 base 模块传递的按 `driverClass` 实际加载判断），
   且主制品与全部 `libraries` 都必须出现在 `excludes` 里；

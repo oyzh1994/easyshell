@@ -50,8 +50,8 @@ public class PTYAndQRDriverDeclarationTest {
         Assert.assertEquals("zxing", driver.getId());
         Assert.assertEquals(List.of("zxing"), driver.getProtocols());
         Assert.assertNotNull("zxing driver must declare a version", driver.getVersion());
-        Assert.assertEquals("com.google.zxing:core:3.5.4", driver.getMaven());
-        Assert.assertTrue(driver.getLibraries().contains("com.google.zxing:core:3.5.4"));
+        Assert.assertEquals("com.google.zxing:core:3.6.0", driver.getMaven());
+        Assert.assertTrue(driver.getLibraries().contains("com.google.zxing:core:3.6.0"));
     }
 
     /**
