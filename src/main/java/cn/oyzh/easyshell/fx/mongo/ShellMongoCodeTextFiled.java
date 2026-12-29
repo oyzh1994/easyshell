@@ -29,7 +29,7 @@ public class ShellMongoCodeTextFiled extends LongTextFiled {
 
     @Override
     public void formatValue() {
-        this.setText(format(super.value()));
+        this.text(format(super.value()));
     }
 
     /**
