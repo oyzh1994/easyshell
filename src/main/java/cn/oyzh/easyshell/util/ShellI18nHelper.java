@@ -5776,6 +5776,15 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取「一键安装」文案
+     *
+     * @return 结果字符串
+     */
+    public static String driverOneClickInstall() {
+        return text("shell.driver.oneClickInstall");
+    }
+
+    /**
      * 获取driverImport
      *
      * @return 结果字符串
@@ -6053,6 +6062,18 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取批量一键安装进度文案
+     *
+     * @param name  当前安装的驱动名称
+     * @param index 当前序号（从 1 开始）
+     * @param total 总数
+     * @return 结果字符串
+     */
+    public static String driverInstallProgress(Object name, Object index, Object total) {
+        return text("shell.driver.installProgress", name, index, total);
+    }
+
+    /**
      * 获取已安装版本列名
      *
      * @return 结果字符串
@@ -6113,6 +6134,15 @@ public class ShellI18nHelper {
      */
     public static String driverInstalled() {
         return text("shell.driver.installed");
+    }
+
+    /**
+     * 获取全部驱动数量文案
+     *
+     * @return 结果字符串
+     */
+    public static String driverTotal() {
+        return text("shell.driver.total");
     }
 
     /**

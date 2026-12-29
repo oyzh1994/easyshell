@@ -100,11 +100,15 @@ public class ShellDriverItemTest {
         ShellDriverItem missing = ShellDriverItem.of(redis, null, List.of(), "remote");
         Assert.assertTrue(missing.isInstallable());
         Assert.assertFalse(missing.isProtocolUpgrade());
-        // 已装且版本一致：无需升级
+        Assert.assertTrue(missing.isPendingInstall());
+        // 已装且版本一致：无需升级，也不在一键安装范围
         ShellDriverItem current = ShellDriverItem.of(redis, null,
                 List.of(redis.getVersion()), "remote");
         Assert.assertFalse(current.isUpgrade());
         Assert.assertFalse(current.isProtocolUpgrade());
+        Assert.assertFalse(current.isPendingInstall());
+        // 已装旧版：一键升级与一键安装都可将其补齐到清单版本
+        Assert.assertTrue(outdated.isPendingInstall());
 
         // JDBC 驱动即使版本不一致且可下载，也不纳入外置协议批量一键升级
         JdbcDriver jdbc = new JdbcDriver();
@@ -120,11 +124,22 @@ public class ShellDriverItemTest {
         ShellDriverItem jdbcUpgrade = ShellDriverItem.of(jdbc);
         Assert.assertTrue(jdbcUpgrade.isUpgrade());
         Assert.assertFalse(jdbcUpgrade.isProtocolUpgrade());
+        // 可自动下载但尚未装到要求版本的 JDBC 驱动纳入一键安装
+        Assert.assertTrue(jdbcUpgrade.isPendingInstall());
         // 不能再从仓库下载（本地/自定义外置驱动）→ 仍是需升级，但不在一键升级范围
         jdbc.setAutoDownload(false);
         ShellDriverItem local = ShellDriverItem.of(jdbc);
         Assert.assertTrue(local.isUpgrade());
         Assert.assertFalse(local.isProtocolUpgrade());
+        Assert.assertFalse(local.isPendingInstall());
+        // 未安装且可自动下载的 JDBC 驱动纳入一键安装
+        JdbcDriver missingJdbc = new JdbcDriver();
+        missingJdbc.setId("sqlite-missing");
+        missingJdbc.setType("SQLite");
+        missingJdbc.setLatestVersion("3.49.1");
+        missingJdbc.setMaven("org.xerial:sqlite-jdbc:3.49.1");
+        missingJdbc.setAutoDownload(true);
+        Assert.assertTrue(ShellDriverItem.of(missingJdbc).isPendingInstall());
     }
 
     /**

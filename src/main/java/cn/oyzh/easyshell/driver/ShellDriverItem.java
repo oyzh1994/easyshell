@@ -903,6 +903,19 @@ public class ShellDriverItem {
     }
 
     /**
+     * 是否属于顶部「一键安装」处理范围。
+     *
+     * <p>一键安装把所有尚未处于已安装状态（未安装、需升级、失效）且能从仓库下载的驱动
+     * 补齐到清单要求的版本；已安装一致的跳过，本地导入等不能自动下载的也跳过。</p>
+     *
+     * @return 属于一键安装范围返回 true
+     */
+    public boolean isPendingInstall() {
+        return !this.isInstalled() && this.isInstallable()
+                && StringUtil.isNotBlank(this.required);
+    }
+
+    /**
      * 操作列安装按钮的文案：未安装是「安装」，版本不一致是「升级」。
      *
      * @return 动作文案

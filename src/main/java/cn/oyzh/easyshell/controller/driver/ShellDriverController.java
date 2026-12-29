@@ -8,6 +8,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverInstallFlow;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
@@ -54,7 +55,8 @@ import java.util.function.Consumer;
  * <p>列表列出清单里的全部驱动（不是只列已安装的），每行给出已安装的全部版本、
  * 清单要求的版本与当前默认版本，状态直接落在已安装 / 未安装 / 需升级三档上。行内动作：
  * 安装或升级（装清单声明的那个版本）、列表（看已安装版本，在那里打开 / 验证 / 移除）。
- * 顶部工具栏提供「一键升级」，批量升级当前已安装且需要升级的外置协议驱动；JDBC 驱动
+ * 顶部工具栏提供「一键安装」与「一键升级」：「一键安装」批量安装当前未安装、需升级或失效
+ * 且能从仓库下载的驱动；「一键升级」批量升级当前已安装且需要升级的外置协议驱动，JDBC 驱动
  * 允许按服务端版本自行选择，不纳入批量升级。</p>
  *
  * @author oyzh
@@ -101,6 +103,9 @@ public class ShellDriverController extends StageController {
     private FXButton installButton;
 
     @FXML
+    private FXButton quickInstallButton;
+
+    @FXML
     private FXButton quickUpgradeButton;
 
     @FXML
@@ -114,6 +119,9 @@ public class ShellDriverController extends StageController {
 
     @FXML
     private FXProgressBar upgradeProgressBar;
+
+    @FXML
+    private FXLabel totalCountLabel;
 
     @FXML
     private FXLabel installedCountLabel;
@@ -131,7 +139,7 @@ public class ShellDriverController extends StageController {
     private long occupiedSizeGeneration;
 
     /**
-     * 是否正在执行批量一键升级。
+     * 是否正在执行批量一键安装或一键升级。
      */
     private boolean batchUpgrading;
 
@@ -274,6 +282,7 @@ public class ShellDriverController extends StageController {
         ShellDriverActionTableColumn.setInstallAction(this::installItem);
         ShellDriverActionTableColumn.setListAction(this::openVersionList);
         this.installButton.setDisable(false);
+        this.quickInstallButton.setDisable(true);
         this.quickUpgradeButton.setDisable(true);
         if (this.upgradeProgressCard != null) {
             this.upgradeProgressCard.setVisible(false);
@@ -299,14 +308,29 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 更新Overview：只统计已安装且版本一致的驱动，并刷新一键升级按钮状态。
+     * 更新Overview：显示全部驱动与已安装驱动数量，并刷新批量操作按钮状态。
      */
     private void updateOverview() {
+        if (this.totalCountLabel != null) {
+            this.totalCountLabel.text(String.valueOf(this.allItems.size()));
+        }
         if (this.installedCountLabel != null) {
             long installed = this.allItems.stream().filter(ShellDriverItem::isInstalled).count();
             this.installedCountLabel.text(String.valueOf(installed));
         }
+        this.updateQuickInstallButton();
         this.updateQuickUpgradeButton();
+    }
+
+    /**
+     * 刷新顶部一键安装按钮：没有可自动安装的驱动或正在批量处理时禁用。
+     */
+    private void updateQuickInstallButton() {
+        if (this.quickInstallButton == null) {
+            return;
+        }
+        boolean available = this.allItems.stream().anyMatch(ShellDriverItem::isPendingInstall);
+        this.quickInstallButton.setDisable(this.batchUpgrading || !available);
     }
 
     /**
@@ -412,6 +436,28 @@ public class ShellDriverController extends StageController {
     }
 
     /**
+     * 顶部「一键安装」：批量安装当前未安装、需升级或失效且能从仓库下载的驱动。
+     *
+     * <p>JDBC 驱动安装清单声明版本，协议驱动走与安装页相同的公共收尾流程；逐个顺序下载，
+     * 避免多个协议同时写入共享类库池。安装期间禁用列表与工具栏按钮，完成后刷新列表；
+     * 有协议驱动换了实际生效的 jar 时统一提示一次重启。</p>
+     */
+    @FXML
+    private void quickInstallAll() {
+        if (this.batchUpgrading) {
+            return;
+        }
+        List<ShellDriverItem> targets = this.allItems.stream()
+                .filter(ShellDriverItem::isPendingInstall)
+                .toList();
+        if (targets.isEmpty()) {
+            this.updateQuickInstallButton();
+            return;
+        }
+        this.runBatch(true, targets);
+    }
+
+    /**
      * 顶部「一键升级」：批量升级当前已安装且需要升级的外置协议驱动。
      *
      * <p>只处理后端为外置协议的驱动（{@link ShellDriverItem#isProtocolUpgrade()}），
@@ -434,23 +480,32 @@ public class ShellDriverController extends StageController {
             this.updateQuickUpgradeButton();
             return;
         }
+        this.runBatch(false, targets);
+    }
+
+    /**
+     * 执行批量一键安装 / 一键升级。
+     *
+     * @param installing 是否一键安装；false 表示一键升级
+     * @param targets    待处理的驱动行
+     */
+    private void runBatch(boolean installing, List<ShellDriverItem> targets) {
         int total = targets.size();
         this.setBatchUpgrading(true);
         if (this.upgradeProgressBar != null) {
             this.upgradeProgressBar.progress(0);
         }
         if (this.upgradeProgressLabel != null) {
-            this.upgradeProgressLabel.text(ShellI18nHelper.driverUpgradeProgress(
-                    targets.getFirst().getName(), 1, total));
+            this.upgradeProgressLabel.text(
+                    progressText(installing, targets.getFirst().getName(), 1, total));
         }
         ThreadUtil.start(() -> {
             List<String> failures = new ArrayList<>();
             boolean switched = false;
             for (int i = 0; i < total; i++) {
                 ShellDriverItem item = targets.get(i);
-                DriverPackage protocol = item.getDriverPackage();
                 String version = item.getRequired();
-                String protocolName = item.getName();
+                String name = item.getName();
                 int position = i + 1;
                 int index = i;
                 FXUtil.runLater(() -> {
@@ -458,31 +513,41 @@ public class ShellDriverController extends StageController {
                         this.upgradeProgressBar.progress((double) index / total);
                     }
                     if (this.upgradeProgressLabel != null) {
-                        this.upgradeProgressLabel.text(ShellI18nHelper.driverUpgradeProgress(
-                                protocolName, position, total));
+                        this.upgradeProgressLabel.text(
+                                progressText(installing, name, position, total));
                     }
                 });
                 try {
-                    ShellProtocolDriverInstallFlow.Result result =
-                            ShellProtocolDriverInstallFlow.install(protocol, version, text -> {
-                                double fraction = parseProgress(text);
-                                double overall = Math.min(1.0, (index + fraction) / total);
-                                FXUtil.runLater(() -> {
-                                    if (this.upgradeProgressBar != null) {
-                                        this.upgradeProgressBar.progress(overall);
-                                    }
-                                    if (this.upgradeProgressLabel != null) {
-                                        String suffix = StringUtil.isBlank(text) ? "" : "  " + text;
-                                        this.upgradeProgressLabel.text(
-                                                ShellI18nHelper.driverUpgradeProgress(
-                                                        protocolName, position, total) + suffix);
-                                    }
-                                });
-                            });
-                    switched = switched || result.switched();
+                    Consumer<String> progress = text -> {
+                        double fraction = parseProgress(text);
+                        double overall = Math.min(1.0, (index + fraction) / total);
+                        FXUtil.runLater(() -> {
+                            if (this.upgradeProgressBar != null) {
+                                this.upgradeProgressBar.progress(overall);
+                            }
+                            if (this.upgradeProgressLabel != null) {
+                                String suffix = StringUtil.isBlank(text) ? "" : "  " + text;
+                                this.upgradeProgressLabel.text(
+                                        progressText(installing, name, position, total) + suffix);
+                            }
+                        });
+                    };
+                    if (item.isProtocol()) {
+                        ShellProtocolDriverInstallFlow.Result result =
+                                ShellProtocolDriverInstallFlow.install(
+                                        item.getDriverPackage(), version, progress);
+                        switched = switched || result.switched();
+                    } else {
+                        JdbcDriver driver = item.getDriver();
+                        this.driverManager.install(driver, version, progress);
+                        ShellDriverInstallController.applyUpgradeDefault(
+                                ShellJdbcDriverDefaults.driversDir(), driver, version,
+                                item.isUpgrade() || item.isInvalid());
+                    }
                 } catch (Exception ex) {
-                    JulLog.warn("quick upgrade protocol driver failed: " + item.getId(), ex);
-                    failures.add(protocolName + ": " + message(ex));
+                    JulLog.warn((installing ? "batch install driver failed: "
+                            : "quick upgrade protocol driver failed: ") + item.getId(), ex);
+                    failures.add(name + ": " + message(ex));
                 }
             }
             boolean needRestart = switched;
@@ -506,12 +571,29 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 切换批量一键升级期间的界面状态。
+     * 批量进度文案：按当前是一键安装还是一键升级选择对应文案。
      *
-     * <p>升级期间禁用表格、过滤控件（搜索框与两个下拉）、导入、刷新、安装、一键升级按钮，
-     * 并显示进度卡片，避免下载过程中用户改筛选条件、重复触发或误操作；结束后恢复。</p>
+     * @param installing 是否一键安装
+     * @param name       驱动名称
+     * @param position   当前序号（从 1 开始）
+     * @param total      总数
+     * @return 进度文案
+     */
+    private static String progressText(boolean installing, String name,
+                                       int position, int total) {
+        return installing
+                ? ShellI18nHelper.driverInstallProgress(name, position, total)
+                : ShellI18nHelper.driverUpgradeProgress(name, position, total);
+    }
+
+    /**
+     * 切换批量一键安装 / 一键升级期间的界面状态。
      *
-     * @param upgrading 是否正在批量升级
+     * <p>处理期间禁用表格、过滤控件（搜索框与三个下拉）、导入、刷新、安装、一键安装、
+     * 一键升级按钮，并显示进度卡片，避免下载过程中用户改筛选条件、重复触发或误操作；
+     * 结束后恢复。</p>
+     *
+     * @param upgrading 是否正在批量处理
      */
     private void setBatchUpgrading(boolean upgrading) {
         this.batchUpgrading = upgrading;
@@ -538,6 +620,13 @@ public class ShellDriverController extends StageController {
         }
         if (this.driverTable != null) {
             this.driverTable.setDisable(upgrading);
+        }
+        if (this.quickInstallButton != null) {
+            if (upgrading) {
+                this.quickInstallButton.setDisable(true);
+            } else {
+                this.updateQuickInstallButton();
+            }
         }
         if (this.quickUpgradeButton != null) {
             if (upgrading) {

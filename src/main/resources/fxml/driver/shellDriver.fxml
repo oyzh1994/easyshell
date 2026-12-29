@@ -38,6 +38,10 @@
                 <FXLabel text="%shell.driver.title" styleClass="driver-title"/>
                 <FXLabel text="%shell.driver.subtitle" styleClass="driver-subtitle"/>
             </FXVBox>
+            <FXVBox styleClass="driver-stat" alignment="CENTER_LEFT" spacing="1">
+                <FXLabel fx:id="totalCountLabel" text="--" styleClass="driver-stat-value"/>
+                <FXLabel text="%shell.driver.total" styleClass="driver-stat-label"/>
+            </FXVBox>
             <FXVBox styleClass="driver-stat,driver-stat-accent" alignment="CENTER_LEFT" spacing="1">
                 <FXLabel fx:id="installedCountLabel" text="--" styleClass="driver-stat-value"/>
                 <FXLabel text="%shell.driver.installed" styleClass="driver-stat-label"/>
@@ -47,19 +51,19 @@
                 <FXLabel text="%shell.driver.occupiedSpace" styleClass="driver-stat-label"/>
             </FXVBox>
         </FXHBox>
-        <FXHBox styleClass="driver-toolbar" alignment="CENTER_LEFT" spacing="9">
+        <FXHBox styleClass="driver-toolbar" alignment="CENTER_LEFT" spacing="8">
             <ClearableTextField fx:id="searchField" focusTraversable="false"
-                                realHeight="32" prefWidth="250"
+                                realHeight="32" prefWidth="240"
                                 styleClass="driver-search"
                                 tipText="%shell.driver.searchTip"/>
             <ShellDriverTypeFilterComboBox fx:id="typeFilter" initIndex="0"
-                                           realHeight="32" prefWidth="126"
+                                           realHeight="32" prefWidth="120"
                                            styleClass="driver-filter"/>
             <ShellDriverStatusFilterComboBox fx:id="statusFilter" initIndex="0"
-                                             realHeight="32" prefWidth="126"
+                                             realHeight="32" prefWidth="120"
                                              styleClass="driver-filter"/>
             <ShellDriverTagFilterComboBox fx:id="tagFilter" initIndex="0"
-                                          realHeight="32" prefWidth="126"
+                                          realHeight="32" prefWidth="120"
                                           styleClass="driver-filter"/>
             <FXPane HBox.hgrow="ALWAYS"/>
             <FXButton fx:id="importButton" text="%shell.driver.import" onAction="#importJar" styleClass="driver-button">
@@ -80,6 +84,13 @@
                     <RefreshSVGGlyph/>
                 </graphic>
             </FXButton>
+            <FXButton fx:id="quickInstallButton" text="%shell.driver.oneClickInstall"
+                      onAction="#quickInstallAll" tipText="%shell.driver.oneClickInstall"
+                      disable="true" styleClass="driver-button">
+                <graphic>
+                    <InstallSVGGlyph/>
+                </graphic>
+            </FXButton>
             <FXButton fx:id="quickUpgradeButton" text="%shell.driver.oneClickUpgrade"
                       onAction="#quickUpgradeAll" tipText="%shell.driver.oneClickUpgrade"
                       disable="true" styleClass="driver-button">
@@ -88,7 +99,7 @@
                 </graphic>
             </FXButton>
         </FXHBox>
-        <!-- 批量一键升级时显示：进度文案 + 进度条（默认不占位），同时禁用表格、工具栏与过滤控件 -->
+        <!-- 批量一键安装/升级时显示：进度文案 + 进度条（默认不占位），同时禁用表格、工具栏与过滤控件 -->
         <FXVBox fx:id="upgradeProgressCard" visible="false" managed="false" spacing="7"
                 styleClass="driver-progress-card,driver-upgrade-progress">
             <FXLabel fx:id="upgradeProgressLabel" minWidth="0" maxWidth="Infinity"
@@ -104,7 +115,7 @@
              不能截断；已安装版本一列要逗号拼多个版本
              （如 5.17.0, 4.11.5, 4.7.2），给它留足宽度。服务端范围不在这一页显示，
              由版本列表页逐版本给出；驱动类只参与搜索。操作列 170 放得下「安装/升级」
-             与「列表」两个按钮；批量「一键升级」在顶部工具栏。 -->
+             与「列表」两个按钮；批量「一键安装」「一键升级」在顶部工具栏。 -->
         <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320" flexWidth="100% - 44">
             <columnResizePolicy>
                 <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>

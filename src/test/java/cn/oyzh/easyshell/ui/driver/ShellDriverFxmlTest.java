@@ -194,7 +194,10 @@ public class ShellDriverFxmlTest {
                 Field installButton = ShellDriverController.class.getDeclaredField("installButton");
                 installButton.setAccessible(true);
                 assertNotNull(installButton.get(result.getController()));
-                // 一键升级在顶部工具栏，不放在单个驱动行的操作列里
+                // 一键安装与一键升级都在顶部工具栏，不放在单个驱动行的操作列里
+                Field quickInstallButton = ShellDriverController.class.getDeclaredField("quickInstallButton");
+                quickInstallButton.setAccessible(true);
+                assertNotNull(quickInstallButton.get(result.getController()));
                 Field quickUpgradeButton = ShellDriverController.class.getDeclaredField("quickUpgradeButton");
                 quickUpgradeButton.setAccessible(true);
                 assertNotNull(quickUpgradeButton.get(result.getController()));
@@ -227,6 +230,7 @@ public class ShellDriverFxmlTest {
                 assertTrue(tagFilter.isDisabled());
                 assertTrue(((javafx.scene.Node) importButtonField.get(result.getController())).isDisabled());
                 assertTrue(((javafx.scene.Node) refreshButtonField.get(result.getController())).isDisabled());
+                assertTrue(((javafx.scene.Node) quickInstallButton.get(result.getController())).isDisabled());
                 assertTrue(tableView.isDisabled());
                 assertTrue(progressCard.isVisible());
                 assertTrue(progressCard.isManaged());
@@ -240,6 +244,9 @@ public class ShellDriverFxmlTest {
                 assertFalse(tableView.isDisabled());
                 assertFalse(progressCard.isVisible());
                 assertFalse(progressCard.isManaged());
+                Field totalCountLabel = ShellDriverController.class.getDeclaredField("totalCountLabel");
+                totalCountLabel.setAccessible(true);
+                assertNotNull(totalCountLabel.get(result.getController()));
                 Field installedCountLabel = ShellDriverController.class.getDeclaredField("installedCountLabel");
                 installedCountLabel.setAccessible(true);
                 assertNotNull(installedCountLabel.get(result.getController()));
@@ -655,6 +662,26 @@ public class ShellDriverFxmlTest {
                 assertEquals(jdbcUpgrade, table.getItems().getFirst());
                 search.setText("");
                 assertEquals(6, table.getItems().size());
+                // 顶部统计：全部驱动数量不受筛选影响，已安装按安装状态统计
+                Field totalCountField = ShellDriverController.class.getDeclaredField("totalCountLabel");
+                totalCountField.setAccessible(true);
+                FXLabel totalCount = (FXLabel) totalCountField.get(controller);
+                Field installedCountField = ShellDriverController.class.getDeclaredField("installedCountLabel");
+                installedCountField.setAccessible(true);
+                FXLabel installedCount = (FXLabel) installedCountField.get(controller);
+                Field quickInstallField = ShellDriverController.class.getDeclaredField("quickInstallButton");
+                quickInstallField.setAccessible(true);
+                javafx.scene.Node quickInstall = (javafx.scene.Node) quickInstallField.get(controller);
+                assertEquals("6", totalCount.getText());
+                assertEquals("2", installedCount.getText());
+                assertFalse(quickInstall.isDisabled());
+                // 只保留已安装驱动时一键安装没有可处理目标
+                allItemsField.set(controller, new java.util.ArrayList<>(
+                        List.of(jdbcInstalled, protocolInstalled)));
+                applyFilter.invoke(controller);
+                assertEquals("2", totalCount.getText());
+                assertEquals("2", installedCount.getText());
+                assertTrue(quickInstall.isDisabled());
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {
