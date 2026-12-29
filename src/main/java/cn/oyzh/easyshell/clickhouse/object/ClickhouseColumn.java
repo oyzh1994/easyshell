@@ -22,11 +22,19 @@ public class ClickhouseColumn extends ShellDBColumnBase implements DBColumn, Obj
 
     public ClickhouseColumn() {
         super(DBDialect.CLICKHOUSE);
+        ShellClickhouseColumnUtil.init();
     }
 
     public ClickhouseColumn(String name) {
         this();
         this.setName(name);
+    }
+
+    @Override
+    public void setType(String type) {
+        String value = ShellClickhouseColumnUtil.canonicalType(type);
+        this.typeProperty().set(value);
+        this.putData("type", value);
     }
 
     @Override
@@ -37,6 +45,11 @@ public class ClickhouseColumn extends ShellDBColumnBase implements DBColumn, Obj
     @Override
     protected String defaultColumnType() {
         return "String";
+    }
+
+    @Override
+    protected boolean upperCaseColumnType() {
+        return false;
     }
 
     @Override

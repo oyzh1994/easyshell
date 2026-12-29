@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.ui.clickhouse;
 
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseColumn;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseIndex;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
 import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
@@ -19,6 +21,8 @@ import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTabController;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTabController;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQuerySelectTab;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQuerySelectTabController;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTabController;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
@@ -31,13 +35,18 @@ import cn.oyzh.easyshell.trees.clickhouse.database.ShellClickhouseDatabaseTreeIt
 import cn.oyzh.easyshell.trees.clickhouse.root.ShellClickhouseRootTreeItem;
 import cn.oyzh.easyshell.trees.clickhouse.table.ShellClickhouseTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubKind;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
@@ -51,6 +60,9 @@ import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import javafx.application.Platform;
 import javafx.scene.Node;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextInputControl;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -63,6 +75,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -96,6 +109,7 @@ public class ClickhouseUiIntegrationTest {
     private static final String TABLE = "t_order";
     private static final String VIEW = "v_order";
     private static final String OPTIONS_TABLE = "t_options";
+    private static final String COMPLEX_TABLE = "t_complex";
     private static final String INDEX = "idx_ui_name";
 
     private static ShellClickhouseClient client;
@@ -147,6 +161,11 @@ public class ClickhouseUiIntegrationTest {
         client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + OPTIONS_TABLE + "` ("
                 + "`id` UInt64, `created` DateTime) ENGINE = MergeTree ORDER BY id "
                 + "TTL created + INTERVAL 365 DAY SETTINGS index_granularity = 8192, merge_with_ttl_timeout = 3600 COMMENT 'UI options table'");
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + COMPLEX_TABLE + "` ("
+                + "`id` UInt64, `tags` Array(String), `nums` Array(Int32), `nested` Array(Array(Int32)), "
+                + "`attrs` Map(String, Int32), `pair` Tuple(Int32, String)) ENGINE = MergeTree ORDER BY id");
+        client.executeSqlSimple(DATABASE, null, "INSERT INTO `" + COMPLEX_TABLE + "` VALUES "
+                + "(1, ['a', 'b'], [1, 2, 3], [[1, 2], [3]], map('k', 7), (1, 'x'))");
         client.executeSqlSimple(OTHER_DATABASE, null,
                 "CREATE TABLE `" + TABLE + "` (`id` UInt64) ENGINE = MergeTree ORDER BY id");
     }
@@ -188,6 +207,15 @@ public class ClickhouseUiIntegrationTest {
             assertNotNull("已存在表节点未在树中", dbItem.selectTable(TABLE));
             assertNotNull("视图节点未加载", state.treeView.findViewItem(dbItem, VIEW));
             assertFalse("索引未加载", dbItem.selectIndexes().isEmpty());
+
+            List<ShellDBTableSubKind> tableGroups = new ArrayList<>();
+            for (Object child : scopedTable.unfilteredChildren()) {
+                if (child instanceof ShellDBTableSubGroupTreeItem group) {
+                    tableGroups.add(group.kind());
+                }
+            }
+            assertEquals("ClickHouse 表树只应显示字段与索引分组",
+                    List.of(ShellDBTableSubKind.FIELD, ShellDBTableSubKind.INDEX), tableGroups);
             return null;
         });
     }
@@ -201,6 +229,17 @@ public class ClickhouseUiIntegrationTest {
         AtomicReference<String> previewRef = new AtomicReference<>();
         runOnFx(() -> {
             assertFalse("打开已有表被错误标脏", Boolean.TRUE.equals(getField(controller, "unsaved")));
+            TabPane tabPane = (TabPane) getField(controller, "tabPane");
+            List<String> tabIds = new ArrayList<>();
+            for (Tab tab : tabPane.getTabs()) {
+                tabIds.add(tab.getId());
+            }
+            assertTrue("ClickHouse 支持数据跳过索引，应保留索引页签: " + tabIds, tabIds.contains("indexTab"));
+            assertFalse("ClickHouse 不支持外键，应隐藏外键页签: " + tabIds, tabIds.contains("foreignKeyTab"));
+            assertFalse("ClickHouse 不支持触发器，应隐藏触发器页签: " + tabIds, tabIds.contains("triggerTab"));
+            assertFalse("ClickHouse 不支持检查约束，应隐藏检查页签: " + tabIds, tabIds.contains("checkTab"));
+            TableColumn<?, ?> indexUniqueColumn = (TableColumn<?, ?>) getField(controller, "indexUniqueColumn");
+            assertFalse("ClickHouse 不支持唯一索引，应隐藏索引唯一列", indexUniqueColumn.isVisible());
             DBStatusTableView view = (DBStatusTableView) getField(controller, "columnTable");
             List<String> columns = new ArrayList<>();
             for (Object item : view.getItems()) {
@@ -229,6 +268,7 @@ public class ClickhouseUiIntegrationTest {
             DBTableAlertParam param = (DBTableAlertParam) invoke(controller, "alertParam");
             paramRef.set(param);
             assertEquals("UI 注释未流入保存参数", "UI order comment updated", param.getTable().getComment());
+            assertNull("ClickHouse 表设计保存参数不应携带外键", param.getForeignKeys());
 
             invoke(controller, "initPreview");
             previewRef.set((String) invoke(getField(controller, "preview"), "getTextTrim"));
@@ -250,6 +290,128 @@ public class ClickhouseUiIntegrationTest {
             assertEquals("重新打开设计页未回读注释", "UI order comment updated", comment);
             return null;
         });
+    }
+
+    @Test
+    public void tableDesignIndexRenameReplacesOldIndex() throws Throwable {
+        TreeState state = this.openTree();
+        ShellDBTableDesignTabController controller = this.openTableDesign(state.databaseItem, TABLE);
+
+        AtomicReference<DBTableAlertParam> paramRef = new AtomicReference<>();
+        AtomicReference<String> previewRef = new AtomicReference<>();
+        runOnFx(() -> {
+            DBStatusTableView indexView = (DBStatusTableView) getField(controller, "indexTable");
+            DBIndex target = null;
+            for (Object item : indexView.getItems()) {
+                if (item instanceof DBIndex index && INDEX.equals(index.getName())) {
+                    target = index;
+                    break;
+                }
+            }
+            assertNotNull("表设计页未找到待重命名索引", target);
+            assertEquals(INDEX, target.originalName());
+            target.setName("idx_ui_td_renamed");
+            assertTrue("索引名称变更标记未生效", target.isNameChanged());
+            DBTableAlertParam param = (DBTableAlertParam) invoke(controller, "alertParam");
+            paramRef.set(param);
+            invoke(controller, "initPreview");
+            previewRef.set((String) invoke(getField(controller, "preview"), "getTextTrim"));
+            return null;
+        });
+        String previewSql = previewRef.get().toUpperCase(Locale.ROOT);
+        assertTrue("索引改名预览缺少 DROP INDEX: " + previewRef.get(),
+                previewSql.contains("DROP INDEX") && previewRef.get().contains(INDEX));
+        assertTrue("索引改名预览缺少 ADD INDEX: " + previewRef.get(),
+                previewSql.contains("ADD INDEX") && previewRef.get().contains("idx_ui_td_renamed"));
+
+        client.alertTable(paramRef.get());
+        assertNull("改名后旧索引仍存在", findIndex(INDEX));
+        DBIndex renamed = findIndex("idx_ui_td_renamed");
+        assertNotNull("改名后新索引不存在", renamed);
+        String definition = definitionOf(renamed);
+        assertTrue("改名后应保留跳过索引类型与粒度: " + definition,
+                definition.contains("bloom_filter") && definition.contains("GRANULARITY 4"));
+
+        ShellDBTableDesignTabController reopened = this.openTableDesign(state.databaseItem, TABLE);
+        runOnFx(() -> {
+            DBStatusTableView indexView = (DBStatusTableView) getField(reopened, "indexTable");
+            assertEquals("表设计页应只加载重命名后的索引", 1, indexView.getItems().size());
+            assertEquals("idx_ui_td_renamed", ((DBIndex) indexView.getItems().get(0)).getName());
+            return null;
+        });
+    }
+
+    @Test
+    public void tableDesignColumnRenameReplacesOldColumnAndKeepsData() throws Throwable {
+        TreeState state = this.openTree();
+        ShellDBTableDesignTabController controller = this.openTableDesign(state.databaseItem, TABLE);
+
+        AtomicReference<DBTableAlertParam> firstParam = new AtomicReference<>();
+        AtomicReference<String> firstPreview = new AtomicReference<>();
+        runOnFx(() -> {
+            DBStatusTableView view = (DBStatusTableView) getField(controller, "columnTable");
+            DBColumn target = null;
+            for (Object item : view.getItems()) {
+                if (item instanceof DBColumn column && "name".equals(column.getName())) {
+                    target = column;
+                    break;
+                }
+            }
+            assertNotNull("表设计页未找到待重命名字段", target);
+            assertEquals("name", target.originalName());
+            target.setName("name_aa11");
+            assertTrue("字段名称变更标记未生效", target.isNameChanged());
+            DBTableAlertParam param = (DBTableAlertParam) invoke(controller, "alertParam");
+            firstParam.set(param);
+            invoke(controller, "initPreview");
+            firstPreview.set((String) invoke(getField(controller, "preview"), "getTextTrim"));
+            return null;
+        });
+        String firstPreviewSql = firstPreview.get().toUpperCase(Locale.ROOT);
+        assertTrue("重命名预览缺少 RENAME COLUMN: " + firstPreview.get(),
+                firstPreviewSql.contains("RENAME COLUMN") && firstPreview.get().contains("`name_aa11`"));
+        assertFalse("重命名不应生成 ADD COLUMN: " + firstPreview.get(),
+                firstPreviewSql.contains("ADD COLUMN"));
+
+        client.alertTable(firstParam.get());
+        assertEquals("首次重命名后应保持原字段数量", List.of("id", "name_aa11", "amount", "memo", "flag"),
+                tableColumnNames(TABLE));
+        assertEquals("重命名不应改变数据", 2L, rowCount(TABLE));
+
+        ShellDBTableDesignTabController reopened = this.openTableDesign(state.databaseItem, TABLE);
+        AtomicReference<DBTableAlertParam> secondParam = new AtomicReference<>();
+        AtomicReference<String> secondPreview = new AtomicReference<>();
+        runOnFx(() -> {
+            DBStatusTableView view = (DBStatusTableView) getField(reopened, "columnTable");
+            DBColumn target = null;
+            for (Object item : view.getItems()) {
+                if (item instanceof DBColumn column && "name_aa11".equals(column.getName())) {
+                    target = column;
+                    break;
+                }
+            }
+            assertNotNull("重新打开设计页未回读重命名字段", target);
+            assertEquals("name_aa11", target.originalName());
+            target.setName("name_aa22");
+            DBTableAlertParam param = (DBTableAlertParam) invoke(reopened, "alertParam");
+            secondParam.set(param);
+            invoke(reopened, "initPreview");
+            secondPreview.set((String) invoke(getField(reopened, "preview"), "getTextTrim"));
+            return null;
+        });
+        String secondPreviewSql = secondPreview.get().toUpperCase(Locale.ROOT);
+        assertTrue("二次重命名预览缺少 RENAME COLUMN: " + secondPreview.get(),
+                secondPreviewSql.contains("RENAME COLUMN") && secondPreview.get().contains("`name_aa22`"));
+        assertFalse("二次重命名不应生成 ADD COLUMN: " + secondPreview.get(),
+                secondPreviewSql.contains("ADD COLUMN"));
+
+        client.alertTable(secondParam.get());
+        List<String> columns = tableColumnNames(TABLE);
+        assertEquals("二次重命名后应保持原字段数量", List.of("id", "name_aa22", "amount", "memo", "flag"), columns);
+        assertFalse("旧字段 name 不应残留: " + columns, columns.contains("name"));
+        assertFalse("旧字段 name_aa11 不应残留: " + columns, columns.contains("name_aa11"));
+        assertEquals("重命名后旧字段数据应保留", 1L, countWhere("name_aa22 = 'alpha'"));
+        assertEquals("重命名后旧字段数据应保留", 1L, countWhere("name_aa22 = 'beta'"));
     }
 
     @Test
@@ -448,6 +610,69 @@ public class ClickhouseUiIntegrationTest {
     }
 
     @Test
+    public void recordTabDisplaysAndUpdatesComplexValues() throws Throwable {
+        TreeState state = this.openTree();
+        ShellClickhouseTableTreeItem tableItem = runOnFx(() ->
+                state.treeView.findTableItem(state.databaseItem, COMPLEX_TABLE));
+        assertNotNull(tableItem);
+        ShellRecordTarget target = ShellRecordTargets.of(tableItem);
+        assertNotNull(target);
+
+        AtomicReference<ShellDBRecordTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController controller = tab.controllerForTest();
+            setField(controller, "target", target);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBRecordTabController controller = controllerRef.get();
+        runInBackground(() -> invoke(controller, "doReload"));
+        runOnFx(() -> {
+            invoke(controller, "initChangeListener", target);
+            List<DBRecord> items = recordItems(controller);
+            assertEquals(1, items.size());
+            DBRecord row = items.getFirst();
+            assertEquals(List.of("a", "b"), row.getValue("tags"));
+            assertEquals(List.of(1, 2, 3), row.getValue("nums"));
+            assertEquals(List.of(List.of(1, 2), List.of(3)), row.getValue("nested"));
+            assertEquals(Map.of("k", 7), row.getValue("attrs"));
+            assertEquals(List.of(1, "x"), row.getValue("pair"));
+
+            String tagsText = ((FXTextField) ((DBRecordProperty) row.getProperties().get("tags")).getValue()).getText();
+            assertTrue(tagsText, tagsText.contains("\"a\"") && tagsText.contains("\"b\""));
+            assertFalse(tagsText, tagsText.contains("@") || tagsText.contains("com.clickhouse"));
+            String numsText = ((FXTextField) ((DBRecordProperty) row.getProperties().get("nums")).getValue()).getText();
+            assertTrue(numsText, numsText.replaceAll("\\s+", "").contains("[1,2,3]"));
+            assertFalse(numsText, numsText.contains("@") || numsText.contains("com.clickhouse"));
+            String nestedText = ((FXTextField) ((DBRecordProperty) row.getProperties().get("nested")).getValue()).getText();
+            assertTrue(nestedText, nestedText.replaceAll("\\s+", "").contains("[[1,2],[3]]"));
+            assertFalse(nestedText, nestedText.contains("@") || nestedText.contains("com.clickhouse"));
+            String attrsText = ((FXTextField) ((DBRecordProperty) row.getProperties().get("attrs")).getValue()).getText();
+            assertTrue(attrsText, attrsText.contains("\"k\"") && attrsText.contains("7"));
+            assertFalse(attrsText, attrsText.contains("@") || attrsText.contains("com.clickhouse"));
+            String pairText = ((FXTextField) ((DBRecordProperty) row.getProperties().get("pair")).getValue()).getText();
+            assertTrue(pairText, pairText.contains("1") && pairText.contains("x"));
+            assertFalse(pairText, pairText.contains("@") || pairText.contains("com.clickhouse"));
+
+            DBRecordProperty numsProp = (DBRecordProperty) row.getProperties().get("nums");
+            ((FXTextField) numsProp.getValue()).setText("[7, 8, 9]");
+            numsProp.setChanged(true);
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+
+        assertEquals("7,8,9", client.queryString(DATABASE, null,
+                "SELECT arrayStringConcat(nums, ',') FROM `" + COMPLEX_TABLE + "` WHERE id = 1"));
+        DBRecordSelectParam<DBColumn, ?> param = new DBRecordSelectParam<>(DATABASE, null, COMPLEX_TABLE);
+        ClickhouseRecord reloaded = client.selectRecords(param).getFirst();
+        assertEquals(List.of(7, 8, 9), reloaded.getValue("nums"));
+        assertEquals(List.of("a", "b"), reloaded.getValue("tags"));
+    }
+
+    @Test
     public void queryTabExecutesSqlAndRendersResult() throws Throwable {
         TreeState state = this.openTree();
         AtomicReference<ShellDBQueryMainTabController> controllerRef = new AtomicReference<>();
@@ -480,6 +705,55 @@ public class ClickhouseUiIntegrationTest {
             assertNotNull(info);
             return null;
         });
+    }
+
+    @Test
+    public void queryResultTabUpdatesRecordWithPrimaryKey() throws Throwable {
+        TreeState state = this.openTree();
+        AtomicReference<ShellDBQueryMainTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            state.pane.openQuery(null, state.databaseItem);
+            ShellDBQueryMainTab tab = state.pane.getTab(ShellDBQueryMainTab.class);
+            ShellDBQueryMainTabController controller = tab.controller();
+            ((Editor) getField(controller, "queryArea"))
+                    .text("SELECT id, name, amount FROM `" + DATABASE + "`.`" + TABLE + "` ORDER BY id");
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBQueryMainTabController controller = controllerRef.get();
+        String sql = "SELECT id, name, amount FROM `" + DATABASE + "`.`" + TABLE + "` ORDER BY id";
+        runInBackground(() -> {
+            Method method = findMethod(controller.getClass(), "doRun", String.class);
+            method.setAccessible(true);
+            method.invoke(controller, sql);
+        });
+
+        runOnFx(() -> {
+            TabPane resultTabs = (TabPane) getField(controller, "resultTabPane");
+            assertEquals(2, resultTabs.getTabs().size());
+            assertTrue(resultTabs.getTabs().get(1) instanceof ShellDBQuerySelectTab);
+            ShellDBQuerySelectTabController selectController =
+                    ((ShellDBQuerySelectTab) resultTabs.getTabs().get(1)).controller();
+            DBQueryResult result = (DBQueryResult) getField(selectController, "result");
+            assertTrue("查询结果应可更新", result.isUpdatable());
+            assertTrue("查询结果字段应为 ClickhouseColumn", result.getPrimaryKey() instanceof ClickhouseColumn);
+            assertEquals("id", result.getPrimaryKey().getName());
+            assertTrue(result.getPrimaryKey().isPrimaryKey());
+            List<DBRecord> records = queryRecordItems(selectController);
+            assertEquals(2, records.size());
+            DBRecord row = records.stream()
+                    .filter(r -> "1".equals(String.valueOf(r.getValue("id"))))
+                    .findFirst().orElseThrow();
+            DBRecordProperty nameProp = (DBRecordProperty) row.getProperties().get("name");
+            nameProp.set("alpha-query");
+            nameProp.setChanged(true);
+            assertFalse("查询结果编辑后 apply 应启用",
+                    ((Node) getField(selectController, "apply")).isDisable());
+            invoke(selectController, "apply");
+            return null;
+        });
+        assertEquals("alpha-query", client.queryString(DATABASE, null,
+                "SELECT name FROM `" + DATABASE + "`.`" + TABLE + "` WHERE id = 1"));
     }
 
     @Test
@@ -678,6 +952,14 @@ public class ClickhouseUiIntegrationTest {
         return param;
     }
 
+    private static List<String> tableColumnNames(String tableName) {
+        List<String> names = new ArrayList<>();
+        for (DBColumn column : client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName))) {
+            names.add(column.getName());
+        }
+        return names;
+    }
+
     private static long rowCount(String tableName) {
         return countWhere(tableName, "1 = 1");
     }
@@ -709,6 +991,12 @@ public class ClickhouseUiIntegrationTest {
     }
 
     private static List<DBRecord> recordItems(ShellDBRecordTabController controller) {
+        ShellDBRecordTableView<DBRecord> view =
+                (ShellDBRecordTableView<DBRecord>) getFieldUnchecked(controller, "recordTable");
+        return new ArrayList<>(view.getItems());
+    }
+
+    private static List<DBRecord> queryRecordItems(ShellDBQuerySelectTabController controller) {
         ShellDBRecordTableView<DBRecord> view =
                 (ShellDBRecordTableView<DBRecord>) getFieldUnchecked(controller, "recordTable");
         return new ArrayList<>(view.getItems());

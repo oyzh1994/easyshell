@@ -1,13 +1,27 @@
 package cn.oyzh.easyshell.trees.clickhouse.view;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseColumn;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecordPrimaryKey;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseViewUpdateMapping;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.clickhouse.database.ShellClickhouseDatabaseTreeItem;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * clickhouse视图节点
@@ -26,6 +40,118 @@ public class ShellClickhouseViewTreeItem extends ShellDBViewTreeItem<ShellDBView
     public ShellClickhouseViewTreeItem(ClickhouseView view, RichTreeView treeView) {
         super(treeView, view);
         this.setValue(new ShellDBViewTreeItemValue(this));
+    }
+
+    @Override
+    public DBColumns<ClickhouseColumn> columns() {
+        return this.viewColumns();
+    }
+
+    @Override
+    public DBColumns<ClickhouseColumn> viewColumns() {
+        DBColumns<ClickhouseColumn> columns = DBColumns.of(super.columns());
+        this.value().setColumns(columns);
+        ClickhouseViewUpdateMapping mapping = this.client().viewUpdateMapping(
+                this.dbName(), this.viewName(), columns);
+        this.value().setUpdateMapping(mapping);
+        if (mapping != null) {
+            mapping.applyTo(columns);
+        }
+        return columns;
+    }
+
+    @Override
+    public boolean isUpdatable() {
+        if (this.value().getUpdateMapping() == null) {
+            this.viewColumns();
+        }
+        return super.isUpdatable();
+    }
+
+    @Override
+    protected boolean recordReadonly() {
+        return !this.isUpdatable();
+    }
+
+    @Override
+    protected String writeTableName() {
+        return this.requireUpdateMapping().getTableName();
+    }
+
+    @Override
+    public DBRecord selectRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.viewName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectRecord(param);
+    }
+
+    @Override
+    protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
+        if (primaryKey == null) {
+            return null;
+        }
+        ClickhouseViewUpdateMapping mapping = this.requireUpdateMapping();
+        String sourceName = mapping.sourceColumn(primaryKey.getColumnName());
+        if (StringUtil.isBlank(sourceName)) {
+            return null;
+        }
+        ClickhouseColumn sourceColumn = this.client().<ClickhouseColumn>selectColumns(
+                        new DBColumnSelectParam(this.dbName(), this.schema(), mapping.getTableName()))
+                .stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                .findFirst().orElse(null);
+        ClickhouseRecordPrimaryKey result = new ClickhouseRecordPrimaryKey();
+        result.setColumn(sourceColumn);
+        result.setColumnName(sourceName);
+        result.setData(primaryKey.getData());
+        result.setOriginalData(primaryKey.getOriginalData());
+        result.setReturnData(primaryKey.getReturnData());
+        result.setAutoIncrement(sourceColumn != null && sourceColumn.isAutoIncrement());
+        return result;
+    }
+
+    @Override
+    protected DBRecordData mapRecordData(DBRecordData recordData) {
+        if (recordData == null) {
+            return null;
+        }
+        ClickhouseViewUpdateMapping mapping = this.requireUpdateMapping();
+        List<ClickhouseColumn> sourceColumns = this.client().<ClickhouseColumn>selectColumns(
+                new DBColumnSelectParam(this.dbName(), this.schema(), mapping.getTableName()));
+        DBRecordData result = new DBRecordData();
+        for (Map.Entry<DBColumn, Object> entry : recordData.entries()) {
+            String sourceName = mapping.sourceColumn(entry.getKey().getName());
+            if (StringUtil.isBlank(sourceName)) {
+                continue;
+            }
+            ClickhouseColumn sourceColumn = sourceColumns.stream()
+                    .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
+                    .findFirst().orElse(null);
+            if (sourceColumn != null && !sourceColumn.isGenerated()) {
+                result.put(sourceColumn, entry.getValue());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 获取并校验更新映射
+     *
+     * @return 更新映射
+     */
+    private ClickhouseViewUpdateMapping requireUpdateMapping() {
+        ClickhouseViewUpdateMapping mapping = this.value().getUpdateMapping();
+        if (mapping == null) {
+            this.viewColumns();
+            mapping = this.value().getUpdateMapping();
+        }
+        if (mapping == null) {
+            throw new IllegalStateException("ClickHouse view is not updatable: " + this.viewName());
+        }
+        return mapping;
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

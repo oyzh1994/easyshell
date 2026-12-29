@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.clickhouse;
 
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
@@ -15,6 +16,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.QaDefaults;
+import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseDataUtil;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -24,6 +26,7 @@ import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
@@ -252,6 +255,77 @@ public class ClickhouseDataWorkflowIntegrationTest {
     }
 
     @Test
+    public void dumpFileRestoresOverExistingObjectsWithoutManualDrop() throws Exception {
+        Path full = workDirectory.resolve("rerun.sql");
+        DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(client, DATABASE);
+        dumpHandler.dumpFile(full.toFile());
+        dumpHandler.setDumpType((byte) 1);
+        dumpHandler.setDataType((byte) 0);
+        dumpHandler.doAction();
+        String content = Files.readString(full);
+        assertFalse("dump script must not hard-code source database",
+                content.contains("CREATE TABLE " + DATABASE + "."));
+        assertFalse("view definition must not hard-code source database",
+                content.contains("FROM " + DATABASE + "."));
+        assertFalse("insert statement must not hard-code source database",
+                content.contains("INSERT INTO `" + DATABASE + "`."));
+
+        // 破坏当前数据但保留表、视图对象，验证脚本可自行删除并重建已有对象
+        client.executeSqlSimple(DATABASE, null, "TRUNCATE TABLE `" + DATABASE + "`.`" + TABLE + "`");
+        client.executeSqlSimple(DATABASE, null, "INSERT INTO `" + DATABASE + "`.`" + TABLE
+                + "` (id, name, amount, memo, flag) VALUES (99, 'stale-value', 0, NULL, false)");
+        List<String> messages = new ArrayList<>();
+        DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, DATABASE);
+        runHandler.setMessageHandler(messages::add);
+        runHandler.file(full.toFile());
+        runHandler.doAction();
+
+        assertTrue("run sql messages: " + messages, messages.stream()
+                .allMatch(message -> "Run Sql File Starting".equals(message) || "Run Sql File Finished".equals(message)));
+        assertEquals("2", client.queryString(DATABASE, null,
+                "SELECT count() FROM `" + DATABASE + "`.`" + TABLE + "`"));
+        assertEquals("alpha-value", client.queryString(DATABASE, null,
+                "SELECT name FROM `" + DATABASE + "`.`" + TABLE + "` WHERE id = 1"));
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, null, VIEW)));
+        assertEquals("2", client.queryString(DATABASE, null,
+                "SELECT count() FROM `" + DATABASE + "`.`" + VIEW + "`"));
+    }
+
+    @Test
+    public void dumpFileRestoresIntoAnotherDatabase() throws Exception {
+        Path full = workDirectory.resolve("cross-database.sql");
+        DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(client, DATABASE);
+        dumpHandler.dumpFile(full.toFile());
+        dumpHandler.setDumpType((byte) 1);
+        dumpHandler.setDataType((byte) 0);
+        dumpHandler.doAction();
+
+        List<String> messages = new ArrayList<>();
+        DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, TARGET_DATABASE);
+        runHandler.setMessageHandler(messages::add);
+        runHandler.file(full.toFile());
+        runHandler.doAction();
+
+        assertTrue("run sql messages: " + messages, messages.stream()
+                .allMatch(message -> "Run Sql File Starting".equals(message) || "Run Sql File Finished".equals(message)));
+        assertNotNull("source table must stay intact", client.selectTable(tableSelect(DATABASE, TABLE)));
+        assertNotNull("source view must stay intact",
+                client.selectView(new DBViewSelectParam(DATABASE, null, VIEW)));
+        assertNotNull("table should be restored into target database",
+                client.selectTable(tableSelect(TARGET_DATABASE, TABLE)));
+        assertNotNull("view should be restored into target database",
+                client.selectView(new DBViewSelectParam(TARGET_DATABASE, null, VIEW)));
+        assertEquals("2", client.queryString(TARGET_DATABASE, null,
+                "SELECT count() FROM `" + TARGET_DATABASE + "`.`" + TABLE + "`"));
+        assertEquals("alpha-value", client.queryString(TARGET_DATABASE, null,
+                "SELECT name FROM `" + TARGET_DATABASE + "`.`" + TABLE + "` WHERE id = 1"));
+        assertEquals("2", client.queryString(TARGET_DATABASE, null,
+                "SELECT count() FROM `" + TARGET_DATABASE + "`.`" + VIEW + "`"));
+        assertEquals("source table records must not be modified", "2", client.queryString(DATABASE, null,
+                "SELECT count() FROM `" + DATABASE + "`.`" + TABLE + "`"));
+    }
+
+    @Test
     public void singleTableDumpRestoresOnlyThatTable() throws Exception {
         Path dump = workDirectory.resolve("table-only.sql");
         DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(client, DATABASE);
@@ -295,6 +369,41 @@ public class ClickhouseDataWorkflowIntegrationTest {
         assertEquals("2", client.queryString(TARGET_DATABASE, null,
                 "SELECT count() FROM `" + TARGET_DATABASE + "`.`" + VIEW + "`"));
         assertNotNull("source database must remain intact", client.selectTable(tableSelect(DATABASE, TABLE)));
+    }
+
+    @Test
+    public void normalizesComplexJdbcValuesForRecordsAndSql() {
+        String table = "t_complex_values";
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + DATABASE + "`.`" + table + "` ("
+                + "`id` UInt64, `tags` Array(String), `nums` Array(Int32), `nested` Array(Array(Int32)), "
+                + "`attrs` Map(String, Int32), `pair` Tuple(Int32, String)) "
+                + "ENGINE = MergeTree ORDER BY id");
+        client.executeSqlSimple(DATABASE, null, "INSERT INTO `" + DATABASE + "`.`" + table + "` VALUES "
+                + "(1, ['a', 'b'], [1, 2, 3], [[1, 2], [3]], map('k', 7), (1, 'x'))");
+
+        DBRecordSelectParam<DBColumn, ?> param = new DBRecordSelectParam<>(DATABASE, null, table);
+        List<ClickhouseRecord> records = client.selectRecords(param);
+        assertEquals(1, records.size());
+        ClickhouseRecord record = records.getFirst();
+        assertEquals(List.of("a", "b"), record.getValue("tags"));
+        assertEquals(List.of(1, 2, 3), record.getValue("nums"));
+        assertEquals(List.of(List.of(1, 2), List.of(3)), record.getValue("nested"));
+        assertEquals(Map.of("k", 7), record.getValue("attrs"));
+        assertEquals(List.of(1, "x"), record.getValue("pair"));
+
+        String insertSql = ShellClickhouseDataUtil.toInsertSql(record.getColumns(), record, true);
+        assertTrue(insertSql, insertSql.contains("['a', 'b']"));
+        assertTrue(insertSql, insertSql.contains("[1, 2, 3]"));
+        assertTrue(insertSql, insertSql.contains("[[1, 2], [3]]"));
+        assertTrue(insertSql, insertSql.contains("map('k', 7)"));
+        assertFalse(insertSql, insertSql.contains("com.clickhouse"));
+        assertFalse(insertSql, insertSql.contains("@"));
+
+        Object queryValue = client.executeSql(DATABASE, null,
+                        "SELECT tags, nested FROM `" + DATABASE + "`.`" + table + "` WHERE id = 1")
+                .getResults().getFirst().getRecords().getFirst().getValue("tags");
+        assertEquals(List.of("a", "b"), queryValue);
+        client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`" + table + "`");
     }
 
     private static void prepareFixture() {

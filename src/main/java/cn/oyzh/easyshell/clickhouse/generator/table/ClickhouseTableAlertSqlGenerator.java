@@ -75,9 +75,11 @@ public class ClickhouseTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                     if (StringUtil.isNotBlank(sql)) {
                         statements.add(sql);
                     }
-                } else if (index.isCreated() || index.isColumnsChanged()) {
-                    if (StringUtil.isNotBlank(index.originalName()) && !StringUtil.equals(index.originalName(), index.getName()) && index.isColumnsChanged()) {
-                        String drop = ClickhouseDdlUtil.dropIndexDefinition(database, originalName, index.originalName());
+                } else if (index.isCreated() || index.isNameChanged() || index.isColumnsChanged()) {
+                    // ClickHouse 没有 RENAME INDEX / MODIFY INDEX，重命名或改表达式都必须先删旧索引再建新索引
+                    if (!index.isCreated()) {
+                        String oldIndexName = StringUtil.blankToDefault(index.originalName(), index.getName());
+                        String drop = ClickhouseDdlUtil.dropIndexDefinition(database, originalName, oldIndexName);
                         if (StringUtil.isNotBlank(drop)) {
                             statements.add(drop);
                         }

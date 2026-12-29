@@ -47,6 +47,8 @@ public class ClickhouseIndex extends ShellDBIndexBase implements DBIndex, Object
     public void copy(ClickhouseIndex index) {
         if (index != null) {
             this.copyIndex(index);
+            this.setIndexType(index.getIndexType());
+            this.setGranularity(index.getGranularity());
         }
     }
 

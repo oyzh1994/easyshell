@@ -69,7 +69,7 @@ public class ShellClickhouseTableColumnExtraController extends ShellDBTableColum
             if (supportAutoIncrement) {
                 this.autoIncrement.setSelected(this.column.isAutoIncrement());
             } else {
-                this.column.setAutoIncrement(false);
+                // ClickHouse 不支持 autoIncrement，仅重置控件，不写回字段模型，避免把原始空值改成 false 误标为已变更
                 this.autoIncrement.setSelected(false);
             }
             this.setBoxVisible(this.autoIncrementBox, supportAutoIncrement);

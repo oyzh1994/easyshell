@@ -83,7 +83,7 @@
                     <DBStatusColumn/>
                     <FXTableColumn flexWidth="20%" valueName="nameControl" text="%base.name"/>
                     <FXTableColumn flexWidth="30%" valueName="columnControl" text="%base.column"/>
-                    <FXTableColumn realWidth="75" valueName="uniqueControl" text="%shell.index.unique"/>
+                    <FXTableColumn realWidth="75" fx:id="indexUniqueColumn" valueName="uniqueControl" text="%shell.index.unique"/>
                     <FXTableColumn fx:id="indexTypeColumn" realWidth="125" valueName="typeControl"
                                    text="%base.indexType"/>
                     <FXTableColumn fx:id="indexMethodColumn" realWidth="125" valueName="methodControl"

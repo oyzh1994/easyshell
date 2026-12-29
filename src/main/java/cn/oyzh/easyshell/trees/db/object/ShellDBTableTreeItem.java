@@ -110,7 +110,9 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         List<TreeItem<?>> groups = new ArrayList<>();
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FIELD));
         groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.INDEX));
-        groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FOREIGN_KEY));
+        if (this.client() != null && this.supportForeignKey()) {
+            groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.FOREIGN_KEY));
+        }
         if (this.client() != null && this.supportTrigger()) {
             groups.add(new ShellDBTableSubGroupTreeItem(this, ShellDBTableSubKind.TRIGGER));
         }
@@ -195,6 +197,9 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 外键列表
      */
     public List<? extends DBForeignKey> foreignKeys() {
+        if (!this.supportForeignKey()) {
+            return List.of();
+        }
         return this.client().selectForeignKeys(new DBForeignKeySelectParam(this.dbName(), this.schema(), this.tableName()));
     }
 

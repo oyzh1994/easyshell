@@ -8,9 +8,10 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;
 
+import java.lang.reflect.Array;
 import java.nio.charset.StandardCharsets;
-import java.sql.Array;
 import java.sql.Blob;
 import java.sql.Clob;
 import java.sql.Ref;
@@ -22,6 +23,7 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -40,10 +42,64 @@ public final class ShellClickhouseDataUtil {
 
     public static Object valueStandardization(Object value) {
         value = lobStandardization(value);
-        if (value instanceof Array || value instanceof Struct || value instanceof Ref || value instanceof RowId) {
+        if (value instanceof Struct || value instanceof Ref || value instanceof RowId) {
             return value.toString();
         }
+        return normalizeComplexValue(value);
+    }
+
+    /**
+     * 将 JDBC 数组、Java 原生数组、Map、List 递归规整为可展示和可回写的集合结构。
+     * <p>
+     * ClickHouse JDBC 的 java.sql.Array 默认 toString 是对象标识（如 com.clickhouse.jdbc.types.Array@...），
+     * 不能直接用于单元格展示或 SQL 字面量生成，这里通过 getArray() 展开并释放资源。
+     *
+     * @param value 原始值
+     * @return 规整后的值
+     */
+    private static Object normalizeComplexValue(Object value) {
+        if (value == null || value instanceof byte[]) {
+            return value;
+        }
+        if (value instanceof java.sql.Array array) {
+            try {
+                return normalizeArray(array.getArray());
+            } catch (SQLException ex) {
+                throw new ShellException(ex);
+            } finally {
+                try {
+                    array.free();
+                } catch (SQLException ignored) {
+                }
+            }
+        }
+        if (value.getClass().isArray()) {
+            return normalizeArray(value);
+        }
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> normalized = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                normalized.put(normalizeComplexValue(entry.getKey()), normalizeComplexValue(entry.getValue()));
+            }
+            return normalized;
+        }
+        if (value instanceof List<?> list) {
+            List<Object> normalized = new ArrayList<>(list.size());
+            for (Object item : list) {
+                normalized.add(normalizeComplexValue(item));
+            }
+            return normalized;
+        }
         return value;
+    }
+
+    private static List<Object> normalizeArray(Object array) {
+        int length = Array.getLength(array);
+        List<Object> list = new ArrayList<>(length);
+        for (int index = 0; index < length; index++) {
+            list.add(normalizeComplexValue(Array.get(array, index)));
+        }
+        return list;
     }
 
     public static Object valueStandardization(DBColumn column, Object value) {
@@ -79,7 +135,11 @@ public final class ShellClickhouseDataUtil {
     }
 
     public static String formatValue(Object value, DBColumn column) {
-        return literal(value);
+        Object normalized = valueStandardization(value);
+        if (column != null && (column.supportJson() || column.supportJsonArray())) {
+            return JsonTextFiled.format(normalized);
+        }
+        return literal(normalized);
     }
 
     public static String literal(Object value) {
@@ -101,12 +161,8 @@ public final class ShellClickhouseDataUtil {
         if (value instanceof Timestamp timestamp) {
             return DBUtil.wrapString(timestamp.toString(), DBDialect.CLICKHOUSE);
         }
-        if (value instanceof Object[] array) {
-            List<String> items = new ArrayList<>();
-            for (Object item : array) {
-                items.add(literal(item));
-            }
-            return "[" + String.join(", ", items) + "]";
+        if (value instanceof java.sql.Array || value.getClass().isArray()) {
+            return literal(normalizeComplexValue(value));
         }
         if (value instanceof List<?> list) {
             List<String> items = new ArrayList<>();
@@ -148,13 +204,18 @@ public final class ShellClickhouseDataUtil {
     }
 
     public static List<String> toInsertSql(DBColumns<? extends DBColumn> columns, List<? extends ClickhouseRecord> records, boolean includeFields) {
+        return toInsertSql(columns, records, includeFields, true);
+    }
+
+    public static List<String> toInsertSql(DBColumns<? extends DBColumn> columns, List<? extends ClickhouseRecord> records,
+                                           boolean includeFields, boolean includeDatabase) {
         List<String> sqlList = new ArrayList<>();
         if (CollectionUtil.isEmpty(records)) {
             return sqlList;
         }
         String tableName = columns.tableName();
         String database = columns.dbName();
-        String table = StringUtil.isBlank(database) ? DBUtil.wrap(tableName, DBDialect.CLICKHOUSE)
+        String table = StringUtil.isBlank(database) || !includeDatabase ? DBUtil.wrap(tableName, DBDialect.CLICKHOUSE)
                 : DBUtil.wrap(database, DBDialect.CLICKHOUSE) + "." + DBUtil.wrap(tableName, DBDialect.CLICKHOUSE);
         List<String> fields = new ArrayList<>();
         for (DBColumn column : columns) {

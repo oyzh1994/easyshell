@@ -111,6 +111,7 @@ public final class ClickhouseDdlUtil {
      */
     public static String ddlType(DBColumn column) {
         String raw = column == null || StringUtil.isBlank(column.getType()) ? "String" : column.getType().trim();
+        raw = ShellClickhouseColumnUtil.canonicalType(raw);
         boolean nullable = column != null && column.isNullable();
         boolean wrapped = ShellClickhouseColumnUtil.isNullableType(raw)
                 || raw.regionMatches(true, 0, "LowCardinality(Nullable(", 0, 23);

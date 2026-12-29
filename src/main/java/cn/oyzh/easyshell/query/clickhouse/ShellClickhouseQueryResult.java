@@ -1,12 +1,11 @@
 package cn.oyzh.easyshell.query.clickhouse;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseColumn;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseColumnUtil;
 import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseDataUtil;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQuerySource;
@@ -43,7 +42,7 @@ public abstract class ShellClickhouseQueryResult extends DBExecuteResult<DBColum
         DBColumns<DBColumn> columns = new DBColumns<>();
         ResultSetMetaData metaData = resultSet.getMetaData();
         for (int index = 1; index <= metaData.getColumnCount(); index++) {
-            DBColumnBase column = new DBColumnBase(DBDialect.CLICKHOUSE);
+            ClickhouseColumn column = new ClickhouseColumn();
             String label = metaData.getColumnLabel(index);
             if (StringUtil.isBlank(label)) {
                 label = metaData.getColumnName(index);
@@ -86,8 +85,12 @@ public abstract class ShellClickhouseQueryResult extends DBExecuteResult<DBColum
             return new DBQuerySource(null, null);
         }
         String catalog = metaData.getCatalogName(1);
+        String schema = metaData.getSchemaName(1);
         String tableName = metaData.getTableName(1);
-        return new DBQuerySource(StringUtil.isBlank(catalog) ? null : catalog,
+        if (StringUtil.isBlank(schema)) {
+            schema = catalog;
+        }
+        return new DBQuerySource(StringUtil.isBlank(schema) ? null : schema,
                 StringUtil.isBlank(tableName) ? null : tableName);
     }
 

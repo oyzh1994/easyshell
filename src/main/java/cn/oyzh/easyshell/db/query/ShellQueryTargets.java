@@ -959,7 +959,7 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
-                    .indexReady(indexReady(() -> ShellClickhouseQueryUtil.index(item.connect().getId()), item.dbName()))
+                    .indexReady(indexReady(() -> ShellClickhouseQueryUtil.index(item.connect().getId()), null))
                     .index(() -> ShellClickhouseQueryUtil.activateIndex(item.client()))
                     .refreshIndex(() -> ShellClickhouseQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
@@ -1018,6 +1018,7 @@ public final class ShellQueryTargets {
                             selectParam.setTableName(result.tableName());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
+                            param.setRecord(r.getOriginalRecordData());
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
                         }

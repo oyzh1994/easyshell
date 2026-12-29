@@ -394,6 +394,15 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      *
      * @return 是否展示
      */
+    default boolean showIndexUnique() {
+        return this.getDialect() != DBDialect.CLICKHOUSE;
+    }
+
+    /**
+     * 是否展示索引方式列
+     *
+     * @return 是否展示
+     */
     default boolean showIndexMethod() {
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB
@@ -444,6 +453,18 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportCheck() {
         return this.isSupportCheckFeature();
+    }
+
+    /**
+     * 是否支持外键约束页签。
+     * <p>
+     * ClickHouse 不提供外键约束（含建表与 ALTER 均无 FOREIGN KEY 能力），
+     * 隐藏页签与树分组，避免编辑后无法保存或产生无效 SQL。
+     *
+     * @return 是否支持
+     */
+    default boolean supportForeignKey() {
+        return this.getDialect() != DBDialect.CLICKHOUSE;
     }
 
     /**

@@ -14,6 +14,8 @@ import cn.oyzh.easyshell.clickhouse.object.ClickhouseIndex;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseViewUpdateMapping;
+import cn.oyzh.easyshell.db.ShellViewDefinitionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -93,6 +95,16 @@ import java.util.stream.Collectors;
 public class ShellClickhouseClient implements ShellBaseClient, DBClient {
 
     private static final Pattern VIEW_AS_PATTERN = Pattern.compile("(?is)\\s+AS\\s+");
+
+    private static final Pattern VIEW_ALIAS_PATTERN = Pattern.compile(
+            "(?is)^(.*?)\\s+AS\\s+(`(?:``|[^`])++`|\"(?:\"\"|[^\"])++\"|[A-Za-z_][A-Za-z0-9_$]*)\\s*$");
+
+    private static final Pattern VIEW_IMPLICIT_ALIAS_PATTERN = Pattern.compile(
+            "(?is)^(.*?)\\s+(`(?:``|[^`])++`|\"(?:\"\"|[^\"])++\"|[A-Za-z_][A-Za-z0-9_$]*)\\s*$");
+
+    private static final Pattern SIMPLE_IDENTIFIER_PATTERN = Pattern.compile(
+            "^(?:`(?:``|[^`])++`|\"(?:\"\"|[^\"])++\"|[A-Za-z_][A-Za-z0-9_$]*)"
+                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])++`|\"(?:\"\"|[^\"])++\"|[A-Za-z_][A-Za-z0-9_$]*))*+$");
 
     private final ShellConnect shellConnect;
 
@@ -668,17 +680,21 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
                 if (column == null) {
                     continue;
                 }
+                String originalColumn = StringUtil.blankToDefault(column.originalName(), column.getName());
                 if (column.isDeleted()) {
-                    statements.add("ALTER TABLE " + qualified + " DROP COLUMN IF EXISTS " + quote(column.getName()));
+                    statements.add("ALTER TABLE " + qualified + " DROP COLUMN IF EXISTS " + quote(originalColumn));
                     continue;
                 }
-                ClickhouseColumn old = existingMap.get(column.getName().toLowerCase(Locale.ROOT));
+                // 重命名字段的数据库原名保存在 originalName，必须按原名匹配已有字段，不能按新名匹配
+                ClickhouseColumn old = existingMap.get(originalColumn.toLowerCase(Locale.ROOT));
+                if (old == null) {
+                    old = existingMap.get(column.getName().toLowerCase(Locale.ROOT));
+                }
                 if (column.isCreated() || old == null) {
                     statements.add("ALTER TABLE " + qualified + " ADD COLUMN IF NOT EXISTS "
                             + ClickhouseDdlUtil.columnDefinition(column));
                     continue;
                 }
-                String originalColumn = StringUtil.blankToDefault(column.originalName(), column.getName());
                 if (!StringUtil.equals(originalColumn, column.getName())) {
                     statements.add("ALTER TABLE " + qualified + " RENAME COLUMN "
                             + quote(originalColumn) + " TO " + quote(column.getName()));
@@ -708,7 +724,7 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
                     continue;
                 }
                 ClickhouseIndex old = currentIndexMap.remove(StringUtil.blankToDefault(key, "").toLowerCase(Locale.ROOT));
-                if (old == null || index.isCreated() || index.isColumnsChanged()) {
+                if (old == null || index.isCreated() || index.isNameChanged() || index.isColumnsChanged()) {
                     if (old != null) {
                         String drop = ClickhouseDdlUtil.dropIndexDefinition(database, originalName, old.getName());
                         if (StringUtil.isNotBlank(drop)) {
@@ -850,7 +866,7 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
     @Override
     public <T extends DBView> List<T> selectViews(DBViewSelectParam param) {
         String database = this.databaseName(param == null ? null : param.getDbName());
-        StringBuilder sql = new StringBuilder("SELECT name, comment, create_table_query FROM system.tables "
+        StringBuilder sql = new StringBuilder("SELECT name, comment, engine, create_table_query FROM system.tables "
                 + "WHERE database = ? AND engine IN ('View', 'MaterializedView')");
         if (param != null && StringUtil.isNotBlank(param.getViewName())) {
             sql.append(" AND name = ?");
@@ -871,14 +887,17 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
                     view.setDbName(database);
                     view.setName(name);
                     view.setComment(getString(rs, "comment"));
+                    view.setEngine(getString(rs, "engine"));
                     view.setDefinition(unwrapViewSql(createSql));
                     view.setCreateDefinition(StringUtil.isBlank(createSql) ? null
                             : ClickhouseDdlUtil.stripSemicolon(createSql) + ";");
                     view.setUpdatable(false);
                     if (param != null && param.isFull()) {
                         try {
-                            view.setColumns(new DBColumns<>(this.<ClickhouseColumn>selectColumns(
-                                    new DBColumnSelectParam(database, null, name))));
+                            DBColumns<ClickhouseColumn> columns = new DBColumns<>(this.<ClickhouseColumn>selectColumns(
+                                    new DBColumnSelectParam(database, null, name)));
+                            view.setColumns(columns);
+                            this.applyViewUpdateMapping(view, columns);
                         } catch (Exception ex) {
                             JulLog.warn("Load ClickHouse view columns failed: {}", ex.getMessage());
                         }
@@ -890,6 +909,339 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         return views;
+    }
+
+    /**
+     * 解析简单视图到基表的更新映射
+     *
+     * @param dbName      数据库名称
+     * @param viewName    视图名称
+     * @param viewColumns 视图字段
+     * @return 更新映射；复杂视图或解析失败返回 null
+     */
+    public ClickhouseViewUpdateMapping viewUpdateMapping(String dbName, String viewName,
+                                                         DBColumns<?> viewColumns) {
+        try {
+            return this.resolveViewUpdateMapping(this.connection(dbName, null),
+                    dbName, viewName, viewColumns);
+        } catch (Exception ex) {
+            JulLog.debug("Resolve clickhouse view update mapping failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 应用视图更新映射并标记虚拟只读字段与主键
+     *
+     * @param view    视图
+     * @param columns 视图字段
+     */
+    private void applyViewUpdateMapping(ClickhouseView view, DBColumns<ClickhouseColumn> columns) {
+        try {
+            ClickhouseViewUpdateMapping mapping = this.resolveViewUpdateMapping(
+                    this.connection(view.getDbName(), null), view.getDbName(), view.getName(), columns);
+            if (mapping != null) {
+                view.setUpdateMapping(mapping);
+                mapping.applyTo(columns);
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Apply clickhouse view update mapping failed: {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * 解析单表纯字段投影视图到基表的字段映射
+     * <p>
+     * ClickHouse 普通视图不保存数据且不支持直接对视图执行 DML。
+     * 仅单表、单 SELECT、MergeTree 系引擎且具备单列简单主键的纯字段投影
+     * 视图允许写回基表，其余复杂视图保持只读。
+     *
+     * @param connection  数据库连接
+     * @param dbName      数据库名称
+     * @param viewName    视图名称
+     * @param viewColumns 视图字段
+     * @return 更新映射；不满足条件时返回 null
+     * @throws Exception 查询元数据异常
+     */
+    private ClickhouseViewUpdateMapping resolveViewUpdateMapping(Connection connection, String dbName,
+                                                                 String viewName, DBColumns<?> viewColumns)
+            throws Exception {
+        if (connection == null || StringUtil.isBlank(dbName) || StringUtil.isBlank(viewName)
+                || CollectionUtil.isEmpty(viewColumns)) {
+            return null;
+        }
+        String engine;
+        String createSql;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT engine, create_table_query FROM system.tables WHERE database = ? AND name = ?")) {
+            statement.setString(1, dbName);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return null;
+                }
+                engine = resultSet.getString("engine");
+                createSql = resultSet.getString("create_table_query");
+            }
+        }
+        // 物化视图等非普通视图保持只读
+        if (!"View".equalsIgnoreCase(engine)) {
+            return null;
+        }
+        String definition = unwrapViewSql(createSql);
+        if (StringUtil.isBlank(definition)) {
+            return null;
+        }
+        String[] source = ShellViewDefinitionUtil.sourceTable(definition, dbName);
+        if (source == null || StringUtil.isBlank(source[0]) || StringUtil.isBlank(source[1])) {
+            return null;
+        }
+        String sourceDb = source[0];
+        String sourceTable = source[1];
+        // 记录页写入仍使用当前库名，跨库简单视图保守保持只读，避免写错目标
+        if (!StringUtil.equalsIgnoreCase(sourceDb, dbName)) {
+            return null;
+        }
+        String sourceEngine;
+        String primaryKeyExpression;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT engine, primary_key FROM system.tables WHERE database = ? AND name = ?")) {
+            statement.setString(1, sourceDb);
+            statement.setString(2, sourceTable);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return null;
+                }
+                sourceEngine = resultSet.getString("engine");
+                primaryKeyExpression = resultSet.getString("primary_key");
+            }
+        }
+        // 仅 MergeTree 系引擎支持 ALTER TABLE UPDATE/DELETE 变更
+        if (sourceEngine == null || !sourceEngine.toLowerCase(Locale.ROOT).endsWith("mergetree")) {
+            return null;
+        }
+        List<ClickhouseColumn> sourceColumns = this.selectColumns(
+                new DBColumnSelectParam(sourceDb, null, sourceTable));
+        List<ClickhouseColumn> primaryKeys = sourceColumns.stream()
+                .filter(DBColumn::isPrimaryKey).toList();
+        // 记录编辑页按单列主键定位，复合主键/无主键/表达式主键视图保持只读
+        if (primaryKeys.size() != 1 || !isSimplePrimaryKey(primaryKeyExpression, primaryKeys.get(0).getName())) {
+            return null;
+        }
+        ClickhouseColumn sourcePrimaryKey = primaryKeys.get(0);
+        if (sourcePrimaryKey.isGenerated()) {
+            return null;
+        }
+        List<String> expressions = ShellViewDefinitionUtil.selectExpressions(definition);
+        if (expressions.isEmpty()) {
+            return null;
+        }
+        Map<String, String> mappings = new LinkedHashMap<>();
+        Map<String, String> virtualColumns = new LinkedHashMap<>();
+        if (expressions.size() == 1 && isStarExpression(expressions.get(0))) {
+            if (sourceColumns.size() != viewColumns.size()) {
+                return null;
+            }
+            for (int index = 0; index < viewColumns.size(); index++) {
+                ClickhouseColumn viewColumn = (ClickhouseColumn) viewColumns.get(index);
+                ClickhouseColumn sourceColumn = sourceColumns.get(index);
+                if (sourceColumn.isGenerated()) {
+                    virtualColumns.put(viewColumn.getName(),
+                            StringUtil.blankToDefault(sourceColumn.getGeneratedExpression(), sourceColumn.getName()));
+                } else {
+                    mappings.put(viewColumn.getName(), sourceColumn.getName());
+                }
+            }
+        } else {
+            if (expressions.size() != viewColumns.size()) {
+                return null;
+            }
+            for (int index = 0; index < expressions.size(); index++) {
+                String expression = expressions.get(index).trim();
+                String sourceExpression = expression;
+                String outputName = null;
+                Matcher aliasMatcher = VIEW_ALIAS_PATTERN.matcher(expression);
+                if (aliasMatcher.matches()) {
+                    sourceExpression = aliasMatcher.group(1).trim();
+                    outputName = lastIdentifier(aliasMatcher.group(2));
+                } else {
+                    Matcher implicitMatcher = VIEW_IMPLICIT_ALIAS_PATTERN.matcher(expression);
+                    if (implicitMatcher.matches() && simpleColumnName(implicitMatcher.group(1)) != null) {
+                        sourceExpression = implicitMatcher.group(1).trim();
+                        outputName = lastIdentifier(implicitMatcher.group(2));
+                    }
+                }
+                String sourceColumnName = simpleColumnName(sourceExpression);
+                ClickhouseColumn sourceColumn = findColumn(sourceColumns, sourceColumnName);
+                if (sourceColumn != null) {
+                    String viewColumnName = StringUtil.blankToDefault(outputName, sourceColumn.getName());
+                    ClickhouseColumn viewColumn = findColumn(viewColumns, viewColumnName);
+                    if (viewColumn == null || containsKeyIgnoreCase(mappings, viewColumn.getName())
+                            || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())) {
+                        return null;
+                    }
+                    if (sourceColumn.isGenerated()) {
+                        // 基表生成列在视图中仍不可写，按虚拟只读列处理
+                        virtualColumns.put(viewColumn.getName(),
+                                StringUtil.blankToDefault(sourceColumn.getGeneratedExpression(), sourceExpression));
+                    } else if (containsValueIgnoreCase(mappings, sourceColumn.getName())) {
+                        return null;
+                    } else {
+                        mappings.put(viewColumn.getName(), sourceColumn.getName());
+                    }
+                } else {
+                    // 表达式列保留展示，但不参与写回
+                    String viewColumnName = StringUtil.blankToDefault(outputName,
+                            index < viewColumns.size() ? viewColumns.get(index).getName() : null);
+                    ClickhouseColumn viewColumn = findColumn(viewColumns, viewColumnName);
+                    if (viewColumn == null || containsKeyIgnoreCase(mappings, viewColumn.getName())
+                            || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())) {
+                        return null;
+                    }
+                    virtualColumns.put(viewColumn.getName(), sourceExpression);
+                }
+            }
+        }
+        if (mappings.size() + virtualColumns.size() != viewColumns.size()) {
+            return null;
+        }
+        if (!containsValueIgnoreCase(mappings, sourcePrimaryKey.getName())) {
+            return null;
+        }
+        return new ClickhouseViewUpdateMapping(sourceTable, mappings, virtualColumns,
+                sourcePrimaryKey.getName());
+    }
+
+    /**
+     * 判断主键表达式是否只是单个简单字段
+     *
+     * @param expression 主键表达式
+     * @param columnName 字段名
+     * @return 结果
+     */
+    private static boolean isSimplePrimaryKey(String expression, String columnName) {
+        if (StringUtil.isBlank(expression) || StringUtil.isBlank(columnName)) {
+            return false;
+        }
+        String value = expression.trim();
+        if (!SIMPLE_IDENTIFIER_PATTERN.matcher(value).matches()) {
+            return false;
+        }
+        return StringUtil.equalsIgnoreCase(lastIdentifier(value), columnName);
+    }
+
+    /**
+     * 判断投影表达式是否为全字段通配
+     *
+     * @param expression 表达式
+     * @return 结果
+     */
+    private static boolean isStarExpression(String expression) {
+        if (StringUtil.isBlank(expression)) {
+            return false;
+        }
+        String value = expression.trim();
+        return "*".equals(value) || value.matches(
+                "(?:`(?:``|[^`])++`|\"(?:\"\"|[^\"])++\"|[A-Za-z_][A-Za-z0-9_$]*)\\s*\\.\\s*\\*");
+    }
+
+    /**
+     * 判断字段名映射中是否包含指定键（忽略大小写）
+     *
+     * @param values 映射
+     * @param key    键
+     * @return 是否包含
+     */
+    private static boolean containsKeyIgnoreCase(Map<String, String> values, String key) {
+        return values.keySet().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, key));
+    }
+
+    /**
+     * 判断字段名映射中是否包含指定值（忽略大小写）
+     *
+     * @param values 映射
+     * @param value  值
+     * @return 是否包含
+     */
+    private static boolean containsValueIgnoreCase(Map<String, String> values, String value) {
+        return values.values().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, value));
+    }
+
+    /**
+     * 在字段列表中按名称查找字段
+     *
+     * @param columns 字段列表
+     * @param name    字段名
+     * @return 字段
+     */
+    private static ClickhouseColumn findColumn(List<? extends DBColumn> columns, String name) {
+        if (columns == null || StringUtil.isBlank(name)) {
+            return null;
+        }
+        return (ClickhouseColumn) columns.stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), name))
+                .findFirst().orElse(null);
+    }
+
+    /**
+     * 解析简单字段引用，仅接受 col、t.col、db.t.col 形式
+     *
+     * @param expression 表达式
+     * @return 字段名；非简单字段返回 null
+     */
+    private static String simpleColumnName(String expression) {
+        if (StringUtil.isBlank(expression)) {
+            return null;
+        }
+        String value = expression.trim();
+        if (!SIMPLE_IDENTIFIER_PATTERN.matcher(value).matches()) {
+            return null;
+        }
+        return lastIdentifier(value);
+    }
+
+    /**
+     * 获取标识符路径的最后一段并去掉引号
+     *
+     * @param value 标识符
+     * @return 结果
+     */
+    private static String lastIdentifier(String value) {
+        int start = 0;
+        char quote = 0;
+        for (int index = 0; index < value.length(); index++) {
+            char current = value.charAt(index);
+            if (quote != 0) {
+                if (current == quote) {
+                    if (index + 1 < value.length() && value.charAt(index + 1) == quote) {
+                        index++;
+                    } else {
+                        quote = 0;
+                    }
+                }
+            } else if (current == '`' || current == '"') {
+                quote = current;
+            } else if (current == '.') {
+                start = index + 1;
+            }
+        }
+        return unquoteIdentifier(value.substring(start).trim());
+    }
+
+    /**
+     * 去掉标识符两侧的引号
+     *
+     * @param value 标识符
+     * @return 结果
+     */
+    private static String unquoteIdentifier(String value) {
+        String result = value == null ? "" : value.trim();
+        if (result.length() >= 2 && ((result.startsWith("`") && result.endsWith("`"))
+                || (result.startsWith("\"") && result.endsWith("\"")))) {
+            String quote = result.substring(0, 1);
+            result = result.substring(1, result.length() - 1).replace(quote + quote, quote);
+        }
+        return result;
     }
 
     private static String unwrapViewSql(String sql) {

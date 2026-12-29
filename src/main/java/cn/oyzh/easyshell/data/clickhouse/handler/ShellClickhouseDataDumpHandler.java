@@ -128,7 +128,7 @@ public class ShellClickhouseDataDumpHandler extends DBDataDumpHandler {
         String line2 = "-- Table structure for " + table.getName();
         String line3 = "-- ----------------------------";
         String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(table.getName(), DBDialect.CLICKHOUSE) + ";";
-        String createDefinition = table.getCreateDefinition();
+        String createDefinition = this.withoutDatabaseQualifier(table.getCreateDefinition());
         if (!createDefinition.endsWith(";")) {
             createDefinition += ";";
         }
@@ -173,7 +173,7 @@ public class ShellClickhouseDataDumpHandler extends DBDataDumpHandler {
                 long end1 = System.currentTimeMillis();
                 JulLog.info("Query elapsed: {} ms", (end1 - start1));
                 long start2 = System.currentTimeMillis();
-                List<String> inserts = ShellClickhouseDataUtil.toInsertSql(columns, records);
+                List<String> inserts = ShellClickhouseDataUtil.toInsertSql(columns, records, true, false);
                 this.fileWriter.appendLines(inserts);
                 long end2 = System.currentTimeMillis();
                 JulLog.info("Write elapsed: {} ms", (end2 - start2));
@@ -203,7 +203,7 @@ public class ShellClickhouseDataDumpHandler extends DBDataDumpHandler {
                     String line2 = "-- View structure for " + view.getName();
                     String line3 = "-- ----------------------------";
                     String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getName(), DBDialect.CLICKHOUSE) + ";";
-                    String createDefinition = view.getCreateDefinition();
+                    String createDefinition = this.withoutDatabaseQualifier(view.getCreateDefinition());
                     //                String createDefinition = this.dbClient.showCreateView(this.dbName, view.getName());
                     if (!createDefinition.endsWith(";")) {
                         createDefinition += ";";
@@ -215,6 +215,148 @@ public class ShellClickhouseDataDumpHandler extends DBDataDumpHandler {
                 }
             }
         }
+    }
+
+    /**
+     * 去除建表/建视图语句中的源数据库限定，使转储脚本可在任意目标数据库执行。
+     *
+     * @param definition 原始定义
+     * @return 去除源数据库限定后的定义
+     */
+    private String withoutDatabaseQualifier(String definition) {
+        if (definition == null || definition.isEmpty() || this.dbName == null || this.dbName.isEmpty()) {
+            return definition;
+        }
+        String database = this.dbName;
+        StringBuilder result = new StringBuilder(definition.length());
+        int length = definition.length();
+        int index = 0;
+        boolean singleQuote = false;
+        while (index < length) {
+            char ch = definition.charAt(index);
+            if (singleQuote) {
+                result.append(ch);
+                index++;
+                if (ch == '\\' && index < length) {
+                    result.append(definition.charAt(index++));
+                } else if (ch == '\'') {
+                    if (index < length && definition.charAt(index) == '\'') {
+                        result.append(definition.charAt(index++));
+                    } else {
+                        singleQuote = false;
+                    }
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                singleQuote = true;
+                result.append(ch);
+                index++;
+                continue;
+            }
+            if (ch == '/' && index + 1 < length && definition.charAt(index + 1) == '*') {
+                int end = definition.indexOf("*/", index + 2);
+                if (end < 0) {
+                    result.append(definition, index, length);
+                    break;
+                }
+                result.append(definition, index, end + 2);
+                index = end + 2;
+                continue;
+            }
+            if (ch == '-' && index + 1 < length && definition.charAt(index + 1) == '-'
+                    && (index + 2 == length || Character.isWhitespace(definition.charAt(index + 2)))) {
+                int end = index + 2;
+                while (end < length && definition.charAt(end) != '\n') {
+                    end++;
+                }
+                result.append(definition, index, end);
+                index = end;
+                continue;
+            }
+            if (ch == '`') {
+                int rawStart = index;
+                int cursor = index + 1;
+                boolean closed = false;
+                while (cursor < length) {
+                    char current = definition.charAt(cursor);
+                    if (current == '`') {
+                        if (cursor + 1 < length && definition.charAt(cursor + 1) == '`') {
+                            cursor += 2;
+                            continue;
+                        }
+                        cursor++;
+                        closed = true;
+                        break;
+                    }
+                    cursor++;
+                }
+                if (closed) {
+                    String raw = definition.substring(rawStart, cursor);
+                    String name = raw.substring(1, raw.length() - 1).replace("``", "`");
+                    if (name.equals(database)) {
+                        int next = skipDatabaseDot(definition, cursor);
+                        if (next >= 0) {
+                            index = next;
+                            continue;
+                        }
+                    }
+                    result.append(raw);
+                    index = cursor;
+                    continue;
+                }
+                result.append(ch);
+                index++;
+                continue;
+            }
+            if (isIdentifierChar(ch)
+                    && (index == 0 || (!isIdentifierChar(definition.charAt(index - 1)) && definition.charAt(index - 1) != '.'))) {
+                int cursor = index;
+                while (cursor < length && isIdentifierChar(definition.charAt(cursor))) {
+                    cursor++;
+                }
+                String name = definition.substring(index, cursor);
+                if (name.equals(database)) {
+                    int next = skipDatabaseDot(definition, cursor);
+                    if (next >= 0) {
+                        index = next;
+                        continue;
+                    }
+                }
+                result.append(name);
+                index = cursor;
+                continue;
+            }
+            result.append(ch);
+            index++;
+        }
+        return result.toString();
+    }
+
+    private static int skipDatabaseDot(String definition, int start) {
+        int index = start;
+        while (index < definition.length() && Character.isWhitespace(definition.charAt(index))) {
+            index++;
+        }
+        if (index >= definition.length() || definition.charAt(index) != '.') {
+            return -1;
+        }
+        index++;
+        while (index < definition.length() && Character.isWhitespace(definition.charAt(index))) {
+            index++;
+        }
+        if (index >= definition.length()) {
+            return -1;
+        }
+        char next = definition.charAt(index);
+        if (isIdentifierChar(next) || next == '`' || next == '"') {
+            return index;
+        }
+        return -1;
+    }
+
+    private static boolean isIdentifierChar(char ch) {
+        return Character.isLetterOrDigit(ch) || ch == '_' || ch == '$';
     }
 
     @Override

@@ -46,6 +46,15 @@ public abstract class ShellDBColumnBase extends DBColumnBase {
     }
 
     /**
+     * 类型选择框是否统一按大写展示，大小写敏感类型可由方言关闭。
+     *
+     * @return 是否大写展示
+     */
+    protected boolean upperCaseColumnType() {
+        return true;
+    }
+
+    /**
      * 长度控件是否带出建议长度
      *
      * @return 是否带出
@@ -99,7 +108,8 @@ public abstract class ShellDBColumnBase extends DBColumnBase {
         String defaultType = this.defaultColumnType();
         return defaultType == null
                 ? ShellDBColumnControlHelper.typeControl(this, this.getDialect())
-                : ShellDBColumnControlHelper.typeControl(this, this.getDialect(), defaultType, this.designMarkChanged());
+                : ShellDBColumnControlHelper.typeControl(this, this.getDialect(), defaultType,
+                    this.designMarkChanged(), this.upperCaseColumnType());
     }
 
     /**

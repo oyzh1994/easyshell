@@ -10,6 +10,7 @@ import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
+import javafx.util.StringConverter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -258,14 +259,43 @@ public class ShellDBColumnControlHelper {
      * @return 类型选择控件
      */
     public static DBFiledTypeComboBox typeControl(DBColumn column, DBDialect dialect, String defaultType, boolean markChanged) {
+        return typeControl(column, dialect, defaultType, markChanged, true);
+    }
+
+    /**
+     * 构造类型选择控件（空类型回填默认类型，并标记变更）。
+     *
+     * @param column      字段
+     * @param dialect     数据库方言
+     * @param defaultType 默认类型
+     * @param markChanged 编辑后是否标记为已变更
+     * @param upperCase   是否统一大写展示，大小写敏感类型可关闭
+     * @return 类型选择控件
+     */
+    public static DBFiledTypeComboBox typeControl(DBColumn column, DBDialect dialect, String defaultType,
+                                                  boolean markChanged, boolean upperCase) {
         DBFiledTypeComboBox comboBox = new DBFiledTypeComboBox();
+        if (!upperCase) {
+            comboBox.setConverter(new StringConverter<>() {
+                @Override
+                public String toString(String item) {
+                    return item == null ? "" : item;
+                }
+
+                @Override
+                public String fromString(String text) {
+                    return text;
+                }
+            });
+        }
         comboBox.setDialect(dialect);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             column.setType(newValue);
             applySuggestSize(column);
             markChanged(column, markChanged);
         });
-        String type = StringUtil.blankToDefault(column.getType(), defaultType).toUpperCase(Locale.ROOT);
+        String typeValue = StringUtil.blankToDefault(column.getType(), defaultType);
+        String type = upperCase ? typeValue.toUpperCase(Locale.ROOT) : typeValue;
         comboBox.setIgnoreChanged(true);
         try {
             if (StringUtil.isBlank(column.getType())) {

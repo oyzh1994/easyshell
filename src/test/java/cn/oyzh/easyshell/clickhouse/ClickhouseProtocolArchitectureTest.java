@@ -18,11 +18,13 @@ import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
+import cn.oyzh.easyshell.tabs.clickhouse.table.ShellClickhouseTableColumnExtraController;
 import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nResourceBundle;
 import com.alibaba.fastjson2.JSON;
@@ -207,6 +209,87 @@ public class ClickhouseProtocolArchitectureTest {
         assertTrue(DBColumnFieldManager.supportInteger(DBDialect.CLICKHOUSE, "UInt64"));
         assertTrue(DBColumnFieldManager.supportString(DBDialect.CLICKHOUSE, "String"));
         assertFalse(DBColumnFieldManager.supportString(DBDialect.CLICKHOUSE, "UInt64"));
+    }
+
+    /**
+     * 界面类型候选统一大写展示，写回字段模型和生成 DDL 时必须还原 ClickHouse 标准类型大小写。
+     */
+    @Test
+    public void columnTypeCanonicalizationForDdl() {
+        ShellClickhouseColumnUtil.init();
+        assertEquals("String", ShellClickhouseColumnUtil.canonicalType("STRING"));
+        assertEquals("UInt64", ShellClickhouseColumnUtil.canonicalType("uint64"));
+        assertEquals("Nullable(String)", ShellClickhouseColumnUtil.canonicalType("NULLABLE(STRING)"));
+        assertEquals("Array(Nullable(String))",
+                ShellClickhouseColumnUtil.canonicalType("array(nullable(string))"));
+        assertEquals("LowCardinality(String)",
+                ShellClickhouseColumnUtil.canonicalType("LOWCARDINALITY(STRING)"));
+        assertEquals("Map(String, UInt64)",
+                ShellClickhouseColumnUtil.canonicalType("MAP(STRING,UINT64)"));
+        assertEquals("Decimal(18,4)", ShellClickhouseColumnUtil.canonicalType("DECIMAL(18,4)"));
+        assertEquals("DateTime64(3)", ShellClickhouseColumnUtil.canonicalType("DATETIME64(3)"));
+        assertEquals("Tuple(a String, b Nullable(UInt64))",
+                ShellClickhouseColumnUtil.canonicalType("TUPLE(a STRING, b NULLABLE(UINT64))"));
+
+        ClickhouseColumn column = new ClickhouseColumn();
+        column.setName("aa");
+        column.setType("STRING");
+        assertEquals("模型类型应规范为 String", "String", column.getType());
+        column.setNullable(true);
+        assertEquals("Nullable(String)", ClickhouseDdlUtil.ddlType(column));
+        column.setType("UINT64");
+        column.setNullable(false);
+        assertEquals("UInt64", ClickhouseDdlUtil.ddlType(column));
+    }
+
+    /**
+     * ClickHouse 类型选择框应显示数据库原始大小写，而不是统一大写文本。
+     */
+    @Test
+    public void typeControlDisplaysOriginalTypeCase() throws Exception {
+        this.runFx(() -> {
+            ClickhouseColumn column = new ClickhouseColumn();
+            column.setName("id");
+            column.setType("UInt64");
+            column.setNullable(false);
+            DBFiledTypeComboBox comboBox = column.getTypeControl();
+            assertEquals("UInt64", comboBox.getText());
+            assertFalse(column.isChanged());
+
+            ClickhouseColumn decimal = new ClickhouseColumn();
+            decimal.setName("amount");
+            decimal.setType("Decimal(12, 2)");
+            decimal.setNullable(false);
+            assertEquals("Decimal(12, 2)", decimal.getTypeControl().getText());
+            assertFalse(decimal.isChanged());
+        });
+    }
+
+    /**
+     * 打开表设计页初始化字段扩展属性时，不应把已有字段误标为已变更。
+     */
+    @Test
+    public void columnExtraInitDoesNotMarkExistingColumnChanged() throws Exception {
+        ShellClickhouseColumnUtil.init();
+        this.runFx(() -> {
+            URL url = getClass().getResource("/tabs/clickhouse/table/shellClickhouseTableColumnExtra.fxml");
+            assertNotNull("Missing resource: /tabs/clickhouse/table/shellClickhouseTableColumnExtra.fxml", url);
+            FXMLLoader loader = new FXMLLoader(url);
+            loader.setResources(I18nResourceBundle.INSTANCE);
+            Object root = loader.load();
+            assertNotNull(root);
+            ShellClickhouseTableColumnExtraController controller = loader.getController();
+            ClickhouseColumn source = new ClickhouseColumn();
+            source.setName("id");
+            source.setType("UInt64");
+            source.setNullable(false);
+            source.setPrimaryKey(true);
+            ClickhouseColumn column = new ClickhouseColumn();
+            column.copy(source);
+            controller.init(column, null);
+            assertFalse("初始化字段扩展属性不应把已有字段标记为已变更", column.isChanged());
+            assertFalse("初始化不应写入 autoIncrement 变更", column.isAutoIncrementChanged());
+        });
     }
 
     /**

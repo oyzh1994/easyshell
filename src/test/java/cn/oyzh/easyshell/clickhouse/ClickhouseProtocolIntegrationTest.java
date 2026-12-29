@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseIndex;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecord;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecordPrimaryKey;
+import cn.oyzh.easyshell.clickhouse.object.ClickhouseRecordProperty;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
@@ -13,6 +14,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.query.clickhouse.ShellClickhouseExecuteResult;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
@@ -20,6 +22,7 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
@@ -241,6 +244,50 @@ public class ClickhouseProtocolIntegrationTest {
                 "SELECT id, name FROM `" + DATABASE + "`.`" + tableName + "` ORDER BY id");
         assertNotNull(results);
         client.dropTable(new ClickhouseTable(tableName));
+    }
+
+    /**
+     * 查询结果保留 ClickHouse 字段类型与主键信息，并可通过查询结果更新记录。
+     */
+    @Test
+    public void queryResultKeepsPrimaryKeyAndUpdatesRecord() {
+        String tableName = "it_query_update";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE TABLE `" + DATABASE + "`.`" + tableName + "` (id UInt64, name String, score Int32) "
+                        + "ENGINE = MergeTree ORDER BY id");
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + DATABASE + "`.`" + tableName + "` VALUES (1, 'a', 10), (2, 'b', 20)");
+
+        DBQueryResults<? extends DBQueryResult> results = client.executeSql(DATABASE, null,
+                "SELECT id, name, score FROM `" + DATABASE + "`.`" + tableName + "` ORDER BY id");
+        assertTrue(results.isSuccess());
+        ShellClickhouseExecuteResult result = (ShellClickhouseExecuteResult) results.getResults().getFirst();
+        assertTrue("查询结果应可更新", result.isUpdatable());
+        assertEquals(tableName, result.tableName());
+        assertEquals(DATABASE, result.dbName());
+        DBColumn primaryKey = result.getPrimaryKey();
+        assertTrue("查询结果字段应为 ClickhouseColumn", primaryKey instanceof ClickhouseColumn);
+        assertEquals("id", primaryKey.getName());
+        assertTrue(primaryKey.isPrimaryKey());
+
+        ClickhouseRecord row = result.getRecords().stream()
+                .filter(r -> "1".equals(String.valueOf(r.getValue("id"))))
+                .findFirst().orElseThrow();
+        ClickhouseRecordProperty property = row.putValue("name", "query-updated");
+        property.setChanged(true);
+        DBRecordData changed = row.getChangedRecordData();
+        assertFalse("查询结果应收集到变更字段", changed.isEmpty());
+
+        ClickhouseRecordPrimaryKey key = (ClickhouseRecordPrimaryKey) ShellRecordTargets.createKey(primaryKey, row);
+        assertNotNull("查询结果应能创建 ClickHouse 主键", key);
+        DBRecordUpdateParam<ClickhouseRecordPrimaryKey> update = new DBRecordUpdateParam<>(result.dbName(), null);
+        update.setTableName(result.tableName());
+        update.setPrimaryKey(key);
+        update.setUpdateRecord(changed);
+        assertEquals(1L, client.updateRecord(update));
+        assertEquals("query-updated", client.queryString(DATABASE, null,
+                "SELECT name FROM `" + DATABASE + "`.`" + tableName + "` WHERE id = 1"));
+        client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`" + tableName + "`");
     }
 
     private static String property(String property, String environment, String defaultValue) {
