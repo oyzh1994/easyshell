@@ -422,7 +422,7 @@ public final class DataTransportSupport {
             }
             String longType = switch (lane.driver.dialect()) {
                 case SQLSERVER -> "NVARCHAR(MAX)";
-                case MYSQL, MARIADB, TIDB, GREATSQL, OCEANBASE -> "LONGTEXT";
+                case MYSQL, MARIADB, TIDB, GREATSQL, OCEANBASE, DOLT -> "LONGTEXT";
                 case SQLITE, POSTGRESQL, KINGBASE -> "TEXT";
                 default -> "CLOB";
             };

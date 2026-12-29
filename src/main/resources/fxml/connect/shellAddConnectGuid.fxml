@@ -70,6 +70,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqliteSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.SqlServerSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.database.TidbSVGGlyph?>
+<?import cn.oyzh.fx.plus.gui.svg.glyph.database.DoltSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.HttpSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.IpmiSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.protol.RshSVGGlyph?>
@@ -526,6 +527,18 @@
                                                 <TidbSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="TiDB" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="dolt" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <DoltSVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="Dolt" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

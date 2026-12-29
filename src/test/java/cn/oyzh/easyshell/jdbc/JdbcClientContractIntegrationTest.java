@@ -446,6 +446,13 @@ public class JdbcClientContractIntegrationTest {
         assertFalse(tidb.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("TIDB", tidb.getType());
         assertFalse(templates.stream().anyMatch(driver -> "tidb-jdbc".equals(driver.getId())));
+        JdbcDriver dolt = ShellJdbcDriverContext.MANAGER.list().stream()
+                .filter(driver -> "dolt-jdbc".equals(driver.getId())).findFirst().orElse(null);
+        assertNotNull(dolt);
+        assertTrue(dolt.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertFalse(dolt.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("DOLT", dolt.getType());
+        assertFalse(templates.stream().anyMatch(driver -> "dolt-jdbc".equals(driver.getId())));
         // 兼容模板继续用于通用 JDBC 兼容模式
         JdbcDriver clickhouse = templates.stream()
                 .filter(driver -> "clickhouse-jdbc".equals(driver.getId())).findFirst().orElse(null);

@@ -27,6 +27,7 @@ public class JdbcRoutineDdlUtilTest {
         assertTrue(ShellJdbcRoutineDdlUtil.isMysqlLikeProduct("mysql"));
         assertTrue(ShellJdbcRoutineDdlUtil.isMysqlLikeProduct("mariadb"));
         assertTrue(ShellJdbcRoutineDdlUtil.isMysqlLikeProduct("tidb"));
+        assertTrue(ShellJdbcRoutineDdlUtil.isMysqlLikeProduct("dolt"));
         assertFalse(ShellJdbcRoutineDdlUtil.isMysqlLikeProduct("postgresql"));
 
         assertTrue(ShellJdbcRoutineDdlUtil.isPostgresLikeProduct("postgresql"));

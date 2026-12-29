@@ -41,9 +41,13 @@ import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.tidb.object.TidbColumn;
+import cn.oyzh.easyshell.dolt.object.DoltColumn;
 import cn.oyzh.easyshell.tidb.object.TidbRecord;
+import cn.oyzh.easyshell.dolt.object.DoltRecord;
 import cn.oyzh.easyshell.tidb.object.TidbRecordFilter;
+import cn.oyzh.easyshell.dolt.object.DoltRecordFilter;
 import cn.oyzh.easyshell.tidb.object.TidbRecordPrimaryKey;
+import cn.oyzh.easyshell.dolt.object.DoltRecordPrimaryKey;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlColumn;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlRecord;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlRecordFilter;
@@ -217,6 +221,7 @@ public final class ShellRecordTargets {
             case MYSQL -> new MysqlRecord(columns(columns));
             case MARIADB -> new MariadbRecord(columns(columns));
             case TIDB -> new TidbRecord(columns(columns));
+            case DOLT -> new DoltRecord(columns(columns));
             case GREATSQL -> new GreatsqlRecord(columns(columns));
             case OCEANBASE -> new OceanbaseRecord(columns(columns));
             case POLARDBX -> new PolardbxRecord(columns(columns));
@@ -246,6 +251,7 @@ public final class ShellRecordTargets {
             case MYSQL -> new MysqlRecordFilter();
             case MARIADB -> new MariadbRecordFilter();
             case TIDB -> new TidbRecordFilter();
+            case DOLT -> new DoltRecordFilter();
             case GREATSQL -> new GreatsqlRecordFilter();
             case OCEANBASE -> new OceanbaseRecordFilter();
             case POLARDBX -> new PolardbxRecordFilter();
@@ -329,6 +335,11 @@ public final class ShellRecordTargets {
         }
         if (record instanceof TidbRecord r && column instanceof TidbColumn c) {
             TidbRecordPrimaryKey key = new TidbRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
+        if (record instanceof DoltRecord r && column instanceof DoltColumn c) {
+            DoltRecordPrimaryKey key = new DoltRecordPrimaryKey();
             key.init(c, r);
             return key;
         }
@@ -424,6 +435,9 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof TidbColumn c) {
+            return c.getComment();
+        }
+        if (column instanceof DoltColumn c) {
             return c.getComment();
         }
         if (column instanceof GreatsqlColumn c) {

@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.util.polardbx.ShellPolardbxViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.tidb.ShellTidbViewFactory;
+import cn.oyzh.easyshell.util.dolt.ShellDoltViewFactory;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
@@ -164,6 +165,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isTidbType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellTidbViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isDoltType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellDoltViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isGreatsqlType()) {
@@ -529,6 +535,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否Dolt类型
+     *
+     * @return 结果
+     */
+    public boolean isDoltType() {
+        return value.isDoltType();
+    }
+
+    /**
      * 是否GreatSQL类型
      *
      * @return 结果
@@ -725,6 +740,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateMariadbConnect(this.value);
         } else if (this.isTidbType()) {
             ShellViewFactory.updateTidbConnect(this.value);
+        } else if (this.isDoltType()) {
+            ShellViewFactory.updateDoltConnect(this.value);
         } else if (this.isGreatsqlType()) {
             ShellViewFactory.updateGreatsqlConnect(this.value);
         } else if (this.isOceanbaseType()) {

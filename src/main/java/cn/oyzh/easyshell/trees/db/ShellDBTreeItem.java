@@ -177,13 +177,21 @@ import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.object.TidbRoutineParam;
+import cn.oyzh.easyshell.dolt.object.DoltRoutineParam;
 import cn.oyzh.easyshell.tidb.object.TidbCheck;
+import cn.oyzh.easyshell.dolt.object.DoltCheck;
 import cn.oyzh.easyshell.tidb.object.TidbColumn;
+import cn.oyzh.easyshell.dolt.object.DoltColumn;
 import cn.oyzh.easyshell.tidb.object.TidbForeignKey;
+import cn.oyzh.easyshell.dolt.object.DoltForeignKey;
 import cn.oyzh.easyshell.tidb.object.TidbIndex;
+import cn.oyzh.easyshell.dolt.object.DoltIndex;
 import cn.oyzh.easyshell.tidb.object.TidbTable;
+import cn.oyzh.easyshell.dolt.object.DoltTable;
 import cn.oyzh.easyshell.tidb.object.TidbTrigger;
+import cn.oyzh.easyshell.dolt.object.DoltTrigger;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlRoutineParam;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlCheck;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlColumn;
@@ -684,6 +692,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlRoutineParam();
             case MARIADB -> new MariadbRoutineParam();
             case TIDB -> new TidbRoutineParam();
+            case DOLT -> new DoltRoutineParam();
             case GREATSQL -> new GreatsqlRoutineParam();
             case OCEANBASE -> new OceanbaseRoutineParam();
             case POLARDBX -> new PolardbxRoutineParam();
@@ -709,6 +718,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof TidbRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellTidbClient) this.client());
+        } else if (param instanceof DoltRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellDoltClient) this.client());
         } else if (param instanceof GreatsqlRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellGreatsqlClient) this.client());
@@ -779,6 +791,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/function/shellMysqlFunctionAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml";
             case TIDB -> "/tabs/tidb/function/shellTidbFunctionAdvanced.fxml";
+            case DOLT -> "/tabs/dolt/function/shellDoltFunctionAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/function/shellGreatsqlFunctionAdvanced.fxml";
             case OCEANBASE -> "/tabs/oceanbase/function/shellOceanbaseFunctionAdvanced.fxml";
             case POLARDBX -> "/tabs/polardbx/function/shellPolardbxFunctionAdvanced.fxml";
@@ -800,6 +813,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/procedure/shellMysqlProcedureAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/procedure/shellMariadbProcedureAdvanced.fxml";
             case TIDB -> "/tabs/tidb/procedure/shellTidbProcedureAdvanced.fxml";
+            case DOLT -> "/tabs/dolt/procedure/shellDoltProcedureAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/procedure/shellGreatsqlProcedureAdvanced.fxml";
             case OCEANBASE -> "/tabs/oceanbase/procedure/shellOceanbaseProcedureAdvanced.fxml";
             case POLARDBX -> "/tabs/polardbx/procedure/shellPolardbxProcedureAdvanced.fxml";
@@ -1067,6 +1081,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableOptions.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableOptions.fxml";
             case TIDB -> "/tabs/tidb/table/shellTidbTableOptions.fxml";
+            case DOLT -> "/tabs/dolt/table/shellDoltTableOptions.fxml";
             case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableOptions.fxml";
             case OCEANBASE -> "/tabs/oceanbase/table/shellOceanbaseTableOptions.fxml";
             case POLARDBX -> "/tabs/polardbx/table/shellPolardbxTableOptions.fxml";
@@ -1091,6 +1106,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> "/tabs/mysql/table/shellMysqlTableColumnExtra.fxml";
             case MARIADB -> "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml";
             case TIDB -> "/tabs/tidb/table/shellTidbTableColumnExtra.fxml";
+            case DOLT -> "/tabs/dolt/table/shellDoltTableColumnExtra.fxml";
             case GREATSQL -> "/tabs/greatsql/table/shellGreatsqlTableColumnExtra.fxml";
             case OCEANBASE -> "/tabs/oceanbase/table/shellOceanbaseTableColumnExtra.fxml";
             case POLARDBX -> "/tabs/polardbx/table/shellPolardbxTableColumnExtra.fxml";
@@ -1115,6 +1131,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlTable();
             case MARIADB -> new MariadbTable();
             case TIDB -> new TidbTable();
+            case DOLT -> new DoltTable();
             case GREATSQL -> new GreatsqlTable();
             case OCEANBASE -> new OceanbaseTable();
             case POLARDBX -> new PolardbxTable();
@@ -1139,6 +1156,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlColumn();
             case MARIADB -> new MariadbColumn();
             case TIDB -> new TidbColumn();
+            case DOLT -> new DoltColumn();
             case GREATSQL -> new GreatsqlColumn();
             case OCEANBASE -> new OceanbaseColumn();
             case POLARDBX -> new PolardbxColumn();
@@ -1163,6 +1181,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlIndex();
             case MARIADB -> new MariadbIndex();
             case TIDB -> new TidbIndex();
+            case DOLT -> new DoltIndex();
             case GREATSQL -> new GreatsqlIndex();
             case OCEANBASE -> new OceanbaseIndex();
             case POLARDBX -> new PolardbxIndex();
@@ -1187,6 +1206,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlForeignKey();
             case MARIADB -> new MariadbForeignKey();
             case TIDB -> new TidbForeignKey();
+            case DOLT -> new DoltForeignKey();
             case GREATSQL -> new GreatsqlForeignKey();
             case OCEANBASE -> new OceanbaseForeignKey();
             case POLARDBX -> new PolardbxForeignKey();
@@ -1211,6 +1231,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlTrigger();
             case MARIADB -> new MariadbTrigger();
             case TIDB -> new TidbTrigger();
+            case DOLT -> new DoltTrigger();
             case GREATSQL -> new GreatsqlTrigger();
             case OCEANBASE -> new OceanbaseTrigger();
             case POLARDBX -> new PolardbxTrigger();
@@ -1235,6 +1256,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case MYSQL -> new MysqlCheck();
             case MARIADB -> new MariadbCheck();
             case TIDB -> new TidbCheck();
+            case DOLT -> new DoltCheck();
             case GREATSQL -> new GreatsqlCheck();
             case OCEANBASE -> new OceanbaseCheck();
             case POLARDBX -> new PolardbxCheck();
@@ -1285,6 +1307,12 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 item.setColumnList(columns);
                 item.setDbName(this.dbName());
                 item.setDbClient((ShellTidbClient) this.client());
+            }
+            case DOLT -> {
+                DoltForeignKey item = (DoltForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((ShellDoltClient) this.client());
             }
             case GREATSQL -> {
                 GreatsqlForeignKey item = (GreatsqlForeignKey) foreignKey;

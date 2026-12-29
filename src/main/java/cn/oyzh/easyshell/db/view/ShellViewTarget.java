@@ -19,9 +19,11 @@ import cn.oyzh.easyshell.polardbx.generator.view.PolardbxViewAlertSqlGenerator;
 import cn.oyzh.easyshell.polardbx.generator.view.PolardbxViewCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.tidb.generator.view.TidbViewAlertSqlGenerator;
+import cn.oyzh.easyshell.dolt.generator.view.DoltViewAlertSqlGenerator;
 import cn.oyzh.easyshell.greatsql.generator.view.GreatsqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.tidb.generator.view.TidbViewCreateSqlGenerator;
+import cn.oyzh.easyshell.dolt.generator.view.DoltViewCreateSqlGenerator;
 import cn.oyzh.easyshell.greatsql.generator.view.GreatsqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
@@ -42,6 +44,7 @@ import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryEditor;
 import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryEditor;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.query.tidb.ShellTidbQueryEditor;
+import cn.oyzh.easyshell.query.dolt.ShellDoltQueryEditor;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
@@ -183,6 +186,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> new ShellMysqlQueryEditor();
             case MARIADB -> new ShellMariadbQueryEditor();
             case TIDB -> new ShellTidbQueryEditor();
+            case DOLT -> new ShellDoltQueryEditor();
             case GREATSQL -> new ShellGreatsqlQueryEditor();
             case OCEANBASE -> new ShellOceanbaseQueryEditor();
             case POLARDBX -> new ShellPolardbxQueryEditor();
@@ -232,7 +236,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX -> false;
+            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX -> false;
             default -> true;
         };
     }
@@ -247,6 +251,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> "/tabs/mysql/view/shellMysqlViewAdvanced.fxml";
             case MARIADB -> "/tabs/mariadb/view/shellMariadbViewAdvanced.fxml";
             case TIDB -> "/tabs/tidb/view/shellTidbViewAdvanced.fxml";
+            case DOLT -> "/tabs/dolt/view/shellDoltViewAdvanced.fxml";
             case GREATSQL -> "/tabs/greatsql/view/shellGreatsqlViewAdvanced.fxml";
             case OCEANBASE -> "/tabs/oceanbase/view/shellOceanbaseViewAdvanced.fxml";
             case POLARDBX -> "/tabs/polardbx/view/shellPolardbxViewAdvanced.fxml";
@@ -270,6 +275,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, MysqlViewCreateSqlGenerator.class);
             case MARIADB -> DBViewCreateSqlGenerator.generateSqlSingle(param, MariadbViewCreateSqlGenerator.class);
             case TIDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, TidbViewCreateSqlGenerator.class);
+            case DOLT -> DBViewCreateSqlGenerator.generateSqlSingle(param, DoltViewCreateSqlGenerator.class);
             case GREATSQL -> DBViewCreateSqlGenerator.generateSqlSingle(param, GreatsqlViewCreateSqlGenerator.class);
             case OCEANBASE -> DBViewCreateSqlGenerator.generateSqlSingle(param, OceanbaseViewCreateSqlGenerator.class);
             case POLARDBX -> DBViewCreateSqlGenerator.generateSqlSingle(param, PolardbxViewCreateSqlGenerator.class);
@@ -301,6 +307,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MYSQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, MysqlViewAlertSqlGenerator.class);
             case MARIADB -> DBViewAlertSqlGenerator.generateSqlSingle(param, MariadbViewAlertSqlGenerator.class);
             case TIDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, TidbViewAlertSqlGenerator.class);
+            case DOLT -> DBViewAlertSqlGenerator.generateSqlSingle(param, DoltViewAlertSqlGenerator.class);
             case GREATSQL -> DBViewAlertSqlGenerator.generateSqlSingle(param, GreatsqlViewAlertSqlGenerator.class);
             case OCEANBASE -> DBViewAlertSqlGenerator.generateSqlSingle(param, OceanbaseViewAlertSqlGenerator.class);
             case POLARDBX -> DBViewAlertSqlGenerator.generateSqlSingle(param, PolardbxViewAlertSqlGenerator.class);

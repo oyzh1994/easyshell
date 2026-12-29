@@ -41,7 +41,7 @@ public class CloneNameBoundaryMatrixTest {
         Map<DBDialect, Integer> limits = Map.ofEntries(
                 Map.entry(DBDialect.ORACLE, 30), Map.entry(DBDialect.POSTGRESQL, 63),
                 Map.entry(DBDialect.MYSQL, 64), Map.entry(DBDialect.MARIADB, 64),
-                Map.entry(DBDialect.TIDB, 64), Map.entry(DBDialect.GREATSQL, 64),
+                Map.entry(DBDialect.TIDB, 64), Map.entry(DBDialect.GREATSQL, 64), Map.entry(DBDialect.DOLT, 64),
                 Map.entry(DBDialect.SQLSERVER, 128), Map.entry(DBDialect.DB2, 128),
                 Map.entry(DBDialect.DAMENG, 128), Map.entry(DBDialect.H2, 255),
                 Map.entry(DBDialect.SQLITE, 255));

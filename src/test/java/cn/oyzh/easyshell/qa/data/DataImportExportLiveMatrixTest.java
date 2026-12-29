@@ -24,7 +24,9 @@ import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
@@ -76,6 +78,7 @@ public class DataImportExportLiveMatrixTest {
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
+        ShellDoltColumnUtil.init();
         ShellGreatsqlColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
@@ -182,6 +185,22 @@ public class DataImportExportLiveMatrixTest {
             client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
             client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
             run(client, new Lane("tidb-live", DBDialect.TIDB, database, null, "`", true));
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void doltImportExport() throws Throwable {
+        Endpoint ep = endpoint("DOLT", "127.0.0.1", 13309, "root", "demo");
+        Assume.assumeTrue("Dolt endpoint is not reachable", isReachable(ep.host, ep.port));
+        String database = "easyshell_data_ie_live_" + randomSuffix();
+        ShellDoltClient client = null;
+        try {
+            client = open(ep, ShellPrototype.DOLT, ShellDoltClient::new);
+            client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
+            client.executeSqlSimple(null, null, "CREATE DATABASE `" + database + "`");
+            run(client, new Lane("dolt-live", DBDialect.DOLT, database, null, "`", true));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
         }

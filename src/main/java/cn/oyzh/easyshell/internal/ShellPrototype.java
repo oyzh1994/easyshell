@@ -119,6 +119,11 @@ public class ShellPrototype {
     public static final String TIDB = "Tidb";
 
     /**
+     * Dolt连接类型
+     */
+    public static final String DOLT = "Dolt";
+
+    /**
      * GreatSQL连接类型
      */
     public static final String GREATSQL = "Greatsql";

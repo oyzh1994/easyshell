@@ -13,7 +13,9 @@ import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
 import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.terminal.tidb.TidbTerminalPane;
+import cn.oyzh.easyshell.terminal.dolt.DoltTerminalPane;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.terminal.greatsql.GreatsqlTerminalPane;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -166,6 +168,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.TIDB) {
                     TidbTerminalPane pane = new TidbTerminalPane();
                     pane.init((ShellTidbClient) client, scope);
+                    return finish(pane);
+                }
+                // Dolt：数据库终端
+                if (item.getDialect() == DBDialect.DOLT) {
+                    DoltTerminalPane pane = new DoltTerminalPane();
+                    pane.init((ShellDoltClient) client, scope);
                     return finish(pane);
                 }
                 // GreatSQL：数据库终端

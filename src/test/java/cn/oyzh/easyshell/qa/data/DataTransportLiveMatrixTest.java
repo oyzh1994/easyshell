@@ -22,7 +22,9 @@ import cn.oyzh.easyshell.qa.record.SimpleLiveDbDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
@@ -69,6 +71,7 @@ public class DataTransportLiveMatrixTest {
         ShellMysqlColumnUtil.init();
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
+        ShellDoltColumnUtil.init();
         ShellGreatsqlColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
@@ -195,6 +198,26 @@ public class DataTransportLiveMatrixTest {
             execute(client, null, "CREATE DATABASE `" + source + "`");
             execute(client, null, "CREATE DATABASE `" + target + "`");
             run("tidb-live", DBDialect.TIDB, client, client,
+                    source, target, null, null, source, target, true, "`");
+        } finally {
+            close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
+                    "DROP DATABASE IF EXISTS `" + target + "`");
+        }
+    }
+
+    @Test
+    public void doltTransport() throws Throwable {
+        Endpoint ep = endpoint("DOLT", "127.0.0.1", 13309, "root", "demo");
+        Assume.assumeTrue("Dolt endpoint is not reachable", isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = "easyshell_tr_s_" + suffix;
+        String target = "easyshell_tr_t_" + suffix;
+        ShellDoltClient client = null;
+        try {
+            client = open(ep, ShellPrototype.DOLT, ShellDoltClient::new);
+            execute(client, null, "CREATE DATABASE `" + source + "`");
+            execute(client, null, "CREATE DATABASE `" + target + "`");
+            run("dolt-live", DBDialect.DOLT, client, client,
                     source, target, null, null, source, target, true, "`");
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",

@@ -29,6 +29,7 @@ import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -904,7 +905,7 @@ public class ShellLLMTools implements LLMTools {
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
-            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, greatsql, oceanbase, polardbx, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
+            @P(name = "type", value = "Connection type: ssh, sftp, ftp, s3, webdav, ipmi, smb, local, telnet, serial, rlogin, rsh, mosh, rdp, vnc, mysql, mariadb, tidb, dolt, greatsql, oceanbase, polardbx, dameng, oracle, sqlite, h2, mongodb, redis, valkey, or zookeeper") String type,
             @P(name = "name", value = "Display name for the new connection") String name,
             @P(name = "host", value = "Host or address. For SQLite use the database file path. Ignored for Local and Serial.") String host,
             @P(name = "port", value = "Port, ignored when the host already contains a port or for Local, Serial, and SQLite", required = false) Integer port,
@@ -2387,6 +2388,7 @@ public class ShellLLMTools implements LLMTools {
         return client instanceof ShellMysqlClient
                 || client instanceof ShellMariadbClient
                 || client instanceof ShellTidbClient
+                || client instanceof ShellDoltClient
                 || client instanceof ShellGreatsqlClient
                 || client instanceof ShellOceanbaseClient
                 || client instanceof ShellPolardbxClient
@@ -2416,6 +2418,9 @@ public class ShellLLMTools implements LLMTools {
             }
             if (client instanceof ShellTidbClient tidbClient) {
                 return tidbClient.selectVersion();
+            }
+            if (client instanceof ShellDoltClient doltClient) {
+                return doltClient.selectVersion();
             }
             if (client instanceof ShellGreatsqlClient greatsqlClient) {
                 return greatsqlClient.selectVersion();

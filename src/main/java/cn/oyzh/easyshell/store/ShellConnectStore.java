@@ -190,6 +190,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载Dolt类型连接
+     *
+     * @return Dolt类型连接
+     */
+    public List<ShellConnect> loadDoltType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isDoltType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载GreatSQL类型连接
      *
      * @return GreatSQL类型连接

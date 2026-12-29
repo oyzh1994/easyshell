@@ -65,13 +65,18 @@ public class JdbcCompatManifestTest {
                 "trino-jdbc", "taos-jdbcdriver", "derby-jdbc")));
         assertTrue(!ids.contains("duckdb-jdbc"));
         assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.containsAll(List.of(
-                "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
+                "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "DOLT", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
                 "TRINO", "TDENGINE", "DERBY")));
         JdbcDriver tidb = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> "tidb-jdbc".equals(item.getId())).findFirst().orElse(null);
         assertNotNull("missing standard tidb driver", tidb);
         assertTrue(tidb.hasTag(ShellJdbcHelper.TAG_STANDARD));
         assertTrue(!tidb.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("TIDB", tidb.getType());
+        JdbcDriver dolt = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> "dolt-jdbc".equals(item.getId())).findFirst().orElse(null);
+        assertNotNull("missing standard dolt driver", dolt);
+        assertTrue(dolt.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertTrue(!dolt.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("DOLT", dolt.getType());
         assertEquals("CLICKHOUSE", template("clickhouse-jdbc").getType());
         assertEquals("QUESTDB", template("questdb-jdbc").getType());
         assertEquals("DUCKDB", standard("duckdb-jdbc").getType());
@@ -144,7 +149,7 @@ public class JdbcCompatManifestTest {
         for (String id : List.of("mysql-6-or-later", "mysql-5.x", "mariadb-latest", "mariadb-3.x",
                 "postgresql-42", "h2-2-to-2.4", "h2-2.5-or-later", "h2-1.x", "sqlite-3",
                 "oracle-23", "sqlserver-13", "db2-jcc", "dm-8-jre11",
-                "opengauss-jdbc", "oceanbase-jdbc", "duckdb-jdbc", "greatsql-jdbc")) {
+                "opengauss-jdbc", "oceanbase-jdbc", "duckdb-jdbc", "greatsql-jdbc", "dolt-jdbc")) {
             JdbcDriver driver = ShellJdbcDriverContext.MANAGER.list().stream()
                     .filter(item -> id.equals(item.getId()))
                     .findFirst().orElse(null);
@@ -181,6 +186,8 @@ public class JdbcCompatManifestTest {
                 .stream().anyMatch(driver -> "clickhouse-jdbc".equals(driver.getId())));
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:mysql://127.0.0.1:4000/demo")
                 .stream().anyMatch(driver -> "tidb-jdbc".equals(driver.getId())));
+        assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:mysql://127.0.0.1:13309/demo")
+                .stream().anyMatch(driver -> "dolt-jdbc".equals(driver.getId())));
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:postgresql://127.0.0.1:8812/qdb")
                 .stream().anyMatch(driver -> "questdb-jdbc".equals(driver.getId())));
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers("jdbc:duckdb:")

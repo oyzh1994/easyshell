@@ -1,0 +1,24 @@
+name: easyshell-dolt
+
+services:
+  dolt:
+    # Dolt SQL 服务：MySQL 协议兼容，支持版本化表数据（Dolt 版本表由 DOLT_* 函数提供）
+    image: dolthub/dolt-sql-server:latest
+    container_name: easyshell-dolt
+    hostname: dolt
+    environment:
+      # 允许 root 从任意主机登录（JDBC 客户端经映射端口访问）
+      DOLT_ROOT_HOST: "%"
+      DOLT_ROOT_PASSWORD: "Dolt@2026"
+      # 关闭 Dolt 服务端自动更新检查，避免离线环境阻塞启动
+      DOLT_DISABLE_CLUSTER: "true"
+    ports:
+      # 3306 为 MySQL 协议端口（JDBC 连接端口）
+      - "13309:3306"
+    volumes:
+      - easyshell-dolt-data:/var/lib/dolt
+    restart: unless-stopped
+
+volumes:
+  easyshell-dolt-data:
+    name: easyshell-dolt-data

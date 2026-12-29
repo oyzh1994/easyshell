@@ -760,7 +760,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
         }
         try {
             String product = productName(connection);
-            boolean mysqlLike = productMatches(product, "mysql", "mariadb", "tidb", "oceanbase",
+            boolean mysqlLike = productMatches(product, "mysql", "mariadb", "tidb", "dolt", "oceanbase",
                     "starrocks", "doris", "polardb");
             if (mysqlLike || product.contains("clickhouse")) {
                 String ddl = this.queryShowCreate(connection,
@@ -1002,7 +1002,7 @@ public class ShellAccessClient implements ShellBaseClient, DBClient {
                                  String definition) {
         String product = productName(connection);
         String qualified = this.tableQualified(catalog, schema, viewName);
-        if (productMatches(product, "mysql", "mariadb", "tidb", "oceanbase",
+        if (productMatches(product, "mysql", "mariadb", "tidb", "dolt", "oceanbase",
                 "starrocks", "doris", "polardb")) {
             String ddl = this.queryShowCreate(connection, "SHOW CREATE VIEW " + qualified);
             if (StringUtil.isNotBlank(ddl)) {

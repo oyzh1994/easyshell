@@ -14,6 +14,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PolardbxSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MysqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.TidbSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DoltSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.GreatsqlSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OracleSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PostgreSQLSVGGlyph;
@@ -113,6 +114,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             case "MYSQL" -> new MysqlSVGGlyph();
             case "MARIADB" -> new MariadbSVGGlyph();
             case "TIDB" -> new TidbSVGGlyph();
+            case "DOLT" -> new DoltSVGGlyph();
             case "GREATSQL" -> new GreatsqlSVGGlyph();
             case "OCEANBASE" -> new OceanbaseSVGGlyph();
             case "POLARDBX" -> new PolardbxSVGGlyph();

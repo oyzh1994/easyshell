@@ -52,6 +52,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | PostgreSQL | `docker/postgresql/docker.txt` | `127.0.0.1:15432`（`QaDefaults` 前缀 `PG`/`POSTGRESQL`） |
 | MySQL / MariaDB / GreatSQL | `docker/mysql/mysql.txt`、`docker/mariadb/mariadb.txt`、`docker/greatsql/docker.txt` | `33306` / `33307` / `13307` |
 | TiDB / OceanBase / PolarDB-X | 对应 `docker/<name>/docker.txt` 或 `docker-compose.yml` | `14000` / `2881` / `33308` |
+| Dolt | `docker compose -f docker/dolt/docker-compose.yml up -d`；`docker/dolt/docker.txt` | `127.0.0.1:13309`，`root / Dolt@2026`，库 `demo`（MySQL 协议，初始化脚本 `docker/dolt/init.sql`） |
 | openGauss / Kingbase / 达梦 | `docker/opengauss/docker.txt`、`docker/kingbase/docker.txt`、`docker/dameng/docker.txt` | `15434` / `15433` / `15237` |
 | SQL Server / DB2 | `docker/sqlserver/README.md`、`docker/db2/README.md` | `14333` / `15000`（DB2 首次启动约 5~10 分钟） |
 | Oracle | `docker/oracle/README.md` | 23c `31521`，11g `21521`；不提供 compose 时可走 README 的 `docker run` |
@@ -92,7 +93,7 @@ mvn -o "-Dtest=ZkFullMatrixTest,RedisFullMatrixTest,ValkeyFullMatrixTest,MongoFu
 mvn -o "-Dtest=JdbcProtocolMatrixTest,JdbcProtocolDeepTest" test
 ```
 
-覆盖 PostgreSQL、Kingbase、MySQL、MariaDB、TiDB、GreatSQL、SQL Server、Oracle、DB2、达梦等；单个协议未启动会在对应方法失败或跳过，必须查看每个方法结果。默认端口/凭据来自 `qa/QaDefaults.java`。
+覆盖 PostgreSQL、Kingbase、MySQL、MariaDB、TiDB、Dolt、GreatSQL、SQL Server、Oracle、DB2、达梦等；单个协议未启动会在对应方法失败或跳过，必须查看每个方法结果。默认端口/凭据来自 `qa/QaDefaults.java`。
 
 ```powershell
 # 设计、记录、对象生命周期矩阵
@@ -103,6 +104,16 @@ mvn -o "-Dtest=TableCloneLiveMatrixTest,ViewLiveMatrixTest,IndexLiveMatrixTest,T
 ```
 
 数据导入导出、传输、跳板/权限等专项矩阵按改动范围选择 `src/test/java/cn/oyzh/easyshell/qa/` 下对应 `*MatrixTest` / `*LiveMatrixTest` 执行。
+
+Dolt 专用协议回归（需先按 `docker/dolt/docker.txt` 启动容器并导入 `init.sql`）：
+
+```powershell
+# 专用协议契约、数据工作流、简单视图基表映射、GUI/FXML 入口
+mvn -o "-Dtest=DoltClientContractIntegrationTest,DoltDataWorkflowIntegrationTest,DoltViewUpdateIntegrationTest,DoltUiIntegrationTest" test
+
+# Dolt 真库 QA 矩阵（协议、极端数据、导入导出、传输、清空/截断、驱动声明与静态矩阵）
+mvn -o "-Dtest=JdbcProtocolMatrixTest#doltProtocol,DataExtremeLiveMatrixTest#doltExtremeData,DataImportExportLiveMatrixTest#doltImportExport,DataTransportLiveMatrixTest#doltTransport,TableClearTruncateMatrixTest#doltClearTruncate,IndexMethodDialectMatrixTest,IndexMethodUniqueMatrixTest,CloneNameBoundaryMatrixTest,DatabaseSchemaDialogMatrixTest,ForeignKeyFailureDialectMatrixTest,JdbcCompatManifestTest,JdbcRoutineDdlUtilTest,ShellAddConnectGuidFxmlTest" test
+```
 
 ### 4. 文件、终端与其他协议
 
@@ -125,6 +136,15 @@ mvn -o "-Dtest=IpmiProtocolMatrixTest,IpmiTest" test
 - 代码改动后至少重跑受影响协议矩阵；提交前在下方追加记录。
 
 ## 四、测试结果记录
+
+### 2026-12-29 Dolt 专用协议接入
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2026-12-29 | Dolt 专用协议真库契约/数据流/视图/UI | `DoltClientContractIntegrationTest,DoltDataWorkflowIntegrationTest,DoltViewUpdateIntegrationTest,DoltUiIntegrationTest` | **20/20 PASS**（8+7+2+3，0 失败、0 跳过） | Docker `easyshell-dolt`：`dolthub/dolt-sql-server:latest`，Dolt 2.9.1 / MySQL 协议版本 `8.0.31`，`127.0.0.1:13309 root/Dolt@2026`，库 `demo` |
+| 2026-12-29 | Dolt 真库 QA 协议/数据矩阵 | `JdbcProtocolMatrixTest#doltProtocol,DataExtremeLiveMatrixTest#doltExtremeData,DataImportExportLiveMatrixTest#doltImportExport,DataTransportLiveMatrixTest#doltTransport,TableClearTruncateMatrixTest#doltClearTruncate` | **5/5 PASS**；Dolt 矩阵行：协议 1/1、极端数据 11 PASS/0 FAIL/0 SKIP、导入导出 23 PASS/0 FAIL/2 SKIP、传输 14 PASS/0 FAIL/0 SKIP、清空截断 1/1 | 导入导出 2 个 SKIP 为通用格式限制：`null-vs-empty`（CSV/TXT/Excel/XML 空字段无法区分 NULL 与空串）、`exact-decimal`（Excel 双精度无法逐位保证高精度 DECIMAL），非 Dolt 能力失败 |
+| 2026-12-29 | Dolt 静态矩阵与入口/UI | `IndexMethodDialectMatrixTest,IndexMethodUniqueMatrixTest,CloneNameBoundaryMatrixTest,DatabaseSchemaDialogMatrixTest,ForeignKeyFailureDialectMatrixTest,JdbcCompatManifestTest,JdbcRoutineDdlUtilTest,ShellAddConnectGuidFxmlTest,DoltUiIntegrationTest`；`I18nResourceIntegrityTest,ShellProtocolDriverTest,DesignTabCompletionArchitectureTest,ShellTreeArchitectureTest,ShellDBPopupArchitectureTest` | **全部 PASS**（Dolt UI 3/3、引导页 6/6、i18n 12/12、驱动协议 19/19、树架构 36/36 等） | `JdbcClientContractIntegrationTest#driverTemplates` 因该测试类 `@BeforeClass` 要求本机 MySQL `33306` 不可达而 Assume skip；Dolt 的 `dolt-jdbc` 标准/非通用兼容/类型/URL 匹配已由 `JdbcCompatManifestTest` 验证。`ShellDBDataFxmlTest` 当前有历史失败 `CLICKHOUSE`（与 Dolt 无关） |
+| 2026-12-29 | Dolt 方言差异实测 | `docker/dolt/init.sql` 导入与探针 SQL | 已确认并固化到 `docker/dolt/docker.txt` / `init.sql` 注释 | Dolt 无序列；视图实际只读但 `IS_UPDATABLE=YES`，通过简单单表投影映射基表实现编辑；`FULLTEXT`/`USING HASH` 索引会静默落为 BTREE；索引前缀长度被忽略；不支持 `SET DEFAULT` 外键动作；`SHOW FULL COLUMNS.Type` 带 `COLLATE` 后缀；`INFORMATION_SCHEMA.EVENTS` 跨库会报 1146，事件需 `USE` 切库后 `SHOW EVENTS`/`SHOW CREATE EVENT` 读取；Dolt 视图定义不加反引号；JSON 返回紧凑格式 |
 
 ### 2026-12-28 当前一轮（MQTT-V3 分支）
 

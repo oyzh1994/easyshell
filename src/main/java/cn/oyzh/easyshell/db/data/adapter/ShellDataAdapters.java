@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.polardbx.ShellPolardbxClient;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -37,6 +38,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter MARIADB = new MariadbDataAdapter();
 
     private static final ShellDataAdapter TIDB = new TidbDataAdapter();
+
+    private static final ShellDataAdapter DOLT = new DoltDataAdapter();
 
     private static final ShellDataAdapter GREATSQL = new GreatsqlDataAdapter();
     private static final ShellDataAdapter OCEANBASE = new OceanbaseDataAdapter();
@@ -89,6 +92,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellTidbClient) {
             return TIDB;
+        }
+        if (client instanceof ShellDoltClient) {
+            return DOLT;
         }
         if (client instanceof ShellGreatsqlClient) {
             return GREATSQL;
@@ -159,6 +165,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.TIDB) {
             return TIDB;
+        }
+        if (dialect == DBDialect.DOLT) {
+            return DOLT;
         }
         if (dialect == DBDialect.GREATSQL) {
             return GREATSQL;
@@ -245,6 +254,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.TIDB) {
             return ShellPrototype.TIDB;
+        }
+        if (dialect == DBDialect.DOLT) {
+            return ShellPrototype.DOLT;
         }
         if (dialect == DBDialect.GREATSQL) {
             return ShellPrototype.GREATSQL;

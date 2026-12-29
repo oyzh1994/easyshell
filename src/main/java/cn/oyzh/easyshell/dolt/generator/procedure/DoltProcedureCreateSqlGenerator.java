@@ -1,0 +1,71 @@
+package cn.oyzh.easyshell.dolt.generator.procedure;
+
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.dolt.object.DoltProcedure;
+import cn.oyzh.easyshell.dolt.object.DoltRoutineParam;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.generator.DBProcedureCreateSqlGenerator;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.util.DBUtil;
+
+import java.util.List;
+
+/**
+ * Dolt创建存储过程SQL生成器
+ *
+ * @author oyzh
+ * @since 2026-08-28
+ */
+public class DoltProcedureCreateSqlGenerator extends DBProcedureCreateSqlGenerator {
+
+    public DoltProcedureCreateSqlGenerator( ) {
+        super(DBDialect.DOLT);
+    }
+
+    @Override
+    protected void generateInner(DBProcedureCreateParam<?> param) {
+        String dbName = param.getDbName();
+        DoltProcedure procedure = (DoltProcedure) param.getProcedure();
+        this.sqlBuilder.append("CREATE ");
+        // 定义者
+        if (StringUtil.isNotBlank(procedure.getDefiner())) {
+            this.sqlBuilder.append(" DEFINER = ")
+                    .append(procedure.getDefiner());
+        }
+        this.sqlBuilder.append(" PROCEDURE ")
+                .append(DBUtil.wrap(dbName, procedure.getName(), this.getDialect()));
+        // 参数
+        this.sqlBuilder.append(" (");
+        List<DoltRoutineParam> params = procedure.getParams();
+        if (CollectionUtil.isNotEmpty(params)) {
+            for (DoltRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
+                this.sqlBuilder.append("\n")
+                        .append(routineParam.getDefinition(true))
+                        .append(",");
+            }
+        }
+        StringUtil.deleteLast(this.sqlBuilder, ",");
+        this.sqlBuilder.append("\n) ");
+        // 注释
+        if (StringUtil.isNotBlank(procedure.getComment())) {
+            this.sqlBuilder.append(" \nCOMMENT ")
+                    .append(DBUtil.wrapData(procedure.getComment(), this.getDialect()));
+        }
+        // 安全性
+        if (StringUtil.isNotBlank(procedure.getSecurityType())) {
+            this.sqlBuilder.append(" \nSQL SECURITY ")
+                    .append(procedure.getSecurityType());
+        }
+        // 特征
+        if (StringUtil.isNotBlank(procedure.getCharacteristic())) {
+            this.sqlBuilder.append(" \n")
+                    .append(procedure.getCharacteristic());
+        }
+        this.sqlBuilder.append(" \n")
+                .append(procedure.getDefinition());
+    }
+}

@@ -67,6 +67,7 @@ public final class ShellDriverInstallGroup {
             Map.entry("MYSQL", "MySQL"),
             Map.entry("MARIADB", "MariaDB"),
             Map.entry("TIDB", "TiDB"),
+            Map.entry("DOLT", "Dolt"),
             Map.entry("GREATSQL", "GreatSQL"),
             Map.entry("OCEANBASE", "OceanBase"),
             Map.entry("POLARDBX", "PolarDB-X"),

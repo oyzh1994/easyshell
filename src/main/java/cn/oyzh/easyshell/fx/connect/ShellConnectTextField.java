@@ -141,6 +141,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadMariadbType();
         } else if (ShellPrototype.TIDB.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadTidbType();
+        } else if (ShellPrototype.DOLT.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadDoltType();
         } else if (ShellPrototype.GREATSQL.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadGreatsqlType();
         } else if (ShellPrototype.OCEANBASE.equalsIgnoreCase(this.filterMode)) {

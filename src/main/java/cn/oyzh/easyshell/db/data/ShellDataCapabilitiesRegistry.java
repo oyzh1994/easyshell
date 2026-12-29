@@ -128,6 +128,9 @@ public final class ShellDataCapabilitiesRegistry {
         map.put(DBDialect.TIDB, new ShellDataCapabilities(DBDialect.TIDB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS,
                 List.of(ShellDataObjectType.TABLE, ShellDataObjectType.VIEW, ShellDataObjectType.SEQUENCE), "sql", "sql", false));
+        // Dolt 支持表、视图、函数、过程、触发器、事件、检查约束，不支持序列
+        map.put(DBDialect.DOLT, new ShellDataCapabilities(DBDialect.DOLT,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.OCEANBASE, new ShellDataCapabilities(DBDialect.OCEANBASE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, OCEANBASE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.POLARDBX, new ShellDataCapabilities(DBDialect.POLARDBX,

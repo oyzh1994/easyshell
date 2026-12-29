@@ -49,6 +49,7 @@ public class IndexMethodDialectMatrixTest {
         ALLOWED.put(DBDialect.MYSQL, List.of());
         ALLOWED.put(DBDialect.MARIADB, List.of());
         ALLOWED.put(DBDialect.TIDB, List.of());
+        ALLOWED.put(DBDialect.DOLT, List.of());
         ALLOWED.put(DBDialect.GREATSQL, List.of());
         ALLOWED.put(DBDialect.POSTGRESQL, List.of());
         ALLOWED.put(DBDialect.SQLSERVER, List.of());
@@ -60,6 +61,7 @@ public class IndexMethodDialectMatrixTest {
         FORBIDDEN.put(DBDialect.ORACLE, List.of("HASH", "CLUSTER", "SPATIAL", "BTREE"));
         FORBIDDEN.put(DBDialect.MYSQL, List.of("HASH", "BTREE", "BITMAP"));
         FORBIDDEN.put(DBDialect.TIDB, List.of("HASH", "BTREE", "BITMAP"));
+        FORBIDDEN.put(DBDialect.DOLT, List.of("HASH", "BTREE", "BITMAP"));
         FORBIDDEN.put(DBDialect.GREATSQL, List.of("HASH", "BTREE", "BITMAP"));
         FORBIDDEN.put(DBDialect.POSTGRESQL, List.of("HASH", "GIN", "GIST", "BTREE"));
     }
@@ -199,7 +201,7 @@ public class IndexMethodDialectMatrixTest {
             String message = ShellIndexHelper.damengClusterCloneMessage(definition, dialect);
             if (dialect == DBDialect.DAMENG) {
                 matrix.record("cluster-clone:prompt", dialect.name(),
-                        message != null && message.contains("聚集索引")
+                        message != null && message.contains("clustered index")
                                 ? CoverageMatrix.Status.PASS : CoverageMatrix.Status.FAIL,
                         "达梦聚集索引克隆必须显式提示");
             } else {
@@ -223,7 +225,7 @@ public class IndexMethodDialectMatrixTest {
             alterSpatial(columnName, columnType);
             return false;
         } catch (ShellException ex) {
-            return ex.getMessage() != null && ex.getMessage().contains("空间类型列");
+            return ex.getMessage() != null && ex.getMessage().contains("spatial columns");
         }
     }
 

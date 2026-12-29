@@ -1376,6 +1376,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否Dolt类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isDoltType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.DOLT);
+    }
+
+    /**
      * 是否GreatSQL类型
      *
      * @return 结果

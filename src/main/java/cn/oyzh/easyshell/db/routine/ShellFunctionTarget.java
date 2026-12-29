@@ -11,7 +11,9 @@ import cn.oyzh.easyshell.h2.generator.function.H2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.dolt.generator.function.DoltFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.dolt.generator.function.DoltFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.oceanbase.generator.function.OceanbaseFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.oceanbase.generator.function.OceanbaseFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.polardbx.generator.function.PolardbxFunctionAlertSqlGenerator;
@@ -79,7 +81,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
      */
     default String newFunctionDefinition() {
         return switch (this.getDialect()) {
-            case MYSQL, MARIADB, GREATSQL, OCEANBASE, POLARDBX -> """
+            case MYSQL, MARIADB, GREATSQL, OCEANBASE, POLARDBX, DOLT -> """
                     BEGIN
                         #Routine body goes here...
 
@@ -235,7 +237,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
     static String validateRequiredReturn(DBDialect dialect, DBFunction function) {
         if (dialect != DBDialect.MYSQL
                 && dialect != DBDialect.MARIADB
-                && dialect != DBDialect.POLARDBX) {
+                && dialect != DBDialect.POLARDBX
+                && dialect != DBDialect.DOLT) {
             return null;
         }
         DBRoutineParam returnParam = function == null ? null : function.getReturnParam();
@@ -307,6 +310,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         return switch (this.getDialect()) {
             case MYSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MysqlFunctionCreateSqlGenerator.class);
             case MARIADB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, MariadbFunctionCreateSqlGenerator.class);
+            case DOLT -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, DoltFunctionCreateSqlGenerator.class);
             case GREATSQL -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, GreatsqlFunctionCreateSqlGenerator.class);
             case OCEANBASE -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, OceanbaseFunctionCreateSqlGenerator.class);
             case POLARDBX -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, PolardbxFunctionCreateSqlGenerator.class);
@@ -333,6 +337,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
         return switch (this.getDialect()) {
             case MYSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MysqlFunctionAlertSqlGenerator.class);
             case MARIADB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, MariadbFunctionAlertSqlGenerator.class);
+            case DOLT -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, DoltFunctionAlertSqlGenerator.class);
             case GREATSQL -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, GreatsqlFunctionAlertSqlGenerator.class);
             case OCEANBASE -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, OceanbaseFunctionAlertSqlGenerator.class);
             case POLARDBX -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, PolardbxFunctionAlertSqlGenerator.class);

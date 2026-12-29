@@ -53,7 +53,7 @@ public final class ShellJdbcRoutineDdlUtil {
             return false;
         }
         return product.contains("mysql") || product.contains("mariadb")
-                || product.contains("tidb") || product.contains("oceanbase")
+                || product.contains("tidb") || product.contains("dolt") || product.contains("oceanbase")
                 || product.contains("starrocks") || product.contains("doris")
                 || product.contains("polardb");
     }

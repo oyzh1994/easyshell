@@ -34,6 +34,19 @@ public final class ShellViewDefinitionUtil {
     private static final Pattern SELECT_PATTERN = Pattern.compile("(?i)\\bSELECT\\b");
 
     /**
+     * 投影字段别名
+     */
+    private static final Pattern COLUMN_ALIAS_PATTERN =
+            Pattern.compile("(?is)^(.*?)\\s+AS\\s+(`(?:[^`]|``)++`|[^\\s]+)\\s*$");
+
+    /**
+     * 简单字段引用，支持未加引号与反引号标识符
+     */
+    private static final Pattern SIMPLE_COLUMN_PATTERN = Pattern.compile(
+            "^(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+)"
+                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])++`|[A-Za-z0-9_$]+))*+$");
+
+    /**
      * FROM 后的表引用，支持 `库`.`表` 或 库.表
      */
     private static final Pattern FROM_PATTERN = Pattern.compile(
@@ -109,7 +122,49 @@ public final class ShellViewDefinitionUtil {
         if (directPattern.matcher(definition).find()) {
             return sourceColumn;
         }
+        // Dolt 等方言的 VIEW_DEFINITION 不输出反引号，直接给出未加引号的投影与别名（如 SELECT id AS view_id, name FROM t），
+        // 此时按顶层投影逐项解析，只接受单字段投影或单字段别名。
+        for (String expression : selectExpressions(definition)) {
+            String projection = expression.trim();
+            String sourceExpression = projection;
+            String outputName = null;
+            Matcher aliasMatcher = COLUMN_ALIAS_PATTERN.matcher(projection);
+            if (aliasMatcher.matches()) {
+                sourceExpression = aliasMatcher.group(1).trim();
+                outputName = unquote(aliasMatcher.group(2));
+            }
+            if (!SIMPLE_COLUMN_PATTERN.matcher(sourceExpression).matches()) {
+                continue;
+            }
+            if (StringUtil.equalsIgnoreCase(sourceColumn, lastIdentifier(sourceExpression))) {
+                return outputName != null ? outputName : sourceColumn;
+            }
+        }
         return null;
+    }
+
+    /**
+     * 获取标识符路径的最后一段并去掉反引号。
+     *
+     * @param value 标识符
+     * @return 结果
+     */
+    private static String lastIdentifier(String value) {
+        int start = 0;
+        boolean quoted = false;
+        for (int index = 0; index < value.length(); index++) {
+            char current = value.charAt(index);
+            if (current == '`') {
+                if (quoted && index + 1 < value.length() && value.charAt(index + 1) == '`') {
+                    index++;
+                } else {
+                    quoted = !quoted;
+                }
+            } else if (current == '.' && !quoted) {
+                start = index + 1;
+            }
+        }
+        return unquote(value.substring(start).trim());
     }
 
     /**

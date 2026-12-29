@@ -30,9 +30,11 @@ import cn.oyzh.easyshell.controller.connect.mosh.ShellAddMoshConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellUpdateMoshConnectController;
 import cn.oyzh.easyshell.controller.connect.mysql.ShellAddMysqlConnectController;
 import cn.oyzh.easyshell.controller.connect.tidb.ShellAddTidbConnectController;
+import cn.oyzh.easyshell.controller.connect.dolt.ShellAddDoltConnectController;
 import cn.oyzh.easyshell.controller.connect.greatsql.ShellAddGreatsqlConnectController;
 import cn.oyzh.easyshell.controller.connect.mysql.ShellUpdateMysqlConnectController;
 import cn.oyzh.easyshell.controller.connect.tidb.ShellUpdateTidbConnectController;
+import cn.oyzh.easyshell.controller.connect.dolt.ShellUpdateDoltConnectController;
 import cn.oyzh.easyshell.controller.connect.greatsql.ShellUpdateGreatsqlConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellAddOracleConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellUpdateOracleConnectController;
@@ -1243,6 +1245,22 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增Dolt连接
+     *
+     * @param group 分组
+     */
+    public static void addDoltConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddDoltConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 修改TiDB连接
      *
      * @param connect 连接
@@ -1250,6 +1268,22 @@ public class ShellViewFactory {
     public static void updateTidbConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateTidbConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改Dolt连接
+     *
+     * @param connect 连接
+     */
+    public static void updateDoltConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateDoltConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

@@ -46,6 +46,7 @@ public class DatabaseSchemaDialogMatrixTest {
             "cn.oyzh.easyshell.mariadb.ShellMariadbClient",
             "cn.oyzh.easyshell.greatsql.ShellGreatsqlClient",
             "cn.oyzh.easyshell.tidb.ShellTidbClient",
+            "cn.oyzh.easyshell.dolt.ShellDoltClient",
             "cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient",
             "cn.oyzh.easyshell.polardbx.ShellPolardbxClient",
             "cn.oyzh.easyshell.postgresql.ShellPostgresqlClient",
@@ -152,7 +153,7 @@ public class DatabaseSchemaDialogMatrixTest {
             connect.setUser("tester");
             DBClient client = (DBClient) constructor.newInstance(connect);
             String dialect = clz.getSimpleName().replace("Shell", "").replace("Client", "");
-            boolean mysqlFamily = List.of("Mysql", "Mariadb", "Greatsql", "Tidb", "Oceanbase", "Polardbx").contains(dialect);
+            boolean mysqlFamily = List.of("Mysql", "Mariadb", "Greatsql", "Tidb", "Dolt", "Oceanbase", "Polardbx").contains(dialect);
             boolean pgFamily = List.of("Postgresql", "Kingbase", "OpenGauss").contains(dialect);
             boolean db2 = "Db2".equals(dialect);
             boolean oracle = "Oracle".equals(dialect);

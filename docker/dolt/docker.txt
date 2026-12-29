@@ -1,0 +1,68 @@
+# Dolt Docker 环境
+
+以下命令在 `docker/dolt` 目录执行。
+
+## 1. 拉取镜像
+
+```bash
+docker pull dolthub/dolt-sql-server:latest
+```
+
+说明：
+
+- 镜像来自 DoltHub 官方 `dolthub/dolt-sql-server`（约 190MB）。
+- Dolt 为 MySQL 协议兼容的版本化数据库，JDBC 使用 MySQL Connector/J：`com.mysql:mysql-connector-j`，URL 前缀 `jdbc:mysql://`。
+- 连接成功后 `SELECT VERSION()` 返回 `8.0.31`，`SELECT @@version_comment` 返回 `Dolt`；可用 `SELECT dolt_version()` 查看 Dolt 自身版本。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 镜像内没有 mysql 客户端，初始化脚本用本机已有的 `mysql:5.7` 镜像起一次性客户端容器连接宿主机端口执行，不需要挂载文件。
+- 端口 3306 映射到宿主机 13309，root 密码 `Dolt@2026`（`DOLT_ROOT_HOST=%` 允许外部主机连接）。
+- 数据持久化到命名卷 `easyshell-dolt-data`（容器内 `/var/lib/dolt`）。
+
+## 3. 初始化测试对象
+
+容器启动后等待端口可连接（约 3~5 秒），然后执行：
+
+```bash
+docker run --rm -i --add-host=host.docker.internal:host-gateway mysql:5.7 \
+  mysql -h host.docker.internal -P 13309 -u root -pDolt@2026 \
+  --default-character-set=utf8mb4 < init.sql
+```
+
+`init.sql` 内容与 `docker/mysql/init.sql` 对齐，已按 Dolt 实际行为实测可执行：
+
+- 支持：表（外键 CASCADE / SET NULL、CHECK 约束（真实强制执行）、索引、注释）、视图（`CREATE OR REPLACE VIEW`）、
+  存储函数、存储过程、单语句触发器、事件调度、完整 MySQL 列类型（ENUM/SET/JSON/BIT/YEAR/空间类型/生成列）。
+- 不支持：`CREATE SEQUENCE`（语法错误）、可写视图（视图为只读，EasyShell 通过简单视图到基表的映射模拟编辑）；
+  `FULLTEXT` 与 `USING HASH` 索引会被静默存为 BTREE；索引前缀长度被接受但忽略；不支持 `SET DEFAULT` 外键策略。
+- 脚本可重复执行：建库用 `IF NOT EXISTS`，测试对象先 DROP 再重建。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：13309
+用户：root
+密码：Dolt@2026
+数据库：demo
+```
+
+## 5. 验证
+
+```bash
+docker run --rm -i --add-host=host.docker.internal:host-gateway mysql:5.7 \
+  mysql -h host.docker.internal -P 13309 -u root -pDolt@2026 -e "USE demo; SHOW TABLES; SELECT * FROM v_object_test;"
+```
+
+## 6. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

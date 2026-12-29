@@ -39,10 +39,15 @@ import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.query.tidb.ShellTidbQueryUtil;
+import cn.oyzh.easyshell.query.dolt.ShellDoltQueryUtil;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
+import cn.oyzh.easyshell.dolt.ShellDoltClient;
 import cn.oyzh.easyshell.tidb.object.TidbDatabase;
+import cn.oyzh.easyshell.dolt.object.DoltDatabase;
 import cn.oyzh.easyshell.tidb.object.TidbTable;
+import cn.oyzh.easyshell.dolt.object.DoltTable;
 import cn.oyzh.easyshell.tidb.object.TidbView;
+import cn.oyzh.easyshell.dolt.object.DoltView;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryUtil;
 import cn.oyzh.easyshell.greatsql.ShellGreatsqlClient;
 import cn.oyzh.easyshell.greatsql.object.GreatsqlDatabase;
@@ -182,7 +187,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-            case "mysql", "mariadb", "tidb", "greatsql", "oceanbase", "polardbx" -> terminal.getDbName();
+            case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx" -> terminal.getDbName();
             case "dameng", "db2", "oracle" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -227,6 +232,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellTidbQueryUtil.updateIndex(c);
                 } else {
                     ShellTidbQueryUtil.useScope(c, scope);
+                }
+            }
+            case "dolt" -> {
+                ShellDoltClient c = (ShellDoltClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellDoltQueryUtil.updateIndex(c);
+                } else {
+                    ShellDoltQueryUtil.useScope(c, scope);
                 }
             }
             case "greatsql" -> {
@@ -346,6 +359,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellTidbQueryUtil.getDatabases(connectId), TidbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellTidbQueryUtil.getTables(connectId, scope), TidbTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellTidbQueryUtil.getViews(connectId, scope), TidbView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "dolt" -> combine(
+                    names(ShellDoltQueryUtil.getDatabases(connectId), DoltDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellDoltQueryUtil.getTables(connectId, scope), DoltTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellDoltQueryUtil.getViews(connectId, scope), DoltView::getName, DBSqlQueryPromptCategory.VIEW));
             case "greatsql" -> combine(
                     names(ShellGreatsqlQueryUtil.getDatabases(connectId), GreatsqlDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellGreatsqlQueryUtil.getTables(connectId, scope), GreatsqlTable::getName, DBSqlQueryPromptCategory.TABLE),
