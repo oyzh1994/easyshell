@@ -226,6 +226,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.MOSH);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.DAMENG)) {
             super.select(ShellPrototype.DAMENG);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.FIREBIRD)) {
+            super.select(ShellPrototype.FIREBIRD);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.POSTGRESQL)) {
             super.select(ShellPrototype.POSTGRESQL);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.OPENGAUSS)) {

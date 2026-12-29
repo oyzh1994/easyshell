@@ -10461,4 +10461,14 @@ public class ShellI18nHelper {
     public static String functionReturnTypeRequired() {
         return text("shell.function.returnTypeRequired");
     }
+
+    /**
+     * 获取国际化文本：函数参数不完整，请检查参数名和类型
+     *
+     * @param name 参数名称或行号
+     * @return 函数参数不完整提示
+     */
+    public static String functionParamRequired(String name) {
+        return text("shell.function.paramRequired", name);
+    }
 }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.firebird.schema;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.firebird.generator.sequence.FirebirdSequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.sequence.FirebirdSequenceAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -18,6 +19,8 @@ import cn.oyzh.easyshell.firebird.object.FirebirdTrigger;
 import cn.oyzh.easyshell.firebird.object.FirebirdTypeDefinition;
 import cn.oyzh.easyshell.firebird.object.FirebirdView;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 //import cn.oyzh.easyshell.event.firebird.ShellFirebirdEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
@@ -38,9 +41,14 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.firebird.ShellFirebirdViewFactory;
+import cn.oyzh.easyshell.util.db.ShellDBCopyHelper;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import javafx.scene.control.MenuItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.table.DBTable;
@@ -118,6 +126,21 @@ public class ShellFirebirdSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
 //    protected void onClosed() {
 //        ShellFirebirdEventUtil.schemaClosed(this);
 //    }
+
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        if (!this.isChildEmpty()) {
+            items.add(MenuItemHelper.closeSchema(this::closeDB));
+        }
+        // Firebird 不支持模式编辑/删除，作用域节点仅保留数据与脚本相关操作
+        items.add(MenuItemHelper.dumpData(this::dump));
+        items.add(MenuItemHelper.runSqlFile(this::runSqlFile));
+        items.add(MenuItemHelper.transportData(this::transportData));
+        ShellDBCopyHelper.appendCopyMenu(items, this.scopeName(), ShellDBCopyHelper.qualifiedName(
+                this.getDialect(), this.dbName(), this.schema()));
+        return items;
+    }
 
     @Override
     public void editDB() {
@@ -818,6 +841,29 @@ public class ShellFirebirdSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
     }
 
     @Override
+    public String validateFunction(DBFunction function) {
+        String validation = ShellFunctionTarget.validateRequiredReturn(this.getDialect(), function);
+        if (validation != null) {
+            return validation;
+        }
+        List<DBRoutineParam> params = function == null ? null : function.getParams();
+        if (params != null) {
+            for (int i = 0; i < params.size(); i++) {
+                DBRoutineParam param = params.get(i);
+                if (param == null || param.isDeleted() || param.isReturnParam()) {
+                    continue;
+                }
+                if (StringUtil.isBlank(param.getName()) || StringUtil.isBlank(param.getType())) {
+                    String name = StringUtil.isNotBlank(param.getName())
+                            ? param.getName() : ShellI18nHelper.unnamedRow(i + 1);
+                    return ShellI18nHelper.functionParamRequired(name);
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
     public DBProcedure newProcedure() {
         FirebirdProcedure procedure = new FirebirdProcedure();
         procedure.setSchema(this.schema());
@@ -935,6 +981,24 @@ public class ShellFirebirdSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSc
     //    }
 
     // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+    @Override
+    public boolean supportsSequenceOrder() {
+        return false;
+    }
+
+    @Override
+    public boolean supportsSequenceField(DBSequence sequence, ShellSequenceTarget.SequenceField field) {
+        // Firebird 序列仅支持当前值（RESTART WITH）和递增步长（INCREMENT BY），
+        // 不支持 MINVALUE/MAXVALUE/CACHE/CYCLE/ORDER。
+        return field == ShellSequenceTarget.SequenceField.CURRENT
+                || field == ShellSequenceTarget.SequenceField.INCREMENT;
+    }
+
+    @Override
+    public boolean supportsSequenceRestart() {
+        return true;
+    }
+
     @Override
     public String createSequenceSql(DBSequenceCreateParam<?> param) {
         return DBSequenceCreateSqlGenerator.generateSqlSingle(param, FirebirdSequenceCreateSqlGenerator.class);

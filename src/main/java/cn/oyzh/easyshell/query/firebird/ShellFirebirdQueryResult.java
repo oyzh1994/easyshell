@@ -10,7 +10,6 @@ import cn.oyzh.fx.db.query.DBExecuteResult;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 
@@ -58,15 +57,18 @@ public abstract class ShellFirebirdQueryResult
 
     @Override
     protected String currentSchema(Connection connection) {
-        String current = super.currentSchema(connection);
-        if (StringUtil.isNotBlank(current)) {
-            return current;
+        try {
+            String current = super.currentSchema(connection);
+            if (StringUtil.isNotBlank(current)) {
+                return current;
+            }
+        } catch (Exception ignored) {
         }
         try (Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(
-                     "SELECT SF_GET_SCHEMA_NAME_BY_ID(CURRENT_SCHID)")) {
+                     "SELECT CURRENT_USER FROM RDB$DATABASE")) {
             return resultSet.next() ? resultSet.getString(1) : null;
-        } catch (SQLException ignored) {
+        } catch (Exception ignored) {
             return null;
         }
     }

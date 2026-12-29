@@ -21,33 +21,33 @@ public class ShellExceptionParser implements Function<Throwable, String> {
         if (e == null) {
             return null;
         }
-
-        // if (e instanceof RuntimeException) {
-        //     if (e.getCause() != null) {
-        //         e = e.getCause();
-        //     }
-        // }
-
-        String message = e.getMessage();
-        while (message == null) {
-            e = e.getCause();
-            if (e == null) {
-                break;
-            }
+        Throwable target = unwrap(e);
+        String message = target.getMessage();
+        if (message == null || message.isBlank()) {
             message = e.getMessage();
         }
-        if (e instanceof UnsupportedOperationException) {
+        if (target instanceof UnsupportedOperationException
+                || target instanceof IllegalArgumentException) {
             return message;
         }
-
-        if (e instanceof IllegalArgumentException) {
-            return message;
-        }
-
-        if (e != null) {
-            JulLog.error("Exception caught", e);
-        }
-
+        JulLog.error("Exception caught", e);
         return message;
+    }
+
+    private Throwable unwrap(Throwable e) {
+        Throwable current = e;
+        for (int i = 0; i < 32; i++) {
+            Throwable cause = current.getCause();
+            if (cause == null || cause == current) {
+                break;
+            }
+            String message = current.getMessage();
+            if (message == null || message.isBlank() || message.equals(cause.toString())) {
+                current = cause;
+                continue;
+            }
+            break;
+        }
+        return current;
     }
 }

@@ -78,12 +78,19 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
 
                     END
                     """;
-            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG, FIREBIRD -> """
+            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
 
                         RETURN;
                     END;
+                    """;
+            case FIREBIRD -> """
+                    BEGIN
+                        -- Routine body goes here...
+
+                        SUSPEND;
+                    END
                     """;
             case H2 -> """
                     void execute(String value) {

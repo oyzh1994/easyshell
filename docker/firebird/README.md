@@ -23,3 +23,6 @@
 - 镜像基于 `ubuntu:24.04`，安装包静默安装至 `/opt/firebird`，`gsec` 将 SYSDBA 密码设为 `masterkey`。
 - `fbguard` 必须使用 `-forever`（带 `-daemon` 会直接退出）。
 - 配置：`DatabaseAccess = Full`、`ServerMode = Super`、`WireCrypt = Enabled`、`AuthServer = Srp, Legacy_Auth`。
+- `init.sql` 在全新库上初始化完整测试对象：3 张表（`object_test`、`trigger_target`、`complex_types`，覆盖自引用外键、唯一/检查约束、索引、注释、自增、时区/DECFLOAT/INT128 等类型）、3 个视图、2 个触发器、2 个函数、2 个过程、2 个序列和 2 个域，并写入与其它数据库对齐的样例数据（`ROOT-1/ROOT-2/CHILD-1/CHILD-2` 及 3 行复杂类型数据）。
+- `init.sql` 不含 `CREATE DATABASE`/`CONNECT`/`COMMIT`，可直接粘贴到 EasyShell 查询页并针对已连接的 Firebird 库执行（可重复执行，会先清理同名测试对象）；容器首次启动由 `create-database.sql` 建空库后再执行 `init.sql`。
+- 重建初始化库：`docker compose down -v && docker compose up -d --build`。

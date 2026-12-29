@@ -54,8 +54,8 @@ public class ShellDBParamModeUtil {
                 items.add("OUT");
                 items.add("INOUT");
             }
-            // SQL Server 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
-            case SQLSERVER -> items.add("OUT");
+            // SQL Server/Firebird 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
+            case SQLSERVER, FIREBIRD -> items.add("OUT");
             // 达梦/DB2/Oracle：IN/OUT/IN OUT（函数与过程均支持）
             default -> {
                 items.add("OUT");
@@ -94,6 +94,10 @@ public class ShellDBParamModeUtil {
         if ((dialect == DBDialect.POSTGRESQL || dialect == DBDialect.KINGBASE)
                 && "OUT".equals(normalized)) {
             return "INOUT";
+        }
+        // Firebird 过程仅支持 IN/OUT，不支持同时输入输出的 IN/OUT 复合语义；兼容旧输入归为输出参数
+        if (dialect == DBDialect.FIREBIRD && "INOUT".equals(normalized)) {
+            return "OUT";
         }
         return normalized;
     }

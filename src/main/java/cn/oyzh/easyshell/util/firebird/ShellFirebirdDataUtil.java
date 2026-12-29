@@ -9,7 +9,9 @@ import cn.oyzh.easyshell.firebird.object.FirebirdRecord;
 import cn.oyzh.easyshell.firebird.object.FirebirdRecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBDataUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -22,7 +24,20 @@ import java.sql.RowId;
 import java.sql.SQLException;
 import java.sql.SQLXML;
 import java.sql.Struct;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.OffsetTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -419,6 +434,69 @@ public class ShellFirebirdDataUtil {
     //        return value;
     //    }
 
+    private static final DateTimeFormatter FIREBIRD_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    private static final DateTimeFormatter FIREBIRD_TIME_FORMATTER = new DateTimeFormatterBuilder()
+            .appendPattern("HH:mm:ss")
+            .appendFraction(ChronoField.NANO_OF_SECOND, 0, 4, true)
+            .toFormatter(Locale.ROOT);
+
+    private static final DateTimeFormatter FIREBIRD_TIMESTAMP_FORMATTER = new DateTimeFormatterBuilder()
+            .appendPattern("yyyy-MM-dd HH:mm:ss")
+            .appendFraction(ChronoField.NANO_OF_SECOND, 0, 4, true)
+            .toFormatter(Locale.ROOT);
+
+    private static final DateTimeFormatter FIREBIRD_TIME_TZ_FORMATTER = new DateTimeFormatterBuilder()
+            .appendPattern("HH:mm:ss")
+            .appendFraction(ChronoField.NANO_OF_SECOND, 0, 4, true)
+            .appendLiteral(' ')
+            .appendOffset("+HH:MM", "+00:00")
+            .toFormatter(Locale.ROOT);
+
+    private static final DateTimeFormatter FIREBIRD_TIMESTAMP_TZ_FORMATTER = new DateTimeFormatterBuilder()
+            .appendPattern("yyyy-MM-dd HH:mm:ss")
+            .appendFraction(ChronoField.NANO_OF_SECOND, 0, 4, true)
+            .appendLiteral(' ')
+            .appendOffset("+HH:MM", "+00:00")
+            .toFormatter(Locale.ROOT);
+
+    /**
+     * 根据 Firebird 字段类型生成时间日期字面量；非时间类型返回 null。
+     *
+     * @param column 字段
+     * @param value  值
+     * @return 字面量
+     */
+    private static String temporalLiteral(FirebirdColumn column, Object value) {
+        if (column == null || value == null) {
+            return null;
+        }
+        String type = column.getType() == null ? "" : column.getType().trim().toUpperCase(Locale.ROOT);
+        if ("DATE".equals(type)) {
+            LocalDate date = toLocalDate(value);
+            return date == null ? null : "DATE '" + FIREBIRD_DATE_FORMATTER.format(date) + "'";
+        }
+        if (type.startsWith("TIMESTAMP")) {
+            if (type.contains("TIME ZONE")) {
+                OffsetDateTime dateTime = toOffsetDateTime(value);
+                return dateTime == null ? null : "CAST('" + FIREBIRD_TIMESTAMP_TZ_FORMATTER.format(dateTime)
+                        + "' AS TIMESTAMP WITH TIME ZONE)";
+            }
+            LocalDateTime dateTime = toLocalDateTime(value);
+            return dateTime == null ? null : "TIMESTAMP '" + FIREBIRD_TIMESTAMP_FORMATTER.format(dateTime) + "'";
+        }
+        if (type.startsWith("TIME")) {
+            if (type.contains("TIME ZONE")) {
+                OffsetTime time = toOffsetTime(value);
+                return time == null ? null : "CAST('" + FIREBIRD_TIME_TZ_FORMATTER.format(time)
+                        + "' AS TIME WITH TIME ZONE)";
+            }
+            LocalTime time = toLocalTime(value);
+            return time == null ? null : "TIME '" + FIREBIRD_TIME_FORMATTER.format(time) + "'";
+        }
+        return null;
+    }
+
     /**
      * 转换为插入sql
      *
@@ -484,6 +562,11 @@ public class ShellFirebirdDataUtil {
                     sql.append(complexLiteral).append(", ");
                     continue;
                 }
+                String temporalLiteral = temporalLiteral(dbColumn, value);
+                if (temporalLiteral != null) {
+                    sql.append(temporalLiteral).append(", ");
+                    continue;
+                }
                 value = valueStandardization(dbColumn, value);
                 value = DBDataUtil.parameterizedForSql(dbColumn, value, DBDialect.FIREBIRD);
                 sql.append(value).append(", ");
@@ -524,6 +607,13 @@ public class ShellFirebirdDataUtil {
             if (complexLiteral != null) {
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.FIREBIRD));
                 builder.append(" = ").append(complexLiteral).append(", ");
+                doSet = true;
+                continue;
+            }
+            String temporalLiteral = temporalLiteral(column, value);
+            if (temporalLiteral != null) {
+                builder.append(DBUtil.wrap(column.getName(), DBDialect.FIREBIRD));
+                builder.append(" = ").append(temporalLiteral).append(", ");
                 doSet = true;
                 continue;
             }
@@ -778,6 +868,221 @@ public class ShellFirebirdDataUtil {
         } else {
             DBUtil.setVal(statement, val, index);
         }
+    }
+
+    /**
+     * 按 Firebird 字段类型绑定记录值到预编译语句。
+     *
+     * @param statement 预编译语句
+     * @param column    字段
+     * @param val       值
+     * @param index     参数下标
+     * @throws SQLException 异常
+     */
+    public static void setVal(PreparedStatement statement, DBColumn column, Object val, int index) throws SQLException {
+        String type = column == null ? null : DBColumnUtil.normalizeType(column.getType());
+        if (type != null && (type.startsWith("TIME") || "DATE".equals(type))) {
+            if (val instanceof CharSequence text && StringUtil.isBlank(text.toString())) {
+                statement.setNull(index, Types.NULL);
+                return;
+            }
+            if ("DATE".equals(type)) {
+                LocalDate date = toLocalDate(val);
+                if (date != null) {
+                    statement.setObject(index, date);
+                    return;
+                }
+            } else if (type.startsWith("TIMESTAMP")) {
+                if (type.contains("WITH TIME ZONE")) {
+                    OffsetDateTime dateTime = toOffsetDateTime(val);
+                    if (dateTime != null) {
+                        statement.setObject(index, dateTime);
+                        return;
+                    }
+                } else {
+                    LocalDateTime dateTime = toLocalDateTime(val);
+                    if (dateTime != null) {
+                        statement.setObject(index, dateTime);
+                        return;
+                    }
+                }
+            } else if (type.contains("WITH TIME ZONE")) {
+                OffsetTime time = toOffsetTime(val);
+                if (time != null) {
+                    statement.setObject(index, time);
+                    return;
+                }
+            } else {
+                LocalTime time = toLocalTime(val);
+                if (time != null) {
+                    statement.setObject(index, time);
+                    return;
+                }
+            }
+        }
+        setVal(statement, val, index);
+    }
+
+    /**
+     * 转换为本地日期。
+     *
+     * @param val 值
+     * @return 本地日期
+     */
+    private static LocalDate toLocalDate(Object val) {
+        if (val instanceof LocalDate date) {
+            return date;
+        }
+        if (val instanceof LocalDateTime dateTime) {
+            return dateTime.toLocalDate();
+        }
+        if (val instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime().toLocalDate();
+        }
+        if (val instanceof java.sql.Date date) {
+            return date.toLocalDate();
+        }
+        if (val instanceof Date date) {
+            return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        if (val instanceof CharSequence text) {
+            try {
+                return LocalDate.parse(text.toString().strip());
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 转换为本地时间。
+     *
+     * @param val 值
+     * @return 本地时间
+     */
+    private static LocalTime toLocalTime(Object val) {
+        if (val instanceof LocalTime time) {
+            return time;
+        }
+        if (val instanceof OffsetTime time) {
+            return time.toLocalTime();
+        }
+        if (val instanceof LocalDateTime dateTime) {
+            return dateTime.toLocalTime();
+        }
+        if (val instanceof Time time) {
+            return time.toLocalTime();
+        }
+        if (val instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime().toLocalTime();
+        }
+        if (val instanceof Date date) {
+            return date.toInstant().atZone(ZoneId.systemDefault()).toLocalTime();
+        }
+        if (val instanceof CharSequence text) {
+            String value = text.toString().strip();
+            try {
+                return OffsetTime.parse(value).toLocalTime();
+            } catch (Exception ignored) {
+                try {
+                    return LocalTime.parse(value);
+                } catch (Exception ex) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 转换为带时区时间。
+     *
+     * @param val 值
+     * @return 带时区时间
+     */
+    private static OffsetTime toOffsetTime(Object val) {
+        if (val instanceof OffsetTime time) {
+            return time;
+        }
+        if (val instanceof CharSequence text) {
+            try {
+                return OffsetTime.parse(text.toString().strip());
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+        LocalTime time = toLocalTime(val);
+        if (time != null) {
+            return OffsetTime.of(time, OffsetDateTime.now().getOffset());
+        }
+        return null;
+    }
+
+    /**
+     * 转换为本地日期时间。
+     *
+     * @param val 值
+     * @return 本地日期时间
+     */
+    private static LocalDateTime toLocalDateTime(Object val) {
+        if (val instanceof LocalDateTime dateTime) {
+            return dateTime;
+        }
+        if (val instanceof OffsetDateTime dateTime) {
+            return dateTime.toLocalDateTime();
+        }
+        if (val instanceof LocalDate date) {
+            return date.atStartOfDay();
+        }
+        if (val instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime();
+        }
+        if (val instanceof java.sql.Date date) {
+            return date.toLocalDate().atStartOfDay();
+        }
+        if (val instanceof Date date) {
+            return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        }
+        if (val instanceof CharSequence text) {
+            String value = text.toString().strip().replace(' ', 'T');
+            try {
+                return LocalDateTime.parse(value);
+            } catch (Exception ignored) {
+                try {
+                    return OffsetDateTime.parse(value).toLocalDateTime();
+                } catch (Exception ex) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 转换为带时区日期时间。
+     *
+     * @param val 值
+     * @return 带时区日期时间
+     */
+    private static OffsetDateTime toOffsetDateTime(Object val) {
+        if (val instanceof OffsetDateTime dateTime) {
+            return dateTime;
+        }
+        if (val instanceof CharSequence text) {
+            String value = text.toString().strip().replace(' ', 'T');
+            try {
+                return OffsetDateTime.parse(value);
+            } catch (Exception ignored) {
+                try {
+                    return LocalDateTime.parse(value).atZone(ZoneId.systemDefault()).toOffsetDateTime();
+                } catch (Exception ex) {
+                    return null;
+                }
+            }
+        }
+        LocalDateTime dateTime = toLocalDateTime(val);
+        return dateTime == null ? null : dateTime.atZone(ZoneId.systemDefault()).toOffsetDateTime();
     }
 
     /**

@@ -274,6 +274,14 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     ShellDamengQueryUtil.useScope(c, scope);
                 }
             }
+            case "firebird" -> {
+                ShellFirebirdClient c = (ShellFirebirdClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellFirebirdQueryUtil.updateIndex(c);
+                } else {
+                    ShellFirebirdQueryUtil.useScope(c, scope);
+                }
+            }
             case "db2" -> {
                 ShellDb2Client c = (ShellDb2Client) client;
                 if (StringUtil.isBlank(scope)) {
@@ -371,6 +379,10 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
                     names(ShellDamengQueryUtil.getSchemas(connectId), DamengSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDamengQueryUtil.getTables(connectId, scope), DamengTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellDamengQueryUtil.getViews(connectId, scope), DamengView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "firebird" -> combine(
+                    names(ShellFirebirdQueryUtil.getSchemas(connectId), FirebirdSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellFirebirdQueryUtil.getTables(connectId, scope), FirebirdTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellFirebirdQueryUtil.getViews(connectId, scope), FirebirdView::getName, DBSqlQueryPromptCategory.VIEW));
             case "db2" -> combine(
                     names(ShellDb2QueryUtil.getSchemas(connectId), Db2Schema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDb2QueryUtil.getTables(connectId, scope), Db2Table::getName, DBSqlQueryPromptCategory.TABLE),

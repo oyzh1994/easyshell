@@ -35,7 +35,7 @@ public class FirebirdProcedureAlertSqlGenerator extends DBProcedureAlertSqlGener
         if (CollectionUtil.isNotEmpty(params)) {
             for (FirebirdRoutineParam routineParam : params) {
                 if (routineParam == null || routineParam.isDeleted() || routineParam.isReturnParam()
-                        || StringUtil.equalsIgnoreCase(routineParam.getMode(), "OUT")) {
+                        || StringUtil.containsIgnoreCase(routineParam.getMode(), "OUT")) {
                     continue;
                 }
                 if (!firstInput) {

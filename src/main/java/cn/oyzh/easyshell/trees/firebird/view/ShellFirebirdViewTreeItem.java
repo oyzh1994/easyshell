@@ -142,6 +142,11 @@ public class ShellFirebirdViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTr
 //    }
 
     @Override
+    protected boolean recordReadonly() {
+        return !this.isUpdatable();
+    }
+
+    @Override
     protected ShellInfoDefinition loadViewInfo() {
         FirebirdView view = this.dbItem().selectView(this.viewName());
         if (view == null) {

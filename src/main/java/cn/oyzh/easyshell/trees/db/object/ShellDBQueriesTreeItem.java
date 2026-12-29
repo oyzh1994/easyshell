@@ -79,7 +79,12 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected String queryDatabase() {
         ShellDBTreeItem<?, C> parent = this.parent();
-        return parent == null ? null : parent.dbName();
+        if (parent == null) {
+            return null;
+        }
+        // Firebird 等单库方言没有库层级，唯一作用域节点只暴露模式名，按两级结构以作用域名作为库名保存
+        String dbName = parent.dbName();
+        return dbName != null ? dbName : parent.schema();
     }
 
     /**
@@ -92,7 +97,11 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected String querySchema() {
         ShellDBTreeItem<?, C> parent = this.parent();
-        return parent == null ? null : parent.schema();
+        if (parent == null || parent.dbName() == null) {
+            // 两级结构不单独记录模式名，避免与保存时的 dbName 维度错位
+            return null;
+        }
+        return parent.schema();
     }
 
     /**

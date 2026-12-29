@@ -40,6 +40,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdExecuteResult;
+import cn.oyzh.easyshell.query.firebird.ShellFirebirdExplainResult;
 import cn.oyzh.easyshell.util.firebird.ShellFirebirdDataUtil;
 import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.fx.db.DBClient;
@@ -111,6 +112,9 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.UndeclaredThrowableException;
 import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -366,12 +370,20 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
     }
 
     public boolean existSchema(String schema) {
-        return true;
+        if (StringUtil.isBlank(schema)) {
+            return false;
+        }
+        try {
+            // Firebird 没有独立模式，树中唯一作用域为当前登录用户；仅该名称视为存在
+            return StringUtil.equalsIgnoreCase(schema.trim(), this.currentUser(this.connection(null, null)));
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
     }
 
     @Override
     public boolean existSchema(String database, String schema) {
-        return true;
+        return this.existSchema(schema);
     }
 
     @Override
@@ -581,34 +593,34 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     FirebirdIndex index = new FirebirdIndex();
                     index.setSchema(schema);
                     index.setTableName(tableName);
-                    String name = getString(rs, "IDX_NAME");
-                    index.setName(name);
+                    index.setName(getString(rs, "IDX_NAME"));
                     index.setUnique(rs.getInt("IDX_UNIQUE") == 1);
                     index.setMethod(rs.getInt("IDX_TYPE") == 1 ? "DESC" : "ASC");
                     index.setType("NORMAL");
-                    int inactive = rs.getInt("IDX_INACTIVE");
                     String desc = getString(rs, "IDX_DESC");
                     if (StringUtil.isNotBlank(desc)) {
                         index.setComment(desc);
                     }
-                    List<String> cols = this.loadIndexColumns(connection, name);
-                    StringBuilder def = new StringBuilder("CREATE ");
-                    if (index.getUnique() != null && index.getUnique()) {
-                        def.append("UNIQUE ");
-                    }
-                    def.append(rs.getInt("IDX_TYPE") == 1 ? "DESCENDING " : "ASCENDING ");
-                    def.append("INDEX ").append(DBUtil.wrap(name, this.getDialect())).append(" ON ")
-                            .append(DBUtil.wrap(tableName, this.getDialect()))
-                            .append(" (");
-                    def.append(String.join(", ", cols.stream().map(c -> DBUtil.wrap(c, this.getDialect())).toList()));
-                    def.append(")");
-                    index.setDefinition(def.toString());
-                    index.setCreateDefinition(def.toString());
-                    for (String col : cols) {
-                        index.addColumn(col);
-                    }
                     indexes.add(index);
                 }
+            }
+        }
+        for (FirebirdIndex index : indexes) {
+            List<String> cols = this.loadIndexColumns(connection, index.getName());
+            StringBuilder def = new StringBuilder("CREATE ");
+            if (index.getUnique() != null && index.getUnique()) {
+                def.append("UNIQUE ");
+            }
+            def.append("DESC".equalsIgnoreCase(index.getMethod()) ? "DESCENDING " : "ASCENDING ");
+            def.append("INDEX ").append(DBUtil.wrap(index.getName(), this.getDialect())).append(" ON ")
+                    .append(DBUtil.wrap(tableName, this.getDialect()))
+                    .append(" (");
+            def.append(String.join(", ", cols.stream().map(c -> DBUtil.wrap(c, this.getDialect())).toList()));
+            def.append(")");
+            index.setDefinition(def.toString());
+            index.setCreateDefinition(def.toString());
+            for (String col : cols) {
+                index.addColumn(col);
             }
         }
         return indexes;
@@ -692,34 +704,42 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                 JOIN RDB$REF_CONSTRAINTS RC ON C.RDB$CONSTRAINT_NAME = RC.RDB$CONSTRAINT_NAME
                 WHERE C.RDB$RELATION_NAME = ? AND C.RDB$CONSTRAINT_TYPE = 'FOREIGN KEY'
                 """;
+        List<String[]> rows = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, tableName);
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
-                    FirebirdForeignKey fk = new FirebirdForeignKey();
-                    fk.setSchema(schema);
-                    fk.setTableName(tableName);
-                    String name = getString(rs, "FK_NAME");
-                    fk.setName(name);
-                    fk.setColumns(this.loadIndexColumns(connection, getString(rs, "FK_INDEX")));
-                    String refConstraint = getString(rs, "REF_CONSTRAINT");
-                    String refTable = this.queryScalarString(connection,
-                            "SELECT RDB$RELATION_NAME FROM RDB$RELATION_CONSTRAINTS WHERE RDB$CONSTRAINT_NAME = ?",
-                            refConstraint);
-                    String refIndex = this.queryScalarString(connection,
-                            "SELECT RDB$INDEX_NAME FROM RDB$RELATION_CONSTRAINTS WHERE RDB$CONSTRAINT_NAME = ?",
-                            refConstraint);
-                    fk.setReferencedTable(refTable);
-                    if (StringUtil.isNotBlank(refIndex)) {
-                        fk.setReferencedColumns(this.loadIndexColumns(connection, refIndex));
-                    }
-                    String deleteRule = this.normalizeFkPolicy(getString(rs, "DEL_RULE"));
-                    String updateRule = this.normalizeFkPolicy(getString(rs, "UPD_RULE"));
-                    fk.setDeletePolicy(deleteRule);
-                    fk.setUpdatePolicy(updateRule);
-                    fks.add(fk);
+                    rows.add(new String[]{
+                            getString(rs, "FK_NAME"),
+                            getString(rs, "FK_INDEX"),
+                            getString(rs, "REF_CONSTRAINT"),
+                            getString(rs, "DEL_RULE"),
+                            getString(rs, "UPD_RULE")
+                    });
                 }
             }
+        }
+        for (String[] row : rows) {
+            FirebirdForeignKey fk = new FirebirdForeignKey();
+            fk.setSchema(schema);
+            fk.setTableName(tableName);
+            String name = row[0];
+            fk.setName(name);
+            fk.setColumns(this.loadIndexColumns(connection, row[1]));
+            String refConstraint = row[2];
+            String refTable = this.queryScalarString(connection,
+                    "SELECT RDB$RELATION_NAME FROM RDB$RELATION_CONSTRAINTS WHERE RDB$CONSTRAINT_NAME = ?",
+                    refConstraint);
+            String refIndex = this.queryScalarString(connection,
+                    "SELECT RDB$INDEX_NAME FROM RDB$RELATION_CONSTRAINTS WHERE RDB$CONSTRAINT_NAME = ?",
+                    refConstraint);
+            fk.setReferencedTable(refTable);
+            if (StringUtil.isNotBlank(refIndex)) {
+                fk.setReferencedColumns(this.loadIndexColumns(connection, refIndex));
+            }
+            fk.setDeletePolicy(this.normalizeFkPolicy(row[3]));
+            fk.setUpdatePolicy(this.normalizeFkPolicy(row[4]));
+            fks.add(fk);
         }
         return fks;
     }
@@ -851,11 +871,14 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isNotBlank(comment)) {
                         table.setComment(comment);
                     }
-                    if (entry.isFull()) {
-                        table.setDefinition(this.buildTableDdl(this.connection(null, schema), schema, table.getName(), table.getName()));
-                        table.setCreateDefinition(table.getDefinition());
-                    }
                     tables.add(table);
+                }
+            }
+            if (entry.isFull()) {
+                Connection connection = this.connection(null, schema);
+                for (FirebirdTable table : tables) {
+                    table.setDefinition(this.buildTableDdl(connection, schema, table.getName(), table.getName()));
+                    table.setCreateDefinition(table.getDefinition());
                 }
             }
             DBName.sortItems(tables);
@@ -989,20 +1012,24 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     .append(")");
             parts.add(pk.toString());
         }
+        List<String[]> uniqueConstraints = new ArrayList<>();
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT RDB$CONSTRAINT_NAME AS CN, RDB$INDEX_NAME AS INX FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME = ? AND RDB$CONSTRAINT_TYPE = 'UNIQUE' ORDER BY RDB$CONSTRAINT_NAME")) {
             ps.setString(1, tableName);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    String cn = getString(rs, "CN");
-                    List<String> cols = this.loadIndexColumns(connection, getString(rs, "INX"));
-                    if (cols.isEmpty()) {
-                        continue;
-                    }
-                    parts.add("    CONSTRAINT " + DBUtil.wrap(this.constraintName(cn, tableName, ddlTableName), getDialect())
-                            + " UNIQUE (" + String.join(", ", cols.stream().map(c -> DBUtil.wrap(c, this.getDialect())).toList()) + ")");
+                    uniqueConstraints.add(new String[]{getString(rs, "CN"), getString(rs, "INX")});
                 }
             }
+        }
+        for (String[] unique : uniqueConstraints) {
+            String cn = unique[0];
+            List<String> cols = this.loadIndexColumns(connection, unique[1]);
+            if (cols.isEmpty()) {
+                continue;
+            }
+            parts.add("    CONSTRAINT " + DBUtil.wrap(this.constraintName(cn, tableName, ddlTableName), getDialect())
+                    + " UNIQUE (" + String.join(", ", cols.stream().map(c -> DBUtil.wrap(c, this.getDialect())).toList()) + ")");
         }
         for (FirebirdCheck check : this.loadChecks(connection, schema, tableName)) {
             parts.add("    CONSTRAINT " + DBUtil.wrap(this.constraintName(check.getName(), tableName, ddlTableName), getDialect()) + " CHECK (" + check.getClause() + ")");
@@ -1147,9 +1174,12 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
             FirebirdView view = new FirebirdView();
             view.setSchema(schema);
             view.setName(viewName);
-            view.setDefinition(this.loadViewSource(connection, viewName));
+            String source = this.loadViewSource(connection, viewName);
+            view.setDefinition(source);
             view.setCreateDefinition(this.buildViewDdl(connection, viewName));
             view.setComment(this.loadTableComment(connection, viewName));
+            // 与列表加载共用同一可更新判定，避免树节点 updatable 恒为 false 而隐藏新增/保存按钮
+            view.setUpdatable(ShellFirebirdHelper.isViewSourceUpdatable(source));
             return view;
         } catch (Exception ex) {
             throw new ShellException(ex);
@@ -1194,6 +1224,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     view.setName(name);
                     String source = getString(rs, "V_SOURCE");
                     view.setDefinition(source);
+                    view.setUpdatable(ShellFirebirdHelper.isViewSourceUpdatable(source));
                     String comment = getString(rs, "V_COMMENT");
                     if (StringUtil.isNotBlank(comment)) {
                         view.setComment(comment);
@@ -1215,7 +1246,69 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<FirebirdColumn> viewColumns(DBColumnSelectParam param) {
-        return this.selectColumns(param);
+        try {
+            Connection connection = this.connection(null, param.getSchema());
+            List<FirebirdColumn> columns = this.loadColumns(connection, param.getSchema(), param.getTableName());
+            this.fillViewPrimaryKeys(connection, param.getTableName(), columns);
+            return columns;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    private void fillViewPrimaryKeys(Connection connection, String viewName, List<FirebirdColumn> columns) {
+        try {
+            String sql = """
+                    SELECT TRIM(VF.RDB$FIELD_NAME) AS VIEW_FIELD,
+                           TRIM(VF.RDB$BASE_FIELD) AS BASE_FIELD,
+                           TRIM(VR.RDB$RELATION_NAME) AS BASE_RELATION
+                    FROM RDB$RELATION_FIELDS VF
+                    JOIN RDB$VIEW_RELATIONS VR
+                      ON VR.RDB$VIEW_NAME = VF.RDB$RELATION_NAME
+                     AND VR.RDB$VIEW_CONTEXT = VF.RDB$VIEW_CONTEXT
+                    WHERE VF.RDB$RELATION_NAME = ?
+                      AND COALESCE(VF.RDB$UPDATE_FLAG, 0) = 1
+                      AND VF.RDB$BASE_FIELD IS NOT NULL
+                    """;
+            Map<String, String> fieldMap = new HashMap<>();
+            String baseRelation = null;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, viewName);
+                try (ResultSet rs = statement.executeQuery()) {
+                    while (rs.next()) {
+                        String relation = getString(rs, "BASE_RELATION");
+                        if (StringUtil.isBlank(relation)) {
+                            continue;
+                        }
+                        if (baseRelation == null) {
+                            baseRelation = relation;
+                        } else if (!StringUtil.equalsIgnoreCase(baseRelation, relation)) {
+                            return;
+                        }
+                        String viewField = getString(rs, "VIEW_FIELD");
+                        String baseField = getString(rs, "BASE_FIELD");
+                        if (StringUtil.isNotBlank(viewField) && StringUtil.isNotBlank(baseField)) {
+                            fieldMap.put(viewField.toUpperCase(Locale.ROOT), baseField.toUpperCase(Locale.ROOT));
+                        }
+                    }
+                }
+            }
+            if (baseRelation == null || fieldMap.isEmpty()) {
+                return;
+            }
+            List<String> pkColumns = this.loadPrimaryKeyColumns(connection, baseRelation);
+            if (pkColumns.isEmpty()) {
+                return;
+            }
+            for (FirebirdColumn column : columns) {
+                String baseField = fieldMap.get(column.getName().toUpperCase(Locale.ROOT));
+                if (baseField != null && pkColumns.contains(baseField)) {
+                    column.parseKey("PRI");
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.warn("Failed to load Firebird view primary keys", ex);
+        }
     }
 
     @Override
@@ -1440,13 +1533,16 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
             } else if (StringUtil.isNotBlank(param.getTableName())) {
                 list = this.loadIndexes(connection, param.getSchema(), param.getTableName());
             } else {
+                List<String> tableNames = new ArrayList<>();
                 try (Statement statement = connection.createStatement();
                      ResultSet rs = statement.executeQuery(
                              "SELECT DISTINCT RDB$RELATION_NAME FROM RDB$INDICES WHERE COALESCE(RDB$SYSTEM_FLAG,0)=0")) {
                     while (rs.next()) {
-                        String table = getString(rs, "RDB$RELATION_NAME");
-                        list.addAll(this.loadIndexes(connection, param.getSchema(), table));
+                        tableNames.add(getString(rs, "RDB$RELATION_NAME"));
                     }
+                }
+                for (String table : tableNames) {
+                    list.addAll(this.loadIndexes(connection, param.getSchema(), table));
                 }
             }
             DBName.sortItems(list);
@@ -1458,6 +1554,17 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
 
     @Override
     public String selectIndexDefinition(DBIndex object) {
+        if (object == null || StringUtil.isBlank(object.getName())) {
+            return null;
+        }
+        DBIndexSelectParam param = new DBIndexSelectParam(object.getDbName(), object.getSchema(), null);
+        param.setTableName(object.getTableName());
+        param.setIndexName(object.getName());
+        for (FirebirdIndex index : this.selectIndexes(param)) {
+            if (StringUtil.equalsIgnoreCase(index.getName(), object.getName())) {
+                return index.getDefinition();
+            }
+        }
         return object.getDefinition();
     }
 
@@ -1514,38 +1621,170 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
 
     @Override
     public String showCreateTrigger(DBTrigger trigger) {
-        boolean enabled = true;
-        int position = 0;
+        FirebirdTrigger source;
         if (trigger instanceof FirebirdTrigger ft) {
-            enabled = ft.isEnabled();
-            position = 0;
+            source = ft;
+        } else {
+            DBObjects<FirebirdTrigger> triggers = this.selectTriggers(new DBTriggerSelectParam(
+                    trigger.getDbName(), trigger.getSchema(), trigger.getName()));
+            source = triggers.stream()
+                    .filter(t -> StringUtil.equalsIgnoreCase(t.getName(), trigger.getName()))
+                    .findFirst().orElse(null);
         }
-        return "CREATE OR ALTER TRIGGER " + DBUtil.wrap(trigger.getName(), this.getDialect()) + " FOR "
-                + DBUtil.wrap(trigger.getTableName(), this.getDialect()) + " "
-                + (enabled ? "ACTIVE" : "INACTIVE") + " " + trigger.getPolicy() + " POSITION "
-                + position + "\n" + trigger.getDefinition();
+        if (source == null) {
+            throw new ShellException("Trigger not found: " + trigger.getName());
+        }
+        return "CREATE OR ALTER TRIGGER " + DBUtil.wrap(source.getName(), this.getDialect()) + " FOR "
+                + DBUtil.wrap(source.getTableName(), this.getDialect()) + " "
+                + (source.isEnabled() ? "ACTIVE" : "INACTIVE") + " " + source.getPolicy() + " POSITION 0\n"
+                + source.getDefinition();
     }
 
     // ===== 类型 =====
 
+    private static final String DOMAIN_COLUMNS = """
+            F.RDB$FIELD_NAME AS FIELD_NAME,
+            F.RDB$FIELD_TYPE AS FIELD_TYPE,
+            F.RDB$FIELD_SUB_TYPE AS FIELD_SUB_TYPE,
+            F.RDB$FIELD_LENGTH AS FIELD_LENGTH,
+            F.RDB$CHARACTER_LENGTH AS CHAR_LEN,
+            F.RDB$FIELD_PRECISION AS FIELD_PRECISION,
+            F.RDB$FIELD_SCALE AS FIELD_SCALE,
+            F.RDB$NULL_FLAG AS NULL_FLAG,
+            CAST(F.RDB$DEFAULT_SOURCE AS VARCHAR(2000)) AS DEFAULT_SOURCE,
+            CAST(F.RDB$VALIDATION_SOURCE AS VARCHAR(4000)) AS VALIDATION_SOURCE,
+            F.RDB$CHARACTER_SET_ID AS CHARACTER_SET_ID,
+            F.RDB$COLLATION_ID AS COLLATION_ID,
+            CS.RDB$CHARACTER_SET_NAME AS CHARSET_NAME,
+            CL.RDB$COLLATION_NAME AS COLLATION_NAME
+            """;
+
+    private static final String DOMAIN_FROM = """
+            FROM RDB$FIELDS F
+            LEFT JOIN RDB$CHARACTER_SETS CS ON CS.RDB$CHARACTER_SET_ID = F.RDB$CHARACTER_SET_ID
+            LEFT JOIN RDB$COLLATIONS CL ON CL.RDB$COLLATION_ID = F.RDB$COLLATION_ID
+                AND CL.RDB$CHARACTER_SET_ID = F.RDB$CHARACTER_SET_ID
+            """;
+
+    private static final String DOMAIN_FILTER = """
+            COALESCE(F.RDB$SYSTEM_FLAG,0)=0
+            AND F.RDB$FIELD_NAME NOT STARTING WITH 'RDB$'
+            """;
+
     @Override
     public List<FirebirdTypeDefinition> selectTypes(DBTypeSelectParam param) {
-        return new ArrayList<>();
+        try {
+            Connection connection = this.connection(null, param.getSchema());
+            String sql = "SELECT " + DOMAIN_COLUMNS + DOMAIN_FROM
+                    + " WHERE " + DOMAIN_FILTER + " ORDER BY F.RDB$FIELD_NAME";
+            this.printSql(sql);
+            List<FirebirdTypeDefinition> types = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement(sql);
+                 ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    String name = getString(rs, "FIELD_NAME");
+                    if (StringUtil.isBlank(name)) {
+                        continue;
+                    }
+                    FirebirdTypeDefinition type = new FirebirdTypeDefinition();
+                    type.setDbName(param.getDbName());
+                    type.setSchema(param.getSchema());
+                    type.setName(name);
+                    type.setObjectType("DOMAIN");
+                    type.setCreateDefinition(this.buildDomainDdl(name, rs));
+                    types.add(type);
+                }
+            }
+            String typeName = param.getTypeName();
+            if (StringUtil.isNotBlank(typeName)) {
+                types = types.stream()
+                        .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
+                        .toList();
+            }
+            return types;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
     }
 
     @Override
     public boolean existType(DBType object) {
-        return false;
+        if (object == null || StringUtil.isBlank(object.getName())) {
+            return false;
+        }
+        try {
+            Connection connection = this.connection(null, object.getSchema());
+            String sql = "SELECT 1 FROM RDB$FIELDS F WHERE F.RDB$FIELD_NAME = ? AND " + DOMAIN_FILTER;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, object.getName());
+                try (ResultSet rs = statement.executeQuery()) {
+                    return rs.next();
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
     }
 
     @Override
     public void dropType(DBType definition) {
-        throw new ShellException("Firebird does not support dropping types");
+        String sql = "DROP DOMAIN " + DBUtil.wrap(definition.getName(), this.getDialect());
+        this.executeTypeSql(null, definition.getSchema(), List.of(sql));
     }
 
     @Override
     public String showCreateType(DBType object) {
-        return "";
+        if (object == null || StringUtil.isBlank(object.getName())) {
+            return null;
+        }
+        try {
+            Connection connection = this.connection(null, object.getSchema());
+            String sql = "SELECT " + DOMAIN_COLUMNS + DOMAIN_FROM
+                    + " WHERE F.RDB$FIELD_NAME = ? AND " + DOMAIN_FILTER;
+            this.printSql(sql);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, object.getName());
+                try (ResultSet rs = statement.executeQuery()) {
+                    if (rs.next()) {
+                        return this.buildDomainDdl(getString(rs, "FIELD_NAME"), rs);
+                    }
+                }
+            }
+            return null;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    private String buildDomainDdl(String name, ResultSet rs) throws SQLException {
+        StringBuilder ddl = new StringBuilder("CREATE DOMAIN ")
+                .append(DBUtil.wrap(name, this.getDialect()))
+                .append(" AS ").append(ShellFirebirdHelper.typeName(rs));
+        int fieldType = rs.getInt("FIELD_TYPE");
+        if (ShellFirebirdHelper.isCharacterType(fieldType)) {
+            String charsetName = getString(rs, "CHARSET_NAME");
+            if (StringUtil.isNotBlank(charsetName)) {
+                ddl.append(" CHARACTER SET ").append(charsetName);
+            }
+            Object collationId = rs.getObject("COLLATION_ID");
+            String collationName = getString(rs, "COLLATION_NAME");
+            if (collationId != null && ((Number) collationId).intValue() > 0 && StringUtil.isNotBlank(collationName)) {
+                ddl.append(" COLLATE ").append(collationName);
+            }
+        }
+        String defaultSource = getString(rs, "DEFAULT_SOURCE");
+        if (StringUtil.isNotBlank(defaultSource)) {
+            ddl.append(" ").append(defaultSource.trim());
+        }
+        Object nullFlag = rs.getObject("NULL_FLAG");
+        if (nullFlag != null && ((Number) nullFlag).intValue() == 1) {
+            ddl.append(" NOT NULL");
+        }
+        String validationSource = getString(rs, "VALIDATION_SOURCE");
+        if (StringUtil.isNotBlank(validationSource)) {
+            ddl.append(" ").append(validationSource.trim());
+        }
+        return ddl.toString();
     }
 
     // ===== 序列 =====
@@ -1575,7 +1814,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     sequence.setName(getString(rs, "G_NAME"));
                     Object initial = rs.getObject("G_INIT");
                     if (initial != null) {
-                        sequence.setMinVal(new BigInteger(initial.toString()));
+                        sequence.setInitialVal(new BigInteger(initial.toString()));
                     }
                     Object increment = rs.getObject("G_INC");
                     if (increment != null) {
@@ -1607,8 +1846,8 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
 
     private String buildSequenceDdl(FirebirdSequence sequence) {
         StringBuilder ddl = new StringBuilder("CREATE SEQUENCE ").append(DBUtil.wrap(sequence.getName(), getDialect()));
-        if (sequence.getMinVal() != null) {
-            ddl.append(" START WITH ").append(sequence.getMinVal());
+        if (sequence.getInitialVal() != null) {
+            ddl.append(" START WITH ").append(sequence.getInitialVal());
         }
         if (sequence.getIncrementBy() != null) {
             ddl.append(" INCREMENT BY ").append(sequence.getIncrementBy());
@@ -1626,6 +1865,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     WHERE COALESCE(RDB$SYSTEM_FLAG,0)=0 AND RDB$GENERATOR_NAME NOT LIKE 'RDB$%'
                     ORDER BY RDB$GENERATOR_NAME
                     """;
+            List<String> names = new ArrayList<>();
             try (Statement statement = connection.createStatement();
                  ResultSet rs = statement.executeQuery(sql)) {
                 while (rs.next()) {
@@ -1633,10 +1873,13 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isNotBlank(param.getSequenceName()) && !StringUtil.equalsIgnoreCase(name, param.getSequenceName())) {
                         continue;
                     }
-                    FirebirdSequence sequence = this.loadSequence(connection, param.getSchema(), name);
-                    if (sequence != null) {
-                        list.add(sequence);
-                    }
+                    names.add(name);
+                }
+            }
+            for (String name : names) {
+                FirebirdSequence sequence = this.loadSequence(connection, param.getSchema(), name);
+                if (sequence != null) {
+                    list.add(sequence);
                 }
             }
             DBName.sortItems(list);
@@ -1678,8 +1921,8 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
             }
             List<String> sqls = new ArrayList<>();
             StringBuilder ddl = new StringBuilder("CREATE SEQUENCE ").append(DBUtil.wrap(entry.getNewName(), getDialect()));
-            if (old.getMinVal() != null) {
-                ddl.append(" START WITH ").append(old.getMinVal());
+            if (old.getInitialVal() != null) {
+                ddl.append(" START WITH ").append(old.getInitialVal());
             }
             if (old.getIncrementBy() != null) {
                 ddl.append(" INCREMENT BY ").append(old.getIncrementBy());
@@ -1704,8 +1947,8 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                 throw new ShellException("Sequence not found: " + entry.getName());
             }
             StringBuilder ddl = new StringBuilder("CREATE SEQUENCE ").append(DBUtil.wrap(entry.getNewName(), getDialect()));
-            if (old.getMinVal() != null) {
-                ddl.append(" START WITH ").append(old.getMinVal());
+            if (old.getInitialVal() != null) {
+                ddl.append(" START WITH ").append(old.getInitialVal());
             }
             if (old.getIncrementBy() != null) {
                 ddl.append(" INCREMENT BY ").append(old.getIncrementBy());
@@ -1721,7 +1964,17 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
 
     @Override
     public String showCreateSequence(DBSequence sequence) {
-        return this.buildSequenceDdl((FirebirdSequence) sequence);
+        FirebirdSequence source;
+        if (sequence instanceof FirebirdSequence fs) {
+            source = fs;
+        } else {
+            source = this.selectSequence(new DBSequenceSelectParam(
+                    sequence.getDbName(), sequence.getSchema(), sequence.getName()));
+        }
+        if (source == null) {
+            throw new ShellException("Sequence not found: " + sequence.getName());
+        }
+        return this.buildSequenceDdl(source);
     }
 
     @Override
@@ -1769,17 +2022,19 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                         if (StringUtil.isNotBlank(comment)) {
                             function.setComment(comment);
                         }
-                        List<FirebirdRoutineParam> params = this.loadFunctionParams(connection, function.getName(), schema);
-                        function.setParams(params);
-                        FirebirdRoutineParam returnParam = params.stream().filter(FirebirdRoutineParam::isReturnParam).findFirst().orElse(null);
-                        if (returnParam != null) {
-                            function.setReturnParam(returnParam);
-                        }
-                        String createDefinition = this.functionDdl(function, function.getName());
-                        function.setCreateDefinition(createDefinition);
                         list.add(function);
                     }
                 }
+            }
+            for (FirebirdFunction function : list) {
+                List<FirebirdRoutineParam> params = this.loadFunctionParams(connection, function.getName(), schema);
+                function.setParams(params);
+                FirebirdRoutineParam returnParam = params.stream().filter(FirebirdRoutineParam::isReturnParam).findFirst().orElse(null);
+                if (returnParam != null) {
+                    function.setReturnParam(returnParam);
+                }
+                String createDefinition = this.functionDdl(function, function.getName());
+                function.setCreateDefinition(createDefinition);
             }
             DBName.sortItems(list);
             return list;
@@ -1809,6 +2064,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     param.setPosition(position);
                     param.setName(getString(rs, "P_NAME"));
                     param.setMode(position == 0 ? "OUT" : "IN");
+                    param.setReturnParam(position == 0);
                     this.fillParamType(param, rs);
                     list.add(param);
                 }
@@ -1906,11 +2162,13 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                         if (StringUtil.isNotBlank(comment)) {
                             procedure.setComment(comment);
                         }
-                        procedure.setParams(this.loadProcedureParams(connection, procedure.getName(), schema));
-                        procedure.setCreateDefinition(this.procedureDdl(procedure, procedure.getName()));
                         list.add(procedure);
                     }
                 }
+            }
+            for (FirebirdProcedure procedure : list) {
+                procedure.setParams(this.loadProcedureParams(connection, procedure.getName(), schema));
+                procedure.setCreateDefinition(this.procedureDdl(procedure, procedure.getName()));
             }
             DBName.sortItems(list);
             return list;
@@ -2094,12 +2352,32 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
 
     @Override
     public String showCreateFunction(DBFunction function) {
-        return this.functionDdl((FirebirdFunction) function, function.getName());
+        FirebirdFunction source;
+        if (function instanceof FirebirdFunction ff) {
+            source = ff;
+        } else {
+            source = this.selectFunction(new DBFunctionSelectParam(
+                    function.getDbName(), function.getSchema(), function.getName()));
+        }
+        if (source == null) {
+            throw new ShellException("Function not found: " + function.getName());
+        }
+        return this.functionDdl(source, function.getName());
     }
 
     @Override
     public String showCreateProcedure(DBProcedure procedure) {
-        return this.procedureDdl((FirebirdProcedure) procedure, procedure.getName());
+        FirebirdProcedure source;
+        if (procedure instanceof FirebirdProcedure fp) {
+            source = fp;
+        } else {
+            source = this.selectProcedure(new DBProcedureSelectParam(
+                    procedure.getDbName(), procedure.getSchema(), procedure.getName()));
+        }
+        if (source == null) {
+            throw new ShellException("Procedure not found: " + procedure.getName());
+        }
+        return this.procedureDdl(source, procedure.getName());
     }
 
     @Override
@@ -2236,7 +2514,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                     if (p.getRecord().isDefaultValueSequence(column)) {
                         continue;
                     }
-                    ShellFirebirdDataUtil.setVal(statement, p.getRecord().value(column), index++);
+                    ShellFirebirdDataUtil.setVal(statement, p.getRecord().column(column), p.getRecord().value(column), index++);
                 }
                 int count = statement.executeUpdate();
                 FirebirdRecordPrimaryKey primaryKey = (FirebirdRecordPrimaryKey) p.getPrimaryKey();
@@ -2295,12 +2573,12 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     int index = 1;
                     for (String colName : updateColumns) {
-                        ShellFirebirdDataUtil.setVal(statement, recordData.value(colName), index++);
+                        ShellFirebirdDataUtil.setVal(statement, recordData.column(colName), recordData.value(colName), index++);
                     }
                     for (String colName : originalColumns) {
                         Object value = originalRecordData.value(colName);
                         if (value != null) {
-                            ShellFirebirdDataUtil.setVal(statement, value, index++);
+                            ShellFirebirdDataUtil.setVal(statement, originalRecordData.column(colName), value, index++);
                         }
                     }
                     return DBUtil.executeUpdate(statement);
@@ -2313,9 +2591,9 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (String colName : updateColumns) {
-                    ShellFirebirdDataUtil.setVal(statement, recordData.value(colName), index++);
+                    ShellFirebirdDataUtil.setVal(statement, recordData.column(colName), recordData.value(colName), index++);
                 }
-                ShellFirebirdDataUtil.setVal(statement, primaryKey.originalData(), index);
+                ShellFirebirdDataUtil.setVal(statement, primaryKey.getColumn(), primaryKey.originalData(), index);
                 return DBUtil.executeUpdate(statement);
             }
         } catch (Exception ex) {
@@ -2350,7 +2628,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     int index = 1;
                     for (String colName : recordData.notNullColumns()) {
-                        ShellFirebirdDataUtil.setVal(statement, recordData.value(colName), index++);
+                        ShellFirebirdDataUtil.setVal(statement, recordData.column(colName), recordData.value(colName), index++);
                     }
                     return DBUtil.executeUpdate(statement);
                 }
@@ -2360,7 +2638,7 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
             String sql = builder.toString();
             this.printSql(sql);
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                ShellFirebirdDataUtil.setVal(statement, primaryKey.originalData(), 1);
+                ShellFirebirdDataUtil.setVal(statement, primaryKey.getColumn(), primaryKey.originalData(), 1);
                 return DBUtil.executeUpdate(statement);
             }
         } catch (Exception ex) {
@@ -2447,9 +2725,18 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
                 results.addResult(result);
             }
         } catch (Exception ex) {
-            JulLog.error("Firebird execute sql error", ex);
+            Throwable cause = ex;
+            while ((cause instanceof UndeclaredThrowableException
+                    || cause instanceof InvocationTargetException) && cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            JulLog.error("Firebird execute sql error", cause);
             DBUtil.rollback(connection);
-            results.parseError(ex);
+            if (cause instanceof Exception causeEx) {
+                results.parseError(causeEx);
+            } else {
+                results.parseError(ex);
+            }
         } finally {
             IOUtil.close(statement);
             if (connection != null) {
@@ -2461,6 +2748,102 @@ public class ShellFirebirdClient implements ShellBaseClient, DBClient {
             }
         }
         return results;
+    }
+
+    @Override
+    public DBQueryResults<ShellFirebirdExplainResult> explainSql(String database, String schema, String sql) {
+        schema = this.scopeOf(database, schema);
+        DBQueryResults<ShellFirebirdExplainResult> results = new DBQueryResults<>();
+        Connection connection = null;
+        try {
+            this.printSql(sql);
+            DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.FIREBIRD);
+            List<String> list = parser.parseSql();
+            connection = this.connection(database, schema);
+            for (String execSql : list) {
+                if (StringUtil.isBlank(execSql)) {
+                    continue;
+                }
+                ShellFirebirdExplainResult result = new ShellFirebirdExplainResult();
+                result.setContent(execSql);
+                try (PreparedStatement statement = connection.prepareStatement(execSql)) {
+                    long startTime = System.nanoTime();
+                    String plan = this.explainExecutionPlan(statement);
+                    this.fillExplainResult(result, plan);
+                    result.setUsed(System.nanoTime() - startTime);
+                    result.setSuccess(true);
+                } catch (Exception ex) {
+                    result.setMsg(ex.toString());
+                }
+                results.addResult(result);
+            }
+        } catch (Exception ex) {
+            JulLog.error("Firebird explain sql error", ex);
+            results.parseError(ex);
+        }
+        return results;
+    }
+
+    /**
+     * 读取 Firebird 执行计划
+     *
+     * @param statement 预处理语句
+     * @return 执行计划文本
+     * @throws Exception 异常
+     */
+    private String explainExecutionPlan(PreparedStatement statement) throws Exception {
+        // Jaybird 是外置运行库，通过反射调用驱动扩展 API 获取执行计划，避免编译期依赖驱动
+        try {
+            Method explained = statement.getClass().getMethod("getExplainedExecutionPlan");
+            Object plan = explained.invoke(statement);
+            if (plan instanceof String text && StringUtil.isNotBlank(text)) {
+                return text;
+            }
+        } catch (NoSuchMethodException ignored) {
+        } catch (InvocationTargetException ex) {
+            if (ex.getCause() instanceof Exception cause) {
+                throw cause;
+            }
+            throw ex;
+        }
+        try {
+            Method planMethod = statement.getClass().getMethod("getExecutionPlan");
+            Object plan = planMethod.invoke(statement);
+            if (plan instanceof String text && StringUtil.isNotBlank(text)) {
+                return text;
+            }
+        } catch (NoSuchMethodException ignored) {
+        } catch (InvocationTargetException ex) {
+            if (ex.getCause() instanceof Exception cause) {
+                throw cause;
+            }
+            throw ex;
+        }
+        return null;
+    }
+
+    /**
+     * 填充执行计划结果
+     *
+     * @param result 解释结果
+     * @param plan   执行计划文本
+     */
+    private void fillExplainResult(ShellFirebirdExplainResult result, String plan) {
+        FirebirdColumn column = new FirebirdColumn();
+        column.setName("PLAN");
+        column.setType("VARCHAR");
+        DBColumns<FirebirdColumn> columns = new DBColumns<>();
+        columns.add(column);
+        List<FirebirdRecord> records = new ArrayList<>();
+        if (StringUtil.isNotBlank(plan)) {
+            for (String line : plan.split("\\R")) {
+                FirebirdRecord record = new FirebirdRecord(columns, true);
+                record.putValue(column, line);
+                records.add(record);
+            }
+        }
+        result.setColumns(columns);
+        result.setRecords(records);
     }
 
     @Override

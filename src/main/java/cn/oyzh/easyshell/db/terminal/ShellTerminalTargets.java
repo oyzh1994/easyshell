@@ -158,6 +158,12 @@ public final class ShellTerminalTargets {
                     pane.init((ShellDb2Client) client, scope);
                     return finish(pane);
                 }
+                // Firebird：模式终端
+                if (item.getDialect() == DBDialect.FIREBIRD) {
+                    FirebirdTerminalPane pane = new FirebirdTerminalPane();
+                    pane.init((ShellFirebirdClient) client, scope);
+                    return finish(pane);
+                }
                 // MariaDB：数据库终端
                 if (item.getDialect() == DBDialect.MARIADB) {
                     MariadbTerminalPane pane = new MariadbTerminalPane();

@@ -5,6 +5,8 @@ import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
+import cn.oyzh.easyshell.firebird.ShellFirebirdHelper;
+import cn.oyzh.easyshell.firebird.object.FirebirdTrigger;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
@@ -483,6 +485,17 @@ public class ShellTriggerHelper {
                         + " AS\n" + body;
             }
             case DB2 -> ShellDb2Helper.buildTriggerDdl(schema, name, policy, tableName, definition);
+            case FIREBIRD -> {
+                boolean enabled = trigger instanceof FirebirdTrigger firebirdTrigger && firebirdTrigger.isEnabled();
+                String body = ShellFirebirdHelper.triggerBody(definition);
+                if (StringUtil.isBlank(body)) {
+                    yield "";
+                }
+                yield "CREATE OR ALTER TRIGGER " + DBUtil.wrap(name, dialect)
+                        + " FOR " + DBUtil.wrap(tableName, dialect)
+                        + (enabled ? " ACTIVE " : " INACTIVE ")
+                        + policy + " POSITION 0 AS " + body;
+            }
             case DUCKDB -> {
                 String ddl = DuckdbDdlUtil.triggerDefinition(trigger, schema, tableName);
                 yield ddl == null ? "" : ddl;
@@ -604,10 +617,31 @@ public class ShellTriggerHelper {
                 yield ShellSqlServerHelper.normalizeTriggerBody(body, trigger.getPolicy());
             }
             case DUCKDB -> DuckdbDdlUtil.extractTriggerBody(text);
+            case FIREBIRD -> extractFirebirdTriggerDefinition(text);
             case H2 -> H2Trigger.extractTriggerBody(text);
             case SQLITE -> SQLiteTrigger.extractTriggerBody(text);
             default -> text;
         };
+    }
+
+    /**
+     * 从 Firebird 完整触发器定义中提取含 AS 的触发器主体。
+     *
+     * @param text 完整触发器定义
+     * @return 触发器主体
+     */
+    private static String extractFirebirdTriggerDefinition(String text) {
+        Matcher positionMatcher = Pattern.compile(
+                "(?is)^\\s*CREATE\\s+(?:OR\\s+ALTER\\s+)?TRIGGER\\b.*?\\bPOSITION\\s+\\d+\\s+(.+)$").matcher(text);
+        if (positionMatcher.matches()) {
+            return positionMatcher.group(1).strip();
+        }
+        Matcher asMatcher = Pattern.compile(
+                "(?is)^\\s*CREATE\\s+(?:OR\\s+ALTER\\s+)?TRIGGER\\b.*?\\bAS\\b\\s*(.+)$").matcher(text);
+        if (asMatcher.matches()) {
+            return "AS " + asMatcher.group(1).strip();
+        }
+        return text;
     }
 
     /**

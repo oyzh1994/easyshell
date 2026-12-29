@@ -123,6 +123,12 @@ public class QueryObjectScopeTest {
         // 两层结构默认没有模式：querySchema 沿父链取模式维度，库节点的 schema() 返回 null
         assertTrue("两层结构应默认无模式", source.contains("return parent == null ? null : parent.schema();")
                 || source.contains("return null;"));
+        assertTrue("Firebird 等单作用域节点应回退模式名作为库名",
+                source.contains("String dbName = parent.dbName();"));
+        assertTrue("单作用域节点应以作用域名作为库名查询",
+                source.contains("return dbName != null ? dbName : parent.schema();"));
+        assertTrue("Firebird 等单作用域节点查询时不应再按模式字段过滤",
+                source.contains("if (parent == null || parent.dbName() == null) {"));
     }
 
     /**
@@ -154,7 +160,7 @@ public class QueryObjectScopeTest {
     public void twoLevelDialectsTreatDatabaseNameAsSchema() throws Exception {
         String source = this.source(TARGETS);
         // 两层结构的方言不单独记录模式；H2 单库多模式，查询已改为按「库+模式」存储。
-        assertEquals("不单设模式的方言调用数量不符", 11, this.count(source, "query.setSchema(null);"));
+        assertEquals("不单设模式的方言调用数量不符（含 Firebird）", 12, this.count(source, "query.setSchema(null);"));
         String h2 = this.branch(source,
                 "if (source instanceof ShellH2SchemaTreeItem item)",
                 "if (source instanceof ShellSqliteRootTreeItem item)");
@@ -168,5 +174,10 @@ public class QueryObjectScopeTest {
                 "if (source instanceof ShellMysqlDatabaseTreeItem item)",
                 "if (source instanceof ShellMariadbDatabaseTreeItem item)");
         assertTrue("MySQL保存查询缺少库名", mysql.contains("query.setDbName(item.dbName());"));
+        String firebird = this.branch(source,
+                "if (source instanceof ShellFirebirdSchemaTreeItem item)",
+                "if (source instanceof ShellSqliteRootTreeItem item)");
+        assertTrue("Firebird保存查询缺少库名", firebird.contains("query.setDbName(item.schema());"));
+        assertTrue("Firebird为两级结构，不应单独保存模式", firebird.contains("query.setSchema(null);"));
     }
 }

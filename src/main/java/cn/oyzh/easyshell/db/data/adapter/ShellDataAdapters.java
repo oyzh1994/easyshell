@@ -267,6 +267,9 @@ public final class ShellDataAdapters {
         if (dialect == DBDialect.DAMENG) {
             return ShellPrototype.DAMENG;
         }
+        if (dialect == DBDialect.FIREBIRD) {
+            return ShellPrototype.FIREBIRD;
+        }
         if (dialect == DBDialect.DB2) {
             return ShellPrototype.DB2;
         }

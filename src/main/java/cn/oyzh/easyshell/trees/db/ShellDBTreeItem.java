@@ -746,6 +746,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             p.setDbClient((ShellOracleClient) this.client());
         } else if (param instanceof DamengRoutineParam p) {
             p.setDbClient((ShellDamengClient) this.client());
+        } else if (param instanceof FirebirdRoutineParam p) {
+            p.setDbClient((ShellFirebirdClient) this.client());
         }
     }
 
@@ -1367,6 +1369,11 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 DamengForeignKey item = (DamengForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((ShellDamengClient) this.client());
+            }
+            case FIREBIRD -> {
+                FirebirdForeignKey item = (FirebirdForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((ShellFirebirdClient) this.client());
             }
             case H2 -> {
                 H2ForeignKey item = (H2ForeignKey) foreignKey;

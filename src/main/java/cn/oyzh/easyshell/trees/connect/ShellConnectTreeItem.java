@@ -188,7 +188,10 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             });
             items.add(transportData);
         } else if (this.isFirebirdType()) {
-            ShellFirebirdViewFactory.transportData(this.value, null);
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellFirebirdViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
         } else if (this.isDamengType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellDamengViewFactory.transportData(this.value, null);
@@ -744,7 +747,7 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isPolardbxType()) {
             ShellViewFactory.updatePolardbxConnect(this.value);
         } else if (this.isFirebirdType()) {
-            ShellFirebirdViewFactory.transportData(this.value, null);
+            ShellViewFactory.updateFirebirdConnect(this.value);
         } else if (this.isDamengType()) {
             ShellViewFactory.updateDamengConnect(this.value);
         } else if (this.isPostgresqlType()) {

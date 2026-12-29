@@ -103,7 +103,7 @@ public class ShellFirebirdHelper {
      * @param source 视图定义
      * @return 结果
      */
-    private static boolean isViewSourceUpdatable(String source) {
+    public static boolean isViewSourceUpdatable(String source) {
         if (StringUtil.isBlank(source)) {
             return false;
         }
@@ -186,7 +186,7 @@ public class ShellFirebirdHelper {
                 + "RF.RDB$DEFAULT_SOURCE AS DEFAULT_SOURCE, F.RDB$FIELD_TYPE AS FIELD_TYPE, "
                 + "F.RDB$FIELD_SUB_TYPE AS FIELD_SUB_TYPE, F.RDB$FIELD_LENGTH AS FIELD_LENGTH, "
                 + "F.RDB$FIELD_PRECISION AS FIELD_PRECISION, F.RDB$FIELD_SCALE AS FIELD_SCALE, "
-                + "F.RDB$CHARACTER_LENGTH AS CHARACTER_LENGTH, RF.RDB$IDENTITY_TYPE AS IDENTITY_TYPE "
+                + "F.RDB$CHARACTER_LENGTH AS CHAR_LEN, RF.RDB$IDENTITY_TYPE AS IDENTITY_TYPE "
                 + "FROM RDB$RELATION_FIELDS RF JOIN RDB$FIELDS F ON RF.RDB$FIELD_SOURCE = F.RDB$FIELD_NAME "
                 + "WHERE RF.RDB$RELATION_NAME = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -229,6 +229,16 @@ public class ShellFirebirdHelper {
     }
 
     /**
+     * 判断 Firebird 字段类型是否为字符类型。
+     *
+     * @param fieldType RDB$FIELDS.RDB$FIELD_TYPE
+     * @return 是否字符类型
+     */
+    public static boolean isCharacterType(int fieldType) {
+        return fieldType == 14 || fieldType == 15 || fieldType == 37 || fieldType == 38 || fieldType == 261;
+    }
+
+    /**
      * 转换 RDB$FIELDS 字段类型为展示类型。
      *
      * @param resultSet 结果集
@@ -252,7 +262,9 @@ public class ShellFirebirdHelper {
             case 11, 27 -> "DOUBLE PRECISION";
             case 12 -> "DATE";
             case 13 -> "TIME";
+            case 28 -> "TIME WITH TIME ZONE";
             case 35 -> "TIMESTAMP";
+            case 29 -> "TIMESTAMP WITH TIME ZONE";
             case 14, 15 -> "CHAR(" + typeSize(resultSet) + ")";
             case 37, 38 -> "VARCHAR(" + typeSize(resultSet) + ")";
             case 261 -> subType == 1 ? "BLOB SUB_TYPE TEXT" : "BLOB";
@@ -268,7 +280,7 @@ public class ShellFirebirdHelper {
      * @throws SQLException 异常
      */
     private static int typeSize(ResultSet resultSet) throws SQLException {
-        int charLength = resultSet.getInt("CHARACTER_LENGTH");
+        int charLength = resultSet.getInt("CHAR_LEN");
         if (charLength > 0) {
             return charLength;
         }
@@ -317,7 +329,30 @@ public class ShellFirebirdHelper {
         if (matcher.find()) {
             return matcher.group(1).trim();
         }
+        // Firebird 系统表回读的 RDB$TRIGGER_SOURCE 自带 AS 前缀
+        Matcher asMatcher = Pattern.compile("(?is)^AS\\b\\s*").matcher(text);
+        if (asMatcher.find()) {
+            return text.substring(asMatcher.end()).trim();
+        }
         return text;
+    }
+
+    /**
+     * 提取可拼接的触发器主体（不含 AS 前缀），必要时补齐 PSQL 块
+     *
+     * @param definition 原始定义
+     * @return 触发器主体
+     */
+    public static String triggerBody(String definition) {
+        String body = normalizeTriggerBody(definition);
+        if (StringUtil.isBlank(body)) {
+            return "";
+        }
+        if (!StringUtil.startWithIgnoreCase(body, "BEGIN")
+                && !StringUtil.startWithIgnoreCase(body, "DECLARE")) {
+            body = "BEGIN " + body + " END";
+        }
+        return body;
     }
 
     /**
@@ -462,9 +497,9 @@ public class ShellFirebirdHelper {
     public static String triggerCreateSql(DBTrigger trigger, String tableName) {
         String policy = StringUtil.blankToDefault(trigger.getPolicy(), "BEFORE INSERT").trim();
         policy = policy.replaceAll("\\s+", " ");
-        String body = normalizeTriggerBody(trigger.getDefinition()).trim();
-        if (!StringUtil.startWithIgnoreCase(body, "BEGIN")) {
-            body = "BEGIN " + body + " END";
+        String body = triggerBody(trigger.getDefinition());
+        if (StringUtil.isBlank(body)) {
+            return "";
         }
         return "CREATE OR ALTER TRIGGER " + DBUtil.wrap(trigger.getName(), DBDialect.FIREBIRD)
                 + " FOR " + DBUtil.wrap(tableName, DBDialect.FIREBIRD)
@@ -497,8 +532,16 @@ public class ShellFirebirdHelper {
         if (type.contains("(")) {
             return type;
         }
-        if (DBColumnFieldManager.supportSize(DBDialect.FIREBIRD, type) && param.getSize() != null) {
-            StringBuilder builder = new StringBuilder(type).append("(").append(param.getSize());
+        // 与建表列一致：字符串/二进制类型未填长度时回退推荐长度，
+        // 否则会生成 Firebird 不接受的 VARCHAR/CHAR（无长度）参数定义。
+        Integer size = param.getSize();
+        if (size == null && DBColumnFieldManager.supportSize(DBDialect.FIREBIRD, type)
+                && (DBColumnFieldManager.supportString(DBDialect.FIREBIRD, type)
+                || DBColumnFieldManager.supportBinary(DBDialect.FIREBIRD, type))) {
+            size = DBColumnFieldManager.suggestSize(DBDialect.FIREBIRD, type);
+        }
+        if (DBColumnFieldManager.supportSize(DBDialect.FIREBIRD, type) && size != null) {
+            StringBuilder builder = new StringBuilder(type).append("(").append(size);
             if (DBColumnFieldManager.supportDigits(DBDialect.FIREBIRD, type) && param.getDigits() != null) {
                 builder.append(",").append(param.getDigits());
             }
@@ -521,6 +564,10 @@ public class ShellFirebirdHelper {
             return "BEGIN END";
         }
         String text = body.trim();
+        // Firebird DSQL 直接执行完整例程语句，末尾不允许多余的语句分隔分号
+        while (text.endsWith(";")) {
+            text = text.substring(0, text.length() - 1).trim();
+        }
         if (StringUtil.startWithIgnoreCase(text, "BEGIN")) {
             return text;
         }

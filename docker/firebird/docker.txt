@@ -23,3 +23,8 @@ https://github.com/FirebirdSQL/firebird/releases/download/v5.0.5/Firebird-5.0.5.
   WireCrypt      = Enabled
   AuthServer     = Srp, Legacy_Auth
   启动入口        : /opt/firebird/bin/fbguard -forever
+
+初始化:
+  init.sql 可在 EasyShell 查询页直接执行（可重复执行，会先清理同名测试对象），创建测试表/视图/触发器/函数/过程/序列/域及样例数据。
+  容器首次启动由 create-database.sql 创建空库后再执行 init.sql。
+  重建初始化库: docker compose down -v && docker compose up -d --build

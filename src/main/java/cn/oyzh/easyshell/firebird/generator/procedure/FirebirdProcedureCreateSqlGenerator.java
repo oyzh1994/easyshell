@@ -35,7 +35,7 @@ public class FirebirdProcedureCreateSqlGenerator extends DBProcedureCreateSqlGen
         if (CollectionUtil.isNotEmpty(params)) {
             for (FirebirdRoutineParam routineParam : params) {
                 if (routineParam == null || routineParam.isDeleted() || routineParam.isReturnParam()
-                        || StringUtil.equalsIgnoreCase(routineParam.getMode(), "OUT")) {
+                        || StringUtil.containsIgnoreCase(routineParam.getMode(), "OUT")) {
                     continue;
                 }
                 if (!firstInput) {

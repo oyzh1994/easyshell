@@ -6,6 +6,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.object.DBObjectUtil;
 
 import java.math.BigInteger;
 
@@ -24,6 +25,24 @@ public class FirebirdSequence extends DBObject
     @Override
     public DBDialect getDialect() {
         return DBDialect.FIREBIRD;
+    }
+
+    /**
+     * 获取初始值（RDB$INITIAL_VALUE）
+     *
+     * @return 初始值
+     */
+    public BigInteger getInitialVal() {
+        return this.getDataBigInteger("initialVal");
+    }
+
+    /**
+     * 设置初始值
+     *
+     * @param initialVal 初始值
+     */
+    public void setInitialVal(BigInteger initialVal) {
+        DBObjectUtil.setObject(this, "initialVal", initialVal);
     }
 
     /**
@@ -50,6 +69,9 @@ public class FirebirdSequence extends DBObject
     @Override
     public void copy(FirebirdSequence sequence) {
         this.copySequence(sequence);
+        if (sequence != null) {
+            this.setInitialVal(sequence.getInitialVal());
+        }
     }
 
     @Override

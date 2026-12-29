@@ -320,6 +320,25 @@ public class ShellFirebirdDataRunSqlFileHandler extends DBDataRunFileHandler<Str
     }
 
     @Override
+    public void doBatchInsert() throws Exception {
+        if (CollectionUtil.isEmpty(this.getInsertList())) {
+            return;
+        }
+        List<String> list = new ArrayList<>(this.getInsertList());
+        this.getInsertList().clear();
+        try {
+            this.doBatchInsert(list, false);
+        } catch (Exception ex) {
+            // 继续执行模式下，插入批次失败只上报并跳过该批，不能中断后续建表/建索引等语句执行
+            if (this.continueWithErrors) {
+                this.exception(ex);
+            } else {
+                throw ex;
+            }
+        }
+    }
+
+    @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
             int result = this.dbClient.insertBatch(null, this.schema, list, parallel);

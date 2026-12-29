@@ -28,9 +28,11 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.util.firebird.ShellFirebirdDataUtil;
 import cn.oyzh.easyshell.util.firebird.ShellFirebirdUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
@@ -287,6 +289,7 @@ public class ShellFirebirdDataTransportHandler extends DBDataTransportHandler<St
                         }
                     }
                 }
+                this.resetIdentityGenerators(tableName, columns);
                 this.message("Transport Table " + tableName + " Finished");
             }
         } catch (Exception ex) {
@@ -297,6 +300,33 @@ public class ShellFirebirdDataTransportHandler extends DBDataTransportHandler<St
             } else {
                 throw ex;
             }
+        }
+    }
+
+    /**
+     * 按目标表当前最大自增值重置 identity 生成器，避免传输显式主键后下一次自增插入主键冲突。
+     *
+     * @param tableName 表名称
+     * @param columns   字段列表
+     */
+    private void resetIdentityGenerators(String tableName, DBColumns<FirebirdColumn> columns) {
+        if (columns == null) {
+            return;
+        }
+        String wrappedTable = DBUtil.wrap(tableName, DBDialect.FIREBIRD);
+        for (FirebirdColumn column : columns) {
+            if (!column.isAutoIncrement()) {
+                continue;
+            }
+            String wrappedColumn = DBUtil.wrap(column.getName(), DBDialect.FIREBIRD);
+            String maxValue = this.targetClient.queryString(null, this.targetSchema,
+                    "SELECT MAX(" + wrappedColumn + ") FROM " + wrappedTable);
+            if (StringUtil.isBlank(maxValue)) {
+                continue;
+            }
+            String nextValue = new BigInteger(maxValue.trim()).add(BigInteger.ONE).toString();
+            this.targetClient.executeSqlSimple(null, this.targetSchema,
+                    "ALTER TABLE " + wrappedTable + " ALTER COLUMN " + wrappedColumn + " RESTART WITH " + nextValue);
         }
     }
 
@@ -365,11 +395,9 @@ public class ShellFirebirdDataTransportHandler extends DBDataTransportHandler<St
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellFirebirdUtil.removeSchema(createDefinition,this.sourceSchema);
-            for (String sql : createDefinition.split(";\\s*\\n")) {
-                String statement = sql.trim();
-                if (!statement.isEmpty()) {
-                    this.targetClient.executeSqlSimple(null, this.targetSchema, statement);
-                }
+            if (StringUtil.isNotBlank(createDefinition)) {
+                // Firebird 例程体内部含分号，必须作为单条 DDL 整体执行，不能按行拆分
+                this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition.trim());
             }
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -407,11 +435,9 @@ public class ShellFirebirdDataTransportHandler extends DBDataTransportHandler<St
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellFirebirdUtil.removeSchema(createDefinition,this.sourceSchema);
-            for (String sql : createDefinition.split(";\\s*\\n")) {
-                String statement = sql.trim();
-                if (!statement.isEmpty()) {
-                    this.targetClient.executeSqlSimple(null, this.targetSchema, statement);
-                }
+            if (StringUtil.isNotBlank(createDefinition)) {
+                // Firebird 例程体内部含分号，必须作为单条 DDL 整体执行，不能按行拆分
+                this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition.trim());
             }
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
@@ -449,11 +475,9 @@ public class ShellFirebirdDataTransportHandler extends DBDataTransportHandler<St
             // 旧实现按特定架构正则处理模式名，已由当前 Schema 处理逻辑取代
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellFirebirdUtil.removeSchema(createDefinition,this.sourceSchema);
-            for (String sql : createDefinition.split(";\\s*\\n")) {
-                String statement = sql.trim();
-                if (!statement.isEmpty()) {
-                    this.targetClient.executeSqlSimple(null, this.targetSchema, statement);
-                }
+            if (StringUtil.isNotBlank(createDefinition)) {
+                // Firebird 触发器体内部含分号，必须作为单条 DDL 整体执行，不能按行拆分
+                this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition.trim());
             }
             this.message("Create Trigger " + triggerName);
             this.processedIncr();

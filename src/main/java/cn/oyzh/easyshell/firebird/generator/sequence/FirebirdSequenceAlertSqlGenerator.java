@@ -6,6 +6,7 @@ import cn.oyzh.fx.db.generator.DBSequenceAlertSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.math.BigInteger;
 import java.util.Objects;
 
 /**
@@ -33,7 +34,16 @@ public class FirebirdSequenceAlertSqlGenerator extends DBSequenceAlertSqlGenerat
             this.sqlList.add(prefix + " INCREMENT BY " + sequence.getIncrementBy());
         }
         if (currentChanged) {
-            this.sqlList.add(prefix + " RESTART WITH " + sequence.getCurrentVal());
+            // Firebird 的 RESTART WITH 指定的是下一次生成值，而非当前值；
+            // 需加回增量，保存后 GEN_ID(sequence, 0) 才等于用户填写的当前值。
+            BigInteger increment = sequence.getIncrementBy();
+            if (increment == null && original != null) {
+                increment = original.getIncrementBy();
+            }
+            if (increment == null) {
+                increment = BigInteger.ONE;
+            }
+            this.sqlList.add(prefix + " RESTART WITH " + sequence.getCurrentVal().add(increment));
         }
     }
 }

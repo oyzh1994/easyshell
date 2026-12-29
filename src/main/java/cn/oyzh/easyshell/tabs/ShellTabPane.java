@@ -462,6 +462,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellMongoTab.of(connect);
             } else if (connect.isMoshType()) {
                 tab = ShellMoshTab.of(connect);
+            } else if (connect.isFirebirdType()) {
+                tab = ShellFirebirdTab.of(connect);
             } else if (connect.isDamengType()) {
                 tab = ShellDamengTab.of(connect);
             } else if (connect.isPostgresqlType()) {

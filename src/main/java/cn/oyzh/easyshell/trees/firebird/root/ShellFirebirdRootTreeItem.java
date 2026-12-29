@@ -131,7 +131,7 @@ public class ShellFirebirdRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeIt
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.addSchema(this::addScope));
+        // Firebird 不支持创建模式，根菜单不提供新增模式入口
         items.add(MenuItemHelper.reloadSchema(this::reloadChild));
         this.appendMenuItems(items);
         return items;

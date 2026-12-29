@@ -101,7 +101,6 @@ public class ShellFirebirdColumnUtil {
         dateField.supportDefaultValue = true;
 
         DBColumnField timeField = new DBColumnField("TIME");
-        timeField.supportTimestamp = true;
         timeField.supportDefaultValue = true;
 
         DBColumnField timestampField = new DBColumnField("TIMESTAMP");
@@ -109,7 +108,6 @@ public class ShellFirebirdColumnUtil {
         timestampField.supportDefaultValue = true;
 
         DBColumnField timeTzField = new DBColumnField("TIME WITH TIME ZONE");
-        timeTzField.supportTimestamp = true;
         timeTzField.supportDefaultValue = true;
 
         DBColumnField timestampTzField = new DBColumnField("TIMESTAMP WITH TIME ZONE");

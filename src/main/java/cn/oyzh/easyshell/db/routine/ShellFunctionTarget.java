@@ -88,12 +88,19 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         RETURN 0;
                     END
                     """;
-            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG, FIREBIRD -> """
+            case POSTGRESQL, OPENGAUSS, KINGBASE, ORACLE, SQLSERVER, DB2, DAMENG -> """
                     BEGIN
                         -- Routine body goes here...
 
                         RETURN 0;
                     END;
+                    """;
+            case FIREBIRD -> """
+                    BEGIN
+                        -- Routine body goes here...
+
+                        RETURN 0;
+                    END
                     """;
             case H2 -> """
                     int evaluate(int value) {
@@ -225,8 +232,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
     }
 
     /**
-     * MySQL 系函数必须声明返回类型：缺少 RETURNS 时 PolarDB-X/MySQL 解析器会直接报错
-     * （PolarDB-X 为 PXC-4500 ERR_PARSER，expect RETURNS）。
+     * MySQL 系与 Firebird 函数必须声明返回类型：缺少 RETURNS 时 MySQL 系解析器会直接报错
+     * （PolarDB-X 为 PXC-4500 ERR_PARSER，expect RETURNS），Firebird 语法同样缺少返回类型。
      * <p>
      * PostgreSQL 等方言允许仅用 OUT 参数或 RETURNS TABLE 表达返回结构，不在此校验内。
      *
@@ -237,7 +244,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
     static String validateRequiredReturn(DBDialect dialect, DBFunction function) {
         if (dialect != DBDialect.MYSQL
                 && dialect != DBDialect.MARIADB
-                && dialect != DBDialect.POLARDBX) {
+                && dialect != DBDialect.POLARDBX
+                && dialect != DBDialect.FIREBIRD) {
             return null;
         }
         DBRoutineParam returnParam = function == null ? null : function.getReturnParam();
