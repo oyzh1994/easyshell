@@ -7,10 +7,13 @@
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.zk.query.ShellZKQueryACLTabController" flexWidth="100% - 15" flexHeight="100%">
     <FXTableView fx:id="aclTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn valueName="param1" flexWidth="30%" text="%base.id"/>
             <FXTableColumn valueName="param2" flexWidth="30%" text="%base.schema"/>
-            <FXTableColumn valueName="param3" flexWidth="40% - 15" text="%base.perms"/>
+            <FXTableColumn valueName="param3" text="%base.perms"/>
         </columns>
         <VBox.margin>
             <Insets left="10" top="5"/>

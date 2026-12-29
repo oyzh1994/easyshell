@@ -7,9 +7,12 @@
 <FXVBox xmlns:fx="http://javafx.com/fxml/1" flexWidth="100% - 15" flexHeight="100%"
         fx:controller="cn.oyzh.easyshell.tabs.zk.query.ShellZKQueryWhoamiTabController">
     <FXTableView fx:id="whoamiTable" flexWidth="100% - 5" flexHeight="100% - 5">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn valueName="key" flexWidth="25%" text="%base.schema"/>
-            <FXTableColumn valueName="value" flexWidth="75% - 15" text="%base.info"/>
+            <FXTableColumn valueName="value" text="%base.info"/>
         </columns>
         <VBox.margin>
             <Insets left="10" top="5"/>
