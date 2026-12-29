@@ -26,6 +26,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import cn.oyzh.fx.plus.gui.svg.label.ExpandListSVGLabel?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox flexWidth="100%" flexHeight="100% - 30" xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.valkey.key.ShellValkeyCoordinateKeyController">
     <FXHBox groupId="coordinate_list" realHeight="30" flexWidth="100%">
@@ -61,10 +62,13 @@
     </FXHBox>
     <ShellValkeyKeyRowTableView groupId="coordinate_list" flexWidth="100% - 4" realHeight="255" fx:id="listTable"
                                fixedCellSize="25">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn flexWidth="50%" valueName="value" text="%base.name"/>
             <FXTableColumn flexWidth="25%" valueName="longitude" text="%base.longitude"/>
-            <FXTableColumn flexWidth="25% - 12" valueName="latitude" text="%base.latitude"/>
+            <FXTableColumn valueName="latitude" text="%base.latitude"/>
         </columns>
         <VBox.margin>
             <Insets left="2"/>

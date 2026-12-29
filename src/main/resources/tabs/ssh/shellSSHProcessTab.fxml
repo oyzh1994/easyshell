@@ -11,6 +11,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab fx:id="root" text="%base.process1" xmlns:fx="http://javafx.com/fxml/1"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.ShellSSHProcessTabController">
     <graphic>
@@ -37,19 +38,22 @@
         </FXHBox>
         <ShellProcessInfoTableView flexWidth="100% - 10" flexHeight="100% - 40" fx:id="processTable"
                                    managedBindVisible="true">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn valueName="user" text="%base.user" prefWidth="100"/>
-                <FXTableColumn valueName="pid" text="pid" prefWidth="80"/>
+                <FXTableColumn valueName="pid" text="pid"/>
                 <FXTableColumn valueName="portsData" text="%base.port" prefWidth="100"/>
                 <FXTableColumn valueName="cpuUsage" text="%base.cpuUsage" prefWidth="90"/>
                 <FXTableColumn valueName="memUsage" text="%base.memoryUsage" prefWidth="90"/>
-                <FXTableColumn valueName="rss" text="RSS(Mb)" prefWidth="80"/>
-                <FXTableColumn valueName="stat" text="%base.stat" prefWidth="80"/>
+                <FXTableColumn valueName="rss" text="RSS(Mb)"/>
+                <FXTableColumn valueName="stat" text="%base.stat"/>
                 <FXTableColumn valueName="start" text="%base.startAt" prefWidth="150"/>
-                <FXTableColumn valueName="timeData" text="%base.time" prefWidth="80"/>
-                <FXTableColumn valueName="networkSendData" text="%base.upload" prefWidth="80"/>
-                <FXTableColumn valueName="networkRecvData" text="%base.download" prefWidth="80"/>
-                <FXTableColumn sortable="false" valueName="command" text="%base.cmd" flexWidth="100% - 1025"/>
+                <FXTableColumn valueName="timeData" text="%base.time"/>
+                <FXTableColumn valueName="networkSendData" text="%base.upload"/>
+                <FXTableColumn valueName="networkRecvData" text="%base.download"/>
+                <FXTableColumn sortable="false" valueName="command" text="%base.cmd"/>
             </columns>
             <FXVBox.margin>
                 <Insets left="5" top="5"/>

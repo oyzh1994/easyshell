@@ -19,6 +19,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import cn.oyzh.fx.plus.gui.svg.label.HiddenSVGLabel?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.ftp.ShellFTPTabController"
         fx:id="root" flexWidth="100%" flexHeight="100%">
@@ -89,9 +90,12 @@
         </ClearableTextField>
     </FXHBox>
     <ShellFTPFileTableView fx:id="fileTable" flexWidth="100%" flexHeight="100% - 60">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <!-- <FXTableColumn style="-fx-padding-right:0;-fx-padding-buttom:3" prefWidth="20" valueName="icon"/> -->
-            <FXTableColumn flexWidth="100% - 575" prefWidth="200" valueName="fileName" fx:id="fileName" text="%base.name"/>
+            <FXTableColumn prefWidth="200" valueName="fileName" fx:id="fileName" text="%base.name"/>
             <ShellFileSizeTableColumn prefWidth="130" valueName="fileSize" text="%base.size"/>
             <FXTableColumn prefWidth="180" valueName="modifyTime" text="%base.modifyTime"/>
             <FXTableColumn prefWidth="110" valueName="permissions" text="%base.permissions"/>

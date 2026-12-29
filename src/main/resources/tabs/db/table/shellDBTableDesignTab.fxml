@@ -16,6 +16,7 @@
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController"
         flexWidth="100%" flexHeight="100%">
@@ -59,18 +60,21 @@
             <FXVBox flexWidth="100%" flexHeight="100%">
                 <DBStatusTableView fixedCellSize="30" fx:id="columnTable" flexHeight="100% - 200"
                                    flexWidth="100%">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
                         <DBStatusColumn/>
-                        <FXTableColumn flexWidth="20%" valueName="nameControl" text="%base.name"/>
+                        <FXTableColumn valueName="nameControl" text="%base.name"/>
                         <FXTableColumn flexWidth="25%" valueName="typeControl" text="%base.type"/>
                         <FXTableColumn realWidth="80" valueName="sizeControl" text="%base.length"/>
-                        <FXTableColumn fx:id="digitsColumn" realWidth="80" valueName="digitsControl"
+                        <FXTableColumn fx:id="digitsColumn" valueName="digitsControl"
                                        text="%base.digits"/>
-                        <FXTableColumn realWidth="60" valueName="primaryKeyControl" text="%base.key"/>
-                        <FXTableColumn realWidth="80" valueName="nullableControl" text="%base.nullable"/>
-                        <FXTableColumn fx:id="columnUniqueColumn" realWidth="70" valueName="uniqueControl"
+                        <FXTableColumn prefWidth="60" valueName="primaryKeyControl" text="%base.key"/>
+                        <FXTableColumn valueName="nullableControl" text="%base.nullable"/>
+                        <FXTableColumn fx:id="columnUniqueColumn" prefWidth="70" valueName="uniqueControl"
                                        text="%shell.h2.unique"/>
-                        <FXTableColumn fx:id="columnCommentColumn" flexWidth="55% - 340"
+                        <FXTableColumn fx:id="columnCommentColumn" prefWidth="120"
                                        valueName="commentControl" text="%base.comment"/>
                     </columns>
                 </DBStatusTableView>
@@ -79,27 +83,33 @@
         </FixedTab>
         <FixedTab text="%base.indexes" fx:id="indexTab">
             <DBStatusTableView fixedCellSize="30" fx:id="indexTable" flexHeight="100%" flexWidth="100%">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn flexWidth="20%" valueName="nameControl" text="%base.name"/>
+                    <FXTableColumn valueName="nameControl" text="%base.name"/>
                     <FXTableColumn flexWidth="30%" valueName="columnControl" text="%base.column"/>
-                    <FXTableColumn realWidth="75" fx:id="indexUniqueColumn" valueName="uniqueControl" text="%shell.index.unique"/>
-                    <FXTableColumn fx:id="indexTypeColumn" realWidth="125" valueName="typeControl"
+                    <FXTableColumn prefWidth="75" fx:id="indexUniqueColumn" valueName="uniqueControl" text="%shell.index.unique"/>
+                    <FXTableColumn fx:id="indexTypeColumn" prefWidth="125" valueName="typeControl"
                                    text="%base.indexType"/>
-                    <FXTableColumn fx:id="indexMethodColumn" realWidth="125" valueName="methodControl"
+                    <FXTableColumn fx:id="indexMethodColumn" prefWidth="125" valueName="methodControl"
                                    text="%base.indexMethod"/>
-                    <FXTableColumn fx:id="indexWhereColumn" flexWidth="50% - 365" valueName="whereControl"
+                    <FXTableColumn fx:id="indexWhereColumn" prefWidth="120" valueName="whereControl"
                                    text="%base.condition"/>
-                    <FXTableColumn fx:id="indexCommentColumn" flexWidth="50% - 365" valueName="commentControl"
+                    <FXTableColumn fx:id="indexCommentColumn" prefWidth="120" valueName="commentControl"
                                    text="%base.comment"/>
                 </columns>
             </DBStatusTableView>
         </FixedTab>
         <FixedTab text="%base.foreignKeys" fx:id="foreignKeyTab">
             <DBStatusTableView fixedCellSize="30" fx:id="foreignKeyTable" flexHeight="100%" flexWidth="100%">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn flexWidth="40% - 280" valueName="nameControl" text="%base.name"/>
+                    <FXTableColumn valueName="nameControl" text="%base.name"/>
                     <FXTableColumn flexWidth="18%" valueName="columnControl" text="%base.fields"/>
                     <FXTableColumn fx:id="fkDatabaseColumn" flexWidth="12%" valueName="referencedDatabaseControl"
                                    text="%base.referencedSchema"/>
@@ -115,13 +125,16 @@
         <FixedTab text="%base.triggers" fx:id="triggerTab">
             <FXVBox flexWidth="100%" flexHeight="100%">
                 <DBStatusTableView fixedCellSize="30" fx:id="triggerTable" flexHeight="100% - 150" flexWidth="100%">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
                         <DBStatusColumn/>
-                        <FXTableColumn flexWidth="45% - 290" valueName="nameControl" text="%base.name"/>
+                        <FXTableColumn valueName="nameControl" text="%base.name"/>
                         <FXTableColumn realWidth="250" valueName="policyControl" text="%base.policy"/>
                         <FXTableColumn realWidth="90" valueName="enabledControl"
                                        text="%shell.db.trigger.enabled"/>
-                        <FXTableColumn flexWidth="55% - 90" valueName="definitionControl" text="%base.definition"/>
+                        <FXTableColumn flexWidth="50%" valueName="definitionControl" text="%base.definition"/>
                     </columns>
                 </DBStatusTableView>
                 <ShellDBEditor fx:id="triggerDefinition" editable="false" flexWidth="100%" realHeight="150"/>
@@ -129,10 +142,13 @@
         </FixedTab>
         <FixedTab text="%base.checks" fx:id="checkTab">
             <DBStatusTableView fixedCellSize="30" fx:id="checkTable" flexHeight="100%" flexWidth="100%">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <DBStatusColumn/>
                     <FXTableColumn flexWidth="30%" valueName="nameControl" text="%base.name"/>
-                    <FXTableColumn flexWidth="70% - 40" valueName="clauseControl" text="%base.clause"/>
+                    <FXTableColumn valueName="clauseControl" text="%base.clause"/>
                 </columns>
             </DBStatusTableView>
         </FixedTab>

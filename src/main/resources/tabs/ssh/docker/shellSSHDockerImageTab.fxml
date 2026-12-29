@@ -11,6 +11,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerImageTabController" text="%base.image">
@@ -38,10 +39,13 @@
             </DeleteForceSVGGlyph>
         </FXHBox>
         <ShellDockerImageTableView fx:id="imageTable" flexWidth="100% - 10" flexHeight="100% - 40">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="120" valueName="imageId" text="%base.id"/>
                 <FXTableColumn prefWidth="320" valueName="repository" text="%base.repository"/>
-                <FXTableColumn flexWidth="100% - 835" valueName="tag" text="%base.tag"/>
+                <FXTableColumn valueName="tag" text="%base.tag"/>
                 <FXTableColumn prefWidth="230" valueName="created" text="%base.createTime"/>
                 <FXTableColumn prefWidth="150" valueName="size" text="%base.size"/>
             </columns>

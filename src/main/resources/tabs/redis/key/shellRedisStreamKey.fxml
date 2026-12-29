@@ -18,6 +18,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox flexWidth="100%" flexHeight="100% - 30" xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.redis.key.ShellRedisStreamKeyController">
     <FXHBox groupId="stream_list" realHeight="30" flexWidth="100%">
@@ -48,9 +49,12 @@
     </FXHBox>
     <ShellRedisKeyRowTableView groupId="stream_list" flexWidth="100% - 4" realHeight="295" fx:id="listTable"
                                fixedCellSize="25">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn flexWidth="30%" text="%base.id" valueName="id"/>
-            <FXTableColumn flexWidth="70% - 12" text="%base.content" valueName="value"/>
+            <FXTableColumn text="%base.content" valueName="value"/>
         </columns>
         <VBox.margin>
             <Insets left="2"/>

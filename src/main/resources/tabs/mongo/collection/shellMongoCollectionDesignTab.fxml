@@ -19,6 +19,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.mongo.collection.ShellMongoCollectionDesignTabController"
@@ -49,16 +50,19 @@
     <RichTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 25">
         <FixedTab text="%base.indexes" fx:id="indexTab">
             <DBStatusTableView fixedCellSize="30" fx:id="indexTable" flexWidth="100%" flexHeight="100%">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn realWidth="140" valueName="nameControl" text="%base.name"/>
-                    <FXTableColumn flexWidth="28%" valueName="keysControl" text="%shell.mongo.indexKeys"/>
-                    <FXTableColumn realWidth="58" valueName="uniqueControl" text="%shell.mongo.indexUnique"/>
-                    <FXTableColumn realWidth="58" valueName="sparseControl" text="%shell.mongo.indexSparse"/>
-                    <FXTableColumn realWidth="58" valueName="backgroundControl"
+                    <FXTableColumn prefWidth="140" valueName="nameControl" text="%base.name"/>
+                    <FXTableColumn valueName="keysControl" text="%shell.mongo.indexKeys"/>
+                    <FXTableColumn prefWidth="58" valueName="uniqueControl" text="%shell.mongo.indexUnique"/>
+                    <FXTableColumn prefWidth="58" valueName="sparseControl" text="%shell.mongo.indexSparse"/>
+                    <FXTableColumn prefWidth="58" valueName="backgroundControl"
                                    text="%shell.mongo.indexBackground"/>
-                    <FXTableColumn realWidth="58" valueName="hiddenControl" text="%shell.mongo.indexHidden"/>
-                    <FXTableColumn realWidth="82" valueName="expireAfterSecondsControl" text="%base.ttl"/>
+                    <FXTableColumn prefWidth="58" valueName="hiddenControl" text="%shell.mongo.indexHidden"/>
+                    <FXTableColumn prefWidth="82" valueName="expireAfterSecondsControl" text="%base.ttl"/>
                     <FXTableColumn flexWidth="22%" valueName="partialFilterExpressionControl"
                                    text="%shell.mongo.indexPartialFilter"/>
                 </columns>

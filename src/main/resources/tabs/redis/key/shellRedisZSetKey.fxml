@@ -25,6 +25,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox flexWidth="100%" flexHeight="100% - 30" xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.redis.key.ShellRedisZSetKeyController">
     <FXHBox groupId="zset_list" realHeight="30" flexWidth="100%">
@@ -60,9 +61,12 @@
     </FXHBox>
     <ShellRedisKeyRowTableView groupId="zset_list" flexWidth="100% - 4" realHeight="255" fx:id="listTable"
                                fixedCellSize="25">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn flexWidth="70%" text="%base.member" valueName="value"/>
-            <FXTableColumn flexWidth="30% - 12" text="%base.score" valueName="score"/>
+            <FXTableColumn text="%base.score" valueName="score"/>
         </columns>
         <VBox.margin>
             <Insets left="2"/>

@@ -11,6 +11,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.zk.auth.ShellZKAuthTabController"
@@ -45,11 +46,14 @@
         </FXHBox>
         <ShellZKAuthTableView flexHeight="100% - 60" flexWidth="100% - 20" fx:id="authTable"
                               copyCellDataOnDoubleClicked="true">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn flexWidth="35%" text="%base.userName" valueName="user"/>
                 <FXTableColumn flexWidth="45%" text="%base.password" valueName="password"
                                sortable="false"/>
-                <FXTableColumn flexWidth="20% - 12" text="%base.status" valueName="statusControl"
+                <FXTableColumn text="%base.status" valueName="statusControl"
                                sortable="false"/>
             </columns>
             <VBox.margin>

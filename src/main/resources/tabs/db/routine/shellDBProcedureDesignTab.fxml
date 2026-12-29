@@ -16,6 +16,7 @@
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTabController" flexWidth="100%"
@@ -57,9 +58,12 @@
         <FixedTab text="%base.definition" fx:id="definitionTab"/>
         <FixedTab text="%base.params" fx:id="paramsTab">
             <DBStatusTableView fx:id="paramTable" flexHeight="100%" flexWidth="100%">
+                <columnResizePolicy>
+                    <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn fx:id="nameColumn" flexWidth="100% - 760" valueName="nameControl" text="%base.paramName"/>
+                    <FXTableColumn fx:id="nameColumn" valueName="nameControl" text="%base.paramName"/>
                     <FXTableColumn fx:id="typeColumn" realWidth="120" valueName="typeControl" text="%base.type" resizable="false"/>
                     <FXTableColumn fx:id="modeColumn" realWidth="90" valueName="modeControl" text="%base.mode" resizable="false"/>
                     <FXTableColumn fx:id="sizeColumn" realWidth="80" valueName="sizeControl" text="%base.length" resizable="false"/>

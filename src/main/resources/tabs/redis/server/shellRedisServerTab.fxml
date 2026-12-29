@@ -3,9 +3,13 @@
 <?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import cn.oyzh.fx.plus.controls.table.SingleRowTableView?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox flexHeight="100%" flexWidth="100%" xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.redis.server.ShellRedisServerTabController">
     <SingleRowTableView flexWidth="100% - 10" realHeight="72" fx:id="propTable" fixedCellSize="30">
+        <columnResizePolicy>
+            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <FXTableColumn sortable="false" valueName="serverVersion" text="%base.version" flexWidth="13%"/>
             <FXTableColumn sortable="false" valueName="usedMemory" text="%base.usedMemory" flexWidth="13%"/>
@@ -15,7 +19,7 @@
             <FXTableColumn sortable="false" valueName="uptime" text="%base.uptime" flexWidth="14%"/>
             <FXTableColumn sortable="false" valueName="keyCount" text="%base.keyNum" flexWidth="11%"/>
             <FXTableColumn sortable="false" valueName="hitRate" text="%base.hitRate" flexWidth="11%"/>
-            <FXTableColumn sortable="false" valueName="role" text="%base.role" flexWidth="11%"/>
+            <FXTableColumn sortable="false" valueName="role" text="%base.role"/>
         </columns>
     </SingleRowTableView>
     <FXTabPane flexWidth="100% - 10" flexHeight="100% - 72" fx:id="tabPane">

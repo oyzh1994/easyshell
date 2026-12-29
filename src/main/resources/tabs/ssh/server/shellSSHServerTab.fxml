@@ -5,6 +5,7 @@
 <?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import cn.oyzh.fx.plus.controls.table.SingleRowTableView?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab fx:id="root" text="%base.server" xmlns:fx="http://javafx.com/fxml/1"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.ShellSSHServerTabController">
     <graphic>
@@ -12,6 +13,9 @@
     </graphic>
     <FXVBox flexWidth="100%" flexHeight="100%">
         <SingleRowTableView flexWidth="100%" realHeight="72" fx:id="serverTable" fixedCellSize="30">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn sortable="false" valueName="totalMemoryInfo" text="%base.totalMemory" prefWidth="100"/>
                 <FXTableColumn sortable="false" valueName="uname" text="%base.systemInfo" prefWidth="230"/>
@@ -20,7 +24,7 @@
                 <FXTableColumn sortable="false" valueName="uptime" text="%base.uptime" prefWidth="180"/>
                 <FXTableColumn sortable="false" valueName="locale" text="%base.charset" prefWidth="120"/>
                 <FXTableColumn sortable="false" valueName="timezone" text="%base.timezone" prefWidth="135"/>
-                <FXTableColumn sortable="false" valueName="shellName" text="%base.terminal" prefWidth="100"/>
+                <FXTableColumn sortable="false" valueName="shellName" text="%base.terminal"/>
             </columns>
         </SingleRowTableView>
         <FXTabPane flexWidth="100%" flexHeight="100% - 72">

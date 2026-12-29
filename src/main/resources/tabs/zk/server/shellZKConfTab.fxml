@@ -21,12 +21,12 @@
             </RefreshSVGGlyph>
         </FXHBox>
         <FXTableView flexWidth="100%" fx:id="confTable" flexHeight="100%- 30">
-            <VBox.margin>
-                <Insets top="5"/>
-            </VBox.margin>
             <columnResizePolicy>
                 <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
             </columnResizePolicy>
+            <VBox.margin>
+                <Insets top="5"/>
+            </VBox.margin>
             <columns>
                 <FXTableColumn flexWidth="35%" valueName="name" text="%base.name"/>
                 <FXTableColumn valueName="value" text="%base.value"/>

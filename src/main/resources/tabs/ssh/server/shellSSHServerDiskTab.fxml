@@ -8,6 +8,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.server.ShellSSHServerDiskTabController" text="%base.disk">
@@ -20,13 +21,16 @@
             </RefreshSVGGlyph>
         </FXHBox>
         <ShellDiskInfoTableView flexWidth="100% - 10" flexHeight="100% - 40" fx:id="diskTable">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="200" valueName="fileSystem" text="%base.fileSystem"/>
                 <FXTableColumn prefWidth="120" valueName="size" text="%base.size"/>
                 <FXTableColumn prefWidth="120" valueName="used" text="%base.used"/>
                 <FXTableColumn prefWidth="120" valueName="avail" text="%base.avail"/>
                 <FXTableColumn prefWidth="120" valueName="use" text="%base.usageRate"/>
-                <FXTableColumn flexWidth="100% - 695" valueName="mountedOn" text="%base.mountedOn"/>
+                <FXTableColumn valueName="mountedOn" text="%base.mountedOn"/>
             </columns>
             <FXVBox.margin>
                 <Insets left="5" top="5"/>

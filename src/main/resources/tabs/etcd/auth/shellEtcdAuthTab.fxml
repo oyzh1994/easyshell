@@ -19,6 +19,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.etcd.auth.ShellEtcdAuthTabController"
         flexWidth="100%" flexHeight="100%">
@@ -45,9 +46,12 @@
                     <LockSVGGlyph fx:id="passwordUserGlyph" tipText="%shell.etcd.auth.user.password" onMousePrimaryClicked="#changePassword"/>
                 </FXHBox>
                 <ShellEtcdUserTableView fx:id="userTable" flexWidth="100%" flexHeight="100% - 40" copyCellDataOnDoubleClicked="true">
+                    <columnResizePolicy>
+                        <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
                     <columns>
                         <FXTableColumn valueName="name" flexWidth="35%" text="%base.userName"/>
-                        <FXTableColumn valueName="rolesText" flexWidth="65% - 10" text="%shell.etcd.auth.user.roles" sortable="false"/>
+                        <FXTableColumn valueName="rolesText" text="%shell.etcd.auth.user.roles" sortable="false"/>
                     </columns>
                 </ShellEtcdUserTableView>
             </FXVBox>
@@ -65,10 +69,13 @@
                         <DeleteSVGGlyph fx:id="deleteRoleGlyph" tipText="%base.delete" onMousePrimaryClicked="#deleteRole"/>
                     </FXHBox>
                     <ShellEtcdRoleTableView fx:id="roleTable" flexWidth="100%" flexHeight="100% - 40" copyCellDataOnDoubleClicked="true">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn valueName="name" flexWidth="40%" text="%base.role"/>
                             <FXTableColumn valueName="permissionCount" flexWidth="25%" text="%shell.etcd.auth.role.permissionCount" sortable="false"/>
-                            <FXTableColumn valueName="builtinText" flexWidth="35% - 10" text="%shell.etcd.auth.role.builtin" sortable="false"/>
+                            <FXTableColumn valueName="builtinText" text="%shell.etcd.auth.role.builtin" sortable="false"/>
                         </columns>
                     </ShellEtcdRoleTableView>
                 </FXVBox>
@@ -81,10 +88,13 @@
                         <DeleteSVGGlyph fx:id="revokePermGlyph" tipText="%shell.etcd.auth.perm.revoke" onMousePrimaryClicked="#revokePermission"/>
                     </FXHBox>
                     <ShellEtcdPermissionTableView fx:id="permTable" flexWidth="100%" flexHeight="100% - 40" copyCellDataOnDoubleClicked="true">
+                        <columnResizePolicy>
+                            <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                        </columnResizePolicy>
                         <columns>
                             <FXTableColumn valueName="permType" flexWidth="20%" text="%shell.etcd.auth.perm.type"/>
                             <FXTableColumn valueName="keyText" flexWidth="40%" text="%base.key" sortable="false"/>
-                            <FXTableColumn valueName="rangeText" flexWidth="40% - 10" text="%shell.etcd.auth.perm.range" sortable="false"/>
+                            <FXTableColumn valueName="rangeText" text="%shell.etcd.auth.perm.range" sortable="false"/>
                         </columns>
                     </ShellEtcdPermissionTableView>
                 </FXVBox>

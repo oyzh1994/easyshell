@@ -12,6 +12,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerContainerTabController" text="%base.container">
@@ -44,10 +45,13 @@
             </ShellDockerContainerStatusComboBox>
         </FXHBox>
         <ShellDockerContainerTableView fx:id="containerTable" flexWidth="100% - 10" flexHeight="100% - 40">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
                 <FXTableColumn prefWidth="120" valueName="containerId" text="%base.id"/>
                 <FXTableColumn prefWidth="150" valueName="image" text="%base.image"/>
-                <FXTableColumn flexWidth="100% - 975" valueName="command" text="%base.cmd"/>
+                <FXTableColumn valueName="command" text="%base.cmd"/>
                 <FXTableColumn prefWidth="230" valueName="created" text="%base.createTime"/>
                 <FXTableColumn prefWidth="130" valueName="status" text="%base.status"/>
                 <FXTableColumn prefWidth="180" valueName="ports" text="%base.port"/>

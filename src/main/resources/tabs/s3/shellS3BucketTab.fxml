@@ -10,6 +10,7 @@
 <?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableView?>
 <FixedTab xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
           fx:id="root" fx:controller="cn.oyzh.easyshell.tabs.s3.ShellS3BucketTabController"
           text="%base.bucket">
@@ -35,8 +36,11 @@
             </DeleteSVGGlyph>
         </FXHBox>
         <ShellS3BucketTableView fx:id="bucketTable" flexWidth="100%" flexHeight="100% - 30">
+            <columnResizePolicy>
+                <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <columns>
-                <FXTableColumn flexWidth="100% - 685" valueName="name"
+                <FXTableColumn valueName="name"
                                text="%base.name"/>
                 <FXTableColumn prefWidth="130" valueName="region" text="%base.region"/>
                 <FXTableColumn prefWidth="180" valueName="creationDate" text="%base.createTime"/>
