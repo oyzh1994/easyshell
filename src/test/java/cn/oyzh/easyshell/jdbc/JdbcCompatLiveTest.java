@@ -8,7 +8,9 @@ import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcExecuteResult;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import org.junit.Assume;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.net.InetSocketAddress;
@@ -29,6 +31,11 @@ import static org.junit.Assert.assertTrue;
  * @since 2026-12-17
  */
 public class JdbcCompatLiveTest {
+
+    @BeforeClass
+    public static void startJavaFx() {
+        JavaFxToolkitSupport.ensureStarted();
+    }
 
     private static final String HOST = "127.0.0.1";
 

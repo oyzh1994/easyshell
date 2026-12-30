@@ -453,10 +453,14 @@ public class JdbcClientContractIntegrationTest {
         assertFalse(dolt.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("DOLT", dolt.getType());
         assertFalse(templates.stream().anyMatch(driver -> "dolt-jdbc".equals(driver.getId())));
-        // 兼容模板继续用于通用 JDBC 兼容模式
-        JdbcDriver clickhouse = templates.stream()
+        // ClickHouse 已升级为专用协议标准驱动，不再作为通用 JDBC 兼容模板出现
+        JdbcDriver clickhouse = ShellJdbcDriverContext.MANAGER.list().stream()
                 .filter(driver -> "clickhouse-jdbc".equals(driver.getId())).findFirst().orElse(null);
         assertNotNull(clickhouse);
+        assertTrue(clickhouse.hasTag(ShellJdbcHelper.TAG_STANDARD));
+        assertFalse(clickhouse.hasTag(ShellJdbcHelper.TAG_COMPAT));
+        assertEquals("CLICKHOUSE", clickhouse.getType());
+        assertFalse(templates.stream().anyMatch(driver -> "clickhouse-jdbc".equals(driver.getId())));
         String url = ShellJdbcHelper.templateUrl(clickhouse);
         assertEquals("jdbc:clickhouse://127.0.0.1:8123/database?compress=0", url);
         assertTrue(ShellJdbcDriverContext.MANAGER.matchDrivers(url).stream()
@@ -472,10 +476,10 @@ public class JdbcClientContractIntegrationTest {
         ShellJdbcHelper.setUrl(mysqlConnect, "jdbc:mysql://127.0.0.1:33306/test");
         assertEquals("mysql-6-or-later", ShellJdbcHelper.connConfig(mysqlConnect).getDriverId());
         // 兼容只是驱动声明上的标签：协议标签固定 jdbc，附加标签走 i18n 显示
-        assertEquals(List.of(ShellJdbcHelper.TAG_COMPAT), clickhouse.getTags());
-        assertEquals(List.of("jdbc", ShellJdbcHelper.TAG_COMPAT),
+        assertEquals(List.of(ShellJdbcHelper.TAG_STANDARD), clickhouse.getTags());
+        assertEquals(List.of("jdbc", ShellJdbcHelper.TAG_STANDARD),
                 ShellDriverItem.ofJdbcGroup(List.of(clickhouse)).getTagIds());
-        assertEquals(List.of("jdbc", ShellI18nHelper.driverTag(ShellJdbcHelper.TAG_COMPAT)),
+        assertEquals(List.of("jdbc", ShellI18nHelper.driverTag(ShellJdbcHelper.TAG_STANDARD)),
                 ShellDriverItem.ofJdbcGroup(List.of(clickhouse)).getTags());
         // 标准驱动带 standard 标签，显示为 jdbc + 标准
         JdbcDriver mysqlLine = ShellJdbcDriverContext.MANAGER.list().stream()

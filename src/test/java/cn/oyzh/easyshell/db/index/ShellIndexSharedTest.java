@@ -480,7 +480,7 @@ public class ShellIndexSharedTest {
         // 达梦必须拦截并提示；其余方言不拦截
         String message = ShellIndexHelper.damengClusterCloneMessage(definition, DBDialect.DAMENG);
         assertNotNull("达梦聚集索引克隆必须给出提示", message);
-        assertTrue("提示应说明聚集索引限制", message.contains("聚集索引"));
+        assertTrue("提示应说明聚集索引限制", message.contains("clustered index"));
         assertNull("普通索引不应拦截",
                 ShellIndexHelper.damengClusterCloneMessage(
                         "CREATE INDEX IDX_A ON T_A (C1)", DBDialect.DAMENG));

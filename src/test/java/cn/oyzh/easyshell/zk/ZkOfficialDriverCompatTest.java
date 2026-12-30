@@ -153,7 +153,7 @@ public class ZkOfficialDriverCompatTest {
             runnable.run();
             fail("老服务端不支持的操作应被前置拦截");
         } catch (ShellException ex) {
-            assertTrue(ex.getMessage().contains("不支持"));
+            assertTrue(ex.getMessage().contains("does not support"));
         }
     }
 

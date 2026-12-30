@@ -133,7 +133,7 @@ public class DamengCloneIndexIntegrationTest {
             fail("达梦聚集索引克隆应提示失败，而不是静默原地替换");
         } catch (Exception ex) {
             assertTrue("应明确说明聚集索引限制: " + ex.getMessage(),
-                    String.valueOf(ex.getMessage()).contains("聚集索引"));
+                    String.valueOf(ex.getMessage()).contains("clustered index"));
         }
         assertTrue("源聚集索引不能被克隆破坏", client.existIndex(source));
         DBIndex ghost = new DBIndexBase(DBDialect.DAMENG);

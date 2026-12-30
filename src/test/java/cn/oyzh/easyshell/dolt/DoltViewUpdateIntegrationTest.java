@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.dolt.object.DoltColumn;
@@ -64,6 +65,7 @@ public class DoltViewUpdateIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("Dolt endpoint is not reachable", isReachable(HOST, PORT));
+        JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellDoltColumnUtil.init();
         client = openClient();

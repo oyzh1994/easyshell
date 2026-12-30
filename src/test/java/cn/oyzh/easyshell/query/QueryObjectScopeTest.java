@@ -160,7 +160,7 @@ public class QueryObjectScopeTest {
     public void twoLevelDialectsTreatDatabaseNameAsSchema() throws Exception {
         String source = this.source(TARGETS);
         // 两层结构的方言不单独记录模式；H2 单库多模式，查询已改为按「库+模式」存储。
-        assertEquals("不单设模式的方言调用数量不符（含 Dolt、Firebird）", 13, this.count(source, "query.setSchema(null);"));
+        assertEquals("不单设模式的方言调用数量不符（含 Dolt、Firebird、Access）", 14, this.count(source, "query.setSchema(null);"));
         String h2 = this.branch(source,
                 "if (source instanceof ShellH2SchemaTreeItem item)",
                 "if (source instanceof ShellSqliteRootTreeItem item)");

@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.dolt.object.DoltTable;
 import cn.oyzh.easyshell.dolt.object.DoltTrigger;
 import cn.oyzh.easyshell.dolt.object.DoltView;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.util.ShellClientUtil;
@@ -87,6 +88,7 @@ public class DoltClientContractIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("Dolt endpoint is not reachable", isReachable(HOST, PORT));
+        JavaFxToolkitSupport.ensureStarted();
         ShellJdbcDriverContext.initialize();
         ShellDoltColumnUtil.init();
         client = openClient();

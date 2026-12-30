@@ -2949,6 +2949,24 @@ public class ShellJdbcClient implements ShellBaseClient, DBClient {
         return this.quote(tableName);
     }
 
+    @Override
+    public void clearTable(DBTable object) {
+        if (object == null || StringUtil.isBlank(object.getName())) {
+            return;
+        }
+        String sql = "DELETE FROM " + this.tableQualified(object.getDbName(), object.getSchema(), object.getName());
+        this.executeSqlSimple(object.getDbName(), object.getSchema(), sql);
+    }
+
+    @Override
+    public void truncateTable(DBTable object) {
+        if (object == null || StringUtil.isBlank(object.getName())) {
+            return;
+        }
+        String sql = "TRUNCATE TABLE " + this.tableQualified(object.getDbName(), object.getSchema(), object.getName());
+        this.executeSqlSimple(object.getDbName(), object.getSchema(), sql);
+    }
+
     /**
      * 获取表的限定引用名称（SQL 中使用）
      * <p>

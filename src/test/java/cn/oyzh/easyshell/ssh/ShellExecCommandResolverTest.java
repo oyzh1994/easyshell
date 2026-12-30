@@ -27,6 +27,7 @@ public class ShellExecCommandResolverTest {
      */
     @Test
     public void posixWrapperPreservesCommandSemantics() throws Exception {
+        Assume.assumeTrue(Files.isExecutable(Path.of("/bin/sh")));
         String command = "cd /tmp; printf '%s' \"path-test:a b\" | tr a-z A-Z";
         String resolved = ShellExecCommandResolver.resolve(command, "/definitely/missing:/bin", Family.POSIX);
         assertEquals("PATH-TEST:A B", execute("/bin/sh", "-c", resolved));
@@ -39,6 +40,7 @@ public class ShellExecCommandResolverTest {
      */
     @Test
     public void posixWrapperQuotesPathAndKeepsRemotePath() throws Exception {
+        Assume.assumeTrue(Files.isExecutable(Path.of("/bin/sh")));
         String resolved = ShellExecCommandResolver.resolve(
                 "printf '%s' \"$PATH\"", "/tmp/it's path:/bin", Family.POSIX);
         String output = execute("/bin/sh", "-c", resolved);

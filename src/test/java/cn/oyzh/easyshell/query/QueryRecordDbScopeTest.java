@@ -90,8 +90,13 @@ public class QueryRecordDbScopeTest {
     public void sqlServerRecordParamsCarryDatabase() throws Exception {
         String branch = this.branch(this.source(),
                 "if (source instanceof ShellSqlServerSchemaTreeItem item)",
-                "if (source instanceof ShellMysqlDatabaseTreeItem item)");
+                "if (source instanceof ShellIrisSchemaTreeItem item)");
         assertEquals("insert/update/delete 参数缺少 setDbName", 3, this.count(branch, "param.setDbName("));
         assertEquals("selectRecord 参数缺少 setDbName", 2, this.count(branch, "selectParam.setDbName("));
+        String irisBranch = this.branch(this.source(),
+                "if (source instanceof ShellIrisSchemaTreeItem item)",
+                "if (source instanceof ShellMysqlDatabaseTreeItem item)");
+        assertEquals("IRIS insert/update/delete 参数缺少 setDbName", 3, this.count(irisBranch, "param.setDbName("));
+        assertEquals("IRIS selectRecord 参数缺少 setDbName", 2, this.count(irisBranch, "selectParam.setDbName("));
     }
 }

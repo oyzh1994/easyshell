@@ -187,7 +187,7 @@ public class DamengIndexMethodTest {
             fail("普通列上的 SPATIAL 索引应在生成 DDL 前被拒绝");
         } catch (ShellException ex) {
             assertTrue("错误应提示空间类型列: " + ex.getMessage(),
-                    ex.getMessage() != null && ex.getMessage().contains("空间类型列"));
+                    ex.getMessage() != null && ex.getMessage().contains("spatial columns"));
         }
     }
 
@@ -229,7 +229,7 @@ public class DamengIndexMethodTest {
             DBTableCreateSqlGenerator.generateSql(param, DamengTableCreateSqlGenerator.class);
             fail("建表时普通列上的 SPATIAL 索引应被拒绝");
         } catch (ShellException ex) {
-            assertTrue(ex.getMessage() != null && ex.getMessage().contains("空间类型列"));
+            assertTrue(ex.getMessage() != null && ex.getMessage().contains("spatial columns"));
         }
     }
 

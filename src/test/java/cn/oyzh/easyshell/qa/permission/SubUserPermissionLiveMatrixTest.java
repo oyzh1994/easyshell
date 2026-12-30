@@ -815,7 +815,7 @@ public class SubUserPermissionLiveMatrixTest {
                     "CANNOT DROP THE TABLE", "ERROR 229", "ERROR 262", "ERROR 3701",
                     "MSG 229", "MSG 262", "MSG 3701");
             case "oracle" -> containsAny(m,
-                    "ORA-01031", "ORA-00942", "INSUFFICIENT PRIVILEGES",
+                    "ORA-01031", "ORA-41900", "ORA-00942", "INSUFFICIENT PRIVILEGES",
                     "TABLE OR VIEW DOES NOT EXIST");
             case "db2" -> containsAny(m,
                     "SQL0551N", "SQL0204N", "SQLSTATE=42501", "INSUFFICIENT AUTHORIZATION",

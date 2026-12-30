@@ -22,6 +22,7 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -138,8 +139,8 @@ public class ShellDBQueryMainTabController extends RichTabController {
         this.splitPane.getItems().addFirst(this.queryArea);
         // 编辑器是动态插入的，插入后重置分隔位置并允许随父容器伸缩；
         // FXML 里单节点时的 dividerPositions="1" 不会自动应用到新节点。
-//        SplitPane.setResizableWithParent(this.queryArea, true);
-//        this.splitPane.setDividerPositions(1);
+        SplitPane.setResizableWithParent(this.queryArea, true);
+        this.splitPane.setDividerPositions(1);
         this.queryArea.setOnKeyPressed(this::queryKeyPressed);
         this.showNode(0);
         this.queryArea.text(query.getContent());
