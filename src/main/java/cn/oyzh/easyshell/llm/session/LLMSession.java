@@ -59,6 +59,17 @@ public class LLMSession implements Serializable {
     private String sessionTabId;
 
     /**
+     * 会话关联的连接id
+     */
+    @Column
+    private String connectId;
+
+    /**
+     * 会话关联的连接名称（仅用于展示）
+     */
+    private transient String connectName;
+
+    /**
      * 创建时间
      */
     @Column
@@ -198,6 +209,44 @@ public class LLMSession implements Serializable {
     }
 
     /**
+     * 获取关联的连接id
+     *
+     * @return 连接id
+     */
+    public String getConnectId() {
+        return connectId;
+    }
+
+    /**
+     * 设置关联的连接id
+     *
+     * @param connectId 连接id
+     */
+    public void setConnectId(String connectId) {
+        this.connectId = connectId;
+    }
+
+    /**
+     * 获取关联的连接名称
+     *
+     * @return 连接名称
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public String getConnectName() {
+        return connectName;
+    }
+
+    /**
+     * 设置关联的连接名称
+     *
+     * @param connectName 连接名称
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public void setConnectName(String connectName) {
+        this.connectName = connectName;
+    }
+
+    /**
      * 获取创建时间
      *
      * @return 获取到的创建时间
@@ -296,7 +345,7 @@ public class LLMSession implements Serializable {
      */
     @JSONField(serialize = false, deserialize = false)
     public String getUpdateTimeText() {
-        return DateHelper.formatDateTime(Instant.ofEpochMilli(this.updateTime));
+        return DateHelper.formatDateTimeSimple(Instant.ofEpochMilli(this.updateTime));
     }
 
     /**

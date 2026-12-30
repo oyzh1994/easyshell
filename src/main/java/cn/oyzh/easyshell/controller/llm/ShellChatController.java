@@ -1749,10 +1749,13 @@ public class ShellChatController extends SubStageController {
             return;
         }
         String tabId = sessionTab == null ? null : sessionTab.getId();
-        if (Objects.equals(this.currentSession.getSessionTabId(), tabId)) {
+        String connectId = sessionTab == null ? null : sessionTab.getConnectId();
+        if (Objects.equals(this.currentSession.getSessionTabId(), tabId)
+                && Objects.equals(this.currentSession.getConnectId(), connectId)) {
             return;
         }
         this.currentSession.setSessionTabId(tabId);
+        this.currentSession.setConnectId(connectId);
         this.saveCurrentSession();
     }
 
@@ -1783,6 +1786,7 @@ public class ShellChatController extends SubStageController {
         sessionTab.setType(connect != null
                 ? connect.getType()
                 : capability.getClass().getSimpleName());
+        sessionTab.setConnectId(connect == null ? null : connect.getId());
         sessionTab.setHost(connect == null ? null : connect.hostIp());
         int port = connect == null ? -1 : connect.hostPort();
         sessionTab.setPort(port <= 0 ? null : port);
@@ -1890,8 +1894,13 @@ public class ShellChatController extends SubStageController {
             return;
         }
         LLMSessionTab selectedTab = this.view.getSelectedSession();
-        if (selectedTab != null && selectedTab.getId() != null && !Objects.equals(session.getSessionTabId(), selectedTab.getId())) {
-            session.setSessionTabId(selectedTab.getId());
+        if (selectedTab != null && selectedTab.getId() != null) {
+            if (!Objects.equals(session.getSessionTabId(), selectedTab.getId())) {
+                session.setSessionTabId(selectedTab.getId());
+            }
+            if (!Objects.equals(session.getConnectId(), selectedTab.getConnectId())) {
+                session.setConnectId(selectedTab.getConnectId());
+            }
         }
         List<LLMMessage> messages = this.view.getMessages();
         session.setMessages(LLMSessionUtil.toJson(messages));
@@ -1932,6 +1941,7 @@ public class ShellChatController extends SubStageController {
             return;
         }
         this.currentSession.setTitle(stored.getTitle());
+        this.currentSession.setConnectId(stored.getConnectId());
         this.currentSession.setCreateTime(stored.getCreateTime());
         this.currentSession.setUpdateTime(stored.getUpdateTime());
         this.currentSession.setTokenUsageStats(stored.getTokenUsageStats());

@@ -7075,6 +7075,24 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：shell.llm.sessionConnectFilterTip
+     *
+     * @return 文本
+     */
+    public static String shellLlmSessionConnectFilterTip() {
+        return I18nResourceBundle.i18nString("shell.llm.sessionConnectFilterTip");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.sessionConnectUnselected
+     *
+     * @return 文本
+     */
+    public static String shellLlmSessionConnectUnselected() {
+        return I18nResourceBundle.i18nString("shell.llm.sessionConnectUnselected");
+    }
+
+    /**
      * 获取国际化文本：shell.llm.skill.add
      *
      * @return 文本

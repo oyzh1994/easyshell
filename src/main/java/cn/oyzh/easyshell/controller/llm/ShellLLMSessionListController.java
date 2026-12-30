@@ -1,9 +1,13 @@
 package cn.oyzh.easyshell.controller.llm;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.llm.LLMSessionConnectFilterTextField;
 import cn.oyzh.easyshell.fx.llm.LLMSessionTableView;
 import cn.oyzh.easyshell.llm.session.LLMSession;
 import cn.oyzh.easyshell.llm.session.LLMSessionUtil;
+import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.store.llm.LLMSessionStore;
 import cn.oyzh.easyshell.util.llm.ShellLLMListSearchUtil;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -19,7 +23,9 @@ import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * LLM会话历史
@@ -46,7 +52,12 @@ public class ShellLLMSessionListController extends StageController {
     @FXML
     private ClearableTextField searchField;
 
+    @FXML
+    private LLMSessionConnectFilterTextField connectFilterField;
+
     private final LLMSessionStore sessionStore = LLMSessionStore.INSTANCE;
+
+    private final ShellConnectStore connectStore = ShellConnectStore.INSTANCE;
 
     private List<LLMSession> allItems = new ArrayList<>();
 
@@ -122,6 +133,7 @@ public class ShellLLMSessionListController extends StageController {
         super.bindListeners();
         this.searchField.textProperty().addListener(
                 (observable, oldValue, newValue) -> this.applyFilter());
+        this.connectFilterField.setFilterChangedHandler(this::applyFilter);
     }
 
     @Override
@@ -131,6 +143,7 @@ public class ShellLLMSessionListController extends StageController {
         this.sessionTableView.setDeleteAction(this::delete);
         this.sessionTableView.setRestoreAction(this::restore);
         this.allItems = new ArrayList<>(this.sessionStore.loadRecent());
+        this.applyConnectNames();
         this.applyFilter();
         this.initRowActions();
         this.stage.switchOnTab();
@@ -138,13 +151,42 @@ public class ShellLLMSessionListController extends StageController {
     }
 
     /**
+     * 应用连接名称
+     */
+    private void applyConnectNames() {
+        Map<String, String> connectNames = new HashMap<>();
+        List<ShellConnect> connects = this.connectStore.load();
+        if (connects != null) {
+            for (ShellConnect connect : connects) {
+                if (connect != null && StringUtil.isNotBlank(connect.getId())) {
+                    connectNames.put(connect.getId(), connect.getName());
+                }
+            }
+        }
+        for (LLMSession session : this.allItems) {
+            session.setConnectName(LLMSessionUtil.resolveConnectName(session, connectNames));
+        }
+    }
+
+    /**
      * 应用Filter
      */
     private void applyFilter() {
-        this.sessionTableView.setItem(ShellLLMListSearchUtil.filter(
+        List<LLMSession> filtered = ShellLLMListSearchUtil.filter(
                 this.allItems,
                 this.searchField == null ? null : this.searchField.getText(),
-                LLMSessionUtil::getDisplayTitle));
+                LLMSessionUtil::getDisplayTitle);
+        if (this.connectFilterField != null) {
+            boolean defaultOnly = this.connectFilterField.isUnselectedSelected();
+            ShellConnect connect = this.connectFilterField.getSelectedConnect();
+            String connectId = connect == null ? null : connect.getId();
+            if (defaultOnly || StringUtil.isNotBlank(connectId)) {
+                filtered = filtered.stream()
+                        .filter(session -> LLMSessionUtil.matchesConnectFilter(session, connectId, defaultOnly))
+                        .toList();
+            }
+        }
+        this.sessionTableView.setItem(filtered);
     }
 
     /**

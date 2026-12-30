@@ -12,8 +12,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -123,11 +125,13 @@ public class LLMSessionUtilTest {
     @Test
     public void createsSessionFromBoundTab() {
         LLMSessionTab tab = new LLMSessionTab("tab-1", "SSH server");
+        tab.setConnectId("connect-1");
 
         LLMSession session = LLMSessionUtil.newSession(tab);
 
         assertTrue(session.getUid() != null && !session.getUid().isBlank());
         assertEquals("tab-1", session.getSessionTabId());
+        assertEquals("connect-1", session.getConnectId());
         assertEquals("SSH server", session.getTitle());
     }
 
@@ -154,6 +158,7 @@ public class LLMSessionUtilTest {
         session.setTitle("before");
         session.setMessages("[]");
         session.setSessionTabId("tab-1");
+        session.setConnectId("connect-1");
         session.setTokenUsageStats(new LLMTokenUsageStats(
                 100, 20, 120, 300, 60, 360, true, 1_500));
 
@@ -161,6 +166,7 @@ public class LLMSessionUtilTest {
         session.setTitle("after");
         session.setMessages("[{\"message\":\"new\"}]");
         session.setSessionTabId("tab-2");
+        session.setConnectId("connect-2");
         session.setTokenUsageStats(LLMTokenUsageStats.EMPTY);
 
         assertNotSame(session, snapshot);
@@ -168,6 +174,7 @@ public class LLMSessionUtilTest {
         assertEquals("before", snapshot.getTitle());
         assertEquals("[]", snapshot.getMessages());
         assertEquals("tab-1", snapshot.getSessionTabId());
+        assertEquals("connect-1", snapshot.getConnectId());
         assertEquals(120, snapshot.getTokenUsageStats().lastTotalTokens());
         assertEquals(360, snapshot.getTokenUsageStats().sessionTotalTokens());
         assertEquals(1_500, snapshot.getTokenUsageStats().lastDurationMillis());
@@ -182,5 +189,48 @@ public class LLMSessionUtilTest {
         LLMSession session = new LLMSession();
 
         assertEquals(LLMTokenUsageStats.EMPTY, session.getTokenUsageStats());
+    }
+
+    /**
+     * 历史关联不到连接或默认会话时不显示连接名称。
+     */
+    @Test
+    public void resolvesConnectNameOnlyForBoundExistingConnect() {
+        Map<String, String> connectNames = Map.of("connect-1", "MySQL");
+
+        LLMSession bound = new LLMSession();
+        bound.setSessionTabId("tab-1");
+        bound.setConnectId("connect-1");
+        assertEquals("MySQL", LLMSessionUtil.resolveConnectName(bound, connectNames));
+
+        LLMSession missing = new LLMSession();
+        missing.setSessionTabId("tab-2");
+        missing.setConnectId("connect-missing");
+        assertNull(LLMSessionUtil.resolveConnectName(missing, connectNames));
+
+        LLMSession temporary = new LLMSession();
+        temporary.setConnectId("connect-1");
+        assertNull(LLMSessionUtil.resolveConnectName(temporary, connectNames));
+
+        LLMSession legacy = new LLMSession();
+        legacy.setSessionTabId("tab-3");
+        assertNull(LLMSessionUtil.resolveConnectName(legacy, connectNames));
+    }
+
+    /**
+     * 连接筛选匹配关联连接、默认会话与全部。
+     */
+    @Test
+    public void matchesConnectFilterByConnectAndDefaultSession() {
+        LLMSession session = new LLMSession();
+        session.setConnectId("connect-1");
+        assertTrue(LLMSessionUtil.matchesConnectFilter(session, "connect-1", false));
+        assertFalse(LLMSessionUtil.matchesConnectFilter(session, "connect-2", false));
+        assertFalse(LLMSessionUtil.matchesConnectFilter(session, null, true));
+        assertTrue(LLMSessionUtil.matchesConnectFilter(session, null, false));
+
+        LLMSession defaultSession = new LLMSession();
+        assertTrue(LLMSessionUtil.matchesConnectFilter(defaultSession, null, true));
+        assertFalse(LLMSessionUtil.matchesConnectFilter(defaultSession, "connect-1", false));
     }
 }
