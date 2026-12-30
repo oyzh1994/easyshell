@@ -8,9 +8,11 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * DBX / Navicat 协议类型与主机字段映射
+ * 外部导入（DBX / Navicat / DBeaver / DataGrip）协议类型与主机字段映射
  *
  * @author oyzh
  * @since 2026-12-30
@@ -21,6 +23,13 @@ final class ShellExternalTypeMapper {
      * 类型规格：EasyShell 协议原型与默认端口
      */
     record TypeSpec(String prototype, int defaultPort) {
+    }
+
+    /**
+     * JDBC URL 解析结果
+     */
+    record JdbcEndpoint(String host, int port, String database, String user, String password,
+                         String urlParams, boolean ssl) {
     }
 
     private static final Map<String, TypeSpec> TYPES = Map.ofEntries(
@@ -104,6 +113,427 @@ final class ShellExternalTypeMapper {
             case 1521 -> TYPES.get("oracle");
             default -> null;
         };
+    }
+
+    static TypeSpec resolveJdbcSourceType(String rawType, String driver, String jdbcUrl, String dbms) {
+        TypeSpec spec = resolveJdbcTypeName(rawType);
+        if (spec == null) {
+            spec = resolveJdbcTypeName(driver);
+        }
+        if (spec == null) {
+            spec = resolveJdbcTypeName(dbms);
+        }
+        if (spec == null) {
+            spec = resolveJdbcUrlType(jdbcUrl);
+        }
+        return spec;
+    }
+
+    static TypeSpec resolveJdbcUrlType(String jdbcUrl) {
+        if (StringUtil.isBlank(jdbcUrl)) {
+            return null;
+        }
+        String url = normalizeJdbcUrl(jdbcUrl.trim());
+        if (!url.regionMatches(true, 0, "jdbc:", 0, 5)) {
+            return null;
+        }
+        String rest = url.substring(5);
+        int colon = rest.indexOf(':');
+        String vendor = colon > 0 ? rest.substring(0, colon) : rest;
+        return resolveJdbcTypeName(vendor);
+    }
+
+    private static String normalizeJdbcUrl(String url) {
+        if (url.regionMatches(true, 0, "jdbc:", 0, 5)) {
+            return url;
+        }
+        if (url.contains("://")) {
+            return "jdbc:" + url;
+        }
+        return url;
+    }
+
+    private static TypeSpec resolveJdbcTypeName(String value) {
+        if (StringUtil.isBlank(value)) {
+            return null;
+        }
+        String key = normalizeKey(value.trim());
+        if (key.isEmpty()) {
+            return null;
+        }
+        TypeSpec direct = TYPES.get(key);
+        if (direct != null) {
+            return direct;
+        }
+        // 带版本后缀的驱动标识（如 mysql.8、oracle.2、sqlserver.4、kingbase8）
+        String base = key;
+        while (base.length() > 1 && Character.isDigit(base.charAt(base.length() - 1))) {
+            base = base.substring(0, base.length() - 1);
+        }
+        if (!base.equals(key)) {
+            TypeSpec stripped = TYPES.get(base);
+            if (stripped != null) {
+                return stripped;
+            }
+        }
+        if (key.contains("mariadb")) {
+            return TYPES.get("mariadb");
+        }
+        if (key.contains("mysql")) {
+            return TYPES.get("mysql");
+        }
+        if (key.contains("postgresql") || key.contains("postgres")) {
+            return TYPES.get("postgres");
+        }
+        if (key.contains("opengauss")) {
+            return TYPES.get("opengauss");
+        }
+        if (key.contains("kingbase")) {
+            return TYPES.get("kingbase");
+        }
+        if (key.contains("oceanbase")) {
+            return key.contains("oracle") ? null : TYPES.get("oceanbase");
+        }
+        if (key.contains("oracle")) {
+            return TYPES.get("oracle");
+        }
+        if (key.contains("sqlserver") || key.contains("microsoft") || key.contains("jtds")) {
+            return TYPES.get("sqlserver");
+        }
+        if (key.contains("clickhouse")) {
+            return TYPES.get("clickhouse");
+        }
+        if (key.contains("sqlite")) {
+            return TYPES.get("sqlite");
+        }
+        if (key.contains("duckdb")) {
+            return TYPES.get("duckdb");
+        }
+        if (key.contains("firebird")) {
+            return TYPES.get("firebird");
+        }
+        if (key.contains("db2")) {
+            return TYPES.get("db2");
+        }
+        if (key.contains("dameng") || key.contains("dmdriver") || key.startsWith("dmjdbc")) {
+            return TYPES.get("dameng");
+        }
+        if (key.contains("h2")) {
+            return TYPES.get("h2");
+        }
+        if (key.contains("mongodb") || key.contains("mongo")) {
+            return TYPES.get("mongodb");
+        }
+        if (key.contains("valkey")) {
+            return TYPES.get("valkey");
+        }
+        if (key.contains("redis")) {
+            return TYPES.get("redis");
+        }
+        if (key.contains("zookeeper")) {
+            return TYPES.get("zookeeper");
+        }
+        if (key.contains("etcd")) {
+            return TYPES.get("etcd");
+        }
+        if (key.contains("mqtt")) {
+            return TYPES.get("mqtt");
+        }
+        if (key.contains("ucanaccess") || key.contains("access")) {
+            return TYPES.get("access");
+        }
+        return null;
+    }
+
+    static JdbcEndpoint parseJdbcUrl(String jdbcUrl) {
+        if (StringUtil.isBlank(jdbcUrl)) {
+            return null;
+        }
+        String url = normalizeJdbcUrl(jdbcUrl.trim());
+        if (!url.regionMatches(true, 0, "jdbc:", 0, 5)) {
+            return null;
+        }
+        String rest = url.substring(5);
+        int colon = rest.indexOf(':');
+        if (colon <= 0) {
+            return null;
+        }
+        String vendor = rest.substring(0, colon).toLowerCase(Locale.ROOT);
+        String body = rest.substring(colon + 1);
+        if ("sqlite".equals(vendor) || "duckdb".equals(vendor)) {
+            return parseFileJdbcUrl(body);
+        }
+        if ("h2".equals(vendor)) {
+            return parseH2JdbcUrl(body);
+        }
+        if ("oracle".equals(vendor)) {
+            return parseOracleJdbcUrl(body);
+        }
+        if ("sqlserver".equals(vendor) || "mssql".equals(vendor) || "jtds".equals(vendor)) {
+            return parseSqlServerJdbcUrl(body);
+        }
+        return parseGenericJdbcUrl(body);
+    }
+
+    private static JdbcEndpoint parseFileJdbcUrl(String body) {
+        String s = body == null ? "" : body.trim();
+        String params = null;
+        int q = s.indexOf('?');
+        if (q >= 0) {
+            params = s.substring(q + 1);
+            s = s.substring(0, q);
+        }
+        return new JdbcEndpoint(null, 0, trimOrNull(s), null, null, trimOrNull(params), false);
+    }
+
+    private static JdbcEndpoint parseH2JdbcUrl(String body) {
+        String s = body == null ? "" : body.trim();
+        String params = null;
+        int q = s.indexOf('?');
+        if (q >= 0) {
+            params = s.substring(q + 1);
+            s = s.substring(0, q);
+        }
+        int doubleSlash = s.indexOf("//");
+        if (doubleSlash >= 0) {
+            String rest = s.substring(doubleSlash + 2);
+            String hostPort = rest;
+            String database = null;
+            int slash = rest.indexOf('/');
+            if (slash >= 0) {
+                hostPort = rest.substring(0, slash);
+                database = rest.substring(slash + 1);
+            }
+            String host = hostPort;
+            int port = 0;
+            int lastColon = hostPort.lastIndexOf(':');
+            if (lastColon > 0 && hostPort.indexOf(':') == lastColon) {
+                host = hostPort.substring(0, lastColon);
+                port = parsePortValue(hostPort.substring(lastColon + 1));
+            }
+            return new JdbcEndpoint(trimOrNull(host), port, trimOrNull(database), null, null,
+                    trimOrNull(params), false);
+        }
+        String path = s;
+        if (path.regionMatches(true, 0, "file:", 0, 5)) {
+            path = path.substring(5);
+        }
+        return new JdbcEndpoint(null, 0, trimOrNull(path), null, null, trimOrNull(params), false);
+    }
+
+    private static JdbcEndpoint parseOracleJdbcUrl(String body) {
+        String s = body == null ? "" : body.trim();
+        int at = s.indexOf('@');
+        if (at >= 0) {
+            s = s.substring(at + 1).trim();
+        }
+        String params = null;
+        int q = s.indexOf('?');
+        if (q >= 0) {
+            params = s.substring(q + 1);
+            s = s.substring(0, q);
+        }
+        if (s.startsWith("(")) {
+            String host = findOracleField(s, "HOST");
+            int port = parsePortValue(findOracleField(s, "PORT"));
+            String service = findOracleField(s, "SERVICE_NAME");
+            String sid = findOracleField(s, "SID");
+            String database = service != null ? service : sid == null ? null : "sid:" + sid;
+            return new JdbcEndpoint(trimOrNull(host), port, trimOrNull(database), null, null,
+                    trimOrNull(params), false);
+        }
+        if (s.startsWith("//")) {
+            s = s.substring(2);
+        }
+        String hostPart = s;
+        String database = null;
+        int slash = s.indexOf('/');
+        if (slash >= 0) {
+            hostPart = s.substring(0, slash);
+            database = s.substring(slash + 1);
+        }
+        String host = hostPart;
+        int port = 0;
+        String[] parts = hostPart.split(":");
+        if (parts.length >= 3) {
+            host = parts[0];
+            port = parsePortValue(parts[1]);
+            if (database == null) {
+                database = "sid:" + parts[2];
+            }
+        } else if (parts.length == 2) {
+            host = parts[0];
+            port = parsePortValue(parts[1]);
+        } else if (parts.length == 1) {
+            host = parts[0];
+        }
+        return new JdbcEndpoint(trimOrNull(host), port, trimOrNull(database), null, null,
+                trimOrNull(params), false);
+    }
+
+    private static String findOracleField(String text, String field) {
+        Matcher matcher = Pattern.compile("(?i)\\b" + field + "\\s*=\\s*([^\\s()]+)").matcher(text);
+        if (matcher.find()) {
+            return matcher.group(1).replace("\"", "").trim();
+        }
+        return null;
+    }
+
+    private static JdbcEndpoint parseSqlServerJdbcUrl(String body) {
+        String s = body == null ? "" : body.trim();
+        if (s.regionMatches(true, 0, "sqlserver:", 0, 10)) {
+            s = s.substring(10).trim();
+        }
+        if (s.startsWith("//")) {
+            s = s.substring(2);
+        }
+        String[] parts = s.split(";");
+        String authority = parts.length > 0 ? parts[0].trim() : "";
+        String database = null;
+        int slash = authority.indexOf('/');
+        if (slash >= 0) {
+            database = authority.substring(slash + 1);
+            authority = authority.substring(0, slash);
+        }
+        String host = authority;
+        int port = 0;
+        int lastColon = authority.lastIndexOf(':');
+        if (lastColon > 0 && authority.indexOf(':') == lastColon) {
+            host = authority.substring(0, lastColon);
+            port = parsePortValue(authority.substring(lastColon + 1));
+        }
+        String user = null;
+        String password = null;
+        boolean ssl = false;
+        for (int i = 1; i < parts.length; i++) {
+            String part = parts[i].trim();
+            int eq = part.indexOf('=');
+            if (eq <= 0) {
+                continue;
+            }
+            String key = normalizeKey(part.substring(0, eq));
+            String value = part.substring(eq + 1).trim();
+            if ("databasename".equals(key) || "database".equals(key)) {
+                database = value;
+            } else if ("user".equals(key) || "username".equals(key)) {
+                user = value;
+            } else if ("password".equals(key)) {
+                password = value;
+            } else if ("encrypt".equals(key) || "ssl".equals(key) || "usessl".equals(key)) {
+                ssl = truthyFlag(value);
+            }
+        }
+        return new JdbcEndpoint(trimOrNull(host), port, trimOrNull(database), trimOrNull(user),
+                trimOrNull(password), null, ssl);
+    }
+
+    private static JdbcEndpoint parseGenericJdbcUrl(String body) {
+        String s = body == null ? "" : body.trim();
+        String params = null;
+        int q = s.indexOf('?');
+        if (q >= 0) {
+            params = s.substring(q + 1);
+            s = s.substring(0, q);
+        }
+        String authorityBody = s;
+        int doubleSlash = authorityBody.indexOf("//");
+        if (doubleSlash >= 0) {
+            authorityBody = authorityBody.substring(doubleSlash + 2);
+        } else if (authorityBody.startsWith(":")) {
+            authorityBody = authorityBody.substring(1);
+        }
+        String hostPort = authorityBody;
+        String path = null;
+        int slash = authorityBody.indexOf('/');
+        if (slash >= 0) {
+            hostPort = authorityBody.substring(0, slash);
+            path = authorityBody.substring(slash + 1);
+        }
+        String userInfo = null;
+        int at = hostPort.lastIndexOf('@');
+        if (at >= 0) {
+            userInfo = hostPort.substring(0, at);
+            hostPort = hostPort.substring(at + 1);
+        }
+        String host = null;
+        int port = 0;
+        if (StringUtil.isNotBlank(hostPort)) {
+            String target = hostPort;
+            int comma = target.indexOf(',');
+            if (comma >= 0) {
+                target = target.substring(0, comma);
+            }
+            target = target.trim();
+            if (target.startsWith("[") && target.contains("]")) {
+                int end = target.indexOf(']');
+                host = target.substring(1, end);
+                if (target.startsWith(":", end + 1)) {
+                    port = parsePortValue(target.substring(end + 2));
+                }
+            } else {
+                int lastColon = target.lastIndexOf(':');
+                if (lastColon > 0 && target.indexOf(':') == lastColon) {
+                    host = target.substring(0, lastColon);
+                    port = parsePortValue(target.substring(lastColon + 1));
+                } else {
+                    host = target;
+                }
+            }
+        }
+        String user = null;
+        String password = null;
+        if (userInfo != null) {
+            int split = userInfo.indexOf(':');
+            user = decodeJdbcComponent(split >= 0 ? userInfo.substring(0, split) : userInfo);
+            password = split >= 0 ? decodeJdbcComponent(userInfo.substring(split + 1)) : null;
+        }
+        String database = path == null ? null : trimOrNull(decodeJdbcComponent(path));
+        String urlParams = trimOrNull(params);
+        boolean ssl = detectJdbcSsl(urlParams);
+        return new JdbcEndpoint(trimOrNull(host), port, database, trimOrNull(user),
+                trimOrNull(password), urlParams, ssl);
+    }
+
+    private static boolean detectJdbcSsl(String urlParams) {
+        if (StringUtil.isBlank(urlParams)) {
+            return false;
+        }
+        String sslMode = queryParam(urlParams, "sslmode");
+        return truthyFlag(queryParam(urlParams, "ssl"))
+                || truthyFlag(queryParam(urlParams, "useSSL"))
+                || truthyFlag(queryParam(urlParams, "tls"))
+                || truthyFlag(queryParam(urlParams, "encrypt"))
+                || "require".equalsIgnoreCase(sslMode)
+                || "verify-ca".equalsIgnoreCase(sslMode)
+                || "verify-full".equalsIgnoreCase(sslMode);
+    }
+
+    private static int parsePortValue(String value) {
+        if (StringUtil.isBlank(value)) {
+            return 0;
+        }
+        try {
+            int port = Integer.parseInt(value.trim());
+            return port > 0 && port <= 65535 ? port : 0;
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private static String decodeJdbcComponent(String value) {
+        String decoded = value;
+        if (decoded != null && decoded.indexOf('%') >= 0) {
+            try {
+                decoded = URLDecoder.decode(decoded, StandardCharsets.UTF_8);
+            } catch (IllegalArgumentException ignored) {
+                // 非标准转义时保留原值
+            }
+        }
+        return decoded;
+    }
+
+    private static String trimOrNull(String value) {
+        return StringUtil.isBlank(value) ? null : value.trim();
     }
 
     static boolean isFileType(String prototype) {

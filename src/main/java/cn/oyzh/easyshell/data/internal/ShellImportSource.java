@@ -36,7 +36,17 @@ public enum ShellImportSource {
     /**
      * MobaXterm 会话配置文件
      */
-    MOBAXTERM("MobaXterm", "ini", "mxtsessions", "moba");
+    MOBAXTERM("MobaXterm", "ini", "mxtsessions", "moba"),
+
+    /**
+     * DBeaver 数据源配置（data-sources.json / 旧版 .dbeaver-data-sources.xml）
+     */
+    DBEAVER("DBeaver", "json", "xml"),
+
+    /**
+     * DataGrip / JetBrains dataSources.xml 或 DataSourceSettings 片段
+     */
+    DATAGRIP("DataGrip", "xml");
 
     private final String label;
 

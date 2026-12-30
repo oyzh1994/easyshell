@@ -56,7 +56,7 @@ public class ShellDataImportControllerTest {
                 FXComboBox<ShellImportSource> sourceBox =
                         (FXComboBox<ShellImportSource>) root.lookup("#sourceBox");
                 assertNotNull(sourceBox);
-                assertEquals(5, sourceBox.getItems().size());
+                assertEquals(7, sourceBox.getItems().size());
                 assertEquals(ShellImportSource.EASYSHELL, sourceBox.getSelectedItem());
 
                 FXCheckBox connect = (FXCheckBox) root.lookup("#connect");
@@ -100,6 +100,16 @@ public class ShellDataImportControllerTest {
                 assertNotNull(tipText.getText());
                 assertTrue(root.lookup("#passphraseBox").isVisible());
                 assertTrue(root.lookup("#passphraseBox").isManaged());
+
+                sourceBox.getSelectionModel().select(ShellImportSource.DBEAVER);
+                assertEquals(ShellImportSource.DBEAVER, sourceBox.getSelectedItem());
+                assertEquals(ShellI18nHelper.importTipDbeaver(), tipText.getText());
+                assertNotNull(tipText.getText());
+
+                sourceBox.getSelectionModel().select(ShellImportSource.DATAGRIP);
+                assertEquals(ShellImportSource.DATAGRIP, sourceBox.getSelectedItem());
+                assertEquals(ShellI18nHelper.importTipDataGrip(), tipText.getText());
+                assertNotNull(tipText.getText());
 
                 sourceBox.getSelectionModel().select(ShellImportSource.EASYSHELL);
                 assertEquals(ShellImportSource.EASYSHELL, sourceBox.getSelectedItem());

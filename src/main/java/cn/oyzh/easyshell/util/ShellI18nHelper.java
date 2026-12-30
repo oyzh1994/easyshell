@@ -10585,6 +10585,20 @@ public class ShellI18nHelper {
     }
 
     /**
+     * DBeaver 导入提示
+     */
+    public static String importTipDbeaver() {
+        return text("shell.import.tipDbeaver");
+    }
+
+    /**
+     * DataGrip 导入提示
+     */
+    public static String importTipDataGrip() {
+        return text("shell.import.tipDataGrip");
+    }
+
+    /**
      * 需要输入解密密钥提示
      */
     public static String importPassphraseRequired() {
