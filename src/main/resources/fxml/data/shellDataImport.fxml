@@ -6,13 +6,15 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.button.FXButton?>
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.text.FXText?>
+<?import cn.oyzh.fx.plus.gui.text.field.PasswordTextField?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
-        fx:controller="cn.oyzh.easyshell.controller.data.ShellDataImportController" realWidth="600" realHeight="350">
+        fx:controller="cn.oyzh.easyshell.controller.data.ShellDataImportController" realWidth="600" realHeight="480">
     <FXHeaderBar/>
     <FXHBox flexWidth="100%" realHeight="80">
         <FXHBox flexHeight="100%" flexWidth="100%">
@@ -21,12 +23,24 @@
                     <Insets left="30" top="20"/>
                 </HBox.margin>
             </ImportSVGGlyph>
-            <FXText enableFont="false" realHeight="25" text="%shell.import.tip3" fontSize="15">
+            <FXText fx:id="tipText" enableFont="false" realHeight="25" text="%shell.import.tip3" fontSize="15">
                 <HBox.margin>
                     <Insets left="15" top="30"/>
                 </HBox.margin>
             </FXText>
         </FXHBox>
+    </FXHBox>
+    <InfoLabel text="%base.source">
+        <VBox.margin>
+            <Insets left="30" top="5"/>
+        </VBox.margin>
+    </InfoLabel>
+    <FXHBox flexWidth="100%">
+        <FXComboBox fx:id="sourceBox" prefWidth="240" realHeight="30">
+            <HBox.margin>
+                <Insets left="30" top="5"/>
+            </HBox.margin>
+        </FXComboBox>
     </FXHBox>
     <InfoLabel text="%base.filePath">
         <VBox.margin>
@@ -45,9 +59,22 @@
             </HBox.margin>
         </FXText>
     </FXHBox>
+    <FXVBox fx:id="passphraseBox">
+        <InfoLabel text="%shell.import.passphrase">
+            <VBox.margin>
+                <Insets left="30" top="5"/>
+            </VBox.margin>
+        </InfoLabel>
+        <PasswordTextField fx:id="passphraseField" promptText="%shell.import.passphraseTip" prefWidth="540"
+                           realHeight="32">
+            <VBox.margin>
+                <Insets left="30" top="5" right="30"/>
+            </VBox.margin>
+        </PasswordTextField>
+    </FXVBox>
     <InfoLabel text="%base.content">
         <VBox.margin>
-            <Insets left="30" top="10"/>
+            <Insets left="30" top="8"/>
         </VBox.margin>
     </InfoLabel>
     <FXHBox>
@@ -77,7 +104,7 @@
             </HBox.margin>
         </FXCheckBox>
     </FXHBox>
-    <FXHBox >
+    <FXHBox>
         <ImportButton tipText="%base.import" groupId="exec" onAction="#doImport" realHeight="30">
             <HBox.margin>
                 <Insets left="30" top="15"/>

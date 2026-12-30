@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.store.ShellGroupStore;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.svg.glyph.MoveSVGGlyph;
@@ -247,37 +248,65 @@ public class ShellConnectGroupTreeItem extends RichTreeItem<ShellConnectGroupTre
 
     @Override
     public void delete() {
-        if (this.isChildEmpty() && !MessageBox.confirm(I18nHelper.deleteFolder1(), this.getWindow())) {
-            return;
+        List<ShellConnectTreeItem> allConnects = this.getAllConnectItems();
+        boolean deleteConnects = false;
+        if (CollectionUtil.isEmpty(allConnects)) {
+            if (!MessageBox.confirm(I18nHelper.deleteFolder1(), this.getWindow())) {
+                return;
+            }
+        } else {
+            int choice = MessageBox.choose(
+                    ShellI18nHelper.deleteFolderConnectTip(this.getGroupName(), allConnects.size()),
+                    ShellI18nHelper.deleteFolderConnectMove(),
+                    I18nHelper.deleteConnect(),
+                    I18nHelper.cancel(),
+                    this.getWindow());
+            if (choice != 0 && choice != 1) {
+                return;
+            }
+            deleteConnects = choice == 1;
         }
-//        if (!this.isChildEmpty() && !MessageBox.confirm(I18nHelper.deleteGroupTip2())) {
-//            return;
-//        }
-        // 删除分组
+        if (!allConnects.isEmpty()) {
+            if (deleteConnects) {
+                boolean allDeleted = true;
+                for (ShellConnectTreeItem item : new ArrayList<>(allConnects)) {
+                    if (this.connectStore.delete(item.value())) {
+                        item.remove();
+                        ShellEventUtil.connectDeleted(item.value());
+                    } else {
+                        allDeleted = false;
+                    }
+                }
+                if (!allDeleted) {
+                    MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
+                    return;
+                }
+            } else {
+                ShellConnectRootTreeItem root = this.getTreeView().root();
+                for (ShellConnectTreeItem item : new ArrayList<>(allConnects)) {
+                    item.remove();
+                    root.addConnectItem(item);
+                }
+            }
+        }
+        // 删除分组（自底向上先删子分组，再删当前分组）
         List<ShellConnectGroupTreeItem> groupItems = this.getAllGroupItems();
-        for (ShellConnectGroupTreeItem groupItem : groupItems) {
-            // 删除失败
-            if (!this.groupStore.delete(groupItem.value)) {
+        for (int i = groupItems.size() - 1; i >= 0; i--) {
+            if (!this.groupStore.delete(groupItems.get(i).value)) {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 return;
             }
-        }
-        // if (!this.groupStore.delete(this.value)) {
-        //     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
-        //     return;
-        // }
-        // 处理连接
-        if (!this.isChildEmpty()) {
-            // 清除分组id
-            List<ShellConnectTreeItem> childes = this.getConnectItems();
-            childes.forEach(c -> c.value().setGroupId(null));
-            // 连接转移到根节点
-            this.getTreeView().root().addConnectItems(childes);
         }
         // 发送事件
         ShellEventUtil.groupDeleted(this.value.getName());
         // 移除节点
         this.remove();
+        // 原局部旧实现：非空目录不弹确认且仅把直接子连接在内存中移根目录、未落库且未处理子分组连接，已由上方三选一确认与持久化逻辑取代：
+        // if (!this.isChildEmpty()) {
+        //     List<ShellConnectTreeItem> childes = this.getConnectItems();
+        //     childes.forEach(c -> c.value().setGroupId(null));
+        //     this.getTreeView().root().addConnectItems(childes);
+        // }
     }
 
     /**

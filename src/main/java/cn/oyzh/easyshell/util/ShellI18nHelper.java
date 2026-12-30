@@ -10555,4 +10555,60 @@ public class ShellI18nHelper {
     public static String memoryModeCompressionTip() {
         return text("shell.memoryMode.compressionTip");
     }
+
+    /**
+     * DBX 导入提示
+     */
+    public static String importTipDbx() {
+        return text("shell.import.tipDbx");
+    }
+
+    /**
+     * Navicat 导入提示
+     */
+    public static String importTipNavicat() {
+        return text("shell.import.tipNavicat");
+    }
+
+    /**
+     * 需要输入解密密钥提示
+     */
+    public static String importPassphraseRequired() {
+        return text("shell.import.passphraseRequired");
+    }
+
+    /**
+     * 解密密钥错误提示
+     */
+    public static String importPassphraseWrong() {
+        return text("shell.import.passphraseWrong");
+    }
+
+    /**
+     * 导入来源文件格式错误提示
+     */
+    public static String importInvalidSourceFile() {
+        return text("shell.import.invalidSourceFile");
+    }
+
+    /**
+     * 无可导入连接提示
+     */
+    public static String importNoSupportedConnect() {
+        return text("shell.import.noSupportedConnect");
+    }
+
+    /**
+     * 删除非空目录时如何处理其中连接的提示
+     */
+    public static String deleteFolderConnectTip(String folderName, int count) {
+        return text("shell.group.deleteConnectTip", folderName, count);
+    }
+
+    /**
+     * 移至根目录按钮文本
+     */
+    public static String deleteFolderConnectMove() {
+        return text("shell.group.deleteConnectMove");
+    }
 }

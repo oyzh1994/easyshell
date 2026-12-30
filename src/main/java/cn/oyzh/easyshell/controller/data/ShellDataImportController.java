@@ -1,26 +1,46 @@
 package cn.oyzh.easyshell.controller.data;
 
-import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.UUIDUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.domain.ShellGroup;
+import cn.oyzh.easyshell.domain.ShellJumpConfig;
+import cn.oyzh.easyshell.domain.ShellProxyConfig;
+import cn.oyzh.easyshell.domain.ShellSSLConfig;
 import cn.oyzh.easyshell.dto.ShellDataExport;
 import cn.oyzh.easyshell.event.ShellEventUtil;
+import cn.oyzh.easyshell.store.ShellConnectStore;
+import cn.oyzh.easyshell.store.ShellGroupStore;
 import cn.oyzh.easyshell.sync.ShellSyncManager;
+import cn.oyzh.easyshell.sync.importer.ShellConfigImportException;
+import cn.oyzh.easyshell.sync.importer.ShellExternalConnectImporter;
+import cn.oyzh.easyshell.sync.importer.ShellExternalImportResult;
+import cn.oyzh.easyshell.sync.importer.ShellImportSource;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.text.FXText;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 数据导入业务
@@ -33,12 +53,6 @@ import java.io.File;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "data/shellDataImport.fxml"
 )
-/**
- * Data Import 控制器。
- *
- * @author oyzh
- * @since 2025-10-11
- */
 public class ShellDataImportController extends StageController {
 
     /**
@@ -57,6 +71,24 @@ public class ShellDataImportController extends StageController {
      */
     @FXML
     private FXButton selectFile;
+
+    /**
+     * 导入来源
+     */
+    @FXML
+    private FXComboBox<ShellImportSource> sourceBox;
+
+    /**
+     * 顶部来源提示
+     */
+    @FXML
+    private FXText tipText;
+
+    /**
+     * 解密密钥输入框
+     */
+    @FXML
+    private PasswordTextField passphraseField;
 
     /**
      * 连接
@@ -88,25 +120,14 @@ public class ShellDataImportController extends StageController {
     @FXML
     private FXCheckBox shortcut;
 
-    // /**
-    //  * 密钥存储
-    //  */
-    // private final ShellKeyStore keyStore = ShellKeyStore.INSTANCE;
-    //
-    // /**
-    //  * 分组存储
-    //  */
-    // private final ShellGroupStore groupStore = ShellGroupStore.INSTANCE;
-    //
-    // /**
-    //  * 片段存储
-    //  */
-    // private final ShellSnippetStore snippetStore = ShellSnippetStore.INSTANCE;
-    //
-    // /**
-    //  * 连接存储
-    //  */
-    // private final ShellConnectStore connectStore = ShellConnectStore.INSTANCE;
+    @FXML
+    private void initialize() {
+        this.sourceBox.addItems(ShellImportSource.values());
+        this.sourceBox.select(0);
+        this.sourceBox.selectedItemProperty().addListener((observable, oldValue, newValue) ->
+                this.applySource(newValue));
+        this.applySource(ShellImportSource.EASYSHELL);
+    }
 
     /**
      * 执行导入
@@ -117,43 +138,18 @@ public class ShellDataImportController extends StageController {
             MessageBox.warn(I18nHelper.pleaseSelectFile(), this.getWindow());
             return;
         }
+        ShellImportSource source = this.currentSource();
+        if (source == ShellImportSource.EASYSHELL) {
+            this.doEasyShellImport();
+            return;
+        }
+        this.doExternalImport(source);
+    }
+
+    private void doEasyShellImport() {
         try {
             String text = FileUtil.readUtf8String(this.importFile);
             ShellDataExport export = ShellDataExport.fromJSON(text);
-            // boolean success = true;
-            // List<ShellKey> keys = export.getKeys();
-            // if (this.key.isSelected() && CollectionUtil.isNotEmpty(keys)) {
-            //     for (ShellKey key : keys) {
-            //         if (!this.keyStore.replace(key)) {
-            //             success = false;
-            //         }
-            //     }
-            // }
-            // List<ShellGroup> groups = export.getGroups();
-            // if (this.group.isSelected() && CollectionUtil.isNotEmpty(groups)) {
-            //     for (ShellGroup group : groups) {
-            //         if (!this.groupStore.replace(group)) {
-            //             success = false;
-            //         }
-            //     }
-            // }
-            // List<ShellSnippet> snippets = export.getSnippets();
-            // if (this.snippet.isSelected() && CollectionUtil.isNotEmpty(snippets)) {
-            //     for (ShellSnippet snippet : snippets) {
-            //         if (!this.snippetStore.replace(snippet)) {
-            //             success = false;
-            //         }
-            //     }
-            // }
-            // List<ShellConnect> connects = export.getConnects();
-            // if (this.connect.isSelected() && CollectionUtil.isNotEmpty(connects)) {
-            //     for (ShellConnect connect : connects) {
-            //         if (!this.connectStore.replace(connect)) {
-            //             success = false;
-            //         }
-            //     }
-            // }
-
             // 保存同步数据
             ShellSyncManager.saveSyncData(export,
                     this.key.isSelected(),
@@ -162,17 +158,104 @@ public class ShellDataImportController extends StageController {
                     this.connect.isSelected(),
                     this.shortcut.isSelected());
 
-            // if (success) {
             ShellEventUtil.dataImported();
             this.closeWindow();
             MessageBox.okToast(I18nHelper.importDataSuccess(), this.getWindow());
-            // } else {
-            //     MessageBox.warn(I18nHelper.importDataFail());
-            // }
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, I18nHelper.importDataFail(), this.getWindow());
         }
+    }
+
+    private void doExternalImport(ShellImportSource source) {
+        try {
+            ShellExternalImportResult result = ShellExternalConnectImporter.parse(
+                    this.importFile, source, this.passphraseField.getPassword());
+            if (!this.group.isSelected()) {
+                for (ShellConnect item : result.getConnects()) {
+                    item.setGroupId(null);
+                }
+            }
+            int importedCount = this.saveExternalConnects(result);
+            if (importedCount <= 0) {
+                MessageBox.warn(I18nHelper.importDataFail(), this.getWindow());
+                return;
+            }
+            ShellEventUtil.dataImported();
+            this.closeWindow();
+            MessageBox.okToast(I18nHelper.importDataSuccess(), this.getWindow());
+        } catch (ShellConfigImportException ex) {
+            JulLog.error("Failed to import external connection file", ex);
+            MessageBox.warn(this.errorMessage(ex), this.getWindow());
+        } catch (Exception ex) {
+            MessageBox.exception(ex, I18nHelper.importDataFail(), this.getWindow());
+        }
+    }
+
+    /**
+     * 外部来源导入只新增连接与可选分组，统一分配新 ID，绝不覆盖本地已有连接。
+     *
+     * @return 实际导入的连接数量
+     */
+    private int saveExternalConnects(ShellExternalImportResult result) {
+        ShellGroupStore groupStore = ShellGroupStore.INSTANCE;
+        ShellConnectStore connectStore = ShellConnectStore.INSTANCE;
+        List<ShellGroup> existingGroups = groupStore.load();
+        Map<String, String> targetGroupIds = new HashMap<>();
+        for (ShellGroup groupItem : result.getGroups()) {
+            String sourceGid = groupItem.getGid();
+            String targetGid = null;
+            if (existingGroups != null) {
+                for (ShellGroup existing : existingGroups) {
+                    if (StringUtil.equals(existing.getName(), groupItem.getName())) {
+                        targetGid = existing.getGid();
+                        break;
+                    }
+                }
+            }
+            if (targetGid == null) {
+                targetGid = UUIDUtil.uuidSimple();
+                groupItem.setGid(targetGid);
+                groupItem.setPid(null);
+                groupStore.replace(groupItem);
+            }
+            targetGroupIds.put(sourceGid, targetGid);
+        }
+
+        int imported = 0;
+        for (ShellConnect item : result.getConnects()) {
+            item.setId(UUIDUtil.uuidSimple());
+            item.setGroupId(targetGroupIds.get(item.getGroupId()));
+            if (item.getJumpConfigs() != null) {
+                for (ShellJumpConfig jump : item.getJumpConfigs()) {
+                    jump.setId(UUIDUtil.uuidSimple());
+                    jump.setIid(item.getId());
+                }
+            }
+            ShellProxyConfig proxy = item.getProxyConfig();
+            if (proxy != null) {
+                proxy.setId(UUIDUtil.uuidSimple());
+                proxy.setIid(item.getId());
+            }
+            ShellSSLConfig ssl = item.getSslConfig();
+            if (ssl != null) {
+                ssl.setId(UUIDUtil.uuidSimple());
+                ssl.setIid(item.getId());
+            }
+            if (connectStore.sync(item)) {
+                imported++;
+            }
+        }
+        return imported;
+    }
+
+    private String errorMessage(ShellConfigImportException ex) {
+        return switch (ex.getReason()) {
+            case PASSPHRASE_REQUIRED -> ShellI18nHelper.importPassphraseRequired();
+            case WRONG_PASSPHRASE -> ShellI18nHelper.importPassphraseWrong();
+            case NO_SUPPORTED_CONNECT -> ShellI18nHelper.importNoSupportedConnect();
+            default -> ShellI18nHelper.importInvalidSourceFile();
+        };
     }
 
     @Override
@@ -185,13 +268,17 @@ public class ShellDataImportController extends StageController {
      */
     @FXML
     private void selectFile() {
-        FileExtensionFilter filter = FXChooserHelper.jsonExtensionFilter();
-        this.importFile = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
-        this.parseFile();
+        FileExtensionFilter filter = this.fileFilter(this.currentSource());
+        File chosen = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
+        if (chosen != null) {
+            this.importFile = chosen;
+            this.passphraseField.clear();
+            this.parseFile();
+        }
     }
 
     /**
-     * 解析导入文件
+     * 检查导入文件基础状态
      */
     private void parseFile() {
         if (this.importFile == null) {
@@ -207,13 +294,37 @@ public class ShellDataImportController extends StageController {
             MessageBox.warn(I18nHelper.notSupportFolder(), this.getStage());
             return;
         }
-        if (!FileNameUtil.isJsonType(FileNameUtil.extName(this.importFile.getName()))) {
+        if (!this.currentSource().accept(this.importFile)) {
             MessageBox.warn(I18nHelper.invalidFormat(), this.getStage());
             return;
         }
         if (this.importFile.length() == 0) {
             MessageBox.warn(I18nHelper.contentCanNotEmpty(), this.getStage());
         }
+    }
+
+    void applySource(ShellImportSource source) {
+        if (source == null) {
+            return;
+        }
+        this.tipText.setText(switch (source) {
+            case EASYSHELL -> I18nResourceBundle.i18nString("shell.import.tip3");
+            case DBX -> ShellI18nHelper.importTipDbx();
+            case NAVICAT -> ShellI18nHelper.importTipNavicat();
+        });
+    }
+
+    private ShellImportSource currentSource() {
+        ShellImportSource source = this.sourceBox.getSelectedItem();
+        return source == null ? ShellImportSource.EASYSHELL : source;
+    }
+
+    private FileExtensionFilter fileFilter(ShellImportSource source) {
+        return switch (source) {
+            case EASYSHELL -> FXChooserHelper.jsonExtensionFilter();
+            case DBX -> new FileExtensionFilter("DBX", "*.dbx", "*.json");
+            case NAVICAT -> new FileExtensionFilter("Navicat NCX", "*.ncx");
+        };
     }
 
     @Override
