@@ -104,6 +104,7 @@ public class IrisDataWorkflowIntegrationTest {
     private static final String TR_SIDE = "TR_SIDE";
     private static final String PROC_SIDE = "PROC_SIDE";
     private static final String SIMPLE = "T_SIMPLE";
+    private static final String TEMPORAL = "T_TEMPORAL";
 
     private static ShellIrisClient client;
     private static ShellDataAdapter adapter;
@@ -318,6 +319,11 @@ public class IrisDataWorkflowIntegrationTest {
         int createTableCount = countOccurrences(content.toUpperCase(), "CREATE TABLE");
         assertEquals("each table structure emitted exactly once",
                 client.selectTables(new DBTableSelectParam(NS, SRC)).size(), createTableCount);
+        assertTrue("dump must emit TIME as time-only literal, content snippet should contain '09:30:15'",
+                content.contains("'09:30:15'"));
+        assertFalse("dump must not emit java.sql.Time date part 1970-01-01", content.contains("'1970-01-01"));
+        assertTrue("dump must emit DATE as date-only literal",
+                content.contains("'2026-11-29', '09:30:15'"));
 
         cleanTargetSchema();
         assertEquals("target schema starts empty", 0, client.selectTables(NS, DST).size());
@@ -342,6 +348,11 @@ public class IrisDataWorkflowIntegrationTest {
                 queryScalar("SELECT \"DEC\" FROM \"" + DST + "\".\"" + ITEM + "\" WHERE \"ID\" = 1").toString());
         assertEquals("alpha-中文",
                 queryScalar("SELECT \"TXT\" FROM \"" + DST + "\".\"" + ITEM + "\" WHERE \"ID\" = 1"));
+        assertEquals(countRows(SRC, TEMPORAL), countRows(DST, TEMPORAL));
+        String restoredTime = String.valueOf(queryScalar("SELECT \"TM\" FROM \"" + DST + "\".\"" + TEMPORAL
+                + "\" WHERE \"ID\" = 1"));
+        assertTrue("restored TIME value should contain 09:30:15, actual: " + restoredTime,
+                restoredTime.contains("09:30:15"));
 
         // View restored and bound to TARGET table (write target-only row and verify view counts change accordingly)
         long srcViewBefore = countRows(SRC, VIEW);
@@ -435,6 +446,30 @@ public class IrisDataWorkflowIntegrationTest {
         assertTrue(contMsgs.size() > 0);
         assertTrue("statement after failure executes when continueWithErrors=true", tableExistsIn(DST, "RUN_OK_2"));
         assertEquals("batched INSERT executed via insertBatch, messages=" + contMsgs, 1L, countRows(DST, "RUN_OK_1"));
+    }
+
+    @Test
+    public void w11RunSqlFileBatchFailureDoesNotSkipFollowingDdl() throws Exception {
+        cleanTargetSchema();
+        String header = "/*\n Source Schema : " + SRC + "\n*/\n";
+        String createBad = "CREATE TABLE \"" + DST + "\".\"RUN_TIME_BAD\" (\"ID\" INTEGER PRIMARY KEY, \"TM\" TIME)";
+        String badInsert = "INSERT INTO \"" + DST + "\".\"RUN_TIME_BAD\" (\"ID\", \"TM\") "
+                + "VALUES (1, '1970-01-01 09:30:15')";
+        String createNext = "CREATE TABLE \"" + DST + "\".\"RUN_TIME_NEXT\" (\"ID\" INTEGER PRIMARY KEY)";
+        String insertNext = "INSERT INTO \"" + DST + "\".\"RUN_TIME_NEXT\" (\"ID\") VALUES (1)";
+        Path file = workDirectory.resolve("run_batch_failure_then_ddl.sql");
+        Files.writeString(file, header + createBad + ";\n" + badInsert + ";\n" + createNext + ";\n"
+                + insertNext + ";\n", StandardCharsets.UTF_8);
+        List<String> messages = new CopyOnWriteArrayList<>();
+        DBDataRunFileHandler run = (DBDataRunFileHandler) adapter.createRunFileHandler(client, DST_SCOPE);
+        run.file(file.toFile());
+        run.setContinueWithErrors(true);
+        run.setMessageHandler(messages::add);
+        run.doAction();
+        assertTrue("table before failed batch must exist", tableExistsIn(DST, "RUN_TIME_BAD"));
+        assertFalse("failed TIME insert must be reported", messages.isEmpty());
+        assertTrue("DDL after failed batch must still execute", tableExistsIn(DST, "RUN_TIME_NEXT"));
+        assertEquals("INSERT after DDL must be restored", 1L, countRows(DST, "RUN_TIME_NEXT"));
     }
 
     @Test
@@ -782,6 +817,11 @@ public class IrisDataWorkflowIntegrationTest {
                 + "\" (\"ID\", \"NAME\", \"AMT\", \"NOTE\") VALUES (2, 'beta', 0.5000, '')");
         client.executeSqlSimple(NS, SRC, "INSERT INTO \"" + SRC + "\".\"" + SIMPLE
                 + "\" (\"ID\", \"NAME\", \"AMT\", \"NOTE\") VALUES (3, 'gamma', 7.1250, '中文note')");
+
+        client.executeSqlSimple(NS, SRC, "CREATE TABLE \"" + SRC + "\".\"" + TEMPORAL
+                + "\" (\"ID\" INTEGER NOT NULL PRIMARY KEY, \"D\" DATE, \"TM\" TIME, \"TS\" TIMESTAMP)");
+        client.executeSqlSimple(NS, SRC, "INSERT INTO \"" + SRC + "\".\"" + TEMPORAL
+                + "\" (\"ID\", \"D\", \"TM\", \"TS\") VALUES (1, '2026-11-29', '09:30:15', '2026-11-29 09:30:15')");
     }
 
     private static void createSimpleImportTable(String schema, String name) {

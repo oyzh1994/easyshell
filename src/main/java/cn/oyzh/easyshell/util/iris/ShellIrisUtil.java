@@ -155,7 +155,7 @@ public class ShellIrisUtil {
             return result;
         }
         int start = 0;
-        int depth = 0;
+        List<String> blockStack = new ArrayList<>();
         int braceDepth = 0;
         boolean inSingle = false;
         boolean inDouble = false;
@@ -224,7 +224,7 @@ public class ShellIrisUtil {
                 braceDepth--;
                 continue;
             }
-            if (c == ';' && depth == 0 && braceDepth == 0) {
+            if (c == ';' && blockStack.isEmpty() && braceDepth == 0) {
                 addBatch(result, sql.substring(start, i));
                 start = i + 1;
                 continue;
@@ -238,12 +238,20 @@ public class ShellIrisUtil {
                 if ("BEGIN".equals(word)) {
                     String rest = sql.substring(end, Math.min(len, end + 16)).stripLeading().toUpperCase(Locale.ROOT);
                     if (!rest.startsWith("TRANSACTION") && !rest.startsWith("WORK")) {
-                        depth++;
+                        blockStack.add("BEGIN");
                     }
-                } else if ("END".equals(word) && depth > 0) {
+                } else if ("CASE".equals(word)) {
+                    blockStack.add("CASE");
+                } else if ("END".equals(word) && !blockStack.isEmpty()) {
                     String after = sql.substring(end).stripLeading().toUpperCase(Locale.ROOT);
-                    if (!after.startsWith("IF") && !after.startsWith("CASE")) {
-                        depth--;
+                    if (!startsWithKeyword(after, "IF") && !startsWithKeyword(after, "WHILE") && !startsWithKeyword(after, "LOOP")) {
+                        if (startsWithKeyword(after, "CASE")) {
+                            if ("CASE".equals(blockStack.get(blockStack.size() - 1))) {
+                                blockStack.remove(blockStack.size() - 1);
+                            }
+                        } else {
+                            blockStack.remove(blockStack.size() - 1);
+                        }
                     }
                 }
                 i = end - 1;
@@ -251,6 +259,17 @@ public class ShellIrisUtil {
         }
         addBatch(result, sql.substring(start));
         return result;
+    }
+
+    private static boolean startsWithKeyword(String after, String keyword) {
+        if (!after.startsWith(keyword)) {
+            return false;
+        }
+        if (after.length() == keyword.length()) {
+            return true;
+        }
+        char next = after.charAt(keyword.length());
+        return !Character.isLetterOrDigit(next) && next != '_';
     }
 
     private static void addBatch(List<String> result, String raw) {

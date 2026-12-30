@@ -9,7 +9,6 @@ import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;
 import cn.oyzh.fx.editor.incubator.control.LongTextFiled;
 import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.plus.gui.text.field.BinaryTextFiled;
-import cn.oyzh.fx.plus.gui.text.field.BitTextField;
 import cn.oyzh.fx.plus.gui.text.field.BooleanTextFiled;
 import cn.oyzh.fx.plus.gui.text.field.DateTextField;
 import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
@@ -106,9 +105,9 @@ public class ShellIrisRecordUtil {
         } else if (column.supportDigits()) {
             val = DecimalTextField.format(object);
         } else if (column.supportBit()) {
-            val = BitTextField.format(object);
+            val = BooleanTextFiled.format(object, true);
         } else if (column.supportBoolean()) {
-            val = BooleanTextFiled.format(object);
+            val = BooleanTextFiled.format(object, true);
         } else if (column.isDateType()) {
             val = DateTextField.format(object);
         } else if (column.isTimeType()) {

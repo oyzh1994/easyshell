@@ -113,12 +113,24 @@ public class ShellIrisHelper {
     }
 
     /**
-     * 过滤 IDENTITY 计数器默认值表达式 $i(...)
+     * 过滤 IDENTITY 计数器默认值表达式 $i(...) 并归一化 IRIS 内部默认表达式
      *
      * @param def 原始默认值
      * @return 清洗后默认值
      */
     public static Object cleanDefaultValue(Object def) {
+        return cleanDefaultValue(def, null);
+    }
+
+    /**
+     * 按列类型清洗默认值：IRIS JDBC 的 COLUMN_DEF 返回 ObjectScript 内部表达式（如 CurrentTimeStamp(0)、+$h、$p(...)），
+     * DATE 字面量默认值会被回读为 $horolog 天数整数，需还原为标准 SQL 默认值或日期字面量，避免被当作字符串参数绑定
+     *
+     * @param def  原始默认值
+     * @param type 列类型名（可空）
+     * @return 清洗后默认值
+     */
+    public static Object cleanDefaultValue(Object def, String type) {
         if (def == null) {
             return null;
         }
@@ -126,11 +138,44 @@ public class ShellIrisHelper {
         if (s.isEmpty() || s.startsWith("$i(") || s.startsWith("$I(")) {
             return null;
         }
+        String expr = s;
+        while (expr.startsWith("(") && expr.endsWith(")") && expr.length() > 2) {
+            expr = expr.substring(1, expr.length() - 1).trim();
+        }
+        if (expr.matches("(?i)##class\\(%Library\\.PosixTime\\)\\.CurrentTimeStamp\\(\\d*\\)")) {
+            return "CURRENT_TIMESTAMP";
+        }
+        if (StringUtil.equalsAnyIgnoreCase(expr, "+$h", "+$horolog")) {
+            return "CURRENT_DATE";
+        }
+        if (StringUtil.equalsAnyIgnoreCase(expr, "$p($h,\",\",2)", "$piece($h,\",\",2)",
+                "$p($horolog,\",\",2)", "$piece($horolog,\",\",2)")) {
+            return "CURRENT_TIME";
+        }
+        if (type != null && "DATE".equalsIgnoreCase(type.trim()) && s.matches("\\d{5,6}")) {
+            LocalDate horolog = horologDate(Long.parseLong(s));
+            if (horolog != null) {
+                return "'" + horolog + "'";
+            }
+        }
         if (s.length() >= 2 && s.charAt(0) == '"' && s.charAt(s.length() - 1) == '"') {
             String inner = s.substring(1, s.length() - 1).replace("'", "''");
             return "'" + inner + "'";
         }
         return def;
+    }
+
+    /**
+     * IRIS $horolog 天数序号转公历日期（第 1 天为 1841-01-01）
+     *
+     * @param day 天数序号
+     * @return 公历日期，超出合理范围返回 null
+     */
+    public static LocalDate horologDate(long day) {
+        if (day < 1 || day > 3000000L) {
+            return null;
+        }
+        return LocalDate.of(1841, 1, 1).plusDays(day - 1L);
     }
 
     /**
@@ -347,18 +392,113 @@ public class ShellIrisHelper {
     }
 
     public static String normalizeRoutineBody(String definition, boolean procedure) {
+        String emptyBody = procedure ? "BEGIN\n\tSELECT 1;\nEND" : "BEGIN\n\tRETURN 0;\nEND";
         if (StringUtil.isBlank(definition)) {
-            return procedure ? "BEGIN\n\t\nEND" : "BEGIN\n\tRETURN 0;\nEND";
+            return emptyBody;
         }
         String s = definition.trim();
         String up = s.toUpperCase(Locale.ROOT);
-        if (up.startsWith("BEGIN") || up.startsWith("LANGUAGE")) {
+        if (up.startsWith("LANGUAGE")) {
             return s;
+        }
+        if (up.startsWith("BEGIN")) {
+            return isEmptyRoutineBlock(s) ? emptyBody : s;
+        }
+        if (stripSqlComments(s).replace(";", "").trim().isEmpty()) {
+            return emptyBody;
         }
         if (!s.endsWith(";")) {
             s = s + ";";
         }
         return "BEGIN\n\t" + s + "\nEND";
+    }
+
+    /**
+     * 判断 BEGIN...END 块是否只有空白、注释或分号（IRIS 解析器要求块内至少一条可执行语句）
+     *
+     * @param block BEGIN 起始文本
+     * @return 是空块或纯注释块返回 true
+     */
+    private static boolean isEmptyRoutineBlock(String block) {
+        String inner = block.trim();
+        if (inner.toUpperCase(Locale.ROOT).startsWith("BEGIN")) {
+            inner = inner.substring(5);
+        }
+        String tail = inner.stripTrailing();
+        while (tail.endsWith(";")) {
+            tail = tail.substring(0, tail.length() - 1).stripTrailing();
+        }
+        if (tail.toUpperCase(Locale.ROOT).endsWith("END")) {
+            int endIdx = tail.length() - 3;
+            if (endIdx == 0 || !Character.isLetterOrDigit(tail.charAt(endIdx - 1))) {
+                tail = tail.substring(0, endIdx);
+            }
+        }
+        return stripSqlComments(tail).replace(";", "").trim().isEmpty();
+    }
+
+    /**
+     * 去除 SQL 行注释与块注释（保留字符串与双引号标识符原文）
+     *
+     * @param sql 原始 SQL 文本
+     * @return 去注释文本
+     */
+    private static String stripSqlComments(String sql) {
+        StringBuilder sb = new StringBuilder(sql.length());
+        int i = 0;
+        int n = sql.length();
+        boolean inSingle = false;
+        boolean inDouble = false;
+        while (i < n) {
+            char c = sql.charAt(i);
+            if (inSingle) {
+                sb.append(c);
+                if (c == '\'') {
+                    if (i + 1 < n && sql.charAt(i + 1) == '\'') {
+                        sb.append('\'');
+                        i += 2;
+                        continue;
+                    }
+                    inSingle = false;
+                }
+                i++;
+                continue;
+            }
+            if (inDouble) {
+                sb.append(c);
+                if (c == '"') {
+                    inDouble = false;
+                }
+                i++;
+                continue;
+            }
+            if (c == '\'') {
+                inSingle = true;
+                sb.append(c);
+                i++;
+                continue;
+            }
+            if (c == '"') {
+                inDouble = true;
+                sb.append(c);
+                i++;
+                continue;
+            }
+            if (c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
+                while (i < n && sql.charAt(i) != '\n') {
+                    i++;
+                }
+                continue;
+            }
+            if (c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
+                int end = sql.indexOf("*/", i + 2);
+                i = end < 0 ? n : end + 2;
+                continue;
+            }
+            sb.append(c);
+            i++;
+        }
+        return sb.toString();
     }
 
     /**
@@ -374,7 +514,7 @@ public class ShellIrisHelper {
      */
     public static String routineBodyFromMetadata(String raw, boolean isRoutine) {
         if (StringUtil.isBlank(raw)) {
-            return isRoutine ? "BEGIN\n\t-- Routine body goes here...\n\nEND" : "BEGIN\n\tRETURN 0;\nEND";
+            return isRoutine ? "BEGIN\n\t-- Routine body goes here...\n\tSELECT 1;\nEND" : "BEGIN\n\tRETURN 0;\nEND";
         }
         String s = raw.trim();
         if (s.toUpperCase(Locale.ROOT).startsWith("BEGIN") || s.toUpperCase(Locale.ROOT).startsWith("LANGUAGE")) {
@@ -409,7 +549,8 @@ public class ShellIrisHelper {
                 body.append("\t").append(returnClause).append(";\n");
             }
             body.append("END");
-            return body.toString();
+            String built = body.toString();
+            return isEmptyRoutineBlock(built) ? (isRoutine ? "BEGIN\n\tSELECT 1;\nEND" : "BEGIN\n\tRETURN 0;\nEND") : built;
         }
         String up = s.toUpperCase(Locale.ROOT);
         boolean looksSql = up.startsWith("SELECT ") || up.startsWith("INSERT ") || up.startsWith("UPDATE ") || up.startsWith("DELETE ");

@@ -117,7 +117,9 @@ namespace + schema 双层模型的方言时重点检查：
   （对应 `isSupportFeature` 与高级页签隐藏）。例程参数名/`:hostVar` 无下划线，函数返回先
   `SELECT ... INTO :r` 再 `RETURN :r`；`DROP FUNCTION/PROCEDURE` 不带括号。
 - 触发器与 schema 清理：`DROP TRIGGER` 有前缀 schema 重叠误删风险（客户端守卫 + 全限定名）；
-  空 schema 不在 `SCHEMATA` 中列出（`existSchema` 需兼容）；测试后清理用会抛错的 `executeSqlList`
+  空 schema 不在 `SCHEMATA`/`getSchemas` 中列出，`selectSchemas`/`existSchema` 必须合并
+  `%Library.Global_Get` 读取的 `^oddPKG(,"sqlname")`（过滤系统名与含 `.` 的非法历史名），
+  `createSchema` 用 `CREATE SCHEMA IF NOT EXISTS`；测试后清理用会抛错的 `executeSqlList`
   `DROP SCHEMA ... CASCADE` 而非吞异常的 `executeSqlSimple`，且先删长名 schema。
 - IRIS 默认隔离级别 `READ UNCOMMITTED`：脏读验证场景记显式 SKIP，且能力 SKIP 检查必须放在
   `createTable` 之前，避免绕过 `try/finally` 清理泄漏测试表；新协议接入同步更新硬编码方言/目标计数断言。

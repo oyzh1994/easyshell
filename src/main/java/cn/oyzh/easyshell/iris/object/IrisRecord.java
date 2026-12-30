@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.iris.object;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.iris.object.IrisColumn;
 import cn.oyzh.easyshell.util.iris.ShellIrisDataUtil;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -169,6 +170,9 @@ public class IrisRecord extends DBObject implements DBRecord, ObjectCopier<IrisR
             }
             Object value = property.get();
             if (value == null && (column.isAutoIncrement() || column.isDefaultValueSequence())) {
+                continue;
+            }
+            if (ShellRecordUtil.isUnresolvedDefaultExpression(column, value)) {
                 continue;
             }
             if (value != null && column.supportTimestamp()

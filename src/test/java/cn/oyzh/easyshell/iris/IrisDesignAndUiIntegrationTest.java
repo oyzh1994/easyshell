@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.controller.connect.iris.ShellAddIrisConnectController;
 import cn.oyzh.easyshell.controller.connect.iris.ShellUpdateIrisConnectController;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.data.adapter.IrisDataAdapter;
+import cn.oyzh.easyshell.db.record.ShellRecordTarget;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
 import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
 import cn.oyzh.easyshell.db.table.ShellDBTableDesignData;
@@ -11,14 +13,18 @@ import cn.oyzh.easyshell.db.table.ShellTableTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.iris.condition.IrisConditionUtil;
 import cn.oyzh.easyshell.iris.object.IrisCheck;
 import cn.oyzh.easyshell.iris.object.IrisColumn;
+import cn.oyzh.easyshell.iris.object.IrisDatabase;
 import cn.oyzh.easyshell.iris.object.IrisForeignKey;
 import cn.oyzh.easyshell.iris.object.IrisFunction;
 import cn.oyzh.easyshell.iris.object.IrisIndex;
 import cn.oyzh.easyshell.iris.object.IrisProcedure;
+import cn.oyzh.easyshell.iris.object.IrisRecord;
+import cn.oyzh.easyshell.iris.object.IrisRecordProperty;
 import cn.oyzh.easyshell.iris.object.IrisRoutineParam;
 import cn.oyzh.easyshell.iris.object.IrisSchema;
 import cn.oyzh.easyshell.iris.object.IrisTable;
@@ -28,6 +34,7 @@ import cn.oyzh.easyshell.query.iris.ShellIrisExecuteResult;
 import cn.oyzh.easyshell.query.iris.ShellIrisQueryEditor;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTabController;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTabController;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTabController;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController;
@@ -42,14 +49,20 @@ import cn.oyzh.easyshell.tabs.iris.table.ShellIrisTableColumnExtraController;
 import cn.oyzh.easyshell.tabs.iris.table.ShellIrisTableOptionsController;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.iris.ShellIrisTreeView;
+import cn.oyzh.easyshell.trees.iris.database.ShellIrisDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.iris.schema.ShellIrisSchemaTreeItem;
 import cn.oyzh.easyshell.util.db.ShellDBParamModeUtil;
 import cn.oyzh.easyshell.util.iris.ShellIrisColumnUtil;
+import cn.oyzh.easyshell.util.iris.ShellIrisRecordUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBNodeUtil;
+import cn.oyzh.fx.plus.gui.text.field.BooleanTextFiled;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -62,7 +75,9 @@ import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
@@ -256,7 +271,7 @@ public class IrisDesignAndUiIntegrationTest {
             col.setSchema(SCH);
             col.setTableName(BASE_TABLE);
             col.setType("INTEGER");
-            col.setCreated(false);
+            col.setCreated(true);
             ctrl.init(col, client);
 
             assertFalse(box(ctrl, "columnKindBox").isVisible());
@@ -278,11 +293,18 @@ public class IrisDesignAndUiIntegrationTest {
             invoke(ctrl, "apply", new Class<?>[0]);
             assertFalse(col.isAutoIncrement());
 
-            col.setCreated(true);
+            col.setCreated(false);
             ctrl.init(col, client);
+            assertFalse(box(ctrl, "autoIncrementBox").isVisible());
+
+            col.setAutoIncrement(true);
+            ctrl.init(col, client);
+            assertTrue(box(ctrl, "autoIncrementBox").isVisible());
             assertTrue(Boolean.TRUE.equals(call0(getField(ctrl, "autoIncrement"), "isDisable")));
 
-            col.setCreated(false);
+            col.setAutoIncrement(false);
+            col.setCreated(true);
+            ctrl.init(col, client);
             col.setType("VARCHAR");
             col.setSize(80);
             assertFalse(box(ctrl, "autoIncrementBox").isVisible());
@@ -483,6 +505,38 @@ public class IrisDesignAndUiIntegrationTest {
     }
 
     @Test
+    public void u08bDatabaseTreeSchemaNodesIncludeEmptySchemaAndRejectDuplicate() throws Exception {
+        String emptyName = "IRIS_UI_EMPTY_" + System.currentTimeMillis() % 100000;
+        IrisSchema schema = new IrisSchema();
+        schema.setName(emptyName);
+        schema.setDbName(NS);
+        try {
+            runFx(() -> {
+                ShellIrisTreeView tree = new ShellIrisTreeView();
+                tree.setClient(client);
+                IrisDatabase db = new IrisDatabase();
+                db.setName(NS);
+                ShellIrisDatabaseTreeItem dbItem = new ShellIrisDatabaseTreeItem(db, tree);
+                client.createSchema(schema);
+                assertTrue("tree item must detect created empty schema", dbItem.existSchema(emptyName));
+                List<?> nodes = (List<?>) invoke(dbItem, "createSchemaNodes", new Class<?>[0]);
+                assertTrue("reloaded tree must include empty schema " + emptyName,
+                        nodes.stream().anyMatch(n -> n instanceof ShellIrisSchemaTreeItem item
+                                && emptyName.equalsIgnoreCase(item.schema())));
+                IrisSchema dup = new IrisSchema();
+                dup.setName(emptyName.toLowerCase());
+                dup.setDbName(NS);
+                dbItem.createSchema(dup);
+                assertTrue(dbItem.existSchema(emptyName));
+                return null;
+            });
+        } finally {
+            client.dropSchema(NS, emptyName);
+        }
+        runFx(() -> assertFalse("empty schema must be removed after drop", client.existSchema(NS, emptyName)));
+    }
+
+    @Test
     public void u09RoutineDesignPagesRemoveAdvancedTabAndParamModes() throws Exception {
         List<String> procModes = ShellDBParamModeUtil.items(DBDialect.IRIS, false, false);
         assertTrue(procModes.contains("IN"));
@@ -553,6 +607,168 @@ public class IrisDesignAndUiIntegrationTest {
 
         assertEquals("ShellDBQueryMainTab", ShellDBQueryMainTab.class.getSimpleName());
         assertEquals("ShellDBRecordTab", ShellDBRecordTab.class.getSimpleName());
+    }
+
+    @Test
+    public void u11ViewRecordEditEnablesApplyAndSaves() throws Exception {
+        IrisSchema schema = new IrisSchema();
+        schema.setName(SCH);
+        schema.setDbName(NS);
+        IrisView view = client.selectView(new DBViewSelectParam(NS, SCH, "V_UI_BOOK"));
+        assertNotNull("IRIS 视图 V_UI_BOOK 不存在", view);
+        assertTrue("IRIS 视图应为可更新", view.isUpdatable());
+        ShellIrisTreeView tree = new ShellIrisTreeView();
+        tree.setClient(client);
+
+        AtomicReference<ShellDBRecordTabController> controllerRef = new AtomicReference<>();
+        AtomicReference<ShellRecordTarget> targetRef = new AtomicReference<>();
+        runFx(() -> {
+            ShellIrisSchemaTreeItem schemaItem = new ShellIrisSchemaTreeItem(schema, tree);
+            ShellDBViewsTreeItem<ShellIrisClient> viewsGroup = new ShellDBViewsTreeItem<>(tree);
+            schemaItem.addChild(viewsGroup);
+            ShellDBViewTreeItem<?, ?, ShellIrisClient, ?> viewItem = schemaItem.newViewNode(view);
+            assertNotNull(viewItem);
+            viewsGroup.addChild(viewItem);
+
+            ShellRecordTarget target = ShellRecordTargets.of(viewItem);
+            assertNotNull(target);
+            assertTrue("视图记录页应为可编辑", target.editable());
+            assertEquals(SCH, target.scope());
+            assertEquals("V_UI_BOOK", target.objectName());
+            targetRef.set(target);
+
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController controller = tab.controllerForTest();
+            setField(controller, "target", target);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBRecordTabController controller = controllerRef.get();
+        ShellRecordTarget target = targetRef.get();
+        runFx(() -> {
+            invoke(controller, "doReload", new Class<?>[0]);
+            invoke(controller, "initChangeListener", new Class<?>[]{ShellRecordTarget.class}, target);
+            return null;
+        });
+        runFx(() -> {
+            List<DBRecord> items = recordItems(controller);
+            DBRecord row = items.stream()
+                    .filter(r -> "iris-a".equals(String.valueOf(r.getValue("NAME"))))
+                    .findFirst().orElse(null);
+            assertNotNull("视图记录页应加载 iris-a 记录", row);
+            IrisRecordProperty nameProp = (IrisRecordProperty) row.getProperty("NAME");
+            assertNotNull("视图记录缺少 NAME 属性", nameProp);
+            // 视图查询结果字段归属必须是视图名，保存按钮的变更监听按「模式:视图名」注册
+            assertEquals("V_UI_BOOK", nameProp.getColumn().getTableName());
+            assertEquals(SCH, nameProp.getColumn().getSchema());
+            Node apply = (Node) getField(controller, "apply");
+            assertTrue("初始保存按钮应禁用", apply.isDisable());
+            nameProp.set("iris-ui-view");
+            nameProp.setChanged(true);
+            assertFalse("编辑视图记录后保存按钮应启用", apply.isDisable());
+            invoke(controller, "apply", new Class<?>[0]);
+            return null;
+        });
+        waitApplyFinished(controller);
+        DBQueryResults<?> check = client.executeSql(NS, SCH,
+                "SELECT \"NAME\" FROM \"" + SCH + "\".\"" + BASE_TABLE + "\" WHERE \"ID\" = 1");
+        assertTrue(check.getErrMsg(), check.isSuccess());
+        String nameColumn = check.getResults().get(0).columnList().get(0).getName();
+        assertEquals("视图记录编辑未落库", "iris-ui-view",
+                String.valueOf(check.getResults().get(0).getRecords().get(0).getValue(nameColumn)));
+
+        runFx(() -> {
+            invoke(controller, "addRecord", new Class<?>[0]);
+            List<DBRecord> items = recordItems(controller);
+            DBRecord fresh = items.get(items.size() - 1);
+            assertTrue("应新增一条待创建记录", fresh.isCreated());
+            fresh.putValue("NAME", "iris-ui-added");
+            IrisRecordProperty newNameProp = (IrisRecordProperty) fresh.getProperty("NAME");
+            newNameProp.setChanged(true);
+            assertFalse("新增视图记录后保存按钮应启用", ((Node) getField(controller, "apply")).isDisable());
+            invoke(controller, "apply", new Class<?>[0]);
+            return null;
+        });
+        waitApplyFinished(controller);
+        DBQueryResults<?> added = client.executeSql(NS, SCH,
+                "SELECT \"ID\", \"NAME\" FROM \"" + SCH + "\".\"V_UI_BOOK\" WHERE \"NAME\" = 'iris-ui-added'");
+        assertTrue(added.getErrMsg(), added.isSuccess());
+        assertEquals("视图新增记录未落库", 1, added.getResults().get(0).getRecords().size());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    public void u12IrisBitColumnUsesNumericBooleanControl() throws Exception {
+        runFx(() -> {
+            IrisColumn column = new IrisColumn("C_BOOL");
+            column.setType("BIT");
+            assertTrue(column.supportBit());
+            BooleanTextFiled field = (BooleanTextFiled) DBNodeUtil.getNode(Integer.valueOf(1), column);
+            assertTrue(field.isNumberStyle());
+            assertEquals("1", field.getText());
+            assertEquals(Boolean.TRUE, field.getValue());
+            field.setValue(Integer.valueOf(0));
+            assertEquals("0", field.getText());
+            assertEquals(Boolean.FALSE, field.getValue());
+            assertEquals("1", ShellIrisRecordUtil.formatValue(Boolean.TRUE, column));
+            assertEquals("0", ShellIrisRecordUtil.formatValue(Boolean.FALSE, column));
+        });
+    }
+
+    @Test
+    public void u13IrisViewTreeSimpleListKeepsEditableTarget() throws Exception {
+        List<IrisView> views = client.selectViewsSimple(NS, SCH);
+        IrisView simple = views.stream()
+                .filter(v -> "V_UI_BOOK".equals(v.getName()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull("IRIS 简要视图列表应包含 V_UI_BOOK", simple);
+        assertTrue("IRIS 简要视图列表应携带可更新标识", simple.isUpdatable());
+        IrisSchema schema = new IrisSchema();
+        schema.setName(SCH);
+        schema.setDbName(NS);
+        ShellIrisTreeView tree = new ShellIrisTreeView();
+        tree.setClient(client);
+        runFx(() -> {
+            ShellIrisSchemaTreeItem schemaItem = new ShellIrisSchemaTreeItem(schema, tree);
+            ShellDBViewsTreeItem<ShellIrisClient> viewsGroup = new ShellDBViewsTreeItem<>(tree);
+            schemaItem.addChild(viewsGroup);
+            ShellDBViewTreeItem<?, ?, ShellIrisClient, ?> viewItem = schemaItem.newViewNode(simple);
+            viewsGroup.addChild(viewItem);
+            ShellRecordTarget target = ShellRecordTargets.of(viewItem);
+            assertNotNull(target);
+            assertTrue("IRIS 视图树节点的记录页应为可编辑", target.editable());
+            return null;
+        });
+    }
+
+    private static List<DBRecord> recordItems(ShellDBRecordTabController controller) {
+        ShellDBRecordTableView<DBRecord> view =
+                (ShellDBRecordTableView<DBRecord>) getField(controller, "recordTable");
+        return new ArrayList<>(view.getItems());
+    }
+
+    private static void waitApplyFinished(ShellDBRecordTabController controller) throws Exception {
+        long deadline = System.currentTimeMillis() + 15000;
+        while (System.currentTimeMillis() < deadline) {
+            Boolean disabled = runFx(() -> ((Node) getField(controller, "apply")).isDisable());
+            if (Boolean.TRUE.equals(disabled)) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("IRIS 记录 apply 超时未完成");
+    }
+
+    private static class TestableRecordTab extends ShellDBRecordTab {
+        private void loadForTest() {
+            this.loadContent();
+        }
+
+        private ShellDBRecordTabController controllerForTest() {
+            return this.controller();
+        }
     }
 
     private static void startJavaFx() throws Exception {

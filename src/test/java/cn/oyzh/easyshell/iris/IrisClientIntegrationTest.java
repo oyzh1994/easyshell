@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.iris;
 
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
@@ -54,6 +55,7 @@ import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -262,10 +264,26 @@ public class IrisClientIntegrationTest {
             client.createDatabase(db);
             assertTrue("created namespace must appear in database list", client.existDatabase(nsName));
             assertTrue(client.databaseNames().stream().anyMatch(n -> n.equalsIgnoreCase(nsName)));
-            // Empty schema does not appear in SCHEMATA / getSchemas until it owns an object (IRIS engine rule)
+            // IRIS 的 SCHEMATA / getSchemas 不列出空模式，但 CREATE SCHEMA 会写入包定义（^oddPKG）
             client.executeSqlSimple(nsName, null, "CREATE SCHEMA \"S_EMPTY\"");
             List<String> beforeObjs = client.selectSchemas(nsName).stream().map(s -> s.getName().toUpperCase()).toList();
-            assertFalse("empty schema not listed until object created: " + beforeObjs, beforeObjs.contains("S_EMPTY"));
+            assertTrue("empty schema must be listed from package definitions: " + beforeObjs, beforeObjs.contains("S_EMPTY"));
+            assertTrue("empty schema must be detected as existing", client.existSchema(nsName, "S_EMPTY"));
+            IrisSchema dup = new IrisSchema();
+            dup.setName("s_empty");
+            dup.setDbName(nsName);
+            client.createSchema(dup);
+            assertTrue("duplicate empty schema create must be a no-op", client.existSchema(nsName, "S_EMPTY"));
+
+            IrisSchema empty2 = new IrisSchema();
+            empty2.setName("S_EMPTY2");
+            empty2.setDbName(nsName);
+            client.createSchema(empty2);
+            assertTrue("created empty schema must exist", client.existSchema(nsName, "s_empty2"));
+            assertTrue(client.dropSchema(nsName, "s_empty2"));
+            assertFalse("dropped empty schema must not exist", client.existSchema(nsName, "S_EMPTY2"));
+            assertFalse("dropped empty schema must leave the catalog",
+                    client.selectSchemas(nsName).stream().anyMatch(s -> s.getName().equalsIgnoreCase("S_EMPTY2")));
 
             IrisTable nsT = new IrisTable();
             nsT.setDbName(nsName);
@@ -1036,6 +1054,76 @@ public class IrisClientIntegrationTest {
             client.executeSqlSimple(NS, NS, "DROP SCHEMA IF EXISTS \"" + schA + "\" CASCADE");
             client.executeSqlSimple(NS, NS, "DROP SCHEMA IF EXISTS \"" + schB + "\" CASCADE");
         }
+    }
+
+    @Test
+    public void t12QueryResultEditableForSelect() {
+        String tbl = "T_EDIT_QUERY";
+        dropTableQuietly(SCH, tbl);
+        IrisColumn id = col("ID", "INTEGER", null, null);
+        id.setPrimaryKey(true);
+        id.setAutoIncrement(true);
+        id.setAutoIncrementType("AUTO_INCREMENT");
+        id.setNullable(false);
+        createTable(SCH, tbl, List.of(id, col("NAME", "VARCHAR", 40, null), col("FLG", "BIT", null, null)));
+        client.executeSqlSimple(NS, SCH, "INSERT INTO \"" + SCH + "\".\"" + tbl + "\" (\"NAME\", \"FLG\") VALUES ('a', 0)");
+
+        DBQueryResults<ShellIrisExecuteResult> batch = client.executeSql(NS, SCH,
+                "SELECT * FROM \"" + SCH + "\".\"" + tbl + "\"");
+        ShellIrisExecuteResult br = batch.getResults().get(0);
+        assertFalse("batch query result must not be readonly", br.isReadonly());
+        assertTrue("batch SELECT * must be full column", br.isFullColumn());
+        assertTrue("batch PK result must be updatable", br.isUpdatable());
+        assertFalse("batch query record property must be editable",
+                br.getRecords().get(0).getProperties().get("NAME").isReadonly());
+
+        ShellIrisExecuteResult single = client.executeSingleSql(NS, SCH,
+                "SELECT * FROM \"" + SCH + "\".\"" + tbl + "\"");
+        assertFalse("single query result must not be readonly", single.isReadonly());
+        assertTrue("single SELECT * must be full column", single.isFullColumn());
+        assertTrue("single PK result must be updatable", single.isUpdatable());
+        assertFalse("single query record property must be editable",
+                single.getRecords().get(0).getProperties().get("NAME").isReadonly());
+
+        ShellIrisExecuteResult update = client.executeSingleSql(NS, SCH,
+                "UPDATE \"" + SCH + "\".\"" + tbl + "\" SET \"NAME\" = 'b'");
+        assertTrue("non-select statement must succeed", update.isSuccess());
+        assertEquals(1L, update.getUpdateCount());
+
+        // BIT 编辑控件返回 byte[] bit 串，更新时应按 0/1 绑定而非二进制字节
+        List<IrisColumn> readCols = client.selectColumns(new DBColumnSelectParam(NS, SCH, tbl));
+        IrisColumn idCol = readCols.stream().filter(c -> "ID".equals(c.getName())).findFirst().orElseThrow();
+        IrisRecordPrimaryKey pk = new IrisRecordPrimaryKey();
+        pk.setColumn(idCol);
+        pk.setData(1);
+        IrisColumn flgCol = readCols.stream().filter(c -> "FLG".equals(c.getName())).findFirst().orElseThrow();
+        for (byte[] bitValue : new byte[][]{{1}, {0}}) {
+            DBRecordData changed = new DBRecordData();
+            changed.put(flgCol, bitValue);
+            DBRecordUpdateParam<IrisRecordPrimaryKey> upd = new DBRecordUpdateParam<>(NS, SCH);
+            upd.setTableName(tbl);
+            upd.setPrimaryKey(pk);
+            upd.setUpdateRecord(changed);
+            assertEquals(1L, client.updateRecord(upd));
+            DBRecordSelectParam<IrisColumn, IrisRecordPrimaryKey> byPk = new DBRecordSelectParam<>(NS, SCH, tbl);
+            byPk.setPrimaryKey(pk);
+            IrisRecord back = client.selectRecord(byPk);
+            Object bitBack = back.getValue("FLG");
+            assertTrue("BIT readback must be numeric or boolean: " + bitBack,
+                    bitBack instanceof Boolean || bitBack instanceof Number);
+            assertEquals(bitValue[0] != 0, bitBack instanceof Boolean b ? b : ((Number) bitBack).intValue() != 0);
+        }
+        dropTableQuietly(SCH, tbl);
+        // 列头注释应能从字段元数据带出
+        String commentTbl = "T_COMMENT_QUERY";
+        dropTableQuietly(SCH, commentTbl);
+        client.executeSqlSimple(NS, SCH, "CREATE TABLE \"" + SCH + "\".\"" + commentTbl
+                + "\" (\"ID\" INTEGER PRIMARY KEY, \"NOTE\" VARCHAR(20) %Description '字段说明')");
+        List<IrisColumn> commentCols = client.selectColumns(new DBColumnSelectParam(NS, SCH, commentTbl));
+        IrisColumn noteCol = commentCols.stream().filter(c -> "NOTE".equals(c.getName())).findFirst().orElseThrow();
+        assertEquals("字段说明", noteCol.getComment());
+        assertEquals("字段说明", ShellRecordTargets.columnComment(noteCol));
+        dropTableQuietly(SCH, commentTbl);
     }
 
     private static DBTriggerSelectParam trgTableParam() {

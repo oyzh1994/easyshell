@@ -509,6 +509,9 @@ public final class ShellRecordTargets {
         if (column instanceof SQLiteColumn) {
             return null;
         }
+        if (column instanceof IrisColumn c) {
+            return c.getComment();
+        }
         return null;
     }
 

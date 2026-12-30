@@ -92,6 +92,7 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.db.routine.DBRoutine;
+import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
@@ -123,6 +124,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -441,20 +443,63 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
     public List<IrisSchema> selectSchemas(String database) {
         String namespace = StringUtil.isBlank(database) ? this.defaultDatabase() : database;
         List<IrisSchema> list = new ArrayList<>();
-        Connection conn = this.connection(namespace);
-        try (ResultSet rs = conn.getMetaData().getSchemas(null, null)) {
+        for (String name : this.schemaCatalog(namespace)) {
+            list.add(this.schema(namespace, name));
+        }
+        list.sort(Comparator.comparing(DBSchema::getName, String.CASE_INSENSITIVE_ORDER));
+        return list;
+    }
+
+    /**
+     * 查询命名空间下的全部模式名（含空模式）
+     * <p>IRIS 的 JDBC getSchemas 与 INFORMATION_SCHEMA.SCHEMATA 不返回空模式，
+     * 而 CREATE SCHEMA 会写入包定义的 sqlname，因此合并包定义中的模式名补齐。</p>
+     *
+     * @param namespace 命名空间
+     * @return 模式名集合（忽略大小写去重）
+     */
+    private Set<String> schemaCatalog(String namespace) {
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        try (ResultSet rs = this.connection(namespace).getMetaData().getSchemas(null, null)) {
             while (rs.next()) {
                 String s = rs.getString("TABLE_SCHEM");
-                if (isSystemSchema(s)) {
-                    continue;
+                s = s == null ? null : s.trim();
+                if (StringUtil.isNotBlank(s) && !isSystemSchema(s)) {
+                    names.add(s);
                 }
-                list.add(this.schema(namespace, s));
             }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-        list.sort(Comparator.comparing(DBSchema::getName, String.CASE_INSENSITIVE_ORDER));
-        return list;
+        names.addAll(this.packageSchemas(namespace));
+        return names;
+    }
+
+    /**
+     * 从 IRIS 包定义全局读取 SQL 模式名（空模式仅存在于包定义中）
+     *
+     * @param namespace 命名空间
+     * @return 模式名集合（忽略大小写去重）
+     */
+    private Set<String> packageSchemas(String namespace) {
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        String sql = "CALL %Library.Global_Get(?, '^oddPKG(,\"sqlname\")', '', 1, 1, 0)";
+        try (PreparedStatement ps = this.connection(namespace).prepareStatement(sql)) {
+            ps.setString(1, namespace);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String s = rs.getString(2);
+                    s = s == null ? null : s.trim();
+                    // 跳过系统模式与无法作为 IRIS SQL 标识符使用的历史包 sqlname（含 '.'）
+                    if (StringUtil.isNotBlank(s) && !isSystemSchema(s) && s.indexOf('.') < 0) {
+                        names.add(s);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Read IRIS package schemas failed for namespace {}: {}", namespace, ex.getMessage());
+        }
+        return names;
     }
 
     public List<IrisSchema> selectSchemas(String database, String schema) {
@@ -473,16 +518,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
             return false;
         }
         String namespace = StringUtil.isBlank(database) ? this.defaultDatabase() : database;
-        try (ResultSet rs = this.connection(namespace).getMetaData().getSchemas(null, schema)) {
-            while (rs.next()) {
-                if (schema.equalsIgnoreCase(rs.getString("TABLE_SCHEM"))) {
-                    return true;
-                }
-            }
-            return false;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
+        return this.schemaCatalog(namespace).contains(schema.trim());
     }
 
     @Override
@@ -495,7 +531,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
         if (this.existSchema(db, name)) {
             return;
         }
-        this.executeSqlList(db, null, List.of("CREATE SCHEMA " + ShellIrisHelper.quote(name)));
+        this.executeSqlList(db, null, List.of("CREATE SCHEMA IF NOT EXISTS " + ShellIrisHelper.quote(name)));
     }
 
     @Override
@@ -804,7 +840,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
                 }
                 col.setNullable(rs.getInt("NULLABLE") != 0);
                 String rawDef = rs.getString("COLUMN_DEF");
-                col.setDefaultValue(ShellIrisHelper.cleanDefaultValue(rawDef));
+                col.setDefaultValue(ShellIrisHelper.cleanDefaultValue(rawDef, type));
                 boolean ai = "YES".equalsIgnoreCase(rs.getString("IS_AUTOINCREMENT"));
                 col.setAutoIncrement(ai);
                 if (ai) {
@@ -1107,19 +1143,9 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
     public List<IrisView> selectViewsSimple(String database, String schema) {
         String ns = StringUtil.isBlank(database) ? this.defaultDatabase() : database;
         String sch = StringUtil.isBlank(schema) ? this.defaultSchema(ns) : schema;
-        List<IrisView> list = new ArrayList<>();
-        try (ResultSet rs = this.connection(ns).getMetaData().getTables(null, sch, null, new String[]{"VIEW"})) {
-            while (rs.next()) {
-                String vs = rs.getString("TABLE_SCHEM");
-                String vn = rs.getString("TABLE_NAME");
-                if (!isSystemSchema(vs)) {
-                    list.add(this.view(ns, vs, vn));
-                }
-            }
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-        return list;
+        DBViewSelectParam param = new DBViewSelectParam(ns, sch, null);
+        param.setFull(false);
+        return this.selectViews(param);
     }
 
     @Override
@@ -1759,7 +1785,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
         }
         StringBuilder sb = new StringBuilder("CREATE OR REPLACE PROCEDURE ").append(ShellIrisHelper.qualify(sch, p.getName())).append(" (");
         sb.append(String.join(", ", ps)).append(") ");
-        sb.append(ShellIrisHelper.normalizeRoutineBody(p.getDefinition()));
+        sb.append(ShellIrisHelper.normalizeRoutineBody(p.getDefinition(), true));
         return sb.toString();
     }
 
@@ -1964,14 +1990,12 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
                 return new ArrayList<>();
             }
             ShellIrisHelper.enrichColumnMetadata(conn, sch, table, cols);
+            // IRIS 驱动对视图查询结果返回的 getTableName 是基表名，而记录页变更监听按「模式:当前表/视图名」注册，
+            // 这里统一以本次查询对象归属覆盖，避免视图记录编辑后保存按钮无法启用
             for (IrisColumn col : cols) {
                 col.setDbName(ns);
-                if (StringUtil.isBlank(col.getSchema())) {
-                    col.setSchema(sch);
-                }
-                if (StringUtil.isBlank(col.getTableName())) {
-                    col.setTableName(table);
-                }
+                col.setSchema(sch);
+                col.setTableName(table);
             }
             List<IrisRecord> records = new ArrayList<>();
             while (rs.next()) {
@@ -2218,6 +2242,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isBlank(execSql)) {
                         continue;
                     }
+                    DBSqlParser parser = DBSqlParser.getParser(batch, this.getDialect());
                     ShellIrisExecuteResult result = new ShellIrisExecuteResult();
                     result.setContent(batch);
                     this.printSql(execSql);
@@ -2226,7 +2251,8 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
                         boolean isQuery = statement.execute(execSql);
                         if (isQuery) {
                             try (ResultSet rs = statement.getResultSet()) {
-                                result.parseResult(rs, connection, true);
+                                result.setFullColumn(parser.isFullColumn(execSql));
+                                result.parseResult(rs, connection, !parser.isSelect(execSql));
                             }
                         } else {
                             result.setUpdateCount(statement.getUpdateCount());
@@ -2266,6 +2292,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
         ShellIrisExecuteResult result = new ShellIrisExecuteResult();
         result.setContent(sql);
         String execSql = ShellIrisSqlScopeUtil.qualifyUnqualifiedTables(stripTrailingSemicolon(sql), sch);
+        DBSqlParser parser = DBSqlParser.getParser(sql, this.getDialect());
         this.printSql(execSql);
         Connection connection = null;
         boolean autoCommit = true;
@@ -2279,7 +2306,8 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
                     boolean isQuery = statement.execute(execSql);
                     if (isQuery) {
                         try (ResultSet rs = statement.getResultSet()) {
-                            result.parseResult(rs, connection, true);
+                            result.setFullColumn(parser.isFullColumn(execSql));
+                            result.parseResult(rs, connection, !parser.isSelect(execSql));
                         }
                     } else {
                         result.setUpdateCount(statement.getUpdateCount());
@@ -2662,7 +2690,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
             String rtype = ret != null ? ShellIrisHelper.columnType(ret.getType(), ret.getSize(), ret.getDigits()) : "INTEGER";
             sb.append(" RETURNS ").append(rtype);
         }
-        sb.append(' ').append(ShellIrisHelper.normalizeRoutineBody(body));
+        sb.append(' ').append(ShellIrisHelper.normalizeRoutineBody(body, proc));
         return sb.toString();
     }
 

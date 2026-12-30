@@ -96,7 +96,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
                         SUSPEND;
                     END
                     """;
-            case IRIS -> "BEGIN\n\t\nEND\n";
+            case IRIS -> "BEGIN\n\tSELECT 1;\nEND\n";
             case H2 -> """
                     void execute(String value) {
                         System.out.println(value);

@@ -134,7 +134,19 @@ public class ShellIrisDataRunSqlFileHandler extends DBDataRunFileHandler<String>
                 this.addInsert(sql);
                 return true;
             }
-            this.doBatchInsert();
+            if (!this.getInsertList().isEmpty()) {
+                try {
+                    this.doBatchInsert();
+                } catch (InterruptedException ex) {
+                    throw ex;
+                } catch (Exception ex) {
+                    this.exception(ex);
+                    this.getInsertList().clear();
+                    if (!this.continueWithErrors) {
+                        return false;
+                    }
+                }
+            }
             this.dbClient.executeSqlSimple(this.dbName, this.schema, sql);
             this.processedIncr();
             return true;

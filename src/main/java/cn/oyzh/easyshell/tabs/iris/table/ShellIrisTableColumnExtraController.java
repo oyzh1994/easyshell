@@ -206,10 +206,12 @@ public class ShellIrisTableColumnExtraController extends ShellDBTableColumnExtra
             this.defaultValueBox.disappear();
         }
 
-        if (!generated && this.column.supportAutoIncrement()) {
+        // IRIS 仅支持新增列声明 AUTO_INCREMENT，不支持为既有普通列追加自增
+        if (!generated && this.column.supportAutoIncrement()
+                && (this.column.isCreated() || this.column.isAutoIncrement())) {
             this.autoIncrementBox.display();
             this.autoIncrement.setSelected(this.column.isAutoIncrement());
-            this.autoIncrement.setDisable(this.column.isCreated());
+            this.autoIncrement.setDisable(!this.column.isCreated());
         } else {
             this.autoIncrementBox.disappear();
         }
@@ -277,7 +279,8 @@ public class ShellIrisTableColumnExtraController extends ShellDBTableColumnExtra
             if (this.column.supportDefaultValue()) {
                 this.defaultValueBox.display();
             }
-            if (this.column.supportAutoIncrement()) {
+            if (this.column.supportAutoIncrement()
+                    && (this.column.isCreated() || this.column.isAutoIncrement())) {
                 this.autoIncrementBox.display();
             }
             this.currentTimestampBox.disappear();

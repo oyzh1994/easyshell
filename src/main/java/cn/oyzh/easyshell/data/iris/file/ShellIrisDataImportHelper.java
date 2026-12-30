@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.iris.file;
 
 import java.math.BigInteger;
+import java.sql.Time;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import cn.oyzh.easyshell.iris.ShellIrisHelper;
@@ -261,7 +262,16 @@ public class ShellIrisDataImportHelper {
             if (value instanceof OffsetDateTime date) {
                 return "'" + date + "'";
             }
+            if (value instanceof Time time) {
+                return "'" + time.toLocalTime() + "'";
+            }
             if (value instanceof Date date) {
+                if (column.isTimeType()) {
+                    return "'" + DateUtil.format(date, "HH:mm:ss") + "'";
+                }
+                if (column.isDateType() && !column.supportTimestamp() && !column.isDateTimeType()) {
+                    return "'" + DateUtil.format(date, "yyyy-MM-dd") + "'";
+                }
                 return "'" + DateUtil.format(date, "yyyy-MM-dd HH:mm:ss") + "'";
             }
         }

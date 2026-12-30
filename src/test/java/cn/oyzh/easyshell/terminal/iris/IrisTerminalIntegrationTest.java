@@ -17,7 +17,9 @@ import cn.oyzh.easyshell.util.iris.ShellIrisColumnUtil;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
+import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import cn.oyzh.fx.terminal.util.TerminalManager;
 import javafx.application.Platform;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -178,6 +180,65 @@ public class IrisTerminalIntegrationTest {
             return ok && pane.getInput().contains("T_ORDER");
         });
         assertTrue("terminal Tab completion should complete T_ORD -> T_ORDER from live index", completed);
+    }
+
+    @Test
+    public void m04StandardCommandsMatchOtherDatabaseTerminals() throws Exception {
+        IrisTerminalPane pane = newPane(SCH_A);
+        String help = execCommand(pane, "help");
+        assertTrue("help must list standard commands: " + help,
+                help.contains("use") && help.contains("show") && help.contains("clear"));
+
+        String databases = execCommand(pane, "show databases;");
+        assertTrue("show databases must include current namespace: " + databases, databases.contains(NS));
+        assertTrue(execCommand(pane, "show dbs;").contains(NS));
+
+        String schemas = execCommand(pane, "show schemas;");
+        assertTrue("show schemas must include test schemas: " + schemas,
+                schemas.contains(SCH_A) && schemas.contains(SCH_B));
+
+        String tables = execCommand(pane, "show tables;");
+        assertTrue("show tables must list T_ORDER: " + tables, tables.contains("T_ORDER"));
+
+        String useSchema = execCommand(pane, "use " + SCH_B + ";");
+        assertTrue(useSchema, useSchema.contains("Schema changed"));
+        assertEquals(SCH_B, pane.getSchema());
+        assertEquals(NS, pane.getDbName());
+        String schemaBTables = execCommand(pane, "show tables;");
+        assertTrue("show tables after use schema: " + schemaBTables, schemaBTables.contains("T_ORDER"));
+        String row = ok(pane, "SELECT \"TAG\" FROM T_ORDER");
+        assertTrue("unqualified SQL after use schema must route to B: " + row, row.contains("B-ROW"));
+
+        String useDatabase = execCommand(pane, "use " + NS + ";");
+        assertTrue(useDatabase, useDatabase.contains("Database changed"));
+        assertEquals(NS, pane.getDbName());
+        assertEquals("SQLUser", pane.getSchema());
+
+        String invalid = execCommand(pane, "use NOT_EXIST_SCOPE;");
+        assertTrue(invalid, invalid.contains("invalid"));
+        assertEquals(NS, pane.getDbName());
+        assertEquals("SQLUser", pane.getSchema());
+    }
+
+    /**
+     * 通过终端命令处理器执行标准命令，与界面输入走同一分发入口
+     *
+     * @param pane  终端
+     * @param input 命令行
+     * @return 输出
+     * @throws Exception 异常
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private String execCommand(IrisTerminalPane pane, String input) throws Exception {
+        return onFx(() -> {
+            TerminalCommandHandler handler = TerminalManager.findHandler(IrisTerminalPane.TERMINAL_NAME, input);
+            assertNotNull("standard command handler missing for " + input, handler);
+            TerminalExecuteResult r = handler.execute(handler.parseCommand(input), pane);
+            assertNotNull(r);
+            assertNull("standard command failed for " + input + ": " + r.getException(), r.getException());
+            assertTrue("standard command failed for " + input + ": " + r.getErrMsg(), r.isSuccess());
+            return r.getResult() == null ? "" : String.valueOf(r.getResult());
+        });
     }
 
     private IrisTerminalPane newPane(String schema) throws Exception {

@@ -151,6 +151,26 @@ public class JdbcColumnTypeTest {
             JdbcColumn bool = column("BOOLEAN", Types.BOOLEAN);
             assertTrue(bool.supportBoolean());
             assertTrue(DBNodeUtil.getNode(true, bool) instanceof BooleanTextFiled);
+            // BooleanTextFiled默认仍保持true/false风格，避免影响其它依赖方
+            BooleanTextFiled defaultField = new BooleanTextFiled();
+            assertFalse(defaultField.isNumberStyle());
+            defaultField.setValue(true);
+            assertEquals("true", defaultField.getText());
+            assertEquals(Boolean.TRUE, defaultField.getValue());
+            defaultField.setValue(false);
+            assertEquals("false", defaultField.getText());
+            assertEquals(Boolean.FALSE, defaultField.getValue());
+            assertEquals("true", BooleanTextFiled.format(true));
+            // 需要数字风格的调用方可显式开启1/0模式
+            BooleanTextFiled numberField = new BooleanTextFiled(true);
+            assertTrue(numberField.isNumberStyle());
+            numberField.setValue(true);
+            assertEquals("1", numberField.getText());
+            assertEquals(Boolean.TRUE, numberField.getValue());
+            numberField.setValue(false);
+            assertEquals("0", numberField.getText());
+            assertEquals(Boolean.FALSE, numberField.getValue());
+            assertEquals("1", BooleanTextFiled.format(true, true));
             // 驱动把布尔报成 Types.BIT 且类型名为 BOOL 时仍按布尔处理
             JdbcColumn bitBool = column("BOOL", Types.BIT);
             assertTrue(bitBool.supportBoolean());
