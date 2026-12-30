@@ -818,6 +818,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateEtcdConnect(this.value);
         } else if (this.isMqttType()) {
             ShellViewFactory.updateMqttConnect(this.value);
+        } else {
+            ShellViewFactory.updateGenericConnect(this.value);
         }
     }
 

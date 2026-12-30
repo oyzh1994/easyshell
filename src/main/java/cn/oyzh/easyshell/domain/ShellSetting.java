@@ -446,7 +446,7 @@ public class ShellSetting extends AppSetting {
     /**
      * 内存模式
      * 0 标准，1 压缩（尽量不走交换）
-     * 2 压缩加交换
+     * 2 压缩+交换
      * null 默认标准模式
      */
     @Column
@@ -2155,7 +2155,7 @@ public class ShellSetting extends AppSetting {
     }
 
     /**
-     * 获取内存模式（0 标准，1 压缩，2 压缩加交换；null 默认 0）
+     * 获取内存模式（0 标准，1 压缩，2 压缩+交换；null 默认 0）
      *
      * @return 内存模式
      */
@@ -2164,7 +2164,7 @@ public class ShellSetting extends AppSetting {
     }
 
     /**
-     * 设置内存模式（0 标准，1 压缩，2 压缩加交换）
+     * 设置内存模式（0 标准，1 压缩，2 压缩+交换）
      *
      * @param memoryMode 内存模式
      */

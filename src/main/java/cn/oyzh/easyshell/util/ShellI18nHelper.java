@@ -10512,9 +10512,9 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取内存模式压缩加交换选项文案
+     * 获取内存模式压缩+交换选项文案
      *
-     * @return 压缩加交换选项文案
+     * @return 压缩+交换选项文案
      */
     public static String memoryModeCompressionSwap() {
         return text("shell.memoryMode.compressionSwap");
@@ -10539,9 +10539,9 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取压缩加交换内存模式 Tooltip 说明
+     * 获取压缩+交换内存模式 Tooltip 说明
      *
-     * @return 压缩加交换模式说明
+     * @return 压缩+交换模式说明
      */
     public static String memoryModeCompressionSwapTip() {
         return text("shell.memoryMode.compressionSwapTip");
