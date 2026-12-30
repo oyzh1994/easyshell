@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.terminal;
 
+import cn.oyzh.easyshell.terminal.cratedb.ShellCrateDBTerminalPane;
+import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.terminal.iris.IrisTerminalPane;
 import cn.oyzh.easyshell.access.ShellAccessClient;
@@ -264,6 +266,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.ACCESS) {
                     ShellAccessTerminalPane pane = new ShellAccessTerminalPane();
                     pane.init((ShellAccessClient) client, scope);
+                    return finish(pane);
+                }
+                // CrateDB：模式终端
+                if (item.getDialect() == DBDialect.CRATEDB) {
+                    ShellCrateDBTerminalPane pane = new ShellCrateDBTerminalPane();
+                    pane.init((ShellCrateDBClient) client, scope);
                     return finish(pane);
                 }
                 // ClickHouse：数据库终端

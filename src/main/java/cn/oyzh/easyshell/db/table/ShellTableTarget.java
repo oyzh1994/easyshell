@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.db.table;
 
+import cn.oyzh.easyshell.cratedb.generator.table.CrateDBTableCreateSqlGenerator;
+import cn.oyzh.easyshell.cratedb.generator.table.CrateDBTableAlertSqlGenerator;
+
 import cn.oyzh.easyshell.access.generator.table.AccessTableAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.table.AccessTableCreateSqlGenerator;
 import cn.oyzh.easyshell.clickhouse.generator.table.ClickhouseTableAlertSqlGenerator;
@@ -308,6 +311,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
             case CLICKHOUSE -> DBTableCreateSqlGenerator.generateSqlSingle(param, ClickhouseTableCreateSqlGenerator.class);
+            case CRATEDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, CrateDBTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -341,6 +345,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
             case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
             case CLICKHOUSE -> DBTableAlertSqlGenerator.generateSqlSingle(param, ClickhouseTableAlertSqlGenerator.class);
+            case CRATEDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, CrateDBTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -363,7 +368,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         // 原实现所有方言都展示字段注释列（SQLite 底层不生成也不回读注释，编辑后保存不生效）
         // return true;
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
+        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.CRATEDB;
     }
 
     /**
@@ -376,7 +381,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportTableComment() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.IRIS;
+        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.IRIS && dialect != DBDialect.CRATEDB;
     }
 
     /**
@@ -407,7 +412,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否展示
      */
     default boolean showIndexUnique() {
-        return this.getDialect() != DBDialect.CLICKHOUSE;
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.CLICKHOUSE && dialect != DBDialect.CRATEDB;
     }
 
     /**
@@ -421,7 +427,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
                 || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.OPENGAUSS || dialect == DBDialect.KINGBASE || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
-                || dialect == DBDialect.DAMENG || dialect == DBDialect.FIREBIRD;
+                || dialect == DBDialect.DAMENG || dialect == DBDialect.FIREBIRD || dialect == DBDialect.CRATEDB;
     }
 
     /**
@@ -476,7 +482,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportForeignKey() {
-        return this.getDialect() != DBDialect.CLICKHOUSE;
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.CLICKHOUSE && dialect != DBDialect.CRATEDB;
     }
 
     /**
@@ -489,7 +496,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportTrigger() {
         DBDialect dialect = this.getDialect();
-        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE) {
+        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.CRATEDB) {
             return false;
         }
         if (dialect == DBDialect.DUCKDB) {

@@ -1,0 +1,5 @@
+这是一个 CrateDB 数据库工具，只能通过当前绑定的 CrateDB 数据库连接执行 SQL。CrateDB 是单目录（crate）、多模式（默认模式 doc）数据库，执行 SQL 时可通过 schema 参数指定模式，省略时使用当前模式，不得连接或操作其他数据库。查询结果应准确反馈 SQL 执行状态、影响行数或查询数据。
+
+除执行 SQL 外，还可使用只读工具了解当前连接：`cratedb_list_schemas`、`cratedb_list_tables`、`cratedb_list_views`、`cratedb_show_create_table`、`cratedb_show_create_view`、`cratedb_list_indexes`、`cratedb_explain_sql`。这些工具不会修改数据库结构或数据；修改数据仍必须通过用户明确要求的 SQL 完成。
+
+CrateDB SQL 注意事项：索引只能内联在 CREATE TABLE 中（`INDEX "name" USING FULLTEXT|PLAIN ("col")`），不支持 CREATE INDEX、UNIQUE、FOREIGN KEY、IDENTITY 自增列与修改列类型；修改表结构通常需要临时表重建并复制数据；视图使用 `CREATE OR REPLACE VIEW` 创建或替换。

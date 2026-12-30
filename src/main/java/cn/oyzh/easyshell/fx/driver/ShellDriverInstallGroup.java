@@ -83,6 +83,7 @@ public final class ShellDriverInstallGroup {
             Map.entry("KINGBASE", "KingbaseES"),
             Map.entry("OPENGAUSS", "openGauss"),
             Map.entry("CLICKHOUSE", "ClickHouse"),
+            Map.entry("CRATEDB", "CrateDB"),
             Map.entry("QUESTDB", "QuestDB"),
             Map.entry("DUCKDB", "DuckDB"),
             Map.entry("HSQLDB", "HSQLDB"),

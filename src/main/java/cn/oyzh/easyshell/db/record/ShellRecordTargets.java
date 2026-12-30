@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.db.record;
 
+import cn.oyzh.easyshell.cratedb.object.CrateDBColumn;
+import cn.oyzh.easyshell.cratedb.object.CrateDBRecord;
+import cn.oyzh.easyshell.cratedb.object.CrateDBRecordFilter;
+import cn.oyzh.easyshell.cratedb.object.CrateDBRecordPrimaryKey;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
@@ -252,6 +256,7 @@ public final class ShellRecordTargets {
             case ACCESS -> new AccessRecord(columns(columns));
             case DUCKDB -> new DuckdbRecord(columns(columns));
             case CLICKHOUSE -> new ClickhouseRecord(columns(columns));
+            case CRATEDB -> new CrateDBRecord(columns(columns));
             default -> null;
         };
     }
@@ -285,6 +290,7 @@ public final class ShellRecordTargets {
             case ACCESS -> new AccessRecordFilter();
             case DUCKDB -> new DuckdbRecordFilter();
             case CLICKHOUSE -> new ClickhouseRecordFilter();
+            case CRATEDB -> new CrateDBRecordFilter();
             default -> null;
         };
     }
@@ -449,6 +455,11 @@ public final class ShellRecordTargets {
         if (record instanceof ClickhouseRecord r && column instanceof ClickhouseColumn c) {
             ClickhouseRecordPrimaryKey key = new ClickhouseRecordPrimaryKey();
             key.init(c, r);
+            return key;
+        }
+        if (record instanceof CrateDBRecord r && column != null) {
+            CrateDBRecordPrimaryKey key = new CrateDBRecordPrimaryKey();
+            key.init(column, r);
             return key;
         }
         return null;

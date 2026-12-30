@@ -1566,6 +1566,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 CrateDB 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isCrateDBType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.CRATEDB);
+    }
+
+    /**
      * 是否 HTTP 工作区类型
      *
      * @return 结果

@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.util;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.duckdb.ShellDuckdbClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
+import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -151,6 +152,8 @@ public class ShellClientUtil {
             client = new ShellDuckdbClient(connect);
         } else if (connect.isClickhouseType()) {
             client = new ShellClickhouseClient(connect);
+        } else if (connect.isCrateDBType()) {
+            client = new ShellCrateDBClient(connect);
         } else if (connect.isJdbcType()) {
             client = new ShellJdbcClient(connect);
         } else if (connect.isH2Type()) {

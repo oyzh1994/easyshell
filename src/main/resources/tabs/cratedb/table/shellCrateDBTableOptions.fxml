@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.cratedb.table.ShellCrateDBTableOptionsController" flexWidth="100%" flexHeight="100%">
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="130" text="%shell.cratedb.clusteredBy">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="clusteredBy" flexWidth="100% - 180" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="130" text="%shell.cratedb.partitionedBy">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="partitionedBy" flexWidth="100% - 180" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="130" text="%shell.cratedb.numberOfShards">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="numberOfShards" flexWidth="100% - 180" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="130" text="%shell.cratedb.numberOfReplicas">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="numberOfReplicas" flexWidth="100% - 180" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="36">
+        <AccentLabel realHeight="26" realWidth="130" text="%shell.cratedb.columnPolicy">
+            <HBox.margin><Insets left="20" top="8"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="columnPolicy" flexWidth="100% - 180" realHeight="26">
+            <HBox.margin><Insets left="10" top="8"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+</FXVBox>
