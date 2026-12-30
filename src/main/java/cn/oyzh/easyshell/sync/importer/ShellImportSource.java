@@ -26,7 +26,17 @@ public enum ShellImportSource {
     /**
      * Navicat NCX 导出格式
      */
-    NAVICAT("Navicat (.ncx)", "ncx");
+    NAVICAT("Navicat (.ncx)", "ncx"),
+
+    /**
+     * FinalShell 连接配置（导出 JSON 或数据目录）
+     */
+    FINALSHELL("FinalShell", "json"),
+
+    /**
+     * MobaXterm 会话配置文件
+     */
+    MOBAXTERM("MobaXterm", "ini", "mxtsessions", "moba");
 
     private final String label;
 
@@ -46,7 +56,16 @@ public enum ShellImportSource {
     }
 
     /**
-     * 判断文件扩展名是否属于当前导入来源
+     * 是否支持选择目录导入
+     *
+     * @return 结果
+     */
+    public boolean supportsFolder() {
+        return this == FINALSHELL;
+    }
+
+    /**
+     * 判断文件（或目录）是否属于当前导入来源
      *
      * @param file 文件
      * @return 是否匹配
@@ -54,6 +73,9 @@ public enum ShellImportSource {
     public boolean accept(File file) {
         if (file == null) {
             return false;
+        }
+        if (file.isDirectory()) {
+            return this.supportsFolder();
         }
         String ext = FileNameUtil.extName(file.getName());
         if (StringUtil.isBlank(ext)) {

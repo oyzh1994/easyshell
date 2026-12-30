@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.sun.jna.platform.win32.Advapi32Util;
+import com.sun.jna.platform.win32.WinReg;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -19,6 +21,11 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import java.io.File;
 import java.io.StringReader;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -29,9 +36,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
- * DBX / Navicat 连接配置解析器（纯 Java，不直接读写存储）
+ * DBX / Navicat / FinalShell / MobaXterm 连接配置解析器（纯 Java，不直接读写存储）
  *
  * @author oyzh
  * @since 2026-12-30
@@ -52,6 +60,12 @@ public class ShellExternalConnectImporter {
      */
     public static ShellExternalImportResult parse(File file, ShellImportSource source, String passphrase)
             throws ShellConfigImportException {
+        if (source == ShellImportSource.FINALSHELL) {
+            return parseFinalShellFile(file);
+        }
+        if (source == ShellImportSource.MOBAXTERM) {
+            return parseMobaXtermFile(file, passphrase);
+        }
         String text = readFile(file, source);
         return parseText(text, source, passphrase);
     }
@@ -63,6 +77,10 @@ public class ShellExternalConnectImporter {
             result = parseDbx(text, passphrase);
         } else if (source == ShellImportSource.NAVICAT) {
             result = parseNavicat(text);
+        } else if (source == ShellImportSource.FINALSHELL) {
+            result = parseFinalShell(text);
+        } else if (source == ShellImportSource.MOBAXTERM) {
+            result = parseMobaXterm(text, passphrase);
         } else {
             throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
         }
@@ -218,6 +236,15 @@ public class ShellExternalConnectImporter {
             }
         }
         return result;
+    }
+
+    private static List<ShellGroup> pruneNamedGroups(List<ShellConnect> connects,
+                                                     Map<String, ShellGroup> namedGroups) {
+        Map<String, ShellGroup> allGroups = new LinkedHashMap<>();
+        for (ShellGroup group : namedGroups.values()) {
+            allGroups.put(group.getGid(), group);
+        }
+        return pruneGroups(connects, allGroups);
     }
 
     private static void collectLayoutGroups(JSONArray groups, Map<String, String> sourceGroupIdToGid) {
@@ -767,6 +794,693 @@ public class ShellExternalConnectImporter {
                 usesKey ? "key" : "password", false, 10, null);
         if (jump != null) {
             connect.setJumpConfigs(List.of(jump));
+        }
+    }
+
+    private static ShellExternalImportResult parseFinalShellFile(File file) throws ShellConfigImportException {
+        if (file == null || !file.exists() || !ShellImportSource.FINALSHELL.accept(file)) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        if (file.isDirectory()) {
+            return parseFinalShellDir(file);
+        }
+        if (file.length() == 0) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        String text = readFile(file, ShellImportSource.FINALSHELL);
+        return parseFinalShell(text);
+    }
+
+    private static ShellExternalImportResult parseFinalShell(String text) throws ShellConfigImportException {
+        if (text != null && text.startsWith("\uFEFF")) {
+            text = text.substring(1);
+        }
+        Object root = parseJson(text);
+        FinalShellCollector collector = new FinalShellCollector();
+        collector.collect(root, null);
+        if (collector.connects.isEmpty()) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.NO_SUPPORTED_CONNECT);
+        }
+        List<ShellGroup> groups = pruneNamedGroups(collector.connects, collector.namedGroups);
+        return new ShellExternalImportResult(collector.connects, groups, collector.skipped);
+    }
+
+    private static final class FinalShellCollector {
+        private final List<ShellConnect> connects = new ArrayList<>();
+        private final Map<String, ShellGroup> namedGroups = new LinkedHashMap<>();
+        private final Set<String> seenKeys = new HashSet<>();
+        private int skipped;
+
+        private void collect(Object node, String groupName) {
+            if (node instanceof JSONArray array) {
+                for (int i = 0; i < array.size(); i++) {
+                    this.collect(array.get(i), groupName);
+                }
+                return;
+            }
+            if (!(node instanceof JSONObject object)) {
+                return;
+            }
+            if (isFinalShellConnect(object)) {
+                ShellConnect connect;
+                try {
+                    connect = fromFinalShell(object);
+                } catch (Exception ex) {
+                    connect = null;
+                }
+                if (connect == null) {
+                    this.skipped++;
+                    return;
+                }
+                if (this.seenKeys.add(identityKey(connect))) {
+                    if (groupName != null) {
+                        connect.setGroupId(namedGroupId(groupName, this.namedGroups));
+                    }
+                    this.connects.add(connect);
+                }
+                return;
+            }
+            String childGroup = trimToNull(object.getString("name"));
+            if (childGroup != null) {
+                childGroup = groupName == null ? childGroup : groupName + "/" + childGroup;
+            } else {
+                childGroup = groupName;
+            }
+            for (String key : object.keySet()) {
+                Object value = object.get(key);
+                if (value instanceof JSONObject || value instanceof JSONArray) {
+                    this.collect(value, childGroup);
+                }
+            }
+        }
+    }
+
+    private static boolean isFinalShellConnect(JSONObject object) {
+        return object.containsKey("host") && (object.containsKey("conection_type")
+                || object.containsKey("connection_type") || object.containsKey("user_name")
+                || object.containsKey("parent_id"));
+    }
+
+    private static ShellConnect fromFinalShell(JSONObject item) {
+        String rawHost = trimToNull(item.getString("host"));
+        if (rawHost == null) {
+            return null;
+        }
+        String rawType = firstNonBlank(item.getString("conection_type"), item.getString("connection_type"));
+        String connectType;
+        int defaultPort;
+        if (rawType == null || "100".equals(rawType)) {
+            connectType = "ssh";
+            defaultPort = 22;
+        } else if ("101".equals(rawType)) {
+            connectType = "rdp";
+            defaultPort = 3389;
+        } else {
+            return null;
+        }
+        int port = ShellExternalTypeMapper.intValue(item, "port", 0);
+        if (port <= 0) {
+            port = ShellExternalTypeMapper.portFromHost(rawHost, defaultPort);
+        }
+        String host = ShellExternalTypeMapper.hostOnly(rawHost);
+        if (StringUtil.isBlank(host)) {
+            return null;
+        }
+        ShellConnect connect = new ShellConnect();
+        connect.setId(UUIDUtil.uuidSimple());
+        connect.setType(connectType);
+        connect.setHost(ShellExternalTypeMapper.hostWithPort(host, port));
+        connect.setName(firstNonBlank(item.getString("name"), host));
+        connect.setUser(trimToNull(item.getString("user_name")));
+        connect.setPassword(ShellFinalShellCrypto.decryptPassword(item.getString("password")));
+        String remark = trimToNull(item.getString("description"));
+        if (remark != null) {
+            connect.setRemark(remark);
+        }
+        if ("ssh".equals(connectType)) {
+            String charset = trimToNull(item.getString("terminal_encoding"));
+            if (charset != null) {
+                connect.setCharset(charset);
+            }
+        }
+        return connect;
+    }
+
+    private static ShellExternalImportResult parseFinalShellDir(File dir) throws ShellConfigImportException {
+        File connDir = dir;
+        File nested = new File(dir, "conn");
+        if (nested.isDirectory()) {
+            connDir = nested;
+        }
+        Map<String, String> folderNames = new HashMap<>();
+        Map<String, String> folderParents = new HashMap<>();
+        List<File> jsonFiles = new ArrayList<>();
+        collectFinalShellFiles(connDir, folderNames, folderParents, jsonFiles);
+        jsonFiles.sort((a, b) -> a.getAbsolutePath().compareToIgnoreCase(b.getAbsolutePath()));
+
+        List<ShellConnect> connects = new ArrayList<>();
+        Map<String, ShellGroup> namedGroups = new LinkedHashMap<>();
+        Set<String> seenKeys = new HashSet<>();
+        int skipped = 0;
+        for (File jsonFile : jsonFiles) {
+            Object root;
+            try {
+                String text = FileUtil.readUtf8String(jsonFile);
+                if (text != null && text.startsWith("\uFEFF")) {
+                    text = text.substring(1);
+                }
+                root = JSON.parse(text);
+            } catch (Exception ex) {
+                skipped++;
+                continue;
+            }
+            if (!(root instanceof JSONObject item) || !isFinalShellConnect(item)) {
+                continue;
+            }
+            ShellConnect connect;
+            try {
+                connect = fromFinalShell(item);
+            } catch (Exception ex) {
+                connect = null;
+            }
+            if (connect == null) {
+                skipped++;
+                continue;
+            }
+            if (!seenKeys.add(identityKey(connect))) {
+                continue;
+            }
+            String parentId = trimToNull(item.getString("parent_id"));
+            String groupName = finalShellFolderPath(parentId, folderNames, folderParents);
+            if (groupName != null) {
+                connect.setGroupId(namedGroupId(groupName, namedGroups));
+            }
+            connects.add(connect);
+        }
+        if (connects.isEmpty()) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.NO_SUPPORTED_CONNECT);
+        }
+        List<ShellGroup> groups = pruneNamedGroups(connects, namedGroups);
+        return new ShellExternalImportResult(connects, groups, skipped);
+    }
+
+    private static void collectFinalShellFiles(File dir, Map<String, String> folderNames,
+                                               Map<String, String> folderParents, List<File> jsonFiles) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File file : files) {
+            if (file.isDirectory()) {
+                String dirName = file.getName().toLowerCase(Locale.ROOT);
+                if ("backup".equals(dirName) || "deleted".equals(dirName)) {
+                    continue;
+                }
+                collectFinalShellFiles(file, folderNames, folderParents, jsonFiles);
+                continue;
+            }
+            String name = file.getName();
+            if (!name.toLowerCase(Locale.ROOT).endsWith(".json")) {
+                continue;
+            }
+            if ("folder.json".equalsIgnoreCase(name)) {
+                readFinalShellFolder(file, folderNames, folderParents);
+            } else {
+                jsonFiles.add(file);
+            }
+        }
+    }
+
+    private static void readFinalShellFolder(File file, Map<String, String> folderNames,
+                                             Map<String, String> folderParents) {
+        try {
+            String text = FileUtil.readUtf8String(file);
+            if (text != null && text.startsWith("\uFEFF")) {
+                text = text.substring(1);
+            }
+            JSONObject object = JSON.parseObject(text);
+            if (object == null) {
+                return;
+            }
+            String folderName = firstNonBlank(object.getString("name"), object.getString("folder_name"),
+                    object.getString("folderName"), object.getString("title"));
+            if (StringUtil.isBlank(folderName)) {
+                return;
+            }
+            File parent = file.getParentFile();
+            String dirName = parent == null ? null : parent.getName();
+            String folderId = firstNonBlank(object.getString("id"), object.getString("folder_id"),
+                    object.getString("folderId"), dirName);
+            String parentId = firstNonBlank(object.getString("parent_id"), object.getString("parentId"),
+                    object.getString("pid"), "root");
+            if (folderId != null) {
+                folderNames.put(folderId, folderName);
+                folderParents.put(folderId, parentId);
+            }
+            if (dirName != null && !folderNames.containsKey(dirName)) {
+                folderNames.put(dirName, folderName);
+                folderParents.putIfAbsent(dirName, parentId);
+            }
+        } catch (Exception ignored) {
+            // 无法识别的文件夹配置直接跳过
+        }
+    }
+
+    private static String finalShellFolderPath(String folderId, Map<String, String> folderNames,
+                                               Map<String, String> folderParents) {
+        if (StringUtil.isBlank(folderId) || "root".equalsIgnoreCase(folderId)) {
+            return null;
+        }
+        List<String> names = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        String current = folderId;
+        while (StringUtil.isNotBlank(current) && !"root".equalsIgnoreCase(current) && visited.add(current)) {
+            String name = folderNames.get(current);
+            if (StringUtil.isBlank(name)) {
+                break;
+            }
+            names.add(0, name);
+            current = folderParents.get(current);
+        }
+        if (names.isEmpty()) {
+            return null;
+        }
+        return String.join("/", names);
+    }
+
+    private static ShellExternalImportResult parseMobaXtermFile(File file, String passphrase)
+            throws ShellConfigImportException {
+        if (file == null || !file.exists() || !file.isFile() || file.length() == 0
+                || !ShellImportSource.MOBAXTERM.accept(file)) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        byte[] bytes = FileUtil.readBytes(file);
+        String text = decodeMobaText(bytes);
+        if (StringUtil.isBlank(text)) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        return parseMobaXterm(text, passphrase);
+    }
+
+    private static String decodeMobaText(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            return "";
+        }
+        int offset = 0;
+        if (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF
+                && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) {
+            offset = 3;
+        }
+        String utf8 = decodeStrict(bytes, offset, StandardCharsets.UTF_8);
+        if (utf8 != null) {
+            return utf8;
+        }
+        String gbk = decodeStrict(bytes, offset, Charset.forName("GBK"));
+        if (gbk != null) {
+            return gbk;
+        }
+        return new String(bytes, offset, bytes.length - offset, Charset.forName("windows-1252"));
+    }
+
+    private static String decodeStrict(byte[] bytes, int offset, Charset charset) {
+        try {
+            return charset.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes, offset, bytes.length - offset)).toString();
+        } catch (CharacterCodingException ex) {
+            return null;
+        }
+    }
+
+    private static final class IniSection {
+        private final String name;
+        private final Map<String, String> values = new LinkedHashMap<>();
+
+        private IniSection(String name) {
+            this.name = name;
+        }
+
+        private String getIgnoreCase(String key) {
+            for (Map.Entry<String, String> entry : this.values.entrySet()) {
+                if (entry.getKey().equalsIgnoreCase(key)) {
+                    return entry.getValue();
+                }
+            }
+            return null;
+        }
+
+        private String firstValue() {
+            for (String value : this.values.values()) {
+                if (StringUtil.isNotBlank(value)) {
+                    return value.trim();
+                }
+            }
+            return null;
+        }
+    }
+
+    private static final class MobaIni {
+        private final List<IniSection> sections = new ArrayList<>();
+
+        private IniSection section(String name) {
+            for (IniSection section : this.sections) {
+                if (section.name.equalsIgnoreCase(name)) {
+                    return section;
+                }
+            }
+            return null;
+        }
+    }
+
+    private static MobaIni parseIni(String text) {
+        MobaIni ini = new MobaIni();
+        IniSection current = new IniSection("");
+        ini.sections.add(current);
+        String normalized = text.startsWith("\uFEFF") ? text.substring(1) : text;
+        String[] lines = normalized.split("\\r?\\n");
+        for (String rawLine : lines) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith(";")) {
+                continue;
+            }
+            if (line.startsWith("#")) {
+                // 单会话 .moba 文件可能只有裸会话串（#图标#类型%主机%端口%...）
+                if (line.matches("^#\\d+#.*")) {
+                    current.values.put("", line);
+                }
+                continue;
+            }
+            if (line.startsWith("[") && line.endsWith("]") && line.length() > 2) {
+                current = new IniSection(line.substring(1, line.length() - 1).trim());
+                ini.sections.add(current);
+                continue;
+            }
+            int eq = line.indexOf('=');
+            if (eq <= 0) {
+                continue;
+            }
+            String key = line.substring(0, eq).trim();
+            String value = line.substring(eq + 1).trim();
+            current.values.put(key, value);
+        }
+        return ini;
+    }
+
+    private static String iniValue(MobaIni ini, String sectionName, String key) {
+        IniSection section = ini.section(sectionName);
+        if (section == null) {
+            return null;
+        }
+        String value = section.getIgnoreCase(key);
+        return value == null ? null : value.trim();
+    }
+
+    private static ShellExternalImportResult parseMobaXterm(String text, String passphrase)
+            throws ShellConfigImportException {
+        MobaIni ini = parseIni(text);
+        boolean useRegistry = ShellMobaXtermCrypto.isWindows()
+                && "1".equals(trimToNull(iniValue(ini, "Misc", "PasswordsInRegistry")));
+        Map<String, String> iniPasswords = new LinkedHashMap<>();
+        IniSection passwordsSection = ini.section("Passwords");
+        if (passwordsSection != null) {
+            for (Map.Entry<String, String> entry : passwordsSection.values.entrySet()) {
+                if (StringUtil.isNotBlank(entry.getKey()) && StringUtil.isNotBlank(entry.getValue())) {
+                    iniPasswords.put(entry.getKey().trim(), entry.getValue().trim());
+                }
+            }
+        }
+        Map<String, String> registryPasswords = useRegistry ? readMobaRegistryValues("P") : new LinkedHashMap<>();
+        IniSection sesspassSection = ini.section("Sesspass");
+        String sesspassBlob = sesspassSection == null ? null : sesspassSection.firstValue();
+        String registryMasterBlob = useRegistry ? readMobaRegistryString("M") : null;
+        String registrySessionP = useRegistry ? readMobaRegistryValue("SessionP") : null;
+        boolean masterMode = StringUtil.isNotBlank(sesspassBlob) || StringUtil.isNotBlank(registryMasterBlob);
+        Map<String, String> plainPasswords = new LinkedHashMap<>();
+        if (masterMode) {
+            if (!iniPasswords.isEmpty() || !registryPasswords.isEmpty()) {
+                String inputPassphrase = passphrase == null ? "" : passphrase;
+                boolean fromPassphrase = StringUtil.isNotBlank(inputPassphrase);
+                byte[] masterKey;
+                if (fromPassphrase) {
+                    masterKey = ShellMobaXtermCrypto.masterKeyFromPassword(inputPassphrase);
+                } else {
+                    masterKey = dpapiMasterKey(ini, sesspassBlob, registryMasterBlob, registrySessionP);
+                }
+                if (masterKey == null) {
+                    throw new ShellConfigImportException(ShellConfigImportException.Reason.PASSPHRASE_REQUIRED);
+                }
+                boolean failed = false;
+                for (Map.Entry<String, String> entry : iniPasswords.entrySet()) {
+                    String plain = ShellMobaXtermCrypto.decryptAes(masterKey, entry.getValue());
+                    if (plain == null) {
+                        failed = true;
+                        break;
+                    }
+                    plainPasswords.put(entry.getKey().toLowerCase(Locale.ROOT), plain);
+                }
+                if (!failed) {
+                    for (Map.Entry<String, String> entry : registryPasswords.entrySet()) {
+                        String plain = ShellMobaXtermCrypto.decryptAes(masterKey, entry.getValue());
+                        if (plain == null) {
+                            failed = true;
+                            break;
+                        }
+                        plainPasswords.put(entry.getKey().toLowerCase(Locale.ROOT), plain);
+                    }
+                }
+                if (failed) {
+                    if (fromPassphrase) {
+                        throw new ShellConfigImportException(ShellConfigImportException.Reason.WRONG_PASSPHRASE);
+                    }
+                    throw new ShellConfigImportException(ShellConfigImportException.Reason.PASSPHRASE_REQUIRED);
+                }
+            }
+        } else {
+            // 无主密码：旧版可逆混淆算法
+            String sessionP = iniValue(ini, "Misc", "SessionP");
+            byte[] iniKey = ShellMobaXtermCrypto.obfuscationKey(ShellMobaXtermCrypto.systemUserName(),
+                    ShellMobaXtermCrypto.systemHostName(), sessionP, null, null);
+            for (Map.Entry<String, String> entry : iniPasswords.entrySet()) {
+                String plain = ShellMobaXtermCrypto.decryptObfuscated(entry.getValue(), iniKey);
+                if (plain != null) {
+                    plainPasswords.put(entry.getKey().toLowerCase(Locale.ROOT), plain);
+                }
+            }
+            for (Map.Entry<String, String> entry : registryPasswords.entrySet()) {
+                String[] userHost = parseMobaPasswordName(entry.getKey());
+                byte[] key = ShellMobaXtermCrypto.obfuscationKey(ShellMobaXtermCrypto.systemUserName(),
+                        ShellMobaXtermCrypto.systemHostName(), null, userHost[0], userHost[1]);
+                String plain = ShellMobaXtermCrypto.decryptObfuscated(entry.getValue(), key);
+                if (plain != null) {
+                    plainPasswords.put(entry.getKey().toLowerCase(Locale.ROOT), plain);
+                }
+            }
+        }
+
+        List<ShellConnect> connects = new ArrayList<>();
+        Map<String, ShellGroup> namedGroups = new LinkedHashMap<>();
+        Set<String> seenKeys = new HashSet<>();
+        int skipped = 0;
+        for (IniSection section : ini.sections) {
+            if (!isMobaBookmarkSection(section.name)) {
+                continue;
+            }
+            String subRep = trimToNull(section.getIgnoreCase("SubRep"));
+            String groupPath = subRep == null ? null
+                    : subRep.replace('\\', '/').replaceAll("^/+|/+$", "");
+            if (StringUtil.isBlank(groupPath)) {
+                groupPath = null;
+            }
+            for (Map.Entry<String, String> entry : section.values.entrySet()) {
+                String sessionName = entry.getKey();
+                String rawValue = entry.getValue();
+                if (!isMobaSessionKey(sessionName) || rawValue == null || !rawValue.startsWith("#")) {
+                    continue;
+                }
+                ShellConnect connect;
+                try {
+                    connect = fromMobaXtermSession(sessionName.trim(), rawValue.trim(), plainPasswords);
+                } catch (Exception ex) {
+                    connect = null;
+                }
+                if (connect == null) {
+                    skipped++;
+                    continue;
+                }
+                if (!seenKeys.add(identityKey(connect))) {
+                    continue;
+                }
+                if (groupPath != null) {
+                    connect.setGroupId(namedGroupId(groupPath, namedGroups));
+                }
+                connects.add(connect);
+            }
+        }
+        if (connects.isEmpty()) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.NO_SUPPORTED_CONNECT);
+        }
+        List<ShellGroup> groups = pruneNamedGroups(connects, namedGroups);
+        return new ShellExternalImportResult(connects, groups, skipped);
+    }
+
+    private static boolean isMobaBookmarkSection(String name) {
+        if (StringUtil.isBlank(name)) {
+            return true;
+        }
+        return "Bookmarks".equalsIgnoreCase(name)
+                || name.toLowerCase(Locale.ROOT).matches("bookmarks_\\d+");
+    }
+
+    private static boolean isMobaSessionKey(String key) {
+        return !"SubRep".equalsIgnoreCase(key) && !"ImgNum".equalsIgnoreCase(key);
+    }
+
+    private static ShellConnect fromMobaXtermSession(String name, String value,
+                                                     Map<String, String> plainPasswords) {
+        String[] parts = value.split("#", -1);
+        if (parts.length < 3) {
+            return null;
+        }
+        String[] params = parts[2].split("%", -1);
+        if (params.length < 4) {
+            return null;
+        }
+        String sessionType = params[0].trim();
+        String connectType;
+        int defaultPort;
+        if ("0".equals(sessionType)) {
+            connectType = "ssh";
+            defaultPort = 22;
+        } else if ("1".equals(sessionType)) {
+            connectType = "telnet";
+            defaultPort = 23;
+        } else if ("4".equals(sessionType)) {
+            connectType = "rdp";
+            defaultPort = 3389;
+        } else {
+            return null;
+        }
+        String host = ShellExternalTypeMapper.hostOnly(trimToNull(params[1]));
+        if (StringUtil.isBlank(host)) {
+            return null;
+        }
+        int port = parsePort(params[2], defaultPort);
+        String user = trimToNull(params[3]);
+        if (user != null && ("<default>".equalsIgnoreCase(user) || "<none>".equalsIgnoreCase(user))) {
+            user = null;
+        }
+        ShellConnect connect = new ShellConnect();
+        connect.setId(UUIDUtil.uuidSimple());
+        connect.setType(connectType);
+        connect.setHost(ShellExternalTypeMapper.hostWithPort(host, port));
+        connect.setName(StringUtil.isBlank(name) ? host : name);
+        connect.setUser(user);
+        connect.setPassword(findMobaPassword(plainPasswords, connectType, port, user, host));
+        return connect;
+    }
+
+    private static String findMobaPassword(Map<String, String> plainPasswords, String connectType,
+                                           int port, String user, String host) {
+        if (plainPasswords == null || plainPasswords.isEmpty()) {
+            return "";
+        }
+        String hostLower = host.toLowerCase(Locale.ROOT);
+        String userPart = user == null ? "" : user.toLowerCase(Locale.ROOT);
+        String userHost = userPart + "@" + hostLower;
+        String type = connectType.toLowerCase(Locale.ROOT);
+        List<String> candidates = new ArrayList<>();
+        candidates.add(type + port + ":" + userHost);
+        candidates.add(type + ":" + userHost);
+        if (user != null) {
+            candidates.add(userHost);
+        }
+        for (String candidate : candidates) {
+            String password = plainPasswords.get(candidate);
+            if (password != null) {
+                return password;
+            }
+        }
+        if (user == null) {
+            for (Map.Entry<String, String> entry : plainPasswords.entrySet()) {
+                String key = entry.getKey();
+                if (key.endsWith("@" + hostLower)) {
+                    String prefix = key.substring(0, key.length() - hostLower.length() - 1);
+                    if (!prefix.contains(":") || prefix.startsWith(type)) {
+                        return entry.getValue();
+                    }
+                }
+            }
+        }
+        return "";
+    }
+
+    private static String[] parseMobaPasswordName(String name) {
+        String rest = name == null ? "" : name;
+        int at = rest.lastIndexOf('@');
+        if (at < 0) {
+            return new String[]{"", rest};
+        }
+        String user = rest.substring(0, at);
+        int colon = user.indexOf(':');
+        if (colon >= 0) {
+            user = user.substring(colon + 1);
+        }
+        return new String[]{user, rest.substring(at + 1)};
+    }
+
+    private static byte[] dpapiMasterKey(MobaIni ini, String sesspassBlob, String registryMasterBlob,
+                                         String registrySessionP) {
+        if (StringUtil.isNotBlank(sesspassBlob)) {
+            String sessionP = firstNonBlank(iniValue(ini, "Misc", "SessionP"), registrySessionP);
+            byte[] key = ShellMobaXtermCrypto.masterKeyFromDpapi(sesspassBlob, sessionP);
+            if (key != null) {
+                return key;
+            }
+        }
+        if (StringUtil.isNotBlank(registryMasterBlob)) {
+            return ShellMobaXtermCrypto.masterKeyFromDpapi(registryMasterBlob, registrySessionP);
+        }
+        return null;
+    }
+
+    private static Map<String, String> readMobaRegistryValues(String subKey) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (!ShellMobaXtermCrypto.isWindows()) {
+            return result;
+        }
+        try {
+            TreeMap<String, Object> values = Advapi32Util.registryGetValues(WinReg.HKEY_CURRENT_USER,
+                    "Software\\Mobatek\\MobaXterm\\" + subKey);
+            for (Map.Entry<String, Object> entry : values.entrySet()) {
+                if (entry.getValue() instanceof String text && StringUtil.isNotBlank(text)) {
+                    result.put(entry.getKey(), text.trim());
+                }
+            }
+        } catch (Throwable ignored) {
+            // 注册表项不存在或不可读时忽略
+        }
+        return result;
+    }
+
+    private static String readMobaRegistryString(String subKey) {
+        for (String value : readMobaRegistryValues(subKey).values()) {
+            if (StringUtil.isNotBlank(value)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private static String readMobaRegistryValue(String name) {
+        if (!ShellMobaXtermCrypto.isWindows()) {
+            return null;
+        }
+        try {
+            return Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER,
+                    "Software\\Mobatek\\MobaXterm", name);
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 

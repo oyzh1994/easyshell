@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * DBX / Navicat 外部连接导入解析与解密测试
+ * DBX / Navicat / FinalShell / MobaXterm 外部连接导入解析与解密测试
  *
  * @author oyzh
  * @since 2026-12-30
@@ -347,6 +347,239 @@ public class ShellExternalConnectImporterTest {
         assertEquals("postgres", findByName(result.getConnects(), "本地_postgres_15432").getDatabase());
     }
 
+    @Test
+    public void finalShellCryptoDecryptsOfficialVectorAndRoundTrips() throws Exception {
+        assertEquals("beac3d85988e", ShellFinalShellCrypto.decryptPassword("UU8hWV51DmVNgmX/pUd0LlaEo53VTa6s"));
+        assertEquals("", ShellFinalShellCrypto.decryptPassword(""));
+        assertEquals("", ShellFinalShellCrypto.decryptPassword(null));
+        assertEquals("", ShellFinalShellCrypto.decryptPassword("not-base64!!"));
+
+        byte[] head = new byte[]{2, 15, 1, 4, 9, 6, 3, 8};
+        String cipher = ShellFinalShellCrypto.encryptPassword("P@ss中文123", head);
+        assertEquals("P@ss中文123", ShellFinalShellCrypto.decryptPassword(cipher));
+    }
+
+    @Test
+    public void parsesFinalShellExportJsonWithFoldersAndSkippedItems() throws Exception {
+        byte[] head = new byte[]{2, 15, 1, 4, 9, 6, 3, 8};
+        String sshCipher = ShellFinalShellCrypto.encryptPassword("Fin@Pass1", head);
+        String json = """
+                {
+                  "folders": [
+                    {
+                      "name": "Production",
+                      "children": [
+                        {
+                          "id": "abc", "name": "WebServer", "host": "120.24.176.61", "port": 22,
+                          "user_name": "root", "password": "%s", "description": "生产环境",
+                          "parent_id": "f1", "conection_type": 100, "authentication_type": 1,
+                          "terminal_encoding": "UTF-8"
+                        }
+                      ]
+                    }
+                  ],
+                  "items": [
+                    {"id": "rdp1", "name": "Win桌面", "host": "192.168.2.10", "port": 3389,
+                     "user_name": "administrator", "password": "", "conection_type": 101, "parent_id": "root"},
+                    {"id": "bad1", "name": "VNC", "host": "10.0.0.2", "port": 5900, "conection_type": 105},
+                    {"id": "bad2", "name": "NoHost", "host": "", "conection_type": 100}
+                  ]
+                }
+                """.formatted(sshCipher);
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(
+                json, ShellImportSource.FINALSHELL, null);
+        assertEquals(2, result.getConnects().size());
+        assertEquals(2, result.getSkippedCount());
+        assertEquals(1, result.getGroups().size());
+        assertEquals("Production", result.getGroups().get(0).getName());
+
+        ShellConnect ssh = findByName(result.getConnects(), "WebServer");
+        assertEquals("ssh", ssh.getType());
+        assertEquals("120.24.176.61:22", ssh.getHost());
+        assertEquals("root", ssh.getUser());
+        assertEquals("Fin@Pass1", ssh.getPassword());
+        assertEquals("生产环境", ssh.getRemark());
+        assertEquals("UTF-8", ssh.getCharset());
+        assertEquals(result.getGroups().get(0).getGid(), ssh.getGroupId());
+
+        ShellConnect rdp = findByName(result.getConnects(), "Win桌面");
+        assertEquals("rdp", rdp.getType());
+        assertEquals("192.168.2.10:3389", rdp.getHost());
+        assertEquals("administrator", rdp.getUser());
+        assertEquals("", rdp.getPassword());
+        assertNull(rdp.getGroupId());
+    }
+
+    @Test
+    public void parsesFinalShellConnDirectoryWithNestedFolders() throws Exception {
+        Path root = Files.createTempDirectory("es-finalshell-dir");
+        try {
+            byte[] head = new byte[]{2, 15, 1, 4, 9, 6, 3, 8};
+            String cipher = ShellFinalShellCrypto.encryptPassword("DirPass!9", head);
+            Path conn = Files.createDirectories(root.resolve("conn"));
+            Path folder1 = Files.createDirectories(conn.resolve("f1"));
+            Files.writeString(folder1.resolve("folder.json"),
+                    "{\"id\":\"f1\",\"name\":\"Dev\",\"parent_id\":\"root\"}");
+            Path folder2 = Files.createDirectories(conn.resolve("f2"));
+            Files.writeString(folder2.resolve("folder.json"),
+                    "{\"id\":\"f2\",\"name\":\"Ops\",\"parent_id\":\"f1\"}");
+            Path conn1 = Files.createDirectories(folder1.resolve("c1"));
+            Files.writeString(conn1.resolve("c1_connect_config.json"),
+                    ("{\"id\":\"c1\",\"name\":\"Box1\",\"host\":\"10.0.0.1\",\"port\":2222,\"user_name\":\"u1\","
+                            + "\"password\":\"%s\",\"conection_type\":100,\"parent_id\":\"f1\"}").formatted(cipher));
+            Path conn2 = Files.createDirectories(folder2.resolve("c2"));
+            Files.writeString(conn2.resolve("c2_connect_config.json"),
+                    "{\"id\":\"c2\",\"name\":\"Box2\",\"host\":\"10.0.0.2\",\"port\":22,\"user_name\":\"u2\","
+                            + "\"password\":\"\",\"conection_type\":100,\"parent_id\":\"f2\"}");
+            Path conn3 = Files.createDirectories(conn.resolve("c3"));
+            Files.writeString(conn3.resolve("c3_connect_config.json"),
+                    "{\"id\":\"c3\",\"name\":\"RootBox\",\"host\":\"10.0.0.3\",\"port\":22,"
+                            + "\"conection_type\":100,\"parent_id\":\"root\"}");
+            Path backup = Files.createDirectories(root.resolve("backup"));
+            Files.writeString(backup.resolve("b_connect_config.json"),
+                    "{\"id\":\"b\",\"name\":\"Old\",\"host\":\"10.0.0.9\",\"conection_type\":100,\"parent_id\":\"root\"}");
+
+            assertTrue(ShellImportSource.FINALSHELL.accept(root.toFile()));
+            assertFalse(ShellImportSource.MOBAXTERM.accept(root.toFile()));
+
+            ShellExternalImportResult result = ShellExternalConnectImporter.parse(
+                    root.toFile(), ShellImportSource.FINALSHELL, null);
+            assertEquals(3, result.getConnects().size());
+            ShellConnect box1 = findByName(result.getConnects(), "Box1");
+            assertEquals("10.0.0.1:2222", box1.getHost());
+            assertEquals("DirPass!9", box1.getPassword());
+            assertEquals("Dev", groupNameByConnect(result, box1));
+            assertEquals("Dev/Ops", groupNameByConnect(result, findByName(result.getConnects(), "Box2")));
+            assertNull(findByName(result.getConnects(), "RootBox").getGroupId());
+        } finally {
+            deleteTree(root);
+        }
+    }
+
+    @Test
+    public void mobaXtermCryptoMatchesKnownVectorsAndAesRoundTrip() throws Exception {
+        byte[] sessionKey = ShellMobaXtermCrypto.obfuscationKey("ignored", "ignored",
+                "165821882556840", null, null);
+        assertEquals("HyperSine", ShellMobaXtermCrypto.decryptObfuscated(
+                "bSj4VWbHezNH3tTY9Nil2RzJX57p7/S6KqMw8VsiT/WH+I8p03pqnInAu", sessionKey));
+
+        byte[] connKey = ShellMobaXtermCrypto.obfuscationKey("DoubleSine", "ShadowSurface",
+                null, "root", "45.32.110.171");
+        assertEquals("Lw3+cZ2s.w@U@f]U", ShellMobaXtermCrypto.decryptObfuscated(
+                "F0+wuBvbe9qPW6ypiOeYHTHhKdShRc/nXaM1Ky1jeTfw46TzQoSesX9buGm0WW36yP4lhH70ZCHZpEo4wLJhIl1",
+                connKey));
+
+        byte[] masterKey = ShellMobaXtermCrypto.masterKeyFromPassword("Master#123");
+        assertNotNull(masterKey);
+        String cipher = ShellMobaXtermCrypto.encryptAes(masterKey, "moba-secret");
+        assertEquals("moba-secret", ShellMobaXtermCrypto.decryptAes(masterKey, cipher));
+        assertNull(ShellMobaXtermCrypto.decryptAes(
+                ShellMobaXtermCrypto.masterKeyFromPassword("wrong"), cipher));
+    }
+
+    @Test
+    public void parsesMobaXtermIniSessionsGroupsAndObfuscatedPasswords() throws Exception {
+        String ini = """
+                [Misc]
+                SessionP=165821882556840
+
+                [Bookmarks]
+                SubRep=
+                ImgNum=42
+                Web=#109#0%web.example.com%22%root%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1
+
+                [Bookmarks_1]
+                SubRep=Ops\\Inner
+                RdpBox=#110#4%10.0.0.9%3389%administrator%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1
+                TelBox=#98#1%tel.example.com%23%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1
+                VncBox=#111#5%vnc.example.com%5900%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1
+
+                [Passwords]
+                ssh22:root@web.example.com=bSj4VWbHezNH3tTY9Nil2RzJX57p7/S6KqMw8VsiT/WH+I8p03pqnInAu
+                """;
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(
+                ini, ShellImportSource.MOBAXTERM, null);
+        assertEquals(3, result.getConnects().size());
+        assertEquals(1, result.getSkippedCount());
+        assertEquals(1, result.getGroups().size());
+        assertEquals("Ops/Inner", result.getGroups().get(0).getName());
+
+        ShellConnect web = findByName(result.getConnects(), "Web");
+        assertEquals("ssh", web.getType());
+        assertEquals("web.example.com:22", web.getHost());
+        assertEquals("root", web.getUser());
+        assertEquals("HyperSine", web.getPassword());
+        assertNull(web.getGroupId());
+
+        ShellConnect rdp = findByName(result.getConnects(), "RdpBox");
+        assertEquals("rdp", rdp.getType());
+        assertEquals("10.0.0.9:3389", rdp.getHost());
+        assertEquals("administrator", rdp.getUser());
+        assertEquals("Ops/Inner", groupNameByConnect(result, rdp));
+
+        ShellConnect tel = findByName(result.getConnects(), "TelBox");
+        assertEquals("telnet", tel.getType());
+        assertEquals("tel.example.com:23", tel.getHost());
+    }
+
+    @Test
+    public void parsesMobaXtermMasterPasswordIniAndReportsPassphraseErrors() throws Exception {
+        byte[] key = ShellMobaXtermCrypto.masterKeyFromPassword("Master#123");
+        String pwdCipher = ShellMobaXtermCrypto.encryptAes(key, "web-secret");
+        String ini = """
+                [Misc]
+                SessionP=330402133778
+
+                [Sesspass]
+                pcuser@MYPC=AQAAABAAAAAQAAAA
+
+                [Bookmarks]
+                Web=#109#0%web.example.com%22%root%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1
+
+                [Passwords]
+                ssh22:root@web.example.com=$CIPHER$
+                """.replace("$CIPHER$", pwdCipher);
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(
+                ini, ShellImportSource.MOBAXTERM, "Master#123");
+        assertEquals(1, result.getConnects().size());
+        assertEquals("web-secret", result.getConnects().get(0).getPassword());
+
+        ShellConfigImportException missing = expectImportFailure(
+                () -> ShellExternalConnectImporter.parseText(ini, ShellImportSource.MOBAXTERM, null));
+        assertEquals(ShellConfigImportException.Reason.PASSPHRASE_REQUIRED, missing.getReason());
+
+        ShellConfigImportException wrong = expectImportFailure(
+                () -> ShellExternalConnectImporter.parseText(ini, ShellImportSource.MOBAXTERM, "Bad#Pass"));
+        assertEquals(ShellConfigImportException.Reason.WRONG_PASSPHRASE, wrong.getReason());
+    }
+
+    @Test
+    public void parsesMobaXtermSessionFileAndAcceptsExtensions() throws Exception {
+        Path dir = Files.createTempDirectory("es-moba-file");
+        try {
+            String ini = "[Bookmarks]\n"
+                    + "Box=#109#0%10.1.1.1%22%admin%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1\n";
+            Path file = Files.writeString(dir.resolve("MySessions.mxtsessions"), ini);
+            ShellExternalImportResult result = ShellExternalConnectImporter.parse(
+                    file.toFile(), ShellImportSource.MOBAXTERM, null);
+            assertEquals(1, result.getConnects().size());
+            assertEquals("10.1.1.1:22", result.getConnects().get(0).getHost());
+            assertTrue(ShellImportSource.MOBAXTERM.accept(
+                    Files.writeString(dir.resolve("single.moba"), "Box=#109#0%h%22%u%%").toFile()));
+            Path bare = Files.writeString(dir.resolve("bare.moba"),
+                    "#109#0%bare.example.com%2222%ops%%-1%-1%%%%%0%0%0%%%-1%0%0%0%%1080%%0%0%1%#MobaFont%10%0%0%-1%1\n");
+            ShellExternalImportResult bareResult = ShellExternalConnectImporter.parse(
+                    bare.toFile(), ShellImportSource.MOBAXTERM, null);
+            assertEquals(1, bareResult.getConnects().size());
+            assertEquals("bare.example.com:2222", bareResult.getConnects().get(0).getHost());
+            assertEquals("ops", bareResult.getConnects().get(0).getUser());
+            assertFalse(ShellImportSource.MOBAXTERM.accept(
+                    Files.writeString(dir.resolve("x.json"), "{}").toFile()));
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
     private static String encryptBlowfish11(String plain) throws Exception {
         byte[] sha1 = MessageDigest.getInstance("SHA-1")
                 .digest("3DC5CA39".getBytes(StandardCharsets.US_ASCII));
@@ -383,6 +616,30 @@ public class ShellExternalConnectImporterTest {
             hex.append(String.format("%02X", b));
         }
         return hex.toString();
+    }
+
+    private static String groupNameByConnect(ShellExternalImportResult result, ShellConnect connect) {
+        if (connect.getGroupId() == null) {
+            return null;
+        }
+        for (ShellGroup group : result.getGroups()) {
+            if (connect.getGroupId().equals(group.getGid())) {
+                return group.getName();
+            }
+        }
+        fail("Group not found: " + connect.getGroupId());
+        return null;
+    }
+
+    private static void deleteTree(Path dir) throws Exception {
+        try (Stream<Path> stream = Files.walk(dir)) {
+            stream.sorted((a, b) -> b.compareTo(a)).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (Exception ignored) {
+                }
+            });
+        }
     }
 
     private static ShellConnect findByName(List<ShellConnect> connects, String name) {

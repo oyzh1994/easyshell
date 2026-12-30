@@ -268,8 +268,15 @@ public class ShellDataImportController extends StageController {
      */
     @FXML
     private void selectFile() {
-        FileExtensionFilter filter = this.fileFilter(this.currentSource());
-        File chosen = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
+        ShellImportSource source = this.currentSource();
+        File chosen;
+        if (source.supportsFolder()) {
+            List<File> chosenFiles = FXChooserHelper.chooseMixed(this.getWindow(), I18nHelper.pleaseSelectFile(),
+                    false, false, List.of(this.fileFilter(source)));
+            chosen = chosenFiles == null || chosenFiles.isEmpty() ? null : chosenFiles.get(0);
+        } else {
+            chosen = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), this.fileFilter(source), this.getWindow());
+        }
         if (chosen != null) {
             this.importFile = chosen;
             this.passphraseField.clear();
@@ -291,7 +298,9 @@ public class ShellDataImportController extends StageController {
             return;
         }
         if (this.importFile.isDirectory()) {
-            MessageBox.warn(I18nHelper.notSupportFolder(), this.getStage());
+            if (!this.currentSource().supportsFolder()) {
+                MessageBox.warn(I18nHelper.notSupportFolder(), this.getStage());
+            }
             return;
         }
         if (!this.currentSource().accept(this.importFile)) {
@@ -311,6 +320,8 @@ public class ShellDataImportController extends StageController {
             case EASYSHELL -> I18nResourceBundle.i18nString("shell.import.tip3");
             case DBX -> ShellI18nHelper.importTipDbx();
             case NAVICAT -> ShellI18nHelper.importTipNavicat();
+            case FINALSHELL -> ShellI18nHelper.importTipFinalShell();
+            case MOBAXTERM -> ShellI18nHelper.importTipMobaXterm();
         });
     }
 
@@ -324,6 +335,8 @@ public class ShellDataImportController extends StageController {
             case EASYSHELL -> FXChooserHelper.jsonExtensionFilter();
             case DBX -> new FileExtensionFilter("DBX", "*.dbx", "*.json");
             case NAVICAT -> new FileExtensionFilter("Navicat NCX", "*.ncx");
+            case FINALSHELL -> new FileExtensionFilter("FinalShell", "*.json");
+            case MOBAXTERM -> new FileExtensionFilter("MobaXterm", "*.ini", "*.mxtsessions", "*.moba");
         };
     }
 

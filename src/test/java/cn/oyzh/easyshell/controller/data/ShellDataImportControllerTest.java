@@ -56,7 +56,7 @@ public class ShellDataImportControllerTest {
                 FXComboBox<ShellImportSource> sourceBox =
                         (FXComboBox<ShellImportSource>) root.lookup("#sourceBox");
                 assertNotNull(sourceBox);
-                assertEquals(3, sourceBox.getItems().size());
+                assertEquals(5, sourceBox.getItems().size());
                 assertEquals(ShellImportSource.EASYSHELL, sourceBox.getSelectedItem());
 
                 FXCheckBox connect = (FXCheckBox) root.lookup("#connect");
@@ -87,6 +87,19 @@ public class ShellDataImportControllerTest {
                 assertEquals(ShellImportSource.NAVICAT, sourceBox.getSelectedItem());
                 assertTrue(key.isSelected());
                 assertFalse(key.isDisabled());
+                assertEquals(ShellI18nHelper.importTipNavicat(), tipText.getText());
+
+                sourceBox.getSelectionModel().select(ShellImportSource.FINALSHELL);
+                assertEquals(ShellImportSource.FINALSHELL, sourceBox.getSelectedItem());
+                assertEquals(ShellI18nHelper.importTipFinalShell(), tipText.getText());
+                assertNotNull(tipText.getText());
+
+                sourceBox.getSelectionModel().select(ShellImportSource.MOBAXTERM);
+                assertEquals(ShellImportSource.MOBAXTERM, sourceBox.getSelectedItem());
+                assertEquals(ShellI18nHelper.importTipMobaXterm(), tipText.getText());
+                assertNotNull(tipText.getText());
+                assertTrue(root.lookup("#passphraseBox").isVisible());
+                assertTrue(root.lookup("#passphraseBox").isManaged());
 
                 sourceBox.getSelectionModel().select(ShellImportSource.EASYSHELL);
                 assertEquals(ShellImportSource.EASYSHELL, sourceBox.getSelectedItem());

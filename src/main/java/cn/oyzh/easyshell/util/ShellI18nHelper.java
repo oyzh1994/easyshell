@@ -10571,6 +10571,20 @@ public class ShellI18nHelper {
     }
 
     /**
+     * FinalShell 导入提示
+     */
+    public static String importTipFinalShell() {
+        return text("shell.import.tipFinalShell");
+    }
+
+    /**
+     * MobaXterm 导入提示
+     */
+    public static String importTipMobaXterm() {
+        return text("shell.import.tipMobaXterm");
+    }
+
+    /**
      * 需要输入解密密钥提示
      */
     public static String importPassphraseRequired() {
