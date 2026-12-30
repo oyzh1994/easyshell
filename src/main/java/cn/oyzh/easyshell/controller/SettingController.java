@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.background.ShellBackgroundImageUtil;
 import cn.oyzh.easyshell.background.ShellBackgroundPathField;
 import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox;
 import cn.oyzh.easyshell.fx.ShellIconColorComboBox;
+import cn.oyzh.easyshell.fx.ShellMemoryModeComboBox;
 import cn.oyzh.easyshell.fx.ShellShortcutKeyMapComboBox;
 import cn.oyzh.easyshell.fx.ShellShortcutKeyTableView;
 import cn.oyzh.easyshell.fx.sync.ShellSyncTypeCombobox;
@@ -651,6 +652,12 @@ public class SettingController extends StageController {
     private ShellGraphicModeComboBox graphicMode;
 
     /**
+     * 内存模式
+     */
+    @FXML
+    private ShellMemoryModeComboBox memoryMode;
+
+    /**
      * 图标颜色模式
      */
     @FXML
@@ -952,6 +959,9 @@ public class SettingController extends StageController {
             // 图形模式
             this.graphicMode.select(this.setting.getGraphicMode());
 
+            // 内存模式
+            this.memoryMode.select(this.setting.getMemoryMode());
+
             // 图标颜色模式
             this.iconColor.select(this.setting.isColorfulIcon() ? 1 : 0);
 
@@ -996,6 +1006,7 @@ public class SettingController extends StageController {
             short fontWeight = this.fontWeight.getWeight();
             Byte editorFontSize = this.editorFontSize.byteValue();
             int graphicMode = this.graphicMode.getSelectedIndex();
+            int memoryMode = this.memoryMode.getSelectedIndex();
             byte iconColorMode = (byte) Math.max(this.iconColor.getSelectedIndex(), 0);
             short editorFontWeight = this.editorFontWeight.getWeight();
             String editorFontFamily = this.editorFontFamily.getText();
@@ -1009,6 +1020,8 @@ public class SettingController extends StageController {
 
             // 图形模式
             this.setting.setGraphicMode(graphicMode);
+            // 内存模式
+            this.setting.setMemoryMode(memoryMode);
             // 图标颜色模式
             this.setting.setIconColorMode(iconColorMode);
             // 终端设置
@@ -1153,6 +1166,10 @@ public class SettingController extends StageController {
         }
         int graphicMode = this.graphicMode.getSelectedIndex();
         if (!Objects.equals(this.setting.getGraphicMode(), graphicMode)) {
+            return I18nHelper.restartTip1();
+        }
+        int memoryMode = this.memoryMode.getSelectedIndex();
+        if (!Objects.equals(this.setting.getMemoryMode(), memoryMode)) {
             return I18nHelper.restartTip1();
         }
         int layout = this.homeLayoutFull.isSelected() ? 2 : 1;

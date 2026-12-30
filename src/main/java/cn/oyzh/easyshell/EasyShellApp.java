@@ -19,30 +19,31 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.store.ShellStoreUtil;
 import cn.oyzh.easyshell.tabs.message.ShellMessageTabController;
+import cn.oyzh.easyshell.util.ShellMemoryUtil;
 import cn.oyzh.easyshell.util.ShellVersionChecker;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.access.ShellAccessColumnUtil;
-import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
-import cn.oyzh.easyshell.util.firebird.ShellFirebirdColumnUtil;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
-import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
 import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseColumnUtil;
+import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
+import cn.oyzh.easyshell.util.duckdb.ShellDuckdbColumnUtil;
+import cn.oyzh.easyshell.util.firebird.ShellFirebirdColumnUtil;
+import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.jdbc.ShellJdbcColumnUtil;
+import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
-import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
-import cn.oyzh.easyshell.util.greatsql.ShellGreatsqlColumnUtil;
-import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
-import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
+import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
+import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.polardbx.ShellPolardbxColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
-import cn.oyzh.easyshell.util.opengauss.ShellOpenGaussColumnUtil;
-import cn.oyzh.easyshell.util.kingbase.ShellKingbaseColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
+import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
 import cn.oyzh.easyshell.x11.ShellX11Manager;
 import cn.oyzh.event.EventFactory;
 import cn.oyzh.event.EventFormatter;
@@ -293,8 +294,6 @@ public class EasyShellApp extends FXApplication implements EventListener {
         if (SystemUtil.isProd()) {
             // 开启定期gc
             SystemUtil.gcInterval(60_000);
-            // 开启定期工作集换页：首次延迟跳过启动峰值，之后用部分 CPU 与磁盘页文件换取驻留内存下降
-            SystemUtil.trimWorkingSetInterval(5_000, 10_000);
             // 禁用对象观察
             ObjectWatcherManager.disable();
             //                // 打印元数据
@@ -302,14 +301,16 @@ public class EasyShellApp extends FXApplication implements EventListener {
         } else {
             // 开启定期gc
             SystemUtil.gcInterval(15_000);
-            // 开启定期工作集换页：首次延迟跳过启动峰值，之后用部分 CPU 与磁盘页文件换取驻留内存下降
-            SystemUtil.trimWorkingSetInterval(5_000, 10_000);
             //                // 打印元数据
             //                DBUtil.ENABLE_PRINT_METADATA = true;
             // 启用对象观察
             // ObjectWatcherManager.enable();
             ObjectWatcherManager.disable();
         }
+        // 配置对象
+        ShellSetting setting = ShellSettingStore.SETTING;
+        // 按内存模式应用定期页卸载：标准不启用，压缩加交换与压缩分别走对应策略，重启后生效
+        ShellMemoryUtil.applyOnStartup(setting.getMemoryMode(), 5000, 15000);
         // 初始gc，尽快降低内存占用
         ThreadUtil.startVirtual(() -> {
             int count = 3;

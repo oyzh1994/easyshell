@@ -10501,4 +10501,58 @@ public class ShellI18nHelper {
     public static String functionParamRequired(String name) {
         return text("shell.function.paramRequired", name);
     }
+
+    /**
+     * 获取内存模式标准选项文案
+     *
+     * @return 标准选项文案
+     */
+    public static String memoryModeStandard() {
+        return text("shell.memoryMode.standard");
+    }
+
+    /**
+     * 获取内存模式压缩加交换选项文案
+     *
+     * @return 压缩加交换选项文案
+     */
+    public static String memoryModeCompressionSwap() {
+        return text("shell.memoryMode.compressionSwap");
+    }
+
+    /**
+     * 获取内存模式压缩选项文案
+     *
+     * @return 压缩选项文案
+     */
+    public static String memoryModeCompression() {
+        return text("shell.memoryMode.compression");
+    }
+
+    /**
+     * 获取标准内存模式 Tooltip 说明
+     *
+     * @return 标准模式说明
+     */
+    public static String memoryModeStandardTip() {
+        return text("shell.memoryMode.standardTip");
+    }
+
+    /**
+     * 获取压缩加交换内存模式 Tooltip 说明
+     *
+     * @return 压缩加交换模式说明
+     */
+    public static String memoryModeCompressionSwapTip() {
+        return text("shell.memoryMode.compressionSwapTip");
+    }
+
+    /**
+     * 获取压缩内存模式 Tooltip 说明
+     *
+     * @return 压缩模式说明
+     */
+    public static String memoryModeCompressionTip() {
+        return text("shell.memoryMode.compressionTip");
+    }
 }

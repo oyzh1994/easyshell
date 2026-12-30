@@ -1338,6 +1338,7 @@ public class ShellLLMTools implements LLMTools {
             this.append(result, "mongoRecordPageLimit", setting.getMongoRecordPageLimit());
             this.append(result, "shortcutKeyEnabled", ShellShortcutStore.SHORTCUT.isEnabled());
             this.append(result, "graphicMode", setting.getGraphicMode());
+            this.append(result, "memoryMode", setting.getMemoryMode());
             this.append(result, "x11Port", setting.getX11Port());
             this.append(result, "x11Glx", setting.isX11Glx());
             this.append(result, "x11Local", setting.isX11Local());

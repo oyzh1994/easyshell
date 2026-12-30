@@ -3,6 +3,7 @@
 <?import cn.oyzh.easyshell.background.ShellBackgroundPathField?>
 <?import cn.oyzh.easyshell.fx.ShellGraphicModeComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellIconColorComboBox?>
+<?import cn.oyzh.easyshell.fx.ShellMemoryModeComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellShortcutKeyMapComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellShortcutKeyTableView?>
 <?import cn.oyzh.easyshell.fx.sync.ShellSyncTypeCombobox?>
@@ -110,6 +111,16 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </ShellGraphicModeComboBox>
+                    <InfoLabel text="%shell.memoryMode">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ShellMemoryModeComboBox initIndex="0" prefHeight="30" fx:id="memoryMode" flexWidth="100% - 140">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ShellMemoryModeComboBox>
                     <InfoLabel text="%shell.iconColor">
                         <VBox.margin>
                             <Insets left="30" top="10"/>

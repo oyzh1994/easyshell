@@ -444,6 +444,15 @@ public class ShellSetting extends AppSetting {
     private Integer graphicMode;
 
     /**
+     * 内存模式
+     * 0 标准，1 压缩（尽量不走交换）
+     * 2 压缩加交换
+     * null 默认标准模式
+     */
+    @Column
+    private Integer memoryMode;
+
+    /**
      * x11，glx模式
      */
     @Column
@@ -944,6 +953,7 @@ public class ShellSetting extends AppSetting {
             //            this.efficiencyMode = setting.efficiencyMode;
             this.layout = setting.layout;
             this.graphicMode = setting.graphicMode;
+            this.memoryMode = setting.memoryMode;
             this.showTabIndex = setting.showTabIndex;
             this.showColumnType = setting.showColumnType;
             this.showColumnComment = setting.showColumnComment;
@@ -2142,6 +2152,24 @@ public class ShellSetting extends AppSetting {
      */
     public void setGraphicMode(int graphicMode) {
         this.graphicMode = graphicMode;
+    }
+
+    /**
+     * 获取内存模式（0 标准，1 压缩，2 压缩加交换；null 默认 0）
+     *
+     * @return 内存模式
+     */
+    public int getMemoryMode() {
+        return memoryMode != null && memoryMode >= 0 && memoryMode <= 2 ? memoryMode : 0;
+    }
+
+    /**
+     * 设置内存模式（0 标准，1 压缩，2 压缩加交换）
+     *
+     * @param memoryMode 内存模式
+     */
+    public void setMemoryMode(int memoryMode) {
+        this.memoryMode = memoryMode >= 0 && memoryMode <= 2 ? memoryMode : 0;
     }
 
     /**
