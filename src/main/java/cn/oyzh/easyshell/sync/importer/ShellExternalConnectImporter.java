@@ -561,10 +561,12 @@ public class ShellExternalConnectImporter {
     private static XmlNode parseXml(String xml) throws ShellConfigImportException {
         XMLStreamReader reader = null;
         try {
+            // 兼容部分 Navicat 导出文件首行非标准声明（如 < version="1.0" encoding="UTF-8"/>）
+            String normalizedXml = xml.replaceFirst("^\\s*<(?:\\?xml|\\s+version\\b)[^>]*>", "");
             XMLInputFactory factory = XMLInputFactory.newDefaultFactory();
             factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
             factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
-            reader = factory.createXMLStreamReader(new StringReader(xml));
+            reader = factory.createXMLStreamReader(new StringReader(normalizedXml));
             XmlNode root = null;
             Deque<XmlNode> stack = new ArrayDeque<>();
             while (reader.hasNext()) {
@@ -723,8 +725,11 @@ public class ShellExternalConnectImporter {
             connect.setHost(ShellExternalTypeMapper.hostWithPort(
                     StringUtil.isBlank(hostAttr) ? "127.0.0.1" : hostAttr, port));
             String sid = getAny(values, "sid");
-            if (ShellPrototype.ORACLE.equals(spec.prototype()) && StringUtil.isNotBlank(sid)) {
-                connect.setDatabase("sid:" + sid);
+            String oraServiceNameType = getAny(values, "oraServiceNameType", "serviceNameType");
+            if (ShellPrototype.ORACLE.equals(spec.prototype()) && (StringUtil.isNotBlank(sid)
+                    || "sid".equalsIgnoreCase(oraServiceNameType) && StringUtil.isNotBlank(database))) {
+                String sidValue = StringUtil.isNotBlank(sid) ? sid : database;
+                connect.setDatabase(sidValue.toLowerCase(Locale.ROOT).startsWith("sid:") ? sidValue : "sid:" + sidValue);
             } else {
                 connect.setDatabase(database);
             }

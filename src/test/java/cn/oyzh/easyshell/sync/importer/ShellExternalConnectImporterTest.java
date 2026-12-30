@@ -324,6 +324,29 @@ public class ShellExternalConnectImporterTest {
         assertEquals(ShellConfigImportException.Reason.INVALID_FORMAT, brokenXml.getReason());
     }
 
+    @Test
+    public void parsesNavicat15MalformedDeclarationHeaderAndSelfClosingTags() throws Exception {
+        String ncx = "< version=\"1.0\" encoding=\"UTF-8\"/>\n<Connections Ver=\"1.4\">\n"
+                + "<Connection ConnectionName=\"2.19_dev\" ConnType=\"MYSQL\" Host=\"192.168.2.19\" Port=\"23306\" "
+                + "Database=\"\" UserName=\"asr_dev\" Password=\"06F0BF4CFC4F439CA3EA02C9E33B465E\" SavePassword=\"true\" SSL=\"false\"/>\n"
+                + "<Connection ConnectionName=\"本地 _oracle11g_11521\" ConnType=\"ORACLE\" OraConnType=\"BASIC\" "
+                + "Host=\"127.0.0.1\" Port=\"11521\" Database=\"helowin\" OraServiceNameType=\"SID\" "
+                + "UserName=\"system\" Password=\"CAC84CA85D78D274EE961F0D3B361892\"/>\n"
+                + "<Connection ConnectionName=\"本地_postgres_15432\" ConnType=\"POSTGRESQL\" Host=\"localhost\" "
+                + "Port=\"15432\" Database=\"postgres\" OraServiceNameType=\"SERVICE_NAME\" UserName=\"postgres\"/>\n"
+                + "</Connections>\n";
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(ncx, ShellImportSource.NAVICAT, null);
+        assertEquals(3, result.getConnects().size());
+        assertEquals(0, result.getSkippedCount());
+        ShellConnect mysql = findByName(result.getConnects(), "2.19_dev");
+        assertEquals("192.168.2.19:23306", mysql.getHost());
+        assertEquals("asr123456", mysql.getPassword());
+        ShellConnect oracle = findByName(result.getConnects(), "本地 _oracle11g_11521");
+        assertEquals("sid:helowin", oracle.getDatabase());
+        assertEquals("system", oracle.getPassword());
+        assertEquals("postgres", findByName(result.getConnects(), "本地_postgres_15432").getDatabase());
+    }
+
     private static String encryptBlowfish11(String plain) throws Exception {
         byte[] sha1 = MessageDigest.getInstance("SHA-1")
                 .digest("3DC5CA39".getBytes(StandardCharsets.US_ASCII));
