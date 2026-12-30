@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.routine;
 
+import cn.oyzh.easyshell.iris.generator.function.IrisFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.iris.generator.function.IrisFunctionCreateSqlGenerator;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.firebird.generator.function.FirebirdFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.function.FirebirdFunctionCreateSqlGenerator;
@@ -104,6 +106,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         RETURN 0;
                     END
                     """;
+            case IRIS -> "BEGIN\n\tSELECT 0 INTO :r;\n\tRETURN :r;\nEND\n";
             case H2 -> """
                     int evaluate(int value) {
                         return value;
@@ -248,7 +251,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                 && dialect != DBDialect.MARIADB
                 && dialect != DBDialect.POLARDBX
                 && dialect != DBDialect.DOLT
-                && dialect != DBDialect.FIREBIRD) {
+                && dialect != DBDialect.FIREBIRD
+                && dialect != DBDialect.IRIS) {
             return null;
         }
         DBRoutineParam returnParam = function == null ? null : function.getReturnParam();
@@ -332,6 +336,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case DB2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, Db2FunctionCreateSqlGenerator.class);
             case DAMENG -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, DamengFunctionCreateSqlGenerator.class);
             case FIREBIRD -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, FirebirdFunctionCreateSqlGenerator.class);
+            case IRIS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, IrisFunctionCreateSqlGenerator.class);
             case H2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, H2FunctionCreateSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
@@ -360,6 +365,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case DB2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, Db2FunctionAlertSqlGenerator.class);
             case DAMENG -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, DamengFunctionAlertSqlGenerator.class);
             case FIREBIRD -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, FirebirdFunctionAlertSqlGenerator.class);
+            case IRIS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, IrisFunctionAlertSqlGenerator.class);
             case H2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, H2FunctionAlertSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());

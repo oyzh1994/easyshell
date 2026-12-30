@@ -1,6 +1,6 @@
 # EasyShell 代码审查与遗留 TODO 整改清单
 
-> 更新时间：2026-12-29
+> 更新时间：2026-12-30
 > 范围：`easyshell`、`base`、`fx-base` 三仓库中 `cn.oyzh` 开头或所属的 `cn.oyzh.*` 活动源码、测试与 i18n 资源。
 > 约定：`[x]` 表示已完成并验证，`[ ]` 表示待处理。
 
@@ -143,3 +143,12 @@
 - [x] 转储/运行 SQL 真库闭环通过：表建表语句与注释/索引拆分执行、父表拓扑排序、触发器完整 DDL、转储重跑零异常。
 - [x] 后续真库问题修复并回归：Firebird 单作用域菜单/查询保存、例程模板与参数模式、索引定义回查与克隆、时区/布尔字面量转储、运行 SQL 容错续跑、域/视图/序列/例程元数据、全对象数据传输（含触发器完整元数据、PSQL 整体执行、identity 生成器重置）。
 - [x] `docker/firebird` 交付 Dockerfile/docker-compose/create-database.sql/init.sql/docker.txt/README；新增 Firebird 真库、初始化脚本、全量数据传输与架构回归测试共 5 个测试类，定向测试通过；提交前审查完成。
+
+### 2.12 InterSystems IRIS 专用协议接入验证（2026-12-30）
+
+- [x] IRIS 走独立专用协议：`ShellPrototype.IRIS`（值 `"Iris"`）、`DBDialect.IRIS`、`base-common` `IrisSqlDialect` 词法/方言与 fx-db `DBDialect.IRIS` 各组件映射、`cn.oyzh.easyshell.iris` 全套专用包（`ShellIrisClient`/`ShellIrisConnManager`/对象/记录/查询/补全/数据导入导出/转储/传输/树/Tab/统一设计页/终端/LLM 工具与 `iris_tool.txt`），`iris-jdbc` 驱动 `3.11.1` 独立声明且不进通用 JDBC 模板；图标 `IrisSVGGlyph`（纯 `<path>` `iris.svg`）。三仓改动全部保持未 commit / 未 push。
+- [x] 真库能力边界与引擎坑修复：`Connection.setSchema` 为 no-op 且 `SET OPTION DEFAULT_SCHEMA` 污染计划缓存，改用 `ShellIrisSqlScopeUtil` 词法补 `"schema".` 限定并同步覆盖 `ShellIrisClient` 执行路径、终端与 LLM `execSqlRawInScope`；补 `LLMDBToolsUtil` 对 `ShellIrisExecuteResult` 的结果格式化分支（此前漏判返回 `"OK"`）；IRIS 不支持例程 `SQL SECURITY` 且表注释/高级页签无实义，`ShellDBTreeItem` 隐藏无效高级页签；修复 `DROP TRIGGER` 前缀 schema 重叠误删；NUMERIC/DECIMAL 精度上限按 16 收窄。
+- [x] Docker 环境交付：`docker/iris/`（README.md、docker.txt、init.sql），容器 `easyshell-iris`（镜像 `easyshell/iris-local:2025.3`，`11972:1972` / `15273:52773`，`_SYSTEM / Iris#Pass2026`，命名空间 `USER`，默认 schema `SQLUser`）；`init.sql` 26 批次在真容器连续执行两遍全 OK，触发器/函数/过程行为验证通过，验证后已清理（`LEFTOVER_COUNT=0`）。
+- [x] 真库与 GUI 测试：IRIS 专属 9 个测试类 55 项全部 PASS（Client 11、DataWorkflow 10、GUI `IrisDesignAndUiIntegrationTest` 10、LLM 5、生命周期安全 4、参数收窄 5、补全刷新 3、终端 3、架构 4），加补全架构守卫 5 项共 60 项 PASS；数据 QA 四车道（极端 11/0/0、导入导出 23/0/2、传输 14/0/0、清空截断 7/0/0，2 SKIP 为 CSV/Excel 全局格式限制）通过；`JdbcProtocolMatrixTest#irisProtocol` 8 PASS/0 FAIL/1 SKIP（`jdbc-isolation-two-connections` 因 IRIS 默认 `READ UNCOMMITTED` 显式 SKIP）；7 个静态方言矩阵与 109 项共享守卫批次（i18n 12、驱动 19、共享表/例程设计 UI 12+14 等）全部通过。
+- [x] 顺带修复的共享测试框架问题：`JdbcProtocolMatrixTest` 的 `jdbc-isolation-two-connections` 将隔离能力 SKIP 检查移到建表之前（修复建表后 SKIP 绕过 finally 的泄漏），`dropTable` 补提交；`ScenarioAssert.runChecked` 修复 `checkThrows` 内已记显式 SKIP 又被补记 PASS 覆盖的问题（`CoverageMatrix` 增加 `cellCount`/`statusAt`）；`IrisParamNarrowingIntegrationTest` 改用抛错的 `executeSqlList` 清理 schema 并按先长后短顺序删除避免前缀重叠；`QueryIndexScopeTest` 查询目标索引计数 20 同步更新为 21。
+- [x] 提交前质量门禁：三仓 `git diff --check` 退出码 0、105 个未跟踪新文件行尾空格/CRLF 扫描为 0、154 个改动 Java 文件统一 LF 与单空行且无 `var`/内联 `cn.oyzh.` 全限定名/`@Override` 重复 Javadoc、生产 IRIS 代码 0 `System.out`/`printStackTrace`/硬编码中文；`mvn -o -q -DskipTests test-compile` 通过；最终容器测试 schema 残留 `LEFTOVER_COUNT=0`。详细记录见 `docs/regression-runbook.md` 与 `skills/database-integration-testing` IRIS 专节。

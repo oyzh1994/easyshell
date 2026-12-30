@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.view.FirebirdViewAlertSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.view.FirebirdViewCreateSqlGenerator;
+import cn.oyzh.easyshell.iris.generator.view.IrisViewAlertSqlGenerator;
+import cn.oyzh.easyshell.iris.generator.view.IrisViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewAlertSqlGenerator;
@@ -41,6 +43,7 @@ import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryEditor;
+import cn.oyzh.easyshell.query.iris.ShellIrisQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
 import cn.oyzh.easyshell.query.clickhouse.ShellClickhouseQueryEditor;
@@ -204,6 +207,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case DB2 -> new ShellDb2QueryEditor();
             case DAMENG -> new ShellDamengQueryEditor();
             case FIREBIRD -> new ShellFirebirdQueryEditor();
+            case IRIS -> new ShellIrisQueryEditor();
             case H2 -> new ShellH2QueryEditor();
             case SQLITE -> new ShellSqliteQueryEditor();
             case ACCESS -> new ShellAccessQueryEditor();
@@ -244,7 +248,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE -> false;
+case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS -> false;
             default -> true;
         };
     }
@@ -296,6 +300,7 @@ case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARD
             case DB2 -> DBViewCreateSqlGenerator.generateSqlSingle(param, Db2ViewCreateSqlGenerator.class);
             case DAMENG -> DBViewCreateSqlGenerator.generateSqlSingle(param, DamengViewCreateSqlGenerator.class);
             case FIREBIRD -> DBViewCreateSqlGenerator.generateSqlSingle(param, FirebirdViewCreateSqlGenerator.class);
+            case IRIS -> DBViewCreateSqlGenerator.generateSqlSingle(param, IrisViewCreateSqlGenerator.class);
             // 旧实现走严格生成入口，空定义预览会抛 IllegalArgumentException，原文注释保留待清理
             // case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewCreateSqlGenerator.createViewPreview(param);
@@ -330,6 +335,7 @@ case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARD
             case DB2 -> DBViewAlertSqlGenerator.generateSqlSingle(param, Db2ViewAlertSqlGenerator.class);
             case DAMENG -> DBViewAlertSqlGenerator.generateSqlSingle(param, DamengViewAlertSqlGenerator.class);
             case FIREBIRD -> DBViewAlertSqlGenerator.generateSqlSingle(param, FirebirdViewAlertSqlGenerator.class);
+            case IRIS -> DBViewAlertSqlGenerator.generateSqlSingle(param, IrisViewAlertSqlGenerator.class);
             // 旧实现走严格生成入口，空定义预览会抛 IllegalArgumentException，原文注释保留待清理
             // case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewAlertSqlGenerator.alertViewPreview(param);

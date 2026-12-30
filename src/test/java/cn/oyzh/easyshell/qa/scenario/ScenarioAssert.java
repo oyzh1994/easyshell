@@ -63,9 +63,19 @@ public final class ScenarioAssert {
 
     private static void runChecked(String driverId, CoverageMatrix matrix,
                                    String scenario, String step, ThrowingRunnable check) {
+        int beforeIndex = matrix.cellCount();
         try {
             check.run();
-            matrix.record(scenario, driverId, CoverageMatrix.Status.PASS, step);
+            boolean skippedInRun = false;
+            for (int i = beforeIndex; i < matrix.cellCount(); i++) {
+                if (matrix.statusAt(i) == CoverageMatrix.Status.SKIP) {
+                    skippedInRun = true;
+                    break;
+                }
+            }
+            if (!skippedInRun) {
+                matrix.record(scenario, driverId, CoverageMatrix.Status.PASS, step);
+            }
         } catch (AssertionError ex) {
             matrix.record(scenario, driverId, CoverageMatrix.Status.FAIL,
                     step + " -> " + ex.getMessage());

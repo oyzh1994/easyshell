@@ -1,5 +1,13 @@
 package cn.oyzh.easyshell.trees.db;
 
+import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.iris.object.IrisRoutineParam;
+import cn.oyzh.easyshell.iris.object.IrisTable;
+import cn.oyzh.easyshell.iris.object.IrisColumn;
+import cn.oyzh.easyshell.iris.object.IrisIndex;
+import cn.oyzh.easyshell.iris.object.IrisForeignKey;
+import cn.oyzh.easyshell.iris.object.IrisTrigger;
+import cn.oyzh.easyshell.iris.object.IrisCheck;
 import cn.oyzh.easyshell.access.object.AccessCheck;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseCheck;
@@ -719,6 +727,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2RoutineParam();
             case DAMENG -> new DamengRoutineParam();
             case FIREBIRD -> new FirebirdRoutineParam();
+            case IRIS -> new IrisRoutineParam();
             default -> throw new UnsupportedOperationException("Routine param not supported by " + this.getDialect());
         };
     }
@@ -746,6 +755,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         } else if (param instanceof PolardbxRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellPolardbxClient) this.client());
+        } else if (param instanceof IrisRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellIrisClient) this.client());
         } else if (param instanceof SqlServerRoutineParam p) {
             p.setFunctionParam(functionParam);
             p.setDbClient((ShellSqlServerClient) this.client());
@@ -821,6 +833,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> "/tabs/db2/function/shellDb2FunctionAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/function/shellDamengFunctionAdvanced.fxml";
             case FIREBIRD -> "/tabs/firebird/function/shellFirebirdFunctionAdvanced.fxml";
+            // IRIS SQL 例程不支持 SQL SECURITY 等高级属性，隐藏空高级页签
+            // case IRIS -> "/tabs/iris/function/shellIrisFunctionAdvanced.fxml";
+            case IRIS -> null;
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
@@ -844,6 +859,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> "/tabs/db2/procedure/shellDb2ProcedureAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/procedure/shellDamengProcedureAdvanced.fxml";
             case FIREBIRD -> "/tabs/firebird/procedure/shellFirebirdProcedureAdvanced.fxml";
+            // IRIS SQL 例程不支持 SQL SECURITY 等高级属性，隐藏空高级页签
+            // case IRIS -> "/tabs/iris/procedure/shellIrisProcedureAdvanced.fxml";
+            case IRIS -> null;
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
@@ -1113,6 +1131,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> "/tabs/db2/table/shellDb2TableOptions.fxml";
             case DAMENG -> "/tabs/dameng/table/shellDamengTableOptions.fxml";
             case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableOptions.fxml";
+            case IRIS -> "/tabs/iris/table/shellIrisTableOptions.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
@@ -1140,6 +1159,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> "/tabs/db2/table/shellDb2TableColumnExtra.fxml";
             case DAMENG -> "/tabs/dameng/table/shellDamengTableColumnExtra.fxml";
             case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableColumnExtra.fxml";
+            case IRIS -> "/tabs/iris/table/shellIrisTableColumnExtra.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
@@ -1167,6 +1187,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2Table();
             case DAMENG -> new DamengTable();
             case FIREBIRD -> new FirebirdTable();
+            case IRIS -> new IrisTable();
             case H2 -> new H2Table();
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
@@ -1194,6 +1215,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2Column();
             case DAMENG -> new DamengColumn();
             case FIREBIRD -> new FirebirdColumn();
+            case IRIS -> new IrisColumn();
             case H2 -> new H2Column();
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
@@ -1221,6 +1243,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2Index();
             case DAMENG -> new DamengIndex();
             case FIREBIRD -> new FirebirdIndex();
+            case IRIS -> new IrisIndex();
             case H2 -> new H2Index();
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
@@ -1248,6 +1271,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2ForeignKey();
             case DAMENG -> new DamengForeignKey();
             case FIREBIRD -> new FirebirdForeignKey();
+            case IRIS -> new IrisForeignKey();
             case H2 -> new H2ForeignKey();
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
@@ -1275,6 +1299,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2Trigger();
             case DAMENG -> new DamengTrigger();
             case FIREBIRD -> new FirebirdTrigger();
+            case IRIS -> new IrisTrigger();
             case H2 -> new H2Trigger();
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
@@ -1302,6 +1327,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DB2 -> new Db2Check();
             case DAMENG -> new DamengCheck();
             case FIREBIRD -> new FirebirdCheck();
+            case IRIS -> new IrisCheck();
             case H2 -> new H2Check();
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();
@@ -1387,6 +1413,17 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 OracleForeignKey item = (OracleForeignKey) foreignKey;
                 item.setColumnList(columns);
                 item.setDbClient((ShellOracleClient) this.client());
+            }
+            case IRIS -> {
+                IrisForeignKey item = (IrisForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((ShellIrisClient) this.client());
+                String schema = this.schema();
+                if (StringUtil.isNotBlank(schema) && StringUtil.isBlank(item.explicitReferencedSchema())) {
+                    item.setDbName(this.dbName());
+                    item.setSchema(schema);
+                    item.setReferencedDatabase(schema);
+                }
             }
             case SQLSERVER -> {
                 SqlServerForeignKey item = (SqlServerForeignKey) foreignKey;

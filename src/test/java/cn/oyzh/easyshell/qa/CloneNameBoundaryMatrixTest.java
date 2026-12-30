@@ -43,7 +43,7 @@ public class CloneNameBoundaryMatrixTest {
                 Map.entry(DBDialect.MYSQL, 64), Map.entry(DBDialect.MARIADB, 64),
                 Map.entry(DBDialect.TIDB, 64), Map.entry(DBDialect.GREATSQL, 64), Map.entry(DBDialect.DOLT, 64),
                 Map.entry(DBDialect.SQLSERVER, 128), Map.entry(DBDialect.DB2, 128),
-                Map.entry(DBDialect.DAMENG, 128), Map.entry(DBDialect.H2, 255),
+                Map.entry(DBDialect.DAMENG, 128), Map.entry(DBDialect.IRIS, 128), Map.entry(DBDialect.H2, 255),
                 Map.entry(DBDialect.SQLITE, 255));
         for (Map.Entry<DBDialect, Integer> entry : limits.entrySet()) {
             DBDialect dialect = entry.getKey();

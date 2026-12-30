@@ -47,6 +47,7 @@ public class DatabaseSchemaDialogMatrixTest {
             "cn.oyzh.easyshell.greatsql.ShellGreatsqlClient",
             "cn.oyzh.easyshell.tidb.ShellTidbClient",
             "cn.oyzh.easyshell.dolt.ShellDoltClient",
+            "cn.oyzh.easyshell.iris.ShellIrisClient",
             "cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient",
             "cn.oyzh.easyshell.polardbx.ShellPolardbxClient",
             "cn.oyzh.easyshell.postgresql.ShellPostgresqlClient",
@@ -161,9 +162,10 @@ public class DatabaseSchemaDialogMatrixTest {
             boolean dameng = "Dameng".equals(dialect);
             boolean h2 = "H2".equals(dialect);
             boolean duckdb = "Duckdb".equals(dialect);
+            boolean iris = "Iris".equals(dialect);
 
-            boolean database = mysqlFamily || pgFamily || sqlserver || db2;
-            boolean schema = pgFamily || sqlserver || db2 || oracle || dameng || h2 || duckdb;
+            boolean database = mysqlFamily || pgFamily || sqlserver || db2 || iris;
+            boolean schema = pgFamily || sqlserver || db2 || oracle || dameng || h2 || duckdb || iris;
             if (database) {
                 assertNotNull(dialect + " 应提供 newDatabase()", client.newDatabase());
             } else {
@@ -175,8 +177,8 @@ public class DatabaseSchemaDialogMatrixTest {
                 assertNull(dialect + " 不应提供 newSchema()", client.newSchema());
             }
             assertTrue(dialect + " 至少支持数据库或模式", database || schema);
-            assertTrue(dialect + " > 0 个数据库能力", !database || hasDatabaseCapability(client));
-            assertTrue(dialect + " 模式能力与页面一致", !schema || dameng || sqlserver || hasSchemaCapability(client));
+            assertTrue(dialect + " > 0 个数据库能力", !database || iris || hasDatabaseCapability(client));
+            assertTrue(dialect + " 模式能力与页面一致", !schema || dameng || sqlserver || iris || hasSchemaCapability(client));
 
             assertTrue(dialect + " supportDatabaseCharset", client.supportDatabaseCharset() == mysqlFamily);
             assertTrue(dialect + " supportDatabaseCollation", client.supportDatabaseCollation() == (mysqlFamily || sqlserver));

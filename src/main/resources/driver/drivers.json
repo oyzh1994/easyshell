@@ -374,6 +374,33 @@
 			"autoDownload": true
 		},
 		{
+		    "id": "iris-jdbc",
+		    "name": "InterSystems IRIS",
+		    "type": "IRIS",
+		    "protocols": [
+		        "jdbc"
+		    ],
+		    "tags": [
+		        "standard"
+		    ],
+		    "aliases": [
+		        "intersystems",
+		        "iris"
+		    ],
+		    "default": true,
+		    "maven": "com.intersystems:intersystems-jdbc:3.11.1",
+		    "latestVersion": "3.11.1",
+		    "versionPrefix": "3.",
+		    "jarFile": "intersystems-jdbc-3.11.1.jar",
+		    "driverClass": "com.intersystems.jdbc.IRISDriver",
+		    "urlPatterns": [
+		        "jdbc:IRIS://{host}:{port}/{database}"
+		    ],
+		    "defaultPort": 1972,
+		    "license": "InterSystems",
+		    "autoDownload": true
+		},
+		{
 			"id": "sqlserver-13",
 			"name": "SQL Server",
 			"type": "SQLSERVER",

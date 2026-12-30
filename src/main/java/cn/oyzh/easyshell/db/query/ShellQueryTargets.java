@@ -1,5 +1,13 @@
 package cn.oyzh.easyshell.db.query;
 
+import cn.oyzh.easyshell.iris.object.IrisColumn;
+import cn.oyzh.easyshell.iris.object.IrisRecord;
+import cn.oyzh.easyshell.iris.object.IrisRecordPrimaryKey;
+import cn.oyzh.easyshell.query.iris.ShellIrisQueryEditor;
+import cn.oyzh.easyshell.query.iris.ShellIrisQueryUtil;
+import cn.oyzh.easyshell.trees.iris.schema.ShellIrisSchemaTreeItem;
+import cn.oyzh.easyshell.util.iris.ShellIrisViewFactory;
+import cn.oyzh.easyshell.db.data.adapter.IrisDataAdapter;
 import cn.oyzh.easyshell.trees.jdbc.ShellJdbcScopeTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
@@ -970,6 +978,103 @@ public final class ShellQueryTargets {
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
                         ShellSqlServerViewFactory.exportData(item.client(), SqlServerDataAdapter.scopeName(item.dbName(), result.schema()), null, 1, exportTable);
+                    });
+        }
+        if (source instanceof ShellIrisSchemaTreeItem item) {
+            return builder(item, DBDialect.IRIS, item.connectName(), item.schema())
+                    .editor(ShellIrisQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    // 补全索引按「库+模式」加载，编辑器的补全作用域必须与之相同
+                    .indexScope(IrisDataAdapter.scopeName(item.dbName(), item.schema()))
+                    .indexReady(indexReady(() -> ShellIrisQueryUtil.index(item.connect().getId()),
+                            IrisDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .index(() -> ShellIrisQueryUtil.useScope(item.client(),
+                            IrisDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .refreshIndex(() -> ShellIrisQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(item.schema());
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.getQueryTypeChild().addQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        IrisRecord r = (IrisRecord) record;
+                        IrisRecordPrimaryKey key = (IrisRecordPrimaryKey) familyKey(result, r);
+                        DBRecordInsertParam<IrisRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), result.schema());
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<IrisColumn, IrisRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        IrisRecord r = (IrisRecord) record;
+                        IrisRecordPrimaryKey key = (IrisRecordPrimaryKey) familyKey(result, r);
+                        DBRecordUpdateParam<IrisRecordPrimaryKey> param = new DBRecordUpdateParam<>(item.dbName(), result.schema());
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<IrisColumn, IrisRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.dbName());
+                            selectParam.setSchema(result.schema());
+                            selectParam.setTableName(result.tableName());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        IrisRecord r = (IrisRecord) record;
+                        IrisRecordPrimaryKey key = (IrisRecordPrimaryKey) familyKey(result, r);
+                        DBRecordDeleteParam<IrisRecordPrimaryKey> param = new DBRecordDeleteParam<>(item.dbName(), result.schema());
+                        param.setDbName(item.dbName());
+                        param.setSchema(result.schema());
+                        param.setTableName(result.tableName());
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellIrisViewFactory.exportData(item.client(), IrisDataAdapter.scopeName(item.dbName(), result.schema()), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellMysqlDatabaseTreeItem item) {
@@ -2278,6 +2383,10 @@ public final class ShellQueryTargets {
      * @return 主键对象
      */
     private static Object familyKey(DBQueryResult result, FirebirdRecord record) {
+        return sequenceKey(result, record, record.getColumns());
+    }
+
+    private static Object familyKey(DBQueryResult result, IrisRecord record) {
         return sequenceKey(result, record, record.getColumns());
     }
     private static Object familyKey(DBQueryResult result, DamengRecord record) {

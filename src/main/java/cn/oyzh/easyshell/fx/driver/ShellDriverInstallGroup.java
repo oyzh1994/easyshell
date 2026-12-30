@@ -79,6 +79,7 @@ public final class ShellDriverInstallGroup {
             Map.entry("DB2", "IBM Db2"),
             Map.entry("DM", "DM"),
             Map.entry("FIREBIRD", "Firebird"),
+            Map.entry("IRIS", "InterSystems IRIS"),
             Map.entry("KINGBASE", "KingbaseES"),
             Map.entry("OPENGAUSS", "openGauss"),
             Map.entry("CLICKHOUSE", "ClickHouse"),

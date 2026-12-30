@@ -73,6 +73,7 @@ public class IndexMethodUniqueMatrixTest {
         UNIQUE_METHOD.put(DBDialect.MARIADB, m("BTREE", true, "HASH", true));
         UNIQUE_METHOD.put(DBDialect.TIDB, m("BTREE", true, "HASH", true));
         UNIQUE_METHOD.put(DBDialect.DOLT, m("BTREE", true, "HASH", true));
+        UNIQUE_METHOD.put(DBDialect.IRIS, m("BTREE", true, "BITMAP", false));
         UNIQUE_METHOD.put(DBDialect.GREATSQL, m("BTREE", true, "HASH", true));
         UNIQUE_METHOD.put(DBDialect.DB2, m("BTREE", true, "CLUS", true, "CLUSTER", true));
     }

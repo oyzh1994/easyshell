@@ -365,6 +365,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载InterSystems IRIS类型连接
+     *
+     * @return InterSystems IRIS类型连接
+     */
+    public List<ShellConnect> loadIrisType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isIrisType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载SQL Server类型
      *
      * @return SQL Server类型连接

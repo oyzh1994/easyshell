@@ -106,13 +106,19 @@ public final class DataImportExportSupport {
 
     /** 构造固定极端行集合。 */
     public static List<Row> extremeRows() {
+        return extremeRows(null);
+    }
+
+    public static List<Row> extremeRows(DbDriver driver) {
+        boolean iris = driver != null && driver.dialect() == DBDialect.IRIS;
         return List.of(
                 new Row(1, DataExtremeSupport.EXTREME_TEXT, DataExtremeSupport.LONG_TEXT,
-                        "12345678901234567890.1234567890", "2026-12-12 23:59:59", "2026-12-12", 1),
+                        DataExtremeSupport.numericText(driver), "2026-12-12 23:59:59", "2026-12-12", 1),
                 new Row(2, null, "", "-0.0000000001", "1970-01-02 00:00:00", "1970-01-01", 0),
                 new Row(3, "   ", DataExtremeSupport.DELIMITER_TEXT, "0", null, null, 1),
                 new Row(4, "中文😀;逗号,分号\"引号'单引号\\反斜杠", "边界",
-                        "9999999999999999.9999999999", "2038-01-18 00:00:00", "2038-01-18", 0));
+                        iris ? "654321.1234567890" : "9999999999999999.9999999999",
+                        "2038-01-18 00:00:00", "2038-01-18", 0));
     }
 
     /** 构造压力行，值可预测且逐行唯一。 */
@@ -159,9 +165,13 @@ public final class DataImportExportSupport {
         boolean sqlServer = driver.dialect() == DBDialect.SQLSERVER;
         boolean db2 = driver.dialect() == DBDialect.DB2;
         String textType = sqlServer ? "NVARCHAR(4000)" : "VARCHAR(4000)";
-        String numberType = db2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)";
+        boolean iris = driver.dialect() == DBDialect.IRIS;
+        String numberType = iris ? "NUMERIC(16,10)" : db2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)";
         String timestampType = sqlServer ? "DATETIME2"
                 : driver.dialect() == DBDialect.KINGBASE ? "DATETIME" : "TIMESTAMP";
+        String checkClause = iris ? ""
+                : ", CONSTRAINT " + driver.quote("ck_" + table) + " CHECK ("
+                        + driver.quote("ID") + " > 0)";
         driver.execute("CREATE TABLE " + name + " ("
                 + driver.quote("ID") + " INTEGER NOT NULL, "
                 + driver.quote("C_TEXT") + " " + textType + ", "
@@ -172,9 +182,7 @@ public final class DataImportExportSupport {
                 + driver.quote("C_FLAG") + " INTEGER, "
                 + driver.quote("C_NULL") + " VARCHAR(64), "
                 + "CONSTRAINT " + driver.quote("pk_" + table) + " PRIMARY KEY ("
-                + driver.quote("ID") + "), "
-                + "CONSTRAINT " + driver.quote("ck_" + table) + " CHECK ("
-                + driver.quote("ID") + " > 0))");
+                + driver.quote("ID") + ")" + checkClause + ")");
         // 索引名不能带模式前缀（PostgreSQL 会直接语法报错），由表所在 schema 决定归属。
         // 索引用定长整数列，避免 MySQL/MariaDB utf8mb4 长文本前缀超限与 DB2 索引键长度限制。
         driver.execute("CREATE INDEX " + driver.quote("ix_" + table)
@@ -466,7 +474,7 @@ public final class DataImportExportSupport {
                                  boolean escapeBackslash, int stressCount) throws Throwable {
         String source = TABLE + "_" + suffix;
         String second = OTHER_TABLE + "_" + suffix;
-        List<Row> extremeRows = extremeRows();
+        List<Row> extremeRows = extremeRows(driver);
         if (driver.dialect() == DBDialect.SQLITE) {
             ScenarioAssert.skip(driver, matrix, "exact-decimal", "all-formats",
                     "SQLite DECIMAL 存储为 REAL，高精度小数不可逐位保证");

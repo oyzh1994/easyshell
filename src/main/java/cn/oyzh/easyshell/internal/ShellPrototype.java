@@ -178,6 +178,11 @@ public class ShellPrototype {
      */
     public static final String SQLSERVER = "SqlServer";
 
+    /**
+     * InterSystems IRIS
+     */
+    public static final String IRIS = "Iris";
+
     /** Oracle连接类型 */
     public static final String ORACLE = "Oracle";
 

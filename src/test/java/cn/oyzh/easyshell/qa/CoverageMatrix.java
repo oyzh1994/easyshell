@@ -118,6 +118,25 @@ public class CoverageMatrix {
     }
 
     /**
+     * 当前记录的单元格总数（供场景断言判断执行期间是否已记录能力跳过）。
+     *
+     * @return 单元格总数
+     */
+    public int cellCount() {
+        return this.cells.size();
+    }
+
+    /**
+     * 读取指定下标的单元格状态。
+     *
+     * @param index 单元格下标
+     * @return 单元格状态
+     */
+    public Status statusAt(int index) {
+        return this.cells.get(index).status();
+    }
+
+    /**
      * 渲染为终端表格。
      *
      * @return 表格字符串

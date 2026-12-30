@@ -28,7 +28,7 @@ public class QueryIndexRefreshArchitectureTest {
     private static final List<String> QUERY_UTILS = List.of(
             "ShellDamengQueryUtil", "ShellDb2QueryUtil", "ShellOracleQueryUtil", "ShellPostgresqlQueryUtil",
             "ShellSqlServerQueryUtil", "ShellMysqlQueryUtil", "ShellMariadbQueryUtil",
-            "ShellH2QueryUtil", "ShellSqliteQueryUtil");
+            "ShellH2QueryUtil", "ShellSqliteQueryUtil", "ShellIrisQueryUtil");
 
     /**
      * 需要补关共用标签页的方言目录
@@ -90,6 +90,7 @@ public class QueryIndexRefreshArchitectureTest {
                 {"sqlserver", "ShellSqlServerQueryUtil"},
                 {"mysql", "ShellMysqlQueryUtil"},
                 {"mariadb", "ShellMariadbQueryUtil"},
+                {"iris", "ShellIrisQueryUtil"},
         };
         for (String[] lane : lanes) {
             String path = "query/" + lane[0] + "/" + lane[1] + ".java";
