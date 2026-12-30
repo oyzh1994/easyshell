@@ -52,6 +52,8 @@ public final class QaDefaults {
             Map.entry("DAMENG", new Endpoint("127.0.0.1", 15237, "SYSDBA", "SYSDBA001", "SYSDBA")),
             Map.entry("KINGBASE", new Endpoint("127.0.0.1", 15433, "system", "Kingbase@2026", "kingbase")),
             Map.entry("CLICKHOUSE", new Endpoint("127.0.0.1", 18123, "easyshell", "ClickHouse@2026", "demo")),
+            Map.entry("TDENGINE", new Endpoint("127.0.0.1", 16041, "root", "taosdata", "demo")),
+            Map.entry("TAOS", new Endpoint("127.0.0.1", 16041, "root", "taosdata", "demo")),
             // IPMI 为 UDP 协议，端口需映射到 BMC 报告的 623（SOL 会话按 623 通信）
             Map.entry("IPMI", new Endpoint("127.0.0.1", 623, "ADMIN", "ADMIN", ""))
     );
@@ -74,6 +76,8 @@ public final class QaDefaults {
             Map.entry("POLARDBX", "com.mysql.cj.jdbc.Driver"),
             Map.entry("DUCKDB", "org.duckdb.DuckDBDriver"),
             Map.entry("CLICKHOUSE", "com.clickhouse.jdbc.ClickHouseDriver"),
+            Map.entry("TDENGINE", "com.taosdata.jdbc.ws.WebSocketDriver"),
+            Map.entry("TAOS", "com.taosdata.jdbc.ws.WebSocketDriver"),
             Map.entry("SQLSERVER", "com.microsoft.sqlserver.jdbc.SQLServerDriver"),
             Map.entry("DB2", "com.ibm.db2.jcc.DB2Driver"),
             Map.entry("ORACLE", "oracle.jdbc.OracleDriver"),

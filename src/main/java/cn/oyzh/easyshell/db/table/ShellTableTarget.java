@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.access.generator.table.AccessTableAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.table.AccessTableCreateSqlGenerator;
 import cn.oyzh.easyshell.clickhouse.generator.table.ClickhouseTableAlertSqlGenerator;
 import cn.oyzh.easyshell.clickhouse.generator.table.ClickhouseTableCreateSqlGenerator;
+import cn.oyzh.easyshell.tdengine.generator.table.TdengineTableAlertSqlGenerator;
+import cn.oyzh.easyshell.tdengine.generator.table.TdengineTableCreateSqlGenerator;
 import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
@@ -308,6 +310,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
             case CLICKHOUSE -> DBTableCreateSqlGenerator.generateSqlSingle(param, ClickhouseTableCreateSqlGenerator.class);
+            case TDENGINE -> DBTableCreateSqlGenerator.generateSqlSingle(param, TdengineTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -341,6 +344,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
             case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
             case CLICKHOUSE -> DBTableAlertSqlGenerator.generateSqlSingle(param, ClickhouseTableAlertSqlGenerator.class);
+            case TDENGINE -> DBTableAlertSqlGenerator.generateSqlSingle(param, TdengineTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -407,7 +411,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否展示
      */
     default boolean showIndexUnique() {
-        return this.getDialect() != DBDialect.CLICKHOUSE;
+        return this.getDialect() != DBDialect.CLICKHOUSE && this.getDialect() != DBDialect.TDENGINE;
     }
 
     /**
@@ -476,7 +480,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportForeignKey() {
-        return this.getDialect() != DBDialect.CLICKHOUSE;
+        return this.getDialect() != DBDialect.CLICKHOUSE && this.getDialect() != DBDialect.TDENGINE;
     }
 
     /**
@@ -489,7 +493,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportTrigger() {
         DBDialect dialect = this.getDialect();
-        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE) {
+        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.TDENGINE) {
             return false;
         }
         if (dialect == DBDialect.DUCKDB) {

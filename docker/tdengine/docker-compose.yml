@@ -3,7 +3,7 @@ name: easyshell-tdengine
 services:
   tdengine:
     # TDengine 3.3 单节点：taosd + taosAdapter（WebSocket/REST 端点）同容器，国内镜像经 docker.m.daocloud.io 拉取后重打标签
-    image: tdengine/tdengine:3.3.3.0
+    image: tdengine/tdengine:3.3.6.0
     container_name: easyshell-tdengine
     hostname: tdengine
     environment:

@@ -155,7 +155,7 @@ public class QueryIndexScopeTest {
                 targets.contains(".indexScope(SqlServerDataAdapter.scopeName(item.dbName(), item.schema()))"));
         assertTrue("H2 查询目标缺少索引激活", targets.contains(".index(() -> ShellH2QueryUtil.activateIndex(root.client()))"));
         assertTrue("SQLite 查询目标缺少索引激活", targets.contains(".index(() -> ShellSqliteQueryUtil.activateIndex(item.client()))"));
-        assertEquals("全部方言查询目标都应等待索引就绪", 21, this.count(targets, ".indexReady(indexReady("));
+        assertEquals("全部方言查询目标都应等待索引就绪", 22, this.count(targets, ".indexReady(indexReady("));
     }
 
     /**

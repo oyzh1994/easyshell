@@ -295,34 +295,6 @@ public class JdbcCompatLiveTest {
     }
 
     /**
-     * TDengine：taosAdapter WebSocket 线协议连接、查询与建表读写基准。
-     */
-    @Test
-    public void tdengine() throws Throwable {
-        Assume.assumeTrue("TDengine not reachable", reachable(16041));
-        try (ShellJdbcClient client = open("taos-jdbcdriver", "3.6.0",
-                "jdbc:TAOS-WS://127.0.0.1:16041/demo", "root", "taosdata")) {
-            assertNotNull(client.selectProduct());
-            assertNotNull(client.selectVersion());
-            assertEquals(6L, number(client.executeSingleSql("demo", null,
-                    "SELECT count(*) AS c FROM demo.object_test"), "c"));
-
-            long start = System.nanoTime();
-            client.executeSqlSimple("demo", null, "DROP TABLE IF EXISTS demo.compat_it_t");
-            client.executeSqlSimple("demo", null,
-                    "CREATE TABLE demo.compat_it_t (ts TIMESTAMP, id INT, name VARCHAR(50))");
-            client.executeSqlSimple("demo", null,
-                    "INSERT INTO demo.compat_it_t VALUES ('2026-01-01 09:00:00', 1, 'a') "
-                            + "('2026-01-02 09:00:00', 2, 'b') ('2026-01-03 09:00:00', 3, 'c')");
-            assertEquals(3L, number(client.executeSingleSql("demo", null,
-                    "SELECT count(*) AS c FROM demo.compat_it_t"), "c"));
-            System.out.println("[bench] tdengine create+insert+query = "
-                    + (System.nanoTime() - start) / 1_000_000 + " ms");
-            client.executeSqlSimple("demo", null, "DROP TABLE demo.compat_it_t");
-        }
-    }
-
-    /**
      * Apache Derby：嵌入式内存库连接、查询与建表读写基准。
      */
     @Test

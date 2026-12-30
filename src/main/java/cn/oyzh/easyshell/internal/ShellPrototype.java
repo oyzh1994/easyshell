@@ -211,6 +211,11 @@ public class ShellPrototype {
     public static final String CLICKHOUSE = "Clickhouse";
 
     /**
+     * TDengine 连接类型（专有协议，WebSocket/JDBC 访问）
+     */
+    public static final String TDENGINE = "TDengine";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";

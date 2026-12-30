@@ -80,6 +80,8 @@ import cn.oyzh.easyshell.controller.connect.access.ShellAddAccessConnectControll
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellAddDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellUpdateDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.clickhouse.ShellAddClickhouseConnectController;
+import cn.oyzh.easyshell.controller.connect.tdengine.ShellAddTdengineConnectController;
+import cn.oyzh.easyshell.controller.connect.tdengine.ShellUpdateTdengineConnectController;
 import cn.oyzh.easyshell.controller.connect.clickhouse.ShellUpdateClickhouseConnectController;
 import cn.oyzh.easyshell.controller.connect.access.ShellUpdateAccessConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
@@ -676,6 +678,21 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 新增TDengine连接
+     *
+     * @param group 分组
+     */
+    public static void addTdengineConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddTdengineConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
     /**
      * 新增DuckDB连接
      *
@@ -1436,6 +1453,21 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 修改TDengine连接
+     *
+     * @param connect 连接
+     */
+    public static void updateTdengineConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateTdengineConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
     /**
      * 修改DuckDB连接
      *

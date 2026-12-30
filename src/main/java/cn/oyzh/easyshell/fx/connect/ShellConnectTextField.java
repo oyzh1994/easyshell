@@ -157,6 +157,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadDuckdbType();
         } else if (ShellPrototype.CLICKHOUSE.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadClickhouseType();
+        } else if (ShellPrototype.TDENGINE.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadTdengineType();
         } else if (ShellPrototype.JDBC.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadJdbcType();
         } else if (ShellPrototype.H2.equalsIgnoreCase(this.filterMode)) {
