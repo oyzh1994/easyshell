@@ -39,7 +39,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * DBX / Navicat / FinalShell / MobaXterm 连接配置解析器（纯 Java，不直接读写存储）
+ * DBX / Navicat / FinalShell / MobaXterm / DBeaver / DataGrip 连接配置解析器（纯 Java，不直接读写存储）
  *
  * @author oyzh
  * @since 2026-12-30
@@ -66,6 +66,9 @@ public class ShellExternalConnectImporter {
         if (source == ShellImportSource.MOBAXTERM) {
             return parseMobaXtermFile(file, passphrase);
         }
+        if (source == ShellImportSource.DBEAVER) {
+            return parseDbeaverFile(file);
+        }
         String text = readFile(file, source);
         return parseText(text, source, passphrase);
     }
@@ -81,6 +84,10 @@ public class ShellExternalConnectImporter {
             result = parseFinalShell(text);
         } else if (source == ShellImportSource.MOBAXTERM) {
             result = parseMobaXterm(text, passphrase);
+        } else if (source == ShellImportSource.DBEAVER) {
+            result = parseDbeaver(text, null);
+        } else if (source == ShellImportSource.DATAGRIP) {
+            result = parseDataGrip(text);
         } else {
             throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
         }
@@ -1482,6 +1489,438 @@ public class ShellExternalConnectImporter {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    private static ShellExternalImportResult parseDbeaverFile(File file) throws ShellConfigImportException {
+        if (file == null || !file.exists() || !file.isFile() || file.length() == 0
+                || !ShellImportSource.DBEAVER.accept(file)) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        String text = readFile(file, ShellImportSource.DBEAVER);
+        JSONObject credentials = readDbeaverCredentials(file);
+        ShellExternalImportResult result = parseDbeaver(text, credentials);
+        if (result.getConnects().isEmpty()) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.NO_SUPPORTED_CONNECT);
+        }
+        return result;
+    }
+
+    private static JSONObject readDbeaverCredentials(File dataSourcesFile) {
+        File parent = dataSourcesFile.getParentFile();
+        if (parent == null) {
+            return null;
+        }
+        File credentialsFile = new File(parent, "credentials-config.json");
+        if (!credentialsFile.isFile() || credentialsFile.length() <= 16) {
+            return null;
+        }
+        try {
+            return ShellDbeaverCrypto.decryptCredentials(FileUtil.readBytes(credentialsFile));
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static ShellExternalImportResult parseDbeaver(String text, JSONObject credentials)
+            throws ShellConfigImportException {
+        if (text != null && text.startsWith("\uFEFF")) {
+            text = text.substring(1);
+        }
+        String trimmed = text == null ? "" : text.trim();
+        if (trimmed.isEmpty()) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        if (trimmed.startsWith("<")) {
+            return parseDbeaverLegacyXml(trimmed);
+        }
+        Object parsed = parseJson(trimmed);
+        if (!(parsed instanceof JSONObject root)) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        JSONObject connections = root.getJSONObject("connections");
+        if (connections == null) {
+            connections = extractDbeaverConnections(root);
+        }
+        if (connections == null) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        JSONObject folders = root.getJSONObject("folders");
+        List<ShellConnect> connects = new ArrayList<>();
+        Map<String, ShellGroup> namedGroups = new LinkedHashMap<>();
+        int skipped = 0;
+        for (String connectionId : connections.keySet()) {
+            JSONObject item = connections.getJSONObject(connectionId);
+            if (item == null) {
+                skipped++;
+                continue;
+            }
+            ShellConnect connect;
+            try {
+                connect = fromDbeaver(connectionId, item, credentials);
+            } catch (Exception ex) {
+                connect = null;
+            }
+            if (connect == null) {
+                skipped++;
+                continue;
+            }
+            String folderName = dbeaverFolderName(folders, item.getString("folder"));
+            if (folderName != null) {
+                connect.setGroupId(namedGroupId(folderName, namedGroups));
+            }
+            connects.add(connect);
+        }
+        List<ShellGroup> groups = pruneNamedGroups(connects, namedGroups);
+        return new ShellExternalImportResult(connects, groups, skipped);
+    }
+
+    private static JSONObject extractDbeaverConnections(JSONObject root) {
+        JSONObject result = new JSONObject();
+        for (String key : root.keySet()) {
+            JSONObject entry = root.getJSONObject(key);
+            if (entry != null && (entry.containsKey("provider") || entry.containsKey("configuration"))) {
+                result.put(key, entry);
+            }
+        }
+        return result.isEmpty() ? null : result;
+    }
+
+    private static ShellConnect fromDbeaver(String connectionId, JSONObject item, JSONObject credentials) {
+        JSONObject config = item.getJSONObject("configuration");
+        if (config == null) {
+            config = new JSONObject();
+        }
+        String provider = firstNonBlank(item.getString("provider"), config.getString("provider"));
+        String driver = firstNonBlank(item.getString("driver"), config.getString("driver"));
+        String url = firstNonBlank(config.getString("url"), item.getString("url"));
+        String dbms = firstNonBlank(item.getString("dbms"), config.getString("dbms"));
+        ShellExternalTypeMapper.TypeSpec spec = ShellExternalTypeMapper.resolveJdbcSourceType(
+                provider, driver, url, dbms);
+        if (spec == null) {
+            return null;
+        }
+        ShellExternalTypeMapper.JdbcEndpoint endpoint = ShellExternalTypeMapper.parseJdbcUrl(url);
+        boolean usableEndpoint = endpoint != null && (url == null || !url.contains("${"));
+        JSONObject authProps = config.getJSONObject("auth-properties");
+        JSONObject providerProps = config.getJSONObject("provider-properties");
+        JSONObject credential = dbeaverCredential(credentials, connectionId);
+        String user = firstNonBlank(
+                credential == null ? null : credential.getString("user"),
+                credential == null ? null : credential.getString("username"),
+                config.getString("user"),
+                authProps == null ? null : authProps.getString("userName"),
+                authProps == null ? null : authProps.getString("user"),
+                item.getString("user"),
+                usableEndpoint ? endpoint.user() : null);
+        String password = firstNonBlank(
+                credential == null ? null : credential.getString("password"),
+                config.getString("password"),
+                authProps == null ? null : authProps.getString("userPassword"),
+                authProps == null ? null : authProps.getString("password"),
+                item.getString("password"),
+                usableEndpoint ? endpoint.password() : null);
+        String host = firstNonBlank(usableEndpoint ? endpoint.host() : null,
+                config.getString("host"), item.getString("host"));
+        int port = usableEndpoint && endpoint.port() > 0 ? endpoint.port()
+                : ShellExternalTypeMapper.intValue(config, "port",
+                ShellExternalTypeMapper.intValue(item, "port", 0));
+        String database = firstNonBlank(usableEndpoint ? endpoint.database() : null,
+                config.getString("database"), item.getString("database"));
+        boolean ssl = Boolean.TRUE.equals(config.getBoolean("ssl"))
+                || Boolean.TRUE.equals(item.getBoolean("ssl"))
+                || (usableEndpoint && endpoint.ssl())
+                || providerProps != null
+                && ShellExternalTypeMapper.truthyFlag(providerProps.getString("@dbeaver-ssl-enabled@"))
+                || providerProps != null && ShellExternalTypeMapper.truthyFlag(providerProps.getString("ssl"));
+        boolean readOnly = Boolean.TRUE.equals(item.getBoolean("read-only"))
+                || Boolean.TRUE.equals(config.getBoolean("read-only"));
+        String name = firstNonBlank(item.getString("name"), config.getString("name"));
+        String note = firstNonBlank(item.getString("description"), config.getString("description"));
+        String urlParams = usableEndpoint ? endpoint.urlParams() : null;
+        return buildJdbcConnect(spec, name, note, host, port, database, user, password, readOnly, ssl, urlParams);
+    }
+
+    private static JSONObject dbeaverCredential(JSONObject credentials, String connectionId) {
+        if (credentials == null || StringUtil.isBlank(connectionId)) {
+            return null;
+        }
+        JSONObject entry = credentials.getJSONObject(connectionId);
+        if (entry == null) {
+            return null;
+        }
+        JSONObject connection = entry.getJSONObject("#connection");
+        if (connection == null) {
+            connection = entry.getJSONObject("connection");
+        }
+        return connection == null ? entry : connection;
+    }
+
+    private static String dbeaverFolderName(JSONObject folders, String folderId) {
+        if (StringUtil.isBlank(folderId)) {
+            return null;
+        }
+        if (folders == null) {
+            return trimToNull(folderId);
+        }
+        Object folder = folders.get(folderId);
+        if (folder instanceof JSONObject object) {
+            return firstNonBlank(object.getString("name"), folderId);
+        }
+        if (folder instanceof String text) {
+            return firstNonBlank(text, folderId);
+        }
+        return trimToNull(folderId);
+    }
+
+    private static ShellExternalImportResult parseDbeaverLegacyXml(String xml) throws ShellConfigImportException {
+        XmlNode root = parseXml(xml);
+        List<XmlNode> nodes = new ArrayList<>();
+        collectXmlNodes(root, "connection", nodes);
+        List<ShellConnect> connects = new ArrayList<>();
+        int skipped = 0;
+        for (XmlNode node : nodes) {
+            ShellConnect connect;
+            try {
+                connect = fromDbeaverLegacy(node);
+            } catch (Exception ex) {
+                connect = null;
+            }
+            if (connect == null) {
+                skipped++;
+            } else {
+                connects.add(connect);
+            }
+        }
+        return new ShellExternalImportResult(connects, List.of(), skipped);
+    }
+
+    private static ShellConnect fromDbeaverLegacy(XmlNode node) {
+        Map<String, String> attrs = node.attrs;
+        String name = trimToNull(getAny(attrs, "name", "label"));
+        String url = firstNonBlank(getAny(attrs, "url", "jdbcUrl"));
+        String provider = trimToNull(getAny(attrs, "provider", "driver"));
+        ShellExternalTypeMapper.TypeSpec spec = ShellExternalTypeMapper.resolveJdbcSourceType(
+                provider, provider, url, null);
+        if (spec == null) {
+            spec = ShellExternalTypeMapper.resolveJdbcSourceType(getAny(attrs, "type"), null, url, null);
+        }
+        if (spec == null) {
+            return null;
+        }
+        ShellExternalTypeMapper.JdbcEndpoint endpoint = ShellExternalTypeMapper.parseJdbcUrl(url);
+        boolean usableEndpoint = endpoint != null && (url == null || !url.contains("${"));
+        String host = firstNonBlank(usableEndpoint ? endpoint.host() : null,
+                getAny(attrs, "host", "server"));
+        int port = usableEndpoint && endpoint.port() > 0 ? endpoint.port()
+                : parsePort(getAny(attrs, "port"), 0);
+        String database = firstNonBlank(usableEndpoint ? endpoint.database() : null,
+                getAny(attrs, "database", "db"));
+        String user = firstNonBlank(usableEndpoint ? endpoint.user() : null,
+                getAny(attrs, "user", "username"));
+        String password = firstNonBlank(usableEndpoint ? endpoint.password() : null,
+                attrs.get("password"));
+        String note = trimToNull(getAny(attrs, "description", "note"));
+        boolean readOnly = ShellExternalTypeMapper.truthyFlag(getAny(attrs, "readOnly", "readonly"));
+        boolean ssl = usableEndpoint && endpoint.ssl();
+        return buildJdbcConnect(spec, name, note, host, port, database, user, password, readOnly, ssl,
+                usableEndpoint ? endpoint.urlParams() : null);
+    }
+
+    private static ShellExternalImportResult parseDataGrip(String xml) throws ShellConfigImportException {
+        if (xml != null && xml.startsWith("\uFEFF")) {
+            xml = xml.substring(1);
+        }
+        String text = xml == null ? "" : xml.trim();
+        if (text.isEmpty()) {
+            throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+        }
+        if (!text.startsWith("<")) {
+            text = text.replaceAll("#DataSourceSettings#[^\\r\\n]*", "")
+                    .replaceAll("#LocalDataSource:[^\\r\\n]*", "")
+                    .replace("#BEGIN#", "")
+                    .replace("#END#", "")
+                    .trim();
+            int begin = text.indexOf('<');
+            if (begin < 0) {
+                throw new ShellConfigImportException(ShellConfigImportException.Reason.INVALID_FORMAT);
+            }
+            text = text.substring(begin);
+        }
+        if (text.startsWith("<data-source")) {
+            text = "<root>" + text + "</root>";
+        }
+        XmlNode root = parseXml(text);
+        List<XmlNode> nodes = new ArrayList<>();
+        collectXmlNodes(root, "datasource", nodes);
+        List<ShellConnect> connects = new ArrayList<>();
+        int skipped = 0;
+        for (XmlNode node : nodes) {
+            ShellConnect connect;
+            try {
+                connect = fromDataGrip(node);
+            } catch (Exception ex) {
+                connect = null;
+            }
+            if (connect == null) {
+                skipped++;
+            } else {
+                connects.add(connect);
+            }
+        }
+        return new ShellExternalImportResult(connects, List.of(), skipped);
+    }
+
+    private static ShellConnect fromDataGrip(XmlNode node) {
+        String driverRef = xmlChildText(node, "driver-ref");
+        String jdbcDriver = xmlChildText(node, "jdbc-driver");
+        String jdbcUrl = firstNonBlank(xmlChildText(node, "jdbc-url"),
+                xmlChildText(node, "database-url"), xmlChildText(node, "url"));
+        String dbms = dataGripDbms(node);
+        ShellExternalTypeMapper.TypeSpec spec = ShellExternalTypeMapper.resolveJdbcSourceType(
+                driverRef, jdbcDriver, jdbcUrl, dbms);
+        if (spec == null) {
+            return null;
+        }
+        String name = trimToNull(node.attrs.get("name"));
+        String host = xmlChildText(node, "host");
+        int port = parsePort(xmlChildText(node, "port"), 0);
+        String database = xmlChildText(node, "database");
+        String user = firstNonBlank(xmlChildText(node, "user-name"),
+                dataGripProperty(node, "user", "username"));
+        String password = firstNonBlank(xmlChildText(node, "password"),
+                dataGripProperty(node, "password"));
+        String note = firstNonBlank(xmlChildText(node, "remarks"), xmlChildText(node, "comment"));
+        ShellExternalTypeMapper.JdbcEndpoint endpoint = ShellExternalTypeMapper.parseJdbcUrl(jdbcUrl);
+        boolean usableEndpoint = endpoint != null && (jdbcUrl == null || !jdbcUrl.contains("${"));
+        if (usableEndpoint) {
+            host = firstNonBlank(endpoint.host(), host);
+            if (endpoint.port() > 0) {
+                port = endpoint.port();
+            }
+            database = firstNonBlank(endpoint.database(), database);
+            user = firstNonBlank(user, endpoint.user());
+            password = firstNonBlank(password, endpoint.password());
+        }
+        if (StringUtil.isBlank(host) && StringUtil.isBlank(database)) {
+            return null;
+        }
+        boolean ssl = (usableEndpoint && endpoint.ssl()) || dataGripSsl(node);
+        return buildJdbcConnect(spec, name, note, host, port, database, user, password, false, ssl,
+                usableEndpoint ? endpoint.urlParams() : null);
+    }
+
+    private static ShellConnect buildJdbcConnect(ShellExternalTypeMapper.TypeSpec spec, String name, String note,
+                                                 String host, int port, String database, String user,
+                                                 String password, boolean readOnly, boolean ssl,
+                                                 String urlParams) {
+        JSONObject item = new JSONObject();
+        item.put("db_type", spec.prototype());
+        if (name != null) {
+            item.put("name", name);
+        }
+        if (host != null) {
+            item.put("host", host);
+        }
+        if (port > 0) {
+            item.put("port", port);
+        }
+        if (database != null) {
+            item.put("database", database);
+        }
+        if (user != null) {
+            item.put("username", user);
+        }
+        if (password != null) {
+            item.put("password", password);
+        }
+        if (note != null) {
+            item.put("note", note);
+        }
+        if (urlParams != null) {
+            item.put("url_params", urlParams);
+        }
+        item.put("ssl", ssl);
+        item.put("read_only", readOnly);
+        return fromDbx(item, Map.of());
+    }
+
+    private static void collectXmlNodes(XmlNode node, String normalizedTag, List<XmlNode> result) {
+        if (node == null) {
+            return;
+        }
+        if (normalizedTag.equals(ShellExternalTypeMapper.normalizeKey(node.tag))) {
+            result.add(node);
+        }
+        for (XmlNode child : node.children) {
+            collectXmlNodes(child, normalizedTag, result);
+        }
+    }
+
+    private static String xmlChildText(XmlNode node, String... tags) {
+        for (String tag : tags) {
+            String normalized = ShellExternalTypeMapper.normalizeKey(tag);
+            for (XmlNode child : node.children) {
+                if (normalized.equals(ShellExternalTypeMapper.normalizeKey(child.tag))) {
+                    String value = trimToNull(child.text.toString());
+                    if (value != null) {
+                        return value;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String dataGripDbms(XmlNode node) {
+        if ("databaseinfo".equals(ShellExternalTypeMapper.normalizeKey(node.tag))) {
+            String dbms = firstNonBlank(node.attrs.get("dbms"), xmlChildText(node, "dbms"));
+            if (dbms != null) {
+                return dbms;
+            }
+        }
+        for (XmlNode child : node.children) {
+            String found = dataGripDbms(child);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private static String dataGripProperty(XmlNode node, String... names) {
+        for (String name : names) {
+            String value = findDataGripProperty(node, ShellExternalTypeMapper.normalizeKey(name));
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private static String findDataGripProperty(XmlNode node, String normalizedName) {
+        for (XmlNode child : node.children) {
+            if ("driverproperties".equals(ShellExternalTypeMapper.normalizeKey(child.tag))) {
+                for (XmlNode property : child.children) {
+                    String propName = firstNonBlank(property.attrs.get("name"), property.attrs.get("key"));
+                    if (propName != null
+                            && normalizedName.equals(ShellExternalTypeMapper.normalizeKey(propName))) {
+                        String value = firstNonBlank(property.attrs.get("value"), property.text.toString());
+                        if (value != null) {
+                            return value;
+                        }
+                    }
+                }
+            }
+            String nested = findDataGripProperty(child, normalizedName);
+            if (nested != null) {
+                return nested;
+            }
+        }
+        return null;
+    }
+
+    private static boolean dataGripSsl(XmlNode node) {
+        return ShellExternalTypeMapper.truthyFlag(dataGripProperty(node, "ssl", "useSSL"));
     }
 
     private static String getSqlitePath(Map<String, String> values) {

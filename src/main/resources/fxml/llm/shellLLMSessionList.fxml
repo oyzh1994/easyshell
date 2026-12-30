@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.llm.LLMSessionTableView?>
+<?import cn.oyzh.easyshell.fx.llm.LLMSessionConnectFilterTextField?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.DeleteSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.EditSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.llm.RestoreSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
@@ -25,6 +27,17 @@
                     <Insets left="30"/>
                 </FXHBox.margin>
             </ClearableTextField>
+            <FXLabel text="%base.connect" realHeight="24">
+                <FXHBox.margin>
+                    <Insets left="10"/>
+                </FXHBox.margin>
+            </FXLabel>
+            <LLMSessionConnectFilterTextField fx:id="connectFilterField" focusTraversable="false"
+                                              realHeight="24" prefWidth="160">
+                <FXHBox.margin>
+                    <Insets left="5"/>
+                </FXHBox.margin>
+            </LLMSessionConnectFilterTextField>
             <RestoreSVGGlyph tipText="%base.restore" onMousePrimaryClicked="#restore">
                 <FXHBox.margin>
                     <Insets left="10" top="7"/>
@@ -49,8 +62,9 @@
                 <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
             </columnResizePolicy>
             <columns>
-                <FXTableColumn prefWidth="360" valueName="title" text="%base.title"/>
-                <FXTableColumn prefWidth="90" valueName="messageCount" text="%shell.llm.messageCount"/>
+                <FXTableColumn prefWidth="200" valueName="title" text="%base.title"/>
+                <FXTableColumn prefWidth="120" valueName="connectName" text="%base.connect"/>
+                <FXTableColumn prefWidth="50" valueName="messageCount" text="%shell.llm.messageCount"/>
                 <FXTableColumn valueName="updateTimeText" text="%base.updateTime"/>
             </columns>
             <FXVBox.margin>

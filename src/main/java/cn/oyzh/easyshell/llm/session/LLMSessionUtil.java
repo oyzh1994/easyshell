@@ -11,6 +11,7 @@ import com.alibaba.fastjson2.JSON;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * LLM会话工具类
@@ -36,8 +37,46 @@ public final class LLMSessionUtil {
         LLMSession session = new LLMSession();
         session.setUid(UUIDUtil.uuidSimple());
         session.setSessionTabId(tab == null ? null : tab.getId());
+        session.setConnectId(tab == null ? null : tab.getConnectId());
         session.setTitle(tab == null || StringUtil.isBlank(tab.getName()) ? untitled() : tab.getName());
         return session;
+    }
+
+    /**
+     * 解析会话关联的连接名称
+     *
+     * @param session      会话
+     * @param connectNames 连接id与名称映射
+     * @return 连接名称，关联不到或默认会话返回null
+     */
+    public static String resolveConnectName(LLMSession session, Map<String, String> connectNames) {
+        if (session == null || session.isTemporary() || connectNames == null
+                || StringUtil.isBlank(session.getConnectId())) {
+            return null;
+        }
+        String connectName = connectNames.get(session.getConnectId());
+        return StringUtil.isBlank(connectName) ? null : connectName;
+    }
+
+    /**
+     * 判断会话是否匹配连接筛选
+     *
+     * @param session     会话
+     * @param connectId   连接id
+     * @param defaultOnly 是否仅筛选默认会话
+     * @return 是否匹配
+     */
+    public static boolean matchesConnectFilter(LLMSession session, String connectId, boolean defaultOnly) {
+        if (session == null) {
+            return false;
+        }
+        if (defaultOnly) {
+            return StringUtil.isBlank(session.getConnectId());
+        }
+        if (StringUtil.isBlank(connectId)) {
+            return true;
+        }
+        return StringUtil.equals(connectId, session.getConnectId());
     }
 
     /**
@@ -69,6 +108,7 @@ public final class LLMSessionUtil {
         result.setMessages(session.getMessages());
         result.setCompactionState(session.getCompactionState());
         result.setSessionTabId(session.getSessionTabId());
+        result.setConnectId(session.getConnectId());
         result.setCreateTime(session.getCreateTime());
         result.setUpdateTime(session.getUpdateTime());
         result.setTokenUsageStats(session.getTokenUsageStats());

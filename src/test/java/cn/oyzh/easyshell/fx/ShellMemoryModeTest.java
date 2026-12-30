@@ -22,7 +22,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * 内存模式（标准/压缩加交换/压缩）配置与文案、FXML 绑定测试。
+ * 内存模式（标准/压缩+交换/压缩）配置与文案、FXML 绑定测试。
  *
  * @author oyzh
  * @since 2026-12-30

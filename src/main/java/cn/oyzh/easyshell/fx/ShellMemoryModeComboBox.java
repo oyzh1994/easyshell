@@ -7,7 +7,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.Tooltip;
 
 /**
- * 内存模式下拉框（0 标准，1 压缩，2 压缩加交换）。
+ * 内存模式下拉框（0 标准，1 压缩，2 压缩+交换）。
  * 下拉列表选项及收起后的选中区在鼠标悬停时显示对应模式的具体说明。
  *
  * @author oyzh

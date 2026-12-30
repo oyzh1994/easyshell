@@ -322,6 +322,8 @@ public class ShellDataImportController extends StageController {
             case NAVICAT -> ShellI18nHelper.importTipNavicat();
             case FINALSHELL -> ShellI18nHelper.importTipFinalShell();
             case MOBAXTERM -> ShellI18nHelper.importTipMobaXterm();
+            case DBEAVER -> ShellI18nHelper.importTipDbeaver();
+            case DATAGRIP -> ShellI18nHelper.importTipDataGrip();
         });
     }
 
@@ -337,6 +339,8 @@ public class ShellDataImportController extends StageController {
             case NAVICAT -> new FileExtensionFilter("Navicat NCX", "*.ncx");
             case FINALSHELL -> new FileExtensionFilter("FinalShell", "*.json");
             case MOBAXTERM -> new FileExtensionFilter("MobaXterm", "*.ini", "*.mxtsessions", "*.moba");
+            case DBEAVER -> new FileExtensionFilter("DBeaver", "*.json", "*.xml");
+            case DATAGRIP -> new FileExtensionFilter("DataGrip", "*.xml");
         };
     }
 

@@ -4,9 +4,11 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import com.alibaba.fastjson2.JSONObject;
 import org.junit.Test;
 
 import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -50,14 +52,22 @@ public class ShellExternalConnectImporterTest {
             Path json = Files.writeString(dir.resolve("a.json"), "[]");
             Path dbx = Files.writeString(dir.resolve("b.dbx"), "[]");
             Path ncx = Files.writeString(dir.resolve("c.NCX"), "<Connections/>");
+            Path xml = Files.writeString(dir.resolve("d.xml"), "<connections/>");
             assertTrue(ShellImportSource.EASYSHELL.accept(json.toFile()));
             assertFalse(ShellImportSource.EASYSHELL.accept(dbx.toFile()));
             assertTrue(ShellImportSource.DBX.accept(dbx.toFile()));
             assertTrue(ShellImportSource.DBX.accept(json.toFile()));
             assertFalse(ShellImportSource.DBX.accept(ncx.toFile()));
             assertTrue(ShellImportSource.NAVICAT.accept(ncx.toFile()));
+            assertTrue(ShellImportSource.DBEAVER.accept(json.toFile()));
+            assertTrue(ShellImportSource.DBEAVER.accept(xml.toFile()));
+            assertFalse(ShellImportSource.DBEAVER.accept(ncx.toFile()));
+            assertTrue(ShellImportSource.DATAGRIP.accept(xml.toFile()));
+            assertFalse(ShellImportSource.DATAGRIP.accept(json.toFile()));
             assertEquals("EasyShell", ShellImportSource.EASYSHELL.toString());
             assertEquals("DBX", ShellImportSource.DBX.toString());
+            assertEquals("DBeaver", ShellImportSource.DBEAVER.toString());
+            assertEquals("DataGrip", ShellImportSource.DATAGRIP.toString());
         } finally {
             try (Stream<Path> stream = Files.walk(dir)) {
                 stream.sorted((a, b) -> b.compareTo(a)).forEach(p -> {
@@ -578,6 +588,260 @@ public class ShellExternalConnectImporterTest {
         } finally {
             deleteTree(dir);
         }
+    }
+
+    @Test
+    public void parsesDbeaverDataSourcesJsonAndDecryptsCredentials() throws Exception {
+        Path dir = Files.createTempDirectory("es-dbeaver");
+        try {
+            String dataSources = """
+                    {
+                      "folders": {"f1": {"name": "Production"}},
+                      "connections": {
+                        "mysql-id": {
+                          "provider": "mysql",
+                          "driver": "mysql8",
+                          "name": "Blog DB",
+                          "folder": "f1",
+                          "read-only": true,
+                          "description": "Primary DB",
+                          "configuration": {
+                            "host": "db.example.com",
+                            "port": "3306",
+                            "database": "blog",
+                            "url": "jdbc:mysql://db.example.com:3306/blog?useSSL=false",
+                            "user": "config_user",
+                            "password": "config_pass"
+                          }
+                        },
+                        "pg-id": {
+                          "provider": "postgresql",
+                          "name": "PG Dev",
+                          "folder": "f1",
+                          "configuration": {
+                            "host": "10.0.0.5",
+                            "port": "5432",
+                            "database": "postgres",
+                            "url": "jdbc:postgresql://10.0.0.5:5432/postgres",
+                            "auth-properties": {"userName": "pg_user"}
+                          }
+                        },
+                        "sqlite-id": {
+                          "provider": "sqlite",
+                          "driver": "sqlite_jdbc",
+                          "name": "Local SQLite",
+                          "configuration": {
+                            "database": "/data/app.db",
+                            "url": "jdbc:sqlite:/data/app.db"
+                          }
+                        },
+                        "oracle-id": {
+                          "provider": "oracle",
+                          "name": "Oracle SID",
+                          "configuration": {
+                            "host": "ora.example.com",
+                            "port": "1521",
+                            "database": "ORCL",
+                            "url": "jdbc:oracle:thin:@ora.example.com:1521:ORCL",
+                            "user": "scott",
+                            "password": "tiger"
+                          }
+                        },
+                        "snow-id": {
+                          "provider": "snowflake",
+                          "name": "Snowflake",
+                          "configuration": {
+                            "url": "jdbc:snowflake://account.snowflakecomputing.com/?db=DEMO"
+                          }
+                        }
+                      }
+                    }
+                    """;
+            JSONObject creds = new JSONObject();
+            JSONObject mysqlCred = new JSONObject();
+            JSONObject mysqlConn = new JSONObject();
+            mysqlConn.put("user", "root");
+            mysqlConn.put("password", "db-pass-1");
+            mysqlCred.put("#connection", mysqlConn);
+            creds.put("mysql-id", mysqlCred);
+            JSONObject pgCred = new JSONObject();
+            JSONObject pgConn = new JSONObject();
+            pgConn.put("user", "pg_from_cred");
+            pgConn.put("password", "pg-pass-2");
+            pgCred.put("#connection", pgConn);
+            creds.put("pg-id", pgCred);
+            Files.writeString(dir.resolve("data-sources.json"), dataSources);
+            Files.write(dir.resolve("credentials-config.json"), dbeaverCredentialsBytes(creds.toJSONString()));
+            ShellExternalImportResult result = ShellExternalConnectImporter.parse(
+                    dir.resolve("data-sources.json").toFile(), ShellImportSource.DBEAVER, null);
+            assertEquals(4, result.getConnects().size());
+            assertEquals(1, result.getSkippedCount());
+            ShellConnect mysql = findByName(result.getConnects(), "Blog DB");
+            assertEquals(ShellPrototype.MYSQL, mysql.getType());
+            assertEquals("db.example.com:3306", mysql.getHost());
+            assertEquals("blog", mysql.getDatabase());
+            assertEquals("root", mysql.getUser());
+            assertEquals("db-pass-1", mysql.getPassword());
+            assertTrue(mysql.isReadonly());
+            assertEquals("Primary DB", mysql.getRemark());
+            assertEquals("Production", groupNameByConnect(result, mysql));
+            ShellConnect pg = findByName(result.getConnects(), "PG Dev");
+            assertEquals(ShellPrototype.POSTGRESQL, pg.getType());
+            assertEquals("10.0.0.5:5432", pg.getHost());
+            assertEquals("pg_from_cred", pg.getUser());
+            assertEquals("pg-pass-2", pg.getPassword());
+            assertEquals("Production", groupNameByConnect(result, pg));
+            ShellConnect sqlite = findByName(result.getConnects(), "Local SQLite");
+            assertEquals(ShellPrototype.SQLITE, sqlite.getType());
+            assertEquals("/data/app.db", sqlite.getHost());
+            ShellConnect oracle = findByName(result.getConnects(), "Oracle SID");
+            assertEquals(ShellPrototype.ORACLE, oracle.getType());
+            assertEquals("ora.example.com:1521", oracle.getHost());
+            assertEquals("sid:ORCL", oracle.getDatabase());
+            assertEquals("tiger", oracle.getPassword());
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    @Test
+    public void parsesDbeaverLegacyXml() throws Exception {
+        String xml = """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <connections>
+                  <connection name="Legacy PG" host="legacy.example.com" port="5432" database="legacy"
+                              url="jdbc:postgresql://legacy.example.com:5432/legacy" user="legacy_user"
+                              password="legacy_pass" type="dev"/>
+                  <connection name="Bad" url="jdbc:filemaker://host/db" user="u"/>
+                </connections>
+                """;
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(
+                xml, ShellImportSource.DBEAVER, null);
+        assertEquals(1, result.getConnects().size());
+        assertEquals(1, result.getSkippedCount());
+        ShellConnect pg = result.getConnects().get(0);
+        assertEquals("Legacy PG", pg.getName());
+        assertEquals(ShellPrototype.POSTGRESQL, pg.getType());
+        assertEquals("legacy.example.com:5432", pg.getHost());
+        assertEquals("legacy", pg.getDatabase());
+        assertEquals("legacy_user", pg.getUser());
+        assertEquals("legacy_pass", pg.getPassword());
+    }
+
+    @Test
+    public void parsesDataGripDataSourcesXmlAndSkipsUnsupported() throws Exception {
+        String xml = """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <project version="4">
+                  <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
+                    <data-source source="LOCAL" name="blog@localhost" uuid="u1">
+                      <driver-ref>mysql.8</driver-ref>
+                      <synchronize>true</synchronize>
+                      <jdbc-driver>com.mysql.cj.jdbc.Driver</jdbc-driver>
+                      <jdbc-url>jdbc:mysql://localhost:3306/blog_db?useSSL=false</jdbc-url>
+                      <user-name>blog_user</user-name>
+                      <remarks>Local schema</remarks>
+                    </data-source>
+                    <data-source source="LOCAL" name="app@pg.local" uuid="u2">
+                      <driver-ref>postgresql</driver-ref>
+                      <jdbc-driver>org.postgresql.Driver</jdbc-driver>
+                      <jdbc-url>jdbc:postgresql://pg.local:5432/app?sslmode=require</jdbc-url>
+                      <user-name>app_user</user-name>
+                    </data-source>
+                    <data-source source="LOCAL" name="ora" uuid="u3">
+                      <driver-ref>oracle.2</driver-ref>
+                      <jdbc-driver>oracle.jdbc.OracleDriver</jdbc-driver>
+                      <jdbc-url>jdbc:oracle:thin:@ora.local:1521:XE</jdbc-url>
+                      <user-name>scott</user-name>
+                    </data-source>
+                    <data-source source="LOCAL" name="mssql" uuid="u4">
+                      <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
+                      <jdbc-url>jdbc:sqlserver://ms.local:1433;databaseName=master;encrypt=true</jdbc-url>
+                      <user-name>sa</user-name>
+                    </data-source>
+                    <data-source source="LOCAL" name="local-sqlite" uuid="u5">
+                      <driver-ref>sqlite</driver-ref>
+                      <jdbc-driver>org.sqlite.JDBC</jdbc-driver>
+                      <jdbc-url>jdbc:sqlite:/data/local.db</jdbc-url>
+                    </data-source>
+                    <data-source source="LOCAL" name="snow" uuid="u6">
+                      <driver-ref>snowflake</driver-ref>
+                      <jdbc-driver>net.snowflake.client.jdbc.SnowflakeDriver</jdbc-driver>
+                      <jdbc-url>jdbc:snowflake://account.snowflakecomputing.com/?db=DEMO</jdbc-url>
+                    </data-source>
+                    <data-source source="LOCAL" name="local-only" uuid="u7"/>
+                  </component>
+                </project>
+                """;
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(
+                xml, ShellImportSource.DATAGRIP, null);
+        assertEquals(5, result.getConnects().size());
+        assertEquals(2, result.getSkippedCount());
+        ShellConnect mysql = findByName(result.getConnects(), "blog@localhost");
+        assertEquals(ShellPrototype.MYSQL, mysql.getType());
+        assertEquals("localhost:3306", mysql.getHost());
+        assertEquals("blog_db", mysql.getDatabase());
+        assertEquals("blog_user", mysql.getUser());
+        assertNull(mysql.getPassword());
+        assertEquals("Local schema", mysql.getRemark());
+        assertFalse(mysql.isSSLMode());
+        ShellConnect pg = findByName(result.getConnects(), "app@pg.local");
+        assertEquals(ShellPrototype.POSTGRESQL, pg.getType());
+        assertEquals("pg.local:5432", pg.getHost());
+        assertEquals("app", pg.getDatabase());
+        assertEquals("app_user", pg.getUser());
+        assertTrue(pg.isSSLMode());
+        ShellConnect oracle = findByName(result.getConnects(), "ora");
+        assertEquals(ShellPrototype.ORACLE, oracle.getType());
+        assertEquals("ora.local:1521", oracle.getHost());
+        assertEquals("sid:XE", oracle.getDatabase());
+        ShellConnect mssql = findByName(result.getConnects(), "mssql");
+        assertEquals(ShellPrototype.SQLSERVER, mssql.getType());
+        assertEquals("ms.local:1433", mssql.getHost());
+        assertEquals("master", mssql.getDatabase());
+        assertEquals("sa", mssql.getUser());
+        assertTrue(mssql.isSSLMode());
+        ShellConnect sqlite = findByName(result.getConnects(), "local-sqlite");
+        assertEquals(ShellPrototype.SQLITE, sqlite.getType());
+        assertEquals("/data/local.db", sqlite.getHost());
+    }
+
+    @Test
+    public void parsesDataGripClipboardFragment() throws Exception {
+        String fragment = """
+                #DataSourceSettings#
+                #LocalDataSource: cache@redis.local
+                #BEGIN#
+                <data-source source="LOCAL" name="cache@redis.local" uuid="r1">
+                  <driver-ref>redis</driver-ref>
+                  <jdbc-url>jdbc:redis://redis.local:6379/0</jdbc-url>
+                  <user-name>cacheuser</user-name>
+                </data-source>
+                #END#
+                """;
+        ShellExternalImportResult result = ShellExternalConnectImporter.parseText(
+                fragment, ShellImportSource.DATAGRIP, null);
+        assertEquals(1, result.getConnects().size());
+        ShellConnect redis = result.getConnects().get(0);
+        assertEquals(ShellPrototype.REDIS, redis.getType());
+        assertEquals("redis.local:6379", redis.getHost());
+        assertEquals("0", redis.getDatabase());
+        assertEquals("cacheuser", redis.getUser());
+    }
+
+    private static byte[] dbeaverCredentialsBytes(String json) throws Exception {
+        byte[] key = new byte[]{
+                (byte) 0xBA, (byte) 0xBB, 0x4A, (byte) 0x9F, 0x77, 0x4A, (byte) 0xB8, 0x53,
+                (byte) 0xC9, 0x6C, 0x2D, 0x65, 0x3D, (byte) 0xFE, 0x54, 0x4A
+        };
+        byte[] iv = "1234567890abcdef".getBytes(StandardCharsets.US_ASCII);
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(iv));
+        byte[] encrypted = cipher.doFinal(json.getBytes(StandardCharsets.UTF_8));
+        byte[] out = new byte[16 + encrypted.length];
+        System.arraycopy(iv, 0, out, 0, 16);
+        System.arraycopy(encrypted, 0, out, 16, encrypted.length);
+        return out;
     }
 
     private static String encryptBlowfish11(String plain) throws Exception {

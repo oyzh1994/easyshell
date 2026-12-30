@@ -7075,6 +7075,24 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：shell.llm.sessionConnectFilterTip
+     *
+     * @return 文本
+     */
+    public static String shellLlmSessionConnectFilterTip() {
+        return I18nResourceBundle.i18nString("shell.llm.sessionConnectFilterTip");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.sessionConnectUnselected
+     *
+     * @return 文本
+     */
+    public static String shellLlmSessionConnectUnselected() {
+        return I18nResourceBundle.i18nString("shell.llm.sessionConnectUnselected");
+    }
+
+    /**
      * 获取国际化文本：shell.llm.skill.add
      *
      * @return 文本
@@ -10512,9 +10530,9 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取内存模式压缩加交换选项文案
+     * 获取内存模式压缩+交换选项文案
      *
-     * @return 压缩加交换选项文案
+     * @return 压缩+交换选项文案
      */
     public static String memoryModeCompressionSwap() {
         return text("shell.memoryMode.compressionSwap");
@@ -10539,9 +10557,9 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取压缩加交换内存模式 Tooltip 说明
+     * 获取压缩+交换内存模式 Tooltip 说明
      *
-     * @return 压缩加交换模式说明
+     * @return 压缩+交换模式说明
      */
     public static String memoryModeCompressionSwapTip() {
         return text("shell.memoryMode.compressionSwapTip");
@@ -10582,6 +10600,20 @@ public class ShellI18nHelper {
      */
     public static String importTipMobaXterm() {
         return text("shell.import.tipMobaXterm");
+    }
+
+    /**
+     * DBeaver 导入提示
+     */
+    public static String importTipDbeaver() {
+        return text("shell.import.tipDbeaver");
+    }
+
+    /**
+     * DataGrip 导入提示
+     */
+    public static String importTipDataGrip() {
+        return text("shell.import.tipDataGrip");
     }
 
     /**

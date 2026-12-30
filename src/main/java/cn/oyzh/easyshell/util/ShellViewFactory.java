@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.controller.connect.iris.ShellAddIrisConnectController;
 import cn.oyzh.easyshell.controller.connect.iris.ShellUpdateIrisConnectController;
 import cn.oyzh.easyshell.controller.connect.firebird.ShellUpdateFirebirdConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellUpdateDamengConnectController;
+import cn.oyzh.easyshell.controller.connect.generic.ShellUpdateGenericConnectController;
 // FTP 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
 //import cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController;
 //import cn.oyzh.easyshell.controller.connect.ftp.ShellUpdateFTPConnectController;
@@ -970,6 +971,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改通用连接
+     *
+     * @param connect 连接
+     */
+    public static void updateGenericConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateGenericConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.warn("open generic connect dialog failed", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

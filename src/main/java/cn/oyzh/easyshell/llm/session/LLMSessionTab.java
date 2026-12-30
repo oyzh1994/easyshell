@@ -23,6 +23,11 @@ public class LLMSessionTab {
      */
     private String name;
 
+    /**
+     * 关联的连接id
+     */
+    private String connectId;
+
     private String type;
 
     private String host;
@@ -87,6 +92,24 @@ public class LLMSessionTab {
      */
     public void setName(String name) {
         this.name = name;
+    }
+
+    /**
+     * 获取关联的连接id
+     *
+     * @return 连接id
+     */
+    public String getConnectId() {
+        return connectId;
+    }
+
+    /**
+     * 设置关联的连接id
+     *
+     * @param connectId 连接id
+     */
+    public void setConnectId(String connectId) {
+        this.connectId = connectId;
     }
 
     /**
