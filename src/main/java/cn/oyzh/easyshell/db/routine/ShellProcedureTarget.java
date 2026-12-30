@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.greatsql.generator.procedure.GreatsqlProcedureAlertSqlG
 import cn.oyzh.easyshell.greatsql.generator.procedure.GreatsqlProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.hsqldb.generator.procedure.HsqldbProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.hsqldb.generator.procedure.HsqldbProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.dolt.generator.procedure.DoltProcedureAlertSqlGenerator;
@@ -102,6 +104,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
                         System.out.println(value);
                     }
                     """;
+            case HSQLDB -> "INSERT INTO t(name) VALUES (value);";
             default -> "";
         };
     }
@@ -217,6 +220,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case FIREBIRD -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, FirebirdProcedureCreateSqlGenerator.class);
             case IRIS -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, IrisProcedureCreateSqlGenerator.class);
             case H2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, H2ProcedureCreateSqlGenerator.class);
+            case HSQLDB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, HsqldbProcedureCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure create preview is not supported by " + this.getDialect());
         };
     }
@@ -245,6 +249,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case FIREBIRD -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, FirebirdProcedureAlertSqlGenerator.class);
             case IRIS -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, IrisProcedureAlertSqlGenerator.class);
             case H2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, H2ProcedureAlertSqlGenerator.class);
+            case HSQLDB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, HsqldbProcedureAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure alert preview is not supported by " + this.getDialect());
         };
     }

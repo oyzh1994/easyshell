@@ -8,10 +8,13 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTabController;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.ShellHsqldbTreeView;
+import cn.oyzh.easyshell.trees.hsqldb.root.ShellHsqldbRootTreeItem;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -200,15 +203,66 @@ public class QueryResultTabUiTest {
         }
     }
 
+    @Test
+    public void hsqldbSelectOpensResultTabDmlDoesNot() throws Throwable {
+        HsqldbDriver driver = new HsqldbDriver();
+        driver.open();
+        CoverageMatrix matrix = new CoverageMatrix();
+        try {
+            String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
+            String table = TABLE + "_HSQ_" + suffix;
+            driver.execute("CREATE TABLE " + driver.quote(table)
+                    + " (" + driver.quote("ID") + " INTEGER NOT NULL, "
+                    + driver.quote("NAME") + " VARCHAR(32))");
+            driver.execute("INSERT INTO " + driver.quote(table) + " VALUES (1, 'a')");
+            ShellDBQueryMainTabController controller = createController(driver);
+
+            assertTabs(matrix, driver, controller, "select-opens-tab",
+                    "SELECT " + driver.quote("ID") + " FROM " + driver.quote(table), 2,
+                    "SELECT 应打开结果 tab（信息 tab + 结果 tab）");
+            assertTabs(matrix, driver, controller, "insert-no-tab",
+                    "INSERT INTO " + driver.quote(table) + " VALUES (2, 'b')", 1,
+                    "INSERT 不应打开结果 tab，只保留信息 tab");
+            assertTabs(matrix, driver, controller, "update-no-tab",
+                    "UPDATE " + driver.quote(table) + " SET " + driver.quote("NAME")
+                            + " = 'c' WHERE " + driver.quote("ID") + " = 1", 1,
+                    "UPDATE 不应打开结果 tab");
+            assertTabs(matrix, driver, controller, "repeated-select-tab",
+                    "SELECT " + driver.quote("ID") + " FROM " + driver.quote(table), 2,
+                    "连续 SELECT 仍应只保留一个结果 tab");
+            assertTabs(matrix, driver, controller, "ddl-no-tab",
+                    "CREATE TABLE " + driver.quote("QA_UI_TAB_DDL_" + suffix)
+                            + " (" + driver.quote("ID") + " INTEGER)", 1,
+                    "DDL 不应打开结果 tab");
+            assertTabs(matrix, driver, controller, "dml-after-select-info-tab",
+                    "INSERT INTO " + driver.quote(table) + " VALUES (3, 'c')", 1,
+                    "SELECT 之后执行 DML 不应保留结果 tab");
+
+            System.out.println(matrix.render());
+            assertFalse(matrix.failureSummary(), matrix.hasFailure());
+        } finally {
+            driver.close();
+        }
+    }
+
     /**
      * 创建绑定到 H2 目标的查询页控制器。
      */
-    private static ShellDBQueryMainTabController createController(H2Driver driver) throws Throwable {
+    private static ShellDBQueryMainTabController createController(DbDriver driver) throws Throwable {
         ShellQueryTarget target = runOnFx(() -> {
-            ShellH2TreeView view = new ShellH2TreeView();
-            view.setClient(driver.client());
-            ShellDBTreeItem root = new ShellH2RootTreeItem(view);
-            view.root().addChild(root);
+            ShellDBTreeItem root;
+            if (driver instanceof HsqldbDriver hsqldbDriver) {
+                ShellHsqldbTreeView view = new ShellHsqldbTreeView();
+                view.setClient(hsqldbDriver.client());
+                root = new ShellHsqldbRootTreeItem(view);
+                view.root().addChild(root);
+            } else {
+                H2Driver h2Driver = (H2Driver) driver;
+                ShellH2TreeView view = new ShellH2TreeView();
+                view.setClient(h2Driver.client());
+                root = new ShellH2RootTreeItem(view);
+                view.root().addChild(root);
+            }
             return ShellQueryTargets.of(root);
         });
         return runOnFx(() -> {

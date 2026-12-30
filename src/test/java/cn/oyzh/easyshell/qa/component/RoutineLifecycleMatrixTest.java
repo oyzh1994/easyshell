@@ -4,10 +4,14 @@ import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
 import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.object.H2Routine;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutine;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutineParam;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
@@ -73,12 +77,12 @@ public class RoutineLifecycleMatrixTest {
     @Test
     public void routineLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
             this.driver = d;
             d.open();
             this.ui = new ComponentTestSupport.UiContext(d);
             try {
-                if ("h2".equals(d.id())) {
+                if ("h2".equals(d.id()) || "hsqldb".equals(d.id())) {
                     this.ensureProcedureGroupLoaded();
                 }
                 this.runScenarios(d, matrix);
@@ -113,6 +117,10 @@ public class RoutineLifecycleMatrixTest {
     }
 
     private void runScenarios(DbDriver d, CoverageMatrix matrix) {
+        if ("hsqldb".equals(d.id())) {
+            this.runHsqldbScenarios(d, matrix);
+            return;
+        }
         if (!"h2".equals(d.id())) {
             for (String scenario : List.of("function-create-and-call", "function-alter-content",
                     "function-clone", "function-rename", "function-drop",
@@ -213,6 +221,151 @@ public class RoutineLifecycleMatrixTest {
             }
             assertTrue("删除后过程仍存在", this.procedure(PROC_RENAME) == null);
         });
+    }
+
+    private void runHsqldbScenarios(DbDriver d, CoverageMatrix matrix) {
+        DBClient client = (DBClient) this.ui.scopeItem.client();
+        ScenarioAssert.check(d, matrix, "function-create-and-call", "设计页新建函数并可直接调用", () -> {
+            ((ShellFunctionTarget) this.ui.scopeItem).designCreateFunction(
+                    (DBFunction) this.newHsqldbFunction(FUNC, 1));
+            assertTrue("新建函数未回读", this.function(FUNC) != null);
+            HsqldbRoutine loaded = (HsqldbRoutine) this.function(FUNC);
+            assertTrue("确定性选项未回读", loaded.isDeterministic());
+            ScenarioAssert.equals("CONTAINS SQL", loaded.getDataAccess(), "数据访问特征回读");
+            ScenarioAssert.equals(1L, this.callHsqldbFunction(FUNC), "函数调用结果不正确");
+        });
+
+        ScenarioAssert.check(d, matrix, "function-alter-content", "设计页修改函数定义后返回值变化", () -> {
+            DBFunction temp = (DBFunction) this.newHsqldbFunction(FUNC, 2);
+            ((ShellFunctionTarget) this.ui.scopeItem).designAlertFunction(temp);
+            ScenarioAssert.equals(2L, this.callHsqldbFunction(FUNC), "改函数后返回值未变化");
+        });
+
+        ScenarioAssert.check(d, matrix, "function-ui-menu-wiring", "函数树节点包含设计/重命名/删除/克隆入口", () -> {
+            List<javafx.scene.control.MenuItem> items = runOnFx(() -> {
+                TestFunctionTreeItem item = new TestFunctionTreeItem(
+                        this.function(FUNC), this.ui.treeView);
+                return new ArrayList<>(item.getMenuItems());
+            });
+            assertTrue("函数节点菜单为空", items != null && items.size() >= 4);
+        });
+
+        ScenarioAssert.check(d, matrix, "function-show-create", "函数定义预览包含 SQL/PSM 主体", () -> {
+            String sql = client.showCreateFunction(this.function(FUNC));
+            assertTrue("函数定义预览为空", sql != null && sql.contains("CREATE FUNCTION"));
+            assertTrue("函数定义预览缺少返回类型", sql.contains("RETURNS INTEGER"));
+        });
+
+        ScenarioAssert.check(d, matrix, "function-clone", "树节点菜单调用的克隆能力", () -> {
+            client.cloneFunction(new DBRenameParam(null, "PUBLIC", FUNC, FUNC_CLONE));
+            assertTrue("克隆函数未回读", this.function(FUNC_CLONE) != null);
+            ScenarioAssert.equals(2L, this.callHsqldbFunction(FUNC_CLONE), "克隆函数定义不正确");
+        });
+
+        ScenarioAssert.check(d, matrix, "function-rename", "树节点菜单调用的重命名能力", () -> {
+            this.functionTreeItem(FUNC).renameObjectUnchecked(FUNC, FUNC_RENAME);
+            assertTrue("重命名后旧函数仍存在", this.function(FUNC) == null);
+            assertTrue("重命名后新函数不存在", this.function(FUNC_RENAME) != null);
+            ScenarioAssert.equals(2L, this.callHsqldbFunction(FUNC_RENAME), "重命名函数结果不正确");
+        });
+
+        ScenarioAssert.check(d, matrix, "function-drop", "树节点菜单调用的删除能力", () -> {
+            this.functionTreeItem(FUNC_RENAME).dropObjectUnchecked();
+            assertTrue("删除后函数仍存在", this.function(FUNC_RENAME) == null);
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-create", "设计页新建过程落库并回读参数", () -> {
+            ShellProcedureTarget target = (ShellProcedureTarget) this.ui.scopeItem;
+            target.designCreateProcedure((DBProcedure) this.newHsqldbProcedure(PROC, 7));
+            DBProcedure created = this.procedure(PROC);
+            assertTrue("新建过程未回读", created != null);
+            HsqldbRoutine routine = (HsqldbRoutine) created;
+            assertTrue("新建过程类型不正确", routine.isProcedure());
+            assertTrue("过程参数未回读", routine.getParams() != null && routine.getParams().size() == 2);
+            assertTrue("过程 OUT 参数模式未回读", routine.getParams().stream()
+                    .anyMatch(param -> "OUT".equalsIgnoreCase(param.getMode())));
+            assertTrue("过程定义缺失", routine.getBody() != null && routine.getBody().contains("SET"));
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-alter", "设计页修改过程定义后回读变化", () -> {
+            HsqldbRoutine temp = this.newHsqldbProcedure(PROC, 42);
+            ((ShellProcedureTarget) this.ui.scopeItem).designAlertProcedure(temp);
+            DBProcedure altered = this.procedure(PROC);
+            assertTrue("修改后的过程未回读", altered != null);
+            assertTrue("修改后的定义未生效", ((HsqldbRoutine) altered).getBody().contains("42"));
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-clone", "客户端克隆能力生成新过程", () -> {
+            client.cloneProcedure(new DBRenameParam(null, "PUBLIC", PROC, PROC_CLONE));
+            assertTrue("克隆过程未回读", this.procedure(PROC_CLONE) != null);
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-rename", "客户端重命名能力换名", () -> {
+            client.renameProcedure(new DBRenameParam(null, "PUBLIC", PROC, PROC_RENAME));
+            assertTrue("重命名后旧过程仍存在", this.procedure(PROC) == null);
+            assertTrue("重命名后新过程不存在", this.procedure(PROC_RENAME) != null);
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-drop", "客户端删除能力移除过程", () -> {
+            try {
+                client.dropProcedure(this.procedure(PROC_RENAME));
+            } catch (Exception ex) {
+                throw rethrow(ex);
+            }
+            assertTrue("删除后过程仍存在", this.procedure(PROC_RENAME) == null);
+        });
+    }
+
+    private HsqldbRoutine newHsqldbFunction(String name, int value) {
+        ShellHsqldbClient client = (ShellHsqldbClient) this.ui.scopeItem.client();
+        HsqldbRoutine routine = new HsqldbRoutine();
+        routine.setName(name);
+        routine.setSchema("PUBLIC");
+        routine.setType("FUNCTION");
+        routine.setDefinition("RETURN " + value);
+        routine.setDataAccess("CONTAINS SQL");
+        routine.setDeterministic(true);
+        HsqldbRoutineParam returnParam = new HsqldbRoutineParam();
+        returnParam.setDbClient(client);
+        returnParam.setReturnParam(true);
+        returnParam.setFunctionParam(true);
+        returnParam.setType("INTEGER");
+        routine.setReturnParam(returnParam);
+        return routine;
+    }
+
+    private HsqldbRoutine newHsqldbProcedure(String name, int value) {
+        ShellHsqldbClient client = (ShellHsqldbClient) this.ui.scopeItem.client();
+        HsqldbRoutine routine = new HsqldbRoutine();
+        routine.setName(name);
+        routine.setSchema("PUBLIC");
+        routine.setType("PROCEDURE");
+        routine.setDataAccess("MODIFIES SQL DATA");
+        routine.setDefinition("SET \"Y\" = " + value + ";");
+        List<HsqldbRoutineParam> params = new ArrayList<>();
+        HsqldbRoutineParam input = new HsqldbRoutineParam();
+        input.setDbClient(client);
+        input.setName("X");
+        input.setMode("IN");
+        input.setType("INTEGER");
+        input.setFunctionParam(false);
+        input.setPosition(1);
+        params.add(input);
+        HsqldbRoutineParam output = new HsqldbRoutineParam();
+        output.setDbClient(client);
+        output.setName("Y");
+        output.setMode("OUT");
+        output.setType("INTEGER");
+        output.setFunctionParam(false);
+        output.setPosition(2);
+        params.add(output);
+        routine.setParams(params);
+        return routine;
+    }
+
+    private long callHsqldbFunction(String name) {
+        Object value = scalar(this.driver, "SELECT \"PUBLIC\".\"" + name + "\"() AS \"V\" FROM (VALUES(0))");
+        return ((Number) value).longValue();
     }
 
     private static H2Routine newRoutine(String name, int value) {
@@ -324,7 +477,12 @@ public class RoutineLifecycleMatrixTest {
         }
         for (String name : List.of(FUNC, FUNC_RENAME, FUNC_CLONE, PROC, PROC_RENAME, PROC_CLONE)) {
             try {
-                d.execute("DROP ALIAS IF EXISTS \"" + name + "\"");
+                if ("hsqldb".equals(d.id())) {
+                    d.execute("DROP PROCEDURE IF EXISTS \"PUBLIC\".\"" + name + "\"");
+                    d.execute("DROP FUNCTION IF EXISTS \"PUBLIC\".\"" + name + "\"");
+                } else {
+                    d.execute("DROP ALIAS IF EXISTS \"" + name + "\"");
+                }
             } catch (Exception ignored) {
                 // 对象不存在时忽略
             }

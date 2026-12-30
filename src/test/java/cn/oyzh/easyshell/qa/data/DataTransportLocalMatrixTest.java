@@ -5,6 +5,8 @@ import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import org.junit.Test;
 
@@ -36,6 +38,28 @@ public class DataTransportLocalMatrixTest {
             ShellDataAdapter adapter = ShellDataAdapters.of(driver.client());
             assertNotNull("data adapter is required", adapter);
             DataTransportSupport.Lane lane = new DataTransportSupport.Lane("h2", driver,
+                    driver.client(), driver.client(), null, null,
+                    "PUBLIC", targetSchema, "PUBLIC", targetSchema, false);
+            DataTransportSupport.runMatrix(lane, adapter, matrix, suffix, 240);
+        } finally {
+            System.out.println(matrix.render());
+            assertFalse(matrix.failureSummary(), matrix.hasFailure());
+            driver.close();
+        }
+    }
+
+    @Test
+    public void hsqldbTransport() throws Throwable {
+        CoverageMatrix matrix = new CoverageMatrix();
+        HsqldbDriver driver = new HsqldbDriver();
+        try {
+            driver.open();
+            String suffix = suffix();
+            String targetSchema = "QA_TR_" + suffix;
+            driver.client().executeSqlSimple(null, null, "CREATE SCHEMA " + targetSchema);
+            ShellDataAdapter adapter = ShellDataAdapters.of(driver.client());
+            assertNotNull("data adapter is required", adapter);
+            DataTransportSupport.Lane lane = new DataTransportSupport.Lane("hsqldb", driver,
                     driver.client(), driver.client(), null, null,
                     "PUBLIC", targetSchema, "PUBLIC", targetSchema, false);
             DataTransportSupport.runMatrix(lane, adapter, matrix, suffix, 240);

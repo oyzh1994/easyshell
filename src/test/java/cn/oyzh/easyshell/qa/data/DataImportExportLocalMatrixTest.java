@@ -5,6 +5,8 @@ import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import org.junit.Test;
 
@@ -29,6 +31,11 @@ public class DataImportExportLocalMatrixTest {
     @Test
     public void h2ImportExport() throws Throwable {
         runLane("h2", "PUBLIC", "PUBLIC", new H2Driver(), false, 1000);
+    }
+
+    @Test
+    public void hsqldbImportExport() throws Throwable {
+        runLane("hsqldb", "PUBLIC", "PUBLIC", new HsqldbDriver(), false, 1000);
     }
 
     @Test

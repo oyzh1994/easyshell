@@ -316,6 +316,13 @@ public interface DbDriver extends AutoCloseable {
         return true;
     }
 
+    /**
+     * BEFORE 触发器体内是否允许修改其他表（HSQLDB 仅允许修改 NEW 行）。
+     */
+    default boolean supportsBeforeTriggerDml() {
+        return true;
+    }
+
     // ------------------------------------------------------------------
     // 对象工厂：返回方言具体对象，场景只依赖通用接口。
     // ------------------------------------------------------------------

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
@@ -75,7 +76,7 @@ public class IndexLifecycleMatrixTest {
     @Test
     public void indexLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
             this.driver = d;
             d.open();
             this.cleanup();
@@ -203,6 +204,8 @@ public class IndexLifecycleMatrixTest {
 
             String paneClass = "h2".equals(d.id())
                     ? "cn.oyzh.easyshell.tabs.h2.ShellH2TabPane"
+                    : "hsqldb".equals(d.id())
+                    ? "cn.oyzh.easyshell.tabs.hsqldb.ShellHsqldbTabPane"
                     : "cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane";
             RichTabPane pane = (RichTabPane) Class.forName(paneClass).getDeclaredConstructor().newInstance();
             invoke(pane, "setClient", d.client());
@@ -254,6 +257,7 @@ public class IndexLifecycleMatrixTest {
     private void assertRenameHandlersRefresh() {
         List<String> panes = List.of(
                 "h2/ShellH2TabPane.java",
+                "hsqldb/ShellHsqldbTabPane.java",
                 "sqlite/ShellSqliteTabPane.java",
                 "mysql/ShellMysqlTabPane.java",
                 "mariadb/ShellMariadbTabPane.java",

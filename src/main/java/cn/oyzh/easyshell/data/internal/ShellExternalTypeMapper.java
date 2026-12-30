@@ -62,6 +62,9 @@ final class ShellExternalTypeMapper {
             Map.entry("zookeeper", new TypeSpec(ShellPrototype.ZOOKEEPER, 2181)),
             Map.entry("mqtt", new TypeSpec(ShellPrototype.MQTT, 1883)),
             Map.entry("h2", new TypeSpec(ShellPrototype.H2, 9092)),
+            Map.entry("hsqldb", new TypeSpec(ShellPrototype.HSQLDB, 9001)),
+            Map.entry("hsql", new TypeSpec(ShellPrototype.HSQLDB, 9001)),
+            Map.entry("hypersql", new TypeSpec(ShellPrototype.HSQLDB, 9001)),
             Map.entry("1", new TypeSpec(ShellPrototype.MYSQL, 3306)),
             Map.entry("2", new TypeSpec(ShellPrototype.POSTGRESQL, 5432)),
             Map.entry("3", new TypeSpec(ShellPrototype.SQLITE, 0)),
@@ -218,6 +221,9 @@ final class ShellExternalTypeMapper {
         if (key.contains("dameng") || key.contains("dmdriver") || key.startsWith("dmjdbc")) {
             return TYPES.get("dameng");
         }
+        if (key.contains("hsqldb") || key.contains("hsql") || key.contains("hypersql")) {
+            return TYPES.get("hsqldb");
+        }
         if (key.contains("h2")) {
             return TYPES.get("h2");
         }
@@ -266,6 +272,9 @@ final class ShellExternalTypeMapper {
         if ("h2".equals(vendor)) {
             return parseH2JdbcUrl(body);
         }
+        if ("hsqldb".equals(vendor)) {
+            return parseHsqldbJdbcUrl(body);
+        }
         if ("oracle".equals(vendor)) {
             return parseOracleJdbcUrl(body);
         }
@@ -282,6 +291,41 @@ final class ShellExternalTypeMapper {
         if (q >= 0) {
             params = s.substring(q + 1);
             s = s.substring(0, q);
+        }
+        return new JdbcEndpoint(null, 0, trimOrNull(s), null, null, trimOrNull(params), false);
+    }
+
+    private static JdbcEndpoint parseHsqldbJdbcUrl(String body) {
+        String value = body == null ? "" : body.trim();
+        String lower = value.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("mem:")) {
+            return parseHsqldbFileJdbcUrl(value);
+        }
+        if (lower.startsWith("file:")) {
+            return parseHsqldbFileJdbcUrl(value.substring("file:".length()));
+        }
+        if (lower.startsWith("res:")) {
+            return parseHsqldbFileJdbcUrl(value.substring("res:".length()));
+        }
+        return parseGenericJdbcUrl(value);
+    }
+
+    private static JdbcEndpoint parseHsqldbFileJdbcUrl(String body) {
+        String s = body == null ? "" : body.trim();
+        String params = null;
+        int split = -1;
+        int semi = s.indexOf(';');
+        int question = s.indexOf('?');
+        if (semi >= 0 && question >= 0) {
+            split = Math.min(semi, question);
+        } else if (semi >= 0) {
+            split = semi;
+        } else if (question >= 0) {
+            split = question;
+        }
+        if (split >= 0) {
+            params = s.substring(split + 1);
+            s = s.substring(0, split);
         }
         return new JdbcEndpoint(null, 0, trimOrNull(s), null, null, trimOrNull(params), false);
     }

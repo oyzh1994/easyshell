@@ -300,6 +300,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载HSQLDB类型
+     *
+     * @return HSQLDB类型连接
+     */
+    public List<ShellConnect> loadHsqldbType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isHsqldbType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载mongo类型
      *
      * @return mongo类型连接

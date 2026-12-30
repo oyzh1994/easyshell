@@ -12,6 +12,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.FirebirdSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.IrisSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.HSqlDBSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PolardbxSVGGlyph;
@@ -134,6 +135,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             case "DUCKDB" -> new DuckdbSVGGlyph();
             case "CLICKHOUSE" -> new ClickhouseSVGGlyph();
             case "H2" -> new H2SVGGlyph();
+            case "HSQLDB" -> new HSqlDBSVGGlyph();
             default -> new DatabaseSVGGlyph();
         };
     }

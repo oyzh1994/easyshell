@@ -34,6 +34,7 @@ public class JdbcLLMToolsAbstractionTest {
             {"cn.oyzh.easyshell.dameng.ShellDamengLLMTools", "dameng", 12},
             {"cn.oyzh.easyshell.sqlite.ShellSqliteLLMTools", "sqlite", 10},
             {"cn.oyzh.easyshell.h2.ShellH2LLMTools", "h2", 10},
+            {"cn.oyzh.easyshell.hsqldb.ShellHsqldbLLMTools", "hsqldb", 10},
     };
 
     /**

@@ -161,6 +161,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadJdbcType();
         } else if (ShellPrototype.H2.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadH2Type();
+        } else if (ShellPrototype.HSQLDB.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadHsqldbType();
         } else if (ShellPrototype.MONGO.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadMongoType();
         } else if (ShellPrototype.DAMENG.equalsIgnoreCase(this.filterMode)) {

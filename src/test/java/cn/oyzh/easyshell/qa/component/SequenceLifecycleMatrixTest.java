@@ -2,10 +2,13 @@ package cn.oyzh.easyshell.qa.component;
 
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbSequence;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
@@ -70,7 +73,7 @@ public class SequenceLifecycleMatrixTest {
     @Test
     public void sequenceLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
             this.driver = d;
             d.open();
             this.ui = new ComponentTestSupport.UiContext(d);
@@ -88,7 +91,7 @@ public class SequenceLifecycleMatrixTest {
     }
 
     private void runScenarios(DbDriver d, CoverageMatrix matrix) {
-        if (!"h2".equals(d.id())) {
+        if (!"h2".equals(d.id()) && !"hsqldb".equals(d.id())) {
             for (String scenario : List.of("sequence-create-from-design", "sequence-ui-menu-wiring",
                     "sequence-alter-content", "sequence-clone", "sequence-rename", "sequence-drop")) {
                 ScenarioAssert.skip(d, matrix, scenario, "capability", "方言不支持序列对象");
@@ -101,8 +104,8 @@ public class SequenceLifecycleMatrixTest {
             DBSequence sequence = this.sequence(d, CREATED);
             assertTrue("新建序列未回读", sequence != null);
             ScenarioAssert.equals(2, sequence.getIncrementBy().intValue(), "序列步长不正确");
-            Object first = scalar(d, "SELECT NEXT VALUE FOR \"" + CREATED + "\" AS \"V\"");
-            Object second = scalar(d, "SELECT NEXT VALUE FOR \"" + CREATED + "\" AS \"V\"");
+            Object first = scalar(d, this.nextValueSql(d, CREATED));
+            Object second = scalar(d, this.nextValueSql(d, CREATED));
             ScenarioAssert.equals(2L, ((Number) second).longValue() - ((Number) first).longValue(),
                     "序列步长未生效");
         });
@@ -118,8 +121,8 @@ public class SequenceLifecycleMatrixTest {
             DBSequence sequence = this.sequence(d, CREATED);
             assertTrue("改序列后对象消失", sequence != null);
             ScenarioAssert.equals(5, sequence.getIncrementBy().intValue(), "序列步长未落库");
-            Object first = scalar(d, "SELECT NEXT VALUE FOR \"" + CREATED + "\" AS \"V\"");
-            Object second = scalar(d, "SELECT NEXT VALUE FOR \"" + CREATED + "\" AS \"V\"");
+            Object first = scalar(d, this.nextValueSql(d, CREATED));
+            Object second = scalar(d, this.nextValueSql(d, CREATED));
             ScenarioAssert.equals(5L, ((Number) second).longValue() - ((Number) first).longValue(),
                     "改序列步长后未生效");
         });
@@ -146,6 +149,14 @@ public class SequenceLifecycleMatrixTest {
         });
     }
 
+    private String nextValueSql(DbDriver d, String name) {
+        if ("hsqldb".equals(d.id())) {
+            // HSQLDB 的 SELECT NEXT VALUE FOR 必须带 FROM 子句
+            return "SELECT NEXT VALUE FOR \"" + name + "\" AS \"V\" FROM (VALUES(0))";
+        }
+        return "SELECT NEXT VALUE FOR \"" + name + "\" AS \"V\"";
+    }
+
     private void createFromDesignUnchecked(String name, String increment) {
         try {
             this.editFromDesign(null, name, increment);
@@ -167,31 +178,46 @@ public class SequenceLifecycleMatrixTest {
      * DBSequenceCreateParam / DBSequenceAlertParam + client 方法；这里按同一入口驱动。
      */
     private void editFromDesign(String existingName, String targetName, String increment) {
-        ShellH2Client client = (ShellH2Client) this.driver.client();
         DBSequence original = existingName == null ? null : this.sequence(this.driver, existingName);
-        DBSequence sequence = new H2Sequence(targetName);
+        DBSequence sequence;
+        if ("hsqldb".equals(this.driver.id())) {
+            sequence = new HsqldbSequence(targetName);
+        } else {
+            sequence = new H2Sequence(targetName);
+        }
         sequence.setMinVal(BigInteger.ONE);
         sequence.setIncrementBy(new BigInteger(increment));
         if (existingName == null) {
             DBSequenceCreateParam<DBSequence> param =
                     new DBSequenceCreateParam<>(null, "PUBLIC");
             param.setSequence(sequence);
-            client.createSequence(param);
+            if ("hsqldb".equals(this.driver.id())) {
+                ((ShellHsqldbClient) this.driver.client()).createSequence(param);
+            } else {
+                ((ShellH2Client) this.driver.client()).createSequence(param);
+            }
         } else {
             DBSequenceAlertParam<DBSequence> param =
                     new DBSequenceAlertParam<>(null, "PUBLIC");
             param.setSequence(sequence);
             param.setOriginalSequence(original);
-            client.alertSequence(param);
+            if ("hsqldb".equals(this.driver.id())) {
+                ((ShellHsqldbClient) this.driver.client()).alertSequence(param);
+            } else {
+                ((ShellH2Client) this.driver.client()).alertSequence(param);
+            }
         }
     }
 
     private DBSequence sequence(DbDriver d, String name) {
-        if (!"h2".equals(d.id())) {
-            return null;
+        DBSequenceSelectParam param = new DBSequenceSelectParam(null, "PUBLIC", name);
+        if ("hsqldb".equals(d.id())) {
+            return ((ShellHsqldbClient) d.client()).selectSequence(param);
         }
-        ShellH2Client client = (ShellH2Client) d.client();
-        return client.selectSequence(new DBSequenceSelectParam(null, "PUBLIC", name));
+        if ("h2".equals(d.id())) {
+            return ((ShellH2Client) d.client()).selectSequence(param);
+        }
+        return null;
     }
 
     private void cleanup() {

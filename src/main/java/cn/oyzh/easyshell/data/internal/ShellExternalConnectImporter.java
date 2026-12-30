@@ -365,6 +365,37 @@ public class ShellExternalConnectImporter {
                 connect.setEnvironment("urlMode=tcp\ncreateIfMissing=false\n");
             }
             connect.setName(name != null ? name : h2Host);
+        } else if (ShellPrototype.HSQLDB.equals(spec.prototype())) {
+            String hsqldbValue = firstNonBlank(rawHost, database);
+            if (hsqldbValue == null) {
+                return null;
+            }
+            String lower = hsqldbValue.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("mem:")) {
+                String memName = hsqldbValue.substring("mem:".length());
+                if (StringUtil.isBlank(memName)) {
+                    return null;
+                }
+                connect.setHost(memName);
+                connect.setEnvironment("urlMode=mem\ncreateIfMissing=false\n");
+                connect.setName(name != null ? name : memName);
+            } else {
+                boolean filePrefixed = lower.startsWith("file:") || lower.startsWith("res:");
+                String pathValue = filePrefixed ? hsqldbValue.substring(lower.indexOf(':') + 1) : hsqldbValue;
+                boolean fileLike = filePrefixed || pathValue.contains("/") || pathValue.contains("\\")
+                        || pathValue.toLowerCase(Locale.ROOT).endsWith(".script")
+                        || pathValue.toLowerCase(Locale.ROOT).endsWith(".properties");
+                if (fileLike) {
+                    connect.setHost(pathValue);
+                    connect.setEnvironment("urlMode=file\ncreateIfMissing=false\n");
+                    connect.setName(name != null ? name : new File(pathValue).getName());
+                } else {
+                    connect.setHost(ShellExternalTypeMapper.hostWithPort(hsqldbValue, port > 0 ? port : 9001));
+                    connect.setDatabase(database);
+                    connect.setEnvironment("urlMode=tcp\ncreateIfMissing=false\n");
+                    connect.setName(name != null ? name : hsqldbValue);
+                }
+            }
         } else {
             String networkHost = StringUtil.isBlank(rawHost) ? "127.0.0.1" : rawHost;
             connect.setHost(ShellExternalTypeMapper.hostWithPort(networkHost, port));

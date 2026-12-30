@@ -1,0 +1,33 @@
+name: easyshell-hsqldb
+
+services:
+  hsqldb:
+    build:
+      context: .
+      args:
+        HSQLDB_VERSION: "2.7.4"
+    image: easyshell/hsqldb:2.7.4
+    container_name: easyshell-hsqldb
+    restart: unless-stopped
+    environment:
+      HSQLDB_PASSWORD: "easyshell@2026"
+    ports:
+      - "19001:9001"
+    volumes:
+      - easyshell-hsqldb-data:/opt/hsqldb/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          java -cp "/opt/hsqldb/hsqldb.jar:/opt/hsqldb" HsqldbTool exec
+          "jdbc:hsqldb:hsql://localhost:9001/easyshell"
+          SA "easyshell@2026"
+          "SELECT 1 FROM INFORMATION_SCHEMA.SYSTEM_USERS" >/dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+volumes:
+  easyshell-hsqldb-data:
+    name: easyshell-hsqldb-data

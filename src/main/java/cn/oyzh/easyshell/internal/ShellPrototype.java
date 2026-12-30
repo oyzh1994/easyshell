@@ -149,6 +149,11 @@ public class ShellPrototype {
     public static final String H2 = "H2";
 
     /**
+     * HSQLDB 连接类型（独立协议）
+     */
+    public static final String HSQLDB = "Hsqldb";
+
+    /**
      * 达梦连接类型
      */
     public static final String DAMENG = "Dameng";

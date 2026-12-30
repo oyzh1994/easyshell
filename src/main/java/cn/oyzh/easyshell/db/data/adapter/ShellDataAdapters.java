@@ -8,6 +8,8 @@ import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.db.data.adapter.HsqldbDataAdapter;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -57,6 +59,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter DB2 = new Db2DataAdapter();
 
     private static final ShellDataAdapter H2 = new H2DataAdapter();
+
+    private static final ShellDataAdapter HSQLDB = new HsqldbDataAdapter();
 
     private static final ShellDataAdapter ORACLE = new OracleDataAdapter();
 
@@ -128,6 +132,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellH2Client) {
             return H2;
+        }
+        if (client instanceof ShellHsqldbClient) {
+            return HSQLDB;
         }
         if (client instanceof ShellOracleClient) {
             return ORACLE;
@@ -210,6 +217,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.H2) {
             return H2;
+        }
+        if (dialect == DBDialect.HSQLDB) {
+            return HSQLDB;
         }
         if (dialect == DBDialect.ORACLE) {
             return ORACLE;
@@ -308,6 +318,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.H2) {
             return ShellPrototype.H2;
+        }
+        if (dialect == DBDialect.HSQLDB) {
+            return ShellPrototype.HSQLDB;
         }
         if (dialect == DBDialect.ORACLE) {
             return ShellPrototype.ORACLE;

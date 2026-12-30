@@ -82,6 +82,16 @@ import cn.oyzh.easyshell.h2.object.H2Index;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.hsqldb.generator.table.HsqldbTableCreateSqlGenerator;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbCheck;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutineParam;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbColumnDefinitionParser;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbForeignKey;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbIndex;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbTable;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbTrigger;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.object.SQLiteCheck;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
@@ -728,6 +738,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case DAMENG -> new DamengRoutineParam();
             case FIREBIRD -> new FirebirdRoutineParam();
             case IRIS -> new IrisRoutineParam();
+            case HSQLDB -> new HsqldbRoutineParam();
             default -> throw new UnsupportedOperationException("Routine param not supported by " + this.getDialect());
         };
     }
@@ -779,6 +790,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             p.setDbClient((ShellDamengClient) this.client());
         } else if (param instanceof FirebirdRoutineParam p) {
             p.setDbClient((ShellFirebirdClient) this.client());
+        } else if (param instanceof HsqldbRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((ShellHsqldbClient) this.client());
         }
     }
 
@@ -837,6 +851,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             // case IRIS -> "/tabs/iris/function/shellIrisFunctionAdvanced.fxml";
             case IRIS -> null;
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
+            case HSQLDB -> "/tabs/hsqldb/routine/shellHsqldbRoutineAdvanced.fxml";
             default -> null;
         };
     }
@@ -863,6 +878,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             // case IRIS -> "/tabs/iris/procedure/shellIrisProcedureAdvanced.fxml";
             case IRIS -> null;
             case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
+            case HSQLDB -> "/tabs/hsqldb/routine/shellHsqldbRoutineAdvanced.fxml";
             default -> null;
         };
     }
@@ -1133,6 +1149,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableOptions.fxml";
             case IRIS -> "/tabs/iris/table/shellIrisTableOptions.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
+            case HSQLDB -> "/tabs/hsqldb/table/shellHsqldbTableOptions.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
@@ -1161,6 +1178,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> "/tabs/firebird/table/shellFirebirdTableColumnExtra.fxml";
             case IRIS -> "/tabs/iris/table/shellIrisTableColumnExtra.fxml";
             case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
+            case HSQLDB -> "/tabs/hsqldb/table/shellHsqldbTableColumnExtra.fxml";
             case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
@@ -1189,6 +1207,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdTable();
             case IRIS -> new IrisTable();
             case H2 -> new H2Table();
+            case HSQLDB -> new HsqldbTable();
             case SQLITE -> new SQLiteTable();
             case ACCESS -> new AccessTable();
             case DUCKDB -> new DuckdbTable();
@@ -1217,6 +1236,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdColumn();
             case IRIS -> new IrisColumn();
             case H2 -> new H2Column();
+            case HSQLDB -> new HsqldbColumn();
             case SQLITE -> new SQLiteColumn();
             case ACCESS -> new AccessColumn();
             case DUCKDB -> new DuckdbColumn();
@@ -1245,6 +1265,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdIndex();
             case IRIS -> new IrisIndex();
             case H2 -> new H2Index();
+            case HSQLDB -> new HsqldbIndex();
             case SQLITE -> new SQLiteIndex();
             case ACCESS -> new AccessIndex();
             case DUCKDB -> new DuckdbIndex();
@@ -1273,6 +1294,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdForeignKey();
             case IRIS -> new IrisForeignKey();
             case H2 -> new H2ForeignKey();
+            case HSQLDB -> new HsqldbForeignKey();
             case SQLITE -> new SQLiteForeignKey();
             case ACCESS -> new AccessForeignKey();
             case DUCKDB -> new DuckdbForeignKey();
@@ -1301,6 +1323,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdTrigger();
             case IRIS -> new IrisTrigger();
             case H2 -> new H2Trigger();
+            case HSQLDB -> new HsqldbTrigger();
             case SQLITE -> new SQLiteTrigger();
             case ACCESS -> new AccessTrigger();
             case DUCKDB -> new DuckdbTrigger();
@@ -1329,6 +1352,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case FIREBIRD -> new FirebirdCheck();
             case IRIS -> new IrisCheck();
             case H2 -> new H2Check();
+            case HSQLDB -> new HsqldbCheck();
             case SQLITE -> new SQLiteCheck();
             case ACCESS -> new AccessCheck();
             case DUCKDB -> new DuckdbCheck();
@@ -1472,6 +1496,20 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                     item.setReferencedDatabase(schema);
                 }
             }
+            case HSQLDB -> {
+                HsqldbForeignKey item = (HsqldbForeignKey) foreignKey;
+                item.setColumnList(columns);
+                ShellHsqldbClient hsqldbClient = (ShellHsqldbClient) this.client();
+                item.setDbClient(hsqldbClient);
+                String schema = this.schema();
+                if (StringUtil.isBlank(schema)) {
+                    schema = hsqldbClient.schema();
+                }
+                item.setDbName(schema);
+                if (StringUtil.isBlank(item.explicitReferencedSchema())) {
+                    item.setReferencedDatabase(schema);
+                }
+            }
             case SQLITE -> {
                 SQLiteForeignKey item = (SQLiteForeignKey) foreignKey;
                 item.setColumnList(columns);
@@ -1517,6 +1555,10 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             this.loadH2DesignData(data, tableName);
             return;
         }
+        if (this.getDialect() == DBDialect.HSQLDB) {
+            this.loadHsqldbDesignData(data, tableName);
+            return;
+        }
         if (this.getDialect() == DBDialect.SQLITE) {
             this.loadSqliteDesignData(data, tableName);
             return;
@@ -1557,6 +1599,26 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 H2ColumnDefinitionParser.foreignKeys(createSql)));
     }
 
+    private void loadHsqldbDesignData(ShellDBTableDesignData data, String tableName) {
+        HsqldbTable table = this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
+        data.setTable(table);
+        data.setComment(table == null ? null : table.getComment());
+        String createSql = ((ShellHsqldbClient) this.client()).showCreate(this.schema(), tableName);
+        if (table != null) {
+            table.setConstraints(HsqldbColumnDefinitionParser.baseTableConstraints(createSql));
+        }
+        data.setConstraints(HsqldbColumnDefinitionParser.baseTableConstraints(createSql));
+        data.getChecks().addAll(ShellDBModelUtil.<HsqldbCheck>copyList(
+                HsqldbColumnDefinitionParser.checksExcludingColumns(createSql, this.columns(tableName))));
+        data.getColumns().addAll(ShellDBModelUtil.<HsqldbColumn>copyList(this.columns(tableName)));
+        data.getIndexes().addAll(ShellDBModelUtil.copyList(this.indexes(tableName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition())).toList()));
+        data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition())).toList()));
+        data.getForeignKeys().addAll(ShellDBModelUtil.<HsqldbForeignKey>copyList(
+                HsqldbColumnDefinitionParser.foreignKeys(createSql)));
+    }
+
     private void loadSqliteDesignData(ShellDBTableDesignData data, String tableName) {
         SQLiteTable table = this.client().selectTable(this.client().tableParam(this.dbName(), null, tableName));
         data.setTable(table);
@@ -1579,8 +1641,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     @Override
     public DBTable createTableDesign(DBTableCreateParam<?> param) {
         DBTable created = ShellTableTarget.super.createTableDesign(param);
-        // H2/SQLite 的索引、触发器以定义 SQL 保存，普通 createTable 不会执行它们
-        if (this.getDialect() == DBDialect.H2 || this.getDialect() == DBDialect.SQLITE) {
+        // H2/HSQLDB/SQLite 的索引、触发器以定义 SQL 保存，普通 createTable 不会执行它们
+        if (this.getDialect() == DBDialect.H2 || this.getDialect() == DBDialect.HSQLDB || this.getDialect() == DBDialect.SQLITE) {
             this.createChangedIndexes(param.getIndexes(), "", param.tableName());
             this.createChangedTriggers(param.getTriggers(), "", param.tableName());
         }
@@ -1669,8 +1731,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     @Override
     public void alterTableDesign(String originalName, DBTableAlertParam<?> param) {
         DBDialect dialect = this.getDialect();
-        if (dialect == DBDialect.H2) {
-            // H2 索引/触发器由 H2TableAlertSqlGenerator 在 alterTable 的同一批次内处理：
+        if (dialect == DBDialect.H2 || dialect == DBDialect.HSQLDB) {
+            // H2/HSQLDB 索引/触发器由表变更生成器在 alterTable 的同一批次内处理：
             // DROP 在改字段前、CREATE 在表改名后，并统一限定模式与最终表名。
             // 旧实现在此处单独 drop/create，与生成器重复执行（新建索引会 Index already exists，
             // 定义残留旧表名会 Table not found），故整段停用，改由生成器统一负责。
@@ -1844,6 +1906,11 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                     && (index.isCreated() || index.isChangedDefinition())) {
                 this.client().executeIndexSql(this.dbName(), this.schema(),
                         List.of(index.normalizedDefinition(previousName, targetName)));
+            } else if (item instanceof HsqldbIndex index && !index.isDeleted()
+                    && StringUtil.isNotBlank(index.getDefinition())
+                    && (index.isCreated() || index.isChangedDefinition())) {
+                this.client().executeIndexSql(this.dbName(), this.schema(),
+                        List.of(index.normalizedDefinition(previousName, targetName)));
             }
         }
     }
@@ -1863,6 +1930,11 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                     && (trigger.isCreated() || trigger.isChangedDefinition())) {
                 this.client().executeTriggerSql(this.dbName(), this.schema(),
                         List.of(trigger.normalizedDefinition(previousName, targetName)));
+            } else if (item instanceof HsqldbTrigger trigger && !trigger.isDeleted()
+                    && StringUtil.isNotBlank(trigger.getDefinition())
+                    && (trigger.isCreated() || trigger.isChangedDefinition())) {
+                this.client().executeTriggerSql(this.dbName(), this.schema(),
+                        List.of(trigger.normalizedDefinition(previousName, targetName)));
             }
         }
     }
@@ -1871,6 +1943,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public String createTableDesignSql(DBTableCreateParam<?> param) {
         if (this.getDialect() == DBDialect.H2) {
             return this.h2PreviewSql(param);
+        }
+        if (this.getDialect() == DBDialect.HSQLDB) {
+            return this.hsqldbPreviewSql(param);
         }
         if (this.getDialect() == DBDialect.SQLITE) {
             return this.sqlitePreviewSql(param);
@@ -1897,6 +1972,31 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             for (DBTrigger trigger : param.getTriggers()) {
                 if (trigger instanceof H2Trigger h2 && !h2.isDeleted() && StringUtil.isNotBlank(h2.getDefinition())) {
                     sql.append('\n').append(h2.normalizedDefinition(previous, targetName));
+                }
+            }
+        }
+        return sql.toString();
+    }
+
+    private String hsqldbPreviewSql(DBTableCreateParam<?> param) {
+        StringBuilder sql = new StringBuilder(DBTableCreateSqlGenerator.generateSqlSingle(param, HsqldbTableCreateSqlGenerator.class));
+        for (String commentSql : HsqldbTableCreateSqlGenerator.commentSql(
+                param.getTable().getSchema(), param.tableName(), param.getTable().getComment(), param.getColumns())) {
+            sql.append('\n').append(commentSql).append(';');
+        }
+        String previous = StringUtil.blankToDefault(param.getTable().originalName(), "");
+        String targetName = param.tableName();
+        if (param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index instanceof HsqldbIndex hsqldbIndex && !hsqldbIndex.isDeleted() && StringUtil.isNotBlank(hsqldbIndex.getDefinition())) {
+                    sql.append('\n').append(hsqldbIndex.normalizedDefinition(previous, targetName));
+                }
+            }
+        }
+        if (param.getTriggers() != null) {
+            for (DBTrigger trigger : param.getTriggers()) {
+                if (trigger instanceof HsqldbTrigger hsqldbTrigger && !hsqldbTrigger.isDeleted() && StringUtil.isNotBlank(hsqldbTrigger.getDefinition())) {
+                    sql.append('\n').append(hsqldbTrigger.normalizedDefinition(previous, targetName));
                 }
             }
         }

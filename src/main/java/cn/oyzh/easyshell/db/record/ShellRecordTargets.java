@@ -36,6 +36,10 @@ import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordFilter;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRecord;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRecordFilter;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
@@ -247,6 +251,7 @@ public final class ShellRecordTargets {
             case KINGBASE -> new KingbaseRecord(columns(columns));
             case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
+            case HSQLDB -> new HsqldbRecord(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
             case JDBC -> new JdbcRecord(columns(columns));
             case ACCESS -> new AccessRecord(columns(columns));
@@ -280,6 +285,7 @@ public final class ShellRecordTargets {
             case KINGBASE -> new KingbaseRecordFilter();
             case SQLSERVER -> new SqlServerRecordFilter();
             case H2 -> new H2RecordFilter();
+            case HSQLDB -> new HsqldbRecordFilter();
             case SQLITE -> new SQLiteRecordFilter();
             case JDBC -> new JdbcRecordFilter();
             case ACCESS -> new AccessRecordFilter();
@@ -423,6 +429,11 @@ public final class ShellRecordTargets {
         }
         if (record instanceof H2Record r && column instanceof H2Column c) {
             H2RecordPrimaryKey key = new H2RecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
+        if (record instanceof HsqldbRecord r && column instanceof HsqldbColumn c) {
+            HsqldbRecordPrimaryKey key = new HsqldbRecordPrimaryKey();
             key.init(c, r);
             return key;
         }

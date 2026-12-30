@@ -29,6 +29,7 @@ import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.easyshell.util.clickhouse.ShellClickhouseViewFactory;
 import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
+import cn.oyzh.easyshell.util.hsqldb.ShellHsqldbViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
@@ -248,6 +249,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isH2Type()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellH2ViewFactory.transportData(this.value);
+            });
+            items.add(transportData);
+        } else if (this.isHsqldbType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellHsqldbViewFactory.transportData(this.value);
             });
             items.add(transportData);
         } else if (this.isDuckdbType()) {
@@ -526,6 +532,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否HSQLDB类型
+     *
+     * @return 是否
+     */
+    public boolean isHsqldbType() {
+        return value.isHsqldbType();
+    }
+
+    /**
      * DuckDB type
      *
      * @return result
@@ -778,6 +793,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateJdbcConnect(this.value);
         } else if (this.isH2Type()) {
             ShellViewFactory.updateH2Connect(this.value);
+        } else if (this.isHsqldbType()) {
+            ShellViewFactory.updateHsqldbConnect(this.value);
         } else if (this.isMariadbType()) {
             ShellViewFactory.updateMariadbConnect(this.value);
         } else if (this.isTidbType()) {

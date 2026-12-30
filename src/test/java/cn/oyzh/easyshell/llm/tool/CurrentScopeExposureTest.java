@@ -293,6 +293,7 @@ public class CurrentScopeExposureTest {
                 {"cn.oyzh.easyshell.dameng.ShellDamengLLMTools", "dameng"},
                 {"cn.oyzh.easyshell.sqlite.ShellSqliteLLMTools", "sqlite"},
                 {"cn.oyzh.easyshell.h2.ShellH2LLMTools", "h2"},
+{"cn.oyzh.easyshell.hsqldb.ShellHsqldbLLMTools", "hsqldb"},
                 {"cn.oyzh.easyshell.access.ShellAccessLLMTools", "access"},
                 {"cn.oyzh.easyshell.jdbc.ShellJdbcLLMTools", "jdbc"}
         };

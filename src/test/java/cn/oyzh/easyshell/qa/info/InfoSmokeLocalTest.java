@@ -5,12 +5,16 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2View;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbTable;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbView;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.component.ComponentTestSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -24,6 +28,8 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.table.ShellHsqldbTableTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.view.ShellHsqldbViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -77,7 +83,7 @@ public class InfoSmokeLocalTest {
     @Test
     public void localInfoSmokeMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
             run(d, matrix);
         }
         finish(matrix);
@@ -106,6 +112,10 @@ public class InfoSmokeLocalTest {
             if ("sqlite".equals(d.id())) {
                 d.execute("CREATE TRIGGER \"" + trigger + "\" AFTER INSERT ON \"" + table
                         + "\" BEGIN INSERT INTO \"" + audit + "\" (\"V\") VALUES ('v1'); END");
+            } else if ("hsqldb".equals(d.id())) {
+                d.execute("CREATE TRIGGER \"" + trigger + "\" AFTER INSERT ON \"" + table
+                        + "\" FOR EACH STATEMENT BEGIN ATOMIC INSERT INTO \"" + audit
+                        + "\" (\"V\") VALUES ('v1'); END");
             } else {
                 H2Trigger t = new H2Trigger(trigger);
                 t.setDefinition("INSERT INTO \"" + audit + "\" (\"V\") VALUES ('v1')");
@@ -120,7 +130,7 @@ public class InfoSmokeLocalTest {
             // 触发创建失败时相关场景 SKIP
         }
         String seq = "QA_INFO_S_" + sfx;
-        if ("h2".equals(d.id())) {
+        if ("h2".equals(d.id()) || "hsqldb".equals(d.id())) {
             try {
                 d.execute("CREATE SEQUENCE \"" + seq + "\" START WITH 1 INCREMENT BY 1");
             } catch (Exception ignored) {
@@ -184,12 +194,18 @@ public class InfoSmokeLocalTest {
                 ScenarioAssert.skip(d, matrix, "info-trigger", "capability", "方言未能创建触发器");
             }
             // 序列信息（H2）
-            if ("h2".equals(d.id())) {
-                assertSequence(d, matrix, d.id(), "info-sequence", "H2 序列信息加载", seq,
+            if ("h2".equals(d.id()) || "hsqldb".equals(d.id())) {
+                assertSequence(d, matrix, d.id(), "info-sequence", d.id() + " 序列信息加载", seq,
                         () -> {
                             try {
-                                DBSequence sq = ((ShellH2Client) d.client()).selectSequence(
-                                        new DBSequenceSelectParam(null, "PUBLIC", seq));
+                                DBSequence sq;
+                                if ("hsqldb".equals(d.id())) {
+                                    sq = ((ShellHsqldbClient) d.client()).selectSequence(
+                                            new DBSequenceSelectParam(null, "PUBLIC", seq));
+                                } else {
+                                    sq = ((ShellH2Client) d.client()).selectSequence(
+                                            new DBSequenceSelectParam(null, "PUBLIC", seq));
+                                }
                                 assertNotNull("序列不存在", sq);
                                 return loadInfo(new ShellDBSequenceTreeItem(sq, ui.treeView), "loadSequenceInfo");
                             } catch (Throwable ex) {
@@ -232,6 +248,10 @@ public class InfoSmokeLocalTest {
                 H2Table t = ((ShellH2Client) d.client()).selectTable(
                         ((ShellH2Client) d.client()).tableParam(null, "PUBLIC", name));
                 item = new ShellH2TableTreeItem(t, ui.treeView);
+            } else if ("hsqldb".equals(d.id())) {
+                HsqldbTable t = ((ShellHsqldbClient) d.client()).selectTable(
+                        ((ShellHsqldbClient) d.client()).tableParam(null, "PUBLIC", name));
+                item = new ShellHsqldbTableTreeItem(t, ui.treeView);
             } else {
                 SQLiteTable t = ((ShellSqliteClient) d.client()).selectTable(
                         ((ShellSqliteClient) d.client()).tableParam("main", null, name));
@@ -249,6 +269,10 @@ public class InfoSmokeLocalTest {
                 H2View v = ((ShellH2Client) d.client()).selectView(
                         ((ShellH2Client) d.client()).viewParam(null, "PUBLIC", name));
                 item = new ShellH2ViewTreeItem(v, ui.treeView);
+            } else if ("hsqldb".equals(d.id())) {
+                HsqldbView v = ((ShellHsqldbClient) d.client()).selectView(
+                        ((ShellHsqldbClient) d.client()).viewParam(null, "PUBLIC", name));
+                item = new ShellHsqldbViewTreeItem(v, ui.treeView);
             } else {
                 SQLiteView v = ((ShellSqliteClient) d.client()).selectView(
                         ((ShellSqliteClient) d.client()).viewParam("main", null, name));

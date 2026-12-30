@@ -57,6 +57,10 @@ import cn.oyzh.easyshell.db2.object.Db2Record;
 import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRecord;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
@@ -114,6 +118,8 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
+import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryEditor;
+import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
@@ -149,6 +155,8 @@ import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.root.ShellHsqldbRootTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.schema.ShellHsqldbSchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.polardbx.database.ShellPolardbxDatabaseTreeItem;
@@ -168,6 +176,7 @@ import cn.oyzh.easyshell.util.firebird.ShellFirebirdViewFactory;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
+import cn.oyzh.easyshell.util.hsqldb.ShellHsqldbViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.polardbx.ShellPolardbxViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
@@ -1810,6 +1819,12 @@ public final class ShellQueryTargets {
             // 根节点新建查询时同样写成 (库,null)；已改为统一走库+模式维度，原文关键行注释保留待清理。
             return h2Target(item, item, item.dbName(), item.schema());
         }
+        if (source instanceof ShellHsqldbSchemaTreeItem item) {
+            return hsqldbTarget(item, item.parent(), item.dbName(), item.schema());
+        }
+        if (source instanceof ShellHsqldbRootTreeItem item) {
+            return hsqldbTarget(item, item, item.dbName(), item.schema());
+        }
         if (source instanceof ShellJdbcScopeTreeItem scopeItem && source instanceof ShellDBTreeItem<?, ?> rawItem) {
             @SuppressWarnings("unchecked")
             ShellDBTreeItem<?, ShellJdbcClient> item = (ShellDBTreeItem<?, ShellJdbcClient>) rawItem;
@@ -2336,6 +2351,122 @@ public final class ShellQueryTargets {
     }
 
     /**
+     * 构造 Hsqldb 查询页目标。
+     * <p>
+     * Hsqldb 是单库多模式方言：查询分组挂在模式节点下，保存、回读与节点回写必须统一按
+     * {@code (dbName, schema)} 两个维度。根节点新建查询回退连接默认模式，模式节点
+     * 新增/打开查询则使用节点自身模式。补全索引仍按连接单作用域缓存，因此
+     * {@code indexScope} 固定为 null，与 {@link ShellHsqldbQueryUtil} 保持一致。
+     *
+     * @param source 事件来源节点（模式节点或根节点）
+     * @param root   连接根节点
+     * @param dbName 库名称
+     * @param schema 模式名称
+     * @return 查询目标
+     */
+    private static ShellQueryTarget hsqldbTarget(ShellDBTreeItem<?, ShellHsqldbClient> source,
+                                             ShellHsqldbRootTreeItem root,
+                                             String dbName,
+                                             String schema) {
+        TargetBuilder target = builder(source, DBDialect.HSQLDB, root.connectName(), schema)
+                .indexScope(null)
+                .editor(ShellHsqldbQueryEditor::new)
+                .executor(sql -> root.executeSql(schema, sql))
+                .explainer(sql -> root.explainSql(schema, sql))
+                .singleExecutor(sql -> root.executeSingleSql(schema, sql))
+                .infoId(() -> root.connect().getId())
+                .indexReady(indexReady(() -> ShellHsqldbQueryUtil.index(root.connect().getId()), null))
+                .index(() -> ShellHsqldbQueryUtil.activateIndex(root.client()))
+                .refreshIndex(() -> ShellHsqldbQueryUtil.refreshIndex(root.client()))
+                .save(query -> {
+                    query.setDbName(dbName);
+                    query.setSchema(schema);
+                    query.setIid(root.connect().getId());
+                    boolean result;
+                    if (query.isNew()) {
+                        result = ShellQueryStore.INSTANCE.insert(query);
+                        if (result) {
+                            if (source instanceof ShellHsqldbSchemaTreeItem item) {
+                                item.upsertQuery(query);
+                            } else {
+                                root.upsertQuery(query);
+                            }
+                        }
+                    } else {
+                        result = ShellQueryStore.INSTANCE.update(query);
+                    }
+                    return result;
+                })
+                .insert((record, result) -> {
+                    HsqldbRecord r = (HsqldbRecord) record;
+                    HsqldbRecordPrimaryKey key = (HsqldbRecordPrimaryKey) primaryKey(result, r);
+                    DBRecordInsertParam<HsqldbRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                    param.setRecord(r.getRecordData());
+                    param.setPrimaryKey(key);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    root.client().insertRecord(param);
+                    if (key != null) {
+                        DBRecordSelectParam<HsqldbColumn, HsqldbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(result.dbName());
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    }
+                })
+                .update((record, result) -> {
+                    HsqldbRecord r = (HsqldbRecord) record;
+                    HsqldbRecordPrimaryKey key = (HsqldbRecordPrimaryKey) primaryKey(result, r);
+                    DBRecordUpdateParam<HsqldbRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    if (key != null) {
+                        DBRecordData recordData = r.getChangedRecordData();
+                        if (!r.isColumnChanged(key.getColumnName())) {
+                            recordData.remove(key.getColumnName());
+                        }
+                        if (recordData.isEmpty()) {
+                            return;
+                        }
+                        param.setUpdateRecord(recordData);
+                        param.setPrimaryKey(key);
+                        root.client().updateRecord(param);
+                        DBRecordSelectParam<HsqldbColumn, HsqldbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(result.dbName());
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    } else {
+                        param.setRecord(r.getOriginalRecordData());
+                        param.setUpdateRecord(r.getChangedRecordData());
+                        root.client().updateRecord(param);
+                    }
+                })
+                .delete((record, result) -> {
+                    HsqldbRecord r = (HsqldbRecord) record;
+                    HsqldbRecordPrimaryKey key = (HsqldbRecordPrimaryKey) primaryKey(result, r);
+                    DBRecordDeleteParam<HsqldbRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    param.setPrimaryKey(key);
+                    param.setRecord(r.getOriginalRecordData());
+                    return root.client().deleteRecord(param) == 1;
+                })
+                .export((result, name) -> {
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                    exportTable.setSelected(true);
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                    exportTable.columns(result.columnList());
+                    exportTable.setRecords(records(result));
+                    ShellHsqldbViewFactory.exportData(root.client(), schema, null, 1, exportTable);
+                });
+        return target;
+    }
+
+
+    /**
      * 构造补全索引就绪判断，库/模式列表与当前作用域都加载完成后才提示
      *
      * @param indexSupplier 连接索引
@@ -2743,7 +2874,7 @@ public final class ShellQueryTargets {
             }
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.DOLT
                     || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDBX
-                    || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
+                    || this.dialect == DBDialect.H2 || this.dialect == DBDialect.HSQLDB || this.dialect == DBDialect.SQLITE
                     || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
                     ? result.dbName() : result.schema();
         }
@@ -2782,7 +2913,7 @@ public final class ShellQueryTargets {
         public String schema() {
             // 旧实现：H2 未绑定查询时恒返回 null，绑定后又误把库名当模式名。
             // H2 目标现在按「库+模式」构造，scope 即当前会话模式，原文注释保留待清理。
-            if (this.dialect == DBDialect.H2) {
+            if (this.dialect == DBDialect.H2 || this.dialect == DBDialect.HSQLDB) {
                 return this.scope;
             }
             return null;

@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,6 +101,10 @@ public class ColumnTypeScenario implements Scenario {
                 // CHAR 定长类型会右填充空格，TRIM 后再比较（非产品缺陷）。
                 String read = ScenarioAssert.queryString(driver,
                         "SELECT TRIM(CAST(\"v\" AS VARCHAR)) AS \"value\" FROM " + q + " WHERE \"id\"=1");
+                if ("DOUBLE".equals(item.type()) && read != null) {
+                    // HSQLDB 等方言把 DOUBLE 转字符串输出为科学计数法（3.5E0），按数值比较
+                    read = new BigDecimal(read.trim()).stripTrailingZeros().toPlainString();
+                }
                 ScenarioAssert.equals(item.expected(), read, "字段回读值不符，type=" + item.type());
             });
         }

@@ -97,6 +97,17 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.FUNCTION,
             ShellDataObjectType.SEQUENCE);
 
+    /**
+     * HSQLDB传输对象：支持表、视图、函数、存储过程、序列、触发器
+     */
+    private static final List<ShellDataObjectType> HSQLDB_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.FUNCTION,
+            ShellDataObjectType.PROCEDURE,
+            ShellDataObjectType.SEQUENCE,
+            ShellDataObjectType.TRIGGER);
+
     private static final List<ShellDataObjectType> DUCKDB_OBJECTS = List.of(
             ShellDataObjectType.TABLE,
             ShellDataObjectType.VIEW,
@@ -169,6 +180,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.H2, new ShellDataCapabilities(DBDialect.H2,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, H2_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.HSQLDB, new ShellDataCapabilities(DBDialect.HSQLDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, HSQLDB_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.SQLITE, new ShellDataCapabilities(DBDialect.SQLITE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.ACCESS, new ShellDataCapabilities(DBDialect.ACCESS,

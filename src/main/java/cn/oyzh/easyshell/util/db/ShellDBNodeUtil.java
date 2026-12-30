@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -76,6 +77,8 @@ public class ShellDBNodeUtil {
         // 方言差异：唯一键，isUnique 为 H2、SQLite 子类自有方法
         boolean unique = false;
         if (column instanceof H2Column c) {
+            unique = c.isUnique();
+        } else if (column instanceof HsqldbColumn c) {
             unique = c.isUnique();
         } else if (column instanceof SQLiteColumn c) {
             unique = c.isUnique();

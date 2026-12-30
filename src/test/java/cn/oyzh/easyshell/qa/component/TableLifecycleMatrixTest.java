@@ -2,12 +2,16 @@ package cn.oyzh.easyshell.qa.component;
 
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbSchema;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbTable;
 import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -18,6 +22,9 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.ShellHsqldbTreeView;
+import cn.oyzh.easyshell.trees.hsqldb.schema.ShellHsqldbSchemaTreeItem;
+import cn.oyzh.easyshell.trees.hsqldb.table.ShellHsqldbTableTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
@@ -98,7 +105,7 @@ public class TableLifecycleMatrixTest {
     @Test
     public void tableLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
             this.driver = d;
             d.open();
             this.cleanup();
@@ -468,6 +475,14 @@ public class TableLifecycleMatrixTest {
                 view.root().addChild(schemaItem);
                 this.treeView = view;
                 this.scopeItem = schemaItem;
+            } else if ("hsqldb".equals(driver.id())) {
+                ShellHsqldbTreeView view = new ShellHsqldbTreeView();
+                view.setClient((ShellHsqldbClient) driver.client());
+                HsqldbSchema schema = ((ShellHsqldbClient) driver.client()).schema(null, "PUBLIC");
+                ShellHsqldbSchemaTreeItem schemaItem = new ShellHsqldbSchemaTreeItem(schema, view);
+                view.root().addChild(schemaItem);
+                this.treeView = view;
+                this.scopeItem = schemaItem;
             } else {
                 ShellSqliteTreeView view = new ShellSqliteTreeView();
                 view.setClient((ShellSqliteClient) driver.client());
@@ -483,6 +498,12 @@ public class TableLifecycleMatrixTest {
                     H2Table table = ((ShellH2Client) this.driver.client()).selectTable(
                             ((ShellH2Client) this.driver.client()).tableParam(null, "PUBLIC", tableName));
                     TestH2TableTreeItem item = new TestH2TableTreeItem(table, this.treeView, cloneName);
+                    this.scopeItem.addChild(item);
+                    ref.set(new TreeTableHandle(item));
+                } else if ("hsqldb".equals(this.driver.id())) {
+                    HsqldbTable table = ((ShellHsqldbClient) this.driver.client()).selectTable(
+                            ((ShellHsqldbClient) this.driver.client()).tableParam(null, "PUBLIC", tableName));
+                    TestHsqldbTableTreeItem item = new TestHsqldbTableTreeItem(table, this.treeView, cloneName);
                     this.scopeItem.addChild(item);
                     ref.set(new TreeTableHandle(item));
                 } else {
@@ -545,6 +566,35 @@ public class TableLifecycleMatrixTest {
         private final String cloneName;
 
         private TestH2TableTreeItem(H2Table table, RichTreeView treeView, String cloneName) {
+            super(table, treeView);
+            this.cloneName = cloneName;
+        }
+
+        @Override
+        protected String cloneName() {
+            return this.cloneName;
+        }
+
+        @Override
+        public void uiClone(boolean includeRecord) {
+            this.doCloneTable(includeRecord);
+        }
+
+        @Override
+        public void uiDrop() {
+            this.dropObject();
+        }
+
+        @Override
+        public void uiRename(String oldName, String newName) {
+            this.renameObject(oldName, newName);
+        }
+    }
+
+    private static final class TestHsqldbTableTreeItem extends ShellHsqldbTableTreeItem implements TableActions {
+        private final String cloneName;
+
+        private TestHsqldbTableTreeItem(HsqldbTable table, RichTreeView treeView, String cloneName) {
             super(table, treeView);
             this.cloneName = cloneName;
         }

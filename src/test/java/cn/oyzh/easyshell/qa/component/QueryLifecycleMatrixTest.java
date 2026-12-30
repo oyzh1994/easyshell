@@ -31,6 +31,10 @@ import org.junit.Test;
 import java.util.List;
 import java.util.UUID;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
+import cn.oyzh.easyshell.trees.hsqldb.ShellHsqldbTreeView;
+import cn.oyzh.easyshell.trees.hsqldb.root.ShellHsqldbRootTreeItem;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 
 import static cn.oyzh.easyshell.qa.component.ComponentTestSupport.count;
@@ -71,6 +75,11 @@ public class QueryLifecycleMatrixTest {
     @Test
     public void h2QueryScenarios() throws Throwable {
         this.run(new H2Driver());
+    }
+
+    @Test
+    public void hsqldbQueryScenarios() throws Throwable {
+        this.run(new HsqldbDriver());
     }
 
     @Test
@@ -200,6 +209,11 @@ public class QueryLifecycleMatrixTest {
                 h2View.setClient((ShellH2Client) driver.client());
                 root = new ShellH2RootTreeItem(h2View);
                 treeView = h2View;
+            } else if ("hsqldb".equals(driver.id())) {
+                ShellHsqldbTreeView hsqldbView = new ShellHsqldbTreeView();
+                hsqldbView.setClient((ShellHsqldbClient) driver.client());
+                root = new ShellHsqldbRootTreeItem(hsqldbView);
+                treeView = hsqldbView;
             } else {
                 ShellSqliteTreeView sqliteView = new ShellSqliteTreeView();
                 sqliteView.setClient((ShellSqliteClient) driver.client());

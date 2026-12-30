@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.qa.record;
 
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.db2.object.Db2Column;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.kingbase.object.KingbaseColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
@@ -56,6 +57,7 @@ public class RecordColumnMetadataTest {
         columns.put("kingbase", new KingbaseColumn());
         columns.put("sqlserver", new SqlServerColumn());
         columns.put("h2", new H2Column());
+        columns.put("hsqldb", new HsqldbColumn());
         columns.put("sqlite", new SQLiteColumn());
 
         for (Map.Entry<String, DBColumn> entry : columns.entrySet()) {

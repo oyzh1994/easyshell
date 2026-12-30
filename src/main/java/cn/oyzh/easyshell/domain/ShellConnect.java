@@ -1436,6 +1436,15 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否HSQLDB类型
+     *
+     * @return 是否
+     */
+    public boolean isHsqldbType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.HSQLDB);
+    }
+
+    /**
      * 是否达梦类型
      *
      * @return 结果

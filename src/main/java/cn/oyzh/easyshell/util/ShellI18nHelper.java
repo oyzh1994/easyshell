@@ -6481,6 +6481,69 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：shell.hsqldb.dbName
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbDbName() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.dbName");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.fileNotExist
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbFileNotExist() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.fileNotExist");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.invalidFileSuffix
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbInvalidFileSuffix() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.invalidFileSuffix");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.notNull
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbNotNull() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.notNull");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.openFileTitle
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbOpenFileTitle() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.openFileTitle");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.pathNotFile
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbPathNotFile() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.pathNotFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.selectFile
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbSelectFile() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.selectFile");
+    }
+
+    /**
      * 获取国际化文本：shell.llm.agent.failurePolicy
      *
      * @return 文本

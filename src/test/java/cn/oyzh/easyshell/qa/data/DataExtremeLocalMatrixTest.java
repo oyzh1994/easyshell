@@ -5,9 +5,13 @@ import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutine;
+import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutineParam;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -36,6 +40,12 @@ public class DataExtremeLocalMatrixTest {
     @Test
     public void h2ExtremeDumpAndRun() throws Throwable {
         runLane("h2", "PUBLIC", "PUBLIC", new H2Driver(), new H2Driver(), false, true, true);
+    }
+
+    @Test
+    public void hsqldbExtremeDumpAndRun() throws Throwable {
+        JavaFxToolkitSupport.ensureStarted();
+        runLane("hsqldb", "PUBLIC", "PUBLIC", new HsqldbDriver(), new HsqldbDriver(), false, true, true);
     }
 
     @Test
@@ -147,7 +157,7 @@ public class DataExtremeLocalMatrixTest {
             // 4. 对象族全量转储，验证目录与真实行为。使用独立空库，避免前序场景遗留对象导致中断。
             Path zoo = work.resolve("zoo.sql");
             createObjectZoo(source, schema, table, other, supportsFunction);
-            DbDriver zooTarget = "sqlite".equals(id) ? new SqliteDriver() : new H2Driver();
+            DbDriver zooTarget = "sqlite".equals(id) ? new SqliteDriver() : "hsqldb".equals(id) ? new HsqldbDriver() : new H2Driver();
             zooTarget.open();
             openedZooTarget = zooTarget;
             ShellDataAdapter zooAdapter = ShellDataAdapters.of(zooTarget.client());
@@ -343,6 +353,11 @@ public class DataExtremeLocalMatrixTest {
                     + " AFTER INSERT ON " + DataExtremeSupport.qname(driver, schema, table)
                     + " BEGIN INSERT INTO " + DataExtremeSupport.qname(driver, schema, audit)
                     + " (ID) VALUES (1); END;");
+        } else if ("hsqldb".equals(driver.id())) {
+            driver.execute("CREATE TRIGGER " + DataExtremeSupport.qname(driver, schema, trigger)
+                    + " AFTER INSERT ON " + DataExtremeSupport.qname(driver, schema, table)
+                    + " FOR EACH STATEMENT BEGIN ATOMIC INSERT INTO "
+                    + DataExtremeSupport.qname(driver, schema, audit) + " (ID) VALUES (1); END");
         } else {
             H2Trigger h2Trigger = new H2Trigger(trigger);
             h2Trigger.setSchema(schema);
@@ -360,6 +375,23 @@ public class DataExtremeLocalMatrixTest {
                 routine.setName(function);
                 routine.setDefinition("int qaFn(int x) { return x * 2; }");
                 DBFunctionCreateParam<H2Routine> param = new DBFunctionCreateParam<>(null, schema);
+                param.setFunction(routine);
+                driver.client().createFunction(param);
+            }
+        } else if ("hsqldb".equals(driver.id())) {
+            driver.execute("CREATE SEQUENCE " + DataExtremeSupport.qname(driver, schema, sequence)
+                    + " START WITH 100 INCREMENT BY 2");
+            if (supportsFunction) {
+                HsqldbRoutine routine = new HsqldbRoutine();
+                routine.setSchema(schema);
+                routine.setName(function);
+                routine.setType("FUNCTION");
+                routine.setDefinition("RETURN 1;");
+                HsqldbRoutineParam returnParam = new HsqldbRoutineParam();
+                returnParam.setReturnParam(true);
+                returnParam.setType("INTEGER");
+                routine.setReturnParam(returnParam);
+                DBFunctionCreateParam<HsqldbRoutine> param = new DBFunctionCreateParam<>(null, schema);
                 param.setFunction(routine);
                 driver.client().createFunction(param);
             }

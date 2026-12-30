@@ -2,6 +2,9 @@ package cn.oyzh.easyshell.qa.query;
 
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryUtil;
+import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
@@ -38,6 +41,11 @@ public class QueryCompletionIndexLocalMatrixTest {
     @Test
     public void h2CompletionIndex() throws Throwable {
         this.run(new H2Driver());
+    }
+
+    @Test
+    public void hsqldbCompletionIndex() throws Throwable {
+        this.run(new HsqldbDriver());
     }
 
     @Test
@@ -126,6 +134,72 @@ public class QueryCompletionIndexLocalMatrixTest {
                 public Set<String> tablesForIsolatedConnect() {
                     // 用未使用的连接 id 读取，必然为空（连接隔离）
                     return ShellH2QueryUtil.getTables("qa-isolated-" + connectId);
+                }
+            };
+        }
+        if ("hsqldb".equals(driver.id())) {
+            ShellHsqldbClient client = (ShellHsqldbClient) driver.client();
+            String connectId = client.iid();
+            return new QueryCompletionIndexSupport.Lane() {
+                @Override
+                public String id() {
+                    return driver.id();
+                }
+
+                @Override
+                public void activate() {
+                    ShellHsqldbQueryUtil.activateIndex(client);
+                }
+
+                @Override
+                public void refreshIndex() {
+                    ShellHsqldbQueryUtil.refreshIndex(client);
+                }
+
+                @Override
+                public void refreshTables() {
+                    ShellHsqldbQueryUtil.refreshTables(client);
+                }
+
+                @Override
+                public void refreshViews() {
+                    ShellHsqldbQueryUtil.refreshViews(client);
+                }
+
+                @Override
+                public void invalidateOtherScopes() {
+                    ShellHsqldbQueryUtil.invalidateOtherScopes(client);
+                }
+
+                @Override
+                public boolean loaded() {
+                    return ShellHsqldbQueryUtil.index(connectId).isDatabasesLoaded()
+                            && ShellHsqldbQueryUtil.index(connectId).scopeOf(null).isLoaded();
+                }
+
+                @Override
+                public Set<String> tables() {
+                    return ShellHsqldbQueryUtil.getTables(connectId);
+                }
+
+                @Override
+                public Set<String> views() {
+                    return ShellHsqldbQueryUtil.getViews(connectId);
+                }
+
+                @Override
+                public void execute(String sql) {
+                    driver.execute(sql);
+                }
+
+                @Override
+                public String qname(String name) {
+                    return driver.quote(name);
+                }
+
+                @Override
+                public Set<String> tablesForIsolatedConnect() {
+                    return ShellHsqldbQueryUtil.getTables("qa-isolated-" + connectId);
                 }
             };
         }

@@ -729,8 +729,9 @@
 				"jdbc"
 			],
 			"tags": [
-				"compat"
+				"standard"
 			],
+			"default": true,
 			"aliases": [
 				"hsqldb",
 				"hsql"

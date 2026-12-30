@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.qa.record.DeleteScenario;
 import cn.oyzh.easyshell.qa.record.FilterScenario;
 import cn.oyzh.easyshell.qa.record.GeneratedColumnScenario;
 import cn.oyzh.easyshell.qa.record.H2RecordDriver;
+import cn.oyzh.easyshell.qa.record.HsqldbRecordDriver;
 import cn.oyzh.easyshell.qa.record.InsertScenario;
 import cn.oyzh.easyshell.qa.record.MultiDeleteFailureScenario;
 import cn.oyzh.easyshell.qa.record.NoPrimaryKeyScenario;
@@ -54,7 +55,7 @@ public class RecordMatrixTest {
      * @return 驱动列表
      */
     private static List<RecordDriver> drivers() {
-        return List.of(new H2RecordDriver(), new SqliteRecordDriver());
+        return List.of(new H2RecordDriver(), new SqliteRecordDriver(), new HsqldbRecordDriver());
     }
 
     /**
