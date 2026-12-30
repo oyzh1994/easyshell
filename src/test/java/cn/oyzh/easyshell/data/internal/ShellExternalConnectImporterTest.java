@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sync.importer;
+package cn.oyzh.easyshell.data.internal;
 
 import cn.oyzh.easyshell.data.internal.ShellConfigImportException;
 import cn.oyzh.easyshell.data.internal.ShellExternalConnectImporter;
