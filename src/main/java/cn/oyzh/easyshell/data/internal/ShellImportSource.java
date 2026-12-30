@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sync.importer;
+package cn.oyzh.easyshell.data.internal;
 
 import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.util.StringUtil;

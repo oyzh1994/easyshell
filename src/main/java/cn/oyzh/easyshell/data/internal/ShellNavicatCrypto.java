@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sync.importer;
+package cn.oyzh.easyshell.data.internal;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;

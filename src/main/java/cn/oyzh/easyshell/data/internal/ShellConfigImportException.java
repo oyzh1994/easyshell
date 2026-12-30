@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sync.importer;
+package cn.oyzh.easyshell.data.internal;
 
 /**
  * 外部连接配置导入异常

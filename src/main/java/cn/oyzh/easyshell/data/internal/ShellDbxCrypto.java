@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sync.importer;
+package cn.oyzh.easyshell.data.internal;
 
 import com.alibaba.fastjson2.JSONObject;
 

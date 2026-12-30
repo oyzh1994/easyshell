@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.controller.data;
 
-import cn.oyzh.easyshell.sync.importer.ShellImportSource;
+import cn.oyzh.easyshell.data.internal.ShellImportSource;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
