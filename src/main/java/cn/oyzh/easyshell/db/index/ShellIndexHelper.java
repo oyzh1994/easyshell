@@ -273,6 +273,7 @@ public class ShellIndexHelper {
         return switch (dialect) {
             case DAMENG -> StringUtil.equalsAnyIgnoreCase(method, "BITMAP", "CLUSTER", "SPATIAL");
             case ORACLE -> StringUtil.equalsIgnoreCase(method, "BITMAP");
+            case IRIS -> StringUtil.equalsIgnoreCase(method, "BITMAP");
             case DB2 -> StringUtil.equalsAnyIgnoreCase(method, "CLUSTER", "CLUSTERED");
             default -> false;
         };
@@ -314,6 +315,7 @@ public class ShellIndexHelper {
         String m = method.toUpperCase(Locale.ROOT);
         return switch (dialect) {
             case ORACLE -> !"BITMAP".equals(m);
+            case IRIS -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case DAMENG -> !StringUtil.equalsAnyIgnoreCase(m, "BITMAP", "CLUSTER");
             case POSTGRESQL -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case OPENGAUSS -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");

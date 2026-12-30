@@ -38,7 +38,7 @@ public class ForeignKeyFailureDialectMatrixTest {
     private static final List<DBDialect> DIALECTS = List.of(
             DBDialect.DAMENG, DBDialect.ORACLE, DBDialect.DB2,
             DBDialect.POSTGRESQL, DBDialect.MYSQL, DBDialect.MARIADB, DBDialect.TIDB, DBDialect.GREATSQL, DBDialect.DOLT,
-            DBDialect.SQLSERVER, DBDialect.SQLITE, DBDialect.H2);
+            DBDialect.SQLSERVER, DBDialect.SQLITE, DBDialect.H2, DBDialect.IRIS);
 
     /**
      * 9 方言按各自标识符规则生成外键 ADD 语句。

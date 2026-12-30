@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.controller.connect.db2.ShellAddDb2ConnectController;
 import cn.oyzh.easyshell.controller.connect.db2.ShellUpdateDb2ConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellAddDamengConnectController;
 import cn.oyzh.easyshell.controller.connect.firebird.ShellAddFirebirdConnectController;
+import cn.oyzh.easyshell.controller.connect.iris.ShellAddIrisConnectController;
+import cn.oyzh.easyshell.controller.connect.iris.ShellUpdateIrisConnectController;
 import cn.oyzh.easyshell.controller.connect.firebird.ShellUpdateFirebirdConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellUpdateDamengConnectController;
 // FTP 连接编辑窗口改由模块加载器打开，共享类不再直接引用窗口控制器类
@@ -783,6 +785,16 @@ public class ShellViewFactory {
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
+    public static void addIrisConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddIrisConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
 
     /**
      * 新增Oracle连接
@@ -1510,6 +1522,16 @@ public class ShellViewFactory {
     public static void updateFirebirdConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateFirebirdConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+    public static void updateIrisConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateIrisConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db;
 
 import cn.oyzh.easyshell.dameng.object.DamengIndex;
+import cn.oyzh.easyshell.iris.object.IrisIndex;
 import cn.oyzh.easyshell.oracle.object.OracleIndex;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
@@ -30,6 +31,7 @@ public class IndexValidationTest {
         assertValid(new OracleIndex());
         assertValid(new SqlServerIndex());
         assertValid(new DamengIndex());
+        assertValid(new IrisIndex());
     }
 
     /**

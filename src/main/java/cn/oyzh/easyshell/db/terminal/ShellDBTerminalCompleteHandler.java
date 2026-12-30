@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.db.terminal;
 
+import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.iris.object.IrisSchema;
+import cn.oyzh.easyshell.iris.object.IrisTable;
+import cn.oyzh.easyshell.iris.object.IrisView;
+import cn.oyzh.easyshell.query.iris.ShellIrisQueryUtil;
+import cn.oyzh.easyshell.db.data.adapter.IrisDataAdapter;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
@@ -203,6 +209,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "kingbase" -> KingbaseDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "sqlserver" -> SqlServerDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
+            case "iris" -> IrisDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             default -> null;
         };
     }
@@ -298,6 +305,14 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     ShellFirebirdQueryUtil.updateIndex(c);
                 } else {
                     ShellFirebirdQueryUtil.useScope(c, scope);
+                }
+            }
+            case "iris" -> {
+                ShellIrisClient c = (ShellIrisClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellIrisQueryUtil.updateIndex(c);
+                } else {
+                    ShellIrisQueryUtil.useScope(c, scope);
                 }
             }
             case "db2" -> {
@@ -413,6 +428,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellFirebirdQueryUtil.getSchemas(connectId), FirebirdSchema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellFirebirdQueryUtil.getTables(connectId, scope), FirebirdTable::getName, DBSqlQueryPromptCategory.TABLE),
                     names(ShellFirebirdQueryUtil.getViews(connectId, scope), FirebirdView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "iris" -> combine(
+                    names(ShellIrisQueryUtil.getSchemas(connectId), IrisSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellIrisQueryUtil.getTables(connectId, scope), IrisTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellIrisQueryUtil.getViews(connectId, scope), IrisView::getName, DBSqlQueryPromptCategory.VIEW));
             case "db2" -> combine(
                     names(ShellDb2QueryUtil.getSchemas(connectId), Db2Schema::getName, DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDb2QueryUtil.getTables(connectId, scope), Db2Table::getName, DBSqlQueryPromptCategory.TABLE),

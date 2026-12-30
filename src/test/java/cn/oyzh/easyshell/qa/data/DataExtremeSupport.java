@@ -36,6 +36,12 @@ public final class DataExtremeSupport {
 
     /** 高精度数值文本，避免二进制浮点误差。 */
     public static final String NUMERIC_TEXT = "12345678901234567890.1234567890";
+    private static final String IRIS_NUMERIC_TEXT = "123456.1234567890";
+
+    /** IRIS NUMERIC/DECIMAL 有效总精度为 16 位，超出会被引擎拒收或舍入。 */
+    public static String numericText(DbDriver driver) {
+        return driver != null && driver.dialect() == DBDialect.IRIS ? IRIS_NUMERIC_TEXT : NUMERIC_TEXT;
+    }
 
     /** 极端值表的名称。 */
     public static final String TABLE = "qa_extreme_data";
@@ -117,7 +123,7 @@ public final class DataExtremeSupport {
         boolean db2 = driver.dialect() == DBDialect.DB2;
         boolean sqlServer = driver.dialect() == DBDialect.SQLSERVER;
         String textType = sqlServer ? "NVARCHAR(4000)" : "VARCHAR(4000)";
-        String numberType = db2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)";
+        String numberType = driver.dialect() == DBDialect.IRIS ? "NUMERIC(16,10)" : db2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)";
         String timestampType = sqlServer ? "DATETIME2"
                 : driver.dialect() == DBDialect.KINGBASE ? "DATETIME" : "TIMESTAMP";
         String primaryKey = "pk_" + table;
@@ -143,7 +149,7 @@ public final class DataExtremeSupport {
                 + driver.quote("C_TS") + ") VALUES (1,"
                 + sqlLiteral(driver, EXTREME_TEXT, escapeBackslash) + ","
                 + sqlLiteral(driver, LONG_TEXT, escapeBackslash) + ","
-                + NUMERIC_TEXT + "," + sqlTimestampLiteral(driver, "2026-12-12 23:59:59") + ")");
+                + numericText(driver) + "," + sqlTimestampLiteral(driver, "2026-12-12 23:59:59") + ")");
         driver.execute("INSERT INTO " + name + " ("
                 + driver.quote("ID") + "," + driver.quote("C_TEXT") + ","
                 + driver.quote("C_LONG") + "," + driver.quote("C_NUM") + ","
@@ -209,7 +215,7 @@ public final class DataExtremeSupport {
             BigDecimal number = new BigDecimal(Objects.toString(scalar(driver,
                     "SELECT " + driver.quote("C_NUM") + " AS V FROM " + name
                             + " WHERE " + driver.quote("ID") + " = 1"), "0"));
-            ScenarioAssert.equals(new BigDecimal(NUMERIC_TEXT).stripTrailingZeros(),
+            ScenarioAssert.equals(new BigDecimal(numericText(driver)).stripTrailingZeros(),
                     number.stripTrailingZeros(), "高精度数值必须回读一致");
         }
         String timestamp = scalar(driver, "SELECT " + driver.quote("C_TS") + " AS V FROM " + name

@@ -75,6 +75,8 @@ import org.bouncycastle.crypto.encodings.PKCS1Encoding;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
+import cn.oyzh.easyshell.util.iris.ShellIrisColumnUtil;
+import cn.oyzh.easyshell.iris.condition.IrisConditionUtil;
 
 /**
  * 程序主入口
@@ -255,6 +257,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
         DBColumnFieldManager.registerInitializer(DBDialect.MONGODB, ShellMongoColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.DAMENG, ShellDamengColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.FIREBIRD, ShellFirebirdColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.IRIS, ShellIrisColumnUtil::init);
+        IrisConditionUtil.ensureRegistered();
         DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.H2, ShellH2ColumnUtil::init);
         DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);

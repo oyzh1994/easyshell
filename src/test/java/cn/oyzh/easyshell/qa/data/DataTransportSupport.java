@@ -213,7 +213,7 @@ public final class DataTransportSupport {
         String main = TABLE + "_" + suffix;
         String second = SECOND_TABLE + "_" + suffix;
         String view = VIEW + "_" + suffix;
-        List<DataImportExportSupport.Row> extreme = DataImportExportSupport.extremeRows();
+        List<DataImportExportSupport.Row> extreme = DataImportExportSupport.extremeRows(lane.driver);
 
         // 1. 极端数据 + 小分页：结构 + 数据逐值比对
         check(lane, matrix, "extreme-data-paging", () -> {
@@ -273,7 +273,7 @@ public final class DataTransportSupport {
                 String type = "ID".equals(column) ? "INTEGER NOT NULL"
                         : "C_FLAG".equals(column) ? "INTEGER"
                         : "C_NUM".equals(column)
-                        ? (lane.driver.dialect() == DBDialect.DB2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)")
+                        ? (lane.driver.dialect() == DBDialect.IRIS ? "NUMERIC(16,10)" : lane.driver.dialect() == DBDialect.DB2 ? "DECIMAL(31,10)" : "DECIMAL(38,10)")
                         : "C_TS".equals(column)
                         ? (lane.driver.dialect() == DBDialect.KINGBASE ? "DATETIME" : "TIMESTAMP")
                         : "C_DATE".equals(column) ? "DATE" : "VARCHAR(4000)";

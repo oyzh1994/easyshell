@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryResult;
+import cn.oyzh.easyshell.query.iris.ShellIrisExecuteResult;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
@@ -476,6 +477,11 @@ public final class LLMDBToolsUtil {
                 && firebirdResult.getRecords() != null
                 && !firebirdResult.getRecords().isEmpty()) {
             return formatRows(firebirdResult.columnList(), firebirdResult.getRecords(), result);
+        }
+        if (result instanceof ShellIrisExecuteResult irisResult
+                && irisResult.getRecords() != null
+                && !irisResult.getRecords().isEmpty()) {
+            return formatRows(irisResult.columnList(), irisResult.getRecords(), result);
         }
         if (result instanceof ShellDamengQueryResult damengResult
                 && damengResult.getRecords() != null

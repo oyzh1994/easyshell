@@ -74,6 +74,13 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.PROCEDURE,
             ShellDataObjectType.TRIGGER);
 
+    private static final List<ShellDataObjectType> IRIS_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.FUNCTION,
+            ShellDataObjectType.PROCEDURE,
+            ShellDataObjectType.TRIGGER);
+
     /**
      * SQLite传输对象：无序列，函数不可持久化，仅表与视图
      */
@@ -146,6 +153,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.FIREBIRD, new ShellDataCapabilities(DBDialect.FIREBIRD,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.IRIS, new ShellDataCapabilities(DBDialect.IRIS,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, IRIS_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.ORACLE, new ShellDataCapabilities(DBDialect.ORACLE,

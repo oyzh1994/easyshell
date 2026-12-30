@@ -1,0 +1,24 @@
+name: easyshell-iris
+
+services:
+  iris:
+    # 基于 InterSystems IRIS Community Edition 2025.3 本地构建（构建层仅注入测试密码文件，避免宿主机挂载卡顿）
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: easyshell/iris-local:2025.3
+    container_name: easyshell-iris
+    hostname: iris
+    cpuset: "0-3"
+    environment:
+      LD_PRELOAD: /home/irisowner/faketime/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1
+      FAKETIME: "-60d"
+      DONT_FAKE_MONOTONIC: "1"
+    # -p 指定初始密码文件，_SYSTEM 用户密码为 password 文件内容（测试环境专用）
+    command: ["-p", "/etc/iris/password"]
+    ports:
+      # 1972 为 SuperServer（JDBC/Native API）端口；52773 为 Management Portal 端口
+      - "11972:1972"
+      - "15273:52773"
+    restart: unless-stopped
+

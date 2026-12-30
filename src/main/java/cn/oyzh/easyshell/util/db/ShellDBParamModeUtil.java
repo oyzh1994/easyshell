@@ -56,6 +56,12 @@ public class ShellDBParamModeUtil {
             }
             // SQL Server/Firebird 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
             case SQLSERVER, FIREBIRD -> items.add("OUT");
+            case IRIS -> {
+                if (!functionParam) {
+                    items.add("OUT");
+                    items.add("INOUT");
+                }
+            }
             // 达梦/DB2/Oracle：IN/OUT/IN OUT（函数与过程均支持）
             default -> {
                 items.add("OUT");

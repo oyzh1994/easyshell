@@ -840,6 +840,7 @@ public class ShellDdlHelper {
             case MYSQL, MARIADB, TIDB, GREATSQL, OCEANBASE, POLARDBX, DOLT -> 64;
             case SQLSERVER, DB2, DAMENG -> 128;
             case FIREBIRD -> 63;
+            case IRIS -> 128;
             // Access/Jet 与 UCanAccess 标识符上限 64，留出历史重命名余量按 60 截断
             case ACCESS -> 60;
             case H2, SQLITE, DUCKDB, CLICKHOUSE -> 255;

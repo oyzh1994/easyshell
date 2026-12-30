@@ -5,6 +5,7 @@ import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.easyshell.ShellConst;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellFileCollect;
@@ -2400,6 +2401,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellPolardbxClient
                 || client instanceof ShellDamengClient
                 || client instanceof ShellFirebirdClient
+                || client instanceof ShellIrisClient
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
                 || client instanceof ShellOpenGaussClient

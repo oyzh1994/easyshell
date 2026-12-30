@@ -99,3 +99,27 @@ PolarDB-X 是分布式代理，目录与 DDL 支持存在自身限制。Detect i
   GMS on 4886; DDL is very slow (30 s to minutes) so live tests need timeouts >= 300 s
   via `-Dpolardbx.timeout`, and both `Client.connectTimeOut` and `client.start(ms)` must
   be raised (passing 5000 to `start` overrides it back to a 5 s socket timeout).
+
+## 7. InterSystems IRIS engine caveats
+
+详见 `SKILL.md` 的「InterSystems IRIS 专用协议接入与真库矩阵 (2026-12-30)」。审计 IRIS 或同类
+namespace + schema 双层模型的方言时重点检查：
+
+- `Connection.setSchema` 是否真生效（IRIS 为 no-op）；**禁用 `SET OPTION DEFAULT_SCHEMA`**
+  （污染计划缓存跨 schema 串数据），改用 `ShellIrisSqlScopeUtil` 词法补 `"schema".` 前缀，
+  并确认客户端 SQL 执行、终端、查询和 LLM `execSqlRawInScope` 全部走同一作用域工具。
+- LLM 链路：`LLMDBToolsUtil.formatResult` 的 `instanceof` 链包含新方言结果类（否则 `execute_sql`
+  静默返回 `"OK"`，必须用真库断言返回行内容）；schema scope 的 `execSqlRawInScope` 覆写为
+  `defaultDatabase()` + 限定 SQL。
+- 类型与脚本字面量：布尔列用 `BIT`（裸 `BOOLEAN` 当用户类报 #5373）；精度上限 16；
+  日期时间写 ISO 字符串字面量（`DATE '...'`/`0x...`/`X'...'` 会被 `%qpar` 参数化破坏）；
+  列注释用内联 `%Description`；无表级 CHECK/SEQUENCE/多行 VALUES/例程 `SQL SECURITY`
+  （对应 `isSupportFeature` 与高级页签隐藏）。例程参数名/`:hostVar` 无下划线，函数返回先
+  `SELECT ... INTO :r` 再 `RETURN :r`；`DROP FUNCTION/PROCEDURE` 不带括号。
+- 触发器与 schema 清理：`DROP TRIGGER` 有前缀 schema 重叠误删风险（客户端守卫 + 全限定名）；
+  空 schema 不在 `SCHEMATA`/`getSchemas` 中列出，`selectSchemas`/`existSchema` 必须合并
+  `%Library.Global_Get` 读取的 `^oddPKG(,"sqlname")`（过滤系统名与含 `.` 的非法历史名），
+  `createSchema` 用 `CREATE SCHEMA IF NOT EXISTS`；测试后清理用会抛错的 `executeSqlList`
+  `DROP SCHEMA ... CASCADE` 而非吞异常的 `executeSqlSimple`，且先删长名 schema。
+- IRIS 默认隔离级别 `READ UNCOMMITTED`：脏读验证场景记显式 SKIP，且能力 SKIP 检查必须放在
+  `createTable` 之前，避免绕过 `try/finally` 清理泄漏测试表；新协议接入同步更新硬编码方言/目标计数断言。

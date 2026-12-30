@@ -107,8 +107,9 @@ public class ShellDBTriggerControlHelper {
         EditorEnlargeTextFiled textField = new EditorEnlargeTextFiled();
         textField.setFormatType(EditorFormatType.SQL);
         textField.setPromptText(I18nHelper.pleaseInputContent());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> trigger.setDefinition(newValue));
+        // 先回填再绑定变更监听，避免输入控件回显时规范化空白字符导致模型被误标为已变更
         textField.setText(trigger.getDefinition());
+        textField.addTextChangeListener((observable, oldValue, newValue) -> trigger.setDefinition(newValue));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;

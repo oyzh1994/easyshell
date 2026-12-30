@@ -23,6 +23,9 @@ import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.dolt.ShellDoltClient;
+import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.iris.condition.IrisConditionUtil;
+import cn.oyzh.easyshell.util.iris.ShellIrisColumnUtil;
 import cn.oyzh.easyshell.util.tidb.ShellTidbColumnUtil;
 import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -75,6 +78,8 @@ public class DataExtremeLiveMatrixTest {
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
         ShellDoltColumnUtil.init();
+        ShellIrisColumnUtil.init();
+        IrisConditionUtil.ensureRegistered();
         ShellGreatsqlColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
@@ -213,6 +218,23 @@ public class DataExtremeLiveMatrixTest {
             run(client, new Lane("dolt-live", DBDialect.DOLT, database, null, "`", true, true));
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + database + "`");
+        }
+    }
+
+    @Test
+    public void irisExtremeData() throws Throwable {
+        Endpoint ep = endpoint("IRIS", "127.0.0.1", 11972, "_SYSTEM", "USER");
+        assertTrue("IRIS endpoint must be reachable: " + ep.host + ":" + ep.port, isReachable(ep.host, ep.port));
+        String schema = "IRS_QA_EX_" + randomSuffix();
+        ShellIrisClient client = null;
+        try {
+            client = open(ep, ShellPrototype.IRIS, ShellIrisClient::new);
+            recreateSchema(client, ep.database,
+                    "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE",
+                    "CREATE SCHEMA \"" + schema + "\"");
+            run(client, new Lane("iris-live", DBDialect.IRIS, ep.database, schema, "\"", false, true));
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
         }
     }
 
@@ -625,6 +647,9 @@ public class DataExtremeLiveMatrixTest {
         }
 
         private String scope() {
+            if ("iris-live".equals(id) && database != null && schema != null) {
+                return database + "." + schema;
+            }
             return schema == null || schema.isBlank() ? database : schema;
         }
     }

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.duckdb.generator.DuckdbDdlUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.firebird.ShellFirebirdHelper;
+import cn.oyzh.easyshell.iris.ShellIrisHelper;
 import cn.oyzh.easyshell.firebird.object.FirebirdTrigger;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
@@ -484,6 +485,14 @@ public class ShellTriggerHelper {
                         + " " + policyParts[0] + " " + policyParts[1]
                         + " AS\n" + body;
             }
+            case IRIS -> {
+                String innerBody = ShellIrisHelper.triggerSqlBodyFromMetadata(definition);
+                if (StringUtil.isBlank(innerBody)) {
+                    yield "";
+                }
+                yield ShellIrisHelper.buildTriggerCreateSql(schema, name, tableName,
+                        ShellIrisHelper.triggerTiming(trigger), ShellIrisHelper.triggerEvents(trigger), innerBody);
+            }
             case DB2 -> ShellDb2Helper.buildTriggerDdl(schema, name, policy, tableName, definition);
             case FIREBIRD -> {
                 boolean enabled = trigger instanceof FirebirdTrigger firebirdTrigger && firebirdTrigger.isEnabled();
@@ -618,6 +627,7 @@ public class ShellTriggerHelper {
             }
             case DUCKDB -> DuckdbDdlUtil.extractTriggerBody(text);
             case FIREBIRD -> extractFirebirdTriggerDefinition(text);
+            case IRIS -> ShellIrisHelper.triggerSqlBodyFromMetadata(text);
             case H2 -> H2Trigger.extractTriggerBody(text);
             case SQLITE -> SQLiteTrigger.extractTriggerBody(text);
             default -> text;

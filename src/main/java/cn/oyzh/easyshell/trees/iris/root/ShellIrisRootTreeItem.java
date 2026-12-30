@@ -1,0 +1,186 @@
+package cn.oyzh.easyshell.trees.iris.root;
+
+import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.iris.object.IrisDatabase;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.iris.ShellIrisTreeView;
+import cn.oyzh.easyshell.trees.iris.database.ShellIrisDatabaseTreeItem;
+import cn.oyzh.easyshell.util.iris.ShellIrisViewFactory;
+import cn.oyzh.fx.plus.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TreeItem;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Iris数据库树根节点
+ *
+ * @author oyzh
+ * @since 2026-12-30
+ */
+public class ShellIrisRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellIrisClient> implements ShellDBScopeItem {
+
+    /**
+     * 构造Iris数据库树根节点
+     *
+     * @param treeView 树视图
+     */
+    public ShellIrisRootTreeItem(ShellIrisTreeView treeView) {
+        super(treeView);
+        this.setValue(new ShellDBRootTreeItemValue(I18nHelper::database, DatabaseSVGGlyph::new));
+    }
+
+    /**
+     * 加载Scopes
+     *
+     * @return 结果集合
+     */
+    protected List<IrisDatabase> loadScopes() {
+        return this.client().selectDatabases();
+    }
+
+    /**
+     * 加载作用域
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
+    protected IrisDatabase loadScope(String name) {
+        return this.client().database(name);
+    }
+
+    /**
+     * 创建作用域节点
+     *
+     * @param scope 作用域
+     * @return 处理结果
+     */
+    protected ShellIrisDatabaseTreeItem createScopeNode(IrisDatabase scope) {
+        return new ShellIrisDatabaseTreeItem(scope, this.getTreeView());
+    }
+
+    /**
+     * 显示新增数据库页面
+     * <p>
+     * 节点挂载由数据库新增事件统一完成（{@code ShellDBTreeView} 订阅后回调 {@link #addDatabase(String)}），
+     * 这里只负责打开页面，不再通过页面属性回传名称。
+     */
+    protected void showAddScope() {
+        ShellIrisViewFactory.addDatabase(this);
+    }
+
+    @Override
+    public void loadChild() {
+        this.clearChild();
+        List<TreeItem<?>> list = new ArrayList<>();
+        for (IrisDatabase scope : this.loadScopes()) {
+            TreeItem<?> node = this.createScopeNode(scope);
+            if (node != null) {
+                list.add(node);
+            }
+        }
+        this.setChild(list);
+        this.expend();
+        this.doFilter();
+        this.doSort();
+        super.loadChild();
+    }
+
+    @Override
+    public void clearChild() {
+        for (TreeItem<?> child : this.unfilteredChildren()) {
+            if (child instanceof ShellIrisDatabaseTreeItem item) {
+                item.closeDB();
+            }
+        }
+        super.clearChild();
+    }
+
+    /**
+     * 新增数据库
+     */
+    protected void addScope() {
+        this.showAddScope();
+    }
+
+    /**
+     * 新增数据库节点
+     *
+     * @param name 数据库名称
+     */
+    public void addScopeNode(String name) {
+        IrisDatabase scope = this.loadScope(name);
+        if (scope != null) {
+            TreeItem<?> node = this.createScopeNode(scope);
+            if (node != null) {
+                this.addChild(node);
+            }
+        }
+    }
+
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItemHelper.addDatabase(this::addScope));
+        items.add(MenuItemHelper.reloadDatabase(this::reloadChild));
+        this.appendMenuItems(items);
+        return items;
+    }
+
+    /**
+     * 追加其他菜单
+     *
+     * @param items 菜单列表
+     */
+    protected void appendMenuItems(List<MenuItem> items) {
+    }
+
+    /**
+     * 数据库是否存在
+     *
+     * @param dbName 数据库名称
+     * @return 是否存在
+     */
+    public boolean existDatabase(String dbName) {
+        return this.client().existDatabase(dbName);
+    }
+
+    /**
+     * 创建数据库
+     *
+     * @param database 数据库对象
+     */
+    public void createDatabase(IrisDatabase database) {
+        this.client().createDatabase(database);
+    }
+
+    /**
+     * 修改数据库
+     *
+     * @param database 数据库对象
+     * @return 是否成功
+     */
+    public boolean alterDatabase(IrisDatabase database) {
+        return this.client().alterDatabase(database);
+    }
+
+    /**
+     * 删除数据库
+     *
+     * @param dbName 数据库名称
+     * @return 是否成功
+     */
+    public boolean dropDatabase(String dbName) {
+        return this.client().dropDatabase(dbName);
+    }
+
+    @Override
+    public void addDatabase(String databaseName) {
+        this.addScopeNode(databaseName);
+    }
+}

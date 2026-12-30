@@ -1,0 +1,33 @@
+InterSystems IRIS 2025.3 真库容器
+==================================
+
+前置准备:
+  需本机存在基础镜像 easyshell/iris:2025.3（InterSystems IRIS Community Edition 2025.3）。
+  本目录已包含 password、libfaketime.deb、Dockerfile、docker-compose.yml。
+
+构建与启动:
+  docker compose up -d --build
+  docker compose ps
+  健康检查: docker inspect --format='{{.State.Health.Status}}' easyshell-iris
+
+连接信息:
+  Host      : 127.0.0.1
+  Port      : 11972（映射容器 SuperServer 1972）
+  Web Portal: http://127.0.0.1:15273/csp/sys/（映射容器 52773）
+  User      : _SYSTEM
+  Password  : Iris#Pass2026（password 文件内容）
+  Namespace : USER（默认命名空间，默认 SQL schema 为 SQLUser）
+  JDBC URL  : jdbc:IRIS://127.0.0.1:11972/USER
+  驱动类     : com.intersystems.jdbc.IRISDriver（iris-jdbc 3.11.1）
+  协议类型   : Iris（专用协议，非通用 JDBC）
+
+特殊配置:
+  时钟偏移   : LD_PRELOAD libfaketime + FAKETIME=-60d（测试专用，回拨 60 天）
+  CPU 限制   : cpuset "0-3"
+  数据持久化 : compose 未挂卷，docker compose down 后数据即销毁
+
+初始化:
+  init.sql 可在 EasyShell 对 USER 命名空间打开的查询页整段执行（可重复执行）。
+  会创建 IRIS_DEMO 模式及以下对象：OBJECT_TEST / TRIGGER_TARGET / COMPLEX_TYPES 表、
+  3 个视图、2 个触发器、FN_ADD / FN_LABEL 函数、SP_NOOP / SP_RESET_STATUS 过程及样例数据。
+  重建容器: docker compose down && docker compose up -d --build

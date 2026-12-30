@@ -23,6 +23,9 @@ import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tidb.ShellTidbClient;
 import cn.oyzh.easyshell.dolt.ShellDoltClient;
+import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.iris.condition.IrisConditionUtil;
+import cn.oyzh.easyshell.util.iris.ShellIrisColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.dolt.ShellDoltColumnUtil;
 import cn.oyzh.easyshell.util.oceanbase.ShellOceanbaseColumnUtil;
@@ -72,6 +75,8 @@ public class DataTransportLiveMatrixTest {
         ShellMariadbColumnUtil.init();
         ShellTidbColumnUtil.init();
         ShellDoltColumnUtil.init();
+        ShellIrisColumnUtil.init();
+        IrisConditionUtil.ensureRegistered();
         ShellGreatsqlColumnUtil.init();
         ShellSqlServerColumnUtil.init();
         ShellOpenGaussColumnUtil.init();
@@ -222,6 +227,27 @@ public class DataTransportLiveMatrixTest {
         } finally {
             close(client, null, "DROP DATABASE IF EXISTS `" + source + "`",
                     "DROP DATABASE IF EXISTS `" + target + "`");
+        }
+    }
+
+    @Test
+    public void irisTransport() throws Throwable {
+        Endpoint ep = endpoint("IRIS", "127.0.0.1", 11972, "_SYSTEM", "USER");
+        assertTrue("IRIS endpoint must be reachable: " + ep.host + ":" + ep.port, isReachable(ep.host, ep.port));
+        String suffix = randomSuffix();
+        String source = "IRS_QA_TR_S_" + suffix;
+        String target = "IRS_QA_TR_T_" + suffix;
+        ShellIrisClient client = null;
+        try {
+            client = open(ep, ShellPrototype.IRIS, ShellIrisClient::new);
+            execute(client, ep.database, "CREATE SCHEMA \"" + source + "\"");
+            execute(client, ep.database, "CREATE SCHEMA \"" + target + "\"");
+            run("iris-live", DBDialect.IRIS, client, client,
+                    ep.database, ep.database, source, target,
+                    ep.database + "." + source, ep.database + "." + target, false);
+        } finally {
+            close(client, ep.database, "DROP SCHEMA IF EXISTS \"" + source + "\" CASCADE",
+                    "DROP SCHEMA IF EXISTS \"" + target + "\" CASCADE");
         }
     }
 

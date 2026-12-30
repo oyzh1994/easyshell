@@ -25,6 +25,7 @@ import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.store.ShellShortcutStore;
 import cn.oyzh.easyshell.tabs.changelog.ShellChangelogTab;
 import cn.oyzh.easyshell.tabs.firebird.ShellFirebirdTab;
+import cn.oyzh.easyshell.tabs.iris.ShellIrisTab;
 import cn.oyzh.easyshell.tabs.dameng.ShellDamengTab;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2Tab;
 import cn.oyzh.easyshell.tabs.oracle.ShellOracleTab;
@@ -469,6 +470,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellMoshTab.of(connect);
             } else if (connect.isFirebirdType()) {
                 tab = ShellFirebirdTab.of(connect);
+            } else if (connect.isIrisType()) {
+                tab = ShellIrisTab.of(connect);
             } else if (connect.isDamengType()) {
                 tab = ShellDamengTab.of(connect);
             } else if (connect.isPostgresqlType()) {

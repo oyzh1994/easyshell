@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.terminal;
 
+import cn.oyzh.easyshell.iris.ShellIrisClient;
+import cn.oyzh.easyshell.terminal.iris.IrisTerminalPane;
 import cn.oyzh.easyshell.access.ShellAccessClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.terminal.clickhouse.ClickhouseTerminalPane;
@@ -235,6 +237,11 @@ public final class ShellTerminalTargets {
                     return finish(pane);
                 }
                 // SQLServer：模式终端
+                if (item.getDialect() == DBDialect.IRIS) {
+                    IrisTerminalPane pane = new IrisTerminalPane();
+                    pane.init((ShellIrisClient) client, this.database(), scope);
+                    return finish(pane);
+                }
                 if (item.getDialect() == DBDialect.SQLSERVER) {
                     SqlServerTerminalPane pane = new SqlServerTerminalPane();
                     // 库与模式分层，且连接按库划分：库用于取连接，模式用于语句限定

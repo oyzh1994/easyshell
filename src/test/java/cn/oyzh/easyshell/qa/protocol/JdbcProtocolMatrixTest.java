@@ -7,17 +7,22 @@ import cn.oyzh.easyshell.qa.scenario.ScenarioAssert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.Driver;
 import java.sql.DriverManager;
+import java.sql.DriverPropertyInfo;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 import java.sql.Statement;
 import java.util.List;
+import java.util.logging.Logger;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.UUID;
@@ -57,6 +62,12 @@ public class JdbcProtocolMatrixTest {
             run(c, matrix);
         }
         print(matrix);
+    }
+
+    @Test
+    public void irisProtocol() throws Throwable {
+        ensureIrisDriverRegistered();
+        live("IRIS", "iris", "jdbc:IRIS://%s:%d/%s", "SQLUser", "\"", "USER");
     }
 
     @Test
@@ -279,9 +290,8 @@ public class JdbcProtocolMatrixTest {
                 "两个物理连接验证隔离级别下的未提交可见性", () -> {
                     try (Connection writer = DriverManager.getConnection(c.url, c.props);
                          Connection reader = DriverManager.getConnection(c.url, c.props)) {
-                        createTable(writer, c, qt);
-                        // SQLServer 默认 READ_COMMITTED 基于锁，读取方会被未提交写入阻塞；
-                        // 用 READ_UNCOMMITTED 显式验证其允许的脏读语义，避免测试自身死锁。
+                        // 隔离能力检查必须先于 createTable：默认 READ_UNCOMMITTED 的方言（如 IRIS）若在建表后
+                        // skip 直接 return，会绕过下方 try/finally 把测试表残留在 schema 中。
                         boolean dirtyRead = "sqlserver".equals(c.id);
                         if (dirtyRead) {
                             reader.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
@@ -292,6 +302,7 @@ public class JdbcProtocolMatrixTest {
                                     "READ_UNCOMMITTED 允许脏读，无法验证不可见性");
                             return;
                         }
+                        createTable(writer, c, qt);
                         try {
                             writer.setAutoCommit(false);
                             insert(writer, c, qt, 10);
@@ -446,6 +457,7 @@ public class JdbcProtocolMatrixTest {
     private static void dropTable(Connection connection, Conn c, String table) throws SQLException {
         try (Statement st = connection.createStatement()) {
             st.executeUpdate("DROP TABLE " + table);
+            commitIfNeeded(connection);
         } catch (SQLException ignored) {
             // 事务回滚后表可能不存在
         }
@@ -500,5 +512,57 @@ public class JdbcProtocolMatrixTest {
             }
             return quote + name + quote;
         }
+    }
+
+    private static volatile boolean irisDriverRegistered;
+
+    private static synchronized void ensureIrisDriverRegistered() throws Exception {
+        if (irisDriverRegistered) {
+            return;
+        }
+        Path jar = Path.of(System.getProperty("user.home"), ".m2", "repository", "com", "intersystems",
+                "intersystems-jdbc", "3.11.1", "intersystems-jdbc-3.11.1.jar");
+        assertTrue("IRIS JDBC jar missing in local repository: " + jar, Files.exists(jar));
+        URLClassLoader loader = new URLClassLoader(new URL[]{jar.toUri().toURL()},
+                JdbcProtocolMatrixTest.class.getClassLoader());
+        Class<?> cls = Class.forName("com.intersystems.jdbc.IRISDriver", true, loader);
+        Driver delegate = (Driver) cls.getDeclaredConstructor().newInstance();
+        DriverManager.registerDriver(new Driver() {
+            @Override
+            public Connection connect(String url, Properties info) throws SQLException {
+                return delegate.connect(url, info);
+            }
+
+            @Override
+            public boolean acceptsURL(String url) throws SQLException {
+                return delegate.acceptsURL(url);
+            }
+
+            @Override
+            public DriverPropertyInfo[] getPropertyInfo(String url, Properties info) throws SQLException {
+                return delegate.getPropertyInfo(url, info);
+            }
+
+            @Override
+            public int getMajorVersion() {
+                return delegate.getMajorVersion();
+            }
+
+            @Override
+            public int getMinorVersion() {
+                return delegate.getMinorVersion();
+            }
+
+            @Override
+            public boolean jdbcCompliant() {
+                return delegate.jdbcCompliant();
+            }
+
+            @Override
+            public Logger getParentLogger() {
+                return Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
+            }
+        });
+        irisDriverRegistered = true;
     }
 }

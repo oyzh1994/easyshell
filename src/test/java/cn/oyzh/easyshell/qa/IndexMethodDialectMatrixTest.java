@@ -55,6 +55,7 @@ public class IndexMethodDialectMatrixTest {
         ALLOWED.put(DBDialect.SQLSERVER, List.of());
         ALLOWED.put(DBDialect.SQLITE, List.of());
         ALLOWED.put(DBDialect.H2, List.of());
+        ALLOWED.put(DBDialect.IRIS, List.of("BITMAP"));
 
         // 达梦被明确禁止的前缀（含本次缺陷的 HASH）
         FORBIDDEN.put(DBDialect.DAMENG, List.of("HASH", "FULLTEXT", "FUNCTION", "BTREE", "NORMAL"));
@@ -64,6 +65,7 @@ public class IndexMethodDialectMatrixTest {
         FORBIDDEN.put(DBDialect.DOLT, List.of("HASH", "BTREE", "BITMAP"));
         FORBIDDEN.put(DBDialect.GREATSQL, List.of("HASH", "BTREE", "BITMAP"));
         FORBIDDEN.put(DBDialect.POSTGRESQL, List.of("HASH", "GIN", "GIST", "BTREE"));
+        FORBIDDEN.put(DBDialect.IRIS, List.of("HASH", "BTREE", "CLUSTER"));
     }
 
     @Test

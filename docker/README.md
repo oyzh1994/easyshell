@@ -25,6 +25,7 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 - TiDB：`tidb/docker.txt`（Compose：`tidb/docker-compose.yml`，MySQL 协议，初始化脚本：`tidb/init.sql`）
 - Dolt：`dolt/docker.txt`（Compose：`dolt/docker-compose.yml`，MySQL 协议，初始化脚本：`dolt/init.sql`，主机端口 `13309`）
 - ClickHouse：`clickhouse/docker.txt`（Compose：`clickhouse/docker-compose.yml`，HTTP/JDBC 端口 18123，初始化脚本：`clickhouse/init.sql`）
+- InterSystems IRIS：`iris/README.md`（Compose：`iris/docker-compose.yml`，JDBC 端口 `11972`、Web 控制台 `15273`，初始密码 `password` 文件，初始化脚本：`iris/init.sql`）
 - QuestDB：`questdb/docker.txt`（Compose：`questdb/docker-compose.yml`，PostgreSQL 线协议端口 18812，初始化脚本：`questdb/init.sql`）
 - Trino：`trino/docker.txt`（Compose：`trino/docker-compose.yml`，JDBC/HTTP 端口 18080，内置 memory/tpch catalog，初始化脚本：`trino/init.sql`）
 - TDengine：`tdengine/docker.txt`（Compose：`tdengine/docker-compose.yml`，WebSocket 端口 16041，初始化脚本：`tdengine/init.sql`；需容器前置配置，见说明）
