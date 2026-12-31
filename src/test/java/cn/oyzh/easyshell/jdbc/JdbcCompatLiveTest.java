@@ -136,8 +136,9 @@ public class JdbcCompatLiveTest {
             String version = client.selectVersion();
             assertNotNull(version);
             assertTrue("unexpected version: " + version, version.toLowerCase().contains("tidb"));
-            assertEquals(6L, number(client.executeSingleSql("demo", null,
-                    "SELECT COUNT(*) AS c FROM object_test"), "c"));
+            assertEquals("docker/tidb/init.sql 预置 4 条 object_test 数据", 4L,
+                    number(client.executeSingleSql("demo", null,
+                            "SELECT COUNT(*) AS c FROM object_test"), "c"));
             List<DBTable> tables = client.selectTables(new DBTableSelectParam("demo", null));
             assertTrue(tables.stream().anyMatch(item -> "object_test".equalsIgnoreCase(item.getName())));
 

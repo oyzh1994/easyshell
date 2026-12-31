@@ -28,7 +28,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import cn.oyzh.common.file.FileNameUtil;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -324,11 +323,10 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
         ShellClientActionUtil.forAction(this.connectName(), "put " + remoteFile);
         String fullPath = this.getFullFilePath(remoteFile);
         // 先把输入流读成字节数组：put1（Sardine 原生认证，覆盖 Basic/Digest）与
-        // put2（注入 Basic 头，兜底坚果云等原生认证失效服务）可能需要依次尝试，
-        // 而失败的第一次会消费掉不可重复的流。旧实现 put2 优先，Digest 服务端对其
-        // 注入的 Basic 头发 401 挑战，HttpClient 用不可重复流重试抛 non-repeatable，
-        // 回退 put1 时上传内容为空；put1 优先则坚果云回退 put2 时同样为空。
-        // 缓冲字节后每次尝试都用全新流，保证两种认证顺序都拿到完整内容。
+        // put2（注入 Basic 头，兜底坚果云等原生认证失效服务）可能需要依次尝试。
+        // 上传实体使用可重复的 ByteArrayEntity，Digest 服务端首次 401 挑战后
+        // HttpClient 才能带同一份请求体重试；InputStreamEntity 不可重复会导致
+        // 抛 NonRepeatableRequestException 并回退失败。
         byte[] content;
         try {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -337,30 +335,23 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
         } finally {
             IOUtil.close(localFile);
         }
-        if (!this.put1(fullPath, this.progressStream(content, callback))) {
-            this.put2(fullPath, this.progressStream(content, callback));
+        if (!this.put1(fullPath, content, callback)) {
+            this.put2(fullPath, content, callback);
         }
-    }
-
-    /**
-     * 为缓冲字节构造上传流，带进度回调时包装进度监听器。
-     */
-    private InputStream progressStream(byte[] content, Function<Long, Boolean> callback) throws IOException {
-        InputStream stream = new ByteArrayInputStream(content);
-        return callback == null ? stream : ShellFileProgressMonitor.of(stream, callback);
     }
 
     /**
      * 上传1
      *
      * @param fullPath 完整路径
-     * @param stream   流
+     * @param content  内容
+     * @param callback 进度回调
      * @return 结果
      * @throws Exception 异常
      */
-    private boolean put1(String fullPath, InputStream stream) throws Exception {
+    private boolean put1(String fullPath, byte[] content, Function<Long, Boolean> callback) throws Exception {
         try {
-            this.sardine.put(fullPath, stream);
+            this.sardine.put(fullPath, content, null, callback);
             return true;
         } catch (Exception ex) {
             if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
@@ -376,19 +367,18 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile>, Modu
      * 上传2
      *
      * @param fullPath 完整路径
-     * @param stream   流
+     * @param content  内容
+     * @param callback 进度回调
      * @return 结果
      * @throws Exception 异常
      */
-    private boolean put2(String fullPath, InputStream stream) throws Exception {
+    private boolean put2(String fullPath, byte[] content, Function<Long, Boolean> callback) throws Exception {
         try {
-            this.sardine.put(fullPath, stream, Map.of("Authorization", this.getAuthorization()));
+            this.sardine.put(fullPath, content, Map.of("Authorization", this.getAuthorization()), callback);
             return true;
         } catch (Exception ex) {
-            // Digest 认证下 put2 注入的 Basic 授权头会触发服务端 401 挑战，HttpClient
-            // 用不可重复的流重试时抛 non-repeatable 异常；旧实现只吞 400/401，导致异常
-            // 直接外抛、不再回退到 put1（Sardine 原生认证）。与 put1 的捕获口径对齐。
-            // if (!ExceptionUtil.hasMessage(ex, "400", "401")) {
+            // Digest 认证下 put2 注入的 Basic 授权头会触发服务端 401 挑战；旧实现只吞
+            // 400/401，导致异常直接外抛、不再回退到 put1（Sardine 原生认证），这里继续对齐口径。
             if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
                 throw ex;
             } else {

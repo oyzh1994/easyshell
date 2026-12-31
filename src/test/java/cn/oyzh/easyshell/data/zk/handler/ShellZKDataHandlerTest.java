@@ -232,23 +232,26 @@ public class ShellZKDataHandlerTest {
      */
     @Test
     public void exportInterruptStopsTraversal() throws Exception {
-        MemoryZKClient source = new MemoryZKClient();
+        // 进度回调通过 JavaFX 线程异步派发，这里改为在首次读取节点时中断，确定性地模拟用户中止导出
+        ShellZKDataExportHandler handler = new ShellZKDataExportHandler();
+        MemoryZKClient source = new MemoryZKClient() {
+            @Override
+            public byte[] getData(String path) throws KeeperException.NoNodeException {
+                byte[] value = super.getData(path);
+                handler.interrupt();
+                return value;
+            }
+        };
         for (int i = 0; i < 30; i++) {
             source.put("/app/n" + i, ("v" + i).getBytes(StandardCharsets.UTF_8));
         }
 
-        ShellZKDataExportHandler handler = new ShellZKDataExportHandler();
         handler.setClient(source);
         handler.setNodePath("/");
         handler.setFileType("json");
         handler.charset(StandardCharsets.UTF_8.name());
         handler.filePath(this.tempDir.resolve("interrupt.json").toString());
         handler.setBatchSize(1);
-        handler.setProcessedHandler(count -> {
-            if (count > 0) {
-                handler.interrupt();
-            }
-        });
 
         try {
             handler.doAction();
