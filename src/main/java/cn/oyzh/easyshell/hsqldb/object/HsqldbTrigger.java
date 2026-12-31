@@ -60,6 +60,8 @@ public class HsqldbTrigger extends ShellDBTriggerBase implements DBTrigger, Obje
      */
     public HsqldbTrigger() {
         super(DBDialect.HSQLDB);
+        // HSQLDB 的 BEFORE 触发器动作只读，新建触发器默认使用 AFTER INSERT
+        this.setPolicy("AFTER INSERT");
     }
 
     /**

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.hsqldb.object;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
@@ -286,10 +287,14 @@ public class HsqldbRecord extends DBObject implements DBRecord, ObjectCopier<Hsq
             if (property == null) {
                 continue;
             }
-            if (column.isAutoIncrement() && property.get() == null) {
+            Object value = property.get();
+            if (column.isAutoIncrement() && value == null) {
                 continue;
             }
-            recordData.put(column, property.get());
+            if (ShellRecordUtil.isUnresolvedDefaultExpression(column, value)) {
+                continue;
+            }
+            recordData.put(column, value);
         }
         return recordData;
     }

@@ -13,6 +13,9 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -31,6 +34,11 @@ import java.util.Properties;
  * @since 2026-12-31
  */
 public final class ShellHsqldbHelper {
+
+    /**
+     * 标准 Hsqldb 脚本首行的库唯一名前缀。
+     */
+    private static final String SCRIPT_UNIQUE_NAME_PREFIX = "SET DATABASE UNIQUE NAME";
 
     /**
      * 构造ShellHsqldbHelper实例
@@ -228,6 +236,80 @@ public final class ShellHsqldbHelper {
      */
     public static Path actualFile(Path databasePath) {
         return Path.of(databasePath + ".script");
+    }
+
+    /**
+     * 判断脚本文件是否为空文件或未初始化的残缺脚本。
+     * <p>标准 Hsqldb 脚本首行为 {@code SET DATABASE UNIQUE NAME <库唯一名>}，唯一名不应为空。
+     * 空文件、仅空白文件，以及唯一名为空的脚本会让 Hsqldb 误判为已有数据库：因找不到用户报
+     * {@code not found: SA}，或再次打开时报 {@code unexpected end of statement}，
+     * 且失败后仍会把残缺状态回写脚本，因此必须在连接前识别并拦截。</p>
+     *
+     * @param scriptFile 脚本文件
+     * @return 是否为空或未初始化的脚本
+     */
+    public static boolean isInvalidScript(Path scriptFile) {
+        if (scriptFile == null || !Files.isRegularFile(scriptFile)) {
+            return false;
+        }
+        try {
+            if (Files.size(scriptFile) == 0L) {
+                return true;
+            }
+            try (BufferedReader reader = Files.newBufferedReader(scriptFile, StandardCharsets.ISO_8859_1)) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String text = line.trim();
+                    if (text.isEmpty()) {
+                        continue;
+                    }
+                    if (text.startsWith(SCRIPT_UNIQUE_NAME_PREFIX)) {
+                        return text.substring(SCRIPT_UNIQUE_NAME_PREFIX.length()).isBlank();
+                    }
+                    return false;
+                }
+            }
+            return true;
+        } catch (IOException ex) {
+            return false;
+        }
+    }
+
+    /**
+     * 判断基名下的脚本缺失或未初始化时是否可以作为残文件安全重置。
+     * <p>仅当脚本不存在、为空或未初始化，且不存在数据、备份、Lob 文件时允许重置，
+     * 避免误删可能含有数据的数据库文件。</p>
+     *
+     * @param databasePath 数据库基名
+     * @return 是否可重置
+     */
+    public static boolean canReinitialize(Path databasePath) {
+        Path script = actualFile(databasePath);
+        if (Files.exists(script) && !isInvalidScript(script)) {
+            return false;
+        }
+        for (String suffix : new String[]{".data", ".backup", ".lobs"}) {
+            if (Files.exists(Path.of(databasePath + suffix))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 清理未初始化数据库基名下的 Hsqldb 文件，供驱动按新建库重新初始化。
+     *
+     * @param databasePath 数据库基名
+     */
+    public static void resetInvalidDatabase(Path databasePath) {
+        for (String suffix : new String[]{".script", ".properties", ".lck", ".log", ".tmp"}) {
+            Path file = Path.of(databasePath + suffix);
+            try {
+                Files.deleteIfExists(file);
+            } catch (IOException ex) {
+                throw new IllegalArgumentException("Failed to reset invalid Hsqldb database file: " + file, ex);
+            }
+        }
     }
 
     /**

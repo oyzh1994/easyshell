@@ -6508,6 +6508,24 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：shell.hsqldb.invalidScript
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbInvalidScript() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.invalidScript");
+    }
+
+    /**
+     * 获取国际化文本：shell.hsqldb.beforeTriggerReadOnly
+     *
+     * @return 文本
+     */
+    public static String shellHsqldbBeforeTriggerReadOnly() {
+        return I18nResourceBundle.i18nString("shell.hsqldb.beforeTriggerReadOnly");
+    }
+
+    /**
      * 获取国际化文本：shell.hsqldb.notNull
      *
      * @return 文本

@@ -114,7 +114,13 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         return value;
                     }
                     """;
-            case HSQLDB -> "RETURN value;";
+            case HSQLDB -> """
+                    BEGIN ATOMIC
+                        -- Routine body goes here...
+
+                        RETURN NULL;
+                    END
+                    """;
             default -> "";
         };
     }

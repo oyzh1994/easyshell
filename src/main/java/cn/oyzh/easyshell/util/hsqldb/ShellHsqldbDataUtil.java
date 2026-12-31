@@ -374,7 +374,7 @@ public final class ShellHsqldbDataUtil {
      * @return 处理结果
      */
     private static Object normalizeValue(HsqldbColumn column, Object value) {
-        value = valueStandardization(column, value);
+        value = standardizeColumnValue(column, value);
         if (value == null || value instanceof byte[]) {
             return value;
         }
@@ -603,7 +603,7 @@ public final class ShellHsqldbDataUtil {
      * @return 规整后的值
      */
     public static Object valueStandardization(HsqldbColumn column, Object value) {
-        return jdbcValue(column, value);
+        return standardizeColumnValue(column, value);
     }
 
     /**
@@ -617,6 +617,20 @@ public final class ShellHsqldbDataUtil {
      * @return JDBC 绑定值
      */
     public static Object jdbcValue(DBColumn column, Object value) {
+        if (column instanceof HsqldbColumn hsqldbColumn) {
+            return normalizeValue(hsqldbColumn, value);
+        }
+        return standardizeColumnValue(column, value);
+    }
+
+    /**
+     * 标准化列值，处理Hsqldb JSON 文本及 JDBC 扩展类型。
+     *
+     * @param column 字段
+     * @param value  原始值
+     * @return 标准化后的值
+     */
+    private static Object standardizeColumnValue(DBColumn column, Object value) {
         if (column != null && ShellHsqldbColumnUtil.isJsonType(column.getType())) {
             if (value instanceof byte[] bytes) {
                 return new String(bytes, StandardCharsets.UTF_8);
