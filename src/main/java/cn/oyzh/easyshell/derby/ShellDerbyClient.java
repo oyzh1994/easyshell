@@ -4970,7 +4970,6 @@ public class ShellDerbyClient implements ShellBaseClient, DBClient {
         return feature == DBFeature.CHECK;
     }
 
-
     /**
      * 查询表的 TABLEID。
      *

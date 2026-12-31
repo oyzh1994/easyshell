@@ -1,6 +1,6 @@
 # EasyShell 代码审查与遗留 TODO 整改清单
 
-> 更新时间：2026-12-31
+> 更新时间：2027-01-01
 > 范围：`easyshell`、`base`、`fx-base` 三仓库中 `cn.oyzh` 开头或所属的 `cn.oyzh.*` 活动源码、测试与 i18n 资源。
 > 约定：`[x]` 表示已完成并验证，`[ ]` 表示待处理。
 
@@ -15,6 +15,7 @@
 - [x] 按规则将停用类归档到 `legacy/`，旧局部实现保留注释并说明取代方式。
 - [x] 修复 `StyleUtil.removeStyle()` 调用错误并补齐样式解析保护。
 - [x] 统一 `PageBox`、`PagePane` 分页文案和按钮提示的国际化。
+- [x] 更新 AGENTS 与 Java 风格规范/审计脚本：方法之间及类成员之间必须保留且只保留单个空行，不多也不少；修复近期改动及连续空行文件 8 个。
 - [x] 三仓库编译、`I18nResourceIntegrityTest`、`FileUiBusinessMatrixTest`、`ShellZKAuthConfigTest` 等定向测试通过，`git diff --check` 为 0 错误。
 
 已知保留项：
@@ -23,6 +24,10 @@
 - `base-zookeeper` 主体为 vendored `org.apache.zookeeper` / `org.apache.jute` 源码。
 - `legacy/` 归档代码不参与活动代码审查。
 - 数据匹配、正则、LLM 语言名及 Prompt 示例中的中文字面量按数据内容保留。
+
+待持续整改：
+
+- [ ] 方法及类成员之间单空行存量整改：2027-01-01 审查 `easyshell` `src` 还有 1779 处成员间缺失空行（362 文件），按「涉及修改的代码按此格式把关」逐个收敛；全量机械修复可执行 `python skills/database-integration-testing/scripts/java_style_audit.py fix --check blank --apply`。
 
 ## 二、TODO / FIXME 清理（90 处 + 2 处待清理说明）
 
