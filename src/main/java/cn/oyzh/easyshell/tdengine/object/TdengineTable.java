@@ -8,7 +8,9 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.table.DBTable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -102,6 +104,36 @@ public class TdengineTable extends DBObject implements DBTable, ObjectCopier<Tde
         this.putData("stableName", stableName);
     }
 
+    /**
+     * 获取所属超级表的标签列元数据（新建子表时使用）
+     *
+     * @return 标签列列表
+     */
+    @SuppressWarnings("unchecked")
+    public List<TdengineColumn> getTagColumns() {
+        Object value = this.getData("tagColumns");
+        return value instanceof List<?> ? (List<TdengineColumn>) value : null;
+    }
+
+    public void setTagColumns(List<TdengineColumn> tagColumns) {
+        this.putData("tagColumns", tagColumns == null ? null : new ArrayList<>(tagColumns));
+    }
+
+    /**
+     * 获取子表标签值（字段名 -> 值，空值表示 NULL）
+     *
+     * @return 标签值映射
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, String> getTagValues() {
+        Object value = this.getData("tagValues");
+        return value instanceof Map<?, ?> ? (Map<String, String>) value : null;
+    }
+
+    public void setTagValues(Map<String, String> tagValues) {
+        this.putData("tagValues", tagValues == null ? null : new LinkedHashMap<>(tagValues));
+    }
+
     public Long getTotalRows() {
         return this.getDataLong("totalRows");
     }
@@ -150,6 +182,8 @@ public class TdengineTable extends DBObject implements DBTable, ObjectCopier<Tde
         this.copyTable(table);
         this.setType(table.getType());
         this.setStableName(table.getStableName());
+        this.setTagColumns(table.getTagColumns());
+        this.setTagValues(table.getTagValues());
         this.setTotalRows(table.getTotalRows());
         DBColumns<TdengineColumn> columns = table.getColumns();
         this.setColumns(columns == null ? null : new DBColumns<>(new ArrayList<>(columns)));

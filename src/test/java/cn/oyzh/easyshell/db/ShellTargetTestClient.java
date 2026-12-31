@@ -2,8 +2,10 @@ package cn.oyzh.easyshell.db;
 
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.type.DBType;
 
@@ -39,6 +41,11 @@ public class ShellTargetTestClient implements DBClient {
     }
 
     private final DBDialect dialect;
+
+    /**
+     * 字段查询钩子
+     */
+    public Function<DBColumnSelectParam, List<DBColumn>> columnsSelector = param -> null;
 
     /**
      * 索引定义查询钩子
@@ -125,6 +132,12 @@ public class ShellTargetTestClient implements DBClient {
     @Override
     public String selectIndexDefinition(DBIndex object) {
         return this.indexDefinition.apply(object);
+    }
+
+    @Override
+    public <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param) {
+        List<DBColumn> columns = this.columnsSelector.apply(param);
+        return columns == null ? null : (List<T>) columns;
     }
 
     @Override

@@ -85,6 +85,15 @@ public class TdengineColumn extends ShellDBColumnBase implements DBColumn, Objec
         this.putData("tag", tag);
     }
 
+    /**
+     * 标签列属性是否变更
+     *
+     * @return 是否变更
+     */
+    public boolean isTagChanged() {
+        return this.checkOriginalData("tag", this.isTag());
+    }
+
     @Override
     public boolean supportText() {
         String type = normalize(this.getType());

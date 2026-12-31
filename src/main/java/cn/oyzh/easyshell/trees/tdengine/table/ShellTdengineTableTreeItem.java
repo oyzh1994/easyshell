@@ -5,7 +5,6 @@ import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.tdengine.object.TdengineTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.tdengine.database.ShellTdengineDatabaseTreeItem;
 import cn.oyzh.easyshell.util.tdengine.ShellTdengineViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -17,7 +16,7 @@ import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-12-31
  */
-public class ShellTdengineTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, TdengineTable, ShellTdengineClient, ShellDBTablesTreeItem<ShellTdengineClient>> {
+public class ShellTdengineTableTreeItem extends ShellDBTableTreeItem<ShellTdengineTableTreeItemValue, TdengineTable, ShellTdengineClient, ShellDBTablesTreeItem<ShellTdengineClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -33,7 +32,7 @@ public class ShellTdengineTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
      */
     public ShellTdengineTableTreeItem(TdengineTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBTableTreeItemValue(this));
+        this.setValue(new ShellTdengineTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
@@ -125,6 +124,16 @@ public class ShellTdengineTableTreeItem extends ShellDBTableTreeItem<ShellDBTabl
     //    protected void onRenamed(String oldName, String newName) {
     //        ShellTdengineEventUtil.tableRenamed(oldName, newName, this.dbItem());
     //    }
+
+    @Override
+    protected boolean clearSupported() {
+        return false;
+    }
+
+    @Override
+    protected boolean truncateSupported() {
+        return false;
+    }
 
     @Override
     public void dump() {

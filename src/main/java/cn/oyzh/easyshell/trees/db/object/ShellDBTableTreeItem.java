@@ -506,25 +506,69 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.openTable(this::open));
         items.add(MenuItemHelper.designTable(this::design));
-        items.add(MenuItemHelper.renameTable(this::rename));
-        items.add(MenuItemHelper.clearTable(this::clear));
-        items.add(MenuItemHelper.truncateTable(this::truncate));
+        if (this.renameSupported()) {
+            items.add(MenuItemHelper.renameTable(this::rename));
+        }
+        if (this.clearSupported()) {
+            items.add(MenuItemHelper.clearTable(this::clear));
+        }
+        if (this.truncateSupported()) {
+            items.add(MenuItemHelper.truncateTable(this::truncate));
+        }
         items.add(MenuItemHelper.deleteTable(this::delete));
         items.add(MenuItemHelper.separator());
         items.add(MenuItemHelper.dumpData(this::dump));
         items.add(MenuItemHelper.exportData(this::export));
         // 克隆表：包含数据、仅结构
-        Menu cloneMenu = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-        cloneMenu.getItems().addAll(
-                MenuItemHelper.menuItem(this.cloneWithDataText(), () -> this.cloneObject(true)),
-                MenuItemHelper.menuItem(this.cloneStructureText(), () -> this.cloneObject(false)));
-        items.add(cloneMenu);
+        if (this.cloneSupported()) {
+            Menu cloneMenu = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
+            cloneMenu.getItems().addAll(
+                    MenuItemHelper.menuItem(this.cloneWithDataText(), () -> this.cloneObject(true)),
+                    MenuItemHelper.menuItem(this.cloneStructureText(), () -> this.cloneObject(false)));
+            items.add(cloneMenu);
+        }
         if (this.infoSupported()) {
             items.add(MenuItemHelper.tableInfo(this::showInfo));
         }
         this.appendMenuItems(items);
         ShellDBCopyHelper.appendObjectMenu(items, this, this.tableName());
         return items;
+    }
+
+    /**
+     * 是否支持重命名
+     *
+     * @return 结果
+     */
+    protected boolean renameSupported() {
+        return true;
+    }
+
+    /**
+     * 是否支持清空
+     *
+     * @return 结果
+     */
+    protected boolean clearSupported() {
+        return true;
+    }
+
+    /**
+     * 是否支持截断
+     *
+     * @return 结果
+     */
+    protected boolean truncateSupported() {
+        return true;
+    }
+
+    /**
+     * 是否支持克隆
+     *
+     * @return 结果
+     */
+    protected boolean cloneSupported() {
+        return true;
     }
 
     /**

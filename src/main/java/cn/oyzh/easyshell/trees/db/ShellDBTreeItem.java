@@ -1357,7 +1357,19 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         // 否则增删字段会把库里已有的索引全部误标为新增，保存时重复 CREATE。
         index.setTableName(tableName);
         if (index instanceof ShellDBIndexBase base) {
-            base.setColumnList(columns);
+            if (this.getDialect() == DBDialect.TDENGINE) {
+                List<DBColumn> tagColumns = new ArrayList<>();
+                if (columns != null) {
+                    for (DBColumn column : columns) {
+                        if (column != null && !column.isDeleted() && column instanceof TdengineColumn tag && tag.isTag()) {
+                            tagColumns.add(column);
+                        }
+                    }
+                }
+                base.setColumnList(tagColumns);
+            } else {
+                base.setColumnList(columns);
+            }
         }
     }
 

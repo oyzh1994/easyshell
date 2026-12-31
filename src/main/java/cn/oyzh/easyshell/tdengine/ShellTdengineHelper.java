@@ -34,11 +34,6 @@ public final class ShellTdengineHelper {
      */
     public static final String DEFAULT_USER = "root";
 
-    /**
-     * 默认密码
-     */
-    public static final String DEFAULT_PASSWORD = "taosdata";
-
     private ShellTdengineHelper() {
     }
 
@@ -115,7 +110,9 @@ public final class ShellTdengineHelper {
             return props;
         }
         props.put("user", StringUtil.blankToDefault(config.getUser(), DEFAULT_USER));
-        props.put("password", config.getPassword() == null ? DEFAULT_PASSWORD : config.getPassword());
+        if (config.getPassword() != null) {
+            props.put("password", config.getPassword());
+        }
         if (config.isUseSSL()) {
             props.put("useSSL", "true");
         }

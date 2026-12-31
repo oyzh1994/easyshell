@@ -13,12 +13,16 @@ import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.easyshell.fx.db.ShellDBCollationComboBox;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 统一新增数据库页面。
@@ -84,59 +88,72 @@ public class ShellDBDatabaseAddController extends StageController {
 
     private DBClient client;
 
+    private final AtomicBoolean submitting = new AtomicBoolean(false);
+
     /**
      * 添加数据库
      */
     @FXML
     private void add() {
-        try {
-            // 检查库名称
-            if (!this.name.validate()) {
-                return;
-            }
-            String dbName = this.name.getTextTrim();
-            if (StringUtil.isBlank(dbName)) {
-                MessageBox.warn(I18nHelper.pleaseInputName(), this.getWindow());
-                return;
-            }
-            if (this.client.existDatabase(dbName)) {
-                MessageBox.warn(ShellI18nHelper.databaseAlreadyExists(dbName), this.getWindow());
-                return;
-            }
-            DBDatabase database = this.client.newDatabase();
-            if (database == null) {
-                MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
-                return;
-            }
-            database.setName(dbName);
-            // 字符集及排序规则
-            if (this.client.supportDatabaseCharset()) {
-                if (!this.charset.isItemEmpty()) {
-                    database.setCharset(this.charset.getSelectedItem());
-                    database.setCollation(this.collation.getSelectedItem());
-                }
-            } else if (this.client.supportDatabaseCollation()) {
-                database.setCollation(this.collationText.getTextTrim());
-            }
-            // 所有者
-            if (this.client.supportDatabaseOwner()) {
-                database.setOwner(this.owner.getTextTrim());
-            }
-            // 编码
-            if (this.client.supportDatabaseEncoding()) {
-                database.setEncoding(this.encoding.getTextTrim());
-            }
-            // 注释
-            if (this.client.supportDatabaseComment()) {
-                database.setComment(this.comment.getTextTrim());
-            }
-            this.client.createDatabase(database);
-            this.setProp("databaseName", dbName);
-            ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
-            this.closeWindow();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        // 检查库名称
+        if (!this.name.validate()) {
+            return;
         }
+        String dbName = this.name.getTextTrim();
+        if (StringUtil.isBlank(dbName)) {
+            MessageBox.warn(I18nHelper.pleaseInputName(), this.getWindow());
+            return;
+        }
+        if (!this.submitting.compareAndSet(false, true)) {
+            return;
+        }
+        DBDatabase database = this.client.newDatabase();
+        if (database == null) {
+            this.submitting.set(false);
+            MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
+            return;
+        }
+        database.setName(dbName);
+        // 字符集及排序规则
+        if (this.client.supportDatabaseCharset()) {
+            if (!this.charset.isItemEmpty()) {
+                database.setCharset(this.charset.getSelectedItem());
+                database.setCollation(this.collation.getSelectedItem());
+            }
+        } else if (this.client.supportDatabaseCollation()) {
+            database.setCollation(this.collationText.getTextTrim());
+        }
+        // 所有者
+        if (this.client.supportDatabaseOwner()) {
+            database.setOwner(this.owner.getTextTrim());
+        }
+        // 编码
+        if (this.client.supportDatabaseEncoding()) {
+            database.setEncoding(this.encoding.getTextTrim());
+        }
+        // 注释
+        if (this.client.supportDatabaseComment()) {
+            database.setComment(this.comment.getTextTrim());
+        }
+        // TDengine 等数据库创建需要服务端初始化 vnode，耗时较长，放到后台线程并显示遮罩，避免冻结界面
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                if (this.client.existDatabase(dbName)) {
+                    FXUtil.runWait(() -> MessageBox.warn(ShellI18nHelper.databaseAlreadyExists(dbName), this.getWindow()));
+                    return;
+                }
+                this.client.createDatabase(database);
+                FXUtil.runWait(() -> {
+                    this.setProp("databaseName", dbName);
+                    ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
+                    this.closeWindow();
+                });
+            } catch (Exception ex) {
+                FXUtil.runLater(() -> MessageBox.exception(ex, this.getWindow()));
+            } finally {
+                this.submitting.set(false);
+            }
+        });
     }
 
     @Override

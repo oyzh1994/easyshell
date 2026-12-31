@@ -61,6 +61,7 @@ import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.easyshell.tdengine.object.TdengineTable;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
@@ -460,6 +461,21 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean showForeignKeyDatabase() {
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
+    }
+
+    /**
+     * 是否支持表索引页签。
+     * <p>
+     * TDengine 仅超级表标签列支持索引，普通表/子表隐藏索引页签。
+     *
+     * @param table 表对象
+     * @return 是否支持
+     */
+    default boolean supportIndex(DBTable table) {
+        if (this.getDialect() != DBDialect.TDENGINE) {
+            return true;
+        }
+        return table == null || table.isNew() || (table instanceof TdengineTable tdengine && tdengine.isStable());
     }
 
     /**

@@ -90,9 +90,11 @@ public final class ShellTdengineColumnUtil {
         DBColumnFieldManager.putFiled(dialect, ubigint);
 
         DBColumnField floatType = new DBColumnField("FLOAT");
+        floatType.supportDigits = true;
         floatType.exampleValue = "0";
         DBColumnFieldManager.putFiled(dialect, floatType);
         DBColumnField doubleType = new DBColumnField("DOUBLE");
+        doubleType.supportDigits = true;
         doubleType.exampleValue = "0";
         DBColumnFieldManager.putFiled(dialect, doubleType);
 
@@ -211,6 +213,22 @@ public final class ShellTdengineColumnUtil {
             }
         }
         return null;
+    }
+
+    /**
+     * 获取类型缺省长度（TDengine 变长类型必须显式带长度）
+     *
+     * @param type 类型
+     * @return 缺省长度，无缺省值返回 null
+     */
+    public static Integer defaultSize(String type) {
+        init();
+        String canonical = canonicalType(type);
+        Integer size = DBColumnFieldManager.suggestSize(DBDialect.TDENGINE, canonical);
+        if (size == null && "GEOMETRY".equals(canonical)) {
+            return 512;
+        }
+        return size;
     }
 
     /**

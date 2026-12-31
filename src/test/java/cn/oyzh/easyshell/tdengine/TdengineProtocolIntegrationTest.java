@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tdengine;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -7,6 +8,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.query.tdengine.ShellTdengineExecuteResult;
+import cn.oyzh.easyshell.tdengine.generator.table.TdengineTableAlertSqlGenerator;
 import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
 import cn.oyzh.easyshell.tdengine.object.TdengineDatabase;
 import cn.oyzh.easyshell.tdengine.object.TdengineIndex;
@@ -17,12 +19,19 @@ import cn.oyzh.easyshell.tdengine.object.TdengineTable;
 import cn.oyzh.easyshell.util.tdengine.ShellTdengineDataUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -42,6 +51,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -109,6 +119,19 @@ public class TdengineProtocolIntegrationTest {
         assertTrue(client.existDatabase(DATABASE));
         assertNotNull(client.database(DATABASE));
         assertTrue(client.isSupportFeature(null) == false);
+    }
+
+    @Test
+    public void databaseListingSurvivesDroppedCurrentDatabase() {
+        String stale = DATABASE + "_stale";
+        TdengineDatabase database = new TdengineDatabase();
+        database.setName(stale);
+        client.createDatabase(database);
+        assertNotNull(client.selectTables(new DBTableSelectParam(stale, null)));
+        assertTrue(client.dropDatabase(stale));
+        assertFalse(client.databaseNames().contains(stale));
+        assertFalse(client.existDatabase(stale));
+        assertNotNull(client.selectProduct());
     }
 
     @Test
@@ -226,7 +249,8 @@ public class TdengineProtocolIntegrationTest {
         assertEquals(2, records.size());
         assertEquals(2, ((Number) records.getFirst().getValue("id")).intValue());
 
-        Timestamp newTs = Timestamp.valueOf("2026-01-04 09:00:00");
+        Timestamp newTsValue = Timestamp.valueOf("2026-01-04 09:00:00");
+        java.util.Date newTs = new java.util.Date(newTsValue.getTime());
         TdengineRecord record = new TdengineRecord(recordColumns(columns), false);
         record.putValue("ts", newTs);
         record.putValue("id", 4);
@@ -339,6 +363,157 @@ public class TdengineProtocolIntegrationTest {
     }
 
     @Test
+    public void cloneTableWorkflow() {
+        String table = "it_clone_src";
+        String structureClone = "it_clone_struct";
+        String dataClone = "it_clone_data";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE TABLE `" + DATABASE + "`.`" + table
+                        + "` (`ts` TIMESTAMP, `id` INT, `name` VARCHAR(64)) COMMENT 'clone source'");
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + DATABASE + "`.`" + table + "` VALUES "
+                        + "('2026-03-01 09:00:00', 1, 'a'), ('2026-03-02 09:00:00', 2, 'b')");
+
+        assertEquals(structureClone,
+                client.cloneTable(new DBCloneParam(DATABASE, null, table, structureClone, false)));
+        TdengineTable structured = (TdengineTable) client.selectTable(
+                client.tableParam(DATABASE, null, structureClone));
+        assertNotNull(structured);
+        assertEquals("clone source", structured.getComment());
+        assertEquals(0L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, structureClone)));
+
+        assertEquals(dataClone, client.cloneTable(new DBCloneParam(DATABASE, null, table, dataClone, true)));
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, dataClone)));
+        assertEquals("b", queryString(DATABASE,
+                "SELECT name FROM `" + DATABASE + "`.`" + dataClone + "` WHERE id = 2"));
+
+        String stable = "it_clone_stable";
+        String child = "it_clone_child";
+        String childClone = "it_clone_child_copy";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE STABLE `" + DATABASE + "`.`" + stable
+                        + "` (`ts` TIMESTAMP, `val` INT) TAGS (`grp` VARCHAR(16), `loc` VARCHAR(16)) COMMENT 'clone stable'");
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE TABLE `" + DATABASE + "`.`" + child + "` USING `" + DATABASE + "`.`" + stable
+                        + "` TAGS ('g1', 'fz')");
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + DATABASE + "`.`" + child + "` VALUES "
+                        + "('2026-04-01 10:00:00', 10), ('2026-04-02 10:00:00', 20)");
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE INDEX `idx_it_clone_loc` ON `" + DATABASE + "`.`" + stable + "` (`loc`)");
+
+        String stableClone = "it_clone_stable_copy";
+        assertEquals(stableClone,
+                client.cloneTable(new DBCloneParam(DATABASE, null, stable, stableClone, true)));
+        TdengineTable clonedStable = (TdengineTable) client.selectTable(
+                client.tableParam(DATABASE, null, stableClone));
+        assertNotNull(clonedStable);
+        assertTrue(clonedStable.isStable());
+        assertEquals("clone stable", clonedStable.getComment());
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, stableClone)));
+        List<TdengineTable> clonedChildren = client.<TdengineTable>selectTables(new DBTableSelectParam(DATABASE, null))
+                .stream().filter(item -> stableClone.equals(item.getStableName())).toList();
+        assertEquals(1, clonedChildren.size());
+        assertEquals(2L, client.selectRecordCount(
+                new DBRecordSelectParam<>(DATABASE, null, clonedChildren.getFirst().getName())));
+        assertEquals("g1", queryString(DATABASE,
+                "SELECT grp FROM `" + DATABASE + "`.`" + clonedChildren.getFirst().getName() + "` WHERE val = 20"));
+        DBIndexSelectParam clonedIndexParam = new DBIndexSelectParam(DATABASE, null, null);
+        clonedIndexParam.setTableName(stableClone);
+        assertTrue("克隆超级表应复制标签索引", client.selectIndexes(clonedIndexParam).stream()
+                .anyMatch(item -> !item.getColumns().isEmpty()
+                        && "loc".equals(item.getColumns().getFirst().getColumnName())));
+
+        String stableStructureClone = "it_clone_stable_struct";
+        client.cloneTable(new DBCloneParam(DATABASE, null, stable, stableStructureClone, false));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, null, stableStructureClone)));
+        assertEquals(0L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, stableStructureClone)));
+        assertFalse(client.<TdengineTable>selectTables(new DBTableSelectParam(DATABASE, null)).stream()
+                .anyMatch(item -> stableStructureClone.equals(item.getStableName())));
+
+        assertEquals(childClone, client.cloneTable(new DBCloneParam(DATABASE, null, child, childClone, true)));
+        TdengineTable clonedChild = (TdengineTable) client.selectTable(
+                client.tableParam(DATABASE, null, childClone));
+        assertNotNull(clonedChild);
+        assertEquals(stable, clonedChild.getStableName());
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, childClone)));
+        assertEquals("g1", queryString(DATABASE,
+                "SELECT grp FROM `" + DATABASE + "`.`" + childClone + "` WHERE val = 20"));
+        assertEquals("fz", queryString(DATABASE,
+                "SELECT loc FROM `" + DATABASE + "`.`" + childClone + "` WHERE val = 20"));
+    }
+
+    @Test
+    public void renameTableWorkflow() {
+        String table = "it_rename_src";
+        String renamedTable = "it_rename_dst";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE TABLE `" + DATABASE + "`.`" + table
+                        + "` (`ts` TIMESTAMP, `id` INT, `name` VARCHAR(64)) COMMENT 'rename source'");
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + DATABASE + "`.`" + table + "` VALUES "
+                        + "('2026-05-01 09:00:00', 1, 'a'), ('2026-05-02 09:00:00', 2, 'b')");
+        client.renameTable(new DBRenameParam(DATABASE, null, table, renamedTable));
+        assertNull(client.selectTable(client.tableParam(DATABASE, null, table)));
+        TdengineTable renamed = (TdengineTable) client.selectTable(
+                client.tableParam(DATABASE, null, renamedTable));
+        assertNotNull(renamed);
+        assertEquals("rename source", renamed.getComment());
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, renamedTable)));
+        assertEquals("b", queryString(DATABASE,
+                "SELECT name FROM `" + DATABASE + "`.`" + renamedTable + "` WHERE id = 2"));
+
+        String stable = "it_rename_stable";
+        String child = "it_rename_child";
+        String renamedStable = "it_rename_stable_new";
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE STABLE `" + DATABASE + "`.`" + stable
+                        + "` (`ts` TIMESTAMP, `val` INT) TAGS (`grp` VARCHAR(16), `loc` VARCHAR(16)) COMMENT 'rename stable'");
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE TABLE `" + DATABASE + "`.`" + child + "` USING `" + DATABASE + "`.`" + stable
+                        + "` TAGS ('g1', 'fz')");
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO `" + DATABASE + "`.`" + child + "` VALUES "
+                        + "('2026-06-01 10:00:00', 10), ('2026-06-02 10:00:00', 20)");
+        client.executeSqlSimple(DATABASE, null,
+                "CREATE INDEX `idx_it_rename_loc` ON `" + DATABASE + "`.`" + stable + "` (`loc`)");
+
+        client.renameTable(new DBRenameParam(DATABASE, null, stable, renamedStable));
+        assertNull(client.selectTable(client.tableParam(DATABASE, null, stable)));
+        assertNull(client.selectTable(client.tableParam(DATABASE, null, child)));
+        TdengineTable newStable = (TdengineTable) client.selectTable(
+                client.tableParam(DATABASE, null, renamedStable));
+        assertNotNull(newStable);
+        assertTrue(newStable.isStable());
+        assertEquals("rename stable", newStable.getComment());
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, renamedStable)));
+        List<TdengineTable> renamedChildren = client.<TdengineTable>selectTables(
+                        new DBTableSelectParam(DATABASE, null))
+                .stream().filter(item -> renamedStable.equals(item.getStableName())).toList();
+        assertEquals(1, renamedChildren.size());
+        String renamedChild = renamedChildren.getFirst().getName();
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, renamedChild)));
+        assertEquals("g1", queryString(DATABASE,
+                "SELECT grp FROM `" + DATABASE + "`.`" + renamedChild + "` WHERE val = 20"));
+        DBIndexSelectParam indexParam = new DBIndexSelectParam(DATABASE, null, null);
+        indexParam.setTableName(renamedStable);
+        assertTrue("重命名超级表应保留标签索引", client.selectIndexes(indexParam).stream()
+                .anyMatch(item -> !item.getColumns().isEmpty()
+                        && "loc".equals(item.getColumns().getFirst().getColumnName())));
+
+        String childFinal = "it_rename_child_final";
+        client.renameTable(new DBRenameParam(DATABASE, null, renamedChild, childFinal));
+        assertNull(client.selectTable(client.tableParam(DATABASE, null, renamedChild)));
+        TdengineTable finalChild = (TdengineTable) client.selectTable(
+                client.tableParam(DATABASE, null, childFinal));
+        assertNotNull(finalChild);
+        assertEquals(renamedStable, finalChild.getStableName());
+        assertEquals(2L, client.selectRecordCount(new DBRecordSelectParam<>(DATABASE, null, childFinal)));
+        assertEquals("fz", queryString(DATABASE,
+                "SELECT loc FROM `" + DATABASE + "`.`" + childFinal + "` WHERE val = 20"));
+    }
+
+    @Test
     public void queryResultKeepsPrimaryKeyAndUpdatesRecord() {
         String tableName = "it_query_update";
         client.executeSqlSimple(DATABASE, null,
@@ -376,6 +551,221 @@ public class TdengineProtocolIntegrationTest {
         assertEquals("query-updated", queryString(DATABASE,
                 "SELECT name FROM `" + DATABASE + "`.`" + tableName + "` WHERE id = 1"));
         client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`" + tableName + "`");
+    }
+
+    @Test
+    public void designCreateIndexRequiresStableTagColumn() {
+        String normalName = "it_idx_normal";
+        String stableName = "it_idx_stable";
+        client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`" + normalName + "`");
+        client.executeSqlSimple(DATABASE, null, "DROP STABLE IF EXISTS `" + DATABASE + "`.`" + stableName + "`");
+        client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + DATABASE + "`.`" + normalName
+                + "` (`ts` TIMESTAMP, `a` INT)");
+        client.executeSqlSimple(DATABASE, null, "CREATE STABLE `" + DATABASE + "`.`" + stableName
+                + "` (`ts` TIMESTAMP, `a` INT) TAGS (`c` VARCHAR(100), `d` VARCHAR(100))");
+        try {
+            TdengineTable normal = client.selectTable(client.tableParam(DATABASE, null, normalName));
+            assertNotNull(normal);
+            TdengineColumn a = new TdengineColumn("a");
+            a.setType("INT");
+            TdengineColumn tsIndex = new TdengineColumn("ts");
+            tsIndex.setType("TIMESTAMP");
+            tsIndex.setPrimaryKey(true);
+            TdengineIndex normalIndex = new TdengineIndex("idx_normal_a");
+            normalIndex.setCreated(true);
+            normalIndex.setColumns(List.of(new DBIndexColumn("a")));
+            DBTableAlertParam<TdengineTable> normalParam = new DBTableAlertParam<>(normal);
+            normalParam.setColumns(TdengineColumn.toColumns(List.of(tsIndex, a)));
+            normalParam.setIndexes(new DBIndexs<>(List.of(normalIndex)));
+            boolean normalRejected = false;
+            try {
+                client.alertTable(normalParam);
+            } catch (IllegalArgumentException ex) {
+                normalRejected = ex.getMessage().contains("only supported by stable");
+            }
+            assertTrue("普通表创建索引应被拒绝", normalRejected);
+            TdengineTable normalTable = new TdengineTable("it_idx_new_normal");
+            normalTable.setDbName(DATABASE);
+            normalTable.setType(TdengineTable.TYPE_NORMAL);
+            TdengineIndex createIndex = new TdengineIndex("idx_create_normal");
+            createIndex.setCreated(true);
+            createIndex.setColumns(List.of(new DBIndexColumn("a")));
+            DBTableCreateParam<TdengineTable> createParam = new DBTableCreateParam<>(normalTable);
+            createParam.setColumns(TdengineColumn.toColumns(List.of(tsIndex, a)));
+            createParam.setIndexes(new DBIndexs<>(List.of(createIndex)));
+            boolean createRejected = false;
+            try {
+                client.createTable(createParam);
+            } catch (IllegalArgumentException ex) {
+                createRejected = ex.getMessage().contains("only supported by stable");
+            }
+            assertTrue("普通表建表时带索引应被拒绝", createRejected);
+            assertNull("校验失败不应创建表", client.selectTable(client.tableParam(DATABASE, null, "it_idx_new_normal")));
+            TdengineTable stable = client.selectTable(client.tableParam(DATABASE, null, stableName));
+            assertNotNull(stable);
+            List<TdengineColumn> columns = ShellDBModelUtil.copyList(
+                    client.selectColumns(new DBColumnSelectParam(DATABASE, null, stableName)));
+            TdengineColumn ts = new TdengineColumn("ts");
+            ts.setType("TIMESTAMP");
+            ts.setPrimaryKey(true);
+            TdengineColumn dataColumn = new TdengineColumn("a");
+            dataColumn.setType("INT");
+            TdengineColumn cColumn = columns.stream().filter(column -> "c".equals(column.getName())).findFirst().orElseThrow();
+            TdengineColumn dColumn = columns.stream().filter(column -> "d".equals(column.getName())).findFirst().orElseThrow();
+            TdengineIndex dataIndex = new TdengineIndex("idx_data_a");
+            dataIndex.setCreated(true);
+            dataIndex.setColumns(List.of(new DBIndexColumn("a")));
+            DBTableAlertParam<TdengineTable> dataParam = new DBTableAlertParam<>(stable);
+            dataParam.setColumns(TdengineColumn.toColumns(List.of(ts, dataColumn, cColumn, dColumn)));
+            dataParam.setIndexes(new DBIndexs<>(List.of(dataIndex)));
+            boolean dataRejected = false;
+            try {
+                client.alertTable(dataParam);
+            } catch (IllegalArgumentException ex) {
+                dataRejected = ex.getMessage().contains("must be a tag column");
+            }
+            assertTrue("数据列创建索引应被拒绝", dataRejected);
+            List<TdengineIndex> existingIndexes = client.selectIndexes(client.indexesParam(DATABASE, null, stableName));
+            assertTrue("超级表首个标签列应存在自动索引", existingIndexes.stream()
+                    .anyMatch(index -> index.getColumns() != null && !index.getColumns().isEmpty()
+                            && "c".equals(index.getColumns().getFirst().getColumnName())));
+            TdengineIndex autoIndex = existingIndexes.stream()
+                    .filter(index -> index.getColumns() != null && !index.getColumns().isEmpty()
+                            && "c".equals(index.getColumns().getFirst().getColumnName()))
+                    .findFirst().orElseThrow();
+            TdengineIndex duplicateIndex = new TdengineIndex("idx_tag_c");
+            duplicateIndex.setCreated(true);
+            duplicateIndex.setColumns(List.of(new DBIndexColumn("c")));
+            DBTableAlertParam<TdengineTable> duplicateParam = new DBTableAlertParam<>(stable);
+            duplicateParam.setColumns(dataParam.getColumns());
+            duplicateParam.setIndexes(new DBIndexs<>(List.of(autoIndex, duplicateIndex)));
+            boolean duplicateRejected = false;
+            try {
+                client.alertTable(duplicateParam);
+            } catch (IllegalArgumentException ex) {
+                duplicateRejected = ex.getMessage().contains("already has an index");
+            }
+            assertTrue("同一标签列重复创建索引应被拒绝", duplicateRejected);
+            TdengineIndex tagIndex = new TdengineIndex("idx_tag_d");
+            tagIndex.setCreated(true);
+            tagIndex.setColumns(List.of(new DBIndexColumn("d")));
+            DBTableAlertParam<TdengineTable> tagParam = new DBTableAlertParam<>(stable);
+            tagParam.setColumns(dataParam.getColumns());
+            tagParam.setIndexes(new DBIndexs<>(List.of(autoIndex, tagIndex)));
+            client.alertTable(tagParam);
+            List<? extends DBIndex> indexes = client.selectIndexes(client.indexesParam(DATABASE, null, stableName));
+            assertTrue(indexes.stream().anyMatch(index -> "idx_tag_d".equals(index.getName())
+                    && index.getColumns() != null && !index.getColumns().isEmpty()
+                    && "d".equals(index.getColumns().getFirst().getColumnName())));
+        } finally {
+            client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`" + normalName + "`");
+            client.executeSqlSimple(DATABASE, null, "DROP STABLE IF EXISTS `" + DATABASE + "`.`" + stableName + "`");
+            client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`it_idx_new_normal`");
+        }
+    }
+
+    @Test
+    public void designTagToggleAltersStableAndPersists() {
+        String stableName = "it_design_tag_toggle";
+        client.executeSqlSimple(DATABASE, null, "DROP STABLE IF EXISTS `" + DATABASE + "`.`" + stableName + "`");
+        client.executeSqlSimple(DATABASE, null, "CREATE STABLE `" + DATABASE + "`.`" + stableName
+                + "` (`ts` TIMESTAMP, `a` VARCHAR(100), `v` VARCHAR(100)) TAGS (`c` VARCHAR(100))");
+        try {
+            TdengineTable table = client.selectTable(client.tableParam(DATABASE, null, stableName));
+            assertNotNull(table);
+            List<TdengineColumn> columns = ShellDBModelUtil.copyList(
+                    client.selectColumns(new DBColumnSelectParam(DATABASE, null, stableName)));
+            TdengineColumn a = columns.stream().filter(column -> "a".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull(a);
+            a.setTag(true);
+            DBTableAlertParam<TdengineTable> param = new DBTableAlertParam<>(table);
+            param.setColumns(TdengineColumn.toColumns(columns));
+            String preview = new TdengineTableAlertSqlGenerator().generateSingle(param);
+            assertTrue(preview, preview.contains("ADD TAG `a`"));
+            client.alertTable(param);
+            List<TdengineColumn> after = client.selectColumns(new DBColumnSelectParam(DATABASE, null, stableName));
+            TdengineColumn afterA = after.stream().filter(column -> "a".equals(column.getName())).findFirst().orElse(null);
+            TdengineColumn afterV = after.stream().filter(column -> "v".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull(afterA);
+            assertTrue("数据列 a 应转换为标签列", afterA.isTag());
+            assertNotNull(afterV);
+            assertFalse("数据列 v 应保持数据列", afterV.isTag());
+            List<TdengineColumn> secondCopies = ShellDBModelUtil.copyList(after);
+            TdengineColumn c = secondCopies.stream().filter(column -> "c".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull(c);
+            c.setTag(false);
+            DBTableAlertParam<TdengineTable> param2 = new DBTableAlertParam<>(table);
+            param2.setColumns(TdengineColumn.toColumns(secondCopies));
+            client.alertTable(param2);
+            List<TdengineColumn> after2 = client.selectColumns(new DBColumnSelectParam(DATABASE, null, stableName));
+            TdengineColumn afterC = after2.stream().filter(column -> "c".equals(column.getName())).findFirst().orElse(null);
+            TdengineColumn afterA2 = after2.stream().filter(column -> "a".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull(afterC);
+            assertFalse("标签列 c 应转换为数据列", afterC.isTag());
+            assertNotNull(afterA2);
+            assertTrue("标签列 a 应保持标签列", afterA2.isTag());
+            List<TdengineColumn> thirdCopies = ShellDBModelUtil.copyList(after2);
+            TdengineColumn lastTag = thirdCopies.stream().filter(column -> "a".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull(lastTag);
+            lastTag.setTag(false);
+            DBTableAlertParam<TdengineTable> param3 = new DBTableAlertParam<>(table);
+            param3.setColumns(TdengineColumn.toColumns(thirdCopies));
+            boolean rejected = false;
+            try {
+                client.alertTable(param3);
+            } catch (IllegalArgumentException ex) {
+                rejected = ex.getMessage().contains("tag column");
+            }
+            assertTrue("超级表最后一个标签列不能转换为数据列", rejected);
+        } finally {
+            client.executeSqlSimple(DATABASE, null, "DROP STABLE IF EXISTS `" + DATABASE + "`.`" + stableName + "`");
+        }
+    }
+
+    @Test
+    public void designCreateStableDefaultsVarcharSizeAndRequiresDataColumn() {
+        String stableName = "it_design_stable";
+        TdengineTable stable = new TdengineTable(stableName);
+        stable.setDbName(DATABASE);
+        stable.setType(TdengineTable.TYPE_STABLE);
+        TdengineColumn ts = new TdengineColumn("ts");
+        ts.setType("TIMESTAMP");
+        ts.setPrimaryKey(true);
+        TdengineColumn value = new TdengineColumn("name");
+        value.setType("VARCHAR");
+        TdengineColumn c = new TdengineColumn("c");
+        c.setType("VARCHAR");
+        c.setTag(true);
+        TdengineColumn d = new TdengineColumn("d");
+        d.setType("VARCHAR");
+        d.setTag(true);
+        DBTableCreateParam<TdengineTable> param = new DBTableCreateParam<>(stable);
+        param.setColumns(TdengineColumn.toColumns(List.of(ts, value, c, d)));
+        client.createTable(param);
+        try {
+            List<TdengineColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, stableName));
+            TdengineColumn tagC = columns.stream().filter(column -> "c".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull("超级表应包含标签列 c", tagC);
+            assertTrue(tagC.isTag());
+            assertEquals(Integer.valueOf(100), tagC.getSize());
+            TdengineColumn valueColumn = columns.stream().filter(column -> "name".equals(column.getName())).findFirst().orElse(null);
+            assertNotNull("超级表应包含数据列 name", valueColumn);
+            assertEquals(Integer.valueOf(100), valueColumn.getSize());
+        } finally {
+            client.executeSqlSimple(DATABASE, null, "DROP STABLE IF EXISTS `" + DATABASE + "`.`" + stableName + "`");
+        }
+        TdengineTable invalid = new TdengineTable("it_design_invalid");
+        invalid.setDbName(DATABASE);
+        invalid.setType(TdengineTable.TYPE_STABLE);
+        DBTableCreateParam<TdengineTable> invalidParam = new DBTableCreateParam<>(invalid);
+        invalidParam.setColumns(TdengineColumn.toColumns(List.of(ts, c, d)));
+        boolean rejected = false;
+        try {
+            client.createTable(invalidParam);
+        } catch (IllegalArgumentException ex) {
+            rejected = ex.getMessage().contains("data column");
+        }
+        assertTrue("只有时间戳列时应拒绝创建 TDengine 表", rejected);
     }
 
     private static String queryString(String database, String sql) {

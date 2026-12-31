@@ -17,7 +17,8 @@ import java.util.List;
  * TDengine 修改表语句生成器。
  * <p>
  * 数据列通过 ALTER TABLE 增删改，标签列通过 ALTER STABLE ADD/DROP/MODIFY/RENAME TAG 维护，
- * 超级表注释使用 ALTER STABLE；TDengine 不支持表重命名，列重命名仅普通表支持。
+ * 数据列与标签列互转通过 DROP + ADD 实现；超级表注释使用 ALTER STABLE；TDengine 不支持表重命名，
+ * 列重命名仅普通表支持。
  *
  * @author oyzh
  * @since 2026-12-31
@@ -37,13 +38,15 @@ public class TdengineTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
         TdengineTable table = param.getTable() instanceof TdengineTable value ? value : null;
         boolean stable = table != null && table.isStable();
         List<String> statements = new ArrayList<>();
+        List<String> postStatements = new ArrayList<>();
         List<? extends DBColumn> columns = param.getColumns();
         if (columns != null) {
             for (DBColumn column : columns) {
                 if (column == null) {
                     continue;
                 }
-                boolean tag = column instanceof TdengineColumn tdengineColumn && tdengineColumn.isTag();
+                TdengineColumn tdengineColumn = column instanceof TdengineColumn value ? value : null;
+                boolean tag = tdengineColumn != null && tdengineColumn.isTag();
                 if (column.isDeleted()) {
                     if (tag) {
                         if (!stable) {
@@ -66,8 +69,31 @@ public class TdengineTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                     }
                     continue;
                 }
-                if (column.isColumnChanged()) {
+                boolean tagChanged = tdengineColumn != null && tdengineColumn.isTagChanged();
+                if (column.isColumnChanged() || tagChanged) {
                     String originalColumn = StringUtil.blankToDefault(column.originalName(), column.getName());
+                    if (tagChanged) {
+                        if (!stable) {
+                            throw new IllegalArgumentException("TDengine tags are only supported by stable");
+                        }
+                        if (tag) {
+                            if (column.isPrimaryKey()) {
+                                throw new IllegalArgumentException("TDengine timestamp column cannot be converted to tag");
+                            }
+                            if (countDataColumns(columns) < 2) {
+                                throw new IllegalArgumentException("TDengine table requires at least one data column besides the timestamp column");
+                            }
+                            statements.add("ALTER STABLE " + qualified + " DROP COLUMN " + TdengineDdlUtil.quote(originalColumn));
+                            statements.add("ALTER STABLE " + qualified + " ADD TAG " + TdengineDdlUtil.columnDefinition(column));
+                        } else {
+                            if (countTags(columns) < 1) {
+                                throw new IllegalArgumentException("TDengine stable requires at least one tag column");
+                            }
+                            postStatements.add("ALTER STABLE " + qualified + " DROP TAG " + TdengineDdlUtil.quote(originalColumn));
+                            postStatements.add("ALTER STABLE " + qualified + " ADD COLUMN " + TdengineDdlUtil.columnDefinition(column));
+                        }
+                        continue;
+                    }
                     boolean rename = !StringUtil.equals(originalColumn, column.getName());
                     boolean typeChanged = column.isTypeChanged() || column.isSizeChanged() || column.isPrimaryKeyChanged();
                     if (rename) {
@@ -100,7 +126,9 @@ public class TdengineTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                 }
             }
         }
+        statements.addAll(postStatements);
         if (param.hasIndex() && param.getIndexes() != null) {
+            TdengineDdlUtil.validateIndexes(table, param.getIndexes(), columns);
             for (DBIndex index : param.getIndexes()) {
                 if (index == null) {
                     continue;
@@ -114,6 +142,7 @@ public class TdengineTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
                         statements.add(sql);
                     }
                 } else if (index.isCreated() || index.isNameChanged() || index.isColumnsChanged()) {
+                    TdengineDdlUtil.validateIndex(table, index, columns);
                     if (!index.isCreated()) {
                         String oldIndexName = StringUtil.blankToDefault(index.originalName(), index.getName());
                         String drop = TdengineDdlUtil.dropIndexDefinition(database, originalName, oldIndexName);
@@ -141,5 +170,44 @@ public class TdengineTableAlertSqlGenerator extends DBTableAlertSqlGenerator {
             }
         }
         this.sqlBuilder.append(script.toString().trim());
+    }
+
+    /**
+     * 统计最终状态的数据列数量（包含时间戳列）
+     *
+     * @param columns 字段列表
+     * @return 数据列数量
+     */
+    private static int countDataColumns(List<? extends DBColumn> columns) {
+        int count = 0;
+        for (DBColumn column : columns) {
+            if (column == null || column.isDeleted()) {
+                continue;
+            }
+            if (column instanceof TdengineColumn tdengineColumn && tdengineColumn.isTag()) {
+                continue;
+            }
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * 统计最终状态的标签列数量
+     *
+     * @param columns 字段列表
+     * @return 标签列数量
+     */
+    private static int countTags(List<? extends DBColumn> columns) {
+        int count = 0;
+        for (DBColumn column : columns) {
+            if (column == null || column.isDeleted()) {
+                continue;
+            }
+            if (column instanceof TdengineColumn tdengineColumn && tdengineColumn.isTag()) {
+                count++;
+            }
+        }
+        return count;
     }
 }

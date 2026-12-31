@@ -18,11 +18,16 @@ import cn.oyzh.easyshell.tdengine.generator.table.TdengineTableCreateSqlGenerato
 import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
 import cn.oyzh.easyshell.tdengine.object.TdengineIndex;
 import cn.oyzh.easyshell.tdengine.object.TdengineTable;
+import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineTableTreeItem;
 import cn.oyzh.easyshell.util.tdengine.ShellTdengineColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
+import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nResourceBundle;
 import com.alibaba.fastjson2.JSON;
@@ -38,7 +43,9 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -185,6 +192,15 @@ public class TdengineProtocolArchitectureTest {
                 .endsWith("fxml/connect/tdengine/shellAddTdengineConnect.fxml"));
         assertTrue(ShellUpdateTdengineConnectController.class.getAnnotation(StageAttribute.class).value()
                 .endsWith("fxml/connect/tdengine/shellUpdateTdengineConnect.fxml"));
+        for (String fxml : List.of(
+                "src/main/resources/fxml/connect/tdengine/shellAddTdengineConnect.fxml",
+                "src/main/resources/fxml/connect/tdengine/shellUpdateTdengineConnect.fxml")) {
+            String content = Files.readString(Path.of(fxml));
+            assertFalse("连接表单不应预填默认密码: " + fxml, content.contains("text=\"taosdata\""));
+        }
+        String helper = Files.readString(Path.of("src/main/java/cn/oyzh/easyshell/tdengine/ShellTdengineHelper.java"));
+        assertFalse(helper.contains("DEFAULT_PASSWORD"));
+        assertFalse(helper.contains("taosdata"));
     }
 
     @Test
@@ -235,6 +251,21 @@ public class TdengineProtocolArchitectureTest {
         String stableSql = TdengineDdlUtil.tableDefinition("st_ddl", stable, List.of(ts, value, tag));
         assertTrue(stableSql, stableSql.startsWith("CREATE STABLE `st_ddl`"));
         assertTrue(stableSql, stableSql.contains(" TAGS (`grp` VARCHAR(32))"));
+        TdengineColumn valueNoSize = new TdengineColumn("name");
+        valueNoSize.setType("VARCHAR");
+        TdengineColumn tagNoSize = new TdengineColumn("region");
+        tagNoSize.setType("VARCHAR");
+        tagNoSize.setTag(true);
+        String defaultSizeSql = TdengineDdlUtil.tableDefinition("st_default", stable,
+                List.of(ts, valueNoSize, tagNoSize));
+        assertTrue(defaultSizeSql, defaultSizeSql.contains("`name` VARCHAR(100)"));
+        assertTrue(defaultSizeSql, defaultSizeSql.contains("TAGS (`region` VARCHAR(100))"));
+        try {
+            TdengineDdlUtil.tableDefinition("st_no_value", stable, List.of(ts, tag));
+            throw new AssertionError("超级表缺少数据列应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("data column"));
+        }
         try {
             TdengineDdlUtil.tableDefinition("bad", new TdengineTable("bad"), List.of(ts, tag));
             throw new AssertionError("普通表带标签应被拒绝");
@@ -249,8 +280,169 @@ public class TdengineProtocolArchitectureTest {
         assertEquals("CREATE INDEX `idx` ON `demo`.`st` (`grp`)",
                 TdengineDdlUtil.addIndexDefinition("demo", "st", TdengineDdlUtil.newIndex("idx", "grp")));
         assertTrue(TdengineDdlUtil.dropIndexDefinition("demo", "st", "idx").startsWith("DROP INDEX"));
+        assertEquals("CREATE TABLE `demo`.`copy` (`ts` TIMESTAMP, `val` INT)",
+                TdengineDdlUtil.replaceCreateObjectName(
+                        "CREATE TABLE `t_ddl` (`ts` TIMESTAMP, `val` INT);", "`demo`.`copy`"));
+        assertEquals("CREATE STABLE `demo`.`st_copy` (`ts` TIMESTAMP) TAGS (`grp` VARCHAR(16))",
+                TdengineDdlUtil.replaceCreateObjectName(
+                        "CREATE STABLE `st_ddl` (`ts` TIMESTAMP) TAGS (`grp` VARCHAR(16))",
+                        "`demo`.`st_copy`"));
+        assertEquals("CREATE TABLE `ch` USING `demo`.`st_copy` (`grp`) TAGS (\"t_ddl\")",
+                TdengineDdlUtil.replaceUsingStableName(
+                        "CREATE TABLE `ch` USING `st` (`grp`) TAGS (\"t_ddl\")", "`demo`.`st_copy`"));
+        assertEquals("CREATE TABLE `copy` (`ts` TIMESTAMP) COMMENT 't_ddl copy'",
+                TdengineDdlUtil.replaceCreateObjectName(
+                        "CREATE TABLE `t_ddl` (`ts` TIMESTAMP) COMMENT 't_ddl copy'", "`copy`"));
         assertNotNull(TdengineTableCreateSqlGenerator.class);
         assertNotNull(TdengineTableAlertSqlGenerator.class);
+    }
+
+    @Test
+    public void tagToggleGeneratesConversionSql() {
+        TdengineColumn ts = new TdengineColumn("ts");
+        ts.setType("TIMESTAMP");
+        ts.setPrimaryKey(true);
+        TdengineTable stable = new TdengineTable("s1");
+        stable.setDbName("demo");
+        stable.setType(TdengineTable.TYPE_STABLE);
+        TdengineColumn a = new TdengineColumn("a");
+        a.setType("VARCHAR");
+        a.setSize(100);
+        a.setTag(false);
+        TdengineColumn v = new TdengineColumn("v");
+        v.setType("VARCHAR");
+        v.setSize(100);
+        v.setTag(false);
+        TdengineColumn c = new TdengineColumn("c");
+        c.setType("VARCHAR");
+        c.setSize(100);
+        c.setTag(true);
+        a.setTag(true);
+        DBTableAlertParam<TdengineTable> dataToTagParam = new DBTableAlertParam<>(stable);
+        dataToTagParam.setColumns(TdengineColumn.toColumns(List.of(ts, a, v, c)));
+        String dataToTagSql = new TdengineTableAlertSqlGenerator().generateSingle(dataToTagParam);
+        assertTrue(dataToTagSql, dataToTagSql.contains("ALTER STABLE `demo`.`s1` DROP COLUMN `a`"));
+        assertTrue(dataToTagSql, dataToTagSql.contains("ALTER STABLE `demo`.`s1` ADD TAG `a` VARCHAR(100)"));
+        TdengineColumn a2 = new TdengineColumn("a");
+        a2.setType("VARCHAR");
+        a2.setSize(100);
+        a2.setTag(false);
+        TdengineColumn v2 = new TdengineColumn("v");
+        v2.setType("VARCHAR");
+        v2.setSize(100);
+        v2.setTag(true);
+        TdengineColumn c2 = new TdengineColumn("c");
+        c2.setType("VARCHAR");
+        c2.setSize(100);
+        c2.setTag(true);
+        c2.setTag(false);
+        DBTableAlertParam<TdengineTable> tagToDataParam = new DBTableAlertParam<>(stable);
+        tagToDataParam.setColumns(TdengineColumn.toColumns(List.of(ts, a2, v2, c2)));
+        String tagToDataSql = new TdengineTableAlertSqlGenerator().generateSingle(tagToDataParam);
+        assertTrue(tagToDataSql, tagToDataSql.contains("ALTER STABLE `demo`.`s1` DROP TAG `c`"));
+        assertTrue(tagToDataSql, tagToDataSql.contains("ALTER STABLE `demo`.`s1` ADD COLUMN `c` VARCHAR(100)"));
+        TdengineColumn v3 = new TdengineColumn("v");
+        v3.setType("VARCHAR");
+        v3.setSize(100);
+        v3.setTag(true);
+        v3.setTag(false);
+        DBTableAlertParam<TdengineTable> noTagParam = new DBTableAlertParam<>(stable);
+        noTagParam.setColumns(TdengineColumn.toColumns(List.of(ts, a2, v3)));
+        try {
+            new TdengineTableAlertSqlGenerator().generateSingle(noTagParam);
+            throw new AssertionError("超级表缺少标签列应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("tag column"));
+        }
+        TdengineColumn a4 = new TdengineColumn("a");
+        a4.setType("VARCHAR");
+        a4.setSize(100);
+        a4.setTag(false);
+        a4.setTag(true);
+        TdengineColumn v4 = new TdengineColumn("v");
+        v4.setType("VARCHAR");
+        v4.setSize(100);
+        v4.setTag(true);
+        DBTableAlertParam<TdengineTable> noDataParam = new DBTableAlertParam<>(stable);
+        noDataParam.setColumns(TdengineColumn.toColumns(List.of(ts, a4, v4)));
+        try {
+            new TdengineTableAlertSqlGenerator().generateSingle(noDataParam);
+            throw new AssertionError("超级表缺少数据列应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("data column"));
+        }
+    }
+
+    @Test
+    public void indexRequiresStableTagColumn() {
+        TdengineColumn ts = new TdengineColumn("ts");
+        ts.setType("TIMESTAMP");
+        ts.setPrimaryKey(true);
+        TdengineColumn a = new TdengineColumn("a");
+        a.setType("INT");
+        a.setTag(false);
+        TdengineTable normal = new TdengineTable("t1");
+        normal.setDbName("demo");
+        normal.setType(TdengineTable.TYPE_NORMAL);
+        TdengineIndex normalIndex = new TdengineIndex("idx_a");
+        normalIndex.setCreated(true);
+        normalIndex.setColumns(List.of(new DBIndexColumn("a")));
+        DBTableAlertParam<TdengineTable> normalParam = new DBTableAlertParam<>(normal);
+        normalParam.setColumns(TdengineColumn.toColumns(List.of(ts, a)));
+        normalParam.setIndexes(new DBIndexs<>(List.of(normalIndex)));
+        try {
+            new TdengineTableAlertSqlGenerator().generateSingle(normalParam);
+            throw new AssertionError("普通表索引应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("only supported by stable"));
+        }
+        TdengineTable stable = new TdengineTable("s1");
+        stable.setDbName("demo");
+        stable.setType(TdengineTable.TYPE_STABLE);
+        TdengineColumn v = new TdengineColumn("v");
+        v.setType("VARCHAR");
+        v.setSize(100);
+        v.setTag(true);
+        TdengineIndex dataIndex = new TdengineIndex("idx_a");
+        dataIndex.setCreated(true);
+        dataIndex.setColumns(List.of(new DBIndexColumn("a")));
+        DBTableAlertParam<TdengineTable> stableParam = new DBTableAlertParam<>(stable);
+        stableParam.setColumns(TdengineColumn.toColumns(List.of(ts, a, v)));
+        stableParam.setIndexes(new DBIndexs<>(List.of(dataIndex)));
+        try {
+            new TdengineTableAlertSqlGenerator().generateSingle(stableParam);
+            throw new AssertionError("数据列索引应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("must be a tag column"));
+        }
+        TdengineIndex tagIndex = new TdengineIndex("idx_v");
+        tagIndex.setCreated(true);
+        tagIndex.setColumns(List.of(new DBIndexColumn("v")));
+        DBTableAlertParam<TdengineTable> tagParam = new DBTableAlertParam<>(stable);
+        tagParam.setColumns(TdengineColumn.toColumns(List.of(ts, a, v)));
+        tagParam.setIndexes(new DBIndexs<>(List.of(tagIndex)));
+        String tagSql = new TdengineTableAlertSqlGenerator().generateSingle(tagParam);
+        assertTrue(tagSql, tagSql.contains("CREATE INDEX `idx_v` ON `demo`.`s1` (`v`)"));
+        TdengineIndex existingTagIndex = new TdengineIndex("v_s1");
+        existingTagIndex.setColumns(List.of(new DBIndexColumn("v")));
+        DBTableAlertParam<TdengineTable> duplicateParam = new DBTableAlertParam<>(stable);
+        duplicateParam.setColumns(TdengineColumn.toColumns(List.of(ts, a, v)));
+        duplicateParam.setIndexes(new DBIndexs<>(List.of(existingTagIndex, tagIndex)));
+        try {
+            new TdengineTableAlertSqlGenerator().generateSingle(duplicateParam);
+            throw new AssertionError("同一标签列重复索引应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("already has an index"));
+        }
+        DBTableCreateParam<TdengineTable> createParam = new DBTableCreateParam<>(stable);
+        createParam.setColumns(TdengineColumn.toColumns(List.of(ts, a, v)));
+        createParam.setIndexes(new DBIndexs<>(List.of(tagIndex)));
+        try {
+            new TdengineTableCreateSqlGenerator().generateSingle(createParam);
+            throw new AssertionError("建表时首个标签列已有自动索引，应被拒绝");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("indexed automatically"));
+        }
     }
 
     @Test
@@ -287,6 +479,14 @@ public class TdengineProtocolArchitectureTest {
             column.copy(source);
             extra.init(column, null);
             assertFalse("初始化字段扩展属性不应把已有字段标记为已变更", column.isChanged());
+            FXCheckBox tagControl = (FXCheckBox) extraLoader.getNamespace().get("tag");
+            assertNotNull("缺少标签勾选框", tagControl);
+            assertFalse(tagControl.isSelected());
+            tagControl.setSelected(true);
+            assertTrue("勾选标签后应写回字段模型", column.isTag());
+            assertTrue("勾选标签后应标记字段已变更", column.isChanged());
+            tagControl.setSelected(false);
+            assertFalse("取消标签后应写回字段模型", column.isTag());
             TdengineColumn tagSource = new TdengineColumn();
             tagSource.setName("grp");
             tagSource.setType("INT");
@@ -296,7 +496,85 @@ public class TdengineProtocolArchitectureTest {
             extra.init(tagColumn, null);
             assertTrue(tagColumn.isTag());
             assertFalse(tagColumn.isChanged());
+
+            // 子表建表定义：USING 超级表 + TAGS 标签值，留空生成 NULL，数值标签校验格式
+            TdengineColumn grpTag = new TdengineColumn("grp");
+            grpTag.setType("VARCHAR");
+            grpTag.setSize(16);
+            grpTag.setTag(true);
+            TdengineColumn siteTag = new TdengineColumn("site");
+            siteTag.setType("INT");
+            siteTag.setTag(true);
+            TdengineTable childTable = new TdengineTable("ch_new");
+            childTable.setType(TdengineTable.TYPE_CHILD);
+            childTable.setStableName("st_order");
+            childTable.setTagColumns(List.of(grpTag, siteTag));
+            childTable.setTagValues(Map.of("grp", "g1", "site", "3"));
+            String childSql = TdengineDdlUtil.createTableDefinition("ch_new", childTable, null);
+            assertEquals("CREATE TABLE `ch_new` USING `st_order` (`grp`, `site`) TAGS ('g1', 3)", childSql);
+            Map<String, String> nullValues = new LinkedHashMap<>();
+            nullValues.put("grp", null);
+            nullValues.put("site", "");
+            childTable.setTagValues(nullValues);
+            assertTrue(TdengineDdlUtil.createTableDefinition("ch_new", childTable, null)
+                    .contains("TAGS (NULL, NULL)"));
+            Map<String, String> invalidValues = new LinkedHashMap<>();
+            invalidValues.put("grp", "g1");
+            invalidValues.put("site", "abc");
+            childTable.setTagValues(invalidValues);
+            boolean invalidRejected = false;
+            try {
+                TdengineDdlUtil.createTableDefinition("ch_new", childTable, null);
+            } catch (IllegalArgumentException ex) {
+                invalidRejected = ex.getMessage().contains("numeric tag value");
+            }
+            assertTrue("数值标签非法值应校验拒绝", invalidRejected);
+            // 非子表仍按普通表定义生成
+            TdengineColumn tsForDdl = new TdengineColumn("ts");
+            tsForDdl.setType("TIMESTAMP");
+            TdengineTable normalForDdl = new TdengineTable("n_new");
+            normalForDdl.setType(TdengineTable.TYPE_NORMAL);
+            boolean singleColumnRejected = false;
+            try {
+                TdengineDdlUtil.createTableDefinition("n_new", normalForDdl, List.of(tsForDdl));
+            } catch (IllegalArgumentException ex) {
+                singleColumnRejected = ex.getMessage().contains("data column");
+            }
+            assertTrue("TDengine 表仅有 TIMESTAMP 列应被拒绝", singleColumnRejected);
+            TdengineColumn valForDdl = new TdengineColumn("val");
+            valForDdl.setType("INT");
+            assertEquals("CREATE TABLE `n_new` (`ts` TIMESTAMP, `val` INT)", TdengineDdlUtil.createTableDefinition(
+                    "n_new", normalForDdl, List.of(tsForDdl, valForDdl)));
+
+            TdengineMenuTableTreeItem menuTableItem = new TdengineMenuTableTreeItem(new TdengineTable("td_menu"));
+            assertTrue("TDengine 应提供重命名表入口", menuTableItem.supportsRename());
+            assertFalse("TDengine 应隐藏清空表入口", menuTableItem.supportsClear());
+            assertFalse("TDengine 应隐藏截断表入口", menuTableItem.supportsTruncate());
+            assertTrue("TDengine 应提供克隆表入口", menuTableItem.supportsClone());
         });
+    }
+
+    private static class TdengineMenuTableTreeItem extends ShellTdengineTableTreeItem {
+
+        TdengineMenuTableTreeItem(TdengineTable table) {
+            super(table, null);
+        }
+
+        boolean supportsRename() {
+            return this.renameSupported();
+        }
+
+        boolean supportsClear() {
+            return this.clearSupported();
+        }
+
+        boolean supportsTruncate() {
+            return this.truncateSupported();
+        }
+
+        boolean supportsClone() {
+            return this.cloneSupported();
+        }
     }
 
     private Properties loadProperties(String resource) throws Exception {

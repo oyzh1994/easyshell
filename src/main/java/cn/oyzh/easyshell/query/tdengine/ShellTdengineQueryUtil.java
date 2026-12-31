@@ -97,7 +97,9 @@ public final class ShellTdengineQueryUtil {
                 List<String> databases = new ArrayList<>(client.databaseNames());
                 List<String> tables = new ArrayList<>();
                 for (String database : databases) {
-                    if ("information_schema".equalsIgnoreCase(database) || "performance_schema".equalsIgnoreCase(database)) {
+                    if ("information_schema".equalsIgnoreCase(database)
+                            || "performance_schema".equalsIgnoreCase(database)
+                            || "log".equalsIgnoreCase(database)) {
                         continue;
                     }
                     List<TdengineTable> tableList = client.selectTables(client.tableParam(database, null, null, false));

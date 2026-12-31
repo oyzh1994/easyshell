@@ -9,6 +9,9 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 
+import java.net.URL;
+import java.util.ResourceBundle;
+
 /**
  * Tdengine 字段扩展属性控制器。
  * <p>
@@ -36,6 +39,16 @@ public class ShellTdengineTableColumnExtraController extends ShellDBTableColumnE
 
     private final ChangeListener<Boolean> primaryKeyListener =
             (observable, oldValue, newValue) -> this.doInit();
+
+    /**
+     * 监听器是否已绑定
+     */
+    private boolean listenersBound;
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        this.bindListeners();
+    }
 
     @Override
     public void init(TdengineColumn column, ShellTdengineClient dbClient) {
@@ -105,6 +118,10 @@ public class ShellTdengineTableColumnExtraController extends ShellDBTableColumnE
 
     @Override
     protected void bindListeners() {
+        if (this.listenersBound) {
+            return;
+        }
+        this.listenersBound = true;
         super.bindListeners();
         this.defaultValue.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
         this.autoIncrement.selectedChanged((observable, oldValue, newValue) -> this.apply());

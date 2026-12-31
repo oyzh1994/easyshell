@@ -5,13 +5,12 @@ import cn.oyzh.easyshell.tdengine.object.TdengineDatabase;
 import cn.oyzh.easyshell.tdengine.object.TdengineIndex;
 import cn.oyzh.easyshell.tdengine.object.TdengineTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.tdengine.root.ShellTdengineRootTreeItem;
-import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineStablesTreeItem;
 import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineTableTreeItem;
 import cn.oyzh.easyshell.trees.tdengine.terminal.ShellTdengineTerminalTreeItem;
 import cn.oyzh.easyshell.util.tdengine.ShellTdengineViewFactory;
@@ -28,7 +27,7 @@ import java.util.List;
 /**
  * tdengine数据库节点
  * <p>
- * TDengine 无视图、函数、过程、事件等对象，分组提供普通表、超级表、索引、查询与终端。
+ * TDengine 无视图、函数、过程、事件等对象，分组提供表（含超级表）、索引、查询与终端。
  *
  * @author oyzh
  * @since 2026-12-31
@@ -51,8 +50,7 @@ public class ShellTdengineDatabaseTreeItem extends ShellDBDatabaseTreeItem<Shell
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTablesTreeItem<ShellTdengineClient>(this.getTreeView()));
-        items.add(new ShellTdengineStablesTreeItem(this.getTreeView()));
+        items.add(new ShellTdengineTablesTreeItem(this.getTreeView()));
         items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
         items.add(new ShellDBQueriesTreeItem<ShellTdengineClient>(this.getTreeView()));
         items.add(new ShellTdengineTerminalTreeItem(this.getTreeView()));

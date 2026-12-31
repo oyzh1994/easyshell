@@ -54,6 +54,7 @@ import cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane;
 import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane;
+import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
@@ -182,6 +183,8 @@ public class ShellIndexSharedTest {
 
         private DBIndex definitionIndex;
 
+        private List<DBIndex> indexes = List.of(new TestIndex("IDX_NAME", "T_USER"));
+
         private final List<String> executedSql = new ArrayList<>();
 
         TestTarget() {
@@ -227,7 +230,25 @@ public class ShellIndexSharedTest {
 
         @Override
         public List<? extends DBIndex> selectIndexes() {
-            return List.of(new TestIndex("IDX_NAME", "T_USER"));
+            return this.indexes;
+        }
+
+        /**
+         * 设置索引列表
+         *
+         * @param indexes 索引列表
+         */
+        void indexes(List<DBIndex> indexes) {
+            this.indexes = indexes;
+        }
+
+        /**
+         * 设置字段列表
+         *
+         * @param columns 字段列表
+         */
+        void columns(TdengineColumn... columns) {
+            this.client.columnsSelector = param -> new ArrayList<>(List.of(columns));
         }
 
         @Override
@@ -322,6 +343,84 @@ public class ShellIndexSharedTest {
         assertEquals(1, target.executedSql.size());
         assertTrue(target.executedSql.get(0), target.executedSql.get(0).contains("IDX_CLONE"));
         assertFalse(target.executedSql.get(0), target.executedSql.get(0).contains("IDX_NAME "));
+    }
+
+    /**
+     * TDengine 索引克隆：树节点提供克隆入口；同一标签列仅允许一个索引，
+     * 克隆必须保留原索引并把定义落到同一超级表的空闲标签列上。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void tdengineIndexCloneKeepsSourceAndUsesFreeTagColumn() throws Throwable {
+        TestTarget target = new TestTarget(DBDialect.TDENGINE, "demo");
+        TestIndex source = new TestIndex("GRP_ST_PROBE", "st_probe", DBDialect.TDENGINE);
+        source.addColumn("grp");
+        // TDengine 会为第一个标签列自动建索引
+        TestIndex regionIndex = new TestIndex("REGION_ST_PROBE", "st_probe", DBDialect.TDENGINE);
+        regionIndex.addColumn("region");
+        target.indexes(List.of(regionIndex, source));
+        TdengineColumn region = new TdengineColumn("region");
+        region.setTag(true);
+        TdengineColumn grp = new TdengineColumn("grp");
+        grp.setTag(true);
+        TdengineColumn loc = new TdengineColumn("loc");
+        loc.setTag(true);
+        TdengineColumn dataColumn = new TdengineColumn("val");
+        target.columns(region, grp, loc, dataColumn);
+
+        target.cloneIndex(source, "GRP_ST_PROBE_CLONE");
+
+        assertSame("克隆前应补全作用域并查询定义", source, target.definitionIndex);
+        assertEquals("demo", source.getDbName());
+        assertEquals("st_probe", source.getTableName());
+        assertEquals("克隆应只新增索引，不应重建或删除原索引", 1, target.executedSql.size());
+        String sql = target.executedSql.get(0);
+        assertTrue("应使用新索引名: " + sql, sql.contains("`GRP_ST_PROBE_CLONE`"));
+        assertTrue("应落到空闲标签列 loc: " + sql, sql.contains("(`loc`)"));
+        assertFalse("不应改动原索引: " + sql, sql.contains("`GRP_ST_PROBE`"));
+        assertFalse("不应落到已建索引或数据列: " + sql, sql.contains("grp") || sql.contains("region") || sql.contains("val"));
+
+        runOnFx(() -> {
+            RichTreeView view = new ShellMysqlTreeView();
+            ShellDBIndexTreeItem tdengineItem = new ShellDBIndexTreeItem(
+                    new TestIndex("GRP_ST_PROBE", "st_probe", DBDialect.TDENGINE), view,
+                    new TestTarget(DBDialect.TDENGINE, "demo"));
+            List<MenuItem> tdengineItems = tdengineItem.getMenuItems();
+            assertEquals(8, tdengineItems.size());
+            assertEquals(ShellI18nHelper.cloneIndex(), tdengineItems.get(4).getText());
+            ShellDBIndexTreeItem mysqlItem = new ShellDBIndexTreeItem(
+                    new TestIndex("IDX_NAME", "T_USER"), view, new TestTarget());
+            List<MenuItem> mysqlItems = mysqlItem.getMenuItems();
+            assertEquals(8, mysqlItems.size());
+            assertEquals(ShellI18nHelper.cloneIndex(), mysqlItems.get(4).getText());
+        });
+    }
+
+    /**
+     * TDengine 超级表所有标签列都已有索引时，克隆必须在执行 DDL 前明确拒绝，不能破坏原索引。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void tdengineIndexCloneRejectedWhenNoFreeTagColumn() throws Throwable {
+        TestTarget target = new TestTarget(DBDialect.TDENGINE, "demo");
+        TestIndex grpIndex = new TestIndex("GRP_ST_PROBE", "st_probe", DBDialect.TDENGINE);
+        grpIndex.addColumn("grp");
+        TestIndex locIndex = new TestIndex("LOC_ST_PROBE", "st_probe", DBDialect.TDENGINE);
+        locIndex.addColumn("loc");
+        target.indexes(List.of(grpIndex, locIndex));
+        TdengineColumn grp = new TdengineColumn("grp");
+        grp.setTag(true);
+        TdengineColumn loc = new TdengineColumn("loc");
+        loc.setTag(true);
+        target.columns(grp, loc);
+
+        Exception ex = assertThrows(Exception.class,
+                () -> target.cloneIndex(grpIndex, "GRP_ST_PROBE_CLONE"));
+        assertTrue("应给出无空闲标签列提示: " + ex.getMessage(), ex.getMessage().contains("no free tag column"));
+        assertTrue("拒绝后不应执行任何索引 DDL", target.executedSql.isEmpty());
+        assertEquals("原索引不应被删除", 2, target.selectIndexes().size());
     }
 
     /**
@@ -480,7 +579,7 @@ public class ShellIndexSharedTest {
         // 达梦必须拦截并提示；其余方言不拦截
         String message = ShellIndexHelper.damengClusterCloneMessage(definition, DBDialect.DAMENG);
         assertNotNull("达梦聚集索引克隆必须给出提示", message);
-        assertTrue("提示应说明聚集索引限制", message.contains("聚集索引"));
+        assertTrue("提示应说明聚集索引限制: " + message, message.contains("clustered index"));
         assertNull("普通索引不应拦截",
                 ShellIndexHelper.damengClusterCloneMessage(
                         "CREATE INDEX IDX_A ON T_A (C1)", DBDialect.DAMENG));

@@ -26,12 +26,10 @@ public class TdengineTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
         String database = param.dbName();
         String tableName = param.tableName();
         TdengineTable table = param.getTable() instanceof TdengineTable value ? value : null;
-        if (table != null && table.isChild()) {
-            throw new IllegalArgumentException("TDengine child table creation is not supported");
-        }
-        String definition = TdengineDdlUtil.tableDefinition(tableName, table, param.getColumns());
+        String definition = TdengineDdlUtil.createTableDefinition(tableName, table, param.getColumns());
         this.sqlBuilder.append(definition).append(';');
         if (param.hasIndex()) {
+            TdengineDdlUtil.validateCreateIndexes(table, param.getIndexes(), param.getColumns());
             for (DBIndex index : param.getIndexes()) {
                 if (index == null || index.isDeleted()) {
                     continue;

@@ -7,6 +7,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -112,6 +113,22 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
         }
         this.getConnManager().recordScope(db, null);
         return connection;
+    }
+
+    private Connection serverConnection() throws Exception {
+        Connection connection = this.getConnManager().connection();
+        if (connection == null) {
+            throw new ShellException("TDengine server connection is unavailable");
+        }
+        return connection;
+    }
+
+    private void executeServerSql(String sql) {
+        try (Statement statement = this.serverConnection().createStatement()) {
+            statement.execute(sql);
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
     }
 
     @Override
@@ -271,9 +288,12 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
     }
 
     private long queryCount(String database, String sql) {
-        try (Statement statement = this.connection(database, null).createStatement();
-             ResultSet rs = statement.executeQuery(sql)) {
-            return rs.next() ? rs.getLong(1) : 0L;
+        try {
+            Connection connection = StringUtil.isBlank(database) ? this.serverConnection() : this.connection(database, null);
+            try (Statement statement = connection.createStatement();
+                 ResultSet rs = statement.executeQuery(sql)) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
@@ -285,7 +305,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
     public <T extends DBDatabase> List<T> selectDatabases() {
         List<T> databases = new ArrayList<>();
         String sql = "SELECT * FROM information_schema.ins_databases ORDER BY name";
-        try (Statement statement = this.connection(null, null).createStatement();
+        try (Statement statement = this.serverConnection().createStatement();
              ResultSet rs = statement.executeQuery(sql)) {
             while (rs.next()) {
                 TdengineDatabase database = new TdengineDatabase();
@@ -393,7 +413,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
         if (database == null || StringUtil.isBlank(database.getName())) {
             throw new IllegalArgumentException("TDengine database name is empty");
         }
-        this.executeSqlSimple(null, null, "CREATE DATABASE IF NOT EXISTS " + quote(database.getName().trim()));
+        this.executeServerSql("CREATE DATABASE IF NOT EXISTS " + quote(database.getName().trim()));
     }
 
     @Override
@@ -409,8 +429,11 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("TDengine database name is empty");
         }
         String current = this.getConnManager().currentDatabase();
-        this.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS " + quote(database));
-        if (StringUtil.isNotBlank(current) && !StringUtil.equalsIgnoreCase(current, database)) {
+        this.executeServerSql("DROP DATABASE IF EXISTS " + quote(database));
+        this.getConnManager().removeConnection(database);
+        if (StringUtil.equalsIgnoreCase(current, database)) {
+            this.getConnManager().clearCurrentScope();
+        } else if (StringUtil.isNotBlank(current)) {
             this.getConnManager().recordScope(current, null);
         }
         return true;
@@ -649,7 +672,10 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
         String database = this.databaseName(param.getDbName());
         String tableName = StringUtil.blankToDefault(param.tableName(), table.getName());
         TdengineTable tdengineTable = table instanceof TdengineTable value ? value : null;
-        String definition = TdengineDdlUtil.tableDefinition(tableName, tdengineTable, param.getColumns());
+        String definition = TdengineDdlUtil.createTableDefinition(tableName, tdengineTable, param.getColumns());
+        if (param.hasIndex()) {
+            TdengineDdlUtil.validateCreateIndexes(tdengineTable, param.getIndexes(), param.getColumns());
+        }
         this.executeSqlSimple(database, null, definition);
         if (param.hasIndex()) {
             for (DBIndex index : param.getIndexes()) {
@@ -680,12 +706,280 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameTable(DBRenameParam param) {
-        throw new ShellException("TDengine does not support renaming tables");
+        this.checkWritable();
+        if (param == null) {
+            throw new ShellException("TDengine rename table parameter is empty");
+        }
+        String database = this.databaseName(param.getDbName());
+        String sourceName = param.getName();
+        String targetName = param.getNewName();
+        if (StringUtil.isBlank(sourceName)) {
+            throw new IllegalArgumentException("TDengine source table name is empty");
+        }
+        if (StringUtil.isBlank(targetName)) {
+            throw new IllegalArgumentException("TDengine rename table name is empty");
+        }
+        if (StringUtil.equalsIgnoreCase(sourceName, targetName)) {
+            return;
+        }
+        TdengineTable source = this.selectTable(this.tableParam(database, null, sourceName));
+        if (source == null) {
+            throw new IllegalArgumentException("TDengine table does not exist: " + sourceName);
+        }
+        List<TdengineCloneObject> createdObjects = new ArrayList<>();
+        try {
+            // TDengine 不支持原生表重命名，按业务层原地迁移：新建目标表/超级表并复制数据与索引，再删除源对象
+            if (source.isStable()) {
+                this.cloneStable(database, source, targetName, true, createdObjects);
+            } else {
+                this.cloneTableObject(database, source, targetName, true, createdObjects);
+            }
+        } catch (Exception ex) {
+            this.dropCloneObjects(database, createdObjects);
+            throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
+        }
+        try {
+            String action = source.isStable() ? "DROP STABLE " : "DROP TABLE ";
+            this.executeSqlSimple(database, null, action + TdengineDdlUtil.qualified(database, sourceName));
+        } catch (Exception ex) {
+            this.dropCloneObjects(database, createdObjects);
+            throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
+        }
     }
 
     @Override
     public String cloneTable(DBCloneParam param) {
-        throw new ShellException("TDengine does not support cloning tables");
+        this.checkWritable();
+        if (param == null) {
+            throw new ShellException("TDengine clone table parameter is empty");
+        }
+        String database = this.databaseName(param.getDbName());
+        String sourceName = param.getName();
+        String targetName = param.getNewName();
+        if (StringUtil.isBlank(sourceName)) {
+            throw new IllegalArgumentException("TDengine source table name is empty");
+        }
+        if (StringUtil.isBlank(targetName)) {
+            throw new IllegalArgumentException("TDengine clone table name is empty");
+        }
+        TdengineTable source = this.selectTable(this.tableParam(database, null, sourceName));
+        if (source == null) {
+            throw new IllegalArgumentException("TDengine table does not exist: " + sourceName);
+        }
+        List<TdengineCloneObject> createdObjects = new ArrayList<>();
+        try {
+            if (source.isStable()) {
+                this.cloneStable(database, source, targetName, param.isIncludeRecord(), createdObjects);
+            } else {
+                this.cloneTableObject(database, source, targetName, param.isIncludeRecord(), createdObjects);
+            }
+        } catch (Exception ex) {
+            this.dropCloneObjects(database, createdObjects);
+            throw ex instanceof ShellException shellException ? shellException : new ShellException(ex);
+        }
+        return targetName;
+    }
+
+    /**
+     * 克隆普通表或子表：按原建表语句创建副本，并按需复制数据与索引。
+     *
+     * @param database      数据库
+     * @param source        源表
+     * @param targetName    目标表名
+     * @param includeRecord 是否复制数据
+     * @param createdObjects 已创建对象列表
+     */
+    private void cloneTableObject(String database, TdengineTable source, String targetName,
+                                  boolean includeRecord, List<TdengineCloneObject> createdObjects) {
+        String usingStable = source.isChild() ? source.getStableName() : null;
+        String definition = this.cloneTableDefinition(database, source, targetName, usingStable);
+        this.executeSqlSimple(database, null, definition);
+        createdObjects.add(new TdengineCloneObject(targetName, TdengineCloneObject.KIND_TABLE));
+        this.cloneIndexes(database, source.getName(), targetName, createdObjects);
+        if (includeRecord) {
+            this.copyTableRecords(database, source.getName(), targetName);
+        }
+    }
+
+    /**
+     * 克隆超级表：按原建表语句创建副本；包含数据时连同子表、标签值与数据一并复制。
+     *
+     * @param database       数据库
+     * @param source         源超级表
+     * @param targetName     目标超级表名
+     * @param includeRecord  是否复制数据
+     * @param createdObjects 已创建对象列表
+     */
+    private void cloneStable(String database, TdengineTable source, String targetName,
+                             boolean includeRecord, List<TdengineCloneObject> createdObjects) {
+        String definition = this.cloneTableDefinition(database, source, targetName, null);
+        this.executeSqlSimple(database, null, definition);
+        createdObjects.add(new TdengineCloneObject(targetName, TdengineCloneObject.KIND_STABLE));
+        this.cloneIndexes(database, source.getName(), targetName, createdObjects);
+        if (!includeRecord) {
+            return;
+        }
+        List<TdengineTable> children = new ArrayList<>();
+        for (TdengineTable table : this.<TdengineTable>selectTables(new DBTableSelectParam(database, null))) {
+            if (StringUtil.equalsIgnoreCase(source.getName(), table.getStableName())) {
+                children.add(table);
+            }
+        }
+        for (TdengineTable child : children) {
+            String childTargetName = ShellDdlHelper.cloneObjectName(targetName + "_" + child.getName(), "", this.getDialect());
+            String childDefinition = this.cloneTableDefinition(database, child, childTargetName, targetName);
+            this.executeSqlSimple(database, null, childDefinition);
+            createdObjects.add(new TdengineCloneObject(childTargetName, TdengineCloneObject.KIND_TABLE));
+            this.copyTableRecords(database, child.getName(), childTargetName);
+        }
+    }
+
+    /**
+     * 生成副本建表语句：只替换对象名与子表引用的超级表名，保留编码/压缩/注释/标签等原始定义。
+     *
+     * @param database         数据库
+     * @param source           源表
+     * @param targetName       目标表名
+     * @param targetStableName 目标超级表名（子表克隆时使用）
+     * @return 副本建表语句
+     */
+    private String cloneTableDefinition(String database, TdengineTable source, String targetName, String targetStableName) {
+        String definition = this.showCreateTable(source);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("TDengine table definition is empty: " + source.getName());
+        }
+        String cloneDefinition = TdengineDdlUtil.replaceCreateObjectName(definition,
+                TdengineDdlUtil.qualified(database, targetName));
+        if (StringUtil.isNotBlank(targetStableName)) {
+            cloneDefinition = TdengineDdlUtil.replaceUsingStableName(cloneDefinition,
+                    TdengineDdlUtil.qualified(database, targetStableName));
+        }
+        return cloneDefinition;
+    }
+
+    /**
+     * 复制表数据（跳过标签列，时间戳与普通字段按列名从源表写入目标表）。
+     *
+     * @param database    数据库
+     * @param sourceName  源表名
+     * @param targetName  目标表名
+     */
+    private void copyTableRecords(String database, String sourceName, String targetName) {
+        List<TdengineColumn> columns = this.selectColumns(new DBColumnSelectParam(database, null, sourceName));
+        List<String> names = new ArrayList<>();
+        for (TdengineColumn column : columns) {
+            if (column == null || column.isTag() || StringUtil.isBlank(column.getName())) {
+                continue;
+            }
+            names.add(quote(column.getName()));
+        }
+        if (names.isEmpty()) {
+            return;
+        }
+        String columnSql = String.join(", ", names);
+        String sql = "INSERT INTO " + TdengineDdlUtil.qualified(database, targetName)
+                + " (" + columnSql + ") SELECT " + columnSql
+                + " FROM " + TdengineDdlUtil.qualified(database, sourceName);
+        this.executeSqlSimple(database, null, sql);
+    }
+
+    /**
+     * 复制表索引，索引名按方言长度限制重新生成。
+     *
+     * @param database       数据库
+     * @param sourceName     源表名
+     * @param targetName     目标表名
+     * @param createdObjects 已创建对象列表
+     */
+    private void cloneIndexes(String database, String sourceName, String targetName, List<TdengineCloneObject> createdObjects) {
+        DBIndexSelectParam param = new DBIndexSelectParam(database, null, null);
+        param.setTableName(sourceName);
+        List<TdengineIndex> indexes = this.selectIndexes(param);
+        if (CollectionUtil.isEmpty(indexes)) {
+            return;
+        }
+        DBIndexSelectParam targetParam = new DBIndexSelectParam(database, null, null);
+        targetParam.setTableName(targetName);
+        List<TdengineIndex> targetIndexes = this.selectIndexes(targetParam);
+        for (TdengineIndex index : indexes) {
+            if (index == null || StringUtil.isBlank(index.getName()) || CollectionUtil.isEmpty(index.getColumns())) {
+                continue;
+            }
+            String columnName = index.getColumns().getFirst().getColumnName();
+            if (StringUtil.isBlank(columnName)) {
+                continue;
+            }
+            // TDengine 建超级表时会为第一个标签列自动建索引，目标列已有索引时跳过，避免重复创建报错
+            if (hasIndexColumn(targetIndexes, columnName)) {
+                continue;
+            }
+            String indexName = ShellDdlHelper.cloneObjectName(index.getName(), DBUtil.genCloneName(), this.getDialect());
+            String sql = TdengineDdlUtil.addIndexDefinition(database, targetName,
+                    TdengineDdlUtil.newIndex(indexName, columnName));
+            if (StringUtil.isBlank(sql)) {
+                continue;
+            }
+            this.executeSqlSimple(database, null, sql);
+            createdObjects.add(new TdengineCloneObject(indexName, TdengineCloneObject.KIND_INDEX));
+        }
+    }
+
+    private static boolean hasIndexColumn(List<TdengineIndex> indexes, String columnName) {
+        if (CollectionUtil.isEmpty(indexes)) {
+            return false;
+        }
+        for (TdengineIndex index : indexes) {
+            if (index == null || CollectionUtil.isEmpty(index.getColumns())) {
+                continue;
+            }
+            String existingColumn = index.getColumns().getFirst().getColumnName();
+            if (StringUtil.equalsIgnoreCase(existingColumn, columnName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 回滚清理克隆过程中已创建的对象（按创建逆序执行）。
+     *
+     * @param database       数据库
+     * @param createdObjects 已创建对象列表
+     */
+    private void dropCloneObjects(String database, List<TdengineCloneObject> createdObjects) {
+        if (CollectionUtil.isEmpty(createdObjects)) {
+            return;
+        }
+        for (int i = createdObjects.size() - 1; i >= 0; i--) {
+            TdengineCloneObject object = createdObjects.get(i);
+            try {
+                String action;
+                if (TdengineCloneObject.KIND_INDEX.equals(object.kind())) {
+                    action = "DROP INDEX IF EXISTS ";
+                } else if (TdengineCloneObject.KIND_STABLE.equals(object.kind())) {
+                    action = "DROP STABLE IF EXISTS ";
+                } else {
+                    action = "DROP TABLE IF EXISTS ";
+                }
+                this.executeSqlSimple(database, null,
+                        action + TdengineDdlUtil.qualified(database, object.name()));
+            } catch (Exception ex) {
+                JulLog.warn("Drop cloned TDengine object failed: {}", object.name(), ex);
+            }
+        }
+    }
+
+    /**
+     * 克隆过程中创建的对象。
+     *
+     * @param name 对象名
+     * @param kind 对象类型
+     */
+    private record TdengineCloneObject(String name, String kind) {
+
+        private static final String KIND_TABLE = "TABLE";
+        private static final String KIND_STABLE = "STABLE";
+        private static final String KIND_INDEX = "INDEX";
     }
 
     @Override
@@ -942,6 +1236,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
         StringBuilder sql = new StringBuilder("SELECT * FROM ").append(this.tableQualified(database, param.getTableName())).append(" WHERE ");
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
             Object keyValue = param.getPrimaryKey().data();
+            keyValue = ShellTdengineDataUtil.valueStandardization(param.getPrimaryKey().getColumn(), keyValue);
             sql.append(quote(param.getPrimaryKey().getColumnName()))
                     .append(keyValue == null ? " IS NULL" : " = " + literal(keyValue));
         } else {
@@ -1106,7 +1401,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
                     continue;
                 }
                 columns.put(column.getName(), column);
-                values.put(column.getName(), ShellTdengineDataUtil.valueStandardization(entry.getValue()));
+                values.put(column.getName(), ShellTdengineDataUtil.valueStandardization(column, entry.getValue()));
             }
         }
         if (param.getUpdateRecord() != null) {
@@ -1119,7 +1414,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
                     continue;
                 }
                 columns.put(column.getName(), column);
-                values.put(column.getName(), ShellTdengineDataUtil.valueStandardization(entry.getValue()));
+                values.put(column.getName(), ShellTdengineDataUtil.valueStandardization(column, entry.getValue()));
             }
         }
         if (values.isEmpty()) {
@@ -1136,9 +1431,9 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
         }
         Object originalTimestamp = null;
         if (isTimestampColumn(primaryColumn) && primaryColumn.getName().equals(timestampName)) {
-            originalTimestamp = ShellTdengineDataUtil.valueStandardization(param.getPrimaryKey().originalData());
+            originalTimestamp = ShellTdengineDataUtil.valueStandardization(primaryColumn, param.getPrimaryKey().originalData());
             if (originalTimestamp == null) {
-                originalTimestamp = ShellTdengineDataUtil.valueStandardization(param.getPrimaryKey().data());
+                originalTimestamp = ShellTdengineDataUtil.valueStandardization(primaryColumn, param.getPrimaryKey().data());
             }
         }
         if (originalTimestamp == null) {
@@ -1191,16 +1486,17 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
         Object timestampValue = null;
         if (param.getPrimaryKey() != null && isTimestampColumn(param.getPrimaryKey().getColumn())) {
             timestampName = param.getPrimaryKey().getColumnName();
-            timestampValue = ShellTdengineDataUtil.valueStandardization(param.getPrimaryKey().originalData());
+            DBColumn keyColumn = param.getPrimaryKey().getColumn();
+            timestampValue = ShellTdengineDataUtil.valueStandardization(keyColumn, param.getPrimaryKey().originalData());
             if (timestampValue == null) {
-                timestampValue = ShellTdengineDataUtil.valueStandardization(param.getPrimaryKey().data());
+                timestampValue = ShellTdengineDataUtil.valueStandardization(keyColumn, param.getPrimaryKey().data());
             }
         }
         if (timestampName == null && param.getRecord() != null) {
             for (Map.Entry<DBColumn, Object> entry : param.getRecord().entrySet()) {
                 if (isTimestampColumn(entry.getKey())) {
                     timestampName = entry.getKey().getName();
-                    timestampValue = ShellTdengineDataUtil.valueStandardization(entry.getValue());
+                    timestampValue = ShellTdengineDataUtil.valueStandardization(entry.getKey(), entry.getValue());
                     break;
                 }
             }
@@ -1406,7 +1702,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
     @Override
     public String selectProduct() {
         try {
-            DatabaseMetaData metaData = this.connection(null, null).getMetaData();
+            DatabaseMetaData metaData = this.serverConnection().getMetaData();
             String product = metaData.getDatabaseProductName();
             return StringUtil.blankToDefault(product, "TDengine");
         } catch (Exception ex) {
@@ -1420,7 +1716,7 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
             return this.getProperty("version");
         }
         String version;
-        try (Statement statement = this.connection(null, null).createStatement();
+        try (Statement statement = this.serverConnection().createStatement();
              ResultSet rs = statement.executeQuery("SELECT server_version()")) {
             version = rs.next() ? rs.getString(1) : "TDengine";
         } catch (Exception ex) {

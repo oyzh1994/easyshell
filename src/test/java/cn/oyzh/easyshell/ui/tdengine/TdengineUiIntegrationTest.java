@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
+import cn.oyzh.easyshell.fx.tdengine.table.ShellTdengineStableSelectTextField;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.QaDefaults;
@@ -30,6 +31,7 @@ import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
 import cn.oyzh.easyshell.tdengine.object.TdengineIndex;
 import cn.oyzh.easyshell.tdengine.object.TdengineTable;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubKind;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
@@ -38,9 +40,10 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.tdengine.ShellTdengineTreeView;
 import cn.oyzh.easyshell.trees.tdengine.database.ShellTdengineDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.tdengine.root.ShellTdengineRootTreeItem;
-import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineStablesTreeItem;
 import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineTableTreeItem;
+import cn.oyzh.easyshell.trees.tdengine.table.ShellTdengineTablesTreeItem;
 import cn.oyzh.easyshell.trees.tdengine.terminal.ShellTdengineTerminalTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.tdengine.ShellTdengineDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -49,6 +52,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -57,15 +61,21 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
+import cn.oyzh.fx.plus.gui.text.field.DateTimeTextField;
+import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.application.Platform;
 import javafx.scene.Node;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.paint.Color;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.Before;
@@ -80,6 +90,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -193,13 +204,14 @@ public class TdengineUiIntegrationTest {
 
             ShellTdengineDatabaseTreeItem dbItem = state.databaseItem;
             assertEquals(DBDialect.TDENGINE, dbItem.getDialect());
+            assertNotNull("缺少 TDengine 表分组", dbItem.child(ShellTdengineTablesTreeItem.class));
             assertNotNull("缺少 Tables 分组", dbItem.child(ShellDBTablesTreeItem.class));
-            assertNotNull("缺少 Stables 分组", dbItem.child(ShellTdengineStablesTreeItem.class));
             assertNotNull("缺少 Indexes 分组", dbItem.child(ShellDBIndexesTreeItem.class));
             assertNotNull("缺少 Queries 分组", dbItem.child(ShellDBQueriesTreeItem.class));
             assertNotNull("缺少 Terminal 分组", dbItem.child(ShellTdengineTerminalTreeItem.class));
             for (Object child : dbItem.getChildren()) {
                 String simpleName = child.getClass().getSimpleName();
+                assertFalse("TDengine 不应出现独立超级表分组: " + simpleName, simpleName.contains("Stable"));
                 assertFalse("TDengine 不应出现视图分组: " + simpleName, simpleName.contains("View"));
                 assertFalse("TDengine 不应出现函数分组: " + simpleName, simpleName.contains("Function"));
                 assertFalse("TDengine 不应出现过程分组: " + simpleName, simpleName.contains("Procedure"));
@@ -211,10 +223,19 @@ public class TdengineUiIntegrationTest {
             assertNotNull("当前数据库未找到普通表", scopedTable);
             assertNotNull("第二个数据库未找到同名表", otherTable);
             assertFalse("同名表跨库查找串库", scopedTable == otherTable);
-            assertNotNull("未找到子表节点", state.treeView.findTableItem(dbItem, CHILD));
+            ShellTdengineTableTreeItem childItem = state.treeView.findTableItem(dbItem, CHILD);
+            assertNotNull("未找到子表节点", childItem);
             ShellTdengineTableTreeItem stableItem = state.treeView.findTableItem(dbItem, STABLE);
             assertNotNull("未找到超级表节点", stableItem);
             assertTrue("超级表节点应保留超级表类型", ((TdengineTable) stableItem.value()).isStable());
+            assertNotNull("表分组应统一加载普通表、子表与超级表",
+                    dbItem.child(ShellTdengineTablesTreeItem.class).child(ShellTdengineTableTreeItem.class));
+            assertEquals("(" + I18nResourceBundle.i18nString("shell.tdengine.stable") + ")",
+                    stableItem.getValue().extra());
+            assertEquals("(" + I18nResourceBundle.i18nString("shell.tdengine.childTable") + ")",
+                    childItem.getValue().extra());
+            assertEquals(Color.DARKGREY, stableItem.getValue().extraColor());
+            assertNull("普通表节点不应显示类型额外信息", scopedTable.getValue().extra());
 
             assertNotNull("根节点未加载数据库", state.treeView.root().schemaItem(DATABASE));
             assertNotNull("根节点未加载第二个数据库", state.treeView.root().schemaItem(OTHER_DATABASE));
@@ -252,7 +273,7 @@ public class TdengineUiIntegrationTest {
                 tabIds.add(tab.getId());
             }
             assertTrue("TDengine 应保留字段页签: " + tabIds, tabIds.contains("columnTab"));
-            assertTrue("TDengine 应保留索引页签: " + tabIds, tabIds.contains("indexTab"));
+            assertFalse("TDengine 普通表不支持索引，应隐藏索引页签: " + tabIds, tabIds.contains("indexTab"));
             assertTrue("TDengine 应保留注释页签: " + tabIds, tabIds.contains("commentTab"));
             assertTrue("TDengine 应保留选项页签: " + tabIds, tabIds.contains("optionsTab"));
             assertFalse("TDengine 不支持外键，应隐藏外键页签: " + tabIds, tabIds.contains("foreignKeyTab"));
@@ -343,12 +364,145 @@ public class TdengineUiIntegrationTest {
     }
 
     @Test
+    public void newStableDesignTagCheckboxWritesTagAndCreatesStable() throws Throwable {
+        TreeState state = this.openTree();
+        String newStable = "st_tag_ui";
+        try {
+            AtomicReference<ShellDBTableDesignTabController> controllerRef = new AtomicReference<>();
+            runOnFx(() -> {
+                TestableTableDesignTab tab = new TestableTableDesignTab();
+                tab.loadForTest();
+                ShellDBTableDesignTabController controller = tab.controllerForTest();
+                TdengineTable table = new TdengineTable(newStable);
+                table.setDbName(DATABASE);
+                table.setType(TdengineTable.TYPE_STABLE);
+                setField(controller, "target", state.databaseItem);
+                setField(controller, "table", table);
+                setField(controller, "tableName", newStable);
+                setField(controller, "newData", true);
+                controllerRef.set(controller);
+                return null;
+            });
+            runInBackground(() -> invoke(controllerRef.get(), "doInit"));
+            runOnFx(() -> {
+                ShellDBTableDesignTabController controller = controllerRef.get();
+                DBStatusTableView view = (DBStatusTableView) getField(controller, "columnTable");
+                TdengineColumn ts = new TdengineColumn("ts");
+                ts.setType("TIMESTAMP");
+                ts.setPrimaryKey(true);
+                TdengineColumn val = new TdengineColumn("val");
+                val.setType("INT");
+                TdengineColumn tag = new TdengineColumn("grp");
+                tag.setType("VARCHAR");
+                tag.setSize(16);
+                view.setItem(new ArrayList<>(List.of(ts, val, tag)));
+                view.getSelectionModel().select(tag);
+                invoke(controller, "initColumnExtra", tag);
+                Object extra = getField(controller, "columnExtraController");
+                assertNotNull("未加载 TDengine 列扩展面板", extra);
+                FXCheckBox tagBox = (FXCheckBox) getField(extra, "tag");
+                assertFalse("新字段默认不应勾选标签", tagBox.isSelected());
+                tagBox.setSelected(true);
+                assertTrue("勾选标签后应写回字段模型", tag.isTag());
+                assertTrue("勾选标签后设计页应标记未保存", Boolean.TRUE.equals(getField(controller, "unsaved")));
+                return null;
+            });
+            AtomicReference<DBTableCreateParam<?>> paramRef = new AtomicReference<>();
+            runOnFx(() -> {
+                paramRef.set((DBTableCreateParam<?>) invoke(controllerRef.get(), "createParam"));
+                return null;
+            });
+            runInBackground(() -> client.createTable(paramRef.get()));
+            DBTable created = client.selectStables(new DBTableSelectParamHelper(DATABASE, newStable).param())
+                    .stream().filter(item -> newStable.equals(item.getName())).findFirst().orElse(null);
+            assertNotNull("勾选标签后应创建 TDengine 超级表", created);
+            List<TdengineColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, newStable));
+            assertTrue("超级表应包含 grp 标签列: " + columns.stream().map(DBColumn::getName).toList(),
+                    columns.stream().anyMatch(column -> "grp".equals(column.getName()) && column.isTag()));
+        } finally {
+            client.executeSqlSimple(DATABASE, null, "DROP STABLE IF EXISTS `" + DATABASE + "`.`" + newStable + "`");
+        }
+    }
+
+    @Test
+    public void newChildTableSelectsStableAndCreatesWithTags() throws Throwable {
+        TreeState state = this.openTree();
+        String newChild = "t_child_ui";
+        try {
+            AtomicReference<ShellDBTableDesignTabController> controllerRef = new AtomicReference<>();
+            runOnFx(() -> {
+                TestableTableDesignTab tab = new TestableTableDesignTab();
+                tab.loadForTest();
+                ShellDBTableDesignTabController controller = tab.controllerForTest();
+                TdengineTable table = new TdengineTable(newChild);
+                table.setDbName(DATABASE);
+                setField(controller, "target", state.databaseItem);
+                setField(controller, "table", table);
+                setField(controller, "tableName", newChild);
+                setField(controller, "newData", true);
+                controllerRef.set(controller);
+                return null;
+            });
+            runInBackground(() -> invoke(controllerRef.get(), "doInit"));
+            runOnFx(() -> {
+                ShellDBTableDesignTabController controller = controllerRef.get();
+                Object options = getField(controller, "options");
+                assertTrue("未加载 TDengine 专用表选项面板", options instanceof ShellTdengineTableOptionsController);
+                FXComboBox<String> tableType = (FXComboBox<String>) getField(options, "tableType");
+                ShellTdengineStableSelectTextField stableField =
+                        (ShellTdengineStableSelectTextField) getField(options, "stableName");
+                assertFalse("新建普通表时应可选择表类型", tableType.isDisable());
+                assertFalse("新建普通表时应可选择所属超级表", stableField.isDisable());
+                assertTrue("超级表下拉应加载当前库超级表", stableField.getStables().contains(STABLE));
+                stableField.setText(STABLE);
+                Map<String, FXTextField> tagFields = (Map<String, FXTextField>) getField(options, "tagFields");
+                assertEquals("选择超级表后应生成全部标签值输入框",
+                        List.of("region", "loc", "grp", "zone"), new ArrayList<>(tagFields.keySet()));
+                tagFields.get("region").setText("east");
+                tagFields.get("loc").setText("fz");
+                tagFields.get("grp").setText("g-ui");
+                assertTrue("填写标签值后设计页应标记未保存", Boolean.TRUE.equals(getField(controller, "unsaved")));
+                return null;
+            });
+            AtomicReference<DBTableCreateParam<?>> paramRef = new AtomicReference<>();
+            runOnFx(() -> {
+                paramRef.set((DBTableCreateParam<?>) invoke(controllerRef.get(), "createParam"));
+                DBTable table = (DBTable) invoke(controllerRef.get(), "buildTable");
+                TdengineTable child = (TdengineTable) table;
+                assertEquals("创建参数表类型应为子表", TdengineTable.TYPE_CHILD, child.getType());
+                assertEquals(STABLE, child.getStableName());
+                assertEquals("east", child.getTagValues().get("region"));
+                assertNull("未填写标签值应为 NULL", child.getTagValues().get("zone"));
+                return null;
+            });
+            runInBackground(() -> client.createTable(paramRef.get()));
+            DBTable created = client.selectTable(new DBTableSelectParamHelper(DATABASE, newChild).param());
+            assertNotNull("应创建 TDengine 子表", created);
+            assertTrue("新建子表应属于子表类型", created instanceof TdengineTable table && table.isChild());
+            assertEquals(STABLE, ((TdengineTable) created).getStableName());
+            List<TdengineColumn> columns = client.selectColumns(new DBColumnSelectParam(DATABASE, null, newChild));
+            assertTrue("子表应继承数据列和标签列: " + columns.stream().map(DBColumn::getName).toList(),
+                    columns.stream().anyMatch(column -> "val".equals(column.getName()) && !column.isTag())
+                            && columns.stream().anyMatch(column -> "grp".equals(column.getName()) && column.isTag())
+                            && columns.stream().anyMatch(column -> "zone".equals(column.getName()) && column.isTag()));
+        } finally {
+            client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + DATABASE + "`.`" + newChild + "`");
+        }
+    }
+
+    @Test
     public void stableDesignShowsTagsAndUsesAlterStable() throws Throwable {
         TreeState state = this.openTree();
         ShellDBTableDesignTabController controller = this.openTableDesign(state.databaseItem, STABLE);
         AtomicReference<DBTableAlertParam> paramRef = new AtomicReference<>();
         AtomicReference<String> previewRef = new AtomicReference<>();
         runOnFx(() -> {
+            TabPane tabPane = (TabPane) getField(controller, "tabPane");
+            List<String> tabIds = new ArrayList<>();
+            for (Tab tab : tabPane.getTabs()) {
+                tabIds.add(tab.getId());
+            }
+            assertTrue("TDengine 超级表应保留索引页签: " + tabIds, tabIds.contains("indexTab"));
             Object options = getField(controller, "options");
             assertTrue("未加载 TDengine 专用表选项面板", options instanceof ShellTdengineTableOptionsController);
             FXComboBox<String> tableType = (FXComboBox<String>) getField(options, "tableType");
@@ -524,6 +678,74 @@ public class TdengineUiIntegrationTest {
     }
 
     @Test
+    public void recordTabEditsTimestampAndDecimalThroughCellEditors() throws Throwable {
+        TreeState state = this.openTree();
+        ShellTdengineTableTreeItem tableItem = runOnFx(() ->
+                state.treeView.findTableItem(state.databaseItem, TABLE));
+        assertNotNull(tableItem);
+        ShellRecordTarget target = ShellRecordTargets.of(tableItem);
+        assertNotNull(target);
+
+        AtomicReference<ShellDBRecordTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController controller = tab.controllerForTest();
+            setField(controller, "target", target);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBRecordTabController controller = controllerRef.get();
+        runInBackground(() -> invoke(controller, "doReload"));
+        runOnFx(() -> {
+            invoke(controller, "initChangeListener", target);
+            invoke(controller, "addRecord");
+            DBRecord fresh = recordItems(controller).getLast();
+            DBRecordProperty tsProp = (DBRecordProperty) fresh.getProperties().get("ts");
+            DBRecordProperty amountProp = (DBRecordProperty) fresh.getProperties().get("amount");
+            Node tsNode = (Node) tsProp.getValue();
+            Node amountNode = (Node) amountProp.getValue();
+            assertTrue("时间戳列应使用日期时间编辑器，实际为 " + tsNode.getClass().getName(),
+                    tsNode instanceof DateTimeTextField);
+            assertTrue("浮点列应使用小数编辑器，实际为 " + amountNode.getClass().getName(),
+                    amountNode instanceof DecimalTextField);
+            ((TextInputControl) tsNode).setText("2026-01-06 09:00:00");
+            ((TextInputControl) amountNode).setText("60.0");
+            fresh.putValue("name", "ui-node-new");
+            fresh.putValue("memo", "from-node-ui");
+            assertTrue("时间戳节点应解析为日期值，实际为 " + tsProp.get(),
+                    tsProp.get() instanceof java.util.Date);
+            assertTrue("浮点节点应解析为数值，实际为 " + amountProp.get(),
+                    amountProp.get() instanceof Number);
+            invoke(controller, "addRecord");
+            DBRecord legacy = recordItems(controller).getLast();
+            DBRecordProperty legacyTsProp = (DBRecordProperty) legacy.getProperties().get("ts");
+            DBRecordProperty legacyAmountProp = (DBRecordProperty) legacy.getProperties().get("amount");
+            Node legacyTsNode = (Node) legacyTsProp.getValue();
+            Node legacyAmountNode = (Node) legacyAmountProp.getValue();
+            ((TextInputControl) legacyTsNode).setText("Wed Jan 07 09:00:00 CST 2026");
+            ((TextInputControl) legacyAmountNode).setText("70.5");
+            legacy.putValue("name", "ui-legacy-ts");
+            legacy.putValue("memo", "legacy-date-text");
+            assertTrue("兼容日期文本应规整为日期值，实际为 " + legacyTsProp.get(),
+                    legacyTsProp.get() instanceof String);
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        assertEquals("通过单元格编辑器新增的记录未落库", "1", queryString("SELECT count(*) AS c FROM `" + DATABASE
+                + "`.`" + TABLE + "` WHERE name = 'ui-node-new'"));
+        assertEquals("兼容日期文本新增的记录未落库", "1", queryString("SELECT count(*) AS c FROM `" + DATABASE
+                + "`.`" + TABLE + "` WHERE name = 'ui-legacy-ts'"));
+        assertEquals("新增记录时间戳不正确", "2026-01-06 09:00:00.0", queryString("SELECT ts FROM `" + DATABASE
+                + "`.`" + TABLE + "` WHERE name = 'ui-node-new'"));
+        assertEquals("兼容日期文本的时间戳不正确", "2026-01-07 09:00:00.0", queryString("SELECT ts FROM `" + DATABASE
+                + "`.`" + TABLE + "` WHERE name = 'ui-legacy-ts'"));
+        assertEquals("兼容日期文本的数值不正确", "70.5", queryString("SELECT amount FROM `" + DATABASE
+                + "`.`" + TABLE + "` WHERE name = 'ui-legacy-ts'"));
+    }
+
+    @Test
     public void queryTabExecutesSqlAndRendersResult() throws Throwable {
         TreeState state = this.openTree();
         AtomicReference<ShellDBQueryMainTabController> controllerRef = new AtomicReference<>();
@@ -688,6 +910,39 @@ public class TdengineUiIntegrationTest {
         assertNotNull("新索引定义未读取到", definitionOf(created));
     }
 
+    @Test
+    public void indexCloneEntryKeepsSourceAndUsesFreeTagColumnForTdengine() throws Throwable {
+        TreeState state = this.openTree();
+        runOnFx(() -> {
+            ShellDBIndexesTreeItem indexesItem = state.databaseItem.child(ShellDBIndexesTreeItem.class);
+            ShellDBIndexTreeItem indexItem = null;
+            for (Object child : indexesItem.unfilteredChildren()) {
+                if (child instanceof ShellDBIndexTreeItem item) {
+                    indexItem = item;
+                    break;
+                }
+            }
+            assertNotNull("索引树节点未加载", indexItem);
+            List<String> menuTexts = new ArrayList<>();
+            for (MenuItem menuItem : indexItem.getMenuItems()) {
+                menuTexts.add(menuItem.getText());
+            }
+            assertTrue("TDengine 应提供克隆索引入口: " + menuTexts,
+                    menuTexts.contains(ShellI18nHelper.cloneIndex()));
+            return null;
+        });
+        DBIndex index = findIndex(INDEX);
+        assertNotNull("源索引未加载", index);
+        // TDengine 同一标签列只允许一个索引：克隆保留原索引，把索引建到下一个空闲标签列 grp
+        state.databaseItem.cloneIndex(index, "idx_ui_clone");
+        DBIndex source = findIndex(INDEX);
+        assertNotNull("克隆不能丢失原索引", source);
+        assertTrue("原索引仍应留在原标签列: " + definitionOf(source), definitionOf(source).contains("loc"));
+        DBIndex cloned = findIndex("idx_ui_clone");
+        assertNotNull("克隆索引未落库", cloned);
+        assertTrue("克隆索引应落到空闲标签列 grp: " + definitionOf(cloned), definitionOf(cloned).contains("grp"));
+    }
+
     // ===== UI 打开与夹具辅助 =====
 
     private TreeState openTree() throws Throwable {
@@ -720,7 +975,6 @@ public class TdengineUiIntegrationTest {
             for (ShellTdengineDatabaseTreeItem item : List.of(state.databaseItem, state.otherDatabaseItem)) {
                 item.child(ShellDBTablesTreeItem.class).loadChildSync();
             }
-            state.databaseItem.child(ShellTdengineStablesTreeItem.class).loadChildSync();
             state.databaseItem.child(ShellDBIndexesTreeItem.class).loadChild();
             state.databaseItem.child(ShellDBQueriesTreeItem.class).loadChild();
             return null;

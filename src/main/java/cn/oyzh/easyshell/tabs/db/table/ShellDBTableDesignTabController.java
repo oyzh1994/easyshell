@@ -552,6 +552,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
                 ShellDBTableDesignData data = new ShellDBTableDesignData();
                 this.target.loadDesignData(data, this.tableName);
                 this.table = data.getTable() == null ? this.table : data.getTable();
+                if (!this.target.supportIndex(this.table)) {
+                    this.tabPane.removeTab(this.indexTab);
+                }
                 this.tableComment.text(StringUtil.blankToDefault(data.getComment(), ""));
                 this.columnTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getColumns())));
                 this.indexTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getIndexes())));

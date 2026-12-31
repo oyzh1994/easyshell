@@ -22,7 +22,7 @@
         </FXCheckBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="tagBox">
-        <AccentLabel realHeight="25" realWidth="80" text="%shell.tdengine.tag">
+        <AccentLabel realHeight="25" realWidth="80" text="%shell.tdengine.tagLabel">
             <HBox.margin>
                 <Insets left="10" top="5"/>
             </HBox.margin>

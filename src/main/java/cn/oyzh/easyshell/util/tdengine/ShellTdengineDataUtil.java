@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.tdengine;
 
+import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -11,6 +12,8 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
 import java.sql.Clob;
@@ -18,8 +21,19 @@ import java.sql.Date;
 import java.sql.SQLException;
 import java.sql.SQLXML;
 import java.sql.Timestamp;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * TDengine 数据值规整与 DML 生成工具。
@@ -63,9 +77,106 @@ public final class ShellTdengineDataUtil {
     public static Object valueStandardization(DBColumn column, Object value) {
         Object normalized = valueStandardization(value);
         if (normalized instanceof byte[] bytes) {
-            return new String(bytes, StandardCharsets.UTF_8);
+            normalized = new String(bytes, StandardCharsets.UTF_8);
+        }
+        if (column == null || normalized == null) {
+            return normalized;
+        }
+        String type = ShellTdengineColumnUtil.normalizeType(column.getType());
+        if ("TIMESTAMP".equals(type)) {
+            Timestamp timestamp = parseTimestamp(normalized);
+            return timestamp == null ? normalized : timestamp;
+        }
+        if ("FLOAT".equals(type) || "DOUBLE".equals(type)) {
+            return parseNumber(normalized, true);
+        }
+        if ("TINYINT".equals(type) || "SMALLINT".equals(type) || "INT".equals(type)
+                || "BIGINT".equals(type) || "UNSIGNED BIGINT".equals(type)) {
+            return parseNumber(normalized, false);
+        }
+        if ("BOOL".equals(type) && normalized instanceof CharSequence sequence) {
+            String text = sequence.toString().trim();
+            if ("true".equalsIgnoreCase(text) || "1".equals(text)) {
+                return Boolean.TRUE;
+            }
+            if ("false".equalsIgnoreCase(text) || "0".equals(text)) {
+                return Boolean.FALSE;
+            }
         }
         return normalized;
+    }
+
+    private static Object parseNumber(Object value, boolean decimal) {
+        if (!(value instanceof CharSequence sequence)) {
+            return value;
+        }
+        String text = sequence.toString().trim();
+        if (text.isEmpty()) {
+            return value;
+        }
+        try {
+            return decimal ? new BigDecimal(text) : new BigInteger(text);
+        } catch (NumberFormatException ex) {
+            return value;
+        }
+    }
+
+    private static Timestamp parseTimestamp(Object value) {
+        if (value instanceof Timestamp timestamp) {
+            return timestamp;
+        }
+        if (value instanceof java.sql.Date date) {
+            return new Timestamp(date.getTime());
+        }
+        if (value instanceof java.util.Date date) {
+            return new Timestamp(date.getTime());
+        }
+        if (value instanceof LocalDateTime dateTime) {
+            return Timestamp.valueOf(dateTime);
+        }
+        if (value instanceof LocalDate date) {
+            return Timestamp.valueOf(date.atStartOfDay());
+        }
+        if (value instanceof Instant instant) {
+            return Timestamp.from(instant);
+        }
+        if (value instanceof OffsetDateTime dateTime) {
+            return Timestamp.valueOf(dateTime.atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime());
+        }
+        if (value instanceof ZonedDateTime dateTime) {
+            return Timestamp.valueOf(dateTime.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime());
+        }
+        if (!(value instanceof CharSequence sequence)) {
+            return null;
+        }
+        String text = sequence.toString().trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return Timestamp.valueOf(text);
+        } catch (IllegalArgumentException ignore) {
+        }
+        try {
+            return Timestamp.valueOf(LocalDateTime.parse(text, DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        } catch (DateTimeParseException ignore) {
+        }
+        try {
+            return Timestamp.valueOf(OffsetDateTime.parse(text, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                    .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime());
+        } catch (DateTimeParseException ignore) {
+        }
+        try {
+            return Timestamp.valueOf(LocalDate.parse(text, DateTimeFormatter.ISO_LOCAL_DATE).atStartOfDay());
+        } catch (DateTimeParseException ignore) {
+        }
+        SimpleDateFormat format = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
+        try {
+            java.util.Date date = format.parse(text);
+            return date == null ? null : new Timestamp(date.getTime());
+        } catch (ParseException ignore) {
+            return null;
+        }
     }
 
     /**
@@ -143,10 +254,19 @@ public final class ShellTdengineDataUtil {
             return DBUtil.wrapString(new String(bytes, StandardCharsets.UTF_8), DBDialect.TDENGINE);
         }
         if (value instanceof Date date) {
-            return DBUtil.wrapString(date.toString(), DBDialect.TDENGINE);
+            return DBUtil.wrapString(DateUtil.format(date, "yyyy-MM-dd"), DBDialect.TDENGINE);
         }
         if (value instanceof Timestamp timestamp) {
-            return DBUtil.wrapString(timestamp.toString(), DBDialect.TDENGINE);
+            return DBUtil.wrapString(DateUtil.format(timestamp, "yyyy-MM-dd HH:mm:ss.SSS"), DBDialect.TDENGINE);
+        }
+        if (value instanceof java.util.Date date) {
+            return DBUtil.wrapString(DateUtil.format(date, "yyyy-MM-dd HH:mm:ss.SSS"), DBDialect.TDENGINE);
+        }
+        if (value instanceof LocalDateTime dateTime) {
+            return DBUtil.wrapString(DateUtil.format(dateTime, "yyyy-MM-dd HH:mm:ss.SSS"), DBDialect.TDENGINE);
+        }
+        if (value instanceof LocalDate date) {
+            return DBUtil.wrapString(date.toString(), DBDialect.TDENGINE);
         }
         return DBUtil.wrapString(String.valueOf(value), DBDialect.TDENGINE);
     }
@@ -243,7 +363,8 @@ public final class ShellTdengineDataUtil {
         List<String> values = new ArrayList<>();
         for (DBColumn column : columns) {
             if (isInsertable(column)) {
-                values.add(literal(record.getValues().get(column.getName())));
+                Object value = record.getValues().get(column.getName());
+                values.add(literal(valueStandardization(column, value)));
             }
         }
         return String.join(", ", values);

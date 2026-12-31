@@ -1,19 +1,24 @@
 package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.easyshell.tdengine.generator.TdengineDdlUtil;
+import cn.oyzh.easyshell.tdengine.object.TdengineColumn;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import cn.oyzh.fx.db.object.DBObjectList;
 
 /**
  * 索引工具类
@@ -237,6 +242,65 @@ public class ShellIndexHelper {
             return null;
         }
         return "Dameng allows only one clustered index (CLUSTER INDEX) per table; cloning would replace the original clustered index or be rejected by the database, so cloning was cancelled";
+    }
+
+    /**
+     * 生成 TDengine 索引克隆定义。
+     * <p>
+     * TDengine 索引建在超级表标签列上，同一标签列只允许存在一个索引；克隆无法复用原标签列，
+     * 否则必须先删除原索引（导致原索引丢失）。这里保留原索引，把相同索引定义落到同一超级表
+     * 中按标签列顺序找到的第一个尚未建索引的标签列上；没有空闲标签列时显式报错。
+     *
+     * @param index        源索引
+     * @param newName      新索引名称
+     * @param tableIndexes 索引列表（用于判断已建索引的标签列）
+     * @param columns      超级表字段列表（用于获取标签列）
+     * @return 克隆索引定义
+     */
+    public static String tdengineCloneDefinition(DBIndex index, String newName,
+                                                 List<? extends DBIndex> tableIndexes,
+                                                 List<? extends DBColumn> columns) {
+        Set<String> indexedColumns = new HashSet<>();
+        if (tableIndexes != null) {
+            for (DBIndex item : tableIndexes) {
+                if (item == null || !StringUtil.equalsIgnoreCase(item.getTableName(), index.getTableName())) {
+                    continue;
+                }
+                collectIndexedColumns(indexedColumns, item);
+            }
+        }
+        collectIndexedColumns(indexedColumns, index);
+        if (columns != null) {
+            for (DBColumn column : columns) {
+                if (!(column instanceof TdengineColumn tdengineColumn) || !tdengineColumn.isTag()
+                        || StringUtil.isBlank(column.getName())) {
+                    continue;
+                }
+                if (!indexedColumns.contains(column.getName().toLowerCase(Locale.ROOT))) {
+                    return TdengineDdlUtil.indexDefinition(index.getDbName(), index.getTableName(),
+                            newName, column.getName());
+                }
+            }
+        }
+        throw new ShellException("TDengine allows only one index per tag column and no free tag column is available for index: "
+                + index.getName());
+    }
+
+    /**
+     * 收集索引已占用的列名
+     *
+     * @param target 已占用列集合（小写）
+     * @param index  索引
+     */
+    private static void collectIndexedColumns(Set<String> target, DBIndex index) {
+        if (index == null || index.getColumns() == null) {
+            return;
+        }
+        for (DBIndexColumn column : index.getColumns()) {
+            if (column != null && StringUtil.isNotBlank(column.getColumnName())) {
+                target.add(column.getColumnName().toLowerCase(Locale.ROOT));
+            }
+        }
     }
 
     /**
