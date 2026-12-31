@@ -40,6 +40,13 @@
 - i18n：easyshell ascii+`\uXXXX`+LF+`%s`，base-i18n latin-1+CRLF+`{0}`，8 语言同步；新增 FXML 文案须同步 8 个资源包。
 - SVGLoader 只解析 `<path d>` fill/stroke/opacity，图标须纯 path。
 
+## About 页面依赖说明（about.fxml）
+- 新增/接入协议或驱动（`src/main/resources/driver/drivers.json` 的 `drivers` 或 `protocols` 任一条目）时，必须同步补全 `src/main/resources/fxml/about.fxml` 依赖页（`FixedTab text="%base.dependency"`）：每个驱动/库一条 `InfoLabel`（名称）+ 紧随其后的 `FXHyperlink`（链接），结构照抄相邻条目（`VBox.margin` 分别为 `Insets left="30" top="10"` / `top="5"`），新条目追加到列表末尾，已存在的不重复添加。
+- 链接优先级：GitHub / Gitee 仓库地址 > 项目官网 > Maven 仓库地址（mvnrepository）。
+- 多个协议/驱动条目共用同一依赖库时只保留一条（MySQL/TiDB/Dolt/GreatSQL/PolarDB-X 共用 `Mysql Client`；QuestDB 复用 `PostgreSQL` 的 pgjdbc；MQTT v3/v5 共用 `Mqtt Client`；FTP/Rsh/Rlogin/Telnet 共用 commons-net）。
+- 命名沿用既有风格：数据库为 `Xxx Client`（如 `Clickhouse Client`、`CrateDB Client`、`DuckDB Client`、`Firebird Client`、`IRIS Client`、`Kingbase Client`、`OpenGauss Client`、`Derby Client`、`HSQLDB Client`、`Trino Client`、`TDengine Client`），协议/工具类按用途命名（`Etcd Client`、`Mqtt Client`、`LLM Client`、`Excel(POI)`、`QR Code(ZXing)`）。
+- 停用/替换的依赖沿用「旧代码不删除」：原位置用 `<!-- -->` 整段注释，不直接删行；误合并产生的重复条目应清理。
+
 ## LLM
 - 供应商新增/编辑（`ShellLLMAdd/UpdateProviderController`）：`LLMModelTextField.getModelsForSave()` 把手动输入模型合并进 `models`，`getEffectiveDefaultModel()` 存为 `defaultModel`；`setModels(models, selected)` 保留列表外默认模型回显，`setModels(models)` 仅当当前文本仍在新列表中才保留选中。
 - 数据库 LLM 工具当前作用域：`fx-base` `DBConnManager` 记录最近一次作用域（`recordScope/currentDatabase/currentSchema/currentScope`，记录优先→连接实际→配置库，不主动建连），`DBClient.currentDatabase/currentSchema/currentScope` 按方言层级过滤，`connection(database,schema)` 自动记录；`AbstractJdbcLLMTools` 省略 scope 回退当前作用域、`systemMessage` 注入 `Current connection scope:`，11 个方言工具均有 `<prefix>_get_current_scope`。新增测试 `CurrentScopeExposureTest`。

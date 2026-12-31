@@ -434,16 +434,6 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="SMB Client">
-                        <VBox.margin>
-                            <Insets left="30" top="10"/>
-                        </VBox.margin>
-                    </InfoLabel>
-                    <FXHyperlink text="https://github.com/hierynomus/smbj">
-                        <VBox.margin>
-                            <Insets left="30" top="5"/>
-                        </VBox.margin>
-                    </FXHyperlink>
                     <InfoLabel text="Webdav Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
@@ -514,16 +504,6 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="Postgresql Client">
-                        <VBox.margin>
-                            <Insets left="30" top="10"/>
-                        </VBox.margin>
-                    </InfoLabel>
-                    <FXHyperlink text="https://jdbc.postgresql.org/">
-                        <VBox.margin>
-                            <Insets left="30" top="5"/>
-                        </VBox.margin>
-                    </FXHyperlink>
                     <InfoLabel text="DB2 Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
@@ -554,26 +534,6 @@
                             <Insets left="30" top="5"/>
                         </VBox.margin>
                     </FXHyperlink>
-                    <InfoLabel text="SqlServer Client">
-                        <VBox.margin>
-                            <Insets left="30" top="10"/>
-                        </VBox.margin>
-                    </InfoLabel>
-                    <FXHyperlink text="https://github.com/Microsoft/mssql-jdbc">
-                        <VBox.margin>
-                            <Insets left="30" top="5"/>
-                        </VBox.margin>
-                    </FXHyperlink>
-                    <InfoLabel text="Access Client">
-                        <VBox.margin>
-                            <Insets left="30" top="10"/>
-                        </VBox.margin>
-                    </InfoLabel>
-                    <FXHyperlink text="https://github.com/spannm/ucanaccess">
-                        <VBox.margin>
-                            <Insets left="30" top="5"/>
-                        </VBox.margin>
-                    </FXHyperlink>
                     <InfoLabel text="Access Client">
                         <VBox.margin>
                             <Insets left="30" top="10"/>
@@ -590,16 +550,6 @@
                         </VBox.margin>
                     </InfoLabel>
                     <FXHyperlink text="https://github.com/h2database/h2database">
-                        <VBox.margin>
-                            <Insets left="30" top="5"/>
-                        </VBox.margin>
-                    </FXHyperlink>
-                    <InfoLabel text="Oracle Client">
-                        <VBox.margin>
-                            <Insets left="30" top="10"/>
-                        </VBox.margin>
-                    </InfoLabel>
-                    <FXHyperlink text="https://www.oracle.com/database/technologies/maven-central-guide.html">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
@@ -660,6 +610,166 @@
                         </VBox.margin>
                     </InfoLabel>
                     <FXHyperlink text="https://github.com/dlsc-software-consulting-gmbh/atlantafx-themes">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Clickhouse Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/ClickHouse/clickhouse-java">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="CrateDB Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/crate/crate-jdbc">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="DuckDB Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/duckdb/duckdb-java">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Firebird Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/FirebirdSQL/jaybird">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="IRIS Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/intersystems-community/iris-driver-distribution">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Kingbase Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://www.kingbase.com.cn/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="OpenGauss Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://gitee.com/opengauss/openGauss-connector-jdbc">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Derby Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/apache/derby">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="HSQLDB Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="http://hsqldb.org/">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Trino Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/trinodb/trino">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="TDengine Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/taosdata/taos-connector-jdbc">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Etcd Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/etcd-io/jetcd">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Mqtt Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/eclipse-paho/paho.mqtt.java">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="LLM Client">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/langchain4j/langchain4j">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="Excel(POI)">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/apache/poi">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </FXHyperlink>
+                    <InfoLabel text="QR Code(ZXing)">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <FXHyperlink text="https://github.com/zxing/zxing">
                         <VBox.margin>
                             <Insets left="30" top="5"/>
                         </VBox.margin>
