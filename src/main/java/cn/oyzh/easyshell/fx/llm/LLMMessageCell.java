@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.editor.incubator.EditorFold;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
+import cn.oyzh.fx.plus.controls.FXListCell;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
@@ -52,7 +54,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-10-31
  */
-public final class LLMMessageCell extends ListCell<LLMMessage> {
+public final class LLMMessageCell extends FXListCell<LLMMessage> {
 
     private final HBox row = new HBox();
 
@@ -80,7 +82,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private final VBox askHost = new VBox();
 
     /** 系统提示（如上下文压缩）居中展示的标签 */
-    private final Label systemLabel = new Label();
+    private final FXLabel systemLabel = new FXLabel();
 
     private LLMAskUserCard boundAskCard;
 
@@ -114,7 +116,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private final ChangeListener<String> messageListener = (observable, oldValue, newValue) -> {
         LLMMessage bound = this.boundMessage;
         if (bound != null && bound.isSystem()) {
-            this.systemLabel.setText(newValue);
+            this.systemLabel.text(newValue);
             return;
         }
         this.refreshText();
@@ -602,7 +604,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.text.setVisible(false);
         this.bubbleStack.setManaged(false);
         this.bubbleStack.setVisible(false);
-        this.systemLabel.setText(item.getMessage());
+        this.systemLabel.text(item.getMessage());
         this.systemLabel.setManaged(true);
         this.systemLabel.setVisible(true);
         this.row.setAlignment(Pos.CENTER);

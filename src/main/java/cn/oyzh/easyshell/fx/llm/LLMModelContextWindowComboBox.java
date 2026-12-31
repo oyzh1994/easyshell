@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.easyshell.llm.model.LLMModelContextWindowUtil;
+import cn.oyzh.fx.plus.controls.FXListCell;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import javafx.scene.control.ListCell;
 
@@ -43,12 +44,12 @@ public class LLMModelContextWindowComboBox extends FXComboBox<Integer> {
         this.setValue(normalized);
     }
 
-    private static final class ContextWindowCell extends ListCell<Integer> {
+    private static final class ContextWindowCell extends FXListCell<Integer> {
 
         @Override
         protected void updateItem(Integer item, boolean empty) {
             super.updateItem(item, empty);
-            this.setText(empty || item == null
+            this.text(empty || item == null
                     ? null : LLMModelContextWindowUtil.label(item));
         }
     }

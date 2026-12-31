@@ -48,11 +48,11 @@
                 <FXTableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
             </columnResizePolicy>
             <columns>
-                <FXTableColumn prefWidth="170" valueName="name" text="%base.name"/>
-                <FXTableColumn prefWidth="110" valueName="apiTypeName" text="%base.type"/>
+                <FXTableColumn prefWidth="90" valueName="name" text="%base.name"/>
+                <FXTableColumn prefWidth="50" valueName="apiTypeName" text="%base.type"/>
                 <FXTableColumn valueName="baseUrl" text="%base.url"/>
-                <FXTableColumn prefWidth="160" valueName="defaultModel" text="%base.model"/>
-                <LLMProviderActiveTableColumn prefWidth="100" text="%base.status"/>
+                <FXTableColumn prefWidth="90" valueName="defaultModel" text="%base.model"/>
+                <LLMProviderActiveTableColumn prefWidth="50" text="%base.status"/>
             </columns>
             <FXVBox.margin>
                 <Insets left="30" top="7"/>

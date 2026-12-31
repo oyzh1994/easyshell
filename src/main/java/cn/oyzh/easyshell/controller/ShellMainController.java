@@ -12,15 +12,18 @@ import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.tabs.ShellTabPane;
 import cn.oyzh.easyshell.trees.connect.ShellConnectTreeItem;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.fx.plus.gui.event.Layout1Event;
-import cn.oyzh.fx.plus.gui.event.Layout2Event;
 import cn.oyzh.fx.plus.controller.ParentStageController;
 import cn.oyzh.fx.plus.controller.SubStageController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.ext.FXMLResult;
+import cn.oyzh.fx.plus.gui.event.Layout1Event;
+import cn.oyzh.fx.plus.gui.event.Layout2Event;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageAdapter;
+import cn.oyzh.fx.plus.window.StageManager;
 import javafx.fxml.FXML;
 
 import java.util.List;
@@ -176,7 +179,24 @@ public class ShellMainController extends ParentStageController {
         if (!ShellProtocolDriverGuard.verifyBeforeChat()) {
             return;
         }
-        this.ensureChat();
+        if (this.chatController == null) {
+            StageManager.showMask(this.getWindow(), () -> {
+                try {
+                    this.ensureChat();
+                    this.displayChat();
+                } catch (Exception ex) {
+                    MessageBox.exception(ex, getWindow());
+                }
+            });
+            return;
+        }
+        this.displayChat();
+    }
+
+    /**
+     * 显示已加载的聊天页面
+     */
+    private void displayChat() {
         if (this.chatController == null) {
             return;
         }
@@ -186,7 +206,7 @@ public class ShellMainController extends ParentStageController {
         this.root.setShowDivider1(true);
         this.root.setDividerPositions(positions_0, positions_1);
         this.root.requestLayout();
-        this.root.layout();
+        FXUtil.runWait(() -> this.root.layout());
     }
 
     /**
@@ -206,12 +226,12 @@ public class ShellMainController extends ParentStageController {
             JulLog.warn("load chat view failed");
             return;
         }
-        int index = this.root.getItems().indexOf(this.chat);
+        int index = this.root.indexOf(this.chat);
         if (index < 0) {
             JulLog.warn("chat placeholder not found");
             return;
         }
-        this.root.getItems().set(index, chatNode);
+        this.root.setItem(index, chatNode);
         this.chat = chatNode;
         this.chatController = controller;
         controller.setParent(this);

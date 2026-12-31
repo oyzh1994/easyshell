@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.fx.llm;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.session.LLMSessionTab;
+import cn.oyzh.fx.plus.controls.FXListCell;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.Tooltip;
@@ -139,7 +140,7 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
         }
     }
 
-    private static final class LLMSessionTabCell extends ListCell<LLMSessionTab> {
+    private static final class LLMSessionTabCell extends FXListCell<LLMSessionTab> {
 
         private final String emptyText;
 
@@ -155,7 +156,7 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
         @Override
         protected void updateItem(LLMSessionTab item, boolean empty) {
             super.updateItem(item, empty);
-            this.setText(empty || item == null ? this.emptyText : item.getName());
+            this.text(empty || item == null ? this.emptyText : item.getName());
             if (item == null || item.getId() == null) {
                 this.setTooltip(item == null ? null : new Tooltip(item.getName()));
             } else {

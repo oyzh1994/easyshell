@@ -50,6 +50,7 @@ import cn.oyzh.easyshell.llm.prompt.LLMPromptUtil;
 import cn.oyzh.easyshell.llm.session.LLMSession;
 import cn.oyzh.easyshell.llm.session.LLMSessionContext;
 import cn.oyzh.easyshell.llm.session.LLMSessionTab;
+import cn.oyzh.easyshell.llm.session.LLMSessionTitleGenerator;
 import cn.oyzh.easyshell.llm.session.LLMSessionUtil;
 import cn.oyzh.easyshell.llm.skill.LLMSkillSession;
 import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
@@ -74,6 +75,7 @@ import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageAdapter;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nResourceBundle;
 import com.alibaba.fastjson2.JSONObject;
@@ -128,6 +130,8 @@ public class ShellChatController extends SubStageController {
     private LLMSession currentSession;
 
     private final LLMSessionStore sessionStore = LLMSessionStore.INSTANCE;
+
+    private final Set<String> sessionTitleRequested = ConcurrentHashMap.newKeySet();
 
     private Future<?> sessionSaveTask;
 
@@ -206,7 +210,7 @@ public class ShellChatController extends SubStageController {
         StageAdapter adapter = ShellViewFactory.llmSessions(this.getWindow());
         LLMSession session = adapter == null ? null : adapter.getProp("session");
         if (session != null) {
-            this.restoreSession(session);
+            StageManager.showMask(this.getWindow(), () -> this.restoreSession(session));
         } else {
             this.syncCurrentSessionAfterHistory();
         }
@@ -681,6 +685,16 @@ public class ShellChatController extends SubStageController {
             if (request.sessionTab != null && request.sessionTab.getToolsFunc() != null) {
                 request.sessionTools = request.sessionTab.getToolsFunc().get();
             }
+            String titleSource = this.sessionTitleSource(message);
+            LLMSession titleSession = this.currentSession;
+            String titleSessionId = null;
+            String titleInitial = null;
+            if (titleSession != null && titleSession.getMessageCount() == 0
+                    && StringUtil.isNotBlank(titleSource)
+                    && this.sessionTitleRequested.add(titleSession.getUid())) {
+                titleSessionId = titleSession.getUid();
+                titleInitial = titleSession.getTitle();
+            }
             this.activeRequest = request;
             this.view.setBusy(true);
             request.mcpServers = this.loadEnabledMcpServers();
@@ -691,6 +705,102 @@ public class ShellChatController extends SubStageController {
             }
             // 异步执行
             request.thread = ThreadUtil.startVirtual(() -> this.prepareAndExecuteRequest(request, message));
+            if (titleSessionId != null) {
+                this.startSessionTitleGeneration(titleSessionId, titleInitial,
+                        provider, request.model, titleSource);
+            }
+        });
+    }
+
+    /**
+     * 获取用于生成会话标题的消息文本
+     *
+     * @param message 首条用户消息
+     * @return 文本
+     */
+    private String sessionTitleSource(LLMMessage message) {
+        if (message == null) {
+            return "";
+        }
+        String text = message.getMessage();
+        if (StringUtil.isNotBlank(text)) {
+            return text;
+        }
+        List<File> files = message.getFiles();
+        if (files.isEmpty()) {
+            return "";
+        }
+        StringBuilder builder = new StringBuilder();
+        for (File file : files) {
+            if (file != null && StringUtil.isNotBlank(file.getName())) {
+                if (builder.length() > 0) {
+                    builder.append(' ');
+                }
+                builder.append(file.getName());
+            }
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 后台生成首次会话标题
+     *
+     * @param sessionId    会话标识
+     * @param initialTitle 生成前的标题
+     * @param provider     供应商
+     * @param modelName    模型名称
+     * @param userText     用户首条消息
+     */
+    private void startSessionTitleGeneration(String sessionId,
+                                             String initialTitle,
+                                             LLMProvider provider,
+                                             String modelName,
+                                             String userText) {
+        ThreadUtil.startVirtual(() -> {
+            try {
+                ChatModel model = LLMUtil.createChatModel(provider, modelName,
+                        LLMThinkingLevel.OFF, 256, Duration.ofSeconds(20));
+                String title = LLMSessionTitleGenerator.generate(model, userText);
+                if (StringUtil.isBlank(title)) {
+                    return;
+                }
+                FXUtil.runLater(() -> this.applyGeneratedSessionTitle(sessionId, initialTitle, title));
+            } catch (Exception ex) {
+                JulLog.warn("generate llm session title failed", ex);
+            }
+        });
+    }
+
+    /**
+     * 应用后台生成的会话标题
+     *
+     * @param sessionId    会话标识
+     * @param initialTitle 生成前的标题
+     * @param title        生成的标题
+     */
+    private void applyGeneratedSessionTitle(String sessionId, String initialTitle, String title) {
+        LLMSession session = this.currentSession;
+        if (session != null && Objects.equals(session.getUid(), sessionId)) {
+            if (!Objects.equals(session.getTitle(), initialTitle)) {
+                return;
+            }
+            session.setTitle(title);
+            if (this.activeRequest == null) {
+                this.saveCurrentSessionNow();
+            }
+            return;
+        }
+        TaskManager.startAsync(() -> {
+            synchronized (this.sessionSaveLock) {
+                LLMSession stored = this.sessionStore.selectOne(sessionId);
+                if (stored == null || !Objects.equals(stored.getTitle(), initialTitle)) {
+                    return;
+                }
+                stored.setTitle(title);
+                if (!this.sessionStore.save(stored)) {
+                    JulLog.error("save llm session title fail: " + sessionId);
+                }
+            }
         });
     }
 
