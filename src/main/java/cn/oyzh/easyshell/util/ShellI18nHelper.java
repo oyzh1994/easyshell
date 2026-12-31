@@ -229,12 +229,79 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取容器compose版本标题
+     * 获取查看容器引擎信息按钮文本
+     *
+     * @param engine 容器引擎名称
+     * @return 结果字符串
+     */
+    public static String containerViewInfo(Object engine) {
+        return text("shell.container.viewInfo", engine);
+    }
+
+    /**
+     * 获取查看容器引擎版本按钮文本
+     *
+     * @param engine 容器引擎名称
+     * @return 结果字符串
+     */
+    public static String containerViewVersion(Object engine) {
+        return text("shell.container.viewVersion", engine);
+    }
+
+    /**
+     * 获取修剪容器按钮文本
      *
      * @return 结果字符串
      */
-    public static String containerComposeVersion() {
-        return text("shell.container.composeVersion");
+    public static String containerPruneContainer() {
+        return text("shell.container.pruneContainer");
+    }
+
+    /**
+     * 获取修剪镜像按钮文本
+     *
+     * @return 结果字符串
+     */
+    public static String containerPruneImage() {
+        return text("shell.container.pruneImage");
+    }
+
+    /**
+     * 获取修剪数据卷按钮文本
+     *
+     * @return 结果字符串
+     */
+    public static String containerPruneVolume() {
+        return text("shell.container.pruneVolume");
+    }
+
+    /**
+     * 获取修剪网络按钮文本
+     *
+     * @return 结果字符串
+     */
+    public static String containerPruneNetwork() {
+        return text("shell.container.pruneNetwork");
+    }
+
+    /**
+     * 获取查看容器引擎compose版本按钮文本
+     *
+     * @param engine 容器引擎名称
+     * @return 结果字符串
+     */
+    public static String containerComposeVersion(Object engine) {
+        return text("shell.container.composeVersion", engine);
+    }
+
+    /**
+     * 获取重启容器引擎服务按钮文本
+     *
+     * @param engine 容器引擎名称
+     * @return 结果字符串
+     */
+    public static String containerRestartService(Object engine) {
+        return text("shell.container.restartService", engine);
     }
 
     /**

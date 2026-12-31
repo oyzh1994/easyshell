@@ -35,6 +35,48 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
     @FXML
     private FXButton restartButton;
 
+    /**
+     * 查看信息按钮
+     */
+    @FXML
+    private FXButton infoButton;
+
+    /**
+     * 查看版本按钮
+     */
+    @FXML
+    private FXButton versionButton;
+
+    /**
+     * 修剪容器按钮
+     */
+    @FXML
+    private FXButton pruneContainerButton;
+
+    /**
+     * 修剪镜像按钮
+     */
+    @FXML
+    private FXButton pruneImageButton;
+
+    /**
+     * 修剪数据卷按钮
+     */
+    @FXML
+    private FXButton pruneVolumeButton;
+
+    /**
+     * 修剪网络按钮
+     */
+    @FXML
+    private FXButton pruneNetworkButton;
+
+    /**
+     * 查看Compose版本按钮
+     */
+    @FXML
+    private FXButton composeVersionButton;
+
     @Override
     public ShellSSHContainerEngineTabController parent() {
         return (ShellSSHContainerEngineTabController) super.parent();
@@ -52,6 +94,7 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
     @Override
     public void onTabInit(FXTab tab) {
         super.onTabInit(tab);
+        this.updateButtonText();
         this.root.selectedProperty().addListener((observableValue, aBoolean, t1) -> {
             if (t1 && this.client() != null) {
                 boolean supported = this.parent().getExec().supportsEngineRestart();
@@ -59,6 +102,21 @@ public class ShellSSHDockerExtraTabController extends SubTabController {
                 this.restartButton.managed(supported);
             }
         });
+    }
+
+    /**
+     * 更新按钮文案
+     */
+    private void updateButtonText() {
+        String engine = this.parent().getEngineName();
+        this.infoButton.text(ShellI18nHelper.containerViewInfo(engine));
+        this.versionButton.text(ShellI18nHelper.containerViewVersion(engine));
+        this.pruneContainerButton.text(ShellI18nHelper.containerPruneContainer());
+        this.pruneImageButton.text(ShellI18nHelper.containerPruneImage());
+        this.pruneVolumeButton.text(ShellI18nHelper.containerPruneVolume());
+        this.pruneNetworkButton.text(ShellI18nHelper.containerPruneNetwork());
+        this.composeVersionButton.text(ShellI18nHelper.containerComposeVersion(engine));
+        this.restartButton.text(ShellI18nHelper.containerRestartService(engine));
     }
 
     /**
