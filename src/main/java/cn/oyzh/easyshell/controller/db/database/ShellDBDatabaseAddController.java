@@ -214,7 +214,7 @@ public class ShellDBDatabaseAddController extends StageController {
      * @param box 区块
      */
     private void show(FXVBox box) {
-        box.setManaged(true);
-        box.setVisible(true);
+        box.managed(true);
+        box.visible(true);
     }
 }

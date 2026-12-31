@@ -280,7 +280,7 @@ public class ShellImportKeyController extends StageController {
             keyType = JSchKeyUtil.getKeyType(publicKey, this.keyPassword.getPassword());
         }
         if (keyType != null) {
-            this.keyType.setText(ShellKeyTypeComboBox.getTypeName(keyType));
+            this.keyType.text(ShellKeyTypeComboBox.getTypeName(keyType));
         } else {
             this.keyType.clear();
         }
@@ -341,7 +341,7 @@ public class ShellImportKeyController extends StageController {
         if (ExceptionUtil.hasMessage(ex, "No password provider for encrypted key in null")) {
             String pwd = MessageBox.prompt(I18nHelper.pleaseInputPassword(), this.keyPassword.getPassword(), this.getWindow());
             if (StringUtil.isNotBlank(pwd)) {
-                this.keyPassword.setText(pwd);
+                this.keyPassword.text(pwd);
             }
             return true;
         }

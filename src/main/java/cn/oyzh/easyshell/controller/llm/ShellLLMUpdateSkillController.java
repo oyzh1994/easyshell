@@ -106,8 +106,8 @@ public class ShellLLMUpdateSkillController extends StageController {
         super.onWindowShown(event);
         this.skill = this.getProp("skill");
         if (this.skill != null) {
-            this.name.setText(this.skill.getName());
-            this.sourcePath.setText(this.skill.getFilePath());
+            this.name.text(this.skill.getName());
+            this.sourcePath.text(this.skill.getFilePath());
         }
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

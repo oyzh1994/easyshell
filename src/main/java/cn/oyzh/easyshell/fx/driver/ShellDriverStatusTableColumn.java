@@ -23,14 +23,14 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
      * 构造ShellDriverStatusTableColumn实例
      */
     public ShellDriverStatusTableColumn() {
-        this.setCellValueFactory(data -> {
+        this.cellValueFactory(data -> {
             JdbcDriver driver = data.getValue();
             if (driver == null || driver.isCustom()) {
                 return new SimpleStringProperty(ShellI18nHelper.driverSource("local"));
             }
             return new SimpleStringProperty(localize(driver.getStatusText()));
         });
-        this.setCellFactory(column -> new StatusCell());
+        this.cellFactory(column -> new StatusCell());
     }
 
     /**
@@ -62,7 +62,7 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
          * 构造StatusCell实例
          */
         private StatusCell() {
-            this.content.setSpacing(3);
+            this.content.spacing(3);
             this.content.getStyleClass().add("driver-status-cell");
             this.versionLabel.getStyleClass().add("driver-current-version");
             this.content.getChildren().addAll(this.statusLabel, this.versionLabel);
@@ -72,16 +72,16 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
         @Override
         protected void updateItem(String item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             JdbcDriver driver = this.getTableItem();
             if (empty || StringUtil.isBlank(item) || driver == null) {
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.statusLabel.text(item);
             this.statusLabel.getStyleClass().setAll("driver-status-pill");
-            this.versionLabel.setVisible(driver.isInstalled() && !driver.isCustom());
-            this.versionLabel.setManaged(this.versionLabel.isVisible());
+            this.versionLabel.visible(driver.isInstalled() && !driver.isCustom());
+            this.versionLabel.managed(this.versionLabel.isVisible());
             if (driver.isCustom()) {
                 this.statusLabel.getStyleClass().add("driver-status-local");
             } else if (driver.isInstalled()) {
@@ -90,7 +90,7 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
             } else {
                 this.statusLabel.getStyleClass().add("driver-status-missing");
             }
-            super.setGraphic(this.content);
+            super.graphic(this.content);
             this.initLineHeight();
         }
     }

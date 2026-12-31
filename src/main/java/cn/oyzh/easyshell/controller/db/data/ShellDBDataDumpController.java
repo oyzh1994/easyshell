@@ -331,15 +331,15 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
                 scope = scopes.get(0);
             }
         }
-        this.database.setText(scope);
+        this.database.text(scope);
 //        // 无库节点的方言（如 SQLite）可能传入空作用域，回退到方言默认作用域，
 //        // 避免默认文件名拼成 "null_full.sql" / "_full.sql"
 //        this.database.setText(StringUtil.blankToDefault(scope, this.adapter.defaultScope(this.dbClient)));
         if (this.dbInfo != null) {
-            this.connect.setText(this.dbInfo.getName());
+            this.connect.text(this.dbInfo.getName());
         }
         if (this.dumpType == 2) {
-            this.table.setText(tableName);
+            this.table.text(tableName);
             this.tableBox.display();
         }
         if (this.hasProp("dataType")) {

@@ -107,16 +107,11 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
     @Override
     public Connection connection(String database, String schema) throws Exception {
         String db = this.databaseName(database);
-        Connection connection = this.getConnManager().connection(db);
-        if (connection == null || connection.isClosed()) {
-            connection = this.getConnManager().newConnection(db);
-        }
-        this.getConnManager().recordScope(db, null);
-        return connection;
+        return DBClient.super.connection(db, null);
     }
 
     private Connection serverConnection() throws Exception {
-        Connection connection = this.getConnManager().connection();
+        Connection connection = this.connection();
         if (connection == null) {
             throw new ShellException("TDengine server connection is unavailable");
         }
@@ -978,7 +973,9 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
     private record TdengineCloneObject(String name, String kind) {
 
         private static final String KIND_TABLE = "TABLE";
+
         private static final String KIND_STABLE = "STABLE";
+
         private static final String KIND_INDEX = "INDEX";
     }
 

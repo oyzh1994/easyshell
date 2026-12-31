@@ -30,8 +30,8 @@ public class ShellDerbyRoutineAdvancedController implements ShellDBRoutineAdvanc
 
     @Override
     public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
-        this.method.setText(routine instanceof DerbyRoutine derby ? derby.getExternalName() : null);
-        this.deterministic.setSelected(routine instanceof DerbyRoutine derby && derby.isDeterministic());
+        this.method.text(routine instanceof DerbyRoutine derby ? derby.getExternalName() : null);
+        this.deterministic.selected(routine instanceof DerbyRoutine derby && derby.isDeterministic());
     }
 
     @Override

@@ -159,8 +159,8 @@ public class ShellAddConnectGuidController extends StageController {
         for (Map.Entry<String, FXRadioButton> entry : this.cards.entrySet()) {
             FXRadioButton card = entry.getValue();
             boolean visible = this.matches(entry.getKey(), keyword, category);
-            card.setVisible(visible);
-            card.setManaged(visible);
+            card.visible(visible);
+            card.managed(visible);
             if (visible) {
                 visibleCount++;
                 if (this.firstCard == null) {
@@ -171,12 +171,12 @@ public class ShellAddConnectGuidController extends StageController {
 
         for (FXVBox section : this.sections.values()) {
             boolean hasVisibleCard = section.lookupAll(".connect-type-card").stream().anyMatch(Node::isManaged);
-            section.setVisible(hasVisibleCard);
-            section.setManaged(hasVisibleCard);
+            section.visible(hasVisibleCard);
+            section.managed(hasVisibleCard);
         }
 
-        this.emptyLabel.setVisible(visibleCount == 0);
-        this.emptyLabel.setManaged(visibleCount == 0);
+        this.emptyLabel.visible(visibleCount == 0);
+        this.emptyLabel.managed(visibleCount == 0);
         this.resultLabel.text(ShellI18nHelper.connectGuidResultCount(visibleCount));
         this.ensureSelectionVisible();
         this.updateSelection();

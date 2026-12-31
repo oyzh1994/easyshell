@@ -29,11 +29,11 @@ public final class LLMMcpUiUtil {
         if (label == null) {
             return;
         }
-        label.setText(text);
+        label.text(text);
         label.setTooltip(StringUtil.isBlank(tooltipText)
                 ? null : new Tooltip(tooltipText));
-        label.setManaged(true);
-        label.setVisible(true);
+        label.managed(true);
+        label.visible(true);
     }
 
     /**
@@ -45,9 +45,9 @@ public final class LLMMcpUiUtil {
         if (label == null) {
             return;
         }
-        label.setText("");
+        label.text("");
         label.setTooltip(null);
-        label.setManaged(false);
-        label.setVisible(false);
+        label.managed(false);
+        label.visible(false);
     }
 }

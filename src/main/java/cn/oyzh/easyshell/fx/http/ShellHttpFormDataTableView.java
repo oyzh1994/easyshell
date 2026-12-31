@@ -62,41 +62,41 @@ public class ShellHttpFormDataTableView extends FXTableView<ShellHttpKeyValue> {
         enabled.setPrefWidth(ShellHttpKeyValueTableView.ENABLED_WIDTH);
         enabled.setMinWidth(ShellHttpKeyValueTableView.ENABLED_WIDTH);
         enabled.setMaxWidth(ShellHttpKeyValueTableView.ENABLED_WIDTH);
-        enabled.setEditable(true);
-        enabled.setSortable(false);
+        enabled.editable(true);
+        enabled.sortable(false);
         enabled.setResizable(false);
-        enabled.setCellValueFactory(cell -> cell.getValue().enabledProperty());
-        enabled.setCellFactory(CheckBoxTableCell.forTableColumn(enabled));
+        enabled.cellValueFactory(cell -> cell.getValue().enabledProperty());
+        enabled.cellFactory(CheckBoxTableCell.forTableColumn(enabled));
 
         // 键列
         FXTableColumn<ShellHttpKeyValue, String> key = new FXTableColumn<>();
-        key.setText(I18nHelper.key());
+        key.text(I18nHelper.key());
         key.setPrefWidth(ShellHttpKeyValueTableView.KEY_WIDTH);
-        key.setEditable(true);
-        key.setSortable(false);
-        key.setCellValueFactory(cell -> cell.getValue().keyProperty());
-        key.setEditable(false);
-        key.setCellFactory(column -> new ShellHttpTextInputCell(
+        key.editable(true);
+        key.sortable(false);
+        key.cellValueFactory(cell -> cell.getValue().keyProperty());
+        key.editable(false);
+        key.cellFactory(column -> new ShellHttpTextInputCell(
                 ShellHttpKeyValue::getKey, ShellHttpKeyValue::setKey,
                 ShellI18nHelper.httpKeyPlaceholder()));
 
         // 值/文件列
         FXTableColumn<ShellHttpKeyValue, String> value = new FXTableColumn<>();
-        value.setText(I18nHelper.value());
+        value.text(I18nHelper.value());
         value.setPrefWidth(ShellHttpKeyValueTableView.VALUE_WIDTH);
-        value.setEditable(false);
-        value.setSortable(false);
-        value.setCellValueFactory(cell -> cell.getValue().valueProperty());
-        value.setCellFactory(column -> new ValueCell());
+        value.editable(false);
+        value.sortable(false);
+        value.cellValueFactory(cell -> cell.getValue().valueProperty());
+        value.cellFactory(column -> new ValueCell());
 
         // 描述列，仅用于说明，不参与请求
         FXTableColumn<ShellHttpKeyValue, String> description = new FXTableColumn<>();
-        description.setText(ShellI18nHelper.httpDescription());
+        description.text(ShellI18nHelper.httpDescription());
         description.setPrefWidth(ShellHttpKeyValueTableView.DESCRIPTION_WIDTH);
-        description.setEditable(false);
-        description.setSortable(false);
-        description.setCellValueFactory(cell -> cell.getValue().descriptionProperty());
-        description.setCellFactory(column -> new ShellHttpTextInputCell(
+        description.editable(false);
+        description.sortable(false);
+        description.cellValueFactory(cell -> cell.getValue().descriptionProperty());
+        description.cellFactory(column -> new ShellHttpTextInputCell(
                 ShellHttpKeyValue::getDescription, ShellHttpKeyValue::setDescription,
                 ShellI18nHelper.httpDescriptionPlaceholder()));
 
@@ -216,7 +216,7 @@ public class ShellHttpFormDataTableView extends FXTableView<ShellHttpKeyValue> {
             this.box.setSpacing(6);
             this.box.setAlignment(Pos.CENTER_LEFT);
             this.textField.setRealHeight(26);
-            this.textField.setPromptText(ShellI18nHelper.httpValuePlaceholder());
+            this.textField.promptText(ShellI18nHelper.httpValuePlaceholder());
             this.box.prefWidthProperty().bind(this.widthProperty().subtract(6));
             TableViewUtil.selectRowOnMouseClicked(this.textField);
             TableViewUtil.selectRowOnMouseClicked(this.fileField);
@@ -260,10 +260,10 @@ public class ShellHttpFormDataTableView extends FXTableView<ShellHttpKeyValue> {
             }
             this.updating = true;
             if (!this.textField.isFocused() && !Objects.equals(this.textField.getText(), this.row.getValue())) {
-                this.textField.setText(this.row.getValue());
+                this.textField.text(this.row.getValue());
             }
             if (!Objects.equals(this.fileField.getText(), this.row.isFile() ? this.row.getValue() : "")) {
-                this.fileField.setText(this.row.isFile() ? this.row.getValue() : "");
+                this.fileField.text(this.row.isFile() ? this.row.getValue() : "");
             }
             this.fileBox.setSelected(this.row.isFile());
             this.updating = false;
@@ -280,18 +280,18 @@ public class ShellHttpFormDataTableView extends FXTableView<ShellHttpKeyValue> {
             boolean file = this.row.isFile();
             this.updating = true;
             if (!this.textField.isFocused() && !Objects.equals(this.textField.getText(), this.row.getValue())) {
-                this.textField.setText(this.row.getValue());
+                this.textField.text(this.row.getValue());
             }
             String fileValue = file ? this.row.getValue() : "";
             if (!Objects.equals(this.fileField.getText(), fileValue)) {
-                this.fileField.setText(fileValue);
+                this.fileField.text(fileValue);
             }
             this.fileBox.setSelected(file);
             this.updating = false;
-            this.textField.setVisible(!file);
-            this.textField.setManaged(!file);
-            this.fileField.setVisible(file);
-            this.fileField.setManaged(file);
+            this.textField.visible(!file);
+            this.textField.managed(!file);
+            this.fileField.visible(file);
+            this.fileField.managed(file);
             if (this.getGraphic() != this.box) {
                 this.setGraphic(this.box);
             }

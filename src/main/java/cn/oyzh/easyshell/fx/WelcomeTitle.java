@@ -42,12 +42,12 @@ public class WelcomeTitle extends FXLabel {
         this.logo = new FXImageView(image);
         this.logo.setFitWidth(35);
         this.logo.setFitHeight(35);
-        this.logo.setCursor(Cursor.HAND);
+        this.logo.cursor(Cursor.HAND);
         this.logo.setPickOnBounds(true);
         this.addEventFilter(MouseEvent.MOUSE_CLICKED, this::clickEasterEgg);
-        this.setGraphic(this.logo);
+        this.graphic(this.logo);
         Project project = Project.load();
-        this.setText(project.getName() + "-v" + project.getVersion());
+        this.text(project.getName() + "-v" + project.getVersion());
         super.initNode();
     }
 

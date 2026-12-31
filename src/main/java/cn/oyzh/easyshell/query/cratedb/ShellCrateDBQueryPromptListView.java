@@ -27,7 +27,7 @@ public class ShellCrateDBQueryPromptListView extends ShellQueryPromptListView<Sh
             label = new SVGLabel(item.getContent(), new ViewSVGGlyph());
         }
         if (label != null) {
-            label.setTipText(item.getContent());
+            label.tipText(item.getContent());
         }
         return label;
     }
@@ -37,8 +37,8 @@ public class ShellCrateDBQueryPromptListView extends ShellQueryPromptListView<Sh
         FXLabel label = null;
         if ((item.isTableType() || item.isViewType()) && item.getExtContent() != null) {
             label = new FXLabel(item.getExtContent());
-            label.setTextFill(Color.valueOf("#D3D3D3"));
-            label.setTipText(item.getContent());
+            label.textFill(Color.valueOf("#D3D3D3"));
+            label.tipText(item.getContent());
         }
         return label;
     }

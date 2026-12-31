@@ -38,8 +38,8 @@ public class ShellHttpEnvironmentTab extends RichTab {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new HttpSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 
@@ -61,7 +61,7 @@ public class ShellHttpEnvironmentTab extends RichTab {
      */
     public void rename(String name) {
         this.text(name);
-        this.setTipText(name);
+        this.tipText(name);
     }
 
     /**

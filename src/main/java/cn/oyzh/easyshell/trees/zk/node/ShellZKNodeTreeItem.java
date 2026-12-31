@@ -327,7 +327,7 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
             items.add(add);
             // 持久节点
             if (!this.isPersistentNode()) {
-                add.setDisable(true);
+                add.disable(true);
             }
             FXMenuItem rename = MenuItemHelper.renameNode(this::rename);
             FXMenuItem cloneNode = MenuItemHelper.cloneNode(this::cloneNode);
@@ -335,14 +335,14 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
             items.add(cloneNode);
             // 根节点、子节点、持久节点
             if (this.isRootNode() || this.isParentNode() || !this.isPersistentNode()) {
-                rename.setDisable(true);
-                cloneNode.setDisable(true);
+                rename.disable(true);
+                cloneNode.disable(true);
             }
             FXMenuItem delete = MenuItemHelper.deleteNode(this::delete);
             items.add(delete);
             // 根节点
             if (this.isRootNode()) {
-                delete.setDisable(true);
+                delete.disable(true);
             }
             items.add(MenuItemHelper.separator());
             // 重载
@@ -354,7 +354,7 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
             items.add(exportData);
             // 持久节点 + 有读取权限
             if (!this.isPersistentNode() || !this.hasReadPerm()) {
-                exportData.setDisable(true);
+                exportData.disable(true);
             }
             items.add(MenuItemHelper.separator());
             // 数据历史
@@ -381,10 +381,10 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
             items.add(collapseAll);
             // 子节点
             if (this.isChildrenNode()) {
-                unload.setDisable(true);
-                loadAll.setDisable(true);
-                expandAll.setDisable(true);
-                collapseAll.setDisable(true);
+                unload.disable(true);
+                loadAll.disable(true);
+                expandAll.disable(true);
+                collapseAll.disable(true);
             }
         }
         return items;

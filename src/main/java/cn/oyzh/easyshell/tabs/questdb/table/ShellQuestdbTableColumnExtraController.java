@@ -73,9 +73,9 @@ public class ShellQuestdbTableColumnExtraController extends ShellDBTableColumnEx
         try {
             boolean symbol = this.column.isSymbol();
             boolean timestamp = "TIMESTAMP".equals(this.column.typeName());
-            this.indexed.setSelected(symbol && this.column.isIndexed());
-            this.designated.setSelected(timestamp && this.column.isDesignated());
-            this.upsertKey.setSelected(this.column.isUpsertKey());
+            this.indexed.selected(symbol && this.column.isIndexed());
+            this.designated.selected(timestamp && this.column.isDesignated());
+            this.upsertKey.selected(this.column.isUpsertKey());
             this.setBoxVisible(this.indexedBox, symbol);
             this.setBoxVisible(this.designatedBox, timestamp);
             this.setBoxVisible(this.upsertKeyBox, true);
@@ -88,8 +88,8 @@ public class ShellQuestdbTableColumnExtraController extends ShellDBTableColumnEx
      * 设置控件可见性
      */
     private void setBoxVisible(FXHBox box, boolean visible) {
-        box.setVisible(visible);
-        box.setManaged(visible);
+        box.visible(visible);
+        box.managed(visible);
     }
 
     @Override

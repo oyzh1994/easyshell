@@ -29,8 +29,8 @@ public class ShellClickhouseHomeTab extends RichTab {
         ClickhouseSVGGlyph graphic = (ClickhouseSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new ClickhouseSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

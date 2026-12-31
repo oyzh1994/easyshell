@@ -98,7 +98,7 @@ public abstract class ShellRecordColumn<T> extends FXTableColumn<T, Object> impl
     @Override
     public void refreshHeader() {
         Node graphic = this.buildHeader();
-        this.setGraphic(graphic);
+        this.graphic(graphic);
         // 列头首次进入场景（例如标签页被激活）时再同步一次高度，
         // 否则未激活标签页里的表格测不到内容高度，会保留切换前的高度
         graphic.sceneProperty().addListener((observable, oldValue, newValue) -> {
@@ -201,7 +201,7 @@ public abstract class ShellRecordColumn<T> extends FXTableColumn<T, Object> impl
         }
 
         // 右键菜单
-        box.setOnContextMenuRequested(e -> this.showContextMenu(this.getMenuItems(), e.getScreenX(), e.getScreenY()));
+        box.onContextMenuRequested(e -> this.showContextMenu(this.getMenuItems(), e.getScreenX(), e.getScreenY()));
         return box;
     }
 

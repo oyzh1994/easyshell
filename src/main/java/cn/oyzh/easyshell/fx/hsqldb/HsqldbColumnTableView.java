@@ -38,7 +38,7 @@ public class HsqldbColumnTableView extends FXTableView<HsqldbColumn> {
      */
     private FXTableColumn<HsqldbColumn, Object> column(String title, java.util.function.Function<HsqldbColumn, Object> getter) {
         FXTableColumn<HsqldbColumn, Object> column = new FXTableColumn<>(title);
-        column.setCellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
+        column.cellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
         return column;
     }
 }

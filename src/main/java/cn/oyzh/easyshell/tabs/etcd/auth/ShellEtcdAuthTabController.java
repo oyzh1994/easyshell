@@ -194,7 +194,7 @@ public class ShellEtcdAuthTabController extends RichTabController {
             this.deleteRoleGlyph.disable();
             this.grantPermGlyph.disable();
             this.revokePermGlyph.disable();
-            this.authSwitch.setDisable(true);
+            this.authSwitch.disable(true);
         }
         // 用户表菜单与工具栏回调
         this.userTable.setOnAdd(this::addUser);
@@ -331,9 +331,9 @@ public class ShellEtcdAuthTabController extends RichTabController {
         try {
             this.authSwitch.setSelectedText(ShellI18nHelper.etcdAuthStatus(ShellI18nHelper.etcdAuthStatusEnabled()));
             this.authSwitch.setUnselectedText(ShellI18nHelper.etcdAuthStatus(ShellI18nHelper.etcdAuthStatusDisabled()));
-            this.authSwitch.setTipText(enabled ? ShellI18nHelper.etcdDisableAuth() : ShellI18nHelper.etcdEnableAuth());
-            this.authSwitch.setSelected(enabled);
-            this.authSwitch.setDisable(this.isReadonly());
+            this.authSwitch.tipText(enabled ? ShellI18nHelper.etcdDisableAuth() : ShellI18nHelper.etcdEnableAuth());
+            this.authSwitch.selected(enabled);
+            this.authSwitch.disable(this.isReadonly());
         } finally {
             this.updatingAuthSwitch = false;
         }
@@ -408,7 +408,7 @@ public class ShellEtcdAuthTabController extends RichTabController {
         }
         this.updatingAuthSwitch = true;
         try {
-            this.authSwitch.setSelected(this.authEnabled);
+            this.authSwitch.selected(this.authEnabled);
         } finally {
             this.updatingAuthSwitch = false;
         }

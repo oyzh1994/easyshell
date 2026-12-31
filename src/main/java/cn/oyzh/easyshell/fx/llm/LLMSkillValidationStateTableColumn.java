@@ -22,8 +22,8 @@ public class LLMSkillValidationStateTableColumn extends FXTableColumn<LLMSkill, 
      * 构造LLMSkillValidationStateTableColumn实例
      */
     public LLMSkillValidationStateTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -39,12 +39,12 @@ public class LLMSkillValidationStateTableColumn extends FXTableColumn<LLMSkill, 
             this.getStyleClass().removeAll(
                     "llm-skill-valid", "llm-skill-invalid", "llm-skill-checking");
             if (empty || item == null) {
-                super.setText(null);
+                super.text(null);
                 super.setTooltip(null);
                 return;
             }
             LLMSkillValidationState state = item.getValidationState();
-            super.setText(displayText(state));
+            super.text(displayText(state));
             super.setTooltip(item.getValidationMessage() == null
                     ? null
                     : new javafx.scene.control.Tooltip(item.getValidationMessage()));

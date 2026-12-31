@@ -60,7 +60,7 @@ public final class ShellQuestdbConditionUtil {
         List<Node> nodes = new ArrayList<>();
         if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
-            node.setDisable(!condition.isRequireCondition());
+            node.disable(!condition.isRequireCondition());
             nodes.add(node);
         } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node first = ShellQuestdbNodeUtil.generateNode(column, false);

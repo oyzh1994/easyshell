@@ -26,7 +26,7 @@ public class ShellTermCursorStyleComboBox extends FXComboBox<String> {
         this.addItem("VERTICAL BAR");
 
         // 设置单元格工厂
-        this.setCellFactory(new Callback<>() {
+        this.cellFactory(new Callback<>() {
             @Override
             public ListCell<String> call(ListView<String> param) {
                 return new ListCell<>() {

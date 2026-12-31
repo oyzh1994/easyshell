@@ -75,7 +75,7 @@ public class ShellLLMUpdatePromptController extends StageController {
         this.prompt = this.getProp("prompt");
         ShellLLMPromptControllerUtil.prepareEditor(this.content);
         if (this.prompt != null) {
-            this.name.setText(this.prompt.getName());
+            this.name.text(this.prompt.getName());
             this.content.text(this.prompt.getContent());
         }
         this.stage.switchOnTab();

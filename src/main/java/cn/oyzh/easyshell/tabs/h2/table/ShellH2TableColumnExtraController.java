@@ -60,7 +60,7 @@ public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraCo
             this.check.clear();
             this.columnKind.clearSelection();
             this.generatedExpression.clear();
-            this.autoIncrement.setSelected(false);
+            this.autoIncrement.selected(false);
             this.setBoxVisible(this.columnKindBox, false);
             this.setBoxVisible(this.autoIncrementBox, false);
             this.setBoxVisible(this.defaultValueBox, false);
@@ -78,7 +78,7 @@ public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraCo
             this.updateKindLayout(generated);
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
+                this.autoIncrement.selected(false);
                 this.generatedExpression.text(StringUtil.blankToDefault(
                         this.column.getGeneratedExpression(), ""));
             } else {
@@ -91,10 +91,10 @@ public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraCo
                 }
                 boolean supportAutoIncrement = this.column.supportAutoIncrement();
                 if (supportAutoIncrement) {
-                    this.autoIncrement.setSelected(this.column.isAutoIncrement());
+                    this.autoIncrement.selected(this.column.isAutoIncrement());
                 } else {
                     this.column.setAutoIncrement(false);
-                    this.autoIncrement.setSelected(false);
+                    this.autoIncrement.selected(false);
                 }
                 this.generatedExpression.clear();
             }
@@ -134,8 +134,8 @@ public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraCo
      * @param visible 参数
      */
     private void setBoxVisible(FXHBox box, boolean visible) {
-        box.setVisible(visible);
-        box.setManaged(visible);
+        box.visible(visible);
+        box.managed(visible);
     }
 
     @Override
@@ -160,7 +160,7 @@ public class ShellH2TableColumnExtraController extends ShellDBTableColumnExtraCo
         try {
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
+                this.autoIncrement.selected(false);
             } else {
                 this.generatedExpression.clear();
             }

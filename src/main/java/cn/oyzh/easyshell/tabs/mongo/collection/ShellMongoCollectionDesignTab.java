@@ -31,8 +31,8 @@ public class ShellMongoCollectionDesignTab extends ShellMongoBaseTab {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TableSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

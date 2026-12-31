@@ -128,7 +128,7 @@ public final class ShellLLMSkillUiUtil {
      */
     public static void showSource(ClearableTextField field, File source, boolean keepCurrent) {
         if (source != null) {
-            field.setText(source.getAbsolutePath());
+            field.text(source.getAbsolutePath());
         } else if (!keepCurrent) {
             field.clear();
         }

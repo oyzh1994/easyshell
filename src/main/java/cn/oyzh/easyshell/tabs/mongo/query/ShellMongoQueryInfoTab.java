@@ -33,7 +33,7 @@ public class ShellMongoQueryInfoTab extends RichTab {
 
     @Override
     public void initNode() {
-        this.setClosable(false);
+        this.closable(false);
         super.initNode();
     }
 

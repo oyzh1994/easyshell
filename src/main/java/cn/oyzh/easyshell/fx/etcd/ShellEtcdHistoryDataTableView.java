@@ -92,7 +92,7 @@ public class ShellEtcdHistoryDataTableView extends FXTableView<ShellEtcdHistoryD
     @Override
     public void initNode() {
         super.initNode();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());
@@ -109,7 +109,7 @@ public class ShellEtcdHistoryDataTableView extends FXTableView<ShellEtcdHistoryD
         FXMenuItem refreshHistory = MenuItemHelper.refreshHistory(this::refreshData);
         items.add(refreshHistory);
         FXMenuItem restoreHistory = MenuItemHelper.restoreHistory(() -> this.restoreData(data));
-        restoreHistory.setDisable(data == null || data.isDeleted() || this.readonly());
+        restoreHistory.disable(data == null || data.isDeleted() || this.readonly());
         items.add(restoreHistory);
         return items;
     }

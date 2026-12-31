@@ -234,14 +234,14 @@ public class ShellDBDataRunFileController extends AbstractShellDBDataController 
         String scope = this.getProp("dbName");
         this.database.init(this.adapter, this.dbClient, scope);
         if (this.dbInfo != null && this.dbInfo.getShellConnect() != null) {
-            this.connect.setText(this.dbInfo.getShellConnect().getName());
+            this.connect.text(this.dbInfo.getShellConnect().getName());
         }
         // 文件过滤器按能力决定
         boolean script = StringUtil.equalsIgnoreCase(this.capabilities.runFileExtension(), "js");
         this.file.setFilter(script ? FXChooserHelper.jsExtensionFilter() : FXChooserHelper.sqlExtensionFilter());
         // 按钮文案按能力决定
-        this.runFileBtn.setText(this.getViewTitle());
-        this.runFileBtn.setTipText(this.getViewTitle());
+        this.runFileBtn.text(this.getViewTitle());
+        this.runFileBtn.tipText(this.getViewTitle());
         this.stage.hideOnEscape();
     }
 

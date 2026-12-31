@@ -65,11 +65,11 @@ public class ShellHttpCookieTableView extends FXTableView<ShellHttpCookie> {
                                                           java.util.function.Function<ShellHttpCookie,
                                                                   ReadOnlyStringWrapper> valueFactory) {
         FXTableColumn<ShellHttpCookie, String> column = new FXTableColumn<>();
-        column.setText(title);
+        column.text(title);
         column.setPrefWidth(width);
-        column.setSortable(false);
+        column.sortable(false);
         column.setResizable(true);
-        column.setCellValueFactory(cell -> valueFactory.apply(cell.getValue()));
+        column.cellValueFactory(cell -> valueFactory.apply(cell.getValue()));
         return column;
     }
 
@@ -85,12 +85,12 @@ public class ShellHttpCookieTableView extends FXTableView<ShellHttpCookie> {
                                                                   java.util.function.Function<ShellHttpCookie,
                                                                           ReadOnlyBooleanWrapper> valueFactory) {
         FXTableColumn<ShellHttpCookie, Boolean> column = new FXTableColumn<>();
-        column.setText(title);
+        column.text(title);
         column.setPrefWidth(width);
-        column.setSortable(false);
+        column.sortable(false);
         column.setResizable(true);
-        column.setCellValueFactory(cell -> valueFactory.apply(cell.getValue()));
-        column.setCellFactory(column1 -> new TableCell<>() {
+        column.cellValueFactory(cell -> valueFactory.apply(cell.getValue()));
+        column.cellFactory(column1 -> new TableCell<>() {
             private final CheckBox checkBox = new CheckBox();
 
             {

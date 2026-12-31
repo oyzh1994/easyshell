@@ -238,8 +238,8 @@ public class ShellDockerRunController extends StageController {
         this.exec = this.getProp("exec");
         this.image = this.getProp("image");
         String imgName = this.image.getImageName();
-        this.imageName.setText(imgName);
-        this.name.setText(imgName.replaceAll(":", "_").replaceAll("/", "_"));
+        this.imageName.text(imgName);
+        this.name.text(imgName.replaceAll(":", "_").replaceAll("/", "_"));
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

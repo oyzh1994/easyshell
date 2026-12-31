@@ -87,8 +87,8 @@ public class ShellAddDuckdbConnectController extends StageController {
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.DUCKDB);
         this.connectTimeOut.setValue(5);
-        this.env.setText(ShellDuckdbHelper.defaultEnvironment());
-        this.createIfMissing.setSelected(true);
+        this.env.text(ShellDuckdbHelper.defaultEnvironment());
+        this.createIfMissing.selected(true);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -169,7 +169,7 @@ public class ShellAddDuckdbConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = file == null ? "memory" : file.getFileName().toString();
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             String environmentText = ShellDuckdbHelper.setEnvironmentValue(
                     this.env.getText(), ShellDuckdbHelper.ENV_CREATE_IF_MISSING,

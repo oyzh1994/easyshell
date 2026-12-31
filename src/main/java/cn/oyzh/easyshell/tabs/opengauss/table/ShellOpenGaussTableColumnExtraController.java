@@ -236,7 +236,7 @@ public class ShellOpenGaussTableColumnExtraController extends ShellDBTableColumn
         // 自动递增
         if (this.column.supportAutoIncrement()) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setSelected(this.column.isAutoIncrement());
+            this.autoIncrement.selected(this.column.isAutoIncrement());
             String autoIncrementType = this.column.getAutoIncrementType();
             if (StringUtil.isNotBlank(autoIncrementType)
                     && ShellOpenGaussColumnUtil.isSerialType(autoIncrementType)) {
@@ -251,7 +251,7 @@ public class ShellOpenGaussTableColumnExtraController extends ShellDBTableColumn
         // 无符号
         if (this.column.supportUnsigned()) {
             this.unsignedBox.display();
-            this.unsigned.setSelected(this.column.isUnsigned());
+            this.unsigned.selected(this.column.isUnsigned());
         } else {
             this.unsignedBox.disappear();
         }
@@ -269,7 +269,7 @@ public class ShellOpenGaussTableColumnExtraController extends ShellDBTableColumn
         // 根据时间戳更新
         if (this.column.supportTimestamp()) {
             this.currentTimestampBox.display();
-            this.currentTimestamp.setSelected(this.column.isUpdateOnCurrentTimestamp());
+            this.currentTimestamp.selected(this.column.isUpdateOnCurrentTimestamp());
         } else {
             this.currentTimestampBox.disappear();
         }
@@ -281,7 +281,7 @@ public class ShellOpenGaussTableColumnExtraController extends ShellDBTableColumn
             this.columnKindBox.display();
             this.generatedExpression.text(StringUtil.blankToDefault(this.column.getGeneratedExpression(), ""));
             this.generatedStorage.setItem(List.of(OpenGaussColumn.STORAGE_STORED));
-            this.generatedStorage.setValue(StringUtil.blankToDefault(
+            this.generatedStorage.value(StringUtil.blankToDefault(
                     this.column.getGeneratedStorage(), OpenGaussColumn.STORAGE_STORED));
             this.updateKindLayout(this.column.isGenerated());
         } else {
@@ -314,11 +314,11 @@ public class ShellOpenGaussTableColumnExtraController extends ShellDBTableColumn
         try {
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.currentTimestamp.setSelected(false);
+                this.autoIncrement.selected(false);
+                this.currentTimestamp.selected(false);
             } else {
                 this.generatedExpression.clear();
-                this.generatedStorage.setValue(OpenGaussColumn.STORAGE_STORED);
+                this.generatedStorage.value(OpenGaussColumn.STORAGE_STORED);
             }
             this.updateKindLayout(generated);
         } finally {

@@ -162,7 +162,7 @@ public class ShellDataExportController extends StageController {
         String fileName = ShellI18nHelper.dataExportFileName(DateHelper.formatDate());
         this.exportFile = FXChooserHelper.save(fileName, fileName, filter, this.getWindow());
         if (this.exportFile != null) {
-            this.fileName.setText(this.exportFile.getPath());
+            this.fileName.text(this.exportFile.getPath());
         } else {
             this.fileName.clear();
         }

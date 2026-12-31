@@ -134,7 +134,7 @@ public class ShellMainController extends ParentStageController {
             this.root.setShowDivider0(true);
             double positions_0 = this.root.getPosition0(0.25);
             double positions_1 = this.chatDividerPosition();
-            this.root.setDividerPositions(positions_0, positions_1);
+            this.root.dividerPositions(positions_0, positions_1);
         }
     }
 
@@ -154,7 +154,7 @@ public class ShellMainController extends ParentStageController {
             this.root.recordPosition0();
             this.root.setShowDivider0(false);
             double positions_1 = this.chatDividerPosition();
-            this.root.setDividerPositions(0, positions_1);
+            this.root.dividerPositions(0, positions_1);
         }
     }
 
@@ -204,7 +204,7 @@ public class ShellMainController extends ParentStageController {
         double positions_1 = this.root.getPosition1(DEFAULT_CHAT_DIVIDER_POSITION);
         this.chat.display();
         this.root.setShowDivider1(true);
-        this.root.setDividerPositions(positions_0, positions_1);
+        this.root.dividerPositions(positions_0, positions_1);
         this.root.requestLayout();
         FXUtil.runWait(() -> this.root.layout());
     }
@@ -250,7 +250,7 @@ public class ShellMainController extends ParentStageController {
         this.chat.disappear();
         this.root.setShowDivider1(false);
         double positions_0 = this.connect.isVisible() ? this.root.getPosition0(0.25) : 0;
-        this.root.setDividerPositions(positions_0, 1);
+        this.root.dividerPositions(positions_0, 1);
         this.root.requestLayout();
         this.root.layout();
     }
@@ -277,14 +277,14 @@ public class ShellMainController extends ParentStageController {
         this.hideChat();
         // 全屏模式
         if (this.setting.isLayout2()) {
-            this.connect.setVisible(false);
-            this.connect.setManaged(false);
+            this.connect.visible(false);
+            this.connect.managed(false);
             this.root.setShowDivider0(false);
-            this.root.setDividerPositions(0, 1);
+            this.root.dividerPositions(0, 1);
         } else {
-            this.connect.setVisible(true);
-            this.connect.setManaged(true);
-            this.root.setDividerPositions(0.25, 1);
+            this.connect.visible(true);
+            this.connect.managed(true);
+            this.root.dividerPositions(0.25, 1);
         }
     }
 

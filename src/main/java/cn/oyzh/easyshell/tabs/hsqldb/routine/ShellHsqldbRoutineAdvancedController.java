@@ -32,7 +32,7 @@ public class ShellHsqldbRoutineAdvancedController implements ShellDBRoutineAdvan
         if (this.dataAccess.getItems().isEmpty()) {
             this.dataAccess.addItems(HsqldbRoutineAdvancedSupport.DATA_ACCESS_OPTIONS);
         }
-        this.deterministic.setSelected(routine instanceof HsqldbRoutine hsqldb && hsqldb.isDeterministic());
+        this.deterministic.selected(routine instanceof HsqldbRoutine hsqldb && hsqldb.isDeterministic());
         String access = routine instanceof HsqldbRoutine hsqldb ? hsqldb.getDataAccess() : null;
         if (access == null || access.isBlank()) {
             access = routine instanceof HsqldbRoutine hsqldb && hsqldb.isProcedure()

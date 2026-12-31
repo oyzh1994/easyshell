@@ -38,7 +38,7 @@ public class DerbyColumnTableView extends FXTableView<DerbyColumn> {
      */
     private FXTableColumn<DerbyColumn, Object> column(String title, java.util.function.Function<DerbyColumn, Object> getter) {
         FXTableColumn<DerbyColumn, Object> column = new FXTableColumn<>(title);
-        column.setCellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
+        column.cellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
         return column;
     }
 }

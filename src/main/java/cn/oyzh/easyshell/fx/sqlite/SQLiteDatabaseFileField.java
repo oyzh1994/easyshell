@@ -17,7 +17,7 @@ public class SQLiteDatabaseFileField extends ChooseTextField {
     @Override
     public void initNode() {
         super.initNode();
-        this.setEditable(true);
+        this.editable(true);
         this.setAction(this::selectDatabaseFile);
     }
 
@@ -27,8 +27,8 @@ public class SQLiteDatabaseFileField extends ChooseTextField {
     public void selectDatabaseFile() {
         File file = FXChooserHelper.choose(ShellI18nHelper.shellSqliteOpenFileTitle(), this.getWindow());
         if (file != null) {
-            this.setText(file.getAbsolutePath());
-            this.setTipText(file.getAbsolutePath());
+            this.text(file.getAbsolutePath());
+            this.tipText(file.getAbsolutePath());
         }
     }
 }

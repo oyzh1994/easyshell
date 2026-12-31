@@ -101,8 +101,8 @@ public class ShellEtcdQueryDataTabController extends RichTabController {
         // 选中格式
         this.format.selectObj(formatType);
         this.save.disable();
-        this.undo.setDisable(true);
-        this.redo.setDisable(true);
+        this.undo.disable(true);
+        this.redo.disable(true);
         if (readonly) {
             this.data.disable();
         }
@@ -112,8 +112,8 @@ public class ShellEtcdQueryDataTabController extends RichTabController {
                 this.save.enable();
             }
         });
-        this.data.undoableProperty().addListener((observable, oldValue, newValue) -> this.undo.setDisable(!newValue));
-        this.data.redoableProperty().addListener((observable, oldValue, newValue) -> this.redo.setDisable(!newValue));
+        this.data.undoableProperty().addListener((observable, oldValue, newValue) -> this.undo.disable(!newValue));
+        this.data.redoableProperty().addListener((observable, oldValue, newValue) -> this.redo.disable(!newValue));
         this.data.highlightProperty().bind(this.filter.textProperty());
         this.data.highlightRegexProperty().bind(this.filter.regexPropery());
         this.data.highlightMacthCaseProperty().bind(this.filter.matchCasePropery());

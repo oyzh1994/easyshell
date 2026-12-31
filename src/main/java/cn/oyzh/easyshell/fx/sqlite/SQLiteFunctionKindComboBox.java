@@ -22,7 +22,7 @@ public class SQLiteFunctionKindComboBox extends FXComboBox<String> {
 
     @Override
     public void initNode() {
-        this.setConverter(new StringConverter<>() {
+        this.converter(new StringConverter<>() {
             @Override
             public String toString(String value) {
                 if (value == null) {

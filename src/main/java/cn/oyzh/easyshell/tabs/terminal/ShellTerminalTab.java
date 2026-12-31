@@ -39,7 +39,7 @@ public class ShellTerminalTab extends ShellConnectTab {
         TerminalSVGGlyph glyph = (TerminalSVGGlyph) this.getGraphic();
         if (glyph == null) {
             glyph = new TerminalSVGGlyph();
-            glyph.setCursor(Cursor.DEFAULT);
+            glyph.cursor(Cursor.DEFAULT);
             this.graphic(glyph);
         }
     }

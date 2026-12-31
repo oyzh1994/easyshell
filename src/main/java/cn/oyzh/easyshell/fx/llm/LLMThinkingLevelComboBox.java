@@ -18,7 +18,7 @@ public class LLMThinkingLevelComboBox extends FXComboBox<LLMThinkingLevel> {
      */
     public LLMThinkingLevelComboBox() {
         this.getItems().setAll(LLMThinkingLevel.values());
-        this.setCellFactory(list -> new LLMThinkingLevelCell());
+        this.cellFactory(list -> new LLMThinkingLevelCell());
         this.setButtonCell(new LLMThinkingLevelCell());
         this.getSelectionModel().select(LLMThinkingLevel.MEDIUM);
     }

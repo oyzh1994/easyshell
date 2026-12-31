@@ -354,9 +354,9 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         // 初始化
         ShellConnect connect = this.shellConnect();
         // 初始化
-        this.showFile.setSelected(connect.isShowFile());
-        this.serverMonitor.setSelected(connect.isServerMonitor());
-        this.followTerminalDir.setSelected(connect.isFollowTerminalDir());
+        this.showFile.selected(connect.isShowFile());
+        this.serverMonitor.selected(connect.isServerMonitor());
+        this.followTerminalDir.selected(connect.isFollowTerminalDir());
         // 显示隐藏文件
         this.showHiddenFile(this.shellConnect().isShowHiddenFile());
 //        // 异步加载背景
@@ -423,9 +423,9 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
             }
         });
         // 绑定提示快捷键
-        this.filterFile.setTipKeyCombination(KeyboardUtil.search_keyCombination);
-        this.deleteFile.setTipKeyCombination(KeyboardUtil.delete_keyCombination);
-        this.refreshFile.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
+        this.filterFile.tipKeyCombination(KeyboardUtil.search_keyCombination);
+        this.deleteFile.tipKeyCombination(KeyboardUtil.delete_keyCombination);
+        this.refreshFile.tipKeyCombination(KeyboardUtil.refresh_keyCombination);
         // 图标处理
         this.fileName.setCellFactory(col -> new IconTableCell<>(ShellFileUtil::getIcon));
         //        // 创建拉伸处理器
@@ -620,11 +620,11 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         if (!showHidden) {
             this.hiddenPane.hidden();
             this.fileTable.setShowHiddenFile(false);
-            this.hiddenPane.setTipText(I18nHelper.showHiddenFiles());
+            this.hiddenPane.tipText(I18nHelper.showHiddenFiles());
         } else {
             this.hiddenPane.show();
             this.fileTable.setShowHiddenFile(true);
-            this.hiddenPane.setTipText(I18nHelper.doNotShowHiddenFiles());
+            this.hiddenPane.tipText(I18nHelper.doNotShowHiddenFiles());
         }
         // 设置
         this.shellConnect().setShowHiddenFile(showHidden);
@@ -643,7 +643,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         if (!this.splitPane.isShowDivider()) {
             this.splitPane.setShowDivider(true);
             double positions_0 = this.splitPane.getPosition0(0.25);
-            this.splitPane.setDividerPositions(positions_0, 1 - positions_0);
+            this.splitPane.dividerPositions(positions_0, 1 - positions_0);
         }
     }
 
@@ -658,7 +658,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
         if (this.splitPane.isShowDivider()) {
             this.splitPane.recordPosition0();
             this.splitPane.setShowDivider(false);
-            this.splitPane.setDividerPositions(0, 1);
+            this.splitPane.dividerPositions(0, 1);
         }
     }
 

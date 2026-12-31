@@ -33,8 +33,8 @@ public class ShellDataExportColumnListView extends FXListView<FXCheckBox> {
             DBColumn column = columns.get(i);
             int index = i;
             FXCheckBox checkBox = new FXCheckBox();
-            checkBox.setSelected(selected.get(index));
-            checkBox.setText(column.getName());
+            checkBox.selected(selected.get(index));
+            checkBox.text(column.getName());
             checkBox.selectedChanged((observable, oldValue, newValue) -> selected.set(index, newValue));
             ListViewUtil.selectRowOnMouseClicked(checkBox);
             this.addItem(checkBox);

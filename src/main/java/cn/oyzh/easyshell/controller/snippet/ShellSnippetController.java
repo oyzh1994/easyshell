@@ -243,7 +243,7 @@ public class ShellSnippetController extends StageController {
             this.content.clear();
             //this.stage.restoreTitle();
         } else {
-            this.content.setText(snippet.getContent());
+            this.content.text(snippet.getContent());
             //this.stage.appendTitle("-" + snippet.getName());
         }
     }

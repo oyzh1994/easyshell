@@ -83,7 +83,7 @@ public class ShellEtcdUserPasswordController extends StageController {
     public void onWindowShown(WindowEvent event) {
         this.client = this.getProp("client");
         this.userName = this.getProp("user");
-        this.user.setText(this.userName);
+        this.user.text(this.userName);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
         super.onWindowShown(event);

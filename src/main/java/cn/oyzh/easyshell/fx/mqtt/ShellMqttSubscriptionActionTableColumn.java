@@ -51,8 +51,8 @@ public class ShellMqttSubscriptionActionTableColumn extends FXTableColumn<ShellM
      * 构造订阅操作列
      */
     public ShellMqttSubscriptionActionTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(column -> new ActionCell());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(column -> new ActionCell());
     }
 
     /**
@@ -79,13 +79,13 @@ public class ShellMqttSubscriptionActionTableColumn extends FXTableColumn<ShellM
          * 构造操作单元格
          */
         private ActionCell() {
-            this.content.setSpacing(6);
+            this.content.spacing(6);
             this.content.addClass("mqtt-topic-actions");
             this.content.setMinWidth(Region.USE_PREF_SIZE);
 
             this.initButton(this.viewButton);
-            this.viewButton.setText(ShellI18nHelper.mqttView());
-            this.viewButton.setOnAction(event -> {
+            this.viewButton.text(ShellI18nHelper.mqttView());
+            this.viewButton.onAction(event -> {
                 ShellMqttSubscription item = this.getTableItem();
                 if (item != null && ShellMqttSubscriptionActionTableColumn.this.viewAction != null) {
                     ShellMqttSubscriptionActionTableColumn.this.viewAction.accept(item);
@@ -93,8 +93,8 @@ public class ShellMqttSubscriptionActionTableColumn extends FXTableColumn<ShellM
             });
 
             this.initButton(this.publishButton);
-            this.publishButton.setText(ShellI18nHelper.mqttTabPublish());
-            this.publishButton.setOnAction(event -> {
+            this.publishButton.text(ShellI18nHelper.mqttTabPublish());
+            this.publishButton.onAction(event -> {
                 ShellMqttSubscription item = this.getTableItem();
                 if (item != null && ShellMqttSubscriptionActionTableColumn.this.publishAction != null) {
                     ShellMqttSubscriptionActionTableColumn.this.publishAction.accept(item);
@@ -114,18 +114,18 @@ public class ShellMqttSubscriptionActionTableColumn extends FXTableColumn<ShellM
             button.addClass("mqtt-row-button");
             button.setMinWidth(Region.USE_PREF_SIZE);
             button.setMaxWidth(Region.USE_PREF_SIZE);
-            button.setFocusTraversable(false);
+            button.focusTraversable(false);
         }
 
         @Override
         protected void updateItem(ShellMqttSubscription item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
-            super.setGraphic(this.content);
+            super.graphic(this.content);
             this.initLineHeight();
         }
     }

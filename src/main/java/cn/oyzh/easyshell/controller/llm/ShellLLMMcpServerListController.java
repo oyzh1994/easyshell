@@ -171,7 +171,7 @@ public class ShellLLMMcpServerListController extends StageController {
             return;
         }
         this.testing = true;
-        this.testGlyph.setDisable(true);
+        this.testGlyph.disable(true);
         this.testGlyph.startWaiting();
         server.setChecking(true);
         server.setConnectionState(LLMMcpConnectionState.CHECKING);
@@ -203,7 +203,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     this.testing = false;
                     server.setChecking(false);
                     this.testGlyph.stopWaiting();
-                    this.testGlyph.setDisable(false);
+                    this.testGlyph.disable(false);
                     this.serverTableView.refreshRow(server);
                 });
             }
@@ -225,7 +225,7 @@ public class ShellLLMMcpServerListController extends StageController {
             return;
         }
         this.refreshing = true;
-        this.refreshGlyph.setDisable(true);
+        this.refreshGlyph.disable(true);
         this.refreshGlyph.startWaiting();
         this.enabledColumn.setAllDisabled(true);
         for (LLMMcpServer server : this.allItems) {
@@ -293,7 +293,7 @@ public class ShellLLMMcpServerListController extends StageController {
                 }
                 this.enabledColumn.setAllDisabled(false);
                 this.refreshGlyph.stopWaiting();
-                this.refreshGlyph.setDisable(false);
+                this.refreshGlyph.disable(false);
             });
         }
     }

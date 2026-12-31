@@ -34,8 +34,8 @@ public class ShellCrateDBTab extends ShellConnectTab implements LLMTabCapability
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = ShellOsTypeComboBox.getGlyph(this.shellConnect().getOsType());
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

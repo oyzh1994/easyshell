@@ -127,7 +127,7 @@ public class ShellLLMUpdateMcpServerController extends StageController {
             return;
         }
         this.testing = true;
-        this.testGlyph.setDisable(true);
+        this.testGlyph.disable(true);
         this.testGlyph.startWaiting();
         LLMMcpUiUtil.showStatus(this.testResult,
                 ShellI18nHelper.shellLlmMcpTesting(),
@@ -147,7 +147,7 @@ public class ShellLLMUpdateMcpServerController extends StageController {
                 FXUtil.runLater(() -> {
                     this.testing = false;
                     this.testGlyph.stopWaiting();
-                    this.testGlyph.setDisable(false);
+                    this.testGlyph.disable(false);
                 });
             }
         });
@@ -210,15 +210,15 @@ public class ShellLLMUpdateMcpServerController extends StageController {
         super.onWindowShown(event);
         this.server = this.getProp("server");
         this.transport.getItems().setAll(LLMMcpTransport.values());
-        this.name.setText(this.server.getName());
+        this.name.text(this.server.getName());
         this.transport.getSelectionModel().select(this.server.getTransport());
-        this.command.setText(this.server.getCommandText());
-        this.workingDirectory.setText(this.server.getWorkingDirectory());
-        this.environment.setText(this.server.getEnvironmentText());
-        this.url.setText(this.server.getUrl());
-        this.headers.setText(this.server.getHeadersText());
-        this.toolNames.setText(this.server.getToolNamesText());
-        this.timeout.setText(String.valueOf(this.server.getTimeoutSeconds()));
+        this.command.text(this.server.getCommandText());
+        this.workingDirectory.text(this.server.getWorkingDirectory());
+        this.environment.text(this.server.getEnvironmentText());
+        this.url.text(this.server.getUrl());
+        this.headers.text(this.server.getHeadersText());
+        this.toolNames.text(this.server.getToolNamesText());
+        this.timeout.text(String.valueOf(this.server.getTimeoutSeconds()));
         this.updateTransportFields();
         LLMMcpUiUtil.clearStatus(this.testResult);
         this.stage.switchOnTab();
@@ -236,10 +236,10 @@ public class ShellLLMUpdateMcpServerController extends StageController {
      */
     private void updateTransportFields() {
         boolean stdio = this.transport.getSelectedItem() == LLMMcpTransport.STDIO;
-        this.stdioBox.setVisible(stdio);
-        this.stdioBox.setManaged(stdio);
-        this.remoteBox.setVisible(!stdio);
-        this.remoteBox.setManaged(!stdio);
+        this.stdioBox.visible(stdio);
+        this.stdioBox.managed(stdio);
+        this.remoteBox.visible(!stdio);
+        this.remoteBox.managed(!stdio);
     }
 
     @Override

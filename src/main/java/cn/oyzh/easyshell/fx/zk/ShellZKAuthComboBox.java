@@ -38,7 +38,7 @@ public class ShellZKAuthComboBox extends FXComboBox<ShellZKAuth> {
 
     @Override
     public void initNode() {
-        this.setConverter(new SimpleStringConverter<>() {
+        this.converter(new SimpleStringConverter<>() {
             @Override
             public String toString(ShellZKAuth auth) {
                 String text = "";

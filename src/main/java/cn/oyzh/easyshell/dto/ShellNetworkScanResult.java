@@ -549,12 +549,12 @@ public class ShellNetworkScanResult {
         if (success) {
             SubmitSVGGlyph glyph = new SubmitSVGGlyph();
             glyph.setColor(Color.GREEN);
-            glyph.setCursor(Cursor.DEFAULT);
+            glyph.cursor(Cursor.DEFAULT);
             return glyph;
         }
         CancelSVGGlyph glyph = new CancelSVGGlyph();
         glyph.setColor(Color.RED);
-        glyph.setCursor(Cursor.DEFAULT);
+        glyph.cursor(Cursor.DEFAULT);
         return glyph;
     }
 }

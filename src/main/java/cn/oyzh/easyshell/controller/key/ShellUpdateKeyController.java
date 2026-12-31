@@ -127,12 +127,12 @@ public class ShellUpdateKeyController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.key = this.getProp("key");
-        this.name.setText(this.key.getName());
-        this.keyType.setText(this.key.getType());
-        this.publicKey.setText(this.key.getPublicKey());
-        this.keyPassword.setText(this.key.getPassword());
-        this.keyLength.setText(this.key.getLength() + "");
-        this.privateKey.setText(this.key.getPrivateKey());
+        this.name.text(this.key.getName());
+        this.keyType.text(this.key.getType());
+        this.publicKey.text(this.key.getPublicKey());
+        this.keyPassword.text(this.key.getPassword());
+        this.keyLength.text(this.key.getLength() + "");
+        this.privateKey.text(this.key.getPrivateKey());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

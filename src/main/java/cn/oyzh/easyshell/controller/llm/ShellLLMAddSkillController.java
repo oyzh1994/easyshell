@@ -72,7 +72,7 @@ public class ShellLLMAddSkillController extends StageController {
         this.source = source;
         ShellLLMSkillUiUtil.showSource(this.sourcePath, source, false);
         if (source != null && this.name.getTextTrim().isEmpty()) {
-            this.name.setText(ShellLLMSkillUiUtil.suggestedName(source));
+            this.name.text(ShellLLMSkillUiUtil.suggestedName(source));
         }
     }
 

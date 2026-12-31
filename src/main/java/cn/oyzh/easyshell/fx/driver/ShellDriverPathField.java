@@ -28,7 +28,7 @@ public class ShellDriverPathField extends ChooseTextField {
     @Override
     public void initNode() {
         super.initNode();
-        this.setEditable(true);
+        this.editable(true);
         this.setAction(this::choose);
     }
 
@@ -52,7 +52,7 @@ public class ShellDriverPathField extends ChooseTextField {
                 .setFilters(List.of(new FileExtensionFilter("JAR", "*.jar")));
         File file = FXChooserHelper.showSingle(option, this.getWindow());
         if (file != null) {
-            this.setText(file.getAbsolutePath());
+            this.text(file.getAbsolutePath());
         }
     }
 }

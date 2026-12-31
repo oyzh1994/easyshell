@@ -909,7 +909,7 @@ public final class ShellBackgroundManager {
         }
         this.terminalPanels.add(terminalPanel);
         // 旧版终端背景图功能已废弃并注释，统一使用主窗口背景图
-        terminalPanel.setBackground(null);
+        terminalPanel.background(null);
         // 背景透明度由终端面板的默认底色控制，画布本身保持不透明，避免文字发灰
         terminalCanvas.setOpacity(1);
         terminalPanel.setBackgroundOpacity(TERMINAL_BACKGROUND_OPACITY);

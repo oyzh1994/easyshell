@@ -226,7 +226,7 @@ public class ShellUpdateIrisConnectController extends StageController {
             return;
         }
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String env = this.env.getTextTrim();
@@ -270,7 +270,7 @@ public class ShellUpdateIrisConnectController extends StageController {
         this.hostIp.addTextChangeListener((observableValue, s, t1) -> {
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     JulLog.error("IRIS operation failed", ex);
@@ -285,19 +285,19 @@ public class ShellUpdateIrisConnectController extends StageController {
         this.driverPane.setType("IRIS");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("IRIS", this.shellConnect);
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
-        this.database.setText(this.shellConnect.getDatabase());
+        this.database.text(this.shellConnect.getDatabase());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         if (this.shellConnect.getEnvironment() != null) {
-            this.env.setText(this.shellConnect.getEnvironment());
+            this.env.text(this.shellConnect.getEnvironment());
         }
-        this.sslMode.setSelected(this.shellConnect.isSSLMode());
+        this.sslMode.selected(this.shellConnect.isSSLMode());
         this.jumpPane.setConnect(this.shellConnect);
         this.jumpPane.setDeleteFromStore(true);
         this.jumpPane.setItems(this.shellConnect.getJumpConfigs());
@@ -314,6 +314,6 @@ public class ShellUpdateIrisConnectController extends StageController {
     @Override
     public void onStageInitialize(StageAdapter stage) {
         super.onStageInitialize(stage);
-        this.env.setText(ShellIrisHelper.defaultEnvironment());
+        this.env.text(ShellIrisHelper.defaultEnvironment());
     }
 }

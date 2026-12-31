@@ -25,7 +25,7 @@ public class ShellBackgroundPathField extends ChooseTextField {
     @Override
     public void initNode() {
         super.initNode();
-        this.setEditable(true);
+        this.editable(true);
         this.setAction(this::choose);
     }
 
@@ -51,6 +51,6 @@ public class ShellBackgroundPathField extends ChooseTextField {
             MessageBox.warn(ShellI18nHelper.backgroundImageInvalid(), this.getWindow());
             return;
         }
-        this.setText(file.getAbsolutePath());
+        this.text(file.getAbsolutePath());
     }
 }

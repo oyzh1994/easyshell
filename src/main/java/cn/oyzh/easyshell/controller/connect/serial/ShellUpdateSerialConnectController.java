@@ -217,7 +217,7 @@ public class ShellUpdateSerialConnectController extends StageController {
         String portName = this.portName.getTextTrim();
         // 名称未填，则直接以portName为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(portName);
+            this.name.text(portName);
         }
         try {
             int baudRate = this.baudRate.getBaudRate();
@@ -286,21 +286,21 @@ public class ShellUpdateSerialConnectController extends StageController {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
         this.loginScriptPane.setItems(ShellLoginScriptOptions.getScripts(this.shellConnect));
-        this.name.setText(this.shellConnect.getName());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
-        this.charset.setValue(this.shellConnect.getCharset());
+        this.charset.value(this.shellConnect.getCharset());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         // 退格
         this.backspaceType.selectType(this.shellConnect.getBackspaceType());
         // alt修饰
-        this.altSendsEscape.setSelected(this.shellConnect.isAltSendsEscape());
+        this.altSendsEscape.selected(this.shellConnect.isAltSendsEscape());
 //        // 背景配置
 //        this.backgroundImage.setText(this.shellConnect.getBackgroundImage());
 //        this.enableBackground.setSelected(this.shellConnect.isEnableBackground());
         // 串口处理
-        this.portName.setText(this.shellConnect.getSerialPortName());
-        this.baudRate.setText(this.shellConnect.getSerialBaudRate() + "");
+        this.portName.text(this.shellConnect.getSerialPortName());
+        this.baudRate.text(this.shellConnect.getSerialBaudRate() + "");
         this.parityBits.init(this.shellConnect.getSerialParityBits());
         this.flowControl.init(this.shellConnect.getSerialFlowControl());
         this.numStopBits.init(this.shellConnect.getSerialNumStopBits());

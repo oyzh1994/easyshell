@@ -202,7 +202,7 @@ public class ShellIpmiBatchToolTabController extends SubStageController {
             return;
         }
         int count = this.targetField == null ? 0 : this.targetField.getSelectedItems().size();
-        this.targetCountLabel.setText(ShellI18nHelper.ipmiBatchSelected(count));
+        this.targetCountLabel.text(ShellI18nHelper.ipmiBatchSelected(count));
     }
 
     @Override
@@ -211,7 +211,7 @@ public class ShellIpmiBatchToolTabController extends SubStageController {
         this.closed = false;
         // 上次执行中关闭窗口时可能跳过了按钮恢复，重新显示时兜底复原
         if (this.runButton != null && !this.running) {
-            this.runButton.setDisable(false);
+            this.runButton.disable(false);
         }
         this.initControls();
         this.loadTargets();
@@ -262,13 +262,13 @@ public class ShellIpmiBatchToolTabController extends SubStageController {
         }
         this.running = true;
         if (this.runButton != null) {
-            this.runButton.setDisable(true);
+            this.runButton.disable(true);
         }
         if (this.resultArea != null) {
             this.resultArea.clear();
         }
         if (this.summaryLabel != null) {
-            this.summaryLabel.setText(ShellI18nHelper.ipmiBatchRunning());
+            this.summaryLabel.text(ShellI18nHelper.ipmiBatchRunning());
         }
         List<ShellConnect> batchTargets = new ArrayList<>(selected);
         StageManager.showMask(this.getWindow(), () -> {
@@ -297,7 +297,7 @@ public class ShellIpmiBatchToolTabController extends SubStageController {
                         return;
                     }
                     if (this.summaryLabel != null) {
-                        this.summaryLabel.setText(summary);
+                        this.summaryLabel.text(summary);
                     }
                     if (failed > 0) {
                         MessageBox.warn(summary, this.getWindow());
@@ -318,7 +318,7 @@ public class ShellIpmiBatchToolTabController extends SubStageController {
                 this.running = false;
                 FXUtil.runWait(() -> {
                     if (!this.closed && this.runButton != null) {
-                        this.runButton.setDisable(false);
+                        this.runButton.disable(false);
                     }
                 });
             }

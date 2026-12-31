@@ -170,9 +170,9 @@ public class ShellHttpTabPane extends RichTabPane {
     public void closeHomeTab() {
         ShellHttpHomeTab tab = this.getHomeTab();
         if (tab != null) {
-            tab.setClosable(true);
+            tab.closable(true);
             tab.closeTab();
-            tab.setClosable(false);
+            tab.closable(false);
         }
     }
 

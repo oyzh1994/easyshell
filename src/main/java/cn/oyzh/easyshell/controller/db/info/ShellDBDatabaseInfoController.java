@@ -214,60 +214,60 @@ public class ShellDBDatabaseInfoController extends StageController {
             this.stage.close();
             return;
         }
-        this.name.setText(data.getName());
+        this.name.text(data.getName());
         if (data.hasCharset()) {
             this.charsetBox.display();
-            this.charset.setText(data.getCharset());
+            this.charset.text(data.getCharset());
         }
         if (data.hasCollation()) {
             this.collationBox.display();
-            this.collation.setText(data.getCollation());
+            this.collation.text(data.getCollation());
         }
         if (data.hasOwner()) {
             this.ownerBox.display();
-            this.owner.setText(data.getOwner());
+            this.owner.text(data.getOwner());
         }
         if (data.hasEncoding()) {
             this.encodingBox.display();
-            this.encoding.setText(data.getEncoding());
+            this.encoding.text(data.getEncoding());
         }
         if (data.hasVersion()) {
             this.versionBox.display();
-            this.version.setText(data.getVersion());
+            this.version.text(data.getVersion());
         }
         if (data.hasFilePath()) {
             this.filePathBox.display();
-            this.filePath.setText(data.getFilePath());
+            this.filePath.text(data.getFilePath());
         }
         if (data.hasSize()) {
             this.sizeBox.display();
-            this.size.setText(data.getSize());
+            this.size.text(data.getSize());
         }
         if (data.hasUser()) {
             this.userBox.display();
-            this.user.setText(data.getUser());
+            this.user.text(data.getUser());
         }
         if (data.hasSchema()) {
             this.schemaBox.display();
-            this.schema.setText(data.getSchema());
+            this.schema.text(data.getSchema());
         }
         if (data.hasProduct()) {
             this.productBox.display();
-            this.product.setText(data.getProduct());
+            this.product.text(data.getProduct());
         }
         if (data.hasDetails()) {
             this.detailsBox.display();
-            this.details.setText(data.getDetails());
+            this.details.text(data.getDetails());
         }
         if (data.hasComment()) {
             this.commentBox.display();
-            this.comment.setText(data.getComment());
+            this.comment.text(data.getComment());
         }
         boolean hasDDL = data.hasCreateDefinition();
-        this.ddlTab.setDisable(!hasDDL);
+        this.ddlTab.disable(!hasDDL);
         if (hasDDL) {
             this.createDefinition.setDialect(data.getDialect());
-            this.createDefinition.setText(data.getCreateDefinition());
+            this.createDefinition.text(data.getCreateDefinition());
         }
     }
 

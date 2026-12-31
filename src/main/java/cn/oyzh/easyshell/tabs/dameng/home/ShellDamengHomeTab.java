@@ -29,8 +29,8 @@ public class ShellDamengHomeTab extends RichTab {
         DamengSVGGlyph graphic = (DamengSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new DamengSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

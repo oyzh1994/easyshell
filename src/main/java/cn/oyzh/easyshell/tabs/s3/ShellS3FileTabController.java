@@ -190,9 +190,9 @@ public class ShellS3FileTabController extends SubTabController {
             this.fileInfo.text(this.fileTable.fileInfo());
         });
         // 绑定提示快捷键
-        this.filterFile.setTipKeyCombination(KeyboardUtil.search_keyCombination);
-        this.deleteFile.setTipKeyCombination(KeyboardUtil.delete_keyCombination);
-        this.refreshFile.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
+        this.filterFile.tipKeyCombination(KeyboardUtil.search_keyCombination);
+        this.deleteFile.tipKeyCombination(KeyboardUtil.delete_keyCombination);
+        this.refreshFile.tipKeyCombination(KeyboardUtil.refresh_keyCombination);
         // 图标处理
         this.fileName.setCellFactory(col -> new IconTableCell<>(ShellFileUtil::getIcon));
         super.bindListeners();
@@ -202,10 +202,10 @@ public class ShellS3FileTabController extends SubTabController {
      * 初始化文件操作
      */
     private void initFileAction() {
-        this.touchFile.setDisable(!this.fileTable.isSupportTouchAction());
+        this.touchFile.disable(!this.fileTable.isSupportTouchAction());
 //        this.uploadDir.setDisable(!this.fileTable.isSupportUploadAction());
-        this.uploadFile.setDisable(!this.fileTable.isSupportUploadAction());
-        this.deleteFile.setDisable(!this.fileTable.isSupportDeleteAction());
+        this.uploadFile.disable(!this.fileTable.isSupportUploadAction());
+        this.deleteFile.disable(!this.fileTable.isSupportDeleteAction());
     }
 
     /**

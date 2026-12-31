@@ -126,7 +126,7 @@ public class ShellRedisStringKeyController extends ShellRedisKeyController<Shell
         // 刷新二进制处理
         this.flushBinary();
         // 按钮状态处理
-        this.saveNodeData.setDisable(!this.treeItem.isDataUnsaved());
+        this.saveNodeData.disable(!this.treeItem.isDataUnsaved());
         //            // 如果是raw格式，则选择binary
         //            if (this.treeItem.isRawEncoding()) {
         //                this.format.selectBinary();
@@ -327,13 +327,13 @@ public class ShellRedisStringKeyController extends ShellRedisKeyController<Shell
             if (this.dataUndo == null) {
                 return;
             }
-            this.dataUndo.setDisable(!t1);
+            this.dataUndo.disable(!t1);
         });
         this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> {
             if (this.dataRedo == null) {
                 return;
             }
-            this.dataRedo.setDisable(!t1);
+            this.dataRedo.disable(!t1);
         });
         // 内容高亮
         //        this.filter.addTextChangeListener((observable, oldValue, newValue) -> {

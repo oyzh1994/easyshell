@@ -95,7 +95,7 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
     @Override
     public void initNode() {
         super.initNode();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());
@@ -115,7 +115,7 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
         items.add(refreshHistory);
 
         FXMenuItem deleteHistory = MenuItemHelper.deleteHistory(() -> this.deleteData(data));
-        deleteHistory.setDisable(data == null);
+        deleteHistory.disable(data == null);
         items.add(deleteHistory);
         //
         //        FXMenuItem viewHistory = MenuItemHelper.view1History( () -> this.viewData(data));
@@ -123,7 +123,7 @@ public class ShellZKHistoryDataTableView extends FXTableView<ShellZKHistoryData>
         //        items.add(viewHistory);
 
         FXMenuItem restoreHistory = MenuItemHelper.restoreHistory(() -> this.restoreData(data));
-        restoreHistory.setDisable(data == null);
+        restoreHistory.disable(data == null);
         items.add(restoreHistory);
 
         return items;

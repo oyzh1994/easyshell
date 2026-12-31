@@ -40,7 +40,7 @@ public class ShellDBTriggerControlHelper {
      */
     public static ClearableTextField nameControl(DBTrigger trigger) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.promptText(I18nHelper.pleaseInputName());
         if (StringUtil.isEmpty(trigger.getName())) {
             trigger.setName(DBUtil.genTriggerName());
         }
@@ -48,7 +48,7 @@ public class ShellDBTriggerControlHelper {
             trigger.setName(newValue);
             notifyDefinitionChanged(trigger);
         });
-        textField.setText(trigger.getName());
+        textField.text(trigger.getName());
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -87,7 +87,7 @@ public class ShellDBTriggerControlHelper {
      */
     public static FXCheckBox enabledControl(ShellDBTrigger trigger) {
         FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(trigger.isEnabled());
+        checkBox.selected(trigger.isEnabled());
         checkBox.selectedChanged((observable, oldValue, newValue) -> {
             trigger.setEnabled(newValue);
             trigger.setChangedFlag("enabled", trigger.isEnabledChanged());
@@ -106,9 +106,9 @@ public class ShellDBTriggerControlHelper {
     public static EditorEnlargeTextFiled definitionControl(DBTrigger trigger) {
         EditorEnlargeTextFiled textField = new EditorEnlargeTextFiled();
         textField.setFormatType(EditorFormatType.SQL);
-        textField.setPromptText(I18nHelper.pleaseInputContent());
+        textField.promptText(I18nHelper.pleaseInputContent());
         // 先回填再绑定变更监听，避免输入控件回显时规范化空白字符导致模型被误标为已变更
-        textField.setText(trigger.getDefinition());
+        textField.text(trigger.getDefinition());
         textField.addTextChangeListener((observable, oldValue, newValue) -> trigger.setDefinition(newValue));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);

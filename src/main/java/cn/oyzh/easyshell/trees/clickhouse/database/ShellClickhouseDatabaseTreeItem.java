@@ -9,8 +9,6 @@ import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
 
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseView;
 
-
-
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;

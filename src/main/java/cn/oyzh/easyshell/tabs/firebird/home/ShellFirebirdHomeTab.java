@@ -29,8 +29,8 @@ public class ShellFirebirdHomeTab extends RichTab {
         FirebirdSVGGlyph graphic = (FirebirdSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new FirebirdSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

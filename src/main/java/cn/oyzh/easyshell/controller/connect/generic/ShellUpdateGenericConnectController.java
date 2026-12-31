@@ -153,17 +153,17 @@ public class ShellUpdateGenericConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
         int port = this.shellConnect.hostPort();
         if (port > 0) {
             this.hostPort.setValue(port);
         }
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         this.osType.selectType(this.shellConnect.getOsType());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.remark.text(this.shellConnect.getRemark());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

@@ -86,7 +86,7 @@ public class LLMProviderTableView extends FXTableView<LLMProvider> {
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(event -> {
+        this.onContextMenuRequested(event -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, event.getScreenX(), event.getScreenY());
@@ -103,11 +103,11 @@ public class LLMProviderTableView extends FXTableView<LLMProvider> {
         menuItems.add(MenuItemHelper.add(this.addAction));
 
         FXMenuItem edit = MenuItemHelper.edit(this.editAction);
-        edit.setDisable(rows.isEmpty());
+        edit.disable(rows.isEmpty());
         menuItems.add(edit);
 
         FXMenuItem delete = MenuItemHelper.delete(this.deleteAction);
-        delete.setDisable(rows.isEmpty());
+        delete.disable(rows.isEmpty());
         menuItems.add(delete);
         return menuItems;
     }

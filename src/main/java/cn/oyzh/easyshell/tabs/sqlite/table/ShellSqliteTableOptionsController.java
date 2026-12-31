@@ -31,8 +31,8 @@ public class ShellSqliteTableOptionsController implements ShellDBTableOptions {
     @Override
     public void init(ShellTableTarget<?> target, DBTable table, boolean newData) {
         if (table instanceof SQLiteTable sqlite) {
-            this.withoutRowid.setSelected(sqlite.isWithoutRowid());
-            this.strict.setSelected(sqlite.isStrict());
+            this.withoutRowid.selected(sqlite.isWithoutRowid());
+            this.strict.selected(sqlite.isStrict());
             this.constraints.text(StringUtil.blankToDefault(sqlite.getConstraints(), ""));
         }
     }

@@ -100,7 +100,7 @@ public class ShellTunnelingConfig extends SSHTunneling implements Serializable {
     @JSONField(serialize = false, deserialize = false)
     public FXToggleSwitch getEnabledStatus() {
         FXToggleSwitch toggleSwitch = new FXToggleSwitch();
-        toggleSwitch.setSelected(this.isEnabled());
+        toggleSwitch.selected(this.isEnabled());
         toggleSwitch.selectedChanged((observable, oldValue, newValue) -> {
             this.setEnabled(newValue);
         });

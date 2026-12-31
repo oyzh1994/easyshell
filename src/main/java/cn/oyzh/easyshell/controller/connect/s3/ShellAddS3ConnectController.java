@@ -206,7 +206,7 @@ public class ShellAddS3ConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             ShellConnect shellConnect = new ShellConnect();
@@ -263,7 +263,7 @@ public class ShellAddS3ConnectController extends StageController {
                 try {
                     String region = ShellS3Util.parseRegion(t1);
                     if (region != null) {
-                        this.region.setText(region);
+                        this.region.text(region);
                     }
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -301,19 +301,19 @@ public class ShellAddS3ConnectController extends StageController {
         } else if (StringUtil.equalsIgnoreCase(s3Type, "Cos")) {
             this.type.selectType("Tencent");
             this.osType.select("Tencent Cloud");
-            this.host.setText("http://cos.ap-guangzhou.myqcloud.com");
-            this.region.setText("ap-guangzhou");
+            this.host.text("http://cos.ap-guangzhou.myqcloud.com");
+            this.region.text("ap-guangzhou");
             //            NodeGroupUtil.display(this.stage, "appId");
         } else if (StringUtil.equalsIgnoreCase(s3Type, "Obs")) {
             this.type.selectType("Huawei");
             this.osType.select("Huawei Cloud");
-            this.host.setText("https://obs.cn-north-4.myhuaweicloud.com");
-            this.region.setText("cn-north-4");
+            this.host.text("https://obs.cn-north-4.myhuaweicloud.com");
+            this.region.text("cn-north-4");
         } else if (StringUtil.equalsIgnoreCase(s3Type, "Oss")) {
             this.type.selectType("Alibaba");
             this.osType.select("Alibaba Cloud");
-            this.host.setText("https://oss-cn-hangzhou.aliyuncs.com");
-            this.region.setText("oss-cn-hangzhou");
+            this.host.text("https://oss-cn-hangzhou.aliyuncs.com");
+            this.region.text("oss-cn-hangzhou");
         }
     }
 

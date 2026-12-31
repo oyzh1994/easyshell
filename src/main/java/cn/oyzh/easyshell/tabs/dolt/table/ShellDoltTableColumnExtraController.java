@@ -244,8 +244,8 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
             this.generatedExpression.clear();
             this.generatedStorage.clearSelection();
             this.defaultValue.clear();
-            this.autoIncrement.setSelected(false);
-            this.currentTimestamp.setSelected(false);
+            this.autoIncrement.selected(false);
+            this.currentTimestamp.selected(false);
             this.valueBox.disappear();
             this.defaultValueBox.disappear();
             this.autoIncrementBox.disappear();
@@ -267,7 +267,7 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
         this.generatedStorage.setItem(List.of("VIRTUAL", "STORED"));
         this.generatedExpression.text(StringUtil.blankToDefault(
                 this.column.getGeneratedExpression(), ""));
-        this.generatedStorage.setValue(StringUtil.blankToDefault(
+        this.generatedStorage.value(StringUtil.blankToDefault(
                 this.column.getGeneratedStorage(), "VIRTUAL"));
         // 值
         if (this.column.supportValue()) {
@@ -288,7 +288,7 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
         // 自动递增
         if (!generated && this.column.supportAutoIncrement()) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setSelected(this.column.isAutoIncrement());
+            this.autoIncrement.selected(this.column.isAutoIncrement());
         } else {
             this.autoIncrementBox.disappear();
         }
@@ -296,7 +296,7 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
         // 填充零
         if (this.column.supportZeroFill()) {
             this.zeroFillBox.display();
-            this.zeroFill.setSelected(this.column.isZeroFill());
+            this.zeroFill.selected(this.column.isZeroFill());
         } else {
             this.zeroFillBox.disappear();
         }
@@ -304,7 +304,7 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
         // 无符号
         if (this.column.supportUnsigned()) {
             this.unsignedBox.display();
-            this.unsigned.setSelected(this.column.isUnsigned());
+            this.unsigned.selected(this.column.isUnsigned());
         } else {
             this.unsignedBox.disappear();
         }
@@ -336,7 +336,7 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
         // 根据时间戳更新
         if (!generated && this.column.supportTimestamp()) {
             this.currentTimestampBox.display();
-            this.currentTimestamp.setSelected(this.column.isUpdateOnCurrentTimestamp());
+            this.currentTimestamp.selected(this.column.isUpdateOnCurrentTimestamp());
         } else {
             this.currentTimestampBox.disappear();
         }
@@ -391,10 +391,10 @@ public class ShellDoltTableColumnExtraController extends ShellDBTableColumnExtra
         this.ignoreChanged = true;
         try {
             if (generated) {
-                this.generatedStorage.setValue("VIRTUAL");
+                this.generatedStorage.value("VIRTUAL");
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.currentTimestamp.setSelected(false);
+                this.autoIncrement.selected(false);
+                this.currentTimestamp.selected(false);
             } else {
                 this.generatedExpression.clear();
                 this.generatedStorage.clearSelection();

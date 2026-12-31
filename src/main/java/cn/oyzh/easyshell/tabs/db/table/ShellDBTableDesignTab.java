@@ -29,8 +29,8 @@ public class ShellDBTableDesignTab extends RichTab {
         TableSVGGlyph graphic = (TableSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TableSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

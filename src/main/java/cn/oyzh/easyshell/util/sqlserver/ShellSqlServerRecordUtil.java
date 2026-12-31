@@ -108,16 +108,16 @@ public class ShellSqlServerRecordUtil {
         if (node instanceof FXTextField textField) {
             if (object == null) {
                 if (column.exampleValue() == null) {
-                    textField.setPromptText(DBUtil.nullPromptText());
+                    textField.promptText(DBUtil.nullPromptText());
                 } else {
-                    textField.setPromptText(column.exampleValue().toString());
+                    textField.promptText(column.exampleValue().toString());
                 }
             }
             if (textField.getBackground() == null) {
                 Background bg = ControlUtil.background(DBNodeUtil.getNodeBackground(column));
-                textField.setBackground(bg);
+                textField.background(bg);
             }
-            textField.setOnContextMenuRequested(event -> {
+            textField.onContextMenuRequested(event -> {
                 if (textField.getContextMenu() == null) {
                     List<FXMenuItem> menuItems = getColumnMenuItem(property);
                     FXContextMenu contextMenu = ContextMenuManager.createContextMenu(textField, menuItems);

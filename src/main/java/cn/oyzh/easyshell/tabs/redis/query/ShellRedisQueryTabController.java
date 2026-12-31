@@ -205,9 +205,9 @@ public class ShellRedisQueryTabController extends RichTabController {
             ShellRedisQueryResult result = this.client.query(param);
             if (!this.splitPane.isShowDivider()) {
                 this.splitPane.setShowDivider(true);
-                this.splitPane.setDividerPositions(0.3, 0.7);
+                this.splitPane.dividerPositions(0.3, 0.7);
             }
-            this.resultTabPane.setVisible(true);
+            this.resultTabPane.visible(true);
             this.resultTabPane.clearChild();
             this.resultTabPane.addTab(ShellRedisQueryMsgTab.of(param, result));
             if (result.hasData()) {

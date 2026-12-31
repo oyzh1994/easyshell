@@ -90,9 +90,9 @@ public class ShellUpdateHttpConnectController extends StageController {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
         this.proxyPane.setProtocolItems("HTTP");
-        this.name.setText(this.shellConnect.getName());
+        this.name.text(this.shellConnect.getName());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.remark.text(this.shellConnect.getRemark());
         // 代理配置
         this.proxyPane.configure(this.shellConnect);
         this.stage.hideOnEscape();

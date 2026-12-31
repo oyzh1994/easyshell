@@ -133,7 +133,7 @@ public class MongoConditionUtil {
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
-            node.setDisable(!condition.isRequireCondition());
+            node.disable(!condition.isRequireCondition());
             list.add(node);
         } else if (isBetweenCondition(condition)) {
             Node node1 = ShellMongoNodeUtil.generateNode(column);

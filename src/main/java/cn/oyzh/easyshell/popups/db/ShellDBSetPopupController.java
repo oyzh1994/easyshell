@@ -93,7 +93,7 @@ public class ShellDBSetPopupController extends PopupController {
     @Override
     public void onPopupInitialize(PopupAdapter window) {
         super.onPopupInitialize(window);
-        this.listView.setCellFactory(new Callback<>() {
+        this.listView.cellFactory(new Callback<>() {
             @Override
             public ListCell<FXCheckBox> call(ListView<FXCheckBox> param) {
                 return new ListCell<>() {

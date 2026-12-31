@@ -32,7 +32,7 @@ public class ShellIpmiBatchToolTab extends FixedTab implements ModuleManaged {
     public static ShellIpmiBatchToolTab of() {
         ShellIpmiBatchToolTab tab = new ShellIpmiBatchToolTab();
         // 标签页标题与 Telnet/Zookeeper 等工具页保持一致的固定协议名，不走 i18n
-        tab.setText("IPMI");
+        tab.text("IPMI");
         FXMLLoaderExt loader = new FXMLLoaderExt();
         Node content = loader.load("/fxml/tool/shellToolIpmiBatchTab.fxml");
         tab.setContent(content);

@@ -42,7 +42,6 @@ public final class ClickhouseDdlUtil {
 
     private static final Pattern SETTINGS_PATTERN = Pattern.compile("(?is)\\bSETTINGS\\s+([^\\n]+?)(?=\\s*\\n\\s*COMMENT\\b|\\s*$)");
 
-
     /**
      * MergeTree 中只读、无法通过 ALTER TABLE MODIFY/RESET SETTING 修改的设置。
      */

@@ -107,12 +107,12 @@ public class ShellUpdateLoginScriptController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.script = this.getProp("loginScript");
-        this.pattern.setText(this.script.getPattern());
+        this.pattern.text(this.script.getPattern());
         this.pattern.setRegex(this.script.isRegex());
         this.pattern.setMatchCase(this.script.isMatchCase());
         this.pattern.setWholeWord(this.script.isWholeWord());
-        this.content.setText(this.script.getContent());
-        this.sendEnter.setSelected(this.script.isSendEnter());
+        this.content.text(this.script.getContent());
+        this.sendEnter.selected(this.script.isSendEnter());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

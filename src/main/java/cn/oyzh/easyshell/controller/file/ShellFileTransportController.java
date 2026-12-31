@@ -275,8 +275,8 @@ public class ShellFileTransportController extends StageController {
         this.sourceInfo.selectedItemChanged(newValue -> {
             if (newValue != null) {
                 // 初始化名称
-                this.sourceHost.setText(newValue.getHost());
-                this.sourceInfoName.setText(newValue.getName());
+                this.sourceHost.text(newValue.getHost());
+                this.sourceInfoName.text(newValue.getName());
             } else {
                 this.sourceHost.clear();
                 this.sourceInfoName.clear();
@@ -293,8 +293,8 @@ public class ShellFileTransportController extends StageController {
         this.targetInfo.selectedItemChanged(newValue -> {
             if (newValue != null) {
                 // 初始化名称
-                this.targetHost.setText(newValue.getHost());
-                this.targetInfoName.setText(newValue.getName());
+                this.targetHost.text(newValue.getHost());
+                this.targetInfoName.text(newValue.getName());
             } else {
                 this.targetHost.clear();
                 this.targetInfoName.clear();
@@ -560,11 +560,11 @@ public class ShellFileTransportController extends StageController {
         if (!this.hiddenSourcePane.isHidden()) {
             this.hiddenSourcePane.hidden();
             this.sourceFile.setShowHiddenFile(false);
-            this.hiddenSourcePane.setTipText(I18nHelper.showHiddenFiles());
+            this.hiddenSourcePane.tipText(I18nHelper.showHiddenFiles());
         } else {
             this.hiddenSourcePane.show();
             this.sourceFile.setShowHiddenFile(true);
-            this.hiddenSourcePane.setTipText(I18nHelper.doNotShowHiddenFiles());
+            this.hiddenSourcePane.tipText(I18nHelper.doNotShowHiddenFiles());
         }
     }
 
@@ -576,11 +576,11 @@ public class ShellFileTransportController extends StageController {
         if (!this.hiddenTargetPane.isHidden()) {
             this.hiddenTargetPane.hidden();
             this.targetFile.setShowHiddenFile(false);
-            this.hiddenTargetPane.setTipText(I18nHelper.showHiddenFiles());
+            this.hiddenTargetPane.tipText(I18nHelper.showHiddenFiles());
         } else {
             this.hiddenTargetPane.show();
             this.targetFile.setShowHiddenFile(true);
-            this.hiddenTargetPane.setTipText(I18nHelper.doNotShowHiddenFiles());
+            this.hiddenTargetPane.tipText(I18nHelper.doNotShowHiddenFiles());
         }
     }
 

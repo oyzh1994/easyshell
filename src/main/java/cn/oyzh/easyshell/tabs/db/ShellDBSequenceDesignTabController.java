@@ -319,8 +319,8 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
         this.configureRow(this.currentRow, this.supportsField(ShellSequenceTarget.SequenceField.CURRENT));
         this.configureRow(this.incrementRow, this.supportsField(ShellSequenceTarget.SequenceField.INCREMENT));
         this.configureRow(this.cacheRow, this.supportsField(ShellSequenceTarget.SequenceField.CACHE));
-        this.cycle.setDisable(!this.supportsField(ShellSequenceTarget.SequenceField.CYCLE));
-        this.order.setDisable(!(this.target != null && this.target.supportsSequenceOrder()));
+        this.cycle.disable(!this.supportsField(ShellSequenceTarget.SequenceField.CYCLE));
+        this.order.disable(!(this.target != null && this.target.supportsSequenceOrder()));
     }
 
     /**

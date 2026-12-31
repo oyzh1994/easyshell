@@ -24,8 +24,8 @@ public class LLMSkillEnabledTableColumn extends FXTableColumn<LLMSkill, LLMSkill
      * 构造LLMSkillEnabledTableColumn实例
      */
     public LLMSkillEnabledTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -46,14 +46,14 @@ public class LLMSkillEnabledTableColumn extends FXTableColumn<LLMSkill, LLMSkill
          */
         private EnabledCell() {
             this.setAlignment(Pos.CENTER);
-            this.toggleSwitch.setText(null);
+            this.toggleSwitch.text(null);
             this.toggleSwitch.selectedChanged((observable, oldValue, newValue) -> {
                 if (this.updating || this.skill == null) {
                     return;
                 }
                 if (!LLMSkillStore.INSTANCE.setEnabled(this.skill, newValue)) {
                     this.updating = true;
-                    this.toggleSwitch.setSelected(oldValue);
+                    this.toggleSwitch.selected(oldValue);
                     this.updating = false;
                     return;
                 }
@@ -67,17 +67,17 @@ public class LLMSkillEnabledTableColumn extends FXTableColumn<LLMSkill, LLMSkill
         @Override
         protected void updateItem(LLMSkill item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
                 this.skill = null;
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.skill = item;
             this.updating = true;
-            this.toggleSwitch.setSelected(item.isEnabled());
+            this.toggleSwitch.selected(item.isEnabled());
             this.updating = false;
-            super.setGraphic(this.toggleSwitch);
+            super.graphic(this.toggleSwitch);
         }
     }
 }

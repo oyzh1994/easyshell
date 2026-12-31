@@ -69,7 +69,7 @@ public class ShellDockerLogsController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         String logs = this.getProp("logs");
-        this.data.setText(logs);
+        this.data.text(logs);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

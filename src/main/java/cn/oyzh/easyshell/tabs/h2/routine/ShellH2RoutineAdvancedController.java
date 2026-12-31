@@ -42,13 +42,13 @@ public class ShellH2RoutineAdvancedController implements ShellDBRoutineAdvanced 
     public void init(ShellRoutineTarget target, DBRoutine routine, boolean newData) {
         boolean external = !newData && routine instanceof H2Routine h2
                 && (h2.isExternalMethodMode() || StringUtil.isNotBlank(h2.getExternalName()));
-        this.externalMethod.setSelected(external);
-        this.method.setText(routine instanceof H2Routine h2 ? h2.getExternalName() : null);
-        this.method.setDisable(!external);
-        this.deterministic.setSelected(routine instanceof H2Routine h2 && h2.isDeterministic());
+        this.externalMethod.selected(external);
+        this.method.text(routine instanceof H2Routine h2 ? h2.getExternalName() : null);
+        this.method.disable(!external);
+        this.deterministic.selected(routine instanceof H2Routine h2 && h2.isDeterministic());
         if (!this.modeListenerBound) {
             this.externalMethod.selectedChanged((observable, oldValue, newValue) -> {
-                this.method.setDisable(!Boolean.TRUE.equals(newValue));
+                this.method.disable(!Boolean.TRUE.equals(newValue));
             });
             this.modeListenerBound = true;
         }

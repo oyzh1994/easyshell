@@ -138,7 +138,7 @@ public class ShellMqttSubscriptionsTabController extends RichTabController {
         }
         this.subTable.getItems().setAll(filtered);
         if (this.infoLabel != null) {
-            this.infoLabel.setText(ShellI18nHelper.mqttSubCountText(all.size(), filtered.size()));
+            this.infoLabel.text(ShellI18nHelper.mqttSubCountText(all.size(), filtered.size()));
         }
     }
 

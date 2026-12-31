@@ -29,8 +29,8 @@ public class ShellPostgresqlHomeTab extends RichTab {
         PostgreSQLSVGGlyph graphic = (PostgreSQLSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new PostgreSQLSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

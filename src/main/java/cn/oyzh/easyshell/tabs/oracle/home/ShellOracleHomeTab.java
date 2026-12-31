@@ -29,8 +29,8 @@ public class ShellOracleHomeTab extends RichTab {
         OracleSVGGlyph graphic = (OracleSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new OracleSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

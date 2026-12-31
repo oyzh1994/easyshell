@@ -148,9 +148,9 @@ public class MongoIndexControl extends MongoIndex {
         if (StringUtil.isBlank(this.getName())) {
             this.setName(DBUtil.genIndexName());
         }
-        textField.setText(this.getName());
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        textField.setEditable(!this.isIdIndex());
+        textField.text(this.getName());
+        textField.promptText(I18nHelper.pleaseInputName());
+        textField.editable(!this.isIdIndex());
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -165,9 +165,9 @@ public class MongoIndexControl extends MongoIndex {
     public ClearableTextField getKeysControl() {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 12");
-        textField.setPromptText("field:1, other:-1");
-        textField.setText(this.getKeysText());
-        textField.setEditable(!this.isIdIndex());
+        textField.promptText("field:1, other:-1");
+        textField.text(this.getKeysText());
+        textField.editable(!this.isIdIndex());
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setKeysText(newValue));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -181,7 +181,7 @@ public class MongoIndexControl extends MongoIndex {
      */
     public FXCheckBox getUniqueControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isUnique());
-        checkBox.setDisable(this.isIdIndex());
+        checkBox.disable(this.isIdIndex());
         checkBox.selectedChanged((observable, oldValue, newValue) -> this.setUnique(newValue));
         TableViewUtil.rowOnCtrlS(checkBox);
         TableViewUtil.selectRowOnMouseClicked(checkBox);
@@ -195,7 +195,7 @@ public class MongoIndexControl extends MongoIndex {
      */
     public FXCheckBox getSparseControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isSparse());
-        checkBox.setDisable(this.isIdIndex());
+        checkBox.disable(this.isIdIndex());
         checkBox.selectedChanged((observable, oldValue, newValue) -> this.setSparse(newValue));
         TableViewUtil.rowOnCtrlS(checkBox);
         TableViewUtil.selectRowOnMouseClicked(checkBox);
@@ -209,7 +209,7 @@ public class MongoIndexControl extends MongoIndex {
      */
     public FXCheckBox getBackgroundControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isBackground());
-        checkBox.setDisable(this.isIdIndex());
+        checkBox.disable(this.isIdIndex());
         checkBox.selectedChanged((observable, oldValue, newValue) -> this.setBackground(newValue));
         TableViewUtil.rowOnCtrlS(checkBox);
         TableViewUtil.selectRowOnMouseClicked(checkBox);
@@ -223,7 +223,7 @@ public class MongoIndexControl extends MongoIndex {
      */
     public FXCheckBox getHiddenControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isHidden());
-        checkBox.setDisable(this.isIdIndex());
+        checkBox.disable(this.isIdIndex());
         checkBox.selectedChanged((observable, oldValue, newValue) -> this.setHidden(newValue));
         TableViewUtil.rowOnCtrlS(checkBox);
         TableViewUtil.selectRowOnMouseClicked(checkBox);
@@ -239,7 +239,7 @@ public class MongoIndexControl extends MongoIndex {
         NumberTextField textField = new NumberTextField();
         textField.setFlexWidth("100% - 12");
         textField.setValue(this.getExpireAfterSeconds());
-        textField.setDisable(this.isIdIndex());
+        textField.disable(this.isIdIndex());
         textField.addTextChangeListener((observable, oldValue, newValue) ->
                 this.setExpireAfterSeconds(textField.getLongValue()));
         TableViewUtil.rowOnCtrlS(textField);
@@ -255,9 +255,9 @@ public class MongoIndexControl extends MongoIndex {
     public ClearableTextField getPartialFilterExpressionControl() {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 12");
-        textField.setPromptText("{\"status\":\"A\"}");
-        textField.setText(this.getPartialFilterExpressionText());
-        textField.setEditable(!this.isIdIndex());
+        textField.promptText("{\"status\":\"A\"}");
+        textField.text(this.getPartialFilterExpressionText());
+        textField.editable(!this.isIdIndex());
         textField.addTextChangeListener((observable, oldValue, newValue) ->
                 this.setPartialFilterExpressionText(newValue));
         TableViewUtil.rowOnCtrlS(textField);

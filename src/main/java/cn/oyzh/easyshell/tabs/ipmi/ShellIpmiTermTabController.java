@@ -170,12 +170,12 @@ public class ShellIpmiTermTabController extends SubTabController implements Shel
             return;
         }
         if (this.client != null && !this.client.isSolAvailable()) {
-            this.solTip.setText(ShellI18nHelper.ipmiSolUnavailable(this.solErrorMessage()));
-            this.solTip.setVisible(true);
-            this.solTip.setManaged(true);
+            this.solTip.text(ShellI18nHelper.ipmiSolUnavailable(this.solErrorMessage()));
+            this.solTip.visible(true);
+            this.solTip.managed(true);
         } else {
-            this.solTip.setVisible(false);
-            this.solTip.setManaged(false);
+            this.solTip.visible(false);
+            this.solTip.managed(false);
         }
     }
 

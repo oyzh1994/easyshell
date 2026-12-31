@@ -236,9 +236,9 @@ public class ShellSFTPTabController extends ShellBaseTabController {
             this.fileInfo.text(this.fileTable.fileInfo());
         });
         // 绑定提示快捷键
-        this.filterFile.setTipKeyCombination(KeyboardUtil.search_keyCombination);
-        this.deleteFile.setTipKeyCombination(KeyboardUtil.delete_keyCombination);
-        this.refreshFile.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
+        this.filterFile.tipKeyCombination(KeyboardUtil.search_keyCombination);
+        this.deleteFile.tipKeyCombination(KeyboardUtil.delete_keyCombination);
+        this.refreshFile.tipKeyCombination(KeyboardUtil.refresh_keyCombination);
         // 图标处理
         this.fileName.setCellFactory(col -> new IconTableCell<>(ShellFileUtil::getIcon));
         super.bindListeners();
@@ -367,11 +367,11 @@ public class ShellSFTPTabController extends ShellBaseTabController {
         if (!showHidden) {
             this.hiddenPane.hidden();
             this.fileTable.setShowHiddenFile(false);
-            this.hiddenPane.setTipText(I18nHelper.showHiddenFiles());
+            this.hiddenPane.tipText(I18nHelper.showHiddenFiles());
         } else {
             this.hiddenPane.show();
             this.fileTable.setShowHiddenFile(true);
-            this.hiddenPane.setTipText(I18nHelper.doNotShowHiddenFiles());
+            this.hiddenPane.tipText(I18nHelper.doNotShowHiddenFiles());
         }
         this.shellConnect().setShowHiddenFile(showHidden);
     }

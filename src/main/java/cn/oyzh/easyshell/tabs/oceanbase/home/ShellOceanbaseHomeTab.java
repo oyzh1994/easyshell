@@ -29,8 +29,8 @@ public class ShellOceanbaseHomeTab extends RichTab {
         OceanbaseSVGGlyph graphic = (OceanbaseSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new OceanbaseSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

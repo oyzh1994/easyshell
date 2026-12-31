@@ -31,7 +31,7 @@ public class ShellFileUploadTaskTableView extends FXTableView<ShellFileUploadTas
     protected void initEvenListener() {
         super.initEvenListener();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());

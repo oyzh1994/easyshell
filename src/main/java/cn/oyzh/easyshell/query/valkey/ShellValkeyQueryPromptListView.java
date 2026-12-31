@@ -30,7 +30,7 @@ public class ShellValkeyQueryPromptListView extends ShellQueryPromptListView<She
             label = new SVGLabel(item.getContent(), svgGlyph);
         }
         if (label != null) {
-            label.setTipText(item.getContent());
+            label.tipText(item.getContent());
         }
         return label;
     }

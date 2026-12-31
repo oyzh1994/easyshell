@@ -29,8 +29,8 @@ public class ShellTdengineHomeTab extends RichTab {
         TDengineSVGGlyph graphic = (TDengineSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TDengineSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

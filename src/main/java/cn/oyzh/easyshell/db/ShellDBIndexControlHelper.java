@@ -44,8 +44,8 @@ public class ShellDBIndexControlHelper {
         if (StringUtil.isEmpty(index.getName())) {
             index.setName(DBUtil.genIndexName());
         }
-        textField.setText(index.getName());
-        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.text(index.getName());
+        textField.promptText(I18nHelper.pleaseInputName());
         textField.addTextChangeListener((observable, oldValue, newValue) -> index.setName(newValue));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -88,7 +88,7 @@ public class ShellDBIndexControlHelper {
      */
     public static FXCheckBox uniqueControl(DBIndex index, boolean markChanged) {
         FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(index.isUnique());
+        checkBox.selected(index.isUnique());
         checkBox.selectedChanged((observable, oldValue, newValue) -> {
             index.setUnique(newValue);
             if (markChanged) {
@@ -110,8 +110,8 @@ public class ShellDBIndexControlHelper {
     public static EditorEnlargeTextFiled definitionControl(DBIndex index, boolean markChanged) {
         EditorEnlargeTextFiled textField = new EditorEnlargeTextFiled();
         textField.setFormatType(EditorFormatType.SQL);
-        textField.setPromptText(I18nHelper.pleaseInputContent());
-        textField.setText(index.getDefinition());
+        textField.promptText(I18nHelper.pleaseInputContent());
+        textField.text(index.getDefinition());
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             index.setDefinition(newValue);
             if (markChanged) {
@@ -133,8 +133,8 @@ public class ShellDBIndexControlHelper {
     public static ClearableTextField commentControl(String comment, Consumer<String> setter) {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 12");
-        textField.setPromptText(I18nHelper.pleaseInputComment());
-        textField.setText(comment);
+        textField.promptText(I18nHelper.pleaseInputComment());
+        textField.text(comment);
         textField.addTextChangeListener((observable, oldValue, newValue) -> setter.accept(newValue));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -151,8 +151,8 @@ public class ShellDBIndexControlHelper {
     public static ClearableTextField whereControl(DBIndex index, boolean markChanged) {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 12");
-        textField.setPromptText(I18nHelper.pleaseInputContent());
-        textField.setText(index.getWhere());
+        textField.promptText(I18nHelper.pleaseInputContent());
+        textField.text(index.getWhere());
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             index.setWhere(newValue);
             if (markChanged) {

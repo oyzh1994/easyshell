@@ -103,7 +103,7 @@ public class LLMMcpServerTableView extends FXTableView<LLMMcpServer> {
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(event -> {
+        this.onContextMenuRequested(event -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, event.getScreenX(), event.getScreenY());
@@ -118,13 +118,13 @@ public class LLMMcpServerTableView extends FXTableView<LLMMcpServer> {
         List<FXMenuItem> menuItems = new ArrayList<>();
         menuItems.add(MenuItemHelper.add(this.addAction));
         FXMenuItem test= (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.test(), new TestSVGGlyph(), this.testAction);
-        test.setDisable(this.getSelectedItems().isEmpty());
+        test.disable(this.getSelectedItems().isEmpty());
         menuItems.add(test);
         FXMenuItem edit = MenuItemHelper.edit(this.editAction);
-        edit.setDisable(this.getSelectedItems().isEmpty());
+        edit.disable(this.getSelectedItems().isEmpty());
         menuItems.add(edit);
         FXMenuItem delete = MenuItemHelper.delete(this.deleteAction);
-        delete.setDisable(this.getSelectedItems().isEmpty());
+        delete.disable(this.getSelectedItems().isEmpty());
         menuItems.add(delete);
         return menuItems;
     }

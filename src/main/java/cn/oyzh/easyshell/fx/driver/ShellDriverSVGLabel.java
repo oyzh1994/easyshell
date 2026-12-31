@@ -16,12 +16,12 @@ public class ShellDriverSVGLabel extends SVGLabel {
      * 构造ShellDriverSVGLabel实例
      */
     public ShellDriverSVGLabel() {
-        this.setGraphic(new DriverSVGGlyph());
+        this.graphic(new DriverSVGGlyph());
     }
 
     @Override
     public void initNode() {
-        this.setText(ShellI18nHelper.driver());
+        this.text(ShellI18nHelper.driver());
         super.initNode();
     }
 }

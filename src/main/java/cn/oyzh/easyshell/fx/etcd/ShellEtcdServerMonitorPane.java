@@ -443,10 +443,10 @@ public class ShellEtcdServerMonitorPane extends FXGridPane {
             if (withGauge) {
                 this.gauge = new FXProgressBar();
                 this.gauge.getStyleClass().add("etcd-metric-gauge");
-                this.gauge.setFocusTraversable(false);
+                this.gauge.focusTraversable(false);
                 this.gauge.setMinWidth(12);
                 this.gauge.setMaxWidth(Double.MAX_VALUE);
-                this.gauge.setProgress(0);
+                this.gauge.progress(0);
                 VBox.setMargin(this.gauge, new Insets(2, 0, 0, 10));
                 this.getChildren().add(this.gauge);
             } else {
@@ -493,12 +493,12 @@ public class ShellEtcdServerMonitorPane extends FXGridPane {
             if (this.gauge == null) {
                 return;
             }
-            this.gauge.setManaged(true);
-            this.gauge.setVisible(true);
+            this.gauge.managed(true);
+            this.gauge.visible(true);
             if (!Double.isFinite(value)) {
-                this.gauge.setProgress(0);
+                this.gauge.progress(0);
             } else {
-                this.gauge.setProgress(Math.max(0, Math.min(1, value)));
+                this.gauge.progress(Math.max(0, Math.min(1, value)));
             }
         }
 
@@ -516,8 +516,8 @@ public class ShellEtcdServerMonitorPane extends FXGridPane {
          */
         void hideGauge() {
             if (this.gauge != null) {
-                this.gauge.setManaged(false);
-                this.gauge.setVisible(false);
+                this.gauge.managed(false);
+                this.gauge.visible(false);
             }
         }
 

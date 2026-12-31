@@ -67,7 +67,7 @@ public class ShellMongoCollectionDocumentUpdateController extends StageControlle
         super.onWindowShown(event);
         MongoRecord record = this.getProp("document");
         String text = ShellMongoDataUtil.getRecordScript(record, true);
-        this.doc.setText(text);
+        this.doc.text(text);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

@@ -81,12 +81,12 @@ public class ShellRedisServerInfoTabController extends SubTabController {
             FXTableColumn<ShellRedisInfoPropItem, String> name = new FXTableColumn<>();
             name.text(I18nHelper.name());
             name.setFlexWidth("30%");
-            name.setCellValueFactory(new PropertyValueFactory<>("name"));
+            name.cellValueFactory(new PropertyValueFactory<>("name"));
 
             FXTableColumn<ShellRedisInfoPropItem, String> value = new FXTableColumn<>();
             value.text(I18nHelper.value());
             value.setFlexWidth("70% - 12");
-            value.setCellValueFactory(new PropertyValueFactory<>("value"));
+            value.cellValueFactory(new PropertyValueFactory<>("value"));
 
             FXUtil.runWait(() -> {
                 tableView.getColumns().add(name);

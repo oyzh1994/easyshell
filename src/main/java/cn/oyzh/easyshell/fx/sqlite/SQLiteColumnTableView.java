@@ -38,7 +38,7 @@ public class SQLiteColumnTableView extends FXTableView<SQLiteColumn> {
      */
     private FXTableColumn<SQLiteColumn, Object> column(String title, java.util.function.Function<SQLiteColumn, Object> getter) {
         FXTableColumn<SQLiteColumn, Object> column = new FXTableColumn<>(title);
-        column.setCellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
+        column.cellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));
         return column;
     }
 }

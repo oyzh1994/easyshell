@@ -132,16 +132,16 @@ public final class ShellServerMonitorPane extends FXGridPane {
      * 显示指标卡。
      */
     public void showMetrics() {
-        this.setManaged(true);
-        this.setVisible(true);
+        this.managed(true);
+        this.visible(true);
     }
 
     /**
      * 隐藏指标卡。
      */
     public void hideMetrics() {
-        this.setManaged(false);
-        this.setVisible(false);
+        this.managed(false);
+        this.visible(false);
     }
 
     /**
@@ -214,7 +214,7 @@ public final class ShellServerMonitorPane extends FXGridPane {
             if (gaugeType != GaugeType.NONE) {
                 this.gauge = new FXProgressBar();
                 this.gauge.getStyleClass().add("server-metric-gauge");
-                this.gauge.setFocusTraversable(false);
+                this.gauge.focusTraversable(false);
                 this.gauge.setMinWidth(12);
                 this.gauge.setMaxWidth(Double.MAX_VALUE);
                 HBox.setHgrow(this.gauge, Priority.ALWAYS);
@@ -222,7 +222,7 @@ public final class ShellServerMonitorPane extends FXGridPane {
                     this.gauge.getStyleClass().add("server-metric-gauge-first");
                     this.secondaryGauge = new FXProgressBar();
                     this.secondaryGauge.getStyleClass().addAll("server-metric-gauge", "server-metric-gauge-second");
-                    this.secondaryGauge.setFocusTraversable(false);
+                    this.secondaryGauge.focusTraversable(false);
                     this.secondaryGauge.setMinWidth(12);
                     this.secondaryGauge.setMaxWidth(Double.MAX_VALUE);
                 } else {
@@ -289,12 +289,12 @@ public final class ShellServerMonitorPane extends FXGridPane {
             }
             double total = first + second;
             if (total <= 0 || !Double.isFinite(total)) {
-                this.gauge.setProgress(0);
-                this.secondaryGauge.setProgress(0);
+                this.gauge.progress(0);
+                this.secondaryGauge.progress(0);
                 return;
             }
-            this.gauge.setProgress(first / total);
-            this.secondaryGauge.setProgress(second / total);
+            this.gauge.progress(first / total);
+            this.secondaryGauge.progress(second / total);
         }
 
         /**
@@ -308,9 +308,9 @@ public final class ShellServerMonitorPane extends FXGridPane {
             }
             this.getStyleClass().removeAll("metric-warning", "metric-danger");
             if (value < 0) {
-                this.gauge.setProgress(0);
+                this.gauge.progress(0);
             } else {
-                this.gauge.setProgress(Math.min(1, value / 100));
+                this.gauge.progress(Math.min(1, value / 100));
                 if (value >= 90) {
                     this.getStyleClass().add("metric-danger");
                 } else if (value >= 75) {

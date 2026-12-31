@@ -31,7 +31,7 @@ public class ShellMessageTab extends RichTab {
         MessageSVGGlyph glyph = (MessageSVGGlyph) this.getGraphic();
         if (glyph == null) {
             glyph = new MessageSVGGlyph();
-            glyph.setCursor(Cursor.DEFAULT);
+            glyph.cursor(Cursor.DEFAULT);
             this.graphic(glyph);
         }
     }

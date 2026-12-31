@@ -209,7 +209,7 @@ public class ShellZKAddACLController extends StageController {
                 ip += ".0";
             }
             ip = ip.replace("..", ".");
-            this.ipContent1.setText(ip + "/16");
+            this.ipContent1.text(ip + "/16");
         }
     }
 
@@ -487,8 +487,8 @@ public class ShellZKAddACLController extends StageController {
         this.digestInfo1User.addTextChangeListener((observableValue, s, t1) -> {
             // 内容包含“:”，则直接切割字符为用户名密码
             if (t1 != null && t1.contains(":")) {
-                this.digestInfo1User.setText(t1.split(":")[0]);
-                this.digestInfo1Password.setText(t1.split(":")[1]);
+                this.digestInfo1User.text(t1.split(":")[0]);
+                this.digestInfo1Password.text(t1.split(":")[1]);
             }
             info1listener.changed(observableValue, s, t1);
         });

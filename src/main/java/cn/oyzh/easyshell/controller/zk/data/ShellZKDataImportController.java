@@ -401,7 +401,7 @@ public class ShellZKDataImportController extends StageController {
         FileExtensionFilter filter = FXChooserHelper.extensionFilter(fileType);
         this.importFile = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
         if (this.importFile != null) {
-            this.fileName.setText(this.importFile.getPath());
+            this.fileName.text(this.importFile.getPath());
         } else {
             this.fileName.clear();
         }

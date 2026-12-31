@@ -78,8 +78,8 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
      * 构造ShellDriverInstalledActionTableColumn实例
      */
     public ShellDriverInstalledActionTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(column -> new ActionCell());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(column -> new ActionCell());
     }
 
     private static final class ActionCell extends FXTableCell<ShellDriverVersionItem, ShellDriverVersionItem> {
@@ -98,53 +98,53 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
          * 构造ActionCell实例
          */
         private ActionCell() {
-            this.content.setSpacing(6);
+            this.content.spacing(6);
             this.content.addClass("driver-installed-actions");
             this.content.setMinWidth(Region.USE_PREF_SIZE);
 
-            this.defaultButton.setGraphic(new ApplySVGGlyph());
+            this.defaultButton.graphic(new ApplySVGGlyph());
             this.defaultButton.addClass("driver-button", "driver-button-compact");
             this.defaultButton.setMinWidth(Region.USE_PREF_SIZE);
             this.defaultButton.setMaxWidth(Region.USE_PREF_SIZE);
-            this.defaultButton.setOnAction(event -> {
+            this.defaultButton.onAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (defaultAction != null && item != null) {
                     defaultAction.accept(item);
                 }
             });
 
-            this.openButton.setText(ShellI18nHelper.driverOpen());
-            this.openButton.setGraphic(new OpenSVGGlyph());
+            this.openButton.text(ShellI18nHelper.driverOpen());
+            this.openButton.graphic(new OpenSVGGlyph());
             this.openButton.addClass(
                     "driver-button", "driver-button-quiet", "driver-button-compact");
             this.openButton.setMinWidth(Region.USE_PREF_SIZE);
             this.openButton.setMaxWidth(Region.USE_PREF_SIZE);
-            this.openButton.setOnAction(event -> {
+            this.openButton.onAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (openAction != null && item != null) {
                     openAction.accept(item);
                 }
             });
 
-            this.verifyButton.setText(ShellI18nHelper.driverTest());
-            this.verifyButton.setGraphic(new VerifySVGGlyph());
+            this.verifyButton.text(ShellI18nHelper.driverTest());
+            this.verifyButton.graphic(new VerifySVGGlyph());
             this.verifyButton.addClass("driver-button", "driver-button-compact");
             this.verifyButton.setMinWidth(Region.USE_PREF_SIZE);
             this.verifyButton.setMaxWidth(Region.USE_PREF_SIZE);
-            this.verifyButton.setOnAction(event -> {
+            this.verifyButton.onAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (verifyAction != null && item != null) {
                     verifyAction.accept(item);
                 }
             });
 
-            this.removeButton.setText(ShellI18nHelper.driverRemove());
-            this.removeButton.setGraphic(new DeleteSVGGlyph());
+            this.removeButton.text(ShellI18nHelper.driverRemove());
+            this.removeButton.graphic(new DeleteSVGGlyph());
             this.removeButton.addClass(
                     "driver-button", "driver-button-danger", "driver-button-compact");
             this.removeButton.setMinWidth(Region.USE_PREF_SIZE);
             this.removeButton.setMaxWidth(Region.USE_PREF_SIZE);
-            this.removeButton.setOnAction(event -> {
+            this.removeButton.onAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (removeAction != null && item != null) {
                     removeAction.accept(item);
@@ -159,9 +159,9 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
         @Override
         protected void updateItem(ShellDriverVersionItem item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             boolean installed = item.isInstalled();
@@ -170,13 +170,13 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
             // 四个动作都只对已安装的版本有意义；未安装的行不显示按钮，避免「点了先下载」
             // 这种把安装藏在一个不属于安装页的动作里的做法
             this.setShown(this.defaultButton, usable);
-            this.defaultButton.setText(ShellI18nHelper.driverSetDefault());
+            this.defaultButton.text(ShellI18nHelper.driverSetDefault());
             // 已经是默认版本就没得再设，置灰比换文案好——同一件事只有一句说法
-            this.defaultButton.setDisable(!usable || item.isDefault());
+            this.defaultButton.disable(!usable || item.isDefault());
             this.setShown(this.openButton, installed);
             this.setShown(this.verifyButton, usable);
             this.setShown(this.removeButton, installed);
-            super.setGraphic(this.content);
+            super.graphic(this.content);
             this.initLineHeight();
         }
 
@@ -187,8 +187,8 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
          * @param shown  是否显示
          */
         private void setShown(FXButton button, boolean shown) {
-            button.setVisible(shown);
-            button.setManaged(shown);
+            button.visible(shown);
+            button.managed(shown);
         }
     }
 }

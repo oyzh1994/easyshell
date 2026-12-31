@@ -99,7 +99,7 @@ public class ShellEtcdPermissionTableView extends FXTableView<ShellEtcdPermissio
     @Override
     public void initNode() {
         super.initNode();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());
@@ -125,8 +125,8 @@ public class ShellEtcdPermissionTableView extends FXTableView<ShellEtcdPermissio
                 this.onRevoke.accept(data);
             }
         });
-        revoke.setText(ShellI18nHelper.etcdPermRevoke());
-        revoke.setDisable(this.readonly || this.builtinRole || data == null || this.onRevoke == null);
+        revoke.text(ShellI18nHelper.etcdPermRevoke());
+        revoke.disable(this.readonly || this.builtinRole || data == null || this.onRevoke == null);
         items.add(revoke);
         items.add(MenuItemHelper.separator());
         FXMenuItem copy = MenuItemHelper.copy(() -> {
@@ -134,7 +134,7 @@ public class ShellEtcdPermissionTableView extends FXTableView<ShellEtcdPermissio
                 ClipboardUtil.setStringAndTip(data.summary());
             }
         });
-        copy.setDisable(data == null);
+        copy.disable(data == null);
         items.add(copy);
         return items;
     }

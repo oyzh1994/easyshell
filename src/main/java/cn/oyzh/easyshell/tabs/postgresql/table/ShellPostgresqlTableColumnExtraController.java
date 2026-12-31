@@ -236,7 +236,7 @@ public class ShellPostgresqlTableColumnExtraController extends ShellDBTableColum
         // 自动递增
         if (this.column.supportAutoIncrement()) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setSelected(this.column.isAutoIncrement());
+            this.autoIncrement.selected(this.column.isAutoIncrement());
             String autoIncrementType = this.column.getAutoIncrementType();
             if (StringUtil.isNotBlank(autoIncrementType)) {
                 if (ShellPostgresqlColumnUtil.isSerialType(autoIncrementType)) {
@@ -256,7 +256,7 @@ public class ShellPostgresqlTableColumnExtraController extends ShellDBTableColum
         // 无符号
         if (this.column.supportUnsigned()) {
             this.unsignedBox.display();
-            this.unsigned.setSelected(this.column.isUnsigned());
+            this.unsigned.selected(this.column.isUnsigned());
         } else {
             this.unsignedBox.disappear();
         }
@@ -274,7 +274,7 @@ public class ShellPostgresqlTableColumnExtraController extends ShellDBTableColum
         // 根据时间戳更新
         if (this.column.supportTimestamp()) {
             this.currentTimestampBox.display();
-            this.currentTimestamp.setSelected(this.column.isUpdateOnCurrentTimestamp());
+            this.currentTimestamp.selected(this.column.isUpdateOnCurrentTimestamp());
         } else {
             this.currentTimestampBox.disappear();
         }
@@ -287,7 +287,7 @@ public class ShellPostgresqlTableColumnExtraController extends ShellDBTableColum
             this.generatedExpression.text(StringUtil.blankToDefault(this.column.getGeneratedExpression(), ""));
             this.generatedStorage.setItem(List.of(
                     PostgresqlColumn.STORAGE_STORED, PostgresqlColumn.STORAGE_VIRTUAL));
-            this.generatedStorage.setValue(StringUtil.blankToDefault(
+            this.generatedStorage.value(StringUtil.blankToDefault(
                     this.column.getGeneratedStorage(), PostgresqlColumn.STORAGE_STORED));
             this.updateKindLayout(this.column.isGenerated());
         } else {
@@ -320,11 +320,11 @@ public class ShellPostgresqlTableColumnExtraController extends ShellDBTableColum
         try {
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.currentTimestamp.setSelected(false);
+                this.autoIncrement.selected(false);
+                this.currentTimestamp.selected(false);
             } else {
                 this.generatedExpression.clear();
-                this.generatedStorage.setValue(PostgresqlColumn.STORAGE_STORED);
+                this.generatedStorage.value(PostgresqlColumn.STORAGE_STORED);
             }
             this.updateKindLayout(generated);
         } finally {

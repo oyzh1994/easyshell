@@ -149,10 +149,10 @@ public class ShellMqttPublishController extends StageController {
             ShellMqttUtil.applyStyle(this.root);
         }
         if (this.topic != null) {
-            this.topic.setText(presetTopic == null ? "" : presetTopic);
+            this.topic.text(presetTopic == null ? "" : presetTopic);
             boolean topicLocked = Boolean.TRUE.equals(locked);
-            this.topic.setEditable(!topicLocked);
-            this.topic.setDisable(topicLocked);
+            this.topic.editable(!topicLocked);
+            this.topic.disable(topicLocked);
         }
         this.updateTitle();
     }

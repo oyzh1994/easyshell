@@ -31,8 +31,8 @@ public class ShellDBIndexDesignTab extends RichTab {
         IndexSVGGlyph graphic = (IndexSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new IndexSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

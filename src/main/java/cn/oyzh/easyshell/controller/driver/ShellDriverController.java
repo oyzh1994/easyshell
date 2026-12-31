@@ -281,12 +281,12 @@ public class ShellDriverController extends StageController {
         super.onWindowShown(event);
         ShellDriverActionTableColumn.setInstallAction(this::installItem);
         ShellDriverActionTableColumn.setListAction(this::openVersionList);
-        this.installButton.setDisable(false);
-        this.quickInstallButton.setDisable(true);
-        this.quickUpgradeButton.setDisable(true);
+        this.installButton.disable(false);
+        this.quickInstallButton.disable(true);
+        this.quickUpgradeButton.disable(true);
         if (this.upgradeProgressCard != null) {
-            this.upgradeProgressCard.setVisible(false);
-            this.upgradeProgressCard.setManaged(false);
+            this.upgradeProgressCard.visible(false);
+            this.upgradeProgressCard.managed(false);
         }
         this.driverTable.setOnMouseClicked(mouseEvent -> {
             if (mouseEvent.getClickCount() == 2) {
@@ -330,7 +330,7 @@ public class ShellDriverController extends StageController {
             return;
         }
         boolean available = this.allItems.stream().anyMatch(ShellDriverItem::isPendingInstall);
-        this.quickInstallButton.setDisable(this.batchUpgrading || !available);
+        this.quickInstallButton.disable(this.batchUpgrading || !available);
     }
 
     /**
@@ -341,7 +341,7 @@ public class ShellDriverController extends StageController {
             return;
         }
         boolean available = this.allItems.stream().anyMatch(ShellDriverItem::isProtocolUpgrade);
-        this.quickUpgradeButton.setDisable(this.batchUpgrading || !available);
+        this.quickUpgradeButton.disable(this.batchUpgrading || !available);
     }
 
     /**
@@ -351,7 +351,7 @@ public class ShellDriverController extends StageController {
      */
     public void applyKeyword(String keyword) {
         if (this.searchField != null) {
-            this.searchField.setText(keyword == null ? "" : keyword);
+            this.searchField.text(keyword == null ? "" : keyword);
         }
     }
 
@@ -598,46 +598,46 @@ public class ShellDriverController extends StageController {
     private void setBatchUpgrading(boolean upgrading) {
         this.batchUpgrading = upgrading;
         if (this.searchField != null) {
-            this.searchField.setDisable(upgrading);
+            this.searchField.disable(upgrading);
         }
         if (this.typeFilter != null) {
-            this.typeFilter.setDisable(upgrading);
+            this.typeFilter.disable(upgrading);
         }
         if (this.statusFilter != null) {
-            this.statusFilter.setDisable(upgrading);
+            this.statusFilter.disable(upgrading);
         }
         if (this.tagFilter != null) {
-            this.tagFilter.setDisable(upgrading);
+            this.tagFilter.disable(upgrading);
         }
         if (this.importButton != null) {
-            this.importButton.setDisable(upgrading);
+            this.importButton.disable(upgrading);
         }
         if (this.installButton != null) {
-            this.installButton.setDisable(upgrading);
+            this.installButton.disable(upgrading);
         }
         if (this.refreshButton != null) {
-            this.refreshButton.setDisable(upgrading);
+            this.refreshButton.disable(upgrading);
         }
         if (this.driverTable != null) {
-            this.driverTable.setDisable(upgrading);
+            this.driverTable.disable(upgrading);
         }
         if (this.quickInstallButton != null) {
             if (upgrading) {
-                this.quickInstallButton.setDisable(true);
+                this.quickInstallButton.disable(true);
             } else {
                 this.updateQuickInstallButton();
             }
         }
         if (this.quickUpgradeButton != null) {
             if (upgrading) {
-                this.quickUpgradeButton.setDisable(true);
+                this.quickUpgradeButton.disable(true);
             } else {
                 this.updateQuickUpgradeButton();
             }
         }
         if (this.upgradeProgressCard != null) {
-            this.upgradeProgressCard.setVisible(upgrading);
-            this.upgradeProgressCard.setManaged(upgrading);
+            this.upgradeProgressCard.visible(upgrading);
+            this.upgradeProgressCard.managed(upgrading);
         }
         if (!upgrading) {
             if (this.upgradeProgressBar != null) {

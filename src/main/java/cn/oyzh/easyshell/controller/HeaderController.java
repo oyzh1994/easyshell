@@ -207,7 +207,7 @@ public class HeaderController extends StageController {
      */
     @EventSubscribe
     private void layout1(Layout1Event event) {
-        this.layout.setTipText(I18nHelper.showLeftSide());
+        this.layout.tipText(I18nHelper.showLeftSide());
         this.layout.layout1();
     }
 
@@ -218,14 +218,14 @@ public class HeaderController extends StageController {
      */
     @EventSubscribe
     private void layout2(Layout2Event event) {
-        this.layout.setTipText(I18nHelper.hiddenLeftSide());
+        this.layout.tipText(I18nHelper.hiddenLeftSide());
         this.layout.layout2();
     }
 
     @Override
     public void onWindowShowing(WindowEvent event) {
         super.onWindowShowing(event);
-        this.layout.setTipText(I18nHelper.hiddenLeftSide());
+        this.layout.tipText(I18nHelper.hiddenLeftSide());
         // 同步命令并行按钮的提示文案与高亮状态
         this.updateParallelState(ShellParallelCommandManager.getInstance().isEnabled());
     }
@@ -336,8 +336,8 @@ public class HeaderController extends StageController {
         }
         // 全屏模式
         if (this.setting.isLayout2()) {
-            this.layout.setVisible(false);
-            this.layout.setManaged(false);
+            this.layout.visible(false);
+            this.layout.managed(false);
         }
         // 主题切换后重新计算命令并行按钮的半透明高亮背景
         ThemeManager.currentThemeProperty().addListener((observable, oldValue, newValue) -> {
@@ -384,7 +384,7 @@ public class HeaderController extends StageController {
     private void updateParallelState(boolean active) {
         this.parallel.setProp("active", active);
         String tipText = active ? ShellI18nHelper.parallelTipEnabled() : ShellI18nHelper.parallelTipDisabled();
-        this.parallel.setTipText(tipText);
+        this.parallel.tipText(tipText);
         // 悬浮提示已显示时同步刷新文案，避免点击切换后仍显示旧状态
         Tooltip tooltip = TooltipUtil.getTooltip(this.parallel);
         if (tooltip != null) {
@@ -397,9 +397,9 @@ public class HeaderController extends StageController {
             Color fill = Color.color(accent.getRed(), accent.getGreen(), accent.getBlue(), alpha);
             BackgroundFill backgroundFill = new BackgroundFill(fill,
                     new CornerRadii(PARALLEL_BACKGROUND_CORNER_RADIUS), PARALLEL_BACKGROUND_INSETS);
-            this.parallel.setBackground(new Background(backgroundFill));
+            this.parallel.background(new Background(backgroundFill));
         } else {
-            this.parallel.setBackground(null);
+            this.parallel.background(null);
         }
     }
 }

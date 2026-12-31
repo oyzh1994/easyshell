@@ -87,8 +87,8 @@ public class ShellAddAccessConnectController extends StageController {
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.ACCESS);
         this.connectTimeOut.setValue(5);
-        this.env.setText(ShellAccessHelper.defaultEnvironment());
-        this.createIfMissing.setSelected(true);
+        this.env.text(ShellAccessHelper.defaultEnvironment());
+        this.createIfMissing.selected(true);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -164,7 +164,7 @@ public class ShellAddAccessConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = file.getFileName().toString();
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             String environmentText = ShellAccessHelper.setEnvironmentValue(
                     this.env.getText(), ShellAccessHelper.ENV_CREATE_IF_MISSING,

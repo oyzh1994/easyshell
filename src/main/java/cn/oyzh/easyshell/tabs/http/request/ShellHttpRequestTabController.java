@@ -538,7 +538,7 @@ public class ShellHttpRequestTabController extends RichTabController {
                 "application/javascript", "application/x-www-form-urlencoded");
         this.responseFormat.getItems().setAll(
                 "Text", "JSON", "XML", "HTML", "CSS", "JavaScript", "Markdown");
-        this.responseFormat.setValue("Text");
+        this.responseFormat.value("Text");
         this.displayCombo(this.bodyType,
                 List.of(ShellHttpRequest.BODY_NONE, ShellHttpRequest.BODY_FORM_DATA,
                         ShellHttpRequest.BODY_FORM, ShellHttpRequest.BODY_RAW,
@@ -569,7 +569,7 @@ public class ShellHttpRequestTabController extends RichTabController {
      * 加载请求
      */
     private void loadRequest() {
-        this.method.setValue(StringUtil.blankToDefault(this.request.getMethod(), ShellHttpRequest.METHOD_GET));
+        this.method.value(StringUtil.blankToDefault(this.request.getMethod(), ShellHttpRequest.METHOD_GET));
         this.requestUrl.text(this.request.getUrl());
         this.paramsTable.setItems(FXCollections.observableArrayList(this.request.getParams()));
         this.bindParamsChange();
@@ -579,8 +579,8 @@ public class ShellHttpRequestTabController extends RichTabController {
                 FXCollections.observableArrayList(this.request.getFormBody());
         this.formBodyTable.setItems(formItems);
         this.formDataTable.setItems(formItems);
-        this.bodyType.setValue(StringUtil.blankToDefault(this.request.getBodyType(), ShellHttpRequest.BODY_NONE));
-        this.rawContentType.setValue(StringUtil.blankToDefault(
+        this.bodyType.value(StringUtil.blankToDefault(this.request.getBodyType(), ShellHttpRequest.BODY_NONE));
+        this.rawContentType.value(StringUtil.blankToDefault(
                 this.request.getBodyContentType(), "application/json"));
         boolean binary = ShellHttpRequest.BODY_BINARY.equalsIgnoreCase(this.request.getBodyType());
         this.bodyFile.text(binary
@@ -591,39 +591,39 @@ public class ShellHttpRequestTabController extends RichTabController {
         this.testScript.setFormatType(EditorFormatType.JAVASCRIPT);
         this.testScript.text(this.requestScript.getTestScript());
         this.testResults.text("");
-        this.authType.setValue(StringUtil.blankToDefault(this.request.getAuthType(), ShellHttpRequest.AUTH_NONE));
+        this.authType.value(StringUtil.blankToDefault(this.request.getAuthType(), ShellHttpRequest.AUTH_NONE));
         this.authUser.text(StringUtil.blankToDefault(this.request.getAuthUser(), ""));
         this.authPassword.text(StringUtil.blankToDefault(this.request.getAuthPassword(), ""));
         this.authToken.text(StringUtil.blankToDefault(this.request.getAuthToken(), ""));
         this.authKeyName.text(StringUtil.blankToDefault(this.request.getAuthKeyName(), "X-API-Key"));
         this.authKeyValue.text(StringUtil.blankToDefault(this.request.getAuthKeyValue(), ""));
-        this.authKeyPlacement.setValue(StringUtil.blankToDefault(
+        this.authKeyPlacement.value(StringUtil.blankToDefault(
                 this.request.getAuthKeyPlacement(), ShellHttpRequest.PLACEMENT_HEADER));
         this.oauth2TokenUrl.text(StringUtil.blankToDefault(this.request.getOauth2TokenUrl(), ""));
         this.oauth2ClientId.text(StringUtil.blankToDefault(this.request.getOauth2ClientId(), ""));
         this.oauth2ClientSecret.text(StringUtil.blankToDefault(this.request.getOauth2ClientSecret(), ""));
         this.oauth2Scope.text(StringUtil.blankToDefault(this.request.getOauth2Scope(), ""));
         ShellHttpSetting global = this.workspace.getSettings();
-        this.requestHttpVersion.setValue(StringUtil.blankToDefault(
+        this.requestHttpVersion.value(StringUtil.blankToDefault(
                 this.request.getHttpVersion(), global.getHttpVersion()));
-        this.requestFollowRedirects.setSelected(this.request.getFollowRedirects() == null
+        this.requestFollowRedirects.selected(this.request.getFollowRedirects() == null
                 ? global.isFollowRedirects() : this.request.getFollowRedirects());
-        this.requestNoCacheHeader.setSelected(this.request.getSendNoCacheHeader() == null
+        this.requestNoCacheHeader.selected(this.request.getSendNoCacheHeader() == null
                 ? global.isSendNoCacheHeader() : this.request.getSendNoCacheHeader());
         this.requestTimeout.text(String.valueOf(this.request.getTimeoutSeconds() == null
                 ? global.getTimeoutSeconds() : this.request.getTimeoutSeconds()));
         this.responseStatus.text("-");
         this.responseTime.text("-");
         this.responseSize.text("-");
-        this.responseFormat.setDisable(true);
+        this.responseFormat.disable(true);
         this.responseBodyRaw = "";
         this.responseBody.text("");
         this.responseHeaders.text("");
         this.responseHeadersTable.getItems().clear();
         this.updateResponseHeadersMode();
-        this.preview.setDisable(true);
-        this.saveResponseBody.setDisable(true);
-        this.openResponseFile.setDisable(true);
+        this.preview.disable(true);
+        this.saveResponseBody.disable(true);
+        this.openResponseFile.disable(true);
         this.resetResponseExtraTabs();
         this.updateBodyEditor();
         this.updateAuthEditor();
@@ -797,16 +797,16 @@ public class ShellHttpRequestTabController extends RichTabController {
         boolean form = ShellHttpRequest.BODY_FORM.equalsIgnoreCase(type);
         boolean formData = ShellHttpRequest.BODY_FORM_DATA.equalsIgnoreCase(type);
         boolean binary = ShellHttpRequest.BODY_BINARY.equalsIgnoreCase(type);
-        this.rawBodyBox.setVisible(raw);
-        this.rawBodyBox.setManaged(raw);
-        this.rawContentTypeBox.setVisible(raw);
-        this.rawContentTypeBox.setManaged(raw);
-        this.formBodyBox.setVisible(form);
-        this.formBodyBox.setManaged(form);
-        this.formDataBodyBox.setVisible(formData);
-        this.formDataBodyBox.setManaged(formData);
-        this.binaryBodyBox.setVisible(binary);
-        this.binaryBodyBox.setManaged(binary);
+        this.rawBodyBox.visible(raw);
+        this.rawBodyBox.managed(raw);
+        this.rawContentTypeBox.visible(raw);
+        this.rawContentTypeBox.managed(raw);
+        this.formBodyBox.visible(form);
+        this.formBodyBox.managed(form);
+        this.formDataBodyBox.visible(formData);
+        this.formDataBodyBox.managed(formData);
+        this.binaryBodyBox.visible(binary);
+        this.binaryBodyBox.managed(binary);
     }
 
     /**
@@ -819,14 +819,14 @@ public class ShellHttpRequestTabController extends RichTabController {
         boolean bearer = ShellHttpRequest.AUTH_BEARER.equalsIgnoreCase(type);
         boolean apiKey = ShellHttpRequest.AUTH_API_KEY.equalsIgnoreCase(type);
         boolean oauth2 = ShellHttpRequest.AUTH_OAUTH2.equalsIgnoreCase(type);
-        this.basicAuthBox.setVisible(basic);
-        this.basicAuthBox.setManaged(basic);
-        this.bearerAuthBox.setVisible(bearer);
-        this.bearerAuthBox.setManaged(bearer);
-        this.apiKeyBox.setVisible(apiKey);
-        this.apiKeyBox.setManaged(apiKey);
-        this.oauth2AuthBox.setVisible(oauth2);
-        this.oauth2AuthBox.setManaged(oauth2);
+        this.basicAuthBox.visible(basic);
+        this.basicAuthBox.managed(basic);
+        this.bearerAuthBox.visible(bearer);
+        this.bearerAuthBox.managed(bearer);
+        this.apiKeyBox.visible(apiKey);
+        this.apiKeyBox.managed(apiKey);
+        this.oauth2AuthBox.visible(oauth2);
+        this.oauth2AuthBox.managed(oauth2);
     }
 
     /**
@@ -1116,19 +1116,19 @@ public class ShellHttpRequestTabController extends RichTabController {
         }
         this.response = null;
         this.responseStatus.text(ShellI18nHelper.httpSending());
-        this.responseStatus.setTextFill(Color.ORANGE);
+        this.responseStatus.textFill(Color.ORANGE);
         this.responseTime.text("-");
         this.responseSize.text("-");
-        this.responseFormat.setDisable(true);
+        this.responseFormat.disable(true);
         this.responseBodyRaw = "";
         this.responseBody.text("");
         this.responseHeaders.text("");
         this.responseHeadersTable.getItems().clear();
-        this.preview.setDisable(true);
-        this.saveResponseBody.setDisable(true);
-        this.openResponseFile.setDisable(true);
+        this.preview.disable(true);
+        this.saveResponseBody.disable(true);
+        this.openResponseFile.disable(true);
         this.resetResponseExtraTabs();
-        this.send.setDisable(true);
+        this.send.disable(true);
         ShellHttpRequest snapshot = this.request.copy();
         String preScript = this.requestScript.getPreRequestScript();
         String testsScript = this.requestScript.getTestScript();
@@ -1161,13 +1161,13 @@ public class ShellHttpRequestTabController extends RichTabController {
             } catch (Throwable ex) {
                 ex.printStackTrace();
                 FXUtil.runLater(() -> {
-                    this.send.setDisable(false);
+                    this.send.disable(false);
                     this.responseStatus.text(ShellI18nHelper.httpRequestFailed());
-                    this.responseStatus.setTextFill(Color.RED);
+                    this.responseStatus.textFill(Color.RED);
                     this.responseBodyRaw = "";
                     this.responseHeadersTable.getItems().clear();
-                    this.saveResponseBody.setDisable(true);
-                    this.openResponseFile.setDisable(true);
+                    this.saveResponseBody.disable(true);
+                    this.openResponseFile.disable(true);
                     this.responseBody.text(ex.getMessage() == null
                             ? ex.toString() : ex.getMessage());
                 });
@@ -1200,33 +1200,33 @@ public class ShellHttpRequestTabController extends RichTabController {
     private void showResponse(ShellHttpResponse result) {
         this.response = result;
         this.resetResponseExtraTabs();
-        this.send.setDisable(false);
+        this.send.disable(false);
         String status = result.getStatusCode()
                 + (StringUtil.isBlank(result.getStatusText()) ? "" : " " + result.getStatusText());
         this.responseStatus.text(status);
         if (result.isBodyTooLarge()) {
-            this.responseStatus.setTextFill(Color.ORANGE);
+            this.responseStatus.textFill(Color.ORANGE);
         } else if (result.isSuccessful()) {
-            this.responseStatus.setTextFill(Color.GREEN);
+            this.responseStatus.textFill(Color.GREEN);
         } else if (result.getStatusCode() >= 300 && result.getStatusCode() < 400) {
-            this.responseStatus.setTextFill(Color.ORANGE);
+            this.responseStatus.textFill(Color.ORANGE);
         } else {
-            this.responseStatus.setTextFill(Color.RED);
+            this.responseStatus.textFill(Color.RED);
         }
         this.responseTime.text(result.getDurationMs() + " ms");
         this.responseSize.text(ShellHttpUtil.humanSize(result.getSize()));
         this.responseBodyRaw = result.isBodyTooLarge()
                 ? "" : StringUtil.blankToDefault(result.getBody(), "");
-        this.responseFormat.setDisable(result.isBinary() || result.isBodyTooLarge());
-        this.responseFormat.setValue(this.detectResponseFormat(result));
+        this.responseFormat.disable(result.isBinary() || result.isBodyTooLarge());
+        this.responseFormat.value(this.detectResponseFormat(result));
         this.renderResponseBody();
         this.responseHeaders.text(ShellHttpClient.headersText(result));
         this.responseHeadersTable.getItems().setAll(this.responseHeaderRows(result));
         this.responseCookies.getItems().setAll(ShellHttpCookie.parse(result));
         this.updateResponseHeadersMode();
-        this.preview.setDisable(!result.isHtml() || result.isBodyTooLarge());
-        this.saveResponseBody.setDisable(result.isBinary() || result.isBodyTooLarge());
-        this.openResponseFile.setDisable(StringUtil.isBlank(result.getTempFile())
+        this.preview.disable(!result.isHtml() || result.isBodyTooLarge());
+        this.saveResponseBody.disable(result.isBinary() || result.isBodyTooLarge());
+        this.openResponseFile.disable(StringUtil.isBlank(result.getTempFile())
                 || result.isBodyTooLarge());
         this.loadExtraResponseTab(this.responseTabPane.getSelectionModel().getSelectedItem());
     }
@@ -1435,10 +1435,10 @@ public class ShellHttpRequestTabController extends RichTabController {
      */
     private void updateResponseHeadersMode() {
         boolean table = this.responseHeadersTableMode.isSelected();
-        this.responseHeadersTable.setVisible(table);
-        this.responseHeadersTable.setManaged(table);
-        this.responseHeaders.setVisible(!table);
-        this.responseHeaders.setManaged(!table);
+        this.responseHeadersTable.visible(table);
+        this.responseHeadersTable.managed(table);
+        this.responseHeaders.visible(!table);
+        this.responseHeaders.managed(!table);
     }
 
     /**
@@ -1627,7 +1627,7 @@ public class ShellHttpRequestTabController extends RichTabController {
     private void displayCombo(FXComboBox<String> combo, List<String> values,
                               Function<String, String> display) {
         combo.getItems().setAll(values);
-        combo.setConverter(new StringConverter<>() {
+        combo.converter(new StringConverter<>() {
             @Override
             public String toString(String value) {
                 return value == null ? "" : display.apply(value);

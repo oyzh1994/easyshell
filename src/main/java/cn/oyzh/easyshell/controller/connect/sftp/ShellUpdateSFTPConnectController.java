@@ -275,7 +275,7 @@ public class ShellUpdateSFTPConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String name = this.name.getTextTrim();
@@ -329,7 +329,7 @@ public class ShellUpdateSFTPConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -366,23 +366,23 @@ public class ShellUpdateSFTPConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
-        this.charset.setValue(this.shellConnect.getCharset());
+        this.charset.value(this.shellConnect.getCharset());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
         this.heartbeatInterval.setValue(ShellSSHUtil.getHeartbeatInterval(this.shellConnect));
         // 认证处理
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         if (this.shellConnect.isPasswordAuth()) {
             this.authMethod.selectFirst();
         } else if (this.shellConnect.isCertificateAuth()) {
             this.authMethod.select(1);
-            this.certificate.setText(this.shellConnect.getCertificate());
-            this.certificatePwd.setText(this.shellConnect.getCertificatePwd());
+            this.certificate.text(this.shellConnect.getCertificate());
+            this.certificatePwd.text(this.shellConnect.getCertificatePwd());
         } else if (this.shellConnect.isSSHAgentAuth()) {
             this.authMethod.select(2);
         } else if (this.shellConnect.isManagerAuth()) {
@@ -391,7 +391,7 @@ public class ShellUpdateSFTPConnectController extends StageController {
             this.key.selectById(this.shellConnect.getKeyId());
         }
         // 启用压缩
-        this.enableCompress.setSelected(this.shellConnect.isEnableCompress());
+        this.enableCompress.selected(this.shellConnect.isEnableCompress());
         // 跳板机配置
         this.jumpPane.setConnect(this.shellConnect);
         this.jumpPane.setDeleteFromStore(true);
@@ -406,9 +406,9 @@ public class ShellUpdateSFTPConnectController extends StageController {
     public void onStageInitialize(StageAdapter stage) {
         super.onStageInitialize(stage);
         if (OSUtil.isWindows()) {
-            this.sshAgent.setText(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
         } else {
-            this.sshAgent.setText(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
         }
     }
 

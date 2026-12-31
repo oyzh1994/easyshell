@@ -29,8 +29,8 @@ public class ShellKingbaseHomeTab extends RichTab {
         KingbaseSVGGlyph graphic = (KingbaseSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new KingbaseSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

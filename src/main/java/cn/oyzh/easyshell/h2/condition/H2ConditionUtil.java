@@ -117,7 +117,7 @@ public class H2ConditionUtil {
         List<Node> nodes = new ArrayList<>();
         if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
-            node.setDisable(!condition.isRequireCondition());
+            node.disable(!condition.isRequireCondition());
             nodes.add(node);
         } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node first = ShellH2NodeUtil.generateNode(column, false);

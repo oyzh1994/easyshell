@@ -29,8 +29,8 @@ public class ShellTidbHomeTab extends RichTab {
         TidbSVGGlyph graphic = (TidbSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TidbSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

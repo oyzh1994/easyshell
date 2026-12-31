@@ -23,7 +23,7 @@ public class ShellDBIndexFieldTextFiled extends ChooseTextField {
 
     {
         super.setAction(this::initPopup);
-        this.setPromptText(I18nHelper.pleaseSelectField());
+        this.promptText(I18nHelper.pleaseSelectField());
     }
 
     /**
@@ -115,8 +115,8 @@ public class ShellDBIndexFieldTextFiled extends ChooseTextField {
         } else {
             text = "";
         }
-        this.setText(text);
-        this.setTipText(text);
+        this.text(text);
+        this.tipText(text);
     }
 
     /**

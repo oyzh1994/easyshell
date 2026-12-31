@@ -16,7 +16,7 @@ public class LLMModelOutputTokenComboBox extends FXComboBox<Integer> {
      * 构造LLMModelOutputTokenComboBox实例
      */
     public LLMModelOutputTokenComboBox() {
-        this.setCellFactory(list -> new OutputTokenCell());
+        this.cellFactory(list -> new OutputTokenCell());
         this.setButtonCell(new OutputTokenCell());
         this.getItems().setAll(LLMModelOutputTokenUtil.OPTIONS);
         this.setTokens(LLMModelOutputTokenUtil.DEFAULT_TOKENS);
@@ -40,7 +40,7 @@ public class LLMModelOutputTokenComboBox extends FXComboBox<Integer> {
     public void setTokens(int tokens) {
         int normalized = LLMModelOutputTokenUtil.normalize(tokens);
         this.getSelectionModel().select(normalized);
-        this.setValue(normalized);
+        this.value(normalized);
     }
 
     private static final class OutputTokenCell extends ListCell<Integer> {

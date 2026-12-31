@@ -35,10 +35,10 @@ public class ShellToolCacheTabController extends SubStageController {
     private void calcCache() {
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                this.cacheArea.setText("calc cache start.");
+                this.cacheArea.text("calc cache start.");
                 BiConsumer<LongAdder, LongAdder> callback = (fileCount, fileSize) -> {
                     String sizeInfo = NumberUtil.formatSize(fileSize.longValue());
-                    FXUtil.runWait(() -> this.cacheArea.setText("find file: " + fileCount.longValue() + " total size: " + sizeInfo));
+                    FXUtil.runWait(() -> this.cacheArea.text("find file: " + fileCount.longValue() + " total size: " + sizeInfo));
                 };
                 LongAdder fileSize = new LongAdder();
                 LongAdder fileCount = new LongAdder();
@@ -86,7 +86,7 @@ public class ShellToolCacheTabController extends SubStageController {
     private void clearCache() {
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                this.cacheArea.setText("clear cache start.");
+                this.cacheArea.text("clear cache start.");
                 BiConsumer<LongAdder, LongAdder> callback = (fileCount, fileSize) -> {
                     String sizeInfo = NumberUtil.formatSize(fileSize.longValue());
                     FXUtil.runWait(() -> {

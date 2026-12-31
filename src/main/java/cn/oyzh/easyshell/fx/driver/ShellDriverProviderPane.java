@@ -86,8 +86,8 @@ public class ShellDriverProviderPane extends FXVBox {
      * 构造ShellDriverProviderPane实例
      */
     public ShellDriverProviderPane() {
-        this.setSpacing(10);
-        this.setPadding(new Insets(16, 20, 16, 20));
+        this.spacing(10);
+        this.padding(new Insets(16, 20, 16, 20));
 
         FXLabel title = new FXLabel(ShellI18nHelper.driver());
         title.addClass("driver-field-label");
@@ -95,7 +95,7 @@ public class ShellDriverProviderPane extends FXVBox {
         this.combo.setMinHeight(30);
         this.combo.setPrefHeight(30);
         this.combo.setMaxHeight(30);
-        this.combo.setConverter(new StringConverter<>() {
+        this.combo.converter(new StringConverter<>() {
             @Override
             public String toString(ProviderSelection selection) {
                 if (selection == null) {
@@ -124,30 +124,30 @@ public class ShellDriverProviderPane extends FXVBox {
             }
         });
         this.emptyLabel.addClass("driver-subtitle");
-        this.emptyLabel.setWrapText(true);
+        this.emptyLabel.wrapText(true);
 
         FXHBox actions = new FXHBox();
-        actions.setSpacing(8);
+        actions.spacing(8);
         actions.setAlignment(Pos.CENTER_LEFT);
         FXButton manage = new FXButton(ShellI18nHelper.driverManage());
-        manage.setGraphic(new SettingSVGGlyph());
+        manage.graphic(new SettingSVGGlyph());
         manage.addClass("driver-button");
         manage.setMinHeight(30);
         manage.setPrefHeight(30);
         manage.setMaxHeight(30);
         // 跳转到驱动管理时带上当前类型，管理页直接填进搜索框，不用再找一遍
-        manage.setOnAction(event -> ShellViewFactory.driver(this.driverKeyword()));
+        manage.onAction(event -> ShellViewFactory.driver(this.driverKeyword()));
         FXButton refresh = new FXButton(ShellI18nHelper.driverRefresh());
-        refresh.setGraphic(new RefreshSVGGlyph());
+        refresh.graphic(new RefreshSVGGlyph());
         refresh.addClass("driver-button");
         refresh.setMinHeight(30);
         refresh.setPrefHeight(30);
         refresh.setMaxHeight(30);
-        refresh.setOnAction(event -> this.reload());
+        refresh.onAction(event -> this.reload());
         actions.getChildren().addAll(manage, refresh);
 
         this.getChildren().addAll(title, this.combo, this.emptyLabel, actions);
-        this.combo.setDisable(true);
+        this.combo.disable(true);
         this.combo.selectedItemChanged((observable, oldValue, newValue) -> {
             if (this.selecting || newValue == null || this.selectionChangedHandler == null) {
                 return;
@@ -379,13 +379,13 @@ public class ShellDriverProviderPane extends FXVBox {
                 .thenComparing(selection -> selection.isAuto() ? ""
                         : selection.version().getSource(), Comparator.nullsLast(String::compareTo)));
         this.combo.getItems().setAll(items);
-        this.combo.setDisable(false);
+        this.combo.disable(false);
         // 协议模式只有「自动」一项，项数不能代表安装状态；这里按驱动目录判断，
         // 避免装了 3.4.14 却提示「驱动尚未安装：zookeeper」
         boolean empty = this.protocolMode ? !this.protocolDriverInstalled() : items.size() <= 1;
-        this.emptyLabel.setVisible(empty);
-        this.emptyLabel.setManaged(empty);
-        this.emptyLabel.setText(empty
+        this.emptyLabel.visible(empty);
+        this.emptyLabel.managed(empty);
+        this.emptyLabel.text(empty
                 ? ShellI18nHelper.driverNotInstalled(this.type) : "");
         if (selected != null) {
             if (selected.isAuto()) {
