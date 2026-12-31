@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.docker;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImage;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImageHistory;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerParser;
@@ -65,14 +65,14 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
     /**
      * docker 执行器
      */
-    private ShellDockerExec exec;
+    private AbstractShellContainerExec exec;
 
     /**
      * 设置 docker 执行器
      *
      * @param exec docker 执行器
      */
-    public void setExec(ShellDockerExec exec) {
+    public void setExec(AbstractShellContainerExec exec) {
         this.exec = exec;
     }
 
@@ -81,7 +81,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
      *
      * @return docker 执行器
      */
-    public ShellDockerExec getExec() {
+    public AbstractShellContainerExec getExec() {
         return exec;
     }
 
@@ -94,7 +94,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
      * 加载镜像列表
      */
     public void loadImage() {
-        String output = this.exec.docker_images();
+        String output = this.exec.images();
         this.images = ShellDockerParser.images(output);
         this.setItem(this.doFilter(this.images));
     }
@@ -167,11 +167,11 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
                 ShellDockerRmi rmi = new ShellDockerRmi();
                 rmi.setForce(force);
                 rmi.setImageName(image.getImageName());
-                String output = this.exec.docker_rmi(rmi);
+                String output = this.exec.rmi(rmi);
 //                if (force) {
-//                    output = this.exec.docker_rmi_f(image.getImageId());
+//                    output = this.exec.rmiForce(image.getImageId());
 //                } else {
-//                    output = this.exec.docker_rmi(image.getImageId());
+//                    output = this.exec.rmi(image.getImageId());
 //                }
                 if (StringUtil.isNotBlank(output)) {
                     this.images.remove(image);
@@ -233,7 +233,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
         }
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_inspect(image.getImageId());
+                String output = this.exec.inspect(image.getImageId());
                 if (StringUtil.isBlank(output)) {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 } else {
@@ -253,7 +253,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
         ShellDockerImage image = this.getSelectedItem();
         StageManager.showMask(this.getWindow(), () -> {
             try {
-                String output = this.exec.docker_history(image.getImageId());
+                String output = this.exec.history(image.getImageId());
                 List<ShellDockerImageHistory> histories = ShellDockerParser.history(output);
 //                FXUtil.runLater(() -> {
 //                    StageAdapter adapter = StageManager.parseStage(ShellDockerImageHistoryController.class);

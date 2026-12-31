@@ -177,7 +177,7 @@ public class ShellDockerContainer {
      * @return 是否已退出
      */
     public boolean isExited() {
-        return StringUtil.contains(this.status, "Exited");
+        return StringUtil.containsIgnoreCase(this.status, "Exited");
     }
 
     /**
@@ -186,7 +186,7 @@ public class ShellDockerContainer {
      * @return 是否已暂停
      */
     public boolean isPaused() {
-        return StringUtil.contains(this.status, "Paused");
+        return StringUtil.containsIgnoreCase(this.status, "Paused");
     }
 
     /**

@@ -4,7 +4,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.easyshell.sftp.ShellSFTPClient;
 import cn.oyzh.easyshell.sftp.ShellSFTPFile;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerImage;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerSave;
 import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
@@ -69,7 +69,7 @@ public class ShellDockerSaveController extends StageController {
     /**
      * exec对象
      */
-    private ShellDockerExec exec;
+    private AbstractShellContainerExec exec;
 
     /**
      * 镜像
@@ -103,7 +103,7 @@ public class ShellDockerSaveController extends StageController {
      */
     private void updatePreview() {
         ShellDockerSave save = this.initParam();
-        String cmd = this.exec.docker_save_cmd(save);
+        String cmd = this.exec.saveCmd(save);
         this.preview.text(cmd);
     }
 
@@ -196,7 +196,7 @@ public class ShellDockerSaveController extends StageController {
             this.execThread = ThreadUtil.start(() -> {
                 try {
                     ShellDockerSave save = this.initParam();
-                    this.exec.docker_save(save);
+                    this.exec.save(save);
                 } finally {
                     finished.set(true);
                 }

@@ -7,6 +7,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.ClipboardUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
@@ -57,7 +58,7 @@ public class ShellDockerVersionController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return "Docker Version";
+        return ShellI18nHelper.containerVersion();
     }
 
     @Override

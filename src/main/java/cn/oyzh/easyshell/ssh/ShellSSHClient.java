@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
 import cn.oyzh.easyshell.ssh.exec.ShellSSHExec;
+import cn.oyzh.easyshell.ssh.podman.ShellPodmanExec;
 import cn.oyzh.easyshell.ssh.process.ShellProcessExec;
 import cn.oyzh.easyshell.store.ShellKeyStore;
 import cn.oyzh.easyshell.store.ShellProxyConfigStore;
@@ -494,6 +495,8 @@ public class ShellSSHClient extends ShellBaseSSHClient {
         this.processExec = null;
         this.closeQuietly(this.dockerExec, "docker exec");
         this.dockerExec = null;
+        this.closeQuietly(this.podmanExec, "podman exec");
+        this.podmanExec = null;
         if (this.tunnelForwarder != null) {
             this.tunnelForwarder.destroy();
             this.tunnelForwarder = null;
@@ -845,6 +848,60 @@ public class ShellSSHClient extends ShellBaseSSHClient {
             }
         }
         return this.dockerExec;
+    }
+
+    private ShellPodmanExec podmanExec;
+
+    /**
+     * 获取podmanExec
+     *
+     * @return 处理结果
+     */
+    public synchronized ShellPodmanExec podmanExec() {
+        if (this.podmanExec == null) {
+            this.podmanExec = new ShellPodmanExec(this);
+            try {
+                if (this.isWindows()) {
+                    String output = this.execWindows("cmd.exe /c where podman.exe");
+                    String environmentPath = this.resolveCommandDirectory(output, "podman.exe");
+                    if (environmentPath == null) {
+                        String localAppData = this.execWindows("cmd.exe /c echo %LOCALAPPDATA%");
+                        if (StringUtil.isNotBlank(localAppData) && !localAppData.contains("%")) {
+                            String dir = localAppData.trim() + "\\Programs\\Podman";
+                            if (this.sftpClient().exist(dir + "\\podman.exe")) {
+                                environmentPath = dir;
+                            }
+                        }
+                    }
+                    if (environmentPath == null) {
+                        String dir = "C:\\Program Files\\RedHat\\Podman";
+                        if (this.sftpClient().exist(dir + "\\podman.exe")) {
+                            environmentPath = dir;
+                        }
+                    }
+                    if (environmentPath == null) {
+                        JulLog.warn("podman is not available");
+                    } else {
+                        this.addEnvironmentPath(environmentPath);
+                    }
+                } else {
+                    String output = this.exec("which podman");
+                    String environmentPath = this.resolveCommandDirectory(output, "podman");
+                    if (environmentPath != null) {
+                        this.addEnvironmentPath(environmentPath);
+                    } else if (this.isMacos() && this.sftpClient().exist("/opt/podman/bin/podman")) {
+                        this.addEnvironmentPath("/opt/podman/bin/");
+                    } else if (this.isMacos() && this.sftpClient().exist("/opt/homebrew/bin/podman")) {
+                        this.addEnvironmentPath("/opt/homebrew/bin/");
+                    } else {
+                        JulLog.warn("podman is not available");
+                    }
+                }
+            } catch (Exception ex) {
+                JulLog.warn("detect podman environment failed", ex);
+            }
+        }
+        return this.podmanExec;
     }
 
     /**

@@ -7,7 +7,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<FixedTab xmlns="http://javafx.com/javafx"
+<FixedTab fx:id="root" xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           fx:controller="cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerExtraTabController" text="%base.extra">
     <FXVBox flexWidth="100%" flexHeight="100%">
@@ -17,12 +17,12 @@
             </FXVBox.margin>
         </InfoLabel>
         <FXHBox flexWidth="100%">
-            <FXButton onMousePrimaryClicked="#dockerInfo" text="Docker Info">
+            <FXButton fx:id="infoButton" onMousePrimaryClicked="#dockerInfo">
                 <FXHBox.margin>
                     <Insets left="30" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerVersion" text="Docker Version">
+            <FXButton fx:id="versionButton" onMousePrimaryClicked="#dockerVersion">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>
@@ -34,22 +34,22 @@
             </FXVBox.margin>
         </InfoLabel>
         <FXHBox flexWidth="100%">
-            <FXButton onMousePrimaryClicked="#dockerPruneContainer" text="%base.container">
+            <FXButton fx:id="pruneContainerButton" onMousePrimaryClicked="#dockerPruneContainer">
                 <FXHBox.margin>
                     <Insets left="30" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerPruneImage" text="%base.image">
+            <FXButton fx:id="pruneImageButton" onMousePrimaryClicked="#dockerPruneImage">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerPruneVolume" text="%base.volume">
+            <FXButton fx:id="pruneVolumeButton" onMousePrimaryClicked="#dockerPruneVolume">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerPruneNetwork" text="%base.network">
+            <FXButton fx:id="pruneNetworkButton" onMousePrimaryClicked="#dockerPruneNetwork">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>
@@ -61,12 +61,12 @@
             </FXVBox.margin>
         </InfoLabel>
         <FXHBox flexWidth="100%">
-            <FXButton onMousePrimaryClicked="#dockerComposeVersion" text="Docker Compose Version">
+            <FXButton fx:id="composeVersionButton" onMousePrimaryClicked="#dockerComposeVersion">
                 <FXHBox.margin>
                     <Insets left="30" top="5"/>
                 </FXHBox.margin>
             </FXButton>
-            <FXButton onMousePrimaryClicked="#dockerRestart" text="Docker Restart">
+            <FXButton fx:id="restartButton" onMousePrimaryClicked="#dockerRestart">
                 <FXHBox.margin>
                     <Insets left="10" top="5"/>
                 </FXHBox.margin>

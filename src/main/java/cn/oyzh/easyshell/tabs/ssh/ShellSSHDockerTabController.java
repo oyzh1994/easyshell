@@ -1,18 +1,13 @@
 package cn.oyzh.easyshell.tabs.ssh;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.ssh.ShellSSHClient;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
+import cn.oyzh.easyshell.tabs.ssh.container.ShellSSHContainerEngineTabController;
 import cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerContainerTabController;
 import cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerDaemonTabController;
 import cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerExtraTabController;
 import cn.oyzh.easyshell.tabs.ssh.docker.ShellSSHDockerImageTabController;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.ShellUtil;
-import cn.oyzh.fx.plus.gui.tabs.ParentTabController;
-import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
-import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.gui.tabs.RichTabController;
 import javafx.fxml.FXML;
 
 import java.util.List;
@@ -23,7 +18,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-03-12
  */
-public class ShellSSHDockerTabController extends ParentTabController {
+public class ShellSSHDockerTabController extends ShellSSHContainerEngineTabController {
 
     /**
      * docker面板
@@ -55,60 +50,25 @@ public class ShellSSHDockerTabController extends ParentTabController {
     @FXML
     private ShellSSHDockerExtraTabController extraController;
 
-    /**
-     * shell客户端
-     */
-    private ShellSSHClient client;
-
-    /**
-     * 获取ssh客户端
-     *
-     * @return ssh客户端
-     */
-    public ShellSSHClient getClient() {
-        return client;
+    @Override
+    public AbstractShellContainerExec getExec() {
+        return this.getClient().dockerExec();
     }
 
-    /**
-     * 设置客户端
-     *
-     * @param client 客户端
-     */
-    public void setClient(ShellSSHClient client) {
-        this.client = client;
+    @Override
+    public String getEngineName() {
+        return "Docker";
     }
 
-    /**
-     * 初始化标志位
-     */
-    private boolean initialized;
+    @Override
+    public void init() {
+        this.initialize(this.containerController);
+    }
 
-    /**
-     * 执行初始化
-     */
-    private void init() {
-        if (this.initialized) {
-            return;
-        }
-        this.initialized = true;
-        try {
-            ShellDockerExec exec = this.getClient().dockerExec();
-            this.containerController.init(exec);
-            String output = exec.docker_ps();
-            // 未找到
-            if (ShellUtil.isCommandNotFound(output)) {
-                MessageBox.info(ShellI18nHelper.connectTip5(), this.getWindow());
-                return;
-            }
-            // 未运行
-            if (StringUtil.containsAnyIgnoreCase(output, "daemon running", "daemon is not running", "system cannot find the file specified.")) {
-                MessageBox.warn(ShellI18nHelper.connectTip6(), this.getWindow());
-                return;
-            }
-            this.containerController.refreshContainer();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
+    @Override
+    public void initIfSelected() {
+        if (this.docker.selectedProperty().get()) {
+            this.init();
         }
     }
 
@@ -120,25 +80,14 @@ public class ShellSSHDockerTabController extends ParentTabController {
                 this.init();
             }
         });
-
     }
 
-//    @Override
-//    public void onTabClosed(Event event) {
-//        super.onTabClosed(event);
-//        this.getClient().close();
-//    }
-
-    /**
-     * 加载容器
-     */
+    @Override
     public void loadContainer() {
         this.containerController.refreshContainer();
     }
 
-    /**
-     * 加载镜像
-     */
+    @Override
     public void loadImage() {
         this.imageController.refreshImage();
     }
@@ -150,13 +99,4 @@ public class ShellSSHDockerTabController extends ParentTabController {
                 this.daemonController,
                 this.extraController);
     }
-
-//    @Override
-//    public void destroy() {
-//        this.containerController.destroy();
-//        this.imageController.destroy();
-//        this.daemonController.destroy();
-//        this.extraController.destroy();
-//        super.destroy();
-//    }
 }

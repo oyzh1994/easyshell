@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerCommit;
 import cn.oyzh.easyshell.ssh.docker.ShellDockerContainer;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
 import cn.oyzh.fx.plus.gui.text.area.ReadOnlyTextArea;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.gui.text.field.ReadOnlyTextField;
@@ -72,7 +72,7 @@ public class ShellDockerCommitController extends StageController {
     /**
      * exec对象
      */
-    private ShellDockerExec exec;
+    private AbstractShellContainerExec exec;
 
     /**
      * 镜像
@@ -123,7 +123,7 @@ public class ShellDockerCommitController extends StageController {
      */
     private void updatePreview() {
         ShellDockerCommit commit = this.initParam();
-        String cmd = this.exec.docker_commit_cmd(commit);
+        String cmd = this.exec.commitCmd(commit);
         this.preview.text(cmd);
     }
 
@@ -140,7 +140,7 @@ public class ShellDockerCommitController extends StageController {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 ShellDockerCommit commit = this.initParam();
-                String output = this.exec.docker_commit(commit);
+                String output = this.exec.commit(commit);
                 if (StringUtil.isBlank(output)) {
                     MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 } else {

@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.event.docker.ShellContainerRunEvent;
 import cn.oyzh.easyshell.fx.docker.ShellDockerContainerStatusComboBox;
 import cn.oyzh.easyshell.fx.docker.ShellDockerContainerTableView;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
-import cn.oyzh.easyshell.ssh.docker.ShellDockerExec;
-import cn.oyzh.easyshell.tabs.ssh.ShellSSHDockerTabController;
+import cn.oyzh.easyshell.ssh.container.AbstractShellContainerExec;
+import cn.oyzh.easyshell.tabs.ssh.container.ShellSSHContainerEngineTabController;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.plus.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
@@ -71,7 +71,7 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
      *
      * @param exec docker执行对象
      */
-    public void init(ShellDockerExec exec) {
+    public void init(AbstractShellContainerExec exec) {
         if (this.initialized) {
             return;
         }
@@ -90,7 +90,7 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
             super.onTabInit(tab);
             this.root.selectedProperty().addListener((observableValue, aBoolean, t1) -> {
                 if (t1) {
-                    this.init(this.client().dockerExec());
+                    this.init(this.parent().getExec());
                 }
             });
             this.filterContainer.addTextChangeListener((observableValue, aBoolean, t1) -> {
@@ -123,8 +123,8 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
     }
 
     @Override
-    public ShellSSHDockerTabController parent() {
-        return (ShellSSHDockerTabController) super.parent();
+    public ShellSSHContainerEngineTabController parent() {
+        return (ShellSSHContainerEngineTabController) super.parent();
     }
 
     /**
@@ -178,7 +178,7 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
      */
     @EventSubscribe
     private void onContainerRun(ShellContainerRunEvent event) {
-        if (event.data() == this.client().dockerExec()) {
+        if (event.data() == this.parent().getExec()) {
             this.refreshContainer();
         }
     }

@@ -119,19 +119,19 @@ public final class ShellJSchDockerRegression {
      * @param docker 参数
      */
     private static void requireDockerBasics(ShellDockerExec docker) {
-        String version = docker.docker_version();
+        String version = docker.version();
         requireNotBlank(version, "docker version output is blank");
         requireContains(version, "Client:", "docker version missing client information");
         requireContains(version, "Server:", "docker version missing server information");
 
-        String info = docker.docker_info();
+        String info = docker.info();
         requireNotBlank(info, "docker info output is blank");
         String lowerInfo = info.toLowerCase(Locale.ROOT);
         if (!lowerInfo.contains("server version") && !lowerInfo.contains("containers")) {
             throw new IllegalStateException("unexpected docker info output");
         }
 
-        String compose = docker.docker_compose_version();
+        String compose = docker.composeVersion();
         requireNotBlank(compose, "docker-compose version output is blank");
         String lowerCompose = compose.toLowerCase(Locale.ROOT);
         if (lowerCompose.contains("command not found") || lowerCompose.contains("not recognized")) {
@@ -198,7 +198,7 @@ public final class ShellJSchDockerRegression {
      * @param image 图片
      */
     private static void requireImageVisible(ShellDockerExec docker, String image) {
-        List<ShellDockerImage> images = ShellDockerParser.images(docker.docker_images());
+        List<ShellDockerImage> images = ShellDockerParser.images(docker.images());
         require(!images.isEmpty(), "docker images parser returned no images");
         require(images.stream().anyMatch(current -> image.equals(current.getImageName())),
                 "docker images parser did not return the prepared image");
@@ -245,7 +245,7 @@ public final class ShellJSchDockerRegression {
         udp.setType("udp");
         preview.setPorts(List.of(udp));
 
-        String command = docker.docker_run_cmd(preview);
+        String command = docker.runCmd(preview);
         requireContains(command, "--rm", "docker run --rm option is missing");
         requireContains(command, "--privileged", "docker run --privileged option is missing");
         requireContains(command, "--restart=" + shellQuote("unless-stopped"), "docker run restart option is missing");
@@ -292,7 +292,7 @@ public final class ShellJSchDockerRegression {
         port.setType("tcp");
         run.setPorts(List.of(port));
 
-        String command = docker.docker_run_cmd(run);
+        String command = docker.runCmd(run);
         int parameterIndex = command.indexOf("--hostname " + fixture.hostname);
         int imageIndex = command.lastIndexOf(image);
         require(parameterIndex >= 0 && parameterIndex < imageIndex, "docker run parameters were not emitted before the image");
@@ -303,13 +303,13 @@ public final class ShellJSchDockerRegression {
         requireContains(command, shellQuote(image), "docker run image is not quoted");
         require(command.trim().endsWith(shellQuote(image)), "docker run image is not the final argument");
 
-        String output = docker.docker_run(run);
+        String output = docker.run(run);
         requireNotBlank(output, "docker run returned no container id");
         awaitStatus(docker, fixture.containerName, "running", 15000);
         fixture.containerId = inspect(docker, fixture.containerName, "{{.Id}}");
         require(fixture.containerId.matches("[0-9a-f]{12,64}"), "docker run did not create a valid container");
 
-        String json = docker.docker_inspect(fixture.containerName);
+        String json = docker.inspect(fixture.containerName);
         requireNotBlank(json, "docker inspect returned no container data");
         requireContains(json, fixture.hostname, "container hostname is missing from inspect output");
         requireContains(json, "JSCH_DOCKER_ENV=" + fixture.envValue, "container environment is missing from inspect output");
@@ -326,17 +326,17 @@ public final class ShellJSchDockerRegression {
      * @param fixture 参数
      */
     private static void requireRunningContainer(ShellDockerExec docker, DockerFixture fixture) {
-        List<ShellDockerContainer> running = ShellDockerParser.ps(docker.docker_ps());
+        List<ShellDockerContainer> running = ShellDockerParser.ps(docker.ps());
         ShellDockerContainer current = findContainer(running, fixture.containerName);
         require(current != null, "running docker ps parser did not return the test container");
         require(current.isRunning(), "test container should be running");
         requireContains(current.getImage(), "easyshell-jsch-test", "docker ps parser returned an unexpected image");
         requireContains(current.getContainerId(), fixture.containerId.substring(0, 12), "docker ps parser returned an unexpected id");
 
-        List<ShellDockerContainer> all = ShellDockerParser.ps(docker.docker_ps_a());
+        List<ShellDockerContainer> all = ShellDockerParser.ps(docker.psAll());
         require(findContainer(all, fixture.containerName) != null, "docker ps -a parser did not return the test container");
 
-        List<ShellDockerPort> ports = ShellDockerParser.port(docker.docker_port(fixture.containerName));
+        List<ShellDockerPort> ports = ShellDockerParser.port(docker.port(fixture.containerName));
         require(!ports.isEmpty(), "docker port parser returned no mappings");
         require(ports.stream().anyMatch(port -> port.getInnerPort().contains("8080/tcp")
                 && port.getOuterPort().contains(":")), "docker port parser did not return the expected mapping");
@@ -349,7 +349,7 @@ public final class ShellJSchDockerRegression {
      * @param fixture 参数
      */
     private static void requireContainerMetadata(ShellDockerExec docker, DockerFixture fixture) {
-        ShellDockerResource resource = ShellDockerParser.resource(docker.docker_resource(fixture.containerName));
+        ShellDockerResource resource = ShellDockerParser.resource(docker.resource(fixture.containerName));
         require(resource != null, "docker resource parser returned null");
         require(resource.getMemory() == 0, "new container should not have a memory limit");
         require(resource.getCpuShares() == 0, "new container should not have cpu shares");
@@ -368,10 +368,10 @@ public final class ShellJSchDockerRegression {
         update.setMemorySwap(128);
         update.setCpuShares(512);
         update.setNanoCpus(500_000_000L);
-        String output = docker.docker_update(update, fixture.containerName);
+        String output = docker.update(update, fixture.containerName);
         requireContains(output, fixture.containerName, "docker update did not return the container name");
 
-        ShellDockerResource actual = ShellDockerParser.resource(docker.docker_resource(fixture.containerName));
+        ShellDockerResource actual = ShellDockerParser.resource(docker.resource(fixture.containerName));
         require(actual != null, "docker resource parser returned null after update");
         require(actual.getMemory() == 64L * 1024 * 1024, "docker memory limit was not applied");
         require(actual.getMemorySwap() == 128L * 1024 * 1024, "docker memory swap limit was not applied");
@@ -382,8 +382,8 @@ public final class ShellJSchDockerRegression {
 
         ShellDockerResource partial = new ShellDockerResource();
         partial.setCpuShares(256);
-        docker.docker_update(partial, fixture.containerName);
-        actual = ShellDockerParser.resource(docker.docker_resource(fixture.containerName));
+        docker.update(partial, fixture.containerName);
+        actual = ShellDockerParser.resource(docker.resource(fixture.containerName));
         require(actual != null && actual.getCpuShares() == 256, "partial docker update with zero defaults failed");
         require(actual.getMemory() == 64L * 1024 * 1024, "partial update unexpectedly cleared the memory limit");
 
@@ -393,21 +393,21 @@ public final class ShellJSchDockerRegression {
         resourceRun.setD(true);
         resourceRun.setI(true);
         resourceRun.setT(true);
-        docker.docker_run(resourceRun);
+        docker.run(resourceRun);
         awaitStatus(docker, fixture.resourceContainerName, "running", 15000);
 
         ShellDockerResource periodUpdate = new ShellDockerResource();
         periodUpdate.setCpuShares(128);
         periodUpdate.setCpuPeriod(100000);
         periodUpdate.setCpuQuota(50000);
-        docker.docker_update(periodUpdate, fixture.resourceContainerName);
-        actual = ShellDockerParser.resource(docker.docker_resource(fixture.resourceContainerName));
+        docker.update(periodUpdate, fixture.resourceContainerName);
+        actual = ShellDockerParser.resource(docker.resource(fixture.resourceContainerName));
         require(actual != null && actual.getCpuShares() == 128, "cpu shares were not applied without nano cpus");
         require(actual.getCpuPeriod() == 100000, "docker cpu period was not applied");
         require(actual.getCpuQuota() == 50000, "docker cpu quota was not applied");
         require(actual.getNanoCpus() == 0, "period/quota update unexpectedly set nano cpus");
 
-        docker.docker_rm_f(fixture.resourceContainerName);
+        docker.rmForce(fixture.resourceContainerName);
         require(!containerExists(docker, fixture.resourceContainerName), "resource test container was not removed");
     }
 
@@ -418,21 +418,21 @@ public final class ShellJSchDockerRegression {
      * @param fixture 参数
      */
     private static void requirePauseRestartAndRename(ShellDockerExec docker, DockerFixture fixture) {
-        docker.docker_pause(fixture.containerName);
+        docker.pause(fixture.containerName);
         require("paused".equals(inspect(docker, fixture.containerName, "{{.State.Status}}")), "docker pause did not pause the container");
-        ShellDockerContainer paused = findContainer(ShellDockerParser.ps(docker.docker_ps()), fixture.containerName);
+        ShellDockerContainer paused = findContainer(ShellDockerParser.ps(docker.ps()), fixture.containerName);
         require(paused != null && paused.isPaused() && paused.isRunning(), "paused container parser state is incorrect");
 
-        docker.docker_unpause(fixture.containerName);
+        docker.unpause(fixture.containerName);
         require("running".equals(inspect(docker, fixture.containerName, "{{.State.Status}}")), "docker unpause did not resume the container");
 
-        docker.docker_rename(fixture.containerName, fixture.renamedName);
+        docker.rename(fixture.containerName, fixture.renamedName);
         require("running".equals(inspect(docker, fixture.renamedName, "{{.State.Status}}")), "docker rename did not rename the container");
         fixture.activeContainerName = fixture.renamedName;
 
         String before = inspect(docker, fixture.renamedName, "{{.State.StartedAt}}");
         sleep(1100);
-        docker.docker_restart(fixture.renamedName);
+        docker.restart(fixture.renamedName);
         awaitStatus(docker, fixture.renamedName, "running", 15000);
         String after = inspect(docker, fixture.renamedName, "{{.State.StartedAt}}");
         require(!before.equals(after), "docker restart did not change the start time");
@@ -453,7 +453,7 @@ public final class ShellJSchDockerRegression {
         execChecked(client, "docker exec " + shellQuote(fixture.renamedName)
                 + " sh -c " + shellQuote("echo " + fixture.logToken + " > /proc/1/fd/1"), 30000);
         sleep(300);
-        String logs = docker.docker_logs(fixture.renamedName);
+        String logs = docker.logs(fixture.renamedName);
         requireContains(logs, fixture.logToken, "docker logs did not return the emitted log line");
     }
 
@@ -464,17 +464,17 @@ public final class ShellJSchDockerRegression {
      * @param fixture 参数
      */
     private static void requireStopStartAndKill(ShellDockerExec docker, DockerFixture fixture) {
-        docker.docker_stop(fixture.renamedName);
+        docker.stop(fixture.renamedName);
         require("exited".equals(inspect(docker, fixture.renamedName, "{{.State.Status}}")), "docker stop did not stop the container");
-        require(findContainer(ShellDockerParser.ps(docker.docker_ps()), fixture.renamedName) == null,
+        require(findContainer(ShellDockerParser.ps(docker.ps()), fixture.renamedName) == null,
                 "stopped container should not be returned by docker ps");
-        ShellDockerContainer exited = findContainer(ShellDockerParser.ps(docker.docker_ps_exited()), fixture.renamedName);
+        ShellDockerContainer exited = findContainer(ShellDockerParser.ps(docker.psExited()), fixture.renamedName);
         require(exited != null && exited.isExited(), "docker ps exited parser did not return the stopped container");
 
-        docker.docker_start(fixture.renamedName);
+        docker.start(fixture.renamedName);
         awaitStatus(docker, fixture.renamedName, "running", 15000);
 
-        docker.docker_kill(fixture.renamedName);
+        docker.kill(fixture.renamedName);
         awaitStatus(docker, fixture.renamedName, "exited", 15000);
     }
 
@@ -491,18 +491,18 @@ public final class ShellJSchDockerRegression {
         commit.setRepository(fixture.commitRepository);
         commit.setTag("test");
         commit.setComment(fixture.commitComment);
-        String commitCommand = docker.docker_commit_cmd(commit);
+        String commitCommand = docker.commitCmd(commit);
         requireContains(commitCommand, "-m " + shellQuote(fixture.commitComment), "docker commit comment was not quoted");
 
-        String commitOutput = docker.docker_commit(commit);
+        String commitOutput = docker.commit(commit);
         requireNotBlank(commitOutput, "docker commit returned no image id");
         require(imageExists(docker, fixture.commitImage), "docker commit image is not visible");
 
-        List<ShellDockerImage> images = ShellDockerParser.images(docker.docker_images());
+        List<ShellDockerImage> images = ShellDockerParser.images(docker.images());
         require(images.stream().anyMatch(current -> fixture.commitImage.equals(current.getImageName())),
                 "docker images parser did not return the committed image");
 
-        List<ShellDockerImageHistory> history = ShellDockerParser.history(docker.docker_history(fixture.commitImage));
+        List<ShellDockerImageHistory> history = ShellDockerParser.history(docker.history(fixture.commitImage));
         require(!history.isEmpty(), "docker history parser returned no records");
         require(history.stream().anyMatch(current -> current.getComment().contains(fixture.commitComment)),
                 "docker history parser did not return the commit comment");
@@ -510,25 +510,25 @@ public final class ShellJSchDockerRegression {
         ShellDockerTag tag = new ShellDockerTag();
         tag.setImageName(fixture.commitImage);
         tag.setNewImageName(fixture.tagImage);
-        docker.docker_tag(tag);
+        docker.tag(tag);
         require(imageExists(docker, fixture.tagImage), "docker tag did not create the new image reference");
 
         ShellDockerSave save = new ShellDockerSave();
         save.setImageName(fixture.commitImage);
         save.setFilePath(fixture.savePath);
-        String saveCommand = docker.docker_save_cmd(save);
+        String saveCommand = docker.saveCmd(save);
         requireContains(saveCommand, "docker save -o " + shellQuote(fixture.savePath), "docker save command is malformed");
-        docker.docker_save(save);
+        docker.save(save);
         String fileState = execChecked(client, "test -s " + shellQuote(fixture.savePath) + " && echo present || echo missing", 30000);
         require("present".equals(fileState.trim()), "docker save did not create a non-empty archive");
 
         ShellDockerRmi rmi = new ShellDockerRmi();
         rmi.setImageName(fixture.tagImage);
         rmi.setForce(true);
-        docker.docker_rmi(rmi);
+        docker.rmi(rmi);
         require(!imageExists(docker, fixture.tagImage), "docker rmi parameter object did not remove the tag image");
 
-        docker.docker_rmi_f(fixture.commitImage);
+        docker.rmiForce(fixture.commitImage);
         require(!imageExists(docker, fixture.commitImage), "docker rmi -f did not remove the committed image");
     }
 
@@ -540,7 +540,7 @@ public final class ShellJSchDockerRegression {
      * @param fixture 参数
      */
     private static void requireRemoval(ShellDockerExec docker, String image, DockerFixture fixture) {
-        String rmOutput = docker.docker_rm(fixture.renamedName);
+        String rmOutput = docker.rm(fixture.renamedName);
         requireContains(rmOutput, fixture.renamedName, "docker rm did not return the removed container name");
         require(!containerExists(docker, fixture.renamedName), "docker rm did not remove the stopped container");
 
@@ -550,9 +550,9 @@ public final class ShellJSchDockerRegression {
         secondRun.setD(true);
         secondRun.setI(true);
         secondRun.setT(true);
-        docker.docker_run(secondRun);
+        docker.run(secondRun);
         awaitStatus(docker, fixture.secondContainerName, "running", 15000);
-        String forceRmOutput = docker.docker_rm_f(fixture.secondContainerName);
+        String forceRmOutput = docker.rmForce(fixture.secondContainerName);
         requireContains(forceRmOutput, fixture.secondContainerName, "docker rm -f did not return the removed container name");
         require(!containerExists(docker, fixture.secondContainerName), "docker rm -f did not remove the running container");
     }
@@ -639,7 +639,7 @@ public final class ShellJSchDockerRegression {
      * @return 结果字符串
      */
     private static String inspect(ShellDockerExec docker, String id, String format) {
-        String output = docker.docker_inspect(id, format);
+        String output = docker.inspect(id, format);
         requireNotBlank(output, "docker inspect returned no output");
         return output.trim();
     }
@@ -652,7 +652,7 @@ public final class ShellJSchDockerRegression {
      * @return 是否满足条件
      */
     private static boolean imageExists(ShellDockerExec docker, String image) {
-        String output = docker.docker_inspect(image, "{{.Id}}");
+        String output = docker.inspect(image, "{{.Id}}");
         return output != null && output.trim().startsWith("sha256:");
     }
 
@@ -664,7 +664,7 @@ public final class ShellJSchDockerRegression {
      * @return 是否满足条件
      */
     private static boolean containerExists(ShellDockerExec docker, String name) {
-        String output = docker.docker_inspect(name, "{{.Id}}");
+        String output = docker.inspect(name, "{{.Id}}");
         return output != null && output.trim().matches("[0-9a-f]{12,64}");
     }
 
