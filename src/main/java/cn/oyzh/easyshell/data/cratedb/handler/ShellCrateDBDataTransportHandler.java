@@ -190,6 +190,7 @@ public class ShellCrateDBDataTransportHandler extends DBDataTransportHandler<Str
         if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("Source CrateDB view does not exist: " + viewName);
         }
+        definition = CrateDBSqlUtil.qualifyRelations(definition, this.sourceSchema);
         definition = CrateDBSqlUtil.replaceSchema(definition, this.sourceSchema, this.targetSchema);
         CrateDBView view = new CrateDBView();
         view.setName(source.getName());

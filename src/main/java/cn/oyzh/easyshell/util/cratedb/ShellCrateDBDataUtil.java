@@ -17,9 +17,14 @@ import java.sql.RowId;
 import java.sql.SQLException;
 import java.sql.SQLXML;
 import java.sql.Struct;
+import java.sql.Timestamp;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.HexFormat;
@@ -132,10 +137,27 @@ public final class ShellCrateDBDataUtil {
      * @return JDBC 参数值
      */
     public static Object toJdbcValue(Object value) {
+        return toJdbcValue(value, null);
+    }
+
+    /**
+     * 转换为 JDBC 参数值（对象/Map 转为 JSON 文本，数组/字面量解析为元素数组，由客户端按数组绑定）
+     * <p>
+     * crate-jdbc 无法从 {@link Date} 推断 SQL 类型，且不同类型列对时间参数的要求不同：
+     * DATE 需绑定 LocalDate，TIMESTAMP WITHOUT TIME ZONE 需绑定 LocalDateTime 以保留墙上时间，
+     * TIMESTAMP WITH TIME ZONE 绑定 Timestamp 以保留时间点。
+     *
+     * @param value      值
+     * @param columnType 字段类型，可为空
+     * @return JDBC 参数值
+     */
+    public static Object toJdbcValue(Object value, String columnType) {
         value = valueStandardization(value);
         if (value == null) {
             return null;
         }
+        value = toJdbcDateValue(value, columnType);
+        value = toJdbcGeoPointValue(value, columnType);
         if (value instanceof Object[] array) {
             List<Object> list = new ArrayList<>();
             for (Object item : array) {
@@ -177,6 +199,71 @@ public final class ShellCrateDBDataUtil {
     }
 
     /**
+     * 转换日期值为 crate-jdbc 可绑定的时间类型
+     *
+     * @param value      值
+     * @param columnType 字段类型，可为空
+     * @return 转换后的值
+     */
+    private static Object toJdbcDateValue(Object value, String columnType) {
+        String type = ShellCrateDBColumnUtil.normalizeType(columnType);
+        boolean dateType = "DATE".equals(type);
+        boolean timestampType = type.startsWith("TIMESTAMP") && !type.contains("WITH TIME ZONE");
+        if (value instanceof Date date && !value.getClass().getName().startsWith("java.sql.")) {
+            if (dateType) {
+                return LocalDate.ofInstant(date.toInstant(), ZoneId.systemDefault());
+            }
+            if (timestampType) {
+                return LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
+            }
+            return new Timestamp(date.getTime());
+        }
+        if (value instanceof Timestamp timestamp) {
+            if (dateType) {
+                return timestamp.toLocalDateTime().toLocalDate();
+            }
+            if (timestampType) {
+                return timestamp.toLocalDateTime();
+            }
+        }
+        return value;
+    }
+
+    /**
+     * 转换 geo_point 文本为 CrateDB 可解析的 WKT 格式
+     * <p>
+     * pgjdbc 读取 geo_point 返回 PGpoint，文本形式为 (x,y)；CrateDB 不接受该格式，
+     * 需转换为 POINT (x y)，同时兼容数组文本 [x,y]。
+     *
+     * @param value      值
+     * @param columnType 字段类型，可为空
+     * @return 转换后的值
+     */
+    public static Object toJdbcGeoPointValue(Object value, String columnType) {
+        if (!(value instanceof CharSequence text) || !ShellCrateDBColumnUtil.isGeoPointType(columnType)) {
+            return value;
+        }
+        String point = text.toString().trim();
+        String body = null;
+        if (point.startsWith("(") && point.endsWith(")")) {
+            body = point.substring(1, point.length() - 1);
+        } else if (point.startsWith("[") && point.endsWith("]")) {
+            body = point.substring(1, point.length() - 1);
+        }
+        if (body != null) {
+            String[] parts = body.split(",");
+            if (parts.length == 2) {
+                String x = parts[0].trim();
+                String y = parts[1].trim();
+                if (!x.isEmpty() && !y.isEmpty()) {
+                    return "POINT (" + x + " " + y + ")";
+                }
+            }
+        }
+        return value;
+    }
+
+    /**
      * 转换数组元素为可绑定值
      *
      * @param value 值
@@ -184,6 +271,7 @@ public final class ShellCrateDBDataUtil {
      */
     private static Object toJdbcElement(Object value) {
         value = valueStandardization(value);
+        value = toJdbcDateValue(value, null);
         if (value instanceof Map<?, ?> map) {
             return toJson(map);
         }
@@ -275,7 +363,7 @@ public final class ShellCrateDBDataUtil {
      * @param text 文本
      * @return 解析结果
      */
-    private static Object parseLiteral(String text) {
+    public static Object parseLiteral(String text) {
         try {
             LiteralParser parser = new LiteralParser(text);
             return parser.parseValue();

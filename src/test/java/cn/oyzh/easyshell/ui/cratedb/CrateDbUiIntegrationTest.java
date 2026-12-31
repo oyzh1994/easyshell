@@ -8,7 +8,9 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.cratedb.ShellCrateDBQueryEditor;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
@@ -38,6 +40,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableSubKind;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.util.cratedb.ShellCrateDBColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -87,6 +90,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -295,6 +299,57 @@ public class CrateDbUiIntegrationTest {
     }
 
     @Test
+    public void tableDesignIndexCandidatesExcludeNonStringColumnsAndRejectInvalidIndex() throws Throwable {
+        TreeState state = this.openTree();
+        ShellDBTableDesignTabController controller = this.openTableDesign(state.schemaItem, TABLE);
+        AtomicReference<DBTableAlertParam> paramRef = new AtomicReference<>();
+        runOnFx(() -> {
+            DBStatusTableView indexView = (DBStatusTableView) getField(controller, "indexTable");
+            assertEquals("表设计应加载一个索引", 1, indexView.getItems().size());
+            CrateDBIndex loadedIndex = (CrateDBIndex) indexView.getItems().get(0);
+            ShellDBIndexFieldTextFiled field = loadedIndex.getColumnControl();
+            List<?> candidates = (List<?>) getField(field, "columnList");
+            List<String> names = new ArrayList<>();
+            for (Object candidate : candidates) {
+                names.add(((DBColumn) candidate).getName());
+            }
+            assertTrue("索引字段候选应包含 TEXT 列 name: " + names, names.contains("name"));
+            assertTrue("索引字段候选应包含 TEXT 列 memo: " + names, names.contains("memo"));
+            assertFalse("索引字段候选不应包含 INTEGER 列 id: " + names, names.contains("id"));
+            assertFalse("索引字段候选不应包含 NUMERIC 列 amount: " + names, names.contains("amount"));
+            assertFalse("索引字段候选不应包含 BOOLEAN 列 flag: " + names, names.contains("flag"));
+            assertFalse("索引字段候选不应包含 ARRAY 列 tags: " + names, names.contains("tags"));
+            assertFalse("索引字段候选不应包含 OBJECT 列 metadata: " + names, names.contains("metadata"));
+
+            // 模拟绕过/旧数据中存在的非法索引，验证 UI 保存链路在真正重建表前拦截
+            CrateDBIndex badIndex = new CrateDBIndex("idx_ui_bad_int");
+            badIndex.setMethod("FULLTEXT");
+            badIndex.setTableName(TABLE);
+            badIndex.setSchema(SCHEMA);
+            badIndex.setCreated(true);
+            badIndex.addColumn("id");
+            indexView.getItems().add(badIndex);
+            paramRef.set((DBTableAlertParam) invoke(controller, "alertParam"));
+            return null;
+        });
+        ShellException error = assertThrows(ShellException.class, () -> client.alertTable(paramRef.get()));
+        assertTrue("非法索引应被保存前校验拦截并指出列类型: " + error.getMessage(),
+                error.getMessage().contains("idx_ui_bad_int")
+                        && error.getMessage().contains("\"id\"")
+                        && error.getMessage().contains("INTEGER")
+                        && error.getMessage().contains("TEXT or VARCHAR without length"));
+        DBTableSelectParam select = new DBTableSelectParam(null, SCHEMA);
+        select.setTableName(TABLE);
+        DBTable table = client.selectTable(select);
+        String ddl = client.showCreateTable(table);
+        assertTrue("失败保存不应破坏原索引: " + ddl, ddl.toUpperCase(Locale.ROOT).contains("FULLTEXT")
+                && ddl.contains(INDEX));
+        assertFalse("失败保存不应写入非法索引: " + ddl, ddl.contains("idx_ui_bad_int"));
+        assertTrue("失败保存不应改变字段类型: " + ddl, ddl.contains("\"name\" TEXT"));
+        assertEquals("失败保存不应丢失数据", 2L, rowCount(TABLE));
+    }
+
+    @Test
     public void tableDesignLoadsGeneratedColumnAndCheckMetadata() throws Throwable {
         TreeState state = this.openTree();
         ShellDBTableDesignTabController controller = this.openTableDesign(state.schemaItem, COMPLEX_TABLE);
@@ -429,6 +484,202 @@ public class CrateDbUiIntegrationTest {
         this.waitApplyFinished(controller);
         assertEquals("删除记录未落库", 0L, countWhere("id = 3"));
         assertEquals("剩余行数不正确", 2L, rowCount(TABLE));
+    }
+
+    @Test
+    public void viewRecordTabEditsSimpleViewThroughBaseTable() throws Throwable {
+        TreeState state = this.openTree();
+        ShellDBViewTreeItem<?, ?, ?, ?> viewItem = runOnFx(() ->
+                state.treeView.findViewItem(state.schemaItem, VIEW));
+        assertNotNull("视图节点未加载", viewItem);
+        assertTrue("单表字段投影视图应可映射到基表编辑", runOnFx(viewItem::isUpdatable));
+        ShellRecordTarget target = ShellRecordTargets.of(viewItem);
+        assertNotNull(target);
+        assertTrue("视图记录目标应可编辑", target.editable());
+        AtomicReference<ShellDBRecordTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController controller = tab.controllerForTest();
+            setField(controller, "target", target);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBRecordTabController controller = controllerRef.get();
+        runInBackground(() -> invoke(controller, "doReload"));
+        runOnFx(() -> {
+            invoke(controller, "initChangeListener", target);
+            List<DBRecord> items = recordItems(controller);
+            assertEquals("视图记录页应加载 2 行", 2, items.size());
+            assertNotNull("视图记录应标记主键", target.primaryKey());
+            assertEquals("id", target.primaryKey().getName());
+
+            invoke(controller, "addRecord");
+            assertEquals(3, recordItems(controller).size());
+            DBRecord fresh = recordItems(controller).getLast();
+            fresh.putValue("id", 3);
+            fresh.putValue("name", "ui-view-new");
+            fresh.putValue("amount", new BigDecimal("99.9900"));
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        assertEquals("通过视图新增记录未写入基表", 1L, countWhere("id = 3 AND name = 'ui-view-new'"));
+
+        runOnFx(() -> {
+            DBRecord first = recordItems(controller).stream()
+                    .filter(r -> "1".equals(String.valueOf(r.getValue("id"))))
+                    .findFirst().orElseThrow();
+            DBRecordProperty nameProp = (DBRecordProperty) first.getProperties().get("name");
+            assertNotNull("视图记录缺少 name 属性", nameProp);
+            nameProp.set("alpha-view-ui");
+            nameProp.setChanged(true);
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        assertEquals("通过视图编辑记录未写入基表", 1L, countWhere("name = 'alpha-view-ui'"));
+
+        runOnFx(() -> {
+            DBRecord row = recordItems(controller).stream()
+                    .filter(r -> "2".equals(String.valueOf(r.getValue("id"))))
+                    .findFirst().orElseThrow();
+            invoke(controller, "deleteRecords", List.of(row));
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        assertEquals("通过视图删除记录未写入基表", 0L, countWhere("id = 2"));
+        assertEquals("剩余行数不正确", 2L, rowCount(TABLE));
+    }
+
+    @Test
+    public void wildcardViewWithGeneratedAndObjectColumnsIsEditable() throws Throwable {
+        String viewName = "v_complex_all";
+        client.executeSqlSimple(null, SCHEMA, "CREATE VIEW \"" + SCHEMA + "\".\"" + viewName + "\" AS "
+                + "SELECT * FROM \"" + SCHEMA + "\".\"" + COMPLEX_TABLE + "\"");
+        TreeState state = this.openTree();
+        ShellDBViewTreeItem<?, ?, ?, ?> viewItem = runOnFx(() ->
+                state.treeView.findViewItem(state.schemaItem, viewName));
+        assertNotNull("视图节点未加载", viewItem);
+        assertTrue("SELECT * 单表视图应可映射到基表编辑", runOnFx(viewItem::isUpdatable));
+        ShellRecordTarget target = ShellRecordTargets.of(viewItem);
+        assertNotNull(target);
+        assertTrue("视图记录目标应可编辑", target.editable());
+        AtomicReference<ShellDBRecordTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            List<? extends DBColumn> columns = target.columns();
+            DBColumn pk = target.primaryKey();
+            assertNotNull("视图应标记基表主键列", pk);
+            assertEquals("id", pk.getName());
+            DBColumn generated = columns.stream()
+                    .filter(column -> "generated".equals(column.getName()))
+                    .findFirst().orElseThrow();
+            assertTrue("基表生成列在视图中应保持只读", generated.isGenerated());
+            assertFalse("基表生成列不应被标记为主键", generated.isPrimaryKey());
+
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController controller = tab.controllerForTest();
+            setField(controller, "target", target);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBRecordTabController controller = controllerRef.get();
+        runInBackground(() -> invoke(controller, "doReload"));
+        runOnFx(() -> {
+            invoke(controller, "initChangeListener", target);
+            List<DBRecord> items = recordItems(controller);
+            assertEquals("视图记录页应加载 1 行", 1, items.size());
+            DBRecord row = items.getFirst();
+            assertEquals("1", String.valueOf(row.getValue("generated")));
+            DBRecordProperty attrsProp = (DBRecordProperty) row.getProperties().get("attrs");
+            ((FXTextField) attrsProp.getValue()).setText("{\"k\": 11}");
+            attrsProp.setChanged(true);
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        DBRecordSelectParam<DBColumn, ?> param = new DBRecordSelectParam<>(null, SCHEMA, COMPLEX_TABLE);
+        DBRecord reloaded = client.<DBRecord>selectRecords(param).getFirst();
+        assertEquals(Map.of("k", 11), reloaded.getValue("attrs"));
+    }
+
+    @Test
+    public void aliasedFilteredViewEditsMappedColumnsAndKeepsComputedColumnReadonly() throws Throwable {
+        String viewName = "v_order_alias";
+        client.executeSqlSimple(null, SCHEMA, "CREATE VIEW \"" + SCHEMA + "\".\"" + viewName + "\" AS "
+                + "SELECT \"id\" AS \"vid\", \"name\" AS \"vname\", \"amount\" * 2 AS \"doubled\" "
+                + "FROM \"" + SCHEMA + "\".\"" + TABLE + "\" WHERE \"name\" <> 'skip'");
+        TreeState state = this.openTree();
+        ShellDBViewTreeItem<?, ?, ?, ?> viewItem = runOnFx(() ->
+                state.treeView.findViewItem(state.schemaItem, viewName));
+        assertNotNull("视图节点未加载", viewItem);
+        assertTrue("带过滤、字段别名和计算列的单表视图应可映射编辑", runOnFx(viewItem::isUpdatable));
+        ShellRecordTarget target = ShellRecordTargets.of(viewItem);
+        assertNotNull(target);
+        assertTrue("视图记录目标应可编辑", target.editable());
+        AtomicReference<ShellDBRecordTabController> controllerRef = new AtomicReference<>();
+        runOnFx(() -> {
+            List<? extends DBColumn> columns = target.columns();
+            DBColumn pk = target.primaryKey();
+            assertNotNull("视图主键应映射到基表主键", pk);
+            assertEquals("vid", pk.getName());
+            DBColumn doubled = columns.stream()
+                    .filter(column -> "doubled".equals(column.getName()))
+                    .findFirst().orElseThrow();
+            assertTrue("计算列在视图中应为只读生成列", doubled.isGenerated());
+            TestableRecordTab tab = new TestableRecordTab();
+            tab.loadForTest();
+            ShellDBRecordTabController controller = tab.controllerForTest();
+            setField(controller, "target", target);
+            controllerRef.set(controller);
+            return null;
+        });
+        ShellDBRecordTabController controller = controllerRef.get();
+        runInBackground(() -> invoke(controller, "doReload"));
+        runOnFx(() -> {
+            invoke(controller, "initChangeListener", target);
+            assertEquals(2, recordItems(controller).size());
+            invoke(controller, "addRecord");
+            DBRecord fresh = recordItems(controller).getLast();
+            fresh.putValue("vid", 3);
+            fresh.putValue("vname", "ui-view-alias");
+            fresh.putValue("doubled", new BigDecimal("10.0000"));
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        assertEquals("通过别名视图新增记录未写入基表", 1L, countWhere("id = 3 AND name = 'ui-view-alias'"));
+
+        runOnFx(() -> {
+            DBRecord first = recordItems(controller).stream()
+                    .filter(r -> "1".equals(String.valueOf(r.getValue("vid"))))
+                    .findFirst().orElseThrow();
+            DBRecordProperty nameProp = (DBRecordProperty) first.getProperties().get("vname");
+            assertNotNull(nameProp);
+            nameProp.set("alpha-alias-ui");
+            nameProp.setChanged(true);
+            invoke(controller, "apply");
+            return null;
+        });
+        this.waitApplyFinished(controller);
+        assertEquals("通过别名视图编辑记录未写入基表", 1L, countWhere("name = 'alpha-alias-ui'"));
+        assertEquals("计算列不应写回基表", 1L, countWhere("id = 1 AND amount = 12.3400"));
+    }
+
+    @Test
+    public void aggregatedViewStaysReadonly() throws Throwable {
+        String viewName = "v_order_agg";
+        client.executeSqlSimple(null, SCHEMA, "CREATE VIEW \"" + SCHEMA + "\".\"" + viewName + "\" AS "
+                + "SELECT \"name\", count(*) AS \"cnt\" FROM \"" + SCHEMA + "\".\"" + TABLE + "\" GROUP BY \"name\"");
+        TreeState state = this.openTree();
+        ShellDBViewTreeItem<?, ?, ?, ?> viewItem = runOnFx(() ->
+                state.treeView.findViewItem(state.schemaItem, viewName));
+        assertNotNull("视图节点未加载", viewItem);
+        assertFalse("聚合视图应保持只读", runOnFx(viewItem::isUpdatable));
+        ShellRecordTarget target = ShellRecordTargets.of(viewItem);
+        assertNotNull(target);
+        assertFalse("聚合视图记录目标不应可编辑", target.editable());
     }
 
     @Test

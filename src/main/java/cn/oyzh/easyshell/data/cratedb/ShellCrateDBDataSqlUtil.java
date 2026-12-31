@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.cratedb.generator.CrateDBDdlUtil;
 import cn.oyzh.easyshell.cratedb.generator.table.CrateDBTableCreateSqlGenerator;
 import cn.oyzh.easyshell.cratedb.object.CrateDBCheck;
 import cn.oyzh.easyshell.cratedb.object.CrateDBColumn;
+import cn.oyzh.easyshell.util.cratedb.ShellCrateDBColumnUtil;
 import cn.oyzh.easyshell.util.cratedb.ShellCrateDBDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -93,6 +94,33 @@ public final class ShellCrateDBDataSqlUtil {
      */
     public static List<String> toInsertSql(String tableName, List<? extends DBColumn> columns,
                                            List<Map<String, Object>> records) {
+        return toInsertSql(null, tableName, columns, records);
+    }
+
+    /**
+     * 转换为带 schema 限定的插入 SQL 列表
+     *
+     * @param schema    模式
+     * @param tableName 表名称
+     * @param columns   字段列表
+     * @param records   记录列表
+     * @return 插入 SQL 列表
+     */
+    public static List<String> toInsertSql(String schema, String tableName, List<? extends DBColumn> columns,
+                                           List<Map<String, Object>> records) {
+        return toInsertSqlInternal(tableReference(schema, tableName), columns, records);
+    }
+
+    /**
+     * 生成插入 SQL 列表
+     *
+     * @param tableReference 表引用（已按需限定 schema）
+     * @param columns        字段列表
+     * @param records        记录列表
+     * @return 插入 SQL 列表
+     */
+    private static List<String> toInsertSqlInternal(String tableReference, List<? extends DBColumn> columns,
+                                                    List<Map<String, Object>> records) {
         if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("CrateDB insert columns are empty");
         }
@@ -103,12 +131,12 @@ public final class ShellCrateDBDataSqlUtil {
         for (Map<String, Object> record : records) {
             List<DBColumn> insertColumns = insertColumns(columns, record);
             if (insertColumns.isEmpty()) {
-                sqlList.add("INSERT INTO " + DBUtil.wrap(tableName, DBDialect.CRATEDB) + " DEFAULT VALUES;");
+                sqlList.add("INSERT INTO " + tableReference + " DEFAULT VALUES;");
                 continue;
             }
             Map<String, Object> normalized = normalize(columns, record);
             StringBuilder sql = new StringBuilder("INSERT INTO ")
-                    .append(DBUtil.wrap(tableName, DBDialect.CRATEDB)).append(" (");
+                    .append(tableReference).append(" (");
             for (int index = 0; index < insertColumns.size(); index++) {
                 if (index > 0) {
                     sql.append(", ");
@@ -129,6 +157,20 @@ public final class ShellCrateDBDataSqlUtil {
     }
 
     /**
+     * 生成表引用 SQL
+     *
+     * @param schema    模式
+     * @param tableName 表名称
+     * @return 表引用
+     */
+    private static String tableReference(String schema, String tableName) {
+        if (StringUtil.isBlank(schema)) {
+            return DBUtil.wrap(tableName, DBDialect.CRATEDB);
+        }
+        return CrateDBDdlUtil.qualified(schema, tableName);
+    }
+
+    /**
      * 转换单条记录为插入 SQL
      *
      * @param tableName 表名称
@@ -139,6 +181,20 @@ public final class ShellCrateDBDataSqlUtil {
     public static String toInsertSql(String tableName, List<? extends DBColumn> columns,
                                      Map<String, Object> record) {
         return toInsertSql(tableName, columns, List.of(record)).getFirst();
+    }
+
+    /**
+     * 转换单条记录为带 schema 限定的插入 SQL
+     *
+     * @param schema    模式
+     * @param tableName 表名称
+     * @param columns   字段列表
+     * @param record    记录
+     * @return 插入 SQL
+     */
+    public static String toInsertSql(String schema, String tableName, List<? extends DBColumn> columns,
+                                     Map<String, Object> record) {
+        return toInsertSql(schema, tableName, columns, List.of(record)).getFirst();
     }
 
     /**
@@ -165,8 +221,26 @@ public final class ShellCrateDBDataSqlUtil {
         if (value instanceof byte[] bytes) {
             return "X'" + HexFormat.of().formatHex(bytes) + "'";
         }
+        if (column != null && value != null) {
+            String columnType = column.getType();
+            if (ShellCrateDBColumnUtil.isGeoPointType(columnType)) {
+                Object point = value instanceof CharSequence ? value : String.valueOf(value);
+                Object wkt = ShellCrateDBDataUtil.toJdbcGeoPointValue(point, columnType);
+                if (wkt instanceof CharSequence) {
+                    return ShellCrateDBDataUtil.literal(wkt.toString());
+                }
+            }
+            if (value instanceof CharSequence text
+                    && ("OBJECT".equals(ShellCrateDBColumnUtil.normalizeType(columnType))
+                    || ShellCrateDBColumnUtil.isGeoShapeType(columnType))) {
+                Object parsed = ShellCrateDBDataUtil.parseLiteral(text.toString());
+                if (isCompoundValue(parsed)) {
+                    return compoundLiteral(parsed);
+                }
+            }
+        }
         if (isCompoundValue(value)) {
-            return compoundLiteral(value, isMapColumn(column));
+            return compoundLiteral(value);
         }
         value = ShellCrateDBDataUtil.valueStandardization(value);
         if (value == null) {
@@ -220,33 +294,21 @@ public final class ShellCrateDBDataSqlUtil {
     }
 
     /**
-     * 判断目标列是否为 MAP 类型。
-     *
-     * @param column 列
-     * @return true 表示 MAP 列
-     */
-    private static boolean isMapColumn(DBColumn column) {
-        return column != null && column.getType() != null
-                && column.getType().toUpperCase(Locale.ROOT).contains("MAP");
-    }
-
-    /**
      * 生成复合类型字面量。
      *
-     * @param value   复合值
-     * @param mapType 目标是否为 MAP 类型
+     * @param value 复合值
      * @return SQL 字面量
      */
-    private static String compoundLiteral(Object value, boolean mapType) {
+    private static String compoundLiteral(Object value) {
         if (value instanceof Map<?, ?> map) {
-            return mapLiteral(map, mapType);
+            return mapLiteral(map);
         }
         if (value instanceof Collection<?> collection) {
             return listLiteral(collection);
         }
         if (value instanceof Array array) {
             try {
-                return compoundLiteral(array.getArray(), mapType);
+                return compoundLiteral(array.getArray());
             } catch (SQLException ex) {
                 throw new ShellException(ex);
             }
@@ -265,18 +327,18 @@ public final class ShellCrateDBDataSqlUtil {
     }
 
     /**
-     * 生成 MAP/STRUCT 字典字面量。
+     * 生成 CrateDB 对象字面量（{@code {"key" = value}}）。
      *
-     * @param map     键值数据
-     * @param mapType 是否输出为 MAP
+     * @param map 键值数据
      * @return SQL 字面量
      */
-    private static String mapLiteral(Map<?, ?> map, boolean mapType) {
+    private static String mapLiteral(Map<?, ?> map) {
         List<String> entries = new ArrayList<>(map.size());
         for (Map.Entry<?, ?> entry : map.entrySet()) {
-            entries.add(literal(String.valueOf(entry.getKey())) + ": " + literal(entry.getValue()));
+            String key = CrateDBDdlUtil.quote(String.valueOf(entry.getKey()));
+            entries.add(key + " = " + literal(entry.getValue()));
         }
-        return (mapType ? "MAP " : "") + "{" + String.join(", ", entries) + "}";
+        return "{" + String.join(", ", entries) + "}";
     }
 
     /**
@@ -500,14 +562,14 @@ public final class ShellCrateDBDataSqlUtil {
     }
 
     /**
-     * 生成表结构 SQL（含自增序列、主键、检查约束与外键，不含普通索引）
+     * 生成表结构 SQL（含主键、检查约束、索引与 CrateDB 特有尾部选项）
      * <p>
-     * 对象名不限定 schema，供转储文件/传输在当前目标 schema 作用域执行。
+     * 表名按源 schema 限定；跨 schema 传输由调用方替换 schema。
      *
      * @param client    客户端
      * @param schema    源 schema
      * @param tableName 表名称
-     * @return 建表 SQL（可能包含多条以分号分隔的语句）
+     * @return 建表 SQL
      */
     public static String tableCreateSql(ShellCrateDBClient client, String schema, String tableName) {
         List<CrateDBColumn> columns = client.selectColumns(new DBColumnSelectParam(null, schema, tableName));

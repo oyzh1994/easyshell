@@ -100,7 +100,7 @@ public class ShellCrateDBSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBSco
 
     @Override
     public ShellDBViewTreeItem<?, ?, ShellCrateDBClient, ?> newViewNode(DBView view) {
-        return new ShellCrateDBViewTreeItem(view, this.getTreeView());
+        return new ShellCrateDBViewTreeItem((CrateDBView) view, this.getTreeView());
     }
 
     @Override

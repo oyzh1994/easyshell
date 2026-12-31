@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.cratedb.file;
 
 import cn.oyzh.common.date.DateUtil;
+import cn.oyzh.easyshell.data.cratedb.ShellCrateDBDataSqlUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
 import cn.oyzh.easyshell.util.cratedb.ShellCrateDBDataUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -74,7 +75,7 @@ public class ShellCrateDBDataFormatter extends ShellDBDataFormatter {
                 value = normalized;
             }
         }
-        return ShellCrateDBDataUtil.literal(value);
+        return ShellCrateDBDataSqlUtil.literal(value, column);
     }
 
     @Override

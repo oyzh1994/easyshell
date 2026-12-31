@@ -13,12 +13,15 @@ import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.qa.QaDefaults;
 import cn.oyzh.easyshell.query.cratedb.ShellCrateDBQueryUtil;
 import cn.oyzh.easyshell.query.cratedb.ShellCrateDBExecuteResult;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumnBase;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
@@ -49,12 +52,19 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -437,6 +447,105 @@ public class CrateDbProtocolIntegrationTest {
     }
 
     @Test
+    public void rejectsIndexOnNonStringOrBoundedStringSourceBeforeMutation() {
+        String tableName = "it_index_source_types";
+        client.executeSqlSimple(null, SCHEMA,
+                "CREATE TABLE \"" + SCHEMA + "\".\"" + tableName + "\" ("
+                        + "\"id\" INTEGER PRIMARY KEY, \"title\" TEXT, \"code\" VARCHAR(20), "
+                        + "\"note\" VARCHAR, \"flag\" BOOLEAN, \"score\" INTEGER, \"tags\" ARRAY(TEXT))");
+        client.executeSqlSimple(null, SCHEMA,
+                "INSERT INTO \"" + SCHEMA + "\".\"" + tableName
+                        + "\" (\"id\", \"title\", \"code\", \"note\") VALUES (1, 'a', 'c1', 'n1'), (2, 'b', 'c2', 'n2')");
+        client.executeSqlSimple(null, null, "REFRESH TABLE \"" + SCHEMA + "\".\"" + tableName + "\"");
+
+        DBColumns<CrateDBColumn> createColumns = new DBColumns<>();
+        CrateDBColumn id = column("id", "INTEGER");
+        id.setPrimaryKey(true);
+        createColumns.add(id);
+        createColumns.add(column("title", "TEXT"));
+        DBIndexs<CrateDBIndex> createIndexes = new DBIndexs<>();
+        CrateDBIndex badCreateIndex = new CrateDBIndex("idx_bad_create");
+        badCreateIndex.setMethod("FULLTEXT");
+        badCreateIndex.addColumn("id");
+        createIndexes.add(badCreateIndex);
+        CrateDBTable createTable = new CrateDBTable("it_index_bad_create");
+        createTable.setSchema(SCHEMA);
+        createTable.setDbName(client.currentCatalog());
+        DBTableCreateParam<CrateDBTable> createParam = new DBTableCreateParam<>(createTable);
+        createParam.setColumns(createColumns);
+        createParam.setIndexes(createIndexes);
+        ShellException createError = assertThrows(ShellException.class, () -> client.createTable(createParam));
+        assertTrue("建表校验应指出非字符串源列: " + createError.getMessage(),
+                createError.getMessage().contains("idx_bad_create")
+                        && createError.getMessage().contains("\"id\"")
+                        && createError.getMessage().contains("INTEGER")
+                        && createError.getMessage().contains("TEXT or VARCHAR without length"));
+        assertFalse("非法索引建表不应落库",
+                client.selectTables(new DBTableSelectParam(null, SCHEMA)).stream()
+                        .anyMatch(t -> "it_index_bad_create".equalsIgnoreCase(t.getName())));
+
+        DBIndexSelectParam indexParam = new DBIndexSelectParam(null, SCHEMA, null);
+        indexParam.setTableName(tableName);
+        ShellException integerError = assertThrows(ShellException.class, () ->
+                client.executeIndexSql(null, SCHEMA, List.of("CREATE INDEX \"idx_bad_int\" ON \""
+                        + SCHEMA + "\".\"" + tableName + "\" USING FULLTEXT (\"score\");")));
+        assertTrue("索引设计校验应指出整数列: " + integerError.getMessage(),
+                integerError.getMessage().contains("idx_bad_int")
+                        && integerError.getMessage().contains("\"score\"")
+                        && integerError.getMessage().contains("INTEGER"));
+        ShellException varcharError = assertThrows(ShellException.class, () ->
+                client.executeIndexSql(null, SCHEMA, List.of("CREATE INDEX \"idx_bad_varchar\" ON \""
+                        + SCHEMA + "\".\"" + tableName + "\" USING PLAIN (\"code\");")));
+        assertTrue("索引设计校验应指出带长度 VARCHAR(n): " + varcharError.getMessage(),
+                varcharError.getMessage().contains("idx_bad_varchar")
+                        && varcharError.getMessage().contains("\"code\"")
+                        && varcharError.getMessage().contains("VARCHAR(20)"));
+        assertTrue("非法索引不应落库", client.<CrateDBIndex>selectIndexes(indexParam).isEmpty());
+        assertEquals("非法索引不应重建或丢失数据", 2L,
+                client.selectRecordCount(new DBRecordSelectParam<>(null, SCHEMA, tableName)));
+
+        // 合法的无长度 VARCHAR 可作为索引源列
+        client.executeIndexSql(null, SCHEMA, List.of("CREATE INDEX \"idx_note\" ON \""
+                + SCHEMA + "\".\"" + tableName + "\" USING PLAIN (\"note\");"));
+        assertTrue("无长度 VARCHAR 应允许建索引",
+                client.<CrateDBIndex>selectIndexes(indexParam).stream()
+                        .anyMatch(i -> "idx_note".equalsIgnoreCase(i.getName())));
+        assertEquals("合法索引重建后数据应保留", 2L,
+                client.selectRecordCount(new DBRecordSelectParam<>(null, SCHEMA, tableName)));
+
+        DBTableSelectParam selectParam = new DBTableSelectParam(null, SCHEMA);
+        selectParam.setTableName(tableName);
+        CrateDBTable selected = (CrateDBTable) client.selectTable(selectParam);
+        List<CrateDBColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName));
+        DBColumns<CrateDBColumn> alterColumns = new DBColumns<>(new ArrayList<>(columns));
+        DBIndexs<CrateDBIndex> alterIndexes = new DBIndexs<>();
+        CrateDBIndex existing = client.<CrateDBIndex>selectIndexes(indexParam).stream()
+                .filter(i -> "idx_note".equalsIgnoreCase(i.getName())).findFirst().orElseThrow();
+        alterIndexes.add(existing);
+        CrateDBIndex badAlertIndex = new CrateDBIndex("idx_bad_alert");
+        badAlertIndex.setMethod("FULLTEXT");
+        badAlertIndex.addColumn("flag");
+        badAlertIndex.setCreated(true);
+        alterIndexes.add(badAlertIndex);
+        DBTableAlertParam<CrateDBTable> alertParam = new DBTableAlertParam<>(selected);
+        alertParam.setColumns(alterColumns);
+        alertParam.setIndexes(alterIndexes);
+        alertParam.setChecks(new DBChecks<>());
+        ShellException alertError = assertThrows(ShellException.class, () -> client.alertTable(alertParam));
+        assertTrue("改表校验应指出布尔列: " + alertError.getMessage(),
+                alertError.getMessage().contains("idx_bad_alert")
+                        && alertError.getMessage().contains("\"flag\"")
+                        && alertError.getMessage().contains("BOOLEAN"));
+        List<CrateDBIndex> afterRejectedAlert = client.selectIndexes(indexParam);
+        assertTrue("失败改表不应删除已有索引",
+                afterRejectedAlert.stream().anyMatch(i -> "idx_note".equalsIgnoreCase(i.getName())));
+        assertFalse("失败改表不应新增非法索引",
+                afterRejectedAlert.stream().anyMatch(i -> "idx_bad_alert".equalsIgnoreCase(i.getName())));
+        assertEquals("失败改表不应丢失数据", 2L,
+                client.selectRecordCount(new DBRecordSelectParam<>(null, SCHEMA, tableName)));
+    }
+
+    @Test
     public void viewWorkflow() {
         String tableName = "it_view_base";
         client.executeSqlSimple(null, SCHEMA,
@@ -479,6 +588,96 @@ public class CrateDbProtocolIntegrationTest {
     }
 
     @Test
+    public void viewWithObjectColumnRecords() {
+        String tableName = "it_view_obj_base";
+        client.executeSqlSimple(null, SCHEMA,
+                "CREATE TABLE \"" + SCHEMA + "\".\"" + tableName
+                        + "\" (id INTEGER PRIMARY KEY, name TEXT, c_object OBJECT(DYNAMIC))");
+        client.executeSqlSimple(null, SCHEMA,
+                "INSERT INTO \"" + SCHEMA + "\".\"" + tableName
+                        + "\" (id, name, c_object) VALUES (1, 'a', {k = 'v', n = 1})");
+        client.executeSqlSimple(null, null, "REFRESH TABLE \"" + SCHEMA + "\".\"" + tableName + "\"");
+        CrateDBView view = new CrateDBView();
+        view.setDbName(client.currentCatalog());
+        view.setSchema(SCHEMA);
+        view.setName("v_it_obj");
+        view.setDefinition("SELECT id, name, c_object FROM \"" + SCHEMA + "\".\"" + tableName + "\"");
+        client.createView(new DBViewCreateParam<>(view));
+
+        // CrateDB 的 information_schema.columns 会把视图对象子列也当作顶层列返回（如 "c_object['k']"）
+        List<CrateDBColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCHEMA, "v_it_obj"));
+        assertEquals("视图列不应包含对象子列: "
+                        + columns.stream().map(CrateDBColumn::getName).toList(),
+                3, columns.size());
+        assertTrue(columns.stream().anyMatch(c -> "c_object".equals(c.getName())));
+        assertFalse(columns.stream().anyMatch(c -> c.getName().contains("['")));
+
+        DBRecordSelectParam<DBColumn, CrateDBRecordPrimaryKey> page =
+                new DBRecordSelectParam<>(null, SCHEMA, "v_it_obj");
+        page.setLimit(10L);
+        List<CrateDBRecord> records = client.selectRecords(page);
+        assertEquals(1, records.size());
+        assertNotNull(records.getFirst().getValue("c_object"));
+
+        CrateDBView selected = client.selectView(new DBViewSelectParam(null, SCHEMA, "v_it_obj"));
+        client.dropView(selected);
+        DBTableSelectParam dropParam = new DBTableSelectParam(null, SCHEMA);
+        dropParam.setTableName(tableName);
+        client.dropTable(client.selectTable(dropParam));
+    }
+
+    @Test
+    public void insertRecordWithNullPrimaryKey() {
+        // 主键列有默认值时，未填写主键不能写入显式 NULL，应省略该列让数据库使用默认值
+        String defaultTable = "it_insert_pk_default";
+        client.executeSqlSimple(null, SCHEMA,
+                "CREATE TABLE \"" + SCHEMA + "\".\"" + defaultTable
+                        + "\" (id TEXT PRIMARY KEY DEFAULT 'auto-id', v TEXT)");
+        List<CrateDBColumn> defaultColumns = client.selectColumns(
+                new DBColumnSelectParam(null, SCHEMA, defaultTable));
+        CrateDBRecord defaultRecord = new CrateDBRecord(new ArrayList<>(defaultColumns));
+        defaultRecord.putValue("id", null);
+        defaultRecord.putValue("v", "a");
+        DBColumn defaultKeyColumn = defaultColumns.stream()
+                .filter(c -> "id".equalsIgnoreCase(c.getName())).findFirst().orElseThrow();
+        CrateDBRecordPrimaryKey defaultKey = new CrateDBRecordPrimaryKey();
+        defaultKey.init(defaultKeyColumn, defaultRecord);
+        DBRecordInsertParam<CrateDBRecordPrimaryKey> defaultInsert = new DBRecordInsertParam<>(null, SCHEMA);
+        defaultInsert.setTableName(defaultTable);
+        defaultInsert.setRecord(defaultRecord.getRecordData());
+        defaultInsert.setPrimaryKey(defaultKey);
+        assertEquals(1L, client.insertRecord(defaultInsert));
+        assertEquals("auto-id", client.queryString(null, SCHEMA,
+                "SELECT id FROM \"" + SCHEMA + "\".\"" + defaultTable + "\" WHERE v = 'a'"));
+
+        // 主键列没有默认值时，省略主键列后返回简洁的字段必填错误，而不是附带服务端调用栈的主键非空错误
+        String requiredTable = "it_insert_pk_required";
+        client.executeSqlSimple(null, SCHEMA,
+                "CREATE TABLE \"" + SCHEMA + "\".\"" + requiredTable
+                        + "\" (id INTEGER PRIMARY KEY, v TEXT)");
+        List<CrateDBColumn> requiredColumns = client.selectColumns(
+                new DBColumnSelectParam(null, SCHEMA, requiredTable));
+        CrateDBRecord requiredRecord = new CrateDBRecord(new ArrayList<>(requiredColumns));
+        requiredRecord.putValue("id", null);
+        requiredRecord.putValue("v", "x");
+        DBColumn requiredKeyColumn = requiredColumns.stream()
+                .filter(c -> "id".equalsIgnoreCase(c.getName())).findFirst().orElseThrow();
+        CrateDBRecordPrimaryKey requiredKey = new CrateDBRecordPrimaryKey();
+        requiredKey.init(requiredKeyColumn, requiredRecord);
+        DBRecordInsertParam<CrateDBRecordPrimaryKey> requiredInsert = new DBRecordInsertParam<>(null, SCHEMA);
+        requiredInsert.setTableName(requiredTable);
+        requiredInsert.setRecord(requiredRecord.getRecordData());
+        requiredInsert.setPrimaryKey(requiredKey);
+        ShellException error = assertThrows(ShellException.class, () -> client.insertRecord(requiredInsert));
+        assertNotNull(error.getMessage());
+        assertTrue("错误应提示主键列必填: " + error.getMessage(),
+                error.getMessage().toLowerCase().contains("id") && error.getMessage().toLowerCase().contains("required"));
+        assertFalse("错误信息不应附带服务端调用栈: " + error.getMessage(),
+                error.getMessage().contains("\n") || error.getMessage().contains("\tat "));
+        assertEquals(0L, client.selectRecordCount(new DBRecordSelectParam<>(null, SCHEMA, requiredTable)));
+    }
+
+    @Test
     public void queryFeaturesAndRecordTypes() {
         String tableName = "it_types";
         client.executeSqlSimple(null, SCHEMA,
@@ -499,6 +698,12 @@ public class CrateDbProtocolIntegrationTest {
         assertNotNull(result.getRecords());
         assertEquals(2, result.getRecords().size());
         assertEquals(5, result.getColumns().size());
+        // 驱动返回的 PostgreSQL 类型名需还原为 CrateDB 标准类型名
+        assertEquals("INTEGER", result.getColumns().column("id").getType());
+        assertEquals("ARRAY(VARCHAR)", result.getColumns().column("tags").getType());
+        assertEquals("OBJECT", result.getColumns().column("meta").getType());
+        assertEquals("NUMERIC", result.getColumns().column("amount").getType());
+        assertEquals("BOOLEAN", result.getColumns().column("flag").getType());
         assertTrue("查询结果应可更新", result.isUpdatable());
         DBColumn primaryKey = result.getPrimaryKey();
         assertNotNull("查询结果应识别主键", primaryKey);
@@ -546,6 +751,121 @@ public class CrateDbProtocolIntegrationTest {
         // 终端补全索引可激活
         ShellCrateDBQueryUtil.refreshIndex(client);
         assertNotNull(ShellCrateDBQueryUtil.index(client.getShellConnect().getId()));
+    }
+
+    @Test
+    public void updateTemporalRecordValues() {
+        String tableName = "it_temporal_update";
+        client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"" + SCHEMA + "\".\"" + tableName + "\"");
+        client.executeSqlSimple(null, SCHEMA, "CREATE TABLE \"" + SCHEMA + "\".\"" + tableName
+                + "\" (id INTEGER PRIMARY KEY, ts TIMESTAMP WITH TIME ZONE, tsl TIMESTAMP WITHOUT TIME ZONE, d DATE)");
+        client.executeSqlSimple(null, SCHEMA, "INSERT INTO \"" + SCHEMA + "\".\"" + tableName
+                + "\" (id, ts, tsl, d) VALUES (1, '2026-08-01T12:00:00+08:00', '2026-08-01 12:00:00', '2026-08-01')");
+        List<CrateDBColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName));
+        CrateDBRecord record = new CrateDBRecord(new ArrayList<>(columns));
+        record.putValue("id", 1);
+        CrateDBRecordPrimaryKey key = new CrateDBRecordPrimaryKey();
+        key.init(columns.stream().filter(c -> "id".equalsIgnoreCase(c.getName())).findFirst().orElseThrow(), record);
+        ZoneId zone = ZoneId.systemDefault();
+        DBRecordData changed = new DBRecordData();
+        changed.put(temporalColumn(columns, "ts"), Date.from(LocalDateTime.of(2026, 8, 2, 9, 30).atZone(zone).toInstant()));
+        changed.put(temporalColumn(columns, "tsl"), Date.from(LocalDateTime.of(2026, 8, 2, 10, 45).atZone(zone).toInstant()));
+        changed.put(temporalColumn(columns, "d"), Date.from(LocalDateTime.of(2026, 8, 3, 8, 0).atZone(zone).toInstant()));
+        DBRecordUpdateParam<CrateDBRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, SCHEMA);
+        update.setTableName(tableName);
+        update.setPrimaryKey(key);
+        update.setUpdateRecord(changed);
+        assertEquals(1L, client.updateRecord(update));
+
+        DBRecordSelectParam<CrateDBColumn, CrateDBRecordPrimaryKey> select = new DBRecordSelectParam<>(null, SCHEMA);
+        select.setTableName(tableName);
+        select.setPrimaryKey(key);
+        select.setColumns(columns);
+        CrateDBRecord updated = client.selectRecord(select);
+        assertEquals(LocalDateTime.of(2026, 8, 2, 9, 30), ((Timestamp) updated.getValue("ts")).toLocalDateTime());
+        assertEquals(LocalDateTime.of(2026, 8, 2, 10, 45), ((Timestamp) updated.getValue("tsl")).toLocalDateTime());
+        assertEquals("2026-08-03", String.valueOf(updated.getValue("d")).substring(0, 10));
+    }
+
+    @Test
+    public void updateGeoPointRecordValue() {
+        String tableName = "it_geo_point_update";
+        client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"" + SCHEMA + "\".\"" + tableName + "\"");
+        client.executeSqlSimple(null, SCHEMA, "CREATE TABLE \"" + SCHEMA + "\".\"" + tableName
+                + "\" (id INTEGER PRIMARY KEY, pt GEO_POINT)");
+        client.executeSqlSimple(null, SCHEMA, "INSERT INTO \"" + SCHEMA + "\".\"" + tableName
+                + "\" (id, pt) VALUES (1, [1.0, 2.0])");
+        List<CrateDBColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName));
+        CrateDBRecord record = new CrateDBRecord(new ArrayList<>(columns));
+        record.putValue("id", 1);
+        CrateDBRecordPrimaryKey key = new CrateDBRecordPrimaryKey();
+        key.init(temporalColumn(columns, "id"), record);
+        DBRecordData changed = new DBRecordData();
+        changed.put(temporalColumn(columns, "pt"), "(3.5, 4.5)");
+        DBRecordUpdateParam<CrateDBRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, SCHEMA);
+        update.setTableName(tableName);
+        update.setPrimaryKey(key);
+        update.setUpdateRecord(changed);
+        assertEquals(1L, client.updateRecord(update));
+
+        DBRecordSelectParam<CrateDBColumn, CrateDBRecordPrimaryKey> select = new DBRecordSelectParam<>(null, SCHEMA);
+        select.setTableName(tableName);
+        select.setPrimaryKey(key);
+        select.setColumns(columns);
+        CrateDBRecord updated = client.selectRecord(select);
+        assertEquals("(3.5,4.5)", String.valueOf(updated.getValue("pt")));
+    }
+
+    @Test
+    public void updateGeoShapeRecordValue() {
+        String tableName = "it_geo_shape_update";
+        client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"" + SCHEMA + "\".\"" + tableName + "\"");
+        client.executeSqlSimple(null, SCHEMA, "CREATE TABLE \"" + SCHEMA + "\".\"" + tableName
+                + "\" (id INTEGER PRIMARY KEY, gs GEO_SHAPE)");
+        client.executeSqlSimple(null, SCHEMA, "INSERT INTO \"" + SCHEMA + "\".\"" + tableName
+                + "\" (id, gs) VALUES (1, {type = 'Point', coordinates = [1.0, 2.0]})");
+        List<CrateDBColumn> columns = client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName));
+        CrateDBRecord record = new CrateDBRecord(new ArrayList<>(columns));
+        record.putValue("id", 1);
+        CrateDBRecordPrimaryKey key = new CrateDBRecordPrimaryKey();
+        key.init(temporalColumn(columns, "id"), record);
+        DBRecordData changed = new DBRecordData();
+        changed.put(temporalColumn(columns, "gs"), "{\"type\": \"Point\", \"coordinates\": [3.0, 4.5]}");
+        DBRecordUpdateParam<CrateDBRecordPrimaryKey> update = new DBRecordUpdateParam<>(null, SCHEMA);
+        update.setTableName(tableName);
+        update.setPrimaryKey(key);
+        update.setUpdateRecord(changed);
+        assertEquals(1L, client.updateRecord(update));
+
+        DBRecordSelectParam<CrateDBColumn, CrateDBRecordPrimaryKey> select = new DBRecordSelectParam<>(null, SCHEMA);
+        select.setTableName(tableName);
+        select.setPrimaryKey(key);
+        select.setColumns(columns);
+        CrateDBRecord updated = client.selectRecord(select);
+        String value = String.valueOf(updated.getValue("gs"));
+        assertTrue("geo_shape 应更新为新的坐标: " + value, value.contains("3.0") && value.contains("4.5") && value.contains("Point"));
+
+        // 查询结果列按驱动类型识别为 OBJECT(json)，同样需要按未知类型绑定 GeoJSON
+        DBColumnBase queryColumn = new DBColumnBase(DBDialect.CRATEDB);
+        queryColumn.setName("gs");
+        queryColumn.setType("OBJECT");
+        Map<String, Object> geo = new LinkedHashMap<>();
+        geo.put("type", "Point");
+        geo.put("coordinates", List.of(5.0, 6.0));
+        DBRecordData queryChanged = new DBRecordData();
+        queryChanged.put(queryColumn, geo);
+        DBRecordUpdateParam<CrateDBRecordPrimaryKey> queryUpdate = new DBRecordUpdateParam<>(null, SCHEMA);
+        queryUpdate.setTableName(tableName);
+        queryUpdate.setPrimaryKey(key);
+        queryUpdate.setUpdateRecord(queryChanged);
+        assertEquals(1L, client.updateRecord(queryUpdate));
+        updated = client.selectRecord(select);
+        value = String.valueOf(updated.getValue("gs"));
+        assertTrue("geo_shape 应更新为查询结果修改的坐标: " + value, value.contains("5.0") && value.contains("6.0"));
+    }
+
+    private static CrateDBColumn temporalColumn(List<CrateDBColumn> columns, String name) {
+        return columns.stream().filter(c -> name.equalsIgnoreCase(c.getName())).findFirst().orElseThrow();
     }
 
     private static CrateDBColumn column(String name, String type) {

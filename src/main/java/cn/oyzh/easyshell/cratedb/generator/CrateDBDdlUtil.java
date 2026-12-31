@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -144,6 +145,122 @@ public final class CrateDBDdlUtil {
             return item.substring(1, item.length() - 1).replace("\"\"", "\"");
         }
         return item;
+    }
+
+    /**
+     * 判断字段类型是否可作为 CrateDB 索引源列。
+     * <p>
+     * CrateDB 真库（6.5.4）实测：FULLTEXT/PLAIN 索引只接受无长度限制的字符串列，
+     * 即 {@code TEXT} 或无长度参数的 {@code VARCHAR}；{@code VARCHAR(n)}、
+     * {@code CHARACTER(n)}、数值/布尔/数组/对象等类型都会在建表时被服务端拒绝。
+     * 这里按最终生成的 DDL 类型判断，兼容项目里 STRING/CLOB 等别名归一化。
+     *
+     * @param column 字段
+     * @return 是否可作为索引源列
+     */
+    public static boolean isIndexableColumn(DBColumn column) {
+        return column != null && isIndexableDdlType(ddlType(column));
+    }
+
+    /**
+     * 判断规范化后的 DDL 类型是否可作为 CrateDB 索引源列。
+     *
+     * @param type DDL 类型
+     * @return 是否可作为索引源列
+     */
+    public static boolean isIndexableDdlType(String type) {
+        if (StringUtil.isBlank(type)) {
+            return false;
+        }
+        String normalized = type.trim();
+        return StringUtil.equalsIgnoreCase(normalized, "TEXT")
+                || StringUtil.equalsIgnoreCase(normalized, "VARCHAR");
+    }
+
+    /**
+     * 获取索引设计页可选字段。
+     * <p>
+     * 默认只列出可作为索引源列的无长度限制字符串列；若索引当前已选中非字符串列
+     * （例如用户先建索引再把字段改成整数，或手工修改设计），保留该列用于回显，
+     * 具体错误由保存前校验给出，避免弹窗里显示成空白。
+     *
+     * @param columns 表设计页字段集合
+     * @param selected 索引当前已选字段
+     * @return 可选字段集合
+     */
+    public static List<DBColumn> indexableColumns(Collection<? extends DBColumn> columns,
+                                                  Collection<DBIndexColumn> selected) {
+        List<DBColumn> result = new ArrayList<>();
+        for (DBColumn column : effectiveColumns(columns == null ? null : new ArrayList<>(columns))) {
+            if (isIndexableColumn(column) || containsIndexColumn(selected, column.getName())) {
+                result.add(column);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 校验索引源列。
+     * <p>
+     * 在生成 CREATE TABLE/重建表 SQL 之前统一拦截，避免服务端在重建表阶段报错
+     * （旧表尚未删除，也不会产生任何变更）。
+     *
+     * @param indexes 索引集合
+     * @param columns 表设计页字段集合
+     * @return 错误说明，全部合法时返回 null
+     */
+    public static String invalidIndexMessage(Collection<? extends DBIndex> indexes,
+                                             Collection<? extends DBColumn> columns) {
+        if (indexes == null) {
+            return null;
+        }
+        List<DBColumn> effective = effectiveColumns(columns == null ? null : new ArrayList<>(columns));
+        for (DBIndex index : indexes) {
+            if (index == null || index.isDeleted()) {
+                continue;
+            }
+            String indexName = StringUtil.blankToDefault(index.getName(), "<unnamed>");
+            if (CollectionUtil.isEmpty(index.getColumns())) {
+                return "CrateDB index \"" + indexName + "\" requires at least one source column";
+            }
+            for (DBIndexColumn indexColumn : index.getColumns()) {
+                if (indexColumn == null || StringUtil.isBlank(indexColumn.getColumnName())) {
+                    return "CrateDB index \"" + indexName + "\" contains an empty source column";
+                }
+                DBColumn column = findColumn(effective, indexColumn.getColumnName());
+                if (column == null) {
+                    return "CrateDB index \"" + indexName + "\" references unknown or deleted column \""
+                            + indexColumn.getColumnName() + "\"";
+                }
+                if (!isIndexableColumn(column)) {
+                    return "CrateDB index \"" + indexName + "\" cannot use column \""
+                            + column.getName() + "\" (" + ddlType(column)
+                            + ") as a source column; CrateDB FULLTEXT/PLAIN indexes only support unbounded string columns (TEXT or VARCHAR without length)";
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean containsIndexColumn(Collection<DBIndexColumn> columns, String name) {
+        if (columns == null || StringUtil.isBlank(name)) {
+            return false;
+        }
+        for (DBIndexColumn column : columns) {
+            if (column != null && StringUtil.equalsIgnoreCase(column.getColumnName(), name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static DBColumn findColumn(Collection<DBColumn> columns, String name) {
+        for (DBColumn column : columns) {
+            if (column != null && StringUtil.equalsIgnoreCase(column.getName(), name)) {
+                return column;
+            }
+        }
+        return null;
     }
 
     /**
@@ -697,6 +814,9 @@ public final class CrateDBDdlUtil {
                 }
             }
             String type = rest.substring(0, cut).trim();
+            // SHOW CREATE TABLE 会对 OBJECT(DYNAMIC) AS (...) 等嵌套定义换行缩进，
+            // 字段类型需保持单行，否则记录表头和设计页会被多行类型文本撑高
+            type = type.replaceAll("\\s*\\r?\\n\\s*", " ");
             columns.put(name, new ParsedColumn(name, type, trimmed));
         }
         return columns;

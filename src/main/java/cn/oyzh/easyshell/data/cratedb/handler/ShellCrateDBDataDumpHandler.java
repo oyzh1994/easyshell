@@ -88,11 +88,13 @@ public class ShellCrateDBDataDumpHandler extends DBDataDumpHandler {
         // 先删视图（否则表被视图引用无法删除），再按外键依赖逆序删表（先删子表）。
         for (CrateDBView view : this.client.<CrateDBView>selectViewsSimple(null, this.schema)) {
             this.checkInterrupt();
-            this.fileWriter.writeLine("DROP VIEW IF EXISTS " + CrateDBDdlUtil.quote(view.getName()) + ";");
+            this.fileWriter.writeLine("DROP VIEW IF EXISTS "
+                    + CrateDBDdlUtil.qualified(this.schema, view.getName()) + ";");
         }
         for (int index = ordered.size() - 1; index >= 0; index--) {
             this.checkInterrupt();
-            this.fileWriter.writeLine("DROP TABLE IF EXISTS " + CrateDBDdlUtil.quote(ordered.get(index)) + ";");
+            this.fileWriter.writeLine("DROP TABLE IF EXISTS "
+                    + CrateDBDdlUtil.qualified(this.schema, ordered.get(index)) + ";");
         }
         for (String tableName : ordered) {
             this.checkInterrupt();
@@ -150,12 +152,13 @@ public class ShellCrateDBDataDumpHandler extends DBDataDumpHandler {
             // 再删除同名表；按依赖层级自顶向下输出 DROP VIEW
             for (int index = dependentViews.size() - 1; index >= 0; index--) {
                 this.fileWriter.writeLine("DROP VIEW IF EXISTS "
-                        + CrateDBDdlUtil.quote(dependentViews.get(index)) + ";");
+                        + CrateDBDdlUtil.qualified(this.schema, dependentViews.get(index)) + ";");
             }
-            this.fileWriter.writeLine("DROP TABLE IF EXISTS " + CrateDBDdlUtil.quote(tableName) + ";");
+            this.fileWriter.writeLine("DROP TABLE IF EXISTS "
+                    + CrateDBDdlUtil.qualified(this.schema, tableName) + ";");
         }
         this.fileWriter.writeLine(CrateDBSqlUtil.normalizeStatement(
-                ShellCrateDBDataSqlUtil.tableCreateSql(this.client, this.schema, tableName) + ";"));
+                ShellCrateDBDataSqlUtil.tableCreateSql(this.client, this.schema, tableName)));
         this.processedIncr();
         if (this.isDumpRecord()) {
             this.dumpRecords(tableName);
@@ -197,9 +200,10 @@ public class ShellCrateDBDataDumpHandler extends DBDataDumpHandler {
         }
         String sql = null;
         if (StringUtil.isNotBlank(view.getDefinition())) {
-            sql = CrateDBViewCreateSqlGenerator.createView(this.schema, view.getName(), view.getDefinition());
+            String definition = CrateDBSqlUtil.qualifyRelations(view.getDefinition(), this.schema);
+            sql = CrateDBViewCreateSqlGenerator.createView(this.schema, view.getName(), definition);
         } else if (StringUtil.isNotBlank(view.getCreateDefinition())) {
-            sql = view.getCreateDefinition();
+            sql = CrateDBSqlUtil.qualifyRelations(view.getCreateDefinition(), this.schema);
         }
         if (StringUtil.isBlank(sql)) {
             return;
@@ -232,7 +236,7 @@ public class ShellCrateDBDataDumpHandler extends DBDataDumpHandler {
             }
             for (Map<String, Object> record : records) {
                 this.fileWriter.writeLine(CrateDBSqlUtil.normalizeStatement(
-                        ShellCrateDBDataSqlUtil.toInsertSql(tableName, columns, record)));
+                        ShellCrateDBDataSqlUtil.toInsertSql(this.schema, tableName, columns, record)));
                 this.processedIncr();
             }
             offset += records.size();

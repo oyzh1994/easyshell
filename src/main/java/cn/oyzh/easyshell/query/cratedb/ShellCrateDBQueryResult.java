@@ -54,7 +54,7 @@ public abstract class ShellCrateDBQueryResult extends DBExecuteResult<DBColumn, 
             if (StringUtil.isBlank(typeName)) {
                 typeName = ShellCrateDBColumnUtil.normalizeJdbcType(jdbcType);
             }
-            column.setType(ShellCrateDBColumnUtil.normalizeType(typeName));
+            column.setType(ShellCrateDBColumnUtil.normalizeDriverType(typeName));
             column.setTypeCode(String.valueOf(jdbcType));
             Integer size = ShellCrateDBColumnUtil.parseSize(typeName);
             if (size == null && metaData.getPrecision(index) > 0) {

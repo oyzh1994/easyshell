@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.cratedb.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.cratedb.CrateDBSqlUtil;
 import cn.oyzh.easyshell.cratedb.generator.CrateDBDdlUtil;
 import cn.oyzh.easyshell.cratedb.object.CrateDBView;
 import cn.oyzh.fx.db.DBDialect;
@@ -49,8 +50,9 @@ public class CrateDBViewCreateSqlGenerator extends DBViewCreateSqlGenerator {
         if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("CrateDB view definition is empty");
         }
+        String normalized = CrateDBSqlUtil.qualifyRelations(CrateDBDdlUtil.stripSemicolon(definition), schema);
         return "CREATE OR REPLACE VIEW " + CrateDBDdlUtil.qualified(schema, name) + " AS\n"
-                + CrateDBDdlUtil.stripSemicolon(definition) + ";";
+                + normalized + ";";
     }
 
     /**

@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnField;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 
+import java.sql.ResultSetMetaData;
 import java.sql.Types;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -84,8 +85,10 @@ public final class ShellCrateDBColumnUtil {
         timestamptz.supportDefaultValue = true;
 
         DBColumnField geoPoint = new DBColumnField("GEO_POINT");
+        geoPoint.supportGeometry = true;
         geoPoint.supportDefaultValue = true;
         DBColumnField geoShape = new DBColumnField("GEO_SHAPE");
+        geoShape.supportGeometry = true;
         geoShape.supportDefaultValue = true;
         DBColumnField object = new DBColumnField("OBJECT");
         object.supportJson = true;
@@ -147,6 +150,57 @@ public final class ShellCrateDBColumnUtil {
         String value = StringUtil.blankToDefault(type, "UNKNOWN").trim();
         int index = value.indexOf('(');
         return (index < 0 ? value : value.substring(0, index).trim()).toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * 判断是否为 geo_point 类型（类型文本可能携带 INDEX 选项）
+     *
+     * @param type 类型
+     * @return 结果
+     */
+    public static boolean isGeoPointType(String type) {
+        return normalizeType(type).startsWith("GEO_POINT");
+    }
+
+    /**
+     * 判断是否为 geo_shape 类型（类型文本可能携带 INDEX USING ... 选项）
+     *
+     * @param type 类型
+     * @return 结果
+     */
+    public static boolean isGeoShapeType(String type) {
+        return normalizeType(type).startsWith("GEO_SHAPE");
+    }
+
+    /**
+     * 规范化 CrateDB 结果集元数据返回的类型名
+     * <p>
+     * crate-jdbc 基于 PostgreSQL 线协议，{@link ResultSetMetaData#getColumnTypeName(int)}
+     * 返回的是 PostgreSQL 内部类型名（如 int4、float8、bpchar、_int4、json），
+     * 需还原为 CrateDB 标准类型名，字段类型展示与能力着色才能与真实类型一致。
+     *
+     * @param typeName 驱动返回的类型名
+     * @return CrateDB 标准类型名
+     */
+    public static String normalizeDriverType(String typeName) {
+        String value = normalizeType(typeName);
+        if (value.startsWith("_")) {
+            return "ARRAY(" + normalizeDriverType(value.substring(1)) + ")";
+        }
+        return switch (value) {
+            case "INT2" -> "SMALLINT";
+            case "INT4" -> "INTEGER";
+            case "INT8" -> "BIGINT";
+            case "FLOAT4" -> "REAL";
+            case "FLOAT8" -> "DOUBLE PRECISION";
+            case "BPCHAR" -> "CHARACTER";
+            case "BOOL" -> "BOOLEAN";
+            case "TIMESTAMP" -> "TIMESTAMP WITHOUT TIME ZONE";
+            case "TIMESTAMPTZ" -> "TIMESTAMP WITH TIME ZONE";
+            case "JSON" -> "OBJECT";
+            case "POINT" -> "GEO_POINT";
+            default -> value;
+        };
     }
 
     /**

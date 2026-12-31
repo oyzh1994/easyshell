@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.cratedb.object.CrateDBRecord;
 import cn.oyzh.easyshell.cratedb.object.CrateDBSchema;
 import cn.oyzh.easyshell.cratedb.object.CrateDBTable;
 import cn.oyzh.easyshell.cratedb.object.CrateDBView;
+import cn.oyzh.easyshell.cratedb.object.CrateDBViewUpdateMapping;
 import cn.oyzh.easyshell.cratedb.generator.table.CrateDBTableAlertSqlGenerator;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -75,6 +76,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -724,8 +726,10 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                     view.setUpdatable(false);
                     if (param.isFull()) {
                         try {
-                            List<DBColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, schema, name));
-                            view.setColumns(new DBColumns<>((List) columns));
+                            List<CrateDBColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, schema, name));
+                            DBColumns<CrateDBColumn> columnSet = new DBColumns<>(columns);
+                            this.applyViewUpdateMapping(view, definition, columnSet);
+                            view.setColumns(columnSet);
                         } catch (Exception ex) {
                             JulLog.warn("Load CrateDB view columns failed: {}", ex.getMessage());
                         }
@@ -737,6 +741,177 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         return views;
+    }
+
+    /**
+     * 解析简单视图到基表的更新映射。
+     * <p>
+     * CrateDB 视图不支持直接执行 INSERT/UPDATE/DELETE，只有单个基表纯字段投影
+     * 的简单视图可以映射到基表编辑；连接、聚合、去重、子查询、计算主键或跨模式
+     * 引用的视图返回 null，记录页保持只读。
+     *
+     * @param dbName      库名
+     * @param schema      模式
+     * @param viewName    视图名
+     * @param viewColumns 视图字段
+     * @return 更新映射；非简单可更新视图返回 null
+     */
+    public CrateDBViewUpdateMapping viewUpdateMapping(String dbName, String schema, String viewName, DBColumns<?> viewColumns) {
+        try {
+            String resolvedSchema = this.schemaName(dbName, schema);
+            String definition = this.selectViewDefinition(resolvedSchema, viewName);
+            return this.resolveViewUpdateMapping(resolvedSchema, definition, viewColumns);
+        } catch (Exception ex) {
+            JulLog.debug("Resolve CrateDB view update mapping failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    private String selectViewDefinition(String schema, String viewName) throws Exception {
+        String sql = "SELECT view_definition FROM information_schema.views WHERE table_schema = ? AND table_name = ?";
+        try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, viewName);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? StringUtil.blankToDefault(rs.getString(1), "").trim() : null;
+            }
+        }
+    }
+
+    private void applyViewUpdateMapping(CrateDBView view, String definition, DBColumns<CrateDBColumn> columns) {
+        try {
+            CrateDBViewUpdateMapping mapping = this.resolveViewUpdateMapping(view.getSchema(), definition, columns);
+            view.setUpdateMapping(mapping);
+            if (mapping != null) {
+                mapping.applyTo(columns);
+            }
+        } catch (Exception ex) {
+            view.setUpdateMapping(null);
+            JulLog.debug("Resolve CrateDB view update mapping failed: {}", ex.getMessage());
+        }
+    }
+
+    private CrateDBViewUpdateMapping resolveViewUpdateMapping(String schema, String definition, DBColumns<?> viewColumns) {
+        if (StringUtil.isBlank(schema) || StringUtil.isBlank(definition) || CollectionUtil.isEmpty(viewColumns)) {
+            return null;
+        }
+        CrateDBSqlUtil.ViewQuery query = CrateDBSqlUtil.parseSimpleView(definition);
+        if (query == null || StringUtil.isBlank(query.table())) {
+            return null;
+        }
+        String sourceSchema = StringUtil.blankToDefault(query.schema(), schema);
+        if (!StringUtil.equalsIgnoreCase(sourceSchema, schema)) {
+            return null;
+        }
+        if (!this.isBaseTable(schema, query.table())) {
+            return null;
+        }
+        List<CrateDBColumn> sourceColumns = this.selectColumns(new DBColumnSelectParam(null, schema, query.table()));
+        if (CollectionUtil.isEmpty(sourceColumns)) {
+            return null;
+        }
+        List<CrateDBColumn> primaryKeys = sourceColumns.stream()
+                .filter(DBColumn::isPrimaryKey)
+                .toList();
+        // 当前记录编辑器按单主键定位，复合主键视图保持只读以避免误更新多行。
+        if (primaryKeys.size() != 1 || primaryKeys.get(0).isGenerated()) {
+            return null;
+        }
+        Map<String, String> mappings = new LinkedHashMap<>();
+        Map<String, String> virtualColumns = new LinkedHashMap<>();
+        List<String> expressions = query.projections();
+        if (expressions.size() == 1 && CrateDBSqlUtil.isWildcardProjection(expressions.get(0))) {
+            if (sourceColumns.size() != viewColumns.size()) {
+                return null;
+            }
+            for (int i = 0; i < sourceColumns.size(); i++) {
+                DBColumn viewColumn = viewColumns.get(i);
+                CrateDBColumn sourceColumn = sourceColumns.get(i);
+                if (!StringUtil.equalsIgnoreCase(viewColumn.getName(), sourceColumn.getName())) {
+                    return null;
+                }
+                if (sourceColumn.isGenerated()) {
+                    virtualColumns.put(viewColumn.getName(), StringUtil.blankToDefault(
+                            sourceColumn.getGeneratedExpression(), sourceColumn.getName()));
+                } else {
+                    mappings.put(viewColumn.getName(), sourceColumn.getName());
+                }
+            }
+        } else {
+            if (expressions.size() != viewColumns.size()) {
+                return null;
+            }
+            for (int i = 0; i < expressions.size(); i++) {
+                DBColumn viewColumn = viewColumns.get(i);
+                String expression = expressions.get(i).trim();
+                String sourceName = CrateDBSqlUtil.projectionSourceColumn(expression);
+                CrateDBColumn sourceColumn = findColumn(sourceColumns, sourceName);
+                if (sourceColumn == null) {
+                    if (containsKeyIgnoreCase(mappings, viewColumn.getName())
+                            || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())) {
+                        return null;
+                    }
+                    virtualColumns.put(viewColumn.getName(), expression);
+                } else if (sourceColumn.isGenerated()) {
+                    if (containsKeyIgnoreCase(mappings, viewColumn.getName())
+                            || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())) {
+                        return null;
+                    }
+                    virtualColumns.put(viewColumn.getName(), StringUtil.blankToDefault(
+                            sourceColumn.getGeneratedExpression(), expression));
+                } else if (containsKeyIgnoreCase(mappings, viewColumn.getName())
+                        || containsKeyIgnoreCase(virtualColumns, viewColumn.getName())
+                        || containsValueIgnoreCase(mappings, sourceColumn.getName())) {
+                    return null;
+                } else {
+                    mappings.put(viewColumn.getName(), sourceColumn.getName());
+                }
+            }
+        }
+        if (mappings.size() + virtualColumns.size() != viewColumns.size()) {
+            return null;
+        }
+        if (!containsValueIgnoreCase(mappings, primaryKeys.get(0).getName())) {
+            return null;
+        }
+        return new CrateDBViewUpdateMapping(query.table(), mappings, virtualColumns, primaryKeys.get(0).getName());
+    }
+
+    private boolean isBaseTable(String schema, String table) {
+        String sql = "SELECT table_type FROM information_schema.tables WHERE table_schema = ? AND table_name = ?";
+        try (PreparedStatement ps = this.connection().prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && "BASE TABLE".equalsIgnoreCase(rs.getString(1));
+            }
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    private static CrateDBColumn findColumn(List<CrateDBColumn> columns, String name) {
+        if (StringUtil.isBlank(name)) {
+            return null;
+        }
+        return columns.stream()
+                .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean containsKeyIgnoreCase(Map<String, String> values, String key) {
+        if (StringUtil.isBlank(key)) {
+            return false;
+        }
+        return values.keySet().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, key));
+    }
+
+    private static boolean containsValueIgnoreCase(Map<String, String> values, String value) {
+        if (StringUtil.isBlank(value)) {
+            return false;
+        }
+        return values.values().stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, value));
     }
 
     @Override
@@ -914,7 +1089,37 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
         if (columns.isEmpty()) {
             return (List<T>) this.selectColumnsByQuery(schema, objectName, dbName);
         }
+        // CrateDB 的 information_schema.columns 对视图会把对象子列也按顶层列返回
+        // （column_name 与 column_details['name'] 都是 "obj['sub']"，path 为空），
+        // 数量多于 SELECT * 的实际结果列，需按真实结果集去掉嵌套子列；
+        // 表的对象子列 column_details['name'] 是父列名，已被 SQL 相等条件过滤。
+        if (columns.stream().anyMatch(column -> isNestedPathColumn(column.getName()))) {
+            Set<String> labels = this.selectColumnLabels(schema, objectName);
+            if (labels != null) {
+                columns.removeIf(column -> !labels.contains(column.getName()));
+            }
+        }
         return columns;
+    }
+
+    private static boolean isNestedPathColumn(String name) {
+        return name != null && name.contains("['") && name.endsWith("]");
+    }
+
+    private Set<String> selectColumnLabels(String schema, String objectName) {
+        Set<String> labels = new LinkedHashSet<>();
+        String sql = "SELECT * FROM " + CrateDBDdlUtil.qualified(schema, objectName) + " LIMIT 0";
+        try (Statement statement = this.connection().createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+            ResultSetMetaData metaData = rs.getMetaData();
+            for (int i = 1; i <= metaData.getColumnCount(); i++) {
+                labels.add(metaData.getColumnLabel(i));
+            }
+            return labels;
+        } catch (Exception ex) {
+            JulLog.debug("Read CrateDB result labels failed: {}", ex.getMessage());
+            return null;
+        }
     }
 
     private static String stripOuterParentheses(String expression) {
@@ -975,7 +1180,7 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                 column.setTableName(objectName);
                 column.setName(metaData.getColumnLabel(i));
                 column.setPosition(i);
-                column.setType(metaData.getColumnTypeName(i));
+                column.setType(ShellCrateDBColumnUtil.normalizeDriverType(metaData.getColumnTypeName(i)));
                 column.setNullable(metaData.isNullable(i) != ResultSetMetaData.columnNoNulls);
                 columns.add(column);
             }
@@ -1720,18 +1925,11 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             try (Statement statement = this.connection(null, schema).createStatement();
                  ResultSet rs = statement.executeQuery(sql)) {
+                Map<String, Integer> indexes = resultColumnIndexes(rs);
                 while (rs.next()) {
                     CrateDBRecord record = new CrateDBRecord(new DBColumns<>(columns), param.isReadonly());
                     for (DBColumn column : columns) {
-                        Object value = null;
-                        try {
-                            value = rs.getObject(column.getName());
-                        } catch (Exception ex) {
-                            Integer position = column.getPosition();
-                            if (position != null && position >= 1) {
-                                value = rs.getObject(position);
-                            }
-                        }
+                        Object value = this.resultValue(rs, indexes, column);
                         record.putValue(column, ShellCrateDBDataUtil.valueStandardization(value));
                     }
                     records.add(record);
@@ -1777,17 +1975,10 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                     if (!rs.next()) {
                         return null;
                     }
+                    Map<String, Integer> indexes = resultColumnIndexes(rs);
                     CrateDBRecord record = new CrateDBRecord(new DBColumns<>(columns), param.isReadonly());
                     for (DBColumn column : columns) {
-                        Object value = null;
-                        try {
-                            value = rs.getObject(column.getName());
-                        } catch (Exception ex) {
-                            Integer position = column.getPosition();
-                            if (position != null && position >= 1) {
-                                value = rs.getObject(position);
-                            }
-                        }
+                        Object value = this.resultValue(rs, indexes, column);
                         record.putValue(column, ShellCrateDBDataUtil.valueStandardization(value));
                     }
                     return record;
@@ -1818,6 +2009,52 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 按结果集真实列标签收集列索引。
+     * <p>
+     * 元数据中的 ordinal_position 不保证与 SELECT * 结果列序号一致
+     * （对象子列、删除后新增的列都可能造成空洞或偏移），因此只能按实际结果列定位。
+     *
+     * @param rs 结果集
+     * @return 列标签到列索引的映射
+     */
+    private static Map<String, Integer> resultColumnIndexes(ResultSet rs) throws Exception {
+        Map<String, Integer> indexes = new HashMap<>();
+        ResultSetMetaData metaData = rs.getMetaData();
+        for (int i = 1; i <= metaData.getColumnCount(); i++) {
+            String label = metaData.getColumnLabel(i);
+            if (StringUtil.isBlank(label)) {
+                label = metaData.getColumnName(i);
+            }
+            if (StringUtil.isBlank(label)) {
+                continue;
+            }
+            indexes.put(label, i);
+            indexes.putIfAbsent(label.toLowerCase(Locale.ROOT), i);
+        }
+        return indexes;
+    }
+
+    /**
+     * 读取结果集中与字段对应的值。
+     *
+     * @param rs      结果集
+     * @param indexes 列标签到列索引的映射
+     * @param column  字段
+     * @return 字段值，结果集不包含该字段时返回 null
+     */
+    private Object resultValue(ResultSet rs, Map<String, Integer> indexes, DBColumn column) throws Exception {
+        String name = column.getName();
+        if (name == null) {
+            return null;
+        }
+        Integer index = indexes.get(name);
+        if (index == null) {
+            index = indexes.get(name.toLowerCase(Locale.ROOT));
+        }
+        return index == null ? null : rs.getObject(index);
+    }
+
     private String buildCondition(List<? extends DBRecordFilter> filters) throws Exception {
         if (CollectionUtil.isEmpty(filters)) {
             return "";
@@ -1838,7 +2075,11 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
         return builder.toString();
     }
 
-    private record CrateDBColumnValue(String column, Object value) {
+    private record CrateDBColumnValue(String column, Object value, String type) {
+
+        private CrateDBColumnValue(String column, Object value) {
+            this(column, value, null);
+        }
     }
 
     private List<CrateDBColumnValue> recordValues(DBRecordData recordData) {
@@ -1846,10 +2087,60 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
         if (recordData != null) {
             for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
                 values.add(new CrateDBColumnValue(entry.getKey().getName(),
-                        ShellCrateDBDataUtil.valueStandardization(entry.getValue())));
+                        ShellCrateDBDataUtil.valueStandardization(entry.getValue()), entry.getKey().getType()));
             }
         }
         return values;
+    }
+
+    /**
+     * 组装新增记录写入的字段值。
+     * <p>
+     * 生成列由数据库计算，不参与写入；CrateDB 主键列不允许为 NULL，
+     * 未填写主键值时不能写入显式 NULL（会覆盖列默认值并触发主键非空错误），
+     * 直接省略该列，由数据库使用默认值或在缺少默认值时提示字段必填。
+     *
+     * @param recordData 记录数据
+     * @return 写入字段值
+     */
+    private List<CrateDBColumnValue> insertValues(DBRecordData recordData) {
+        List<CrateDBColumnValue> values = new ArrayList<>();
+        if (recordData != null) {
+            for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
+                DBColumn column = entry.getKey();
+                if (column == null || column.isGenerated()) {
+                    continue;
+                }
+                Object value = ShellCrateDBDataUtil.valueStandardization(entry.getValue());
+                if (value == null && column.isPrimaryKey()) {
+                    continue;
+                }
+                values.add(new CrateDBColumnValue(column.getName(), value, column.getType()));
+            }
+        }
+        return values;
+    }
+
+    /**
+     * 提取驱动异常的首行信息，去掉服务端附带的调用栈。
+     *
+     * @param ex 异常
+     * @return 精简后的错误信息
+     */
+    private static String cleanErrorMessage(Exception ex) {
+        String message = ex.getMessage();
+        if (StringUtil.isBlank(message)) {
+            return ex.getClass().getSimpleName();
+        }
+        String normalized = message.replace("\r\n", "\n");
+        int index = normalized.indexOf('\n');
+        if (index > 0) {
+            normalized = normalized.substring(0, index);
+        }
+        if (normalized.startsWith("ERROR: ")) {
+            normalized = normalized.substring("ERROR: ".length());
+        }
+        return normalized.trim();
     }
 
     @Override
@@ -1859,7 +2150,7 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
             return 0;
         }
         try {
-            List<CrateDBColumnValue> values = this.recordValues(param.getRecord());
+            List<CrateDBColumnValue> values = this.insertValues(param.getRecord());
             String table = this.tableQualified(param.getDbName(), param.getSchema(), param.getTableName());
             StringBuilder sql = new StringBuilder("INSERT INTO ").append(table);
             if (values.isEmpty()) {
@@ -1880,7 +2171,7 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                     .prepareStatement(sql.toString())) {
                 int index = 1;
                 for (CrateDBColumnValue value : values) {
-                    this.bindValue(statement, index++, value.value());
+                    this.bindValue(statement, index++, value.value(), value.type());
                 }
                 if (returnKey) {
                     try (ResultSet rs = statement.executeQuery()) {
@@ -1897,7 +2188,7 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                 return count;
             }
         } catch (Exception ex) {
-            throw new ShellException(ex);
+            throw new ShellException(cleanErrorMessage(ex), ex);
         }
     }
 
@@ -1913,8 +2204,9 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
         }
         List<CrateDBColumnValue> conditions = new ArrayList<>();
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
+            DBColumn pkColumn = param.getPrimaryKey().getColumn();
             conditions.add(new CrateDBColumnValue(param.getPrimaryKey().getColumnName(),
-                    param.getPrimaryKey().originalData()));
+                    param.getPrimaryKey().originalData(), pkColumn == null ? null : pkColumn.getType()));
         } else if (param.getRecord() != null) {
             conditions.addAll(this.recordValues(param.getRecord()));
         }
@@ -1936,11 +2228,11 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                     .prepareStatement(sql)) {
                 int index = 1;
                 for (CrateDBColumnValue value : values) {
-                    this.bindValue(statement, index++, value.value());
+                    this.bindValue(statement, index++, value.value(), value.type());
                 }
                 for (CrateDBColumnValue condition : conditions) {
                     if (condition.value() != null) {
-                        this.bindValue(statement, index++, condition.value());
+                        this.bindValue(statement, index++, condition.value(), condition.type());
                     }
                 }
                 long count = statement.executeUpdate();
@@ -1962,8 +2254,9 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
         }
         List<CrateDBColumnValue> conditions = new ArrayList<>();
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
+            DBColumn pkColumn = param.getPrimaryKey().getColumn();
             conditions.add(new CrateDBColumnValue(param.getPrimaryKey().getColumnName(),
-                    param.getPrimaryKey().originalData()));
+                    param.getPrimaryKey().originalData(), pkColumn == null ? null : pkColumn.getType()));
         } else if (param.getRecord() != null) {
             conditions.addAll(this.recordValues(param.getRecord()));
         }
@@ -1983,7 +2276,7 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
                 int index = 1;
                 for (CrateDBColumnValue condition : conditions) {
                     if (condition.value() != null) {
-                        this.bindValue(statement, index++, condition.value());
+                        this.bindValue(statement, index++, condition.value(), condition.type());
                     }
                 }
                 long count = statement.executeUpdate();
@@ -1999,19 +2292,38 @@ public class ShellCrateDBClient implements ShellBaseClient, DBClient {
 
     /**
      * 绑定参数值（数组使用驱动 createArrayOf，对象转为 JSON 文本）
+     * <p>
+     * geo_shape 的 GeoJSON 文本不能按 varchar 绑定，需使用 {@link Types#OTHER} 交由数据库按目标类型解析。
      *
-     * @param statement 语句
-     * @param index 参数下标
-     * @param value 原始值
+     * @param statement  语句
+     * @param index      参数下标
+     * @param value      原始值
+     * @param columnType 字段类型，可为空
      * @throws Exception 异常
      */
-    private void bindValue(PreparedStatement statement, int index, Object value) throws Exception {
-        Object jdbcValue = ShellCrateDBDataUtil.toJdbcValue(value);
+    private void bindValue(PreparedStatement statement, int index, Object value, String columnType) throws Exception {
+        Object jdbcValue = ShellCrateDBDataUtil.toJdbcValue(value, columnType);
         if (jdbcValue instanceof Object[] array) {
             statement.setArray(index, statement.getConnection().createArrayOf(this.arrayTypeName(array), array));
+        } else if (jdbcValue instanceof CharSequence && this.bindAsUnknownType(columnType)) {
+            statement.setObject(index, jdbcValue.toString(), Types.OTHER);
         } else {
             statement.setObject(index, jdbcValue);
         }
+    }
+
+    /**
+     * 判断字段的 JSON 文本参数是否需按未知类型绑定
+     * <p>
+     * OBJECT 与 GEO_SHAPE（查询结果中驱动均返回 json 类型）的 JSON 文本按 varchar 绑定会被数据库拒绝，
+     * 需使用 {@link Types#OTHER} 交由数据库按目标列类型解析。
+     *
+     * @param columnType 字段类型
+     * @return 结果
+     */
+    private boolean bindAsUnknownType(String columnType) {
+        String type = ShellCrateDBColumnUtil.normalizeType(columnType);
+        return "OBJECT".equals(type) || ShellCrateDBColumnUtil.isGeoShapeType(type);
     }
 
     /**

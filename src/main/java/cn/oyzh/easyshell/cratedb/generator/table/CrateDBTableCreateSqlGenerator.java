@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.cratedb.generator.CrateDBDdlUtil;
 import cn.oyzh.easyshell.cratedb.object.CrateDBTable;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -68,6 +69,10 @@ public class CrateDBTableCreateSqlGenerator extends DBTableCreateSqlGenerator {
         List<DBColumn> effective = CrateDBDdlUtil.effectiveColumns(columns == null ? null : new ArrayList<>(columns));
         if (CollectionUtil.isEmpty(effective)) {
             throw new IllegalArgumentException("CrateDB table requires at least one column");
+        }
+        String indexError = CrateDBDdlUtil.invalidIndexMessage(indexes, effective);
+        if (indexError != null) {
+            throw new ShellException(indexError);
         }
         List<String> primaryKeys = new ArrayList<>();
         List<String> definitions = new ArrayList<>();

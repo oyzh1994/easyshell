@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -242,6 +243,58 @@ public class CrateDbDataWorkflowIntegrationTest {
         assertEquals("2", client.queryString(SRC, null,
                 "SELECT COUNT(*) FROM \"" + SRC + "\".\"t_run_file\""));
         assertNotNull(client.selectView(new DBViewSelectParam(null, SRC, "v_run_file")));
+    }
+
+    @Test
+    public void d06DumpAndRestoreComplexValuesAndViewWithWrongScope() throws Throwable {
+        String schema = "easyshell_cratedb_dump_complex";
+        client.executeSqlSimple(null, null, "DROP SCHEMA IF EXISTS \"" + schema + "\" CASCADE");
+        client.executeSqlSimple(null, null, "CREATE SCHEMA \"" + schema + "\"");
+        client.executeSqlSimple(null, schema, "CREATE TABLE \"" + schema + "\".\"complex_types\" ("
+                + "\"id\" INTEGER PRIMARY KEY, \"gp\" GEO_POINT, \"gs\" GEO_SHAPE, \"obj\" OBJECT(DYNAMIC))");
+        client.executeSqlSimple(null, schema, "INSERT INTO \"" + schema + "\".\"complex_types\" "
+                + "(\"id\", \"gp\", \"gs\", \"obj\") VALUES "
+                + "(1, 'POINT (1.0 2.0)', {type = 'Point', coordinates = [1.0, 2.0]}, {k = 'v', n = 1})");
+        client.executeSqlSimple(null, schema, "REFRESH TABLE \"" + schema + "\".\"complex_types\"");
+        client.executeSqlSimple(null, schema, "CREATE VIEW \"" + schema + "\".\"v_complex\" AS SELECT * FROM \"complex_types\"");
+
+        Path dump = workDirectory.resolve("cratedb-complex.sql");
+        DBDataDumpHandler dumpHandler = (DBDataDumpHandler) adapter.createDumpHandler(client, schema);
+        dumpHandler.dumpFile(dump.toFile());
+        dumpHandler.setDumpType((byte) 1);
+        dumpHandler.setDataType((byte) 0);
+        dumpHandler.setQueryLimit(10);
+        dumpHandler.doAction();
+
+        String content = Files.readString(dump);
+        assertTrue(content, content.contains("DROP TABLE IF EXISTS \"" + schema + "\".\"complex_types\";"));
+        assertTrue(content, content.contains("FROM \"" + schema + "\".\"complex_types\";"));
+        assertTrue(content, content.contains("\"gp\", \"gs\", \"obj\") VALUES (1, 'POINT (1.0 2.0)', "
+                + "{\"type\" = 'Point', \"coordinates\" = [1.0, 2.0]}, {"));
+        assertTrue(content, content.contains("\"n\" = 1") && content.contains("\"k\" = 'v'"));
+        assertFalse(content, content.contains(";;"));
+
+        client.executeSqlSimple(null, null, "DROP SCHEMA \"" + schema + "\" CASCADE");
+        client.executeSqlSimple(null, null, "CREATE SCHEMA \"" + schema + "\"");
+        // 以错误的当前模式(doc)执行转储文件，验证所有对象与视图引用均已显式限定模式
+        DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, "doc");
+        runHandler.file(dump.toFile());
+        runHandler.doAction();
+
+        assertNotNull(client.selectTable(client.tableParam(null, schema, "complex_types")));
+        assertNotNull(client.selectView(new DBViewSelectParam(null, schema, "v_complex")));
+        assertEquals("1", client.queryString(schema, null,
+                "SELECT COUNT(*) FROM \"" + schema + "\".\"complex_types\""));
+        assertEquals("(1.0,2.0)", client.queryString(schema, null,
+                "SELECT \"gp\" FROM \"" + schema + "\".\"complex_types\" WHERE \"id\" = 1"));
+        String geoShape = client.queryString(schema, null,
+                "SELECT \"gs\" FROM \"" + schema + "\".\"complex_types\" WHERE \"id\" = 1");
+        assertTrue(geoShape, geoShape.contains("Point"));
+        String objectValue = client.queryString(schema, null,
+                "SELECT \"obj\" FROM \"" + schema + "\".\"complex_types\" WHERE \"id\" = 1");
+        assertTrue(objectValue, objectValue.contains("v"));
+        assertEquals("1", client.queryString(schema, null, "SELECT COUNT(*) FROM \"" + schema + "\".\"v_complex\""));
+        client.executeSqlSimple(null, null, "DROP SCHEMA \"" + schema + "\" CASCADE");
     }
 
     private static ShellDBDataExportTable exportTable(String name, Path file, String format) {
