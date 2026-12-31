@@ -10,6 +10,8 @@ import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.view.FirebirdViewAlertSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.view.FirebirdViewCreateSqlGenerator;
+import cn.oyzh.easyshell.questdb.generator.view.QuestdbViewAlertSqlGenerator;
+import cn.oyzh.easyshell.questdb.generator.view.QuestdbViewCreateSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.view.IrisViewAlertSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.view.IrisViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
@@ -43,6 +45,7 @@ import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryEditor;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryEditor;
 import cn.oyzh.easyshell.query.iris.ShellIrisQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
@@ -213,6 +216,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case ACCESS -> new ShellAccessQueryEditor();
             case DUCKDB -> new ShellDuckdbQueryEditor();
             case CLICKHOUSE -> new ShellClickhouseQueryEditor();
+            case QUESTDB -> new ShellQuestdbQueryEditor();
             default -> null;
         };
     }
@@ -248,7 +252,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS -> false;
+case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, QUESTDB -> false;
             default -> true;
         };
     }
@@ -308,6 +312,7 @@ case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARD
             case ACCESS -> DBViewCreateSqlGenerator.generateSqlSingle(param, AccessViewCreateSqlGenerator.class);
             case DUCKDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, DuckdbViewCreateSqlGenerator.class);
             case CLICKHOUSE -> DBViewCreateSqlGenerator.generateSqlSingle(param, ClickhouseViewCreateSqlGenerator.class);
+            case QUESTDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, QuestdbViewCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
     }
@@ -343,6 +348,7 @@ case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, SQLITE, ACCESS, OCEANBASE, POLARD
             case ACCESS -> DBViewAlertSqlGenerator.generateSqlSingle(param, AccessViewAlertSqlGenerator.class);
             case DUCKDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, DuckdbViewAlertSqlGenerator.class);
             case CLICKHOUSE -> DBViewAlertSqlGenerator.generateSqlSingle(param, ClickhouseViewAlertSqlGenerator.class);
+            case QUESTDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, QuestdbViewAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };
     }

@@ -52,6 +52,8 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
 import cn.oyzh.easyshell.firebird.object.FirebirdCheck;
 import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
+import cn.oyzh.easyshell.questdb.object.QuestdbColumn;
+import cn.oyzh.easyshell.questdb.object.QuestdbTable;
 import cn.oyzh.easyshell.firebird.object.FirebirdForeignKey;
 import cn.oyzh.easyshell.firebird.object.FirebirdIndex;
 import cn.oyzh.easyshell.firebird.object.FirebirdRoutineParam;
@@ -1137,6 +1139,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> "/tabs/access/table/shellAccessTableOptions.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableOptions.fxml";
             case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableOptions.fxml";
+            case QUESTDB -> "/tabs/questdb/table/shellQuestdbTableOptions.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1165,6 +1168,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
             case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableColumnExtra.fxml";
+            case QUESTDB -> "/tabs/questdb/table/shellQuestdbTableColumnExtra.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1193,6 +1197,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> new AccessTable();
             case DUCKDB -> new DuckdbTable();
             case CLICKHOUSE -> new ClickhouseTable();
+            case QUESTDB -> new QuestdbTable();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1221,6 +1226,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> new AccessColumn();
             case DUCKDB -> new DuckdbColumn();
             case CLICKHOUSE -> new ClickhouseColumn();
+            case QUESTDB -> new QuestdbColumn();
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -1249,6 +1255,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> new AccessIndex();
             case DUCKDB -> new DuckdbIndex();
             case CLICKHOUSE -> new ClickhouseIndex();
+            case QUESTDB -> new DBIndexBase(DBDialect.QUESTDB);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }

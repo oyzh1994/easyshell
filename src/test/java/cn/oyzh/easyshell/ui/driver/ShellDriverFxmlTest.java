@@ -372,7 +372,9 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/h2/shellAddH2Connect.fxml",
                 "/fxml/connect/h2/shellUpdateH2Connect.fxml",
                 "/fxml/connect/clickhouse/shellAddClickhouseConnect.fxml",
-                "/fxml/connect/clickhouse/shellUpdateClickhouseConnect.fxml"
+                "/fxml/connect/clickhouse/shellUpdateClickhouseConnect.fxml",
+                "/fxml/connect/questdb/shellAddQuestdbConnect.fxml",
+                "/fxml/connect/questdb/shellUpdateQuestdbConnect.fxml"
         );
         for (String resource : jdbc) {
             String content = this.read(resource);
@@ -452,8 +454,8 @@ public class ShellDriverFxmlTest {
                 }
             }
         }
-        assertEquals(72, proxyForms);
-        assertEquals(50, jumpForms);
+        assertEquals(74, proxyForms);
+        assertEquals(52, jumpForms);
     }
 
     /**

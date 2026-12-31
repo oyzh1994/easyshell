@@ -291,6 +291,9 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         this.setVisible(this.indexWhereColumn, this.target.showIndexWhere());
         this.setVisible(this.indexCommentColumn, this.target.showIndexComment());
         this.setVisible(this.fkDatabaseColumn, this.target.showForeignKeyDatabase());
+        if (!this.target.supportIndex()) {
+            this.tabPane.removeTab(this.indexTab);
+        }
         if (!this.target.supportCheck()) {
             this.tabPane.removeTab("checkTab");
         }

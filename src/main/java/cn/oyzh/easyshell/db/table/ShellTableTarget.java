@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.duckdb.generator.table.DuckdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableAlertSqlGenerator;
+import cn.oyzh.easyshell.questdb.generator.table.QuestdbTableAlertSqlGenerator;
+import cn.oyzh.easyshell.questdb.generator.table.QuestdbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.firebird.generator.table.FirebirdTableCreateSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.table.IrisTableAlertSqlGenerator;
 import cn.oyzh.easyshell.iris.generator.table.IrisTableCreateSqlGenerator;
@@ -158,6 +160,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default String defaultColumnType() {
         DBDialect dialect = this.getDialect();
+        if (dialect == DBDialect.QUESTDB) {
+            return "LONG";
+        }
         return dialect == DBDialect.H2 || dialect == DBDialect.SQLITE || dialect == DBDialect.ACCESS ? "TEXT" : null;
     }
 
@@ -308,6 +313,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
             case CLICKHOUSE -> DBTableCreateSqlGenerator.generateSqlSingle(param, ClickhouseTableCreateSqlGenerator.class);
+            case QUESTDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, QuestdbTableCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -341,6 +347,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
             case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
             case CLICKHOUSE -> DBTableAlertSqlGenerator.generateSqlSingle(param, ClickhouseTableAlertSqlGenerator.class);
+            case QUESTDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, QuestdbTableAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
@@ -363,7 +370,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         // 原实现所有方言都展示字段注释列（SQLite 底层不生成也不回读注释，编辑后保存不生效）
         // return true;
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
+        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.QUESTDB;
     }
 
     /**
@@ -376,7 +383,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportTableComment() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.IRIS;
+        return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.IRIS
+                && dialect != DBDialect.QUESTDB;
     }
 
     /**
@@ -455,7 +463,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showForeignKeyDatabase() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS;
+        return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS
+                && dialect != DBDialect.QUESTDB;
     }
 
     /**
@@ -464,7 +473,22 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportCheck() {
+        if (this.getDialect() == DBDialect.QUESTDB) {
+            return false;
+        }
         return this.isSupportCheckFeature();
+    }
+
+    /**
+     * 是否支持索引页签。
+     * <p>
+     * QuestDB 不存在独立的索引命名对象，索引只是 SYMBOL 列的属性（列扩展面板维护），
+     * 因此隐藏索引页签，避免生成不存在的 CREATE INDEX 语句。
+     *
+     * @return 是否支持
+     */
+    default boolean supportIndex() {
+        return this.getDialect() != DBDialect.QUESTDB;
     }
 
     /**
@@ -476,7 +500,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      * @return 是否支持
      */
     default boolean supportForeignKey() {
-        return this.getDialect() != DBDialect.CLICKHOUSE;
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.CLICKHOUSE && dialect != DBDialect.QUESTDB;
     }
 
     /**
@@ -489,7 +514,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean supportTrigger() {
         DBDialect dialect = this.getDialect();
-        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE) {
+        if (dialect == DBDialect.ACCESS || dialect == DBDialect.TIDB || dialect == DBDialect.CLICKHOUSE
+                || dialect == DBDialect.QUESTDB) {
             return false;
         }
         if (dialect == DBDialect.DUCKDB) {

@@ -64,6 +64,7 @@ import cn.oyzh.easyshell.tabs.sftp.ShellSFTPTab;
 import cn.oyzh.easyshell.tabs.split.ShellSplitTab;
 import cn.oyzh.easyshell.tabs.access.ShellAccessTab;
 import cn.oyzh.easyshell.tabs.duckdb.ShellDuckdbTab;
+import cn.oyzh.easyshell.tabs.questdb.ShellQuestdbTab;
 import cn.oyzh.easyshell.tabs.clickhouse.ShellClickhouseTab;
 import cn.oyzh.easyshell.tabs.jdbc.ShellJdbcTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
@@ -448,6 +449,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 tab = ShellDuckdbTab.of(connect);
             } else if (connect.isClickhouseType()) {
                 tab = ShellClickhouseTab.of(connect);
+            } else if (connect.isQuestdbType()) {
+                tab = ShellQuestdbTab.of(connect);
             } else if (connect.isJdbcType()) {
                 tab = ShellJdbcTab.of(connect);
             } else if (connect.isH2Type()) {

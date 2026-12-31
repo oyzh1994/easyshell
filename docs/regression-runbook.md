@@ -54,6 +54,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 | TiDB / OceanBase / PolarDB-X | 对应 `docker/<name>/docker.txt` 或 `docker-compose.yml` | `14000` / `2881` / `33308` |
 | Dolt | `docker compose -f docker/dolt/docker-compose.yml up -d`；`docker/dolt/docker.txt` | `127.0.0.1:13309`，`root / Dolt@2026`，库 `demo`（MySQL 协议，初始化脚本 `docker/dolt/init.sql`） |
 | openGauss / Kingbase / 达梦 | `docker/opengauss/docker.txt`、`docker/kingbase/docker.txt`、`docker/dameng/docker.txt` | `15434` / `15433` / `15237` |
+| QuestDB（本地 jar，非 Docker） | `/home/oyzh/.easyshell_dev/questdb-server/{root,root2}`（`questdb-10.4.0.jar`）；启动参数 `--add-exports=java.base/jdk.internal.vm=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar questdb-10.4.0.jar -d .`（工作目录为各实例 root） | 源实例 http `19000` / PG `18812`；目标实例 http `19001` / PG `18813`；`easyshell / QuestDB@2026`，库 `qdb`；`root2/conf/server.conf` 需关闭 `line.tcp.enabled=false`、`http.min.enabled=false` |
 | SQL Server / DB2 | `docker/sqlserver/README.md`、`docker/db2/README.md` | `14333` / `15000`（DB2 首次启动约 5~10 分钟） |
 | Oracle | `docker/oracle/README.md` | 23c `31521`，11g `21521`；不提供 compose 时可走 README 的 `docker run` |
 | 文件协议（S3/SFTP/SMB/WebDAV） | `docker/s3/*.txt`、`docker/ssh/docker.txt`、`docker/smb/docker.txt`、`docker/ftp/docker.txt` | 测试端点默认值见 `qa/file/FileEndpoints.java` 或 `-Dfile.connects=<json>` |
@@ -209,3 +210,31 @@ mvn -o -q -DskipTests test-compile
 | 2026-12-30 | 非失败噪声说明与质量门禁 | `git diff --check`（三仓）、未跟踪文件扫描、`test-compile`、终检复跑 | `git diff --check` 三仓 exit 0、105 个未跟踪文件格式问题 0、`test-compile` exit 0；LF 规范化后终检批次 48/48 PASS 及其余分组复跑全部 PASS | 负向用例的 `JulLog` ERROR 日志为预期断言路径；终端 m03 有 incubator `FxPathBuilder.addAll` 内部栈打印但断言通过；负向/触发器失败场景在测试后已彻底清理临时 schema |
 | 2026-12-30 | IRIS 空模式目录修复（新增模式提示已存在但不显示、重复添加报 -476） | IRIS 定向全量 61 项、共享守卫 109 项、数据 QA 矩阵、`mvn -o -q -DskipTests test-compile` | IRIS 定向 **61/61 PASS**（新增 `IrisDesignAndUiIntegrationTest#u08bDatabaseTreeSchemaNodesIncludeEmptySchemaAndRejectDuplicate`）；共享守卫 **109/109 PASS**；数据 QA 5 项 **5/5 PASS**；`test-compile` exit 0 | `ShellIrisClient` 合并 `getSchemas` 与 `%Library.Global_Get('^oddPKG(,"sqlname")')` 实现 `selectSchemas`/`existSchema`，`createSchema` 改 `CREATE SCHEMA IF NOT EXISTS`；`IrisClientIntegrationTest#t02` 覆盖空 schema 创建/大小写重复创建/删除及命名空间重复创建错误；探针验证小写命名空间 `demo` 下可枚举 `demo` 与 `IRIS_DEMO`；改动尚未 commit |
 | 2026-12-30 | IRIS 终端/视图记录/布尔 1-0/运行 SQL 文件修复 | `IrisTerminalIntegrationTest`、`IrisDesignAndUiIntegrationTest`、`IrisDataWorkflowIntegrationTest`、`JdbcColumnTypeTest`、fx-base 下拉控件测试 | 全部 PASS（新增 m04 终端标准命令、u12 IRIS BIT 数字布尔、w11 批量 INSERT 失败后继续 DDL 与 w05 TIME/DATE 转储恢复断言） | `selectViewsSimple` 复用完整查询恢复可更新标识；`BooleanTextFiled` 数字风格仅 IRIS 启用；`ShellIrisDataImportHelper` 正确输出 TIME/DATE 字面量；`ShellIrisDataRunSqlFileHandler` 分离批量失败与后续 DDL 执行 |
+
+### 2026-12-31 QuestDB 专用协议接入
+
+真库环境：本地 QuestDB 10.4.0 jar（`/home/oyzh/.easyshell_dev/questdb-server/questdb-10.4.0.jar`）双实例，非 Docker：
+- `root/`：HTTP `19000`、PostgreSQL 线协议 `18812`（客户端连接端口），账号 `easyshell / QuestDB@2026`，库 `qdb`；
+- `root2/`（传输目标）：HTTP `19001`、PG `18813`，`conf/server.conf` 追加 `line.tcp.enabled=false`（9000 为第一实例 HTTP 端口）与 `http.min.enabled=false`（9003 为 min-http，第一实例已占用）；
+- 驱动目录：`~/.easyshell_dev/drivers/questdb-jdbc-remote-42.7.15/{postgresql-42.7.15.jar,meta.json}`；
+- 启动方式（必须显式带 `--add-exports`，以各 root 为工作目录；测试结束后 kill 进程）：
+
+```bash
+export JAVA_HOME=/home/oyzh/.jdks/openjdk-27
+export PATH="/home/oyzh/.local/share/JetBrains/Toolbox/apps/intellij-idea/plugins/maven-plugin/lib/maven3/bin:$JAVA_HOME/bin:$PATH"
+BASE=/home/oyzh/.easyshell_dev/questdb-server
+(cd "$BASE/root" && "$JAVA_HOME/bin/java" --add-exports=java.base/jdk.internal.vm=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar "$BASE/questdb-10.4.0.jar" -d .) &
+(cd "$BASE/root2" && "$JAVA_HOME/bin/java" --add-exports=java.base/jdk.internal.vm=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar "$BASE/questdb-10.4.0.jar" -d .) &
+# 等待 18812/18813 就绪后执行（本次实际通过 /tmp/run_questdb_surefire.sh 启动两实例并在退出时 trap 清理）
+mvn -o -q compile
+mvn -o -q surefire:test -Dtest='QuestdbClientIntegrationTest,QuestdbDataWorkflowIntegrationTest,QuestdbQueryAndUiIntegrationTest,QuestdbIntegrationArchitectureTest,QuestdbQaMatrixTest' -DfailIfNoTests=false
+```
+
+本机安全策略阻止读取 `src/test/java/cn/oyzh/easyshell/greatsql/GreatsqlViewPrimaryKeyLiveTest.java`，`mvn test-compile`/`mvn test` 无法整目录编译测试；测试源改用最近一次 surefire 报告 XML 的 `java.class.path` 执行 `javac -d target/test-classes -cp "$(cat /tmp/surefire_cp.txt)" -sourcepath src/test/java <files...>`，再以 `mvn -o -q surefire:test -Dtest=...` 运行（不触发测试编译）。
+
+| 时间 | 范围 | 命令/用例 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2026-12-31 | QuestDB 真库客户端/数据流/查询与 GUI/架构 | `QuestdbClientIntegrationTest,QuestdbDataWorkflowIntegrationTest,QuestdbQueryAndUiIntegrationTest,QuestdbIntegrationArchitectureTest` | **23/23 PASS**（4+8+2+9，0 失败、0 错误、0 跳过） | 覆盖表设计生命周期、记录 CRUD/更新 fallback、视图生命周期、全格式导出导入往返、导入错误停止/继续、转储重复恢复、混合 SQL 文件、跨实例表/视图传输与同连接拒绝、查询补全索引生命周期、真实 JavaFX 树/菜单/查询目标/终端、驱动/图标/8 语言 i18n/LLM/入口分派；架构测试含 `BYPASS WAL` 与 DECIMAL `CAST` 字面量回归断言 |
+| 2026-12-31 | QuestDB QA 能力矩阵 | `QuestdbQaMatrixTest` | **28 PASS / 0 FAIL / 7 SKIP** | 矩阵覆盖建表、17 种列类型、分区/TTL（7 DAYS 归一化为 1 WEEK）、WAL+DEDUP、DEDUP 同键保留末行、时序校验、DECIMAL 插入/记录页更新/条件比较、列增删改名改类型、SYMBOL 索引切换、WAL 切换与表改名、截断/克隆/SHOW CREATE/DROP、视图生命周期、EXPLAIN；7 个 SKIP 均为数据库能力限制：主键、独立索引对象、CHECK/FK、触发器/例程/序列/事件、表列注释、生成列/自增/默认值、`SET TYPE WAL` 即时回读（延迟转换） |
+| 2026-12-31 | QuestDB 回归基线（共享守卫与静态矩阵） | `QuestdbIntegrationArchitectureTest,I18nResourceIntegrityTest,ShellTreeArchitectureTest,DesignTabCompletionArchitectureTest,JdbcCompatManifestTest,ShellAddConnectGuidFxmlTest,ShellDriverFxmlTest,ShellProtocolDriverTest`；静态方言/组件矩阵 | 全 PASS（exit 0）；`QueryResultTabUiTest` 3 errors 为环境缺 `h2-2.5-or-later` 驱动（`DBDriverNotFoundException`），与 QuestDB 无关 | 12 个静态方言矩阵/核心类批量运行仅该环境错误；`mvn -o -q compile` exit 0；测试后 18812/18813 无监听、无残留 `qd_*` 表 |
+| 2026-12-31 | QuestDB 发现并修复的缺陷 | 探针 + 回归测试 | 2 项修复 | ① `QuestdbDdlUtil.tableSuffix` 关闭 WAL 时未输出 `BYPASS WAL`，服务端默认 `cairo.wal.enabled.default=true` 导致设计页关闭 WAL 仍建出 WAL 表；② DECIMAL 列 SQL 字面量输出裸小数（被 QuestDB 解析为 DOUBLE）报 `inconvertible types: DOUBLE -> DECIMAL`，且 `DECIMAL = '字符串'` 无匹配运算符；`ShellQuestdbDataUtil.literal(value, column)` 对 DECIMAL/NUMERIC 列统一输出 `CAST('值' AS DECIMAL(p,s))` 并接入导入/转储/传输/导出/记录页 SQL |

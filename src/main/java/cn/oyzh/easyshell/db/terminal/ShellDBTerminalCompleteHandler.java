@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.db.data.adapter.IrisDataAdapter;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseDatabase;
 import cn.oyzh.easyshell.clickhouse.object.ClickhouseTable;
@@ -97,6 +98,7 @@ import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
 import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -367,6 +369,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
             case "access" -> ShellAccessQueryUtil.updateIndex((ShellAccessClient) client);
             case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
+            case "questdb" -> ShellQuestdbQueryUtil.updateIndex((ShellQuestdbClient) client);
             case "clickhouse" -> {
                 ShellClickhouseClient c = (ShellClickhouseClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -472,6 +475,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellDuckdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellDuckdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellDuckdbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "questdb" -> combine(
+                    names(ShellQuestdbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellQuestdbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellQuestdbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "clickhouse" -> combine(
                     names(ShellClickhouseQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellClickhouseQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),

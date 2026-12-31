@@ -123,3 +123,24 @@ namespace + schema 双层模型的方言时重点检查：
   `DROP SCHEMA ... CASCADE` 而非吞异常的 `executeSqlSimple`，且先删长名 schema。
 - IRIS 默认隔离级别 `READ UNCOMMITTED`：脏读验证场景记显式 SKIP，且能力 SKIP 检查必须放在
   `createTable` 之前，避免绕过 `try/finally` 清理泄漏测试表；新协议接入同步更新硬编码方言/目标计数断言。
+
+## 8. QuestDB engine caveats
+
+详见 `SKILL.md` 的「QuestDB 专用协议接入与真库矩阵 (2026-12-31)」与 `docs/questdb/requirements-and-design.md`。
+接入或审计 QuestDB 时重点检查：
+
+- **专用协议**：`ShellQuestdbClient` 独立实现，不使用通用 JDBC 兼容路径；驱动是 PostgreSQL 线协议
+  `org.postgresql.Driver`（`questdb-jdbc` 独立 `standard` 条目），URL 必须带 `preferQueryMode=simple`。
+- **单库无 schema**：`supportCatalogs/supportSchemas=false`，树为 FLAT 根节点；`scopeName()` 取 URL 库名。
+- **WAL 默认与 BYPASS WAL**：服务端 `cairo.wal.enabled.default=true`，建表关闭 WAL 必须显式 `BYPASS WAL`；
+  WAL 表 DDL/DML 异步生效需轮询；`SET TYPE WAL/BYPASS WAL` 是延迟转换（`_convert` 标记，表重开/重启后生效）。
+- **DECIMAL 字面量**：裸小数字面量是 DOUBLE，写入 DECIMAL 列报 `inconvertible types: DOUBLE -> DECIMAL(p,s)`；
+  `DECIMAL = '字符串'` 无匹配运算符。SQL 字面量必须走 `ShellQuestdbDataUtil.literal(value, column)`
+  输出 `CAST('值' AS DECIMAL(p,s))`（导入/转储/传输/导出格式化器/记录页 SQL 共用一个入口）。
+- **TTL 归一化**：`TTL 7 DAYS` 回读 `ttlValue=1, ttlUnit=WEEK`，按总量断言。
+- **不支持项**：主键/唯一/CHECK/外键/触发器/函数/过程/序列/注释/生成列/自增/默认值/行级 DELETE 均不支持，
+  目录查询返回空且记录页删除报 `does not support row-level DELETE`；视图只读，改名按重建+删除旧视图实现。
+- **双实例传输测试**：第二实例必须关闭 `line.tcp.enabled=false` 与 `http.min.enabled=false`，
+  源/目标连接必须 URL 不同，测试覆盖同连接拒绝。
+- **测试编译限制**：本机安全策略阻止读取 `GreatsqlViewPrimaryKeyLiveTest.java` 时，用
+  `mvn -o -q compile` + surefire 报告的 `java.class.path` 对测试源 `javac` + `mvn -o -q surefire:test`。

@@ -211,6 +211,11 @@ public class ShellPrototype {
     public static final String CLICKHOUSE = "Clickhouse";
 
     /**
+     * QuestDB 连接类型（专有协议，PostgreSQL 线协议接入）
+     */
+    public static final String QUESTDB = "QuestDB";
+
+    /**
      * MongoDB 连接类型
      */
     public static final String MONGO = "MongoDB";
