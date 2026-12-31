@@ -55,6 +55,9 @@ public class RoutineLifecycleMatrixTest {
     private static final String PROC = "QA_COMP_PROC";
     private static final String PROC_RENAME = "QA_COMP_PROC_RENAMED";
     private static final String PROC_CLONE = "QA_COMP_PROC_CLONE";
+    private static final String FUNC_TEMPLATE = "QA_COMP_FUNC_TEMPLATE";
+    private static final String FUNC_ARGS = "QA_COMP_FUNC_ARGS";
+    private static final String PROC_TEMPLATE = "QA_COMP_PROC_TEMPLATE";
 
     @BeforeClass
     public static void startJavaFx() {
@@ -241,6 +244,54 @@ public class RoutineLifecycleMatrixTest {
             ScenarioAssert.equals(2L, this.callHsqldbFunction(FUNC), "改函数后返回值未变化");
         });
 
+        ScenarioAssert.check(d, matrix, "function-default-template", "设计页默认函数模板可直接创建", () -> {
+            ShellFunctionTarget target = (ShellFunctionTarget) this.ui.scopeItem;
+            HsqldbRoutine routine = this.newHsqldbFunction(FUNC_TEMPLATE,
+                    target.newFunctionDefinition(), "INTEGER", null);
+            target.designCreateFunction((DBFunction) routine);
+            assertTrue("默认模板函数未回读", this.function(FUNC_TEMPLATE) != null);
+        });
+
+        ScenarioAssert.check(d, matrix, "function-params-unquoted-ref", "小写参数在函数体内未加引号引用可创建并调用", () -> {
+            ShellHsqldbClient hsqldbClient = (ShellHsqldbClient) this.ui.scopeItem.client();
+            List<HsqldbRoutineParam> params = new ArrayList<>();
+            HsqldbRoutineParam a = new HsqldbRoutineParam();
+            a.setDbClient(hsqldbClient);
+            a.setName("a");
+            a.setMode("IN");
+            a.setType("INTEGER");
+            a.setFunctionParam(true);
+            a.setPosition(1);
+            params.add(a);
+            HsqldbRoutineParam v = new HsqldbRoutineParam();
+            v.setDbClient(hsqldbClient);
+            v.setName("v");
+            v.setMode("IN");
+            v.setType("INTEGER");
+            v.setFunctionParam(true);
+            v.setPosition(2);
+            params.add(v);
+            ShellFunctionTarget target = (ShellFunctionTarget) this.ui.scopeItem;
+            target.designCreateFunction((DBFunction) this.newHsqldbFunction(FUNC_ARGS,
+                    "RETURN a + v;", "INTEGER", params));
+            Object result = scalar(this.driver,
+                    "SELECT \"PUBLIC\".\"" + FUNC_ARGS + "\"(2, 3) AS \"V\" FROM (VALUES(0))");
+            ScenarioAssert.equals(5, ((Number) result).intValue(), "函数体内未加引号的小写参数引用未命中参数");
+        });
+
+        ScenarioAssert.check(d, matrix, "procedure-default-template", "设计页默认过程模板可直接创建", () -> {
+            ShellProcedureTarget target = (ShellProcedureTarget) this.ui.scopeItem;
+            HsqldbRoutine routine = new HsqldbRoutine();
+            routine.setName(PROC_TEMPLATE);
+            routine.setSchema("PUBLIC");
+            routine.setType("PROCEDURE");
+            routine.setDefinition(target.newProcedureDefinition());
+            routine.setDataAccess("MODIFIES SQL DATA");
+            routine.setParams(new ArrayList<>());
+            target.designCreateProcedure((DBProcedure) routine);
+            assertTrue("默认模板过程未回读", this.procedure(PROC_TEMPLATE) != null);
+        });
+
         ScenarioAssert.check(d, matrix, "function-ui-menu-wiring", "函数树节点包含设计/重命名/删除/克隆入口", () -> {
             List<javafx.scene.control.MenuItem> items = runOnFx(() -> {
                 TestFunctionTreeItem item = new TestFunctionTreeItem(
@@ -317,19 +368,27 @@ public class RoutineLifecycleMatrixTest {
     }
 
     private HsqldbRoutine newHsqldbFunction(String name, int value) {
+        return this.newHsqldbFunction(name, "RETURN " + value, "INTEGER", null);
+    }
+
+    private HsqldbRoutine newHsqldbFunction(String name, String definition, String returnType,
+                                            List<HsqldbRoutineParam> params) {
         ShellHsqldbClient client = (ShellHsqldbClient) this.ui.scopeItem.client();
         HsqldbRoutine routine = new HsqldbRoutine();
         routine.setName(name);
         routine.setSchema("PUBLIC");
         routine.setType("FUNCTION");
-        routine.setDefinition("RETURN " + value);
+        routine.setDefinition(definition);
         routine.setDataAccess("CONTAINS SQL");
         routine.setDeterministic(true);
+        if (params != null) {
+            routine.setParams(params);
+        }
         HsqldbRoutineParam returnParam = new HsqldbRoutineParam();
         returnParam.setDbClient(client);
         returnParam.setReturnParam(true);
         returnParam.setFunctionParam(true);
-        returnParam.setType("INTEGER");
+        returnParam.setType(returnType);
         routine.setReturnParam(returnParam);
         return routine;
     }
@@ -475,7 +534,8 @@ public class RoutineLifecycleMatrixTest {
         if (d == null) {
             return;
         }
-        for (String name : List.of(FUNC, FUNC_RENAME, FUNC_CLONE, PROC, PROC_RENAME, PROC_CLONE)) {
+        for (String name : List.of(FUNC, FUNC_RENAME, FUNC_CLONE, PROC, PROC_RENAME, PROC_CLONE,
+                FUNC_TEMPLATE, FUNC_ARGS, PROC_TEMPLATE)) {
             try {
                 if ("hsqldb".equals(d.id())) {
                     d.execute("DROP PROCEDURE IF EXISTS \"PUBLIC\".\"" + name + "\"");

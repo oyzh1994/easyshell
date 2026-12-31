@@ -49,8 +49,9 @@ public abstract class ShellHsqldbQueryResult
             column.setType(typeName);
             int precision = metaData.getPrecision(index);
             int scale = metaData.getScale(index);
-            column.setSize(precision > 0
-                    ? precision : ShellHsqldbColumnUtil.normalizeJdbcSize(typeName));
+            Integer size = precision > 0
+                    ? Integer.valueOf(precision) : ShellHsqldbColumnUtil.normalizeJdbcSize(typeName);
+            column.setSize(size);
             column.setDigits(scale > 0 ? scale : null);
             column.setPosition(index);
             String schemaName = metaData.getSchemaName(index);

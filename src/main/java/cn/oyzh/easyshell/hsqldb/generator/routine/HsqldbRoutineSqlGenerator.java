@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.hsqldb.generator.HsqldbGeneratorUtil;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutine;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutineParam;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -136,7 +135,7 @@ public final class HsqldbRoutineSqlGenerator {
                 if (param instanceof HsqldbRoutineParam hsqldbParam) {
                     definitions.add(hsqldbParam.getDefinition(false));
                 } else {
-                    definitions.add(DBUtil.wrap(param.getName(), routine.getDialect())
+                    definitions.add(HsqldbGeneratorUtil.parameterIdentifier(param.getName())
                             + " " + param.getType());
                 }
             } else if (param instanceof HsqldbRoutineParam hsqldbParam) {
@@ -146,7 +145,7 @@ public final class HsqldbRoutineSqlGenerator {
                 if (mode.contains("IN") && mode.contains("OUT")) {
                     mode = "INOUT";
                 }
-                definitions.add(mode + " " + DBUtil.wrap(param.getName(), routine.getDialect())
+                definitions.add(mode + " " + HsqldbGeneratorUtil.parameterIdentifier(param.getName())
                         + " " + param.getType());
             }
         }

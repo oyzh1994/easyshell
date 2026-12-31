@@ -243,14 +243,22 @@ public class ShellAddHsqldbConnectController extends StageController {
                             + " " + file, this.getWindow());
                     return null;
                 }
-                Path actualFile = databaseFile ? file : ShellHsqldbHelper.actualFile(file);
+                Path basePath = ShellHsqldbHelper.databasePath(file.toString());
+                Path scriptFile = ShellHsqldbHelper.actualFile(basePath);
                 if (!Boolean.TRUE.equals(this.createIfMissing.isSelected())
-                        && !Files.isRegularFile(actualFile)) {
+                        && !Files.isRegularFile(scriptFile)) {
                     MessageBox.warn(ShellI18nHelper.shellHsqldbFileNotExist()
-                            + " " + actualFile, this.getWindow());
+                            + " " + scriptFile, this.getWindow());
                     return null;
                 }
-                hostValue = ShellHsqldbHelper.databasePath(file.toString()).toString();
+                if (ShellHsqldbHelper.isInvalidScript(scriptFile)
+                        && !(this.createIfMissing.isSelected() && !this.readOnly.isSelected()
+                        && ShellHsqldbHelper.canReinitialize(basePath))) {
+                    MessageBox.warn(ShellI18nHelper.shellHsqldbInvalidScript()
+                            + " " + scriptFile, this.getWindow());
+                    return null;
+                }
+                hostValue = basePath.toString();
                 connect.setDatabase(null);
             }
             String nameText = this.name.getTextTrim();
@@ -264,7 +272,7 @@ public class ShellAddHsqldbConnectController extends StageController {
             connect.setName(nameText);
             connect.setHost(hostValue);
             connect.setUser(this.user.getTextTrim());
-            connect.setPassword(this.password.getText());
+            connect.setPassword(this.password.getPassword());
             connect.setEnvironment(environmentText);
             connect.setRemark(this.remark.getTextTrim());
             return connect;

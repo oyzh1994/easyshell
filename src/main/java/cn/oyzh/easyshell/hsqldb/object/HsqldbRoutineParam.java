@@ -4,8 +4,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.base.ShellDBRoutineParamBase;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbHelper;
+import cn.oyzh.easyshell.hsqldb.generator.HsqldbGeneratorUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.util.DBUtil;
 
 /**
  * Hsqldb 例程参数。
@@ -55,7 +55,7 @@ public class HsqldbRoutineParam extends ShellDBRoutineParamBase {
             }
         }
         if (StringUtil.isNotBlank(this.getName())) {
-            definition.append(DBUtil.wrap(this.getName(), DBDialect.HSQLDB)).append(' ');
+            definition.append(HsqldbGeneratorUtil.parameterIdentifier(this.getName())).append(' ');
         }
         return definition.append(type).toString();
     }

@@ -104,7 +104,14 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
                         System.out.println(value);
                     }
                     """;
-            case HSQLDB -> "INSERT INTO t(name) VALUES (value);";
+            case HSQLDB -> """
+                    BEGIN ATOMIC
+                        -- Routine body goes here...
+
+                        DECLARE dummy INTEGER;
+                        SET dummy = 0;
+                    END
+                    """;
             default -> "";
         };
     }

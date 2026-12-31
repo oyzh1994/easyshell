@@ -253,14 +253,22 @@ public class ShellUpdateHsqldbConnectController extends StageController {
                             + " " + file, this.getWindow());
                     return null;
                 }
-                Path actualFile = databaseFile ? file : ShellHsqldbHelper.actualFile(file);
+                Path basePath = ShellHsqldbHelper.databasePath(file.toString());
+                Path scriptFile = ShellHsqldbHelper.actualFile(basePath);
                 if (!Boolean.TRUE.equals(this.createIfMissing.isSelected())
-                        && !Files.isRegularFile(actualFile)) {
+                        && !Files.isRegularFile(scriptFile)) {
                     MessageBox.warn(ShellI18nHelper.shellHsqldbFileNotExist()
-                            + " " + actualFile, this.getWindow());
+                            + " " + scriptFile, this.getWindow());
                     return null;
                 }
-                hostValue = ShellHsqldbHelper.databasePath(file.toString()).toString();
+                if (ShellHsqldbHelper.isInvalidScript(scriptFile)
+                        && !(this.createIfMissing.isSelected() && !this.readOnly.isSelected()
+                        && ShellHsqldbHelper.canReinitialize(basePath))) {
+                    MessageBox.warn(ShellI18nHelper.shellHsqldbInvalidScript()
+                            + " " + scriptFile, this.getWindow());
+                    return null;
+                }
+                hostValue = basePath.toString();
                 this.shellConnect.setDatabase(null);
             }
             String nameText = this.name.getTextTrim();
@@ -275,7 +283,7 @@ public class ShellUpdateHsqldbConnectController extends StageController {
             this.shellConnect.setName(nameText);
             this.shellConnect.setHost(hostValue);
             this.shellConnect.setUser(this.user.getTextTrim());
-            this.shellConnect.setPassword(this.password.getText());
+            this.shellConnect.setPassword(this.password.getPassword());
             if ("tcp".equals(mode)) {
                 this.shellConnect.setHost(hostValue + ":" + this.port.getIntValue());
                 this.shellConnect.setDatabase(this.database.getTextTrim());

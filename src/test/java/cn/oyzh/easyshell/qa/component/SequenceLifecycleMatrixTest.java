@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.component;
 
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
@@ -126,6 +127,16 @@ public class SequenceLifecycleMatrixTest {
             ScenarioAssert.equals(5L, ((Number) second).longValue() - ((Number) first).longValue(),
                     "改序列步长后未生效");
         });
+
+        if ("hsqldb".equals(d.id())) {
+            ScenarioAssert.check(d, matrix, "sequence-cache-unsupported", "HSQLDB 不支持序列缓存，缓存字段应禁用", () -> {
+                ShellSequenceTarget target = (ShellSequenceTarget) this.ui.scopeItem;
+                assertFalse("HSQLDB 序列缓存字段应禁用",
+                        target.supportsSequenceField(new HsqldbSequence(), ShellSequenceTarget.SequenceField.CACHE));
+                assertTrue("HSQLDB 序列步长字段应保留",
+                        target.supportsSequenceField(new HsqldbSequence(), ShellSequenceTarget.SequenceField.INCREMENT));
+            });
+        }
 
         ScenarioAssert.check(d, matrix, "sequence-clone", "树节点克隆序列", () -> {
             SequenceHandle handle = this.sequenceHandle(CREATED, CLONE);

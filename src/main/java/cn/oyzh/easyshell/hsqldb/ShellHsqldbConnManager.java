@@ -57,22 +57,52 @@ public class ShellHsqldbConnManager extends DBConnManager {
      * @param config 配置
      */
     private void prepareFile(Path file, ShellHsqldbConnConfig config) {
-        if (ShellHsqldbHelper.databaseExists(file)) {
+        Path script = ShellHsqldbHelper.actualFile(file);
+        Path properties = Path.of(file + ".properties");
+        boolean scriptExists = Files.isRegularFile(script);
+        if (scriptExists || Files.isRegularFile(properties)) {
             if (!Files.isDirectory(file.getParent())) {
                 throw new IllegalArgumentException("Database directory does not exist: " + file.getParent());
             }
-            if (config.isReadOnly() && !Files.isReadable(ShellHsqldbHelper.actualFile(file))) {
-                throw new IllegalArgumentException("Database file is not readable: " + ShellHsqldbHelper.actualFile(file));
+            if (!scriptExists) {
+                // 仅残留 .properties/.log 等文件而缺少脚本，Hsqldb 会按已有库打开并报 FileNotFoundException
+                if (!config.isReadOnly() && config.isCreateIfMissing() && ShellHsqldbHelper.canReinitialize(file)) {
+                    ShellHsqldbHelper.resetInvalidDatabase(file);
+                } else {
+                    throw new IllegalArgumentException("Database script file is missing: " + script
+                            + " (remove the leftover Hsqldb files or enable createIfMissing to initialize a new database)");
+                }
+            } else if (ShellHsqldbHelper.isInvalidScript(script)) {
+                // 空脚本或未初始化的残缺脚本会被 Hsqldb 当作已有库打开并回写残缺内容，必须在交给驱动前处理
+                if (!config.isReadOnly() && config.isCreateIfMissing() && ShellHsqldbHelper.canReinitialize(file)) {
+                    ShellHsqldbHelper.resetInvalidDatabase(file);
+                } else {
+                    throw new IllegalArgumentException("Database script is empty or not an initialized Hsqldb database: " + script
+                            + " (remove the file or enable createIfMissing to initialize a new database)");
+                }
+            } else {
+                if (config.isReadOnly() && !Files.isReadable(script)) {
+                    throw new IllegalArgumentException("Database file is not readable: " + script);
+                }
+                return;
             }
-            return;
         }
         if (config.isReadOnly() || !config.isCreateIfMissing()) {
-            throw new IllegalArgumentException("Database file does not exist: " + ShellHsqldbHelper.actualFile(file)
+            throw new IllegalArgumentException("Database file does not exist: " + script
                     + " (enable createIfMissing or check the path)");
         }
         Path parent = file.getParent();
-        if (parent != null && !Files.isWritable(parent)) {
-            throw new IllegalArgumentException("Database directory is not writable: " + parent);
+        if (parent != null) {
+            if (!Files.exists(parent)) {
+                try {
+                    Files.createDirectories(parent);
+                } catch (Exception ex) {
+                    throw new IllegalArgumentException("Database directory can not be created: " + parent, ex);
+                }
+            }
+            if (!Files.isDirectory(parent) || !Files.isWritable(parent)) {
+                throw new IllegalArgumentException("Database directory is not writable: " + parent);
+            }
         }
     }
 

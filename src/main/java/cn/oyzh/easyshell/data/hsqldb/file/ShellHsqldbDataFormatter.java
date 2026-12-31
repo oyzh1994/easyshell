@@ -97,7 +97,7 @@ public class ShellHsqldbDataFormatter extends ShellDBDataFormatter {
             return "JSON " + HsqldbGeneratorUtil.literal(String.valueOf(result));
         }
         if ("UUID".equals(ShellHsqldbColumnUtil.normalizeType(hsqldbColumn.getType()))) {
-            return "UUID " + HsqldbGeneratorUtil.literal(String.valueOf(result));
+            return HsqldbGeneratorUtil.literal(result);
         }
         return HsqldbGeneratorUtil.literal(result);
     }
