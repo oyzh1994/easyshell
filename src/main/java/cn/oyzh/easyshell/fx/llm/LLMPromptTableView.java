@@ -59,7 +59,7 @@ public class LLMPromptTableView extends FXTableView<LLMPrompt> {
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(event -> {
+        this.onContextMenuRequested(event -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, event.getScreenX(), event.getScreenY());
@@ -75,10 +75,10 @@ public class LLMPromptTableView extends FXTableView<LLMPrompt> {
         boolean empty = this.getSelectedItems().isEmpty();
         menuItems.add(MenuItemHelper.add(this.addAction));
         FXMenuItem edit = MenuItemHelper.edit(this.editAction);
-        edit.setDisable(empty);
+        edit.disable(empty);
         menuItems.add(edit);
         FXMenuItem delete = MenuItemHelper.delete(this.deleteAction);
-        delete.setDisable(empty);
+        delete.disable(empty);
         menuItems.add(delete);
         return menuItems;
     }

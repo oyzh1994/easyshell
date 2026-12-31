@@ -172,7 +172,7 @@ public class ShellLLMAddProviderController extends StageController {
         super.bindListeners();
         this.template.selectedItemChanged(template -> {
             if (template != null) {
-                this.baseUrl.setText(template.getBaseUrl());
+                this.baseUrl.text(template.getBaseUrl());
                 this.apiType.getSelectionModel().select(template.getApiType());
             }
         });

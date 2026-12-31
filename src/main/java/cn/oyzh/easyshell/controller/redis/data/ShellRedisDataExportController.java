@@ -516,7 +516,7 @@ public class ShellRedisDataExportController extends StageController {
             if (this.exportFile.exists()) {
                 FileUtil.del(this.exportFile);
             }
-            this.fileName.setText(this.exportFile.getPath());
+            this.fileName.text(this.exportFile.getPath());
         } else {
             this.fileName.clear();
         }

@@ -26,7 +26,7 @@ public class ShellEtcdQueryPromptListView extends ShellQueryPromptListView<Shell
             label = new SVGLabel(item.getContent(), svgGlyph);
         }
         if (label != null) {
-            label.setTipText(item.getContent());
+            label.tipText(item.getContent());
         }
         return label;
     }

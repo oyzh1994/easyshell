@@ -189,34 +189,34 @@ public class ShellFilePermissionController extends StageController {
         this.file = this.getProp("file");
         this.client = this.getProp("client");
         // this.fileName.setText(this.file.getFileName());
-        this.ownerName.setText(this.file.getOwner());
-        this.groupName.setText(this.file.getGroup());
+        this.ownerName.text(this.file.getOwner());
+        this.groupName.text(this.file.getGroup());
         if (this.file.hasOwnerReadPermission()) {
-            this.ownerR.setSelected(true);
+            this.ownerR.selected(true);
         }
         if (this.file.hasOwnerWritePermission()) {
-            this.ownerW.setSelected(true);
+            this.ownerW.selected(true);
         }
         if (this.file.hasOwnerExecutePermission()) {
-            this.ownerE.setSelected(true);
+            this.ownerE.selected(true);
         }
         if (this.file.hasGroupsReadPermission()) {
-            this.groupsR.setSelected(true);
+            this.groupsR.selected(true);
         }
         if (this.file.hasGroupsWritePermission()) {
-            this.groupsW.setSelected(true);
+            this.groupsW.selected(true);
         }
         if (this.file.hasGroupsExecutePermission()) {
-            this.groupsE.setSelected(true);
+            this.groupsE.selected(true);
         }
         if (this.file.hasOthersReadPermission()) {
-            this.othersR.setSelected(true);
+            this.othersR.selected(true);
         }
         if (this.file.hasOthersWritePermission()) {
-            this.othersW.setSelected(true);
+            this.othersW.selected(true);
         }
         if (this.file.hasOthersExecutePermission()) {
-            this.othersE.setSelected(true);
+            this.othersE.selected(true);
         }
         // 目录
         if(this.file.isDirectory()){
@@ -287,8 +287,8 @@ public class ShellFilePermissionController extends StageController {
     private void flushPerms() {
         String perms = this.getPerms();
         String permission = ShellFileUtil.rwxToOctal(perms);
-        this.perms.setText(perms);
-        this.preview.setText(permission.substring(1));
+        this.perms.text(perms);
+        this.preview.text(permission.substring(1));
     }
 
     @Override

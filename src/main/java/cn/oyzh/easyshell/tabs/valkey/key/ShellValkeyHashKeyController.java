@@ -408,12 +408,12 @@ public class ShellValkeyHashKeyController extends ShellValkeyRowKeyController<Sh
         });
         // 值处理
         this.nodeData.addTextChangeListener(this.dataListener);
-        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.setDisable(!t1));
-        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.setDisable(!t1));
+        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.disable(!t1));
+        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.disable(!t1));
         // 字段处理
         this.hashField.addTextChangeListener(this.fieldValListener);
-        this.hashField.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.fieldUndo.setDisable(!t1));
-        this.hashField.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.fieldRedo.setDisable(!t1));
+        this.hashField.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.fieldUndo.disable(!t1));
+        this.hashField.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.fieldRedo.disable(!t1));
         this.hashField.disableProperty().bind(this.nodeData.disabledProperty());
         this.fieldAction.disableProperty().bind(this.nodeData.disabledProperty());
         // 操作绑定

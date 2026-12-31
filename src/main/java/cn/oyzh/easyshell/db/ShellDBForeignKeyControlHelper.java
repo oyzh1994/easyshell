@@ -51,12 +51,12 @@ public class ShellDBForeignKeyControlHelper {
     public static ClearableTextField nameControl(DBForeignKey foreignKey) {
         try {
             ClearableTextField textField = new ClearableTextField();
-            textField.setPromptText(I18nHelper.pleaseInputName());
+            textField.promptText(I18nHelper.pleaseInputName());
             if (StringUtil.isEmpty(foreignKey.getName())) {
                 foreignKey.setName(DBUtil.genForeignKeyName());
             }
             textField.addTextChangeListener((observable, oldValue, newValue) -> foreignKey.setName(newValue));
-            textField.setText(foreignKey.getName());
+            textField.text(foreignKey.getName());
             TableViewUtil.rowOnCtrlS(textField);
             TableViewUtil.selectRowOnMouseClicked(textField);
             return textField;
@@ -76,8 +76,8 @@ public class ShellDBForeignKeyControlHelper {
      */
     public static ClearableTextField nameControl(DBForeignKey foreignKey, boolean markChanged) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setText(foreignKey.getName());
-        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.text(foreignKey.getName());
+        textField.promptText(I18nHelper.pleaseInputName());
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             foreignKey.setName(newValue);
             if (markChanged) {

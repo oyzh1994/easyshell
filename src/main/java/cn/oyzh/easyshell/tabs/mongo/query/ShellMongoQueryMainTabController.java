@@ -368,7 +368,7 @@ public class ShellMongoQueryMainTabController extends RichTabController {
             this.resultTabPane.disappear();
             if (this.splitPane.isShowDivider()) {
                 this.splitPane.setShowDivider(false);
-                this.splitPane.setDividerPositions(1, 0);
+                this.splitPane.dividerPositions(1, 0);
             }
         } else if (type == 1 || type == 2) {
             //            this.queryArea.setFlexHeight("30% - 30");
@@ -376,7 +376,7 @@ public class ShellMongoQueryMainTabController extends RichTabController {
             this.resultTabPane.display();
             if (!this.splitPane.isShowDivider()) {
                 this.splitPane.setShowDivider(true);
-                this.splitPane.setDividerPositions(0.3, 0.7);
+                this.splitPane.dividerPositions(0.3, 0.7);
             }
         }
         //        this.root.autosize();

@@ -113,9 +113,9 @@ public class ShellSSHDockerContainerTabController extends SubTabController {
                 }
             });
             // 绑定提示快捷键
-            this.deleteContainer.setTipKeyCombination(KeyboardUtil.delete_keyCombination);
-            this.filterContainer.setTipKeyCombination(KeyboardUtil.search_keyCombination);
-            this.refreshContainer.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
+            this.deleteContainer.tipKeyCombination(KeyboardUtil.delete_keyCombination);
+            this.filterContainer.tipKeyCombination(KeyboardUtil.search_keyCombination);
+            this.refreshContainer.tipKeyCombination(KeyboardUtil.refresh_keyCombination);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());

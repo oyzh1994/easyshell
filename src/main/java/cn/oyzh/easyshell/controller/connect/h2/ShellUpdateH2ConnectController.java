@@ -120,30 +120,30 @@ public class ShellUpdateH2ConnectController extends StageController {
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("H2", this.shellConnect);
         this.osType.selectType(ShellPrototype.H2);
-        this.name.setText(this.shellConnect.getName());
+        this.name.text(this.shellConnect.getName());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.readOnly.setSelected(this.shellConnect.isReadonly());
-        this.env.setText(ShellH2Helper.removeEnvironmentValue(
+        this.readOnly.selected(this.shellConnect.isReadonly());
+        this.env.text(ShellH2Helper.removeEnvironmentValue(
                 this.shellConnect.getEnvironment(), "schema"));
-        this.createIfMissing.setSelected(ShellH2Helper.environmentBoolean(
+        this.createIfMissing.selected(ShellH2Helper.environmentBoolean(
                 this.shellConnect.getEnvironment(), "createIfMissing", false));
         String urlMode = ShellH2Helper.parseEnvironment(this.shellConnect.getEnvironment())
                 .getProperty("urlMode", "file");
         if ("tcp".equalsIgnoreCase(urlMode)) {
-            this.modeTcp.setSelected(true);
-            this.host.setText(this.shellConnect.hostIp());
+            this.modeTcp.selected(true);
+            this.host.text(this.shellConnect.hostIp());
             if (this.shellConnect.hostPort() > 0) {
                 this.port.setValue(this.shellConnect.hostPort());
             }
-            this.database.setText(this.shellConnect.getDatabase());
-            this.user.setText(this.shellConnect.getUser());
-            this.password.setText(this.shellConnect.getPassword());
+            this.database.text(this.shellConnect.getDatabase());
+            this.user.text(this.shellConnect.getUser());
+            this.password.text(this.shellConnect.getPassword());
         } else {
-            this.modeFile.setSelected(true);
-            this.filePath.setText(this.shellConnect.getHost());
+            this.modeFile.selected(true);
+            this.filePath.text(this.shellConnect.getHost());
         }
         this.switchMode();
-        this.remark.setText(this.shellConnect.getRemark());
+        this.remark.text(this.shellConnect.getRemark());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -155,10 +155,10 @@ public class ShellUpdateH2ConnectController extends StageController {
     private void switchMode() {
         String mode = this.currentMode();
         boolean file = "file".equals(mode);
-        this.filePane.setVisible(file);
-        this.filePane.setManaged(file);
-        this.tcpPane.setVisible(!file);
-        this.tcpPane.setManaged(!file);
+        this.filePane.visible(file);
+        this.filePane.managed(file);
+        this.tcpPane.visible(!file);
+        this.tcpPane.managed(!file);
     }
 
     /**
@@ -268,7 +268,7 @@ public class ShellUpdateH2ConnectController extends StageController {
                     case "file" -> Path.of(hostValue).getFileName().toString();
                     default -> this.database.getTextTrim();
                 };
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             this.shellConnect.setType(ShellPrototype.H2);
             this.shellConnect.setName(nameText);

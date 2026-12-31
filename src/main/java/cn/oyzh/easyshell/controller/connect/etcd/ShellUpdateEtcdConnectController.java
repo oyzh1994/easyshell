@@ -229,7 +229,7 @@ public class ShellUpdateEtcdConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             this.shellConnect.setName(this.name.getTextTrim());
@@ -277,7 +277,7 @@ public class ShellUpdateEtcdConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -309,17 +309,17 @@ public class ShellUpdateEtcdConnectController extends StageController {
         if (this.protocolVersion != null) {
             this.protocolVersion.value(ShellEtcdProtocolVersion.get(this.shellConnect));
         }
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.select(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
-        this.readonlyMode.setSelected(this.shellConnect.isReadonly());
-        this.enableSSL.setSelected(this.shellConnect.isSSLMode());
+        this.readonlyMode.selected(this.shellConnect.isReadonly());
+        this.enableSSL.selected(this.shellConnect.isSSLMode());
         this.executeTimOut.setValue(this.shellConnect.getExecuteTimeOut());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         // this.apiPrefix.setText(ShellEtcdOptions.getApiPrefix(this.shellConnect));
         // 代理配置
         this.proxyPane.configure(this.shellConnect);

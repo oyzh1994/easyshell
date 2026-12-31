@@ -101,9 +101,9 @@ public class ShellSSHDockerImageTabController extends SubTabController {
                 }
             });
             // 绑定提示快捷键
-            this.deleteImage.setTipKeyCombination(KeyboardUtil.delete_keyCombination);
-            this.filterImage.setTipKeyCombination(KeyboardUtil.search_keyCombination);
-            this.refreshImage.setTipKeyCombination(KeyboardUtil.refresh_keyCombination);
+            this.deleteImage.tipKeyCombination(KeyboardUtil.delete_keyCombination);
+            this.filterImage.tipKeyCombination(KeyboardUtil.search_keyCombination);
+            this.refreshImage.tipKeyCombination(KeyboardUtil.refresh_keyCombination);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());

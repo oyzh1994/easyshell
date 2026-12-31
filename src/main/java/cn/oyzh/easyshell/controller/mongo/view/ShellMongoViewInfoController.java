@@ -57,11 +57,11 @@ public class ShellMongoViewInfoController extends StageController {
     private void initInfo() {
         MongoView view = this.treeItem.dbItem()
                 .selectView(this.treeItem.viewName());
-        this.name.setText(view.getName());
-        this.database.setText(this.treeItem.dbName());
-        this.viewOn.setText(view.getViewOn());
-        this.pipeline.setText(ShellMongoViewDesignUtil.pipelineText(view.getPipeline()));
-        this.createDefinition.setText(ShellMongoViewDesignUtil.toScript(view, true));
+        this.name.text(view.getName());
+        this.database.text(this.treeItem.dbName());
+        this.viewOn.text(view.getViewOn());
+        this.pipeline.text(ShellMongoViewDesignUtil.pipelineText(view.getPipeline()));
+        this.createDefinition.text(ShellMongoViewDesignUtil.toScript(view, true));
     }
 
     @Override

@@ -132,12 +132,12 @@ public class ShellHttpSettingsTabController extends RichTabController {
         this.timeout.setValue(settings.getTimeoutSeconds());
         this.httpVersion.getItems().setAll(
                 ShellHttpSetting.VERSION_HTTP_1_1, ShellHttpSetting.VERSION_HTTP_2);
-        this.httpVersion.setValue(settings.getHttpVersion());
+        this.httpVersion.value(settings.getHttpVersion());
         this.maxResponseSize.setValue(settings.getMaxResponseSizeMb());
-        this.followRedirects.setSelected(settings.isFollowRedirects());
-        this.verifySsl.setSelected(settings.isVerifySsl());
-        this.prettyJson.setSelected(settings.isPrettyJson());
-        this.sendNoCacheHeader.setSelected(settings.isSendNoCacheHeader());
+        this.followRedirects.selected(settings.isFollowRedirects());
+        this.verifySsl.selected(settings.isVerifySsl());
+        this.prettyJson.selected(settings.isPrettyJson());
+        this.sendNoCacheHeader.selected(settings.isSendNoCacheHeader());
         this.loading = false;
 
         this.environmentCombo.selectedItemChanged((observable, oldValue, newValue) -> this.switchEnvironment(newValue));
@@ -172,7 +172,7 @@ public class ShellHttpSettingsTabController extends RichTabController {
             items.addAll(this.workspace.getEnvironments());
             this.environmentCombo.getItems().setAll(items);
             ShellHttpEnvironment active = this.workspace.activeEnvironment();
-            this.environmentCombo.setValue(active == null ? this.noEnvironment : active);
+            this.environmentCombo.value(active == null ? this.noEnvironment : active);
         } finally {
             this.loading = oldLoading;
         }

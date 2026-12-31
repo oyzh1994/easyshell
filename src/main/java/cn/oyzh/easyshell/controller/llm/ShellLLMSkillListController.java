@@ -165,7 +165,7 @@ public class ShellLLMSkillListController extends StageController {
             return;
         }
         this.checking = true;
-        this.refreshGlyph.setDisable(true);
+        this.refreshGlyph.disable(true);
         this.refreshGlyph.startWaiting();
         for (LLMSkill skill : skills) {
             skill.setValidationState(LLMSkillValidationState.CHECKING, null);
@@ -184,7 +184,7 @@ public class ShellLLMSkillListController extends StageController {
                 FXUtil.runLater(() -> {
                     this.checking = false;
                     this.refreshGlyph.stopWaiting();
-                    this.refreshGlyph.setDisable(false);
+                    this.refreshGlyph.disable(false);
                 });
             }
         });

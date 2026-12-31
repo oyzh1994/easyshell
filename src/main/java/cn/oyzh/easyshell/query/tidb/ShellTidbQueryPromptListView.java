@@ -53,7 +53,7 @@ public class ShellTidbQueryPromptListView extends ShellQueryPromptListView<Shell
             label = new SVGLabel(item.getContent(), svgGlyph);
         }
         if (label != null) {
-            label.setTipText(item.getContent());
+            label.tipText(item.getContent());
         }
         return label;
     }
@@ -64,10 +64,10 @@ public class ShellTidbQueryPromptListView extends ShellQueryPromptListView<Shell
         if (item.isTableType() || item.isViewType() || item.isFunctionType()
                 || item.isProcedureType() || item.isEventType()) {
             label = new FXLabel(item.getExtContent());
-            label.setTextFill(Color.valueOf("#D3D3D3"));
+            label.textFill(Color.valueOf("#D3D3D3"));
         }
         if (label != null) {
-            label.setTipText(item.getContent());
+            label.tipText(item.getContent());
         }
         return label;
     }

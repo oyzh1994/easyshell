@@ -104,26 +104,26 @@ public class ShellDBSequenceInfoController extends StageController {
             this.stage.close();
             return;
         }
-        this.name.setText(data.getName());
+        this.name.text(data.getName());
         if (data.hasMinVal()) {
-            this.minVal.setText(data.getMinVal());
+            this.minVal.text(data.getMinVal());
         }
         if (data.hasMaxVal()) {
-            this.maxVal.setText(data.getMaxVal());
+            this.maxVal.text(data.getMaxVal());
         }
         if (data.hasCurrentVal()) {
-            this.currentVal.setText(data.getCurrentVal());
+            this.currentVal.text(data.getCurrentVal());
         }
         if (data.hasIncrementBy()) {
-            this.incrementBy.setText(data.getIncrementBy());
+            this.incrementBy.text(data.getIncrementBy());
         }
-        this.order.setText(data.getOrder());
-        this.cycle.setText(data.getCycle());
+        this.order.text(data.getOrder());
+        this.cycle.text(data.getCycle());
         boolean hasDDL = data.hasCreateDefinition();
-        this.ddlTab.setDisable(!hasDDL);
+        this.ddlTab.disable(!hasDDL);
         if (hasDDL) {
             this.createDefinition.setDialect(data.getDialect());
-            this.createDefinition.setText(data.getCreateDefinition());
+            this.createDefinition.text(data.getCreateDefinition());
         }
     }
 

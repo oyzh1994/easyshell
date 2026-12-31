@@ -35,7 +35,7 @@ public class ShellOracleViewAdvancedController implements ShellDBViewAdvanced {
         if (newData) {
             return;
         }
-        this.readonly.setSelected(!view.isUpdatable());
+        this.readonly.selected(!view.isUpdatable());
         this.securityType.select(view.getSecurityType());
     }
 

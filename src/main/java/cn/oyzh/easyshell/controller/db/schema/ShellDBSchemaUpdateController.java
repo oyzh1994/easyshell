@@ -157,21 +157,21 @@ public class ShellDBSchemaUpdateController extends StageController {
         this.client = this.dbItem.client();
 
         // 模式名称
-        this.name.setText(this.schema.getName());
+        this.name.text(this.schema.getName());
         if (!this.client.supportSchemaRename()) {
-            this.name.setDisable(true);
+            this.name.disable(true);
         }
         // 模式密码
         if (this.client.supportSchemaPassword()) {
-            this.passwordBox.setManaged(true);
-            this.passwordBox.setVisible(true);
+            this.passwordBox.managed(true);
+            this.passwordBox.visible(true);
         }
         // 模式所有者
         if (this.client.supportSchemaOwner()) {
-            this.ownerBox.setManaged(true);
-            this.ownerBox.setVisible(true);
+            this.ownerBox.managed(true);
+            this.ownerBox.visible(true);
             String owner = StringUtil.blankToDefault(this.schema.getOwner(), this.client.schemaDefaultOwner());
-            this.owner.setText(StringUtil.blankToDefault(owner, ""));
+            this.owner.text(StringUtil.blankToDefault(owner, ""));
         }
 
         super.onWindowShown(event);

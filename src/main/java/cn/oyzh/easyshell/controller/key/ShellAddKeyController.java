@@ -170,22 +170,22 @@ public class ShellAddKeyController extends StageController {
                 if (this.keyType.isRsaType()) {
                     key = JSchKeyUtil.generateRsa(length, password);
                     // ssh公钥
-                    this.publicKey.setText(key[0]);
+                    this.publicKey.text(key[0]);
                 } else if (this.keyType.isEd25519Type()) {
                     key = JSchKeyUtil.generateEd25519(256, password);
                     // ssh公钥
-                    this.publicKey.setText(key[0]);
+                    this.publicKey.text(key[0]);
                 } else if (this.keyType.isEcdsaType()) {
                     key = JSchKeyUtil.generateEcdsa(length, password);
                     // ssh公钥
-                    this.publicKey.setText(key[0]);
+                    this.publicKey.text(key[0]);
                 } else {
                     key = JSchKeyUtil.generateDsa(length, password);
                     // ssh公钥
-                    this.publicKey.setText(key[0]);
+                    this.publicKey.text(key[0]);
                 }
                 // ssh私钥
-                this.privateKey.setText(key[1]);
+                this.privateKey.text(key[1]);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }

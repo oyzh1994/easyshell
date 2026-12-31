@@ -35,7 +35,7 @@ public class ShellFileSizeTableColumn extends FXTableColumn<ShellFile, Long> {
     @Override
     public void initNode() {
 //        super.setFakerMode(false);
-        this.setCellFactory(this.cellFactory());
+        this.cellFactory(this.cellFactory());
         super.initNode();
     }
 }

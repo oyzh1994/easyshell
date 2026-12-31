@@ -50,7 +50,7 @@ public class ShellDockerVersionController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         String inspect = this.getProp("version");
-        this.version.setText(inspect);
+        this.version.text(inspect);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

@@ -86,14 +86,14 @@ public class ShellUpdateDuckdbConnectController extends StageController {
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("DUCKDB", this.shellConnect);
         this.osType.selectType(ShellPrototype.DUCKDB);
-        this.name.setText(this.shellConnect.getName());
-        this.filePath.setText(this.shellConnect.getHost());
+        this.name.text(this.shellConnect.getName());
+        this.filePath.text(this.shellConnect.getHost());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.readOnly.setSelected(this.shellConnect.isReadonly());
-        this.env.setText(this.shellConnect.getEnvironment());
-        this.createIfMissing.setSelected(ShellDuckdbHelper.environmentBoolean(
+        this.readOnly.selected(this.shellConnect.isReadonly());
+        this.env.text(this.shellConnect.getEnvironment());
+        this.createIfMissing.selected(ShellDuckdbHelper.environmentBoolean(
                 this.shellConnect.getEnvironment(), ShellDuckdbHelper.ENV_CREATE_IF_MISSING, true));
-        this.remark.setText(this.shellConnect.getRemark());
+        this.remark.text(this.shellConnect.getRemark());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -172,7 +172,7 @@ public class ShellUpdateDuckdbConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = file == null ? "memory" : file.getFileName().toString();
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             String environmentText = ShellDuckdbHelper.setEnvironmentValue(
                     this.env.getText(), ShellDuckdbHelper.ENV_CREATE_IF_MISSING,

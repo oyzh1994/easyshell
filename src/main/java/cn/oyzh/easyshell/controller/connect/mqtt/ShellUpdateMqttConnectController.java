@@ -266,15 +266,15 @@ public class ShellUpdateMqttConnectController extends StageController {
         ShellMqttProtocolVersion version = this.selectedVersion();
         boolean v3 = version.isV3();
         boolean v5 = !v3;
-        this.sessionExpiryLabel.setVisible(v5);
-        this.sessionExpiryLabel.setManaged(v5);
-        this.sessionExpiryRow.setVisible(v5);
-        this.sessionExpiryRow.setManaged(v5);
-        this.willDelayLabel.setVisible(v5);
-        this.willDelayLabel.setManaged(v5);
-        this.willDelayRow.setVisible(v5);
-        this.willDelayRow.setManaged(v5);
-        this.cleanStart.setText(v3 ? ShellI18nHelper.mqttCleanSession() : ShellI18nHelper.mqttCleanStart());
+        this.sessionExpiryLabel.visible(v5);
+        this.sessionExpiryLabel.managed(v5);
+        this.sessionExpiryRow.visible(v5);
+        this.sessionExpiryRow.managed(v5);
+        this.willDelayLabel.visible(v5);
+        this.willDelayLabel.managed(v5);
+        this.willDelayRow.visible(v5);
+        this.willDelayRow.managed(v5);
+        this.cleanStart.text(v3 ? ShellI18nHelper.mqttCleanSession() : ShellI18nHelper.mqttCleanStart());
         if (this.osType != null) {
             this.osType.selectType(version.getConnectType());
         }
@@ -385,7 +385,7 @@ public class ShellUpdateMqttConnectController extends StageController {
             return;
         }
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             this.shellConnect.setName(this.name.getTextTrim());
@@ -421,11 +421,11 @@ public class ShellUpdateMqttConnectController extends StageController {
      */
     private void flushWillFields() {
         boolean enabled = this.willEnabled.isSelected();
-        this.willTopic.setDisable(!enabled);
-        this.willPayload.setDisable(!enabled);
-        this.willQos.setDisable(!enabled);
-        this.willRetain.setDisable(!enabled);
-        this.willDelay.setDisable(!enabled);
+        this.willTopic.disable(!enabled);
+        this.willPayload.disable(!enabled);
+        this.willQos.disable(!enabled);
+        this.willRetain.disable(!enabled);
+        this.willDelay.disable(!enabled);
     }
 
     @Override
@@ -434,7 +434,7 @@ public class ShellUpdateMqttConnectController extends StageController {
         this.hostIp.addTextChangeListener((observableValue, s, t1) -> {
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -459,40 +459,40 @@ public class ShellUpdateMqttConnectController extends StageController {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
         this.protocolVersion.value(ShellMqttProtocolVersion.get(this.shellConnect));
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.select(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
-        this.readonlyMode.setSelected(this.shellConnect.isReadonly());
-        this.enableSSL.setSelected(this.shellConnect.isSSLMode());
+        this.readonlyMode.selected(this.shellConnect.isReadonly());
+        this.enableSSL.selected(this.shellConnect.isSSLMode());
         this.executeTimOut.setValue(this.shellConnect.getExecuteTimeOut());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());
-        this.userName.setText(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
+        this.userName.text(this.shellConnect.getUser());
+        this.password.text(this.shellConnect.getPassword());
         if (this.isMqttV3()) {
-            this.clientId.setText(ShellMqttV3Options.getClientId(this.shellConnect));
-            this.cleanStart.setSelected(ShellMqttV3Options.isCleanSession(this.shellConnect));
+            this.clientId.text(ShellMqttV3Options.getClientId(this.shellConnect));
+            this.cleanStart.selected(ShellMqttV3Options.isCleanSession(this.shellConnect));
             this.sessionExpiry.setValue(0);
             this.keepAlive.setValue(ShellMqttV3Options.getKeepAlive(this.shellConnect));
-            this.autoReconnect.setSelected(ShellMqttV3Options.isAutoReconnect(this.shellConnect));
-            this.willEnabled.setSelected(ShellMqttV3Options.isWillEnabled(this.shellConnect));
-            this.willTopic.setText(ShellMqttV3Options.getWillTopic(this.shellConnect));
-            this.willPayload.setText(ShellMqttV3Options.getWillPayload(this.shellConnect));
+            this.autoReconnect.selected(ShellMqttV3Options.isAutoReconnect(this.shellConnect));
+            this.willEnabled.selected(ShellMqttV3Options.isWillEnabled(this.shellConnect));
+            this.willTopic.text(ShellMqttV3Options.getWillTopic(this.shellConnect));
+            this.willPayload.text(ShellMqttV3Options.getWillPayload(this.shellConnect));
             this.willQos.value(ShellMqttV3Options.getWillQos(this.shellConnect));
-            this.willRetain.setSelected(ShellMqttV3Options.isWillRetain(this.shellConnect));
+            this.willRetain.selected(ShellMqttV3Options.isWillRetain(this.shellConnect));
             this.willDelay.setValue(0);
         } else {
-            this.clientId.setText(ShellMqttV5Options.getClientId(this.shellConnect));
-            this.cleanStart.setSelected(ShellMqttV5Options.isCleanStart(this.shellConnect));
+            this.clientId.text(ShellMqttV5Options.getClientId(this.shellConnect));
+            this.cleanStart.selected(ShellMqttV5Options.isCleanStart(this.shellConnect));
             this.sessionExpiry.setValue(ShellMqttV5Options.getSessionExpiry(this.shellConnect));
             this.keepAlive.setValue(ShellMqttV5Options.getKeepAlive(this.shellConnect));
-            this.autoReconnect.setSelected(ShellMqttV5Options.isAutoReconnect(this.shellConnect));
-            this.willEnabled.setSelected(ShellMqttV5Options.isWillEnabled(this.shellConnect));
-            this.willTopic.setText(ShellMqttV5Options.getWillTopic(this.shellConnect));
-            this.willPayload.setText(ShellMqttV5Options.getWillPayload(this.shellConnect));
+            this.autoReconnect.selected(ShellMqttV5Options.isAutoReconnect(this.shellConnect));
+            this.willEnabled.selected(ShellMqttV5Options.isWillEnabled(this.shellConnect));
+            this.willTopic.text(ShellMqttV5Options.getWillTopic(this.shellConnect));
+            this.willPayload.text(ShellMqttV5Options.getWillPayload(this.shellConnect));
             this.willQos.value(ShellMqttV5Options.getWillQos(this.shellConnect));
-            this.willRetain.setSelected(ShellMqttV5Options.isWillRetain(this.shellConnect));
+            this.willRetain.selected(ShellMqttV5Options.isWillRetain(this.shellConnect));
             this.willDelay.setValue(ShellMqttV5Options.getWillDelay(this.shellConnect));
         }
         this.flushProtocolFields();

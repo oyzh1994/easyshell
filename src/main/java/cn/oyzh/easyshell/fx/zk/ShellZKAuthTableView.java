@@ -89,7 +89,7 @@ public class ShellZKAuthTableView extends FXTableView<ShellZKAuth> {
     @Override
     public void initNode() {
         super.initNode();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX() , e.getScreenY() );
@@ -104,10 +104,10 @@ public class ShellZKAuthTableView extends FXTableView<ShellZKAuth> {
         List<MenuItem> items = new ArrayList<>();
         ShellZKAuth data = this.getSelectedItem();
         FXMenuItem deleteAuth = MenuItemHelper.deleteAuth( () -> this.deleteData(data));
-        deleteAuth.setDisable(data == null);
+        deleteAuth.disable(data == null);
         items.add(deleteAuth);
         FXMenuItem copyAuth = MenuItemHelper.copyAuth( () -> this.copyData(data));
-        copyAuth.setDisable(data == null);
+        copyAuth.disable(data == null);
         items.add(copyAuth);
         return items;
     }

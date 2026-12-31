@@ -279,11 +279,11 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
         this.systemLabel.setAlignment(Pos.CENTER);
         // 单行提示：锁定高度为 pref，避免虚拟列表布局期 cell.width 逐步确定时
         // 文字被判定换行导致高度忽大忽小（配合强制滚底表现为打开会话上下跳动）。
-        this.systemLabel.setWrapText(false);
+        this.systemLabel.wrapText(false);
         this.systemLabel.setMinHeight(Region.USE_PREF_SIZE);
         this.systemLabel.setMaxHeight(Region.USE_PREF_SIZE);
-        this.systemLabel.setManaged(false);
-        this.systemLabel.setVisible(false);
+        this.systemLabel.managed(false);
+        this.systemLabel.visible(false);
 
         // 流式视图与富文本视图互斥显示（同一时刻仅一个 managed），
         // 保持 text 在首个子节点，避免改变既有气泡结构断言
@@ -335,14 +335,14 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
             this.text.resetFoldState();
             this.text.setFoldStates(Map.of());
             this.text.setMessageNow("", EditorFormatType.RAW);
-            this.text.setManaged(false);
-            this.text.setVisible(false);
+            this.text.managed(false);
+            this.text.visible(false);
             this.attachments.getChildren().clear();
             this.attachments.setVisible(false);
             this.attachments.setManaged(false);
             this.hideAskCard();
-            this.systemLabel.setManaged(false);
-            this.systemLabel.setVisible(false);
+            this.systemLabel.managed(false);
+            this.systemLabel.visible(false);
             this.setGraphic(null);
             return;
         }
@@ -352,8 +352,8 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
         this.bubbleStack.setVisible(true);
         this.streamingDisplay = false;
         this.hideStreamingText();
-        this.systemLabel.setManaged(false);
-        this.systemLabel.setVisible(false);
+        this.systemLabel.managed(false);
+        this.systemLabel.visible(false);
         // 虚拟列表复用单元格时，确保编辑器使用当前主题
         this.applyTheme();
         boolean user = item.isUser();
@@ -548,8 +548,8 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
         // 隐藏常规气泡内容，避免正文编辑器参与布局或抢占高度测量。
         this.hideStreamingText();
         this.streamingDisplay = false;
-        this.text.setManaged(false);
-        this.text.setVisible(false);
+        this.text.managed(false);
+        this.text.visible(false);
         this.attachments.getChildren().clear();
         this.attachments.setManaged(false);
         this.attachments.setVisible(false);
@@ -600,13 +600,13 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
         this.hideStreamingText();
         this.text.resetFoldState();
         this.text.setMessageNow("", EditorFormatType.RAW);
-        this.text.setManaged(false);
-        this.text.setVisible(false);
+        this.text.managed(false);
+        this.text.visible(false);
         this.bubbleStack.setManaged(false);
         this.bubbleStack.setVisible(false);
         this.systemLabel.text(item.getMessage());
-        this.systemLabel.setManaged(true);
-        this.systemLabel.setVisible(true);
+        this.systemLabel.managed(true);
+        this.systemLabel.visible(true);
         this.row.setAlignment(Pos.CENTER);
         this.row.getStyleClass().removeAll("llm-message-row-user",
                 "llm-message-row-llm", "llm-message-row-error",
@@ -659,8 +659,8 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
         }
         if (item.isUser() && !item.getFiles().isEmpty()) {
             this.hideStreamingText();
-            this.text.setManaged(false);
-            this.text.setVisible(false);
+            this.text.managed(false);
+            this.text.visible(false);
             this.buildInlineContent(item);
             this.attachments.setManaged(true);
             this.attachments.setVisible(true);
@@ -719,8 +719,8 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
      * @param immediate 是否立即渲染
      */
     private void refreshStreamingDisplay(LLMMessage item, boolean immediate) {
-        this.text.setManaged(false);
-        this.text.setVisible(false);
+        this.text.managed(false);
+        this.text.visible(false);
         String answer = item.getMessage();
         String placeholder = ShellI18nHelper.thinkingPlaceholder();
         if (Objects.equals(answer, placeholder)) {
@@ -822,8 +822,8 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
         boolean visible = StringUtil.isNotBlank(answer) || !statuses.isEmpty();
         this.streamingText.setManaged(visible);
         this.streamingText.setVisible(visible);
-        this.text.setManaged(false);
-        this.text.setVisible(false);
+        this.text.managed(false);
+        this.text.visible(false);
     }
 
     /**
@@ -893,8 +893,8 @@ public final class LLMMessageCell extends FXListCell<LLMMessage> {
      */
     private void updateTextVisibility(String displayText) {
         boolean visible = StringUtil.isNotBlank(displayText);
-        this.text.setManaged(visible);
-        this.text.setVisible(visible);
+        this.text.managed(visible);
+        this.text.visible(visible);
     }
 
     /**

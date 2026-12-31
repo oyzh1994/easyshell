@@ -26,7 +26,7 @@ public class ShellFirebirdFunctionAdvancedController implements ShellDBRoutineAd
             return;
         }
         String characteristic = routine.getCharacteristic();
-        this.deterministic.setSelected(StringUtil.isNotBlank(characteristic)
+        this.deterministic.selected(StringUtil.isNotBlank(characteristic)
                 && StringUtil.containsIgnoreCase(characteristic, "DETERMINISTIC"));
     }
 

@@ -66,7 +66,7 @@ public class ShellMongoCollectionDocumentAddController extends StageController {
         super.onWindowShown(event);
         DBColumns<MongoColumn> columns = this.getProp("columns");
         if (columns.isEmpty()) {
-            this.doc.setText("""
+            this.doc.text("""
                     {
 
                     }""");
@@ -80,7 +80,7 @@ public class ShellMongoCollectionDocumentAddController extends StageController {
             for (MongoColumn column : columns) {
                 record.putValue(column.getName(), column.getDefaultValue());
             }
-            this.doc.setText(ShellMongoDataUtil.getRecordScript(record, false));
+            this.doc.text(ShellMongoDataUtil.getRecordScript(record, false));
         }
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

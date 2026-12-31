@@ -41,7 +41,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
     protected void initEvenListener() {
         super.initEvenListener();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, e.getScreenX() , e.getScreenY());
@@ -282,7 +282,7 @@ public class ShellDockerImageTableView extends FXTableView<ShellDockerImage> {
         //imageInfo.setAccelerator(KeyboardUtil.info_keyCombination);
         FXMenuItem imageHistory = MenuItemHelper.imageHistory( this::imageHistory);
         FXMenuItem deleteImage = MenuItemHelper.deleteImage( () -> this.deleteImage(image, false));
-        deleteImage.setAccelerator(KeyboardUtil.delete_keyCombination);
+        deleteImage.accelerator(KeyboardUtil.delete_keyCombination);
         FXMenuItem forceDeleteImage = MenuItemHelper.forceDeleteImage( () -> this.deleteImage(image, true));
         menuItems.add(runImage);
         menuItems.add(imageInfo);

@@ -45,8 +45,8 @@ public class ShellSMBTab extends ShellConnectTab implements LLMTabCapability, Mo
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = ShellOsTypeComboBox.getGlyph(this.shellConnect().getOsType());
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

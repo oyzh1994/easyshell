@@ -30,8 +30,11 @@ import static org.junit.Assert.*;
 public class FirebirdDataHandlersIntegrationTest {
 
     private static final String HOST = "127.0.0.1";
+
     private static final int PORT = 13050;
+
     private static final String SCHEMA = "SYSDBA";
+
     private static ShellFirebirdClient client;
 
     @BeforeClass

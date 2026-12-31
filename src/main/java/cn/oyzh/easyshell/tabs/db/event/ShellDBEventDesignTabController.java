@@ -604,107 +604,107 @@ public class ShellDBEventDesignTabController extends RichTabController {
         super.bindListeners();
         this.onetimeType.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.onetime.setDisable(false);
-                this.onetimeInterval.setDisable(false);
+                this.onetime.disable(false);
+                this.onetimeInterval.disable(false);
             } else {
-                this.onetime.setDisable(true);
-                this.onetimeInterval.setDisable(true);
+                this.onetime.disable(true);
+                this.onetimeInterval.disable(true);
             }
         });
         this.onetimeInterval.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.onetimeIntervalType.setDisable(false);
-                this.onetimeIntervalValue.setDisable(false);
+                this.onetimeIntervalType.disable(false);
+                this.onetimeIntervalValue.disable(false);
             } else {
-                this.onetimeIntervalType.setDisable(true);
-                this.onetimeIntervalValue.setDisable(true);
+                this.onetimeIntervalType.disable(true);
+                this.onetimeIntervalValue.disable(true);
             }
         });
         this.loopType.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopIntervalType.setDisable(false);
-                this.loopIntervalValue.setDisable(false);
+                this.loopIntervalType.disable(false);
+                this.loopIntervalValue.disable(false);
 
-                this.loopStart.setDisable(false);
+                this.loopStart.disable(false);
                 if (this.loopStart.isSelected()) {
-                    this.loopStartInterval.setDisable(false);
+                    this.loopStartInterval.disable(false);
                     if (this.loopStartInterval.isSelected()) {
-                        this.loopStartIntervalType.setDisable(false);
-                        this.loopStartIntervalValue.setDisable(false);
+                        this.loopStartIntervalType.disable(false);
+                        this.loopStartIntervalValue.disable(false);
                     }
                 }
 
-                this.loopEnd.setDisable(false);
+                this.loopEnd.disable(false);
                 if (this.loopEnd.isSelected()) {
-                    this.loopEndInterval.setDisable(false);
+                    this.loopEndInterval.disable(false);
                     if (this.loopEndInterval.isSelected()) {
-                        this.loopEndIntervalType.setDisable(false);
-                        this.loopEndIntervalValue.setDisable(false);
+                        this.loopEndIntervalType.disable(false);
+                        this.loopEndIntervalValue.disable(false);
                     }
                 }
             } else {
-                this.loopIntervalType.setDisable(true);
-                this.loopIntervalValue.setDisable(true);
-                this.loopStart.setDisable(true);
-                this.loopStartInterval.setDisable(true);
-                this.loopEnd.setDisable(true);
-                this.loopEndInterval.setDisable(true);
+                this.loopIntervalType.disable(true);
+                this.loopIntervalValue.disable(true);
+                this.loopStart.disable(true);
+                this.loopStartInterval.disable(true);
+                this.loopEnd.disable(true);
+                this.loopEndInterval.disable(true);
             }
         });
         this.loopStart.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopStartTime.setDisable(false);
-                this.loopStartInterval.setDisable(false);
+                this.loopStartTime.disable(false);
+                this.loopStartInterval.disable(false);
                 if (this.loopStartInterval.isSelected()) {
-                    this.loopStartIntervalType.setDisable(false);
-                    this.loopStartIntervalValue.setDisable(false);
+                    this.loopStartIntervalType.disable(false);
+                    this.loopStartIntervalValue.disable(false);
                 }
             } else {
-                this.loopStartTime.setDisable(true);
-                this.loopStartInterval.setDisable(true);
+                this.loopStartTime.disable(true);
+                this.loopStartInterval.disable(true);
             }
         });
         this.loopEnd.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopEndTime.setDisable(false);
-                this.loopEndInterval.setDisable(false);
+                this.loopEndTime.disable(false);
+                this.loopEndInterval.disable(false);
                 if (this.loopEndInterval.isSelected()) {
-                    this.loopEndIntervalType.setDisable(false);
-                    this.loopEndIntervalValue.setDisable(false);
+                    this.loopEndIntervalType.disable(false);
+                    this.loopEndIntervalValue.disable(false);
                 }
             } else {
-                this.loopEndTime.setDisable(true);
-                this.loopEndInterval.setDisable(true);
+                this.loopEndTime.disable(true);
+                this.loopEndInterval.disable(true);
             }
         });
         this.loopStartInterval.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopStartIntervalValue.setDisable(false);
-                this.loopStartIntervalType.setDisable(false);
+                this.loopStartIntervalValue.disable(false);
+                this.loopStartIntervalType.disable(false);
             } else {
-                this.loopStartIntervalValue.setDisable(true);
-                this.loopStartIntervalType.setDisable(true);
+                this.loopStartIntervalValue.disable(true);
+                this.loopStartIntervalType.disable(true);
             }
         });
         this.loopEndInterval.selectedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopEndIntervalValue.setDisable(false);
-                this.loopEndIntervalType.setDisable(false);
+                this.loopEndIntervalValue.disable(false);
+                this.loopEndIntervalType.disable(false);
             } else {
-                this.loopEndIntervalValue.setDisable(true);
-                this.loopEndIntervalType.setDisable(true);
+                this.loopEndIntervalValue.disable(true);
+                this.loopEndIntervalType.disable(true);
             }
         });
         this.loopStartInterval.disableProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopStartIntervalValue.setDisable(newValue);
-                this.loopStartIntervalType.setDisable(newValue);
+                this.loopStartIntervalValue.disable(newValue);
+                this.loopStartIntervalType.disable(newValue);
             }
         });
         this.loopEndInterval.disableProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.loopEndIntervalValue.setDisable(newValue);
-                this.loopEndIntervalType.setDisable(newValue);
+                this.loopEndIntervalValue.disable(newValue);
+                this.loopEndIntervalType.disable(newValue);
             }
         });
 

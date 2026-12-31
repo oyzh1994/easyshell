@@ -23,8 +23,8 @@ public class ShellDriverTagTableColumn extends FXTableColumn<ShellDriverItem, Sh
      * 构造ShellDriverTagTableColumn实例
      */
     public ShellDriverTagTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(column -> new TagCell());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(column -> new TagCell());
     }
 
     private static final class TagCell extends FXTableCell<ShellDriverItem, ShellDriverItem> {
@@ -35,17 +35,17 @@ public class ShellDriverTagTableColumn extends FXTableColumn<ShellDriverItem, Sh
          * 构造TagCell实例
          */
         private TagCell() {
-            this.content.setSpacing(4);
+            this.content.spacing(4);
             this.content.getStyleClass().add("driver-protocol-tags");
         }
 
         @Override
         protected void updateItem(ShellDriverItem item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             this.content.getChildren().clear();
             if (empty || item == null) {
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             for (String protocol : item.getTags()) {
@@ -53,7 +53,7 @@ public class ShellDriverTagTableColumn extends FXTableColumn<ShellDriverItem, Sh
                 tag.getStyleClass().add("driver-protocol-tag");
                 this.content.getChildren().add(tag);
             }
-            super.setGraphic(this.content);
+            super.graphic(this.content);
             this.initLineHeight();
         }
     }

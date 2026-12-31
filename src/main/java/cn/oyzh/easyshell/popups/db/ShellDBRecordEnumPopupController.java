@@ -72,7 +72,7 @@ public class ShellDBRecordEnumPopupController extends PopupController {
         for (String value : allValues) {
             FXCheckBox checkBox = new FXCheckBox(value);
             if (values.contains(value)) {
-                checkBox.setSelected(true);
+                checkBox.selected(true);
             }
             this.listView.addItem(checkBox);
         }

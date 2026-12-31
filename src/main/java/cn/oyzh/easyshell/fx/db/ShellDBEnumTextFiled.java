@@ -69,13 +69,13 @@ public class ShellDBEnumTextFiled extends ChooseTextField {
      */
     public void initText() {
         if (CollectionUtil.isEmpty(this.values)) {
-            this.setText("");
+            this.text("");
         } else {
             StringBuilder builder = new StringBuilder();
             for (String value : this.values) {
                 builder.append(",").append("'").append(value).append("'");
             }
-            this.setText(builder.substring(1));
+            this.text(builder.substring(1));
         }
     }
 
@@ -108,7 +108,7 @@ public class ShellDBEnumTextFiled extends ChooseTextField {
     @Override
     public void initNode() {
         super.setAction(this::initPopup);
-        this.setPromptText(I18nHelper.pleaseSelectContent());
+        this.promptText(I18nHelper.pleaseSelectContent());
         super.initNode();
     }
 }

@@ -103,16 +103,16 @@ public class ShellMqttSubscriptionController extends StageController {
         this.client = this.getProp("client");
         this.subscription = this.getProp("subscription");
         boolean v5 = this.client != null && this.client.supportsV5Features();
-        this.v5OptionsRow.setVisible(v5);
-        this.v5OptionsRow.setManaged(v5);
-        this.retainHandlingLabel.setVisible(v5);
-        this.retainHandlingLabel.setManaged(v5);
-        this.retainHandling.setVisible(v5);
-        this.retainHandling.setManaged(v5);
-        this.subscriptionIdLabel.setVisible(v5);
-        this.subscriptionIdLabel.setManaged(v5);
-        this.subscriptionId.setVisible(v5);
-        this.subscriptionId.setManaged(v5);
+        this.v5OptionsRow.visible(v5);
+        this.v5OptionsRow.managed(v5);
+        this.retainHandlingLabel.visible(v5);
+        this.retainHandlingLabel.managed(v5);
+        this.retainHandling.visible(v5);
+        this.retainHandling.managed(v5);
+        this.subscriptionIdLabel.visible(v5);
+        this.subscriptionIdLabel.managed(v5);
+        this.subscriptionId.visible(v5);
+        this.subscriptionId.managed(v5);
         // 下拉选项
         String qos0 = ShellI18nHelper.mqttQos0();
         String qos1 = ShellI18nHelper.mqttQos1();
@@ -125,11 +125,11 @@ public class ShellMqttSubscriptionController extends StageController {
         this.retainHandling.addItems(new String[]{send, sendNew, noSend});
         this.retainHandling.value(send);
         if (this.subscription != null) {
-            this.topicFilter.setText(this.subscription.getTopicFilter());
+            this.topicFilter.text(this.subscription.getTopicFilter());
             int qos = Math.max(0, Math.min(2, this.subscription.getQos()));
             this.qos.value(qos == 0 ? qos0 : qos == 1 ? qos1 : qos2);
-            this.noLocal.setSelected(this.subscription.isNoLocal());
-            this.rap.setSelected(this.subscription.isRetainAsPublished());
+            this.noLocal.selected(this.subscription.isNoLocal());
+            this.rap.selected(this.subscription.isRetainAsPublished());
             int handling = this.subscription.getRetainHandling();
             if (handling == ShellMqttUtil.RETAIN_HANDLING_SEND_NEW) {
                 this.retainHandling.value(sendNew);
@@ -139,7 +139,7 @@ public class ShellMqttSubscriptionController extends StageController {
                 this.retainHandling.value(send);
             }
             Integer subId = this.subscription.getSubscriptionIdentifier();
-            this.subscriptionId.setText(subId == null ? "" : subId.toString());
+            this.subscriptionId.text(subId == null ? "" : subId.toString());
         }
         this.stage.hideOnEscape();
     }

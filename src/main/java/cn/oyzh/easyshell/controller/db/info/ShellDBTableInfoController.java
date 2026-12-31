@@ -190,52 +190,52 @@ public class ShellDBTableInfoController extends StageController {
             this.stage.close();
             return;
         }
-        this.name.setText(data.getName());
+        this.name.text(data.getName());
         if (data.hasEngine()) {
             this.engineBox.display();
-            this.engine.setText(data.getEngine());
+            this.engine.text(data.getEngine());
         }
         if (data.hasCharset()) {
             this.charsetBox.display();
-            this.charset.setText(data.getCharset());
+            this.charset.text(data.getCharset());
         }
         if (data.hasCollation()) {
             this.collationBox.display();
-            this.collation.setText(data.getCollation());
+            this.collation.text(data.getCollation());
         }
         if (data.hasRowFormat()) {
             this.rowFormatBox.display();
-            this.rowFormat.setText(data.getRowFormat());
+            this.rowFormat.text(data.getRowFormat());
         }
         if (data.hasAutoIncrement()) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setText(data.getAutoIncrement());
+            this.autoIncrement.text(data.getAutoIncrement());
         }
         if (data.hasTableSpace()) {
             this.tableSpaceBox.display();
-            this.tableSpace.setText(data.getTableSpace());
+            this.tableSpace.text(data.getTableSpace());
         }
         if (data.hasType()) {
             this.typeBox.display();
-            this.type.setText(data.getType());
+            this.type.text(data.getType());
         }
         if (data.hasWithoutRowid()) {
             this.withoutRowidBox.display();
-            this.withoutRowid.setText(data.getWithoutRowid());
+            this.withoutRowid.text(data.getWithoutRowid());
         }
         if (data.hasStrict()) {
             this.strictBox.display();
-            this.strict.setText(data.getStrict());
+            this.strict.text(data.getStrict());
         }
         if (data.hasComment()) {
             this.commentBox.display();
-            this.comment.setText(data.getComment());
+            this.comment.text(data.getComment());
         }
         boolean hasDDL = data.hasCreateDefinition();
-        this.ddlTab.setDisable(!hasDDL);
+        this.ddlTab.disable(!hasDDL);
         if (hasDDL) {
             this.createDefinition.setDialect(data.getDialect());
-            this.createDefinition.setText(data.getCreateDefinition());
+            this.createDefinition.text(data.getCreateDefinition());
         }
     }
 

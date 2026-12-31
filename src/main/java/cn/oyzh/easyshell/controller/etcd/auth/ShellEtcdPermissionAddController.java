@@ -126,14 +126,14 @@ public class ShellEtcdPermissionAddController extends StageController {
             return;
         }
         String keyType = this.selectedKeyType();
-        this.key.setDisable(ShellEtcdPermission.KEY_ALL.equals(keyType));
+        this.key.disable(ShellEtcdPermission.KEY_ALL.equals(keyType));
         if (ShellEtcdPermission.KEY_ALL.equals(keyType)) {
-            this.preview.setText(ShellI18nHelper.etcdPermPreview(ShellI18nHelper.etcdPermAllKeys()));
+            this.preview.text(ShellI18nHelper.etcdPermPreview(ShellI18nHelper.etcdPermAllKeys()));
             return;
         }
         String key = this.key.getText() == null ? "" : this.key.getText().trim();
         if (StringUtil.isBlank(key)) {
-            this.preview.setText(ShellI18nHelper.etcdPermPreview("-"));
+            this.preview.text(ShellI18nHelper.etcdPermPreview("-"));
             return;
         }
         ShellEtcdPermission permission = new ShellEtcdPermission();
@@ -141,7 +141,7 @@ public class ShellEtcdPermissionAddController extends StageController {
         byte[] keyBytes = ShellEtcdUtil.bytes(key);
         permission.setKey(keyBytes);
         permission.setRangeEnd(ShellEtcdPermission.KEY_PREFIX.equals(keyType) ? ShellEtcdUtil.prefixEnd(keyBytes) : new byte[0]);
-        this.preview.setText(ShellI18nHelper.etcdPermPreview(permission.getRangeText()));
+        this.preview.text(ShellI18nHelper.etcdPermPreview(permission.getRangeText()));
     }
 
     @Override
@@ -156,7 +156,7 @@ public class ShellEtcdPermissionAddController extends StageController {
     public void onWindowShown(WindowEvent event) {
         this.client = this.getProp("client");
         this.roleName = this.getProp("role");
-        this.role.setText(this.roleName);
+        this.role.text(this.roleName);
         this.permType.addItems(ShellEtcdPermission.typeLabels());
         this.permType.value(ShellEtcdPermission.typeLabels()[0]);
         this.keyType.addItems(ShellEtcdPermission.keyTypeLabels());

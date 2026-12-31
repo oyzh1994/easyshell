@@ -44,7 +44,7 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
     protected void initEvenListener() {
         super.initEvenListener();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, e.getScreenX(), e.getScreenY());
@@ -258,11 +258,11 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         menuItems.add(containerPorts);
         if (container.isExited()) {
             FXMenuItem startContainer = MenuItemHelper.start1Container(() -> this.startContainer(container));
-            startContainer.setAccelerator(KeyboardUtil.run_keyCombination);
+            startContainer.accelerator(KeyboardUtil.run_keyCombination);
             menuItems.add(startContainer);
         } else {
             FXMenuItem stopContainer = MenuItemHelper.stop1Container(() -> this.stopContainer(container));
-            stopContainer.setAccelerator(KeyboardUtil.stop_keyCombination);
+            stopContainer.accelerator(KeyboardUtil.stop_keyCombination);
             FXMenuItem killContainer = MenuItemHelper.killContainer(this::killContainer);
             FXMenuItem restartContainer = MenuItemHelper.restartContainer(() -> this.restartContainer(container));
             // restartContainer.setAccelerator(KeyboardUtil.restart_keyCombination);
@@ -279,9 +279,9 @@ public class ShellDockerContainerTableView extends FXTableView<ShellDockerContai
         }
         FXMenuItem containerLogs = MenuItemHelper.containerLogs(this::containerLogs);
         FXMenuItem renameContainer = MenuItemHelper.renameContainer(() -> this.renameContainer(container));
-        renameContainer.setAccelerator(KeyboardUtil.rename_keyCombination);
+        renameContainer.accelerator(KeyboardUtil.rename_keyCombination);
         FXMenuItem deleteContainer = MenuItemHelper.deleteContainer(() -> this.deleteContainer(container, false));
-        deleteContainer.setAccelerator(KeyboardUtil.delete_keyCombination);
+        deleteContainer.accelerator(KeyboardUtil.delete_keyCombination);
         FXMenuItem forceDeleteContainer = MenuItemHelper.forceDeleteContainer(() -> this.deleteContainer(container, true));
         menuItems.add(containerLogs);
         menuItems.add(renameContainer);

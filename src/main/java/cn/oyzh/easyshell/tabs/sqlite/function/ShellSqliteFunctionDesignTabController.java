@@ -209,7 +209,7 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         } else {
             hintKey = "shell.sqlite.function.hint.expression";
         }
-        this.kind.setTipText(I18nResourceBundle.i18nString(hintKey));
+        this.kind.tipText(I18nResourceBundle.i18nString(hintKey));
     }
 
     /**

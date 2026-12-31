@@ -32,8 +32,8 @@ public class ShellMqttSubscriptionsTab extends RichTab {
         if (graphic == null) {
             graphic = new ChatSVGGlyph();
             graphic.setColor(Color.web("#7C3AED"));
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

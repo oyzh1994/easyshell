@@ -85,7 +85,7 @@ public class ShellLoginScriptProviderPane extends FXVBox {
     private FXTableColumn column(String valueName, String i18nKey, double prefWidth, boolean flex) {
         FXTableColumn column = new FXTableColumn();
         column.setValueName(valueName);
-        column.setText(I18nResourceBundle.i18nString(i18nKey));
+        column.text(I18nResourceBundle.i18nString(i18nKey));
         if (flex) {
             column.setFlexWidth("100% - 415");
         } else {

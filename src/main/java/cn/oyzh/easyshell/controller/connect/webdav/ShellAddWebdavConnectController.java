@@ -181,7 +181,7 @@ public class ShellAddWebdavConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             ShellConnect shellConnect = new ShellConnect();

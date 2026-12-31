@@ -973,7 +973,9 @@ public class ShellTdengineClient implements ShellBaseClient, DBClient {
     private record TdengineCloneObject(String name, String kind) {
 
         private static final String KIND_TABLE = "TABLE";
+
         private static final String KIND_STABLE = "STABLE";
+
         private static final String KIND_INDEX = "INDEX";
     }
 

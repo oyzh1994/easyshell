@@ -121,9 +121,9 @@ public class ShellAddHsqldbConnectController extends StageController {
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.HSQLDB);
         this.connectTimeOut.setValue(5);
-        this.env.setText(ShellHsqldbHelper.defaultEnvironment());
-        this.createIfMissing.setSelected(false);
-        this.modeFile.setSelected(true);
+        this.env.text(ShellHsqldbHelper.defaultEnvironment());
+        this.createIfMissing.selected(false);
+        this.modeFile.selected(true);
         if (this.port.getValue() == null || this.port.getIntValue() <= 0) {
             this.port.setValue(9001);
         }
@@ -139,10 +139,10 @@ public class ShellAddHsqldbConnectController extends StageController {
     private void switchMode() {
         String mode = this.currentMode();
         boolean file = "file".equals(mode);
-        this.filePane.setVisible(file);
-        this.filePane.setManaged(file);
-        this.tcpPane.setVisible(!file);
-        this.tcpPane.setManaged(!file);
+        this.filePane.visible(file);
+        this.filePane.managed(file);
+        this.tcpPane.visible(!file);
+        this.tcpPane.managed(!file);
     }
 
     /**
@@ -267,7 +267,7 @@ public class ShellAddHsqldbConnectController extends StageController {
                     case "file" -> Path.of(hostValue).getFileName().toString();
                     default -> this.database.getTextTrim();
                 };
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             connect.setName(nameText);
             connect.setHost(hostValue);

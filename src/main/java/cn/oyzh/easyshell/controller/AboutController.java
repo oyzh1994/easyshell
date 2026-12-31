@@ -125,22 +125,22 @@ public class AboutController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         // 项目信息
-        this.name.setText(this.project.getName());
-        this.copyright.setText(this.project.getCopyright());
-        this.version.setText("v" + this.project.getVersion());
-        this.updateDate.setText(this.project.getUpdateDate());
-        this.type.setText(StringUtil.equals(this.project.getType(), "build") ? I18nHelper.buildType1() : I18nHelper.buildType2());
+        this.name.text(this.project.getName());
+        this.copyright.text(this.project.getCopyright());
+        this.version.text("v" + this.project.getVersion());
+        this.updateDate.text(this.project.getUpdateDate());
+        this.type.text(StringUtil.equals(this.project.getType(), "build") ? I18nHelper.buildType1() : I18nHelper.buildType2());
 
         // jdk信息
-        this.jdkArch.setText(System.getProperty("os.arch"));
-        this.jdkName.setText(System.getProperty("java.vm.name"));
-        this.jdkVendor.setText(System.getProperty("java.vm.vendor"));
-        this.jdkVersion.setText(System.getProperty("java.vm.version"));
+        this.jdkArch.text(System.getProperty("os.arch"));
+        this.jdkName.text(System.getProperty("java.vm.name"));
+        this.jdkVendor.text(System.getProperty("java.vm.vendor"));
+        this.jdkVersion.text(System.getProperty("java.vm.version"));
 
         // 开发者信息
-        this.developerLogs.setText(JulUtil.getLogsDir());
-        this.developerData.setText(ShellConst.getStorePath());
-        this.developerCache.setText(ShellConst.getCachePath());
+        this.developerLogs.text(JulUtil.getLogsDir());
+        this.developerData.text(ShellConst.getStorePath());
+        this.developerCache.text(ShellConst.getCachePath());
 
         // 属性
         Properties properties = System.getProperties();

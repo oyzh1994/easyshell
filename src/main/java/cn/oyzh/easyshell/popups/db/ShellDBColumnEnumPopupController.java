@@ -123,7 +123,7 @@ public class ShellDBColumnEnumPopupController extends PopupController {
     @Override
     public void onPopupInitialize(PopupAdapter window) {
         super.onPopupInitialize(window);
-        this.listView.setCellFactory(new Callback<>() {
+        this.listView.cellFactory(new Callback<>() {
             @Override
             public ListCell<ClearableTextField> call(ListView<ClearableTextField> param) {
                 return new ListCell<>() {

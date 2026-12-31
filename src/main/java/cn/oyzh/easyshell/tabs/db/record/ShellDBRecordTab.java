@@ -29,8 +29,8 @@ public class ShellDBRecordTab extends RichTab {
         SVGGlyph graphic = (SVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = this.target() != null && this.target().view() ? new ViewSVGGlyph() : new TableSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

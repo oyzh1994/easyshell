@@ -1,6 +1,6 @@
 # EasyShell 代码审查与遗留 TODO 整改清单
 
-> 更新时间：2026-12-31
+> 更新时间：2027-01-01
 > 范围：`easyshell`、`base`、`fx-base` 三仓库中 `cn.oyzh` 开头或所属的 `cn.oyzh.*` 活动源码、测试与 i18n 资源。
 > 约定：`[x]` 表示已完成并验证，`[ ]` 表示待处理。
 
@@ -15,6 +15,7 @@
 - [x] 按规则将停用类归档到 `legacy/`，旧局部实现保留注释并说明取代方式。
 - [x] 修复 `StyleUtil.removeStyle()` 调用错误并补齐样式解析保护。
 - [x] 统一 `PageBox`、`PagePane` 分页文案和按钮提示的国际化。
+- [x] 更新 AGENTS 与 Java 风格规范/审计脚本：方法之间及类成员之间必须保留且只保留单个空行，不多也不少；修复近期改动及连续空行文件 8 个。
 - [x] 三仓库编译、`I18nResourceIntegrityTest`、`FileUiBusinessMatrixTest`、`ShellZKAuthConfigTest` 等定向测试通过，`git diff --check` 为 0 错误。
 
 已知保留项：
@@ -23,6 +24,10 @@
 - `base-zookeeper` 主体为 vendored `org.apache.zookeeper` / `org.apache.jute` 源码。
 - `legacy/` 归档代码不参与活动代码审查。
 - 数据匹配、正则、LLM 语言名及 Prompt 示例中的中文字面量按数据内容保留。
+
+待持续整改：
+
+- [ ] 方法及类成员之间单空行存量整改：2027-01-01 审查 `easyshell` `src` 还有 1779 处成员间缺失空行（362 文件），按「涉及修改的代码按此格式把关」逐个收敛；全量机械修复可执行 `python skills/database-integration-testing/scripts/java_style_audit.py fix --check blank --apply`。
 
 ## 二、TODO / FIXME 清理（90 处 + 2 处待清理说明）
 
@@ -186,3 +191,10 @@
 - [x] 能力边界与行为记录：不支持主键/唯一/检查/外键、触发器、例程、序列、表列注释、生成列、自增列、默认值、行级 DELETE、视图更新与 `RENAME VIEW`；`SET TYPE WAL/BYPASS WAL` 为延迟转换（重启或表重开后生效）；`TTL n DAYS` 归一化回读为 `1 WEEK`；`UPDATE` 返回候选行数；无主键记录页按全部原值条件更新。以上均写入 `docs/questdb/requirements-and-design.md`、QA 矩阵 SKIP 单元格与 `docs/regression-runbook.md`。
 - [x] 测试覆盖：新增 `QuestdbClientIntegrationTest`（4）、`QuestdbDataWorkflowIntegrationTest`（8，含全格式导出/导入往返、导入错误停止/继续、转储重复恢复、跨实例表/视图传输与同连接拒绝、混合 SQL 文件）、`QuestdbQueryAndUiIntegrationTest`（2，真实 JavaFX 树/查询目标/终端与补全索引生命周期）、`QuestdbIntegrationArchitectureTest`（9，含 `BYPASS WAL` 与 DECIMAL `CAST` 回归断言）、`QuestdbQaMatrixTest`（HTML/矩阵报告：28 PASS / 0 FAIL / 7 SKIP，SKIP 均为数据库能力限制）；共享守卫与静态方言/UI 矩阵回归通过。
 - [x] 提交前质量门禁：三仓 `git diff --check` 退出码 0；新增主代码无 `var`、无代码内全限定类名、无 `printStackTrace()`/`System.out`、无硬编码中文文案（i18n 8 语言同步且 `I18nResourceIntegrityTest` 通过）；`@Override` 方法无 Javadoc；`mvn -o -q compile` 通过；`tools/dbclient-param-audit.py --raw-ddl` 无业务层手写 DDL。
+
+### 2.14 FX 组件属性 UI 线程安全同参方法规范审查（2027-01-01）
+
+- [x] `AGENTS.md` 第 16 条与“活动代码质量扫描”补充规则：Java 代码（非 FXML）操作 FX 组件属性优先使用 `fx-plus` 的 UI 线程安全同参方法，缺少时先在 `fx-plus` 补齐。
+- [x] `fx-base/fx-plus` 补充安全方法：`TextAdapter`（`text`/`graphic`/`promptText`/`editable`/`textFill`/`wrapText`）、`StateAdapter`（`disable(boolean)`/`visible`/`managed`/`focusTraversable`/`mouseTransparent`/`background`/`cursor`）、`TipAdapter`（`tipText`/`tipKeyCombination`/线程安全 `setTipText`）、`NodeAdapter`（`onAction`/`onContextMenuRequested`）、`LayoutAdapter`（`padding`），以及 `FXComboBox`/`FXTab`/`FXMenuItem`/`FXTableCell`/`FXHBox`/`FXVBox`/`FXTableColumn`/`FXListView`/`FXSplitPane`/`FXButton`/`FXViaFolder` 等组件同参安全方法。
+- [x] `easyshell` 批量替换业务代码中对 FX 组件的直接 setter 调用为对应安全方法（含 `text`/`progress`/`selected`/`disable`/`visible`/`managed`/`tipText`/`cursor`/`spacing`/`padding`/`graphic`/`closable`/`accelerator`/`converter` 等）。
+- [x] 质量门禁：`fx-plus` 完整重编译安装、`easyshell` `mvn -o -q -DskipTests test-compile` 通过；`ShellDBFxmlBindingTest`、`ShellDataDBTextFieldTest` 定向测试通过；改动 Java 文件统一 LF 且 `git diff --check` 无实际空白错误；当前保持未提交状态。

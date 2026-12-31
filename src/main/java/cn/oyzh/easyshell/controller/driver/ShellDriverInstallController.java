@@ -173,7 +173,7 @@ public class ShellDriverInstallController extends StageController {
             groups.add(ShellDriverInstallGroup.ofProtocol(protocol));
         }
         this.groups = groups;
-        this.driverCombo.setConverter(new StringConverter<>() {
+        this.driverCombo.converter(new StringConverter<>() {
             @Override
             public String toString(ShellDriverInstallGroup item) {
                 return item == null ? "" : item.label();
@@ -188,8 +188,8 @@ public class ShellDriverInstallController extends StageController {
         this.driverCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 this.switchGroup(newValue, null));
         if (groups.isEmpty()) {
-            this.installButton.setDisable(true);
-            this.serverCombo.setDisable(true);
+            this.installButton.disable(true);
+            this.serverCombo.disable(true);
             MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
             return;
         }
@@ -235,16 +235,16 @@ public class ShellDriverInstallController extends StageController {
         this.protocolDriver = null;
         if (group == null) {
             this.serverCombo.getItems().clear();
-            this.serverCombo.setDisable(true);
+            this.serverCombo.disable(true);
             this.versionCombo.getItems().clear();
-            this.versionCombo.setDisable(true);
-            this.installButton.setDisable(true);
+            this.versionCombo.disable(true);
+            this.installButton.disable(true);
             this.driverLabel.clear();
             this.driverMetaLabel.clear();
             return;
         }
         this.driverLabel.text(group.label());
-        this.serverCombo.setConverter(new StringConverter<>() {
+        this.serverCombo.converter(new StringConverter<>() {
             @Override
             public String toString(ShellDriverInstallGroup.Variant item) {
                 return item == null ? "" : item.serverVersion();
@@ -256,7 +256,7 @@ public class ShellDriverInstallController extends StageController {
             }
         });
         this.serverCombo.getItems().setAll(group.variants());
-        this.serverCombo.setDisable(this.installing || group.variants().isEmpty());
+        this.serverCombo.disable(this.installing || group.variants().isEmpty());
         ShellDriverInstallGroup.Variant initial = null;
         if (preferred != null) {
             for (ShellDriverInstallGroup.Variant item : group.variants()) {
@@ -290,8 +290,8 @@ public class ShellDriverInstallController extends StageController {
             this.driver = null;
             this.protocolDriver = null;
             this.versionCombo.getItems().clear();
-            this.versionCombo.setDisable(true);
-            this.installButton.setDisable(true);
+            this.versionCombo.disable(true);
+            this.installButton.disable(true);
             return;
         }
         this.choice = variant.choice();
@@ -311,7 +311,7 @@ public class ShellDriverInstallController extends StageController {
     public void applyUpgradeMode(boolean upgrade) {
         this.setProp(PROP_DRIVER_UPGRADE, upgrade);
         if (this.installButton != null) {
-            this.installButton.setText(upgrade
+            this.installButton.text(upgrade
                     ? ShellI18nHelper.driverUpgrade() : ShellI18nHelper.driverInstall());
         }
         this.setTitle(upgrade ? ShellI18nHelper.driverUpgradeTitle()
@@ -491,10 +491,10 @@ public class ShellDriverInstallController extends StageController {
     private void switchProtocol(DriverPackage protocol, List<String> allowed) {
         this.protocolDriver = protocol;
         this.driverMetaLabel.clear();
-        this.driverMetaLabel.setTipText(null);
+        this.driverMetaLabel.tipText(null);
         List<String> versions = allowed == null || allowed.isEmpty()
                 ? protocol.declaredVersions() : allowed;
-        this.versionCombo.setConverter(new StringConverter<>() {
+        this.versionCombo.converter(new StringConverter<>() {
             @Override
             public String toString(String version) {
                 return version == null ? "" : versionText(protocol, version);
@@ -510,7 +510,7 @@ public class ShellDriverInstallController extends StageController {
         String initialVersion = StringUtil.isNotBlank(defaultVersion) && versions.contains(defaultVersion)
                 ? defaultVersion : (versions.isEmpty() ? null : versions.getFirst());
         this.versionCombo.value(initialVersion);
-        this.versionCombo.setDisable(versions.isEmpty());
+        this.versionCombo.disable(versions.isEmpty());
         // 进度区只在真正开始下载时写文案，选中阶段保持空白
         this.progressLabel.clear();
         this.updateProtocolMeta();
@@ -553,7 +553,7 @@ public class ShellDriverInstallController extends StageController {
         DriverTarget target = this.protocolDriver.target(version);
         if (target == null || !target.hasServerRange()) {
             this.driverMetaLabel.clear();
-            this.driverMetaLabel.setTipText(null);
+            this.driverMetaLabel.tipText(null);
             return;
         }
         String meta = this.protocolDriver.displayName() + " "
@@ -563,7 +563,7 @@ public class ShellDriverInstallController extends StageController {
         }
         // 副标题只有一行，说明文字长，用 tooltip 给全文
         this.driverMetaLabel.text(meta);
-        this.driverMetaLabel.setTipText(meta);
+        this.driverMetaLabel.tipText(meta);
     }
 
     /**
@@ -574,11 +574,11 @@ public class ShellDriverInstallController extends StageController {
     private void switchJdbc(JdbcDriver driver) {
         this.driver = driver;
         // 协议驱动的转换器会拼上服务端范围，切回 JDBC 必须撤掉
-        this.versionCombo.setConverter(null);
+        this.versionCombo.converter(null);
         if (driver == null) {
             this.driverLabel.clear();
             this.driverMetaLabel.clear();
-            this.driverMetaLabel.setTipText(null);
+            this.driverMetaLabel.tipText(null);
             return;
         }
         // 标题显示合并后的分组名（MySQL 而不是 MySQL 5.x），代际由服务端版本下拉表达
@@ -592,7 +592,7 @@ public class ShellDriverInstallController extends StageController {
                     driver.getJdkTarget(), Runtime.version().feature());
         }
         this.driverMetaLabel.text(meta);
-        this.driverMetaLabel.setTipText(meta);
+        this.driverMetaLabel.tipText(meta);
         this.loadVersions(driver);
     }
 
@@ -680,7 +680,7 @@ public class ShellDriverInstallController extends StageController {
             selected = ordered.getFirst();
         }
         this.versionCombo.value(selected);
-        this.versionCombo.setDisable(this.installing);
+        this.versionCombo.disable(this.installing);
         this.updateInstallButton();
     }
 
@@ -708,7 +708,7 @@ public class ShellDriverInstallController extends StageController {
      * 更新InstallButton
      */
     private void updateInstallButton() {
-        this.installButton.setDisable(this.installing || this.choice == null
+        this.installButton.disable(this.installing || this.choice == null
                 || this.versionCombo.isDisable()
                 || StringUtil.isBlank(this.versionCombo.value()));
     }
@@ -720,10 +720,10 @@ public class ShellDriverInstallController extends StageController {
      */
     void setInstalling(boolean installing) {
         this.installing = installing;
-        this.driverCombo.setDisable(installing);
-        this.serverCombo.setDisable(installing || this.group == null
+        this.driverCombo.disable(installing);
+        this.serverCombo.disable(installing || this.group == null
                 || this.group.variants().isEmpty());
-        this.versionCombo.setDisable(installing || this.versionCombo.getItems().isEmpty());
+        this.versionCombo.disable(installing || this.versionCombo.getItems().isEmpty());
         this.updateInstallButton();
     }
 

@@ -47,8 +47,8 @@ public class DuckdbCheck extends ShellDBCheckBase implements DBCheck, ObjectCopi
         if (nameControl != null) {
             // DuckDB 2.0.1 会忽略 CREATE CONSTRAINT 中的 CHECK 名称，也不支持 RENAME/DROP CONSTRAINT。
             // 与外键名称一样整体禁用，避免清除按钮仍可操作造成“看起来能改名/清空”。
-            nameControl.setDisable(true);
-            nameControl.setFocusTraversable(false);
+            nameControl.disable(true);
+            nameControl.focusTraversable(false);
             Tooltip tooltip = new Tooltip(ShellI18nHelper.duckdbCheckNameTooltip());
             Tooltip.install(nameControl, tooltip);
         }

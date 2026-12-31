@@ -37,7 +37,7 @@ public class ShellEtcdQueryAlarmTabController extends RichTabController {
         List<ShellEtcdAlarm> items = alarms == null ? List.of() : alarms;
         this.alarmTable.getItems().setAll(items);
         boolean empty = items.isEmpty();
-        this.emptyLabel.setManaged(empty);
-        this.emptyLabel.setVisible(empty);
+        this.emptyLabel.managed(empty);
+        this.emptyLabel.visible(empty);
     }
 }

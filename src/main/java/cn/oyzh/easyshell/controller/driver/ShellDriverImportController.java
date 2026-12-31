@@ -96,14 +96,14 @@ public class ShellDriverImportController extends StageController {
             JdbcDriverManager.ProbeResult result = this.driverManager.probe(path);
             FXUtil.runLater(() -> {
                 if (!result.driverClasses().isEmpty()) {
-                    this.classField.setText(result.driverClasses().getFirst());
-                    this.classField.setTipText(String.join("\n", result.driverClasses()));
+                    this.classField.text(result.driverClasses().getFirst());
+                    this.classField.tipText(String.join("\n", result.driverClasses()));
                     this.inferType(text, result.driverClasses());
                 }
                 this.detectLabel.text(ShellI18nHelper.driverDetected(
                         result.driverClasses().size(), result.version()));
-                this.detectLabel.setVisible(true);
-                this.detectLabel.setManaged(true);
+                this.detectLabel.visible(true);
+                this.detectLabel.managed(true);
                 MessageBox.okToast(ShellI18nHelper.driverDetected(
                         result.driverClasses().size(), result.version()), this.getWindow());
             });

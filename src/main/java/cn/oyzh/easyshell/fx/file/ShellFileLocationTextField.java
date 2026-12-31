@@ -159,8 +159,8 @@ public class ShellFileLocationTextField extends FXHBox {
     public ShellFileLocationTextField() {
         this.getStyleClass().add(STYLE_CLASS);
         this.setAlignment(Pos.CENTER_LEFT);
-        this.setSpacing(0);
-        this.setFocusTraversable(true);
+        this.spacing(0);
+        this.focusTraversable(true);
         this.setPickOnBounds(true);
 
         // 面包屑容器
@@ -192,8 +192,8 @@ public class ShellFileLocationTextField extends FXHBox {
         this.editField.setMinWidth(0);
         this.editField.setMinHeight(0);
         this.editField.setMaxHeight(Double.MAX_VALUE);
-        this.editField.setVisible(false);
-        this.editField.setManaged(false);
+        this.editField.visible(false);
+        this.editField.managed(false);
         HBox.setHgrow(this.editField, Priority.ALWAYS);
 
         // 下拉箭头容器：正常态与编辑态都保留，用于打开历史/收藏列表
@@ -271,13 +271,13 @@ public class ShellFileLocationTextField extends FXHBox {
                 return;
             }
             this.beginEdit();
-            this.editField.setText(character);
+            this.editField.text(character);
             this.editField.positionCaret(character.length());
             event.consume();
         });
 
         // 编辑态输入框：回车提交
-        this.editField.setOnAction(event -> this.commitEdit());
+        this.editField.onAction(event -> this.commitEdit());
 
         // 编辑态输入框失焦：焦点不在本组件内且候选弹窗未显示时退出编辑态
         this.editField.focusedProperty().addListener((observable, oldValue, focused) -> {
@@ -362,11 +362,11 @@ public class ShellFileLocationTextField extends FXHBox {
         if (!this.getStyleClass().contains(EDITING_CLASS)) {
             this.getStyleClass().add(EDITING_CLASS);
         }
-        this.editField.setText(this.location == null ? "" : this.location);
+        this.editField.text(this.location == null ? "" : this.location);
         this.crumbPane.setVisible(false);
         this.crumbPane.setManaged(false);
-        this.editField.setVisible(true);
-        this.editField.setManaged(true);
+        this.editField.visible(true);
+        this.editField.managed(true);
         this.editField.requestFocus();
         this.editField.selectAll();
     }
@@ -407,8 +407,8 @@ public class ShellFileLocationTextField extends FXHBox {
     private void finishEdit(boolean requestFocus) {
         this.editing = false;
         this.getStyleClass().remove(EDITING_CLASS);
-        this.editField.setVisible(false);
-        this.editField.setManaged(false);
+        this.editField.visible(false);
+        this.editField.managed(false);
         this.crumbPane.setVisible(true);
         this.crumbPane.setManaged(true);
         if (requestFocus) {
@@ -477,17 +477,17 @@ public class ShellFileLocationTextField extends FXHBox {
             if (last) {
                 crumb.getStyleClass().add("location-crumb-current");
             }
-            crumb.setFocusTraversable(false);
+            crumb.focusTraversable(false);
             crumb.setMnemonicParsing(false);
             if (i == 0 && segment.root()) {
                 // 根路径显示为电脑图标
-                crumb.setGraphic(new DesktopSVGGlyph("12"));
+                crumb.graphic(new DesktopSVGGlyph("12"));
                 crumb.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             } else {
-                crumb.setText(segment.name());
+                crumb.text(segment.name());
             }
             crumb.setTooltip(new Tooltip(segment.path()));
-            crumb.setOnAction(event -> this.onCrumbClicked(segment, last));
+            crumb.onAction(event -> this.onCrumbClicked(segment, last));
             this.crumbBox.getChildren().add(crumb);
         }
         // 滚动到末尾，保证当前目录可见
@@ -629,7 +629,7 @@ public class ShellFileLocationTextField extends FXHBox {
         this.popup.getScene().setFill(ThemeManager.currentBackgroundColor());
 
         this.listView = new FXListView<>();
-        this.listView.setCellFactory(param -> new ListCell<>() {
+        this.listView.cellFactory(param -> new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -667,9 +667,9 @@ public class ShellFileLocationTextField extends FXHBox {
                 event.consume();
             }
         });
-        this.listView.setPadding(Insets.EMPTY);
+        this.listView.padding(Insets.EMPTY);
         FXScrollPane scrollPane = new FXScrollPane(this.listView);
-        scrollPane.setPadding(Insets.EMPTY);
+        scrollPane.padding(Insets.EMPTY);
         // 绑定大小
         scrollPane.prefWidthProperty().bind(this.widthProperty());
         this.listView.prefWidthProperty().bind(this.widthProperty());

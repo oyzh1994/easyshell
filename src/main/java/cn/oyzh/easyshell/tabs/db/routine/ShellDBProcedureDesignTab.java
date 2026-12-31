@@ -32,8 +32,8 @@ public class ShellDBProcedureDesignTab extends RichTab {
         ProcedureSVGGlyph graphic = (ProcedureSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new ProcedureSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

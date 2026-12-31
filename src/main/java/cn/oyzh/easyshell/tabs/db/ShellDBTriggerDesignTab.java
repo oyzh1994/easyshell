@@ -31,8 +31,8 @@ public class ShellDBTriggerDesignTab extends RichTab {
         TriggerSVGGlyph graphic = (TriggerSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TriggerSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

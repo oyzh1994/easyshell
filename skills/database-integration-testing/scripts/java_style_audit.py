@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import json
+import bisect
 import subprocess
 
 ROOT = os.getcwd()
@@ -59,8 +60,9 @@ def git_first_dates():
     return dates
 
 
-def mask(src):
+def mask(src, fill=' '):
     """把注释与字符串清空（保留换行与长度），返回代码视图。"""
+    fill = fill[0]
     out = list(src)
     i, n, st = 0, len(src), 'code'
     while i < n:
@@ -68,41 +70,102 @@ def mask(src):
         two, three = src[i:i + 2], src[i:i + 3]
         if st == 'code':
             if two == '//':
-                st = 'line'; out[i] = out[i + 1] = ' '; i += 2; continue
+                st = 'line'; out[i] = out[i + 1] = fill; i += 2; continue
             if two == '/*':
-                st = 'block'; out[i] = out[i + 1] = ' '; i += 2; continue
+                st = 'block'; out[i] = out[i + 1] = fill; i += 2; continue
             if three == '"""':
-                st = 'text'; out[i] = out[i + 1] = out[i + 2] = ' '; i += 3; continue
+                st = 'text'; out[i] = out[i + 1] = out[i + 2] = fill; i += 3; continue
             if c in '"\'':
-                q = c; out[i] = ' '; i += 1
+                q = c; out[i] = fill; i += 1
                 while i < n:
                     if src[i] == '\\':
-                        out[i] = ' '; i += 1
-                        if i < n: out[i] = ' '; i += 1
+                        out[i] = fill; i += 1
+                        if i < n: out[i] = fill; i += 1
                         continue
                     if i < n and src[i] == q:
-                        out[i] = ' '; i += 1; break
+                        out[i] = fill; i += 1; break
                     if src[i] == '\n':
                         break
-                    out[i] = ' '; i += 1
+                    out[i] = fill; i += 1
                 continue
             i += 1
         elif st == 'line':
             if c == '\n': st = 'code'; i += 1
-            else: out[i] = ' '; i += 1
+            else: out[i] = fill; i += 1
         elif st == 'block':
             if two == '*/':
-                out[i] = out[i + 1] = ' '; i += 2; st = 'code'
+                out[i] = out[i + 1] = fill; i += 2; st = 'code'
             else:
-                if c != '\n': out[i] = ' '
+                if c != '\n': out[i] = fill
                 i += 1
         else:  # text block
             if three == '"""':
-                out[i] = out[i + 1] = out[i + 2] = ' '; i += 3; st = 'code'
+                out[i] = out[i + 1] = out[i + 2] = fill; i += 3; st = 'code'
             else:
-                if c != '\n': out[i] = ' '
+                if c != '\n': out[i] = fill
                 i += 1
     return ''.join(out)
+
+
+def advance_line_state(line, state):
+    i = 0
+    n = len(line)
+    st = state
+    while i < n:
+        c = line[i]
+        two = line[i:i + 2]
+        three = line[i:i + 3]
+        if st == 'code':
+            if two == '//':
+                st = 'line'
+                break
+            if two == '/*':
+                st = 'block'
+                i += 2
+                continue
+            if three == '"""':
+                st = 'text'
+                i += 3
+                continue
+            if c in '"\'':
+                q = c
+                i += 1
+                while i < n:
+                    if line[i] == '\\':
+                        i += 2
+                        continue
+                    if line[i] == q:
+                        i += 1
+                        break
+                    i += 1
+                continue
+            i += 1
+        elif st == 'block':
+            if two == '*/':
+                st = 'code'
+                i += 2
+            else:
+                i += 1
+        else:
+            if three == '"""':
+                st = 'code'
+                i += 3
+            else:
+                i += 1
+    return 'code' if st == 'line' else st
+
+
+def code_blank_flags(src):
+    """按代码视图判断真实空行，避免把注释或文本块内的空行当成源码空行。"""
+    flags = []
+    state = 'code'
+    for line in src.split('\n'):
+        if line.strip() == '':
+            flags.append(state == 'code')
+        else:
+            flags.append(False)
+            state = advance_line_state(line, state)
+    return flags
 
 
 def collect_files(scope):
@@ -176,6 +239,211 @@ def real_param_names(sig):
         if m:
             names.append(m.group(1))
     return names
+
+
+TYPE_DECL = re.compile(r'\b(class|interface|enum|record)\s+([A-Za-z_$][\w$]*)')
+
+
+def line_offsets(src):
+    offsets = [0]
+    pos = src.find('\n')
+    while pos >= 0:
+        offsets.append(pos + 1)
+        pos = src.find('\n', pos + 1)
+    return offsets
+
+
+def line_no(offsets, pos):
+    return bisect.bisect_right(offsets, pos) - 1
+
+
+def find_matching_brace(code, pos):
+    depth = 0
+    for i in range(pos, len(code)):
+        if code[i] == '{':
+            depth += 1
+        elif code[i] == '}':
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def parse_type_members(code, body_start, body_end, skip_enum_constants=False):
+    if skip_enum_constants:
+        i = body_start + 1
+        paren = 0
+        found = -1
+        while i < body_end:
+            c = code[i]
+            if c == '(':
+                paren += 1
+            elif c == ')':
+                paren = max(0, paren - 1)
+            elif paren == 0 and c == '{':
+                close = find_matching_brace(code, i)
+                if close < 0 or close >= body_end:
+                    break
+                i = close + 1
+                continue
+            elif paren == 0 and c == ';':
+                found = i
+                break
+            i += 1
+        if found < 0:
+            return []
+        body_start = found
+    members = []
+    i = body_start + 1
+    start = None
+    paren = 0
+    bracket = 0
+    while i < body_end:
+        c = code[i]
+        if start is None:
+            if c.isspace():
+                i += 1
+                continue
+            start = i
+        if c == '(':
+            paren += 1
+        elif c == ')':
+            paren = max(0, paren - 1)
+        elif c == '[':
+            bracket += 1
+        elif c == ']':
+            bracket = max(0, bracket - 1)
+        if paren == 0 and bracket == 0:
+            if c == ';':
+                members.append((start, i))
+                start = None
+                i += 1
+                continue
+            if c == '{':
+                close = find_matching_brace(code, i)
+                if close < 0 or close >= body_end:
+                    break
+                j = close + 1
+                while j < body_end and code[j].isspace():
+                    j += 1
+                if j < body_end and code[j] == ';':
+                    members.append((start, j))
+                    start = None
+                    i = j + 1
+                    continue
+                members.append((start, close))
+                start = None
+                i = close + 1
+                continue
+        i += 1
+    if start is not None:
+        members.append((start, max(start, body_end - 1)))
+    return members
+
+
+def type_bodies(code):
+    bodies = []
+    for m in TYPE_DECL.finditer(code):
+        kw = m.group(1)
+        j = m.end()
+        while j < len(code) and code[j].isspace():
+            j += 1
+        if kw == 'record':
+            if j >= len(code) or code[j] not in '(<':
+                continue
+        elif j >= len(code) or code[j] not in '{<':
+            rest = code[j:j + 20].lstrip()
+            if not (rest.startswith('extends') or rest.startswith('implements')
+                    or rest.startswith('permits')):
+                continue
+        brace = code.find('{', m.end())
+        if brace < 0:
+            continue
+        semi = code.find(';', m.end())
+        if 0 <= semi < brace:
+            continue
+        close = find_matching_brace(code, brace)
+        if close >= 0:
+            bodies.append((brace, close, kw))
+    return bodies
+
+
+def member_gaps(src, lines, code):
+    offsets = line_offsets(code)
+    gaps = []
+    for brace, close, kw in type_bodies(code):
+        members = parse_type_members(code, brace, close, kw == 'enum')
+        prev_end = None
+        for start, end in members:
+            if prev_end is not None:
+                prev_line = line_no(offsets, prev_end)
+                next_line = line_no(offsets, start)
+                j = prev_line + 1
+                while j < len(lines) and lines[j].strip() == '':
+                    j += 1
+                if next_line <= prev_line:
+                    gaps.append((prev_line + 1, 'same-line-members'))
+                elif j < len(lines) and j == prev_line + 1:
+                    gaps.append((j + 1, 'missing-member-gap'))
+            prev_end = end
+    return gaps
+
+
+def blank_issues(f, src, lines, code):
+    issues = []
+    flags = code_blank_flags(src)
+    run = 0
+    for idx, line in enumerate(lines):
+        if idx < len(flags) and flags[idx]:
+            run += 1
+            if run == 2:
+                issues.append({'file': f, 'line': idx + 1, 'kind': 'consecutive-blank'})
+        else:
+            run = 0
+    for line, kind in member_gaps(src, lines, code):
+        issues.append({'file': f, 'line': line, 'kind': kind})
+    return issues
+
+
+def fix_blank(src, lines):
+    flags = code_blank_flags(src)
+    out = []
+    run = 0
+    for idx, line in enumerate(lines):
+        if idx < len(flags) and flags[idx]:
+            run += 1
+            if run >= 2:
+                continue
+        else:
+            run = 0
+        out.append(line)
+    lines = out
+    src = '\n'.join(lines)
+    code = mask(src)
+    offsets = line_offsets(code)
+    inserts = set()
+    for brace, close, kw in type_bodies(code):
+        members = parse_type_members(code, brace, close, kw == 'enum')
+        prev_end = None
+        for start, end in members:
+            if prev_end is not None:
+                prev_line = line_no(offsets, prev_end)
+                next_line = line_no(offsets, start)
+                j = prev_line + 1
+                while j < len(lines) and lines[j].strip() == '':
+                    j += 1
+                if next_line > prev_line and j < len(lines) and j == prev_line + 1:
+                    inserts.add(j)
+            prev_end = end
+    if inserts:
+        cr = '\r' if sum(1 for line in lines if line.endswith('\r')) > len(lines) // 2 else ''
+        out = []
+        for idx, line in enumerate(lines):
+            if idx in inserts:
+                out.append(cr)
+            out.append(line)
+        lines = out
+    return '\n'.join(lines)
 
 
 def audit_file(f, checks, git_dates):
@@ -264,15 +532,7 @@ def audit_file(f, checks, git_dates):
                                                 'doc': doc_params, 'real': real})
 
     if 'blank' in checks:
-        run = 0
-        for idx, l in enumerate(lines):
-            if l.strip() == '':
-                run += 1
-                if run >= 2:
-                    issues['blank'].append({'file': f, 'line': idx + 1})
-                    break
-            else:
-                run = 0
+        issues['blank'].extend(blank_issues(f, src, lines, code))
 
     if 'fqref' in checks:
         for idx, l in enumerate(clines):
@@ -335,19 +595,10 @@ def fix(scope, checks, apply):
         src = open(f, encoding='utf-8', errors='replace', newline='').read()
         orig = src
         lines = src.split('\n')
-        # 修复 1：连续空行 -> 单个空行（只在代码视图确认是空行，源码层处理）
+        # 修复 1：连续空行压成单个，类成员之间补齐单个空行
         if 'blank' in checks:
-            out, run = [], 0
-            for l in lines:
-                if l.strip() == '':
-                    run += 1
-                    if run >= 2:
-                        continue
-                else:
-                    run = 0
-                out.append(l)
-            lines = out
-            src = '\n'.join(lines)
+            src = fix_blank(src, lines)
+            lines = src.split('\n')
         # 修复 2：类 javadoc 的 @author -> oyzh / @since -> 首次提交日期
         code = mask(src); clines = code.split('\n')
         for i, l in enumerate(clines):

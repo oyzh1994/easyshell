@@ -60,8 +60,8 @@ public class ShellDBColumnControlHelper {
      */
     public static ClearableTextField nameControl(DBColumn column, boolean markChanged) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        textField.setText(column.getName());
+        textField.promptText(I18nHelper.pleaseInputName());
+        textField.text(column.getName());
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             column.setName(newValue);
             markChanged(column, markChanged);
@@ -90,9 +90,9 @@ public class ShellDBColumnControlHelper {
      */
     public static ClearableTextField commentControl(DBColumn column, boolean markChanged) {
         ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputComment());
+        textField.promptText(I18nHelper.pleaseInputComment());
         textField.setFlexWidth(FLEX_WIDTH);
-        textField.setText(column.getComment());
+        textField.text(column.getComment());
         textField.addTextChangeListener((observable, oldValue, newValue) -> {
             column.setComment(newValue);
             markChanged(column, markChanged);
@@ -135,7 +135,7 @@ public class ShellDBColumnControlHelper {
     public static NumberTextField sizeControl(DBColumn column, String promptText, boolean suggestSize, boolean markChanged) {
         NumberTextField textField = new NumberTextField();
         if (promptText != null) {
-            textField.setPromptText(promptText);
+            textField.promptText(promptText);
         }
         textField.setFlexWidth(FLEX_WIDTH);
         TableViewUtil.rowOnCtrlS(textField);
@@ -187,7 +187,7 @@ public class ShellDBColumnControlHelper {
     public static NumberTextField digitsControl(DBColumn column, String promptText, boolean onlyNotNull, boolean markChanged) {
         NumberTextField textField = new NumberTextField();
         if (promptText != null) {
-            textField.setPromptText(promptText);
+            textField.promptText(promptText);
         }
         textField.setFlexWidth(FLEX_WIDTH);
         if (!onlyNotNull || column.getDigits() != null) {
@@ -335,14 +335,14 @@ public class ShellDBColumnControlHelper {
      */
     public static FXCheckBox nullableControl(DBColumn column, boolean markChanged) {
         FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(column.isNullable());
+        checkBox.selected(column.isNullable());
         checkBox.selectedChanged((observable, oldValue, newValue) -> {
             column.setNullable(newValue);
             markChanged(column, markChanged);
         });
         column.primaryKeyProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
-                checkBox.setSelected(false);
+                checkBox.selected(false);
             }
         });
         TableViewUtil.rowOnCtrlS(checkBox);
@@ -369,7 +369,7 @@ public class ShellDBColumnControlHelper {
      */
     public static FXCheckBox primaryKeyControl(DBColumn column, boolean markChanged) {
         FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(column.isPrimaryKey());
+        checkBox.selected(column.isPrimaryKey());
         checkBox.selectedChanged((observable, oldValue, newValue) -> {
             column.setPrimaryKey(newValue);
             markChanged(column, markChanged);
@@ -392,7 +392,7 @@ public class ShellDBColumnControlHelper {
      */
     public static FXCheckBox uniqueControl(DBColumn column, BooleanSupplier getter, Consumer<Boolean> setter, boolean markChanged) {
         FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(getter.getAsBoolean());
+        checkBox.selected(getter.getAsBoolean());
         checkBox.selectedChanged((observable, oldValue, newValue) -> {
             setter.accept(newValue);
             markChanged(column, markChanged);

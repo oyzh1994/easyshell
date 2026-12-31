@@ -126,7 +126,7 @@ public class ShellRedisZSetKeyController extends ShellRedisRowKeyController<Shel
         // 显示首页
         this.firstPage();
         // 显示切换按钮
-        this.reverseView.setVisible(this.isSupportCoordinate());
+        this.reverseView.visible(this.isSupportCoordinate());
     }
 
     @Override
@@ -327,8 +327,8 @@ public class ShellRedisZSetKeyController extends ShellRedisRowKeyController<Shel
         this.scoreVal.editableProperty().bind(this.nodeData.editableProperty());
         // 键数据处理
         this.nodeData.addTextChangeListener(this.dataListener);
-        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.setDisable(!t1));
-        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.setDisable(!t1));
+        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.disable(!t1));
+        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.disable(!t1));
         // 操作绑定
         this.dataAction.disableProperty().bind(this.nodeData.disableProperty());
     }

@@ -29,8 +29,8 @@ public class ShellMariadbHomeTab extends RichTab {
         MariadbSVGGlyph graphic = (MariadbSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new MariadbSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

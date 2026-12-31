@@ -36,7 +36,7 @@
          HomeSVGGlyph glyph = (HomeSVGGlyph) this.getGraphic();
          if (glyph == null) {
              glyph = new HomeSVGGlyph();
-             glyph.setCursor(Cursor.DEFAULT);
+             glyph.cursor(Cursor.DEFAULT);
              this.graphic(glyph);
          }
      }
@@ -48,7 +48,7 @@
 
      @Override
      public void initNode() {
-         this.setClosable(false);
+         this.closable(false);
          super.initNode();
      }
  }

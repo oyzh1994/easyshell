@@ -31,8 +31,8 @@ public class ShellDBTypeDesignTab extends RichTab {
         TypeSVGGlyph graphic = (TypeSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TypeSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

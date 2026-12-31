@@ -140,8 +140,8 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         if (StringUtil.isEmpty(this.getName())) {
             this.setName(DBUtil.genIndexName());
         }
-        field.setPromptText(I18nHelper.pleaseInputName());
-        field.setText(this.getName());
+        field.promptText(I18nHelper.pleaseInputName());
+        field.text(this.getName());
         field.addTextChangeListener((observable, oldValue, newValue) -> {
             this.setName(newValue);
             this.setDefinition(this.buildDefinition(this.getName(), this.getColumnDefinition(), this.getWhere()));
@@ -339,9 +339,9 @@ public class SQLiteIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
     @Override
     public ClearableTextField getWhereControl() {
         ClearableTextField field = new ClearableTextField();
-        field.setPromptText(I18nHelper.pleaseInputContent());
+        field.promptText(I18nHelper.pleaseInputContent());
         field.setFlexWidth("100% - 12");
-        field.setText(this.getWhere());
+        field.text(this.getWhere());
         field.addTextChangeListener((observable, oldValue, newValue) -> {
             this.setDefinition(this.buildDefinition(this.getName(), this.getColumnDefinition(), newValue));
             this.setChanged(true);

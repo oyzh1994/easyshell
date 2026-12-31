@@ -22,8 +22,8 @@ public class ShellDriverVersionSourceTableColumn extends FXTableColumn<ShellDriv
      * 构造ShellDriverVersionSourceTableColumn实例
      */
     public ShellDriverVersionSourceTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getSourceText()));
-        this.setCellFactory(column -> new FXTableCell<>() {
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getSourceText()));
+        this.cellFactory(column -> new FXTableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);

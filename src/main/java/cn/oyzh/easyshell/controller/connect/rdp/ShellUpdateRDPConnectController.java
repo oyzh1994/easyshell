@@ -242,7 +242,7 @@ public class ShellUpdateRDPConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             String name = this.name.getTextTrim();
@@ -298,7 +298,7 @@ public class ShellUpdateRDPConnectController extends StageController {
             // 内容包含“:”，则直接切割字符为ip端口
             if (t1 != null && t1.contains(":")) {
                 try {
-                    this.hostIp.setText(t1.split(":")[0]);
+                    this.hostIp.text(t1.split(":")[0]);
                     this.hostPort.setValue(Integer.parseInt(t1.split(":")[1]));
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -311,16 +311,16 @@ public class ShellUpdateRDPConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
-        this.name.setText(this.shellConnect.getName());
-        this.hostIp.setText(this.shellConnect.hostIp());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.hostIp.text(this.shellConnect.hostIp());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
         this.hostPort.setValue(this.shellConnect.hostPort());
         // 认证处理
         this.domain.setValue(this.shellConnect.getDomain());
         this.userName.setValue(this.shellConnect.getUser());
-        this.password.setText(this.shellConnect.getPassword());
-        this.sslMode.setSelected(this.shellConnect.isSSLMode());
+        this.password.text(this.shellConnect.getPassword());
+        this.sslMode.selected(this.shellConnect.isSSLMode());
         // 扩展信息
         if (this.shellConnect.containsExtra("resolution")) {
             this.resolution.setValue(this.shellConnect.getExtra("resolution"));
@@ -332,12 +332,12 @@ public class ShellUpdateRDPConnectController extends StageController {
             this.method.selectMethod(this.shellConnect.getExtra("method"));
         }
         if (this.shellConnect.containsExtra("remoteAudio")) {
-            this.remoteAudio.setSelected(this.shellConnect.getExtra("remoteAudio"));
+            this.remoteAudio.selected(this.shellConnect.getExtra("remoteAudio"));
         }
         if (this.shellConnect.containsExtra("redirectClipboard")) {
-            this.redirectClipboard.setSelected(this.shellConnect.getExtra("redirectClipboard"));
+            this.redirectClipboard.selected(this.shellConnect.getExtra("redirectClipboard"));
         }
-        this.enableWallpaper.setSelected(ShellRDPUtil.isWallpaperEnabled(this.shellConnect));
+        this.enableWallpaper.selected(ShellRDPUtil.isWallpaperEnabled(this.shellConnect));
         // 代理配置
         this.proxyPane.configure(this.shellConnect);
         this.stage.switchOnTab();

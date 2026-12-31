@@ -20,7 +20,7 @@ public class ShellMemoryModeComboBox extends FXComboBox<String> {
         this.addItem(ShellI18nHelper.memoryModeStandard());
         this.addItem(ShellI18nHelper.memoryModeCompression());
         this.addItem(ShellI18nHelper.memoryModeCompressionSwap());
-        this.setCellFactory(view -> new MemoryModeCell());
+        this.cellFactory(view -> new MemoryModeCell());
         super.initNode();
         this.setTooltip(new Tooltip(ShellMemoryUtil.tipForIndex(ShellMemoryUtil.STANDARD_MODE)));
         this.selectedItemChanged((observable, oldValue, newValue) -> {

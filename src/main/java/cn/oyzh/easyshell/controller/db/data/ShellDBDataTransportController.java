@@ -445,7 +445,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
         });
         this.sourceDatabase.selectedItemChanged(newValue -> {
             if (newValue != null) {
-                this.sourceDatabaseName.setText(newValue);
+                this.sourceDatabaseName.text(newValue);
             } else {
                 this.sourceDatabaseName.clear();
             }
@@ -453,7 +453,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
         });
         this.targetDatabase.selectedItemChanged(newValue -> {
             if (newValue != null) {
-                this.targetDatabaseName.setText(newValue);
+                this.targetDatabaseName.text(newValue);
             } else {
                 this.targetDatabaseName.clear();
             }
@@ -819,7 +819,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
             return;
         }
         for (FXCheckBox item : listView.getItems()) {
-            item.setSelected(selected);
+            item.selected(selected);
         }
         this.flushPaneTexts();
     }

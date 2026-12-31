@@ -320,9 +320,9 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
     private void flushDatePreview() {
         try {
             String format = this.dateFormat.getTextTrim();
-            this.datePreview.setText(ShellI18nHelper.currentTime(DateUtil.format(new Date(), format)));
+            this.datePreview.text(ShellI18nHelper.currentTime(DateUtil.format(new Date(), format)));
         } catch (Exception ex) {
-            this.datePreview.setText(I18nHelper.invalidFormat());
+            this.datePreview.text(I18nHelper.invalidFormat());
         }
     }
 

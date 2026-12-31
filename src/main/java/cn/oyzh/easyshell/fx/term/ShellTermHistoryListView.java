@@ -25,7 +25,7 @@ import java.util.List;
 public class ShellTermHistoryListView extends FXListView<FXHBox> {
 
     {
-        this.setPadding(Insets.EMPTY);
+        this.padding(Insets.EMPTY);
     }
 
     /**
@@ -114,9 +114,9 @@ public class ShellTermHistoryListView extends FXListView<FXHBox> {
         // 设置高度
         hBox.setRealHeight(20);
         // 设置鼠标样式
-        hBox.setCursor(Cursor.HAND);
+        hBox.cursor(Cursor.HAND);
         // 设置内边距
-        hBox.setPadding(Insets.EMPTY);
+        hBox.padding(Insets.EMPTY);
         // 鼠标点击事件
         hBox.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
             if (MouseUtil.isDubboClick(event)) {
@@ -133,7 +133,7 @@ public class ShellTermHistoryListView extends FXListView<FXHBox> {
     public void initNode() {
         super.initNode();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, e.getScreenX(), e.getScreenY());

@@ -197,7 +197,7 @@ public class ShellSSHProcessTabController extends SubTabController {
             }
         });
         // 绑定提示快捷键
-        this.filterProcess.setTipKeyCombination(KeyboardUtil.search_keyCombination);
+        this.filterProcess.tipKeyCombination(KeyboardUtil.search_keyCombination);
     }
 
     /**

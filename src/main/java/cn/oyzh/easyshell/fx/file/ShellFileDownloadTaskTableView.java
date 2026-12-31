@@ -30,7 +30,7 @@ public class ShellFileDownloadTaskTableView extends FXTableView<ShellFileDownloa
     @Override
     protected void initEvenListener() {
         super.initEvenListener();
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> menuItems = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(menuItems)) {
                 this.showContextMenu(menuItems, e.getScreenX(), e.getScreenY());

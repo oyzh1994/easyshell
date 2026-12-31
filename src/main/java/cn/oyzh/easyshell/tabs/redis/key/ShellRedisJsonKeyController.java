@@ -87,7 +87,7 @@ public class ShellRedisJsonKeyController extends ShellRedisKeyController<ShellRe
     @Override
     protected void initKey() {
         // 按钮状态处理
-        this.saveNodeData.setDisable(!this.treeItem.isDataUnsaved());
+        this.saveNodeData.disable(!this.treeItem.isDataUnsaved());
         // 检测数据是否太大
         if (this.treeItem.isDataTooBig()) {
             // 状态处理
@@ -238,8 +238,8 @@ public class ShellRedisJsonKeyController extends ShellRedisKeyController<ShellRe
 //        });
         // 键数据处理
         this.nodeData.addTextChangeListener(this.dataListener);
-        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.setDisable(!t1));
-        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.setDisable(!t1));
+        this.nodeData.undoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataUndo.disable(!t1));
+        this.nodeData.redoableProperty().addListener((observableValue, aBoolean, t1) -> this.dataRedo.disable(!t1));
         // 内容高亮
 //        this.filter.addTextChangeListener((observable, oldValue, newValue) -> {
 //            EditorUtil.clearHighlightSearchIndex(this.nodeData);

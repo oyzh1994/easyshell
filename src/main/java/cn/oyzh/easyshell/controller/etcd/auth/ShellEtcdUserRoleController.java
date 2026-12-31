@@ -125,7 +125,7 @@ public class ShellEtcdUserRoleController extends StageController {
         this.targetUser = this.getProp("user");
         this.roles = this.getProp("roles");
         if (this.targetUser != null) {
-            this.user.setText(this.targetUser.getName());
+            this.user.text(this.targetUser.getName());
         }
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

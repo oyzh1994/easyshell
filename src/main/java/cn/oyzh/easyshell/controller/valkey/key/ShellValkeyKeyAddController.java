@@ -535,11 +535,11 @@ public class ShellValkeyKeyAddController extends StageController {
         try {
             if ("json".equals(this.valueEditor().getUserData())) {
                 String jsonStr = JSONUtil.toJson(text);
-                this.valueEditor().setText(jsonStr);
+                this.valueEditor().text(jsonStr);
                 this.valueEditor().setUserData("text");
             } else if (text.contains("{") || text.contains("[") || "text".equals(this.valueEditor().getUserData())) {
                 String jsonStr = JSONUtil.toPretty(text);
-                this.valueEditor().setText(jsonStr);
+                this.valueEditor().text(jsonStr);
                 this.valueEditor().setUserData("json");
             }
         } catch (Exception ignore) {

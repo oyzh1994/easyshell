@@ -41,7 +41,7 @@ public class ShellZKQueryEnvTab extends RichTab {
 
     @Override
     public void initNode() {
-        this.setClosable(false);
+        this.closable(false);
         super.initNode();
     }
 

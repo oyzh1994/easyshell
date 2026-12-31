@@ -79,7 +79,7 @@ public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExt
             this.columnKind.clearSelection();
             this.generatedExpression.clear();
             this.generatedStorage.clearSelection();
-            this.autoIncrement.setSelected(false);
+            this.autoIncrement.selected(false);
             this.setBoxVisible(this.columnKindBox, false);
             this.setBoxVisible(this.autoIncrementBox, false);
             this.setBoxVisible(this.defaultValueBox, false);
@@ -100,8 +100,8 @@ public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExt
             this.generatedStorage.setItem(List.of("VIRTUAL", "STORED"));
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.generatedStorage.setValue(StringUtil.blankToDefault(
+                this.autoIncrement.selected(false);
+                this.generatedStorage.value(StringUtil.blankToDefault(
                         this.column.getGeneratedStorage(), "VIRTUAL"));
                 this.generatedExpression.text(StringUtil.blankToDefault(
                         this.column.getGeneratedExpression(), ""));
@@ -115,10 +115,10 @@ public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExt
                 }
                 boolean supportAutoIncrement = this.column.supportAutoIncrement();
                 if (supportAutoIncrement) {
-                    this.autoIncrement.setSelected(this.column.isAutoIncrement());
+                    this.autoIncrement.selected(this.column.isAutoIncrement());
                 } else {
                     this.column.setAutoIncrement(false);
-                    this.autoIncrement.setSelected(false);
+                    this.autoIncrement.selected(false);
                 }
                 this.generatedExpression.clear();
             }
@@ -161,8 +161,8 @@ public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExt
      * @param visible 参数
      */
     private void setBoxVisible(FXHBox box, boolean visible) {
-        box.setVisible(visible);
-        box.setManaged(visible);
+        box.visible(visible);
+        box.managed(visible);
     }
 
     @Override
@@ -187,10 +187,10 @@ public class ShellSqliteTableColumnExtraController extends ShellDBTableColumnExt
         boolean generated = this.generatedKindSelected();
         this.ignoreChanged = true;
         try {
-            this.generatedStorage.setValue("VIRTUAL");
+            this.generatedStorage.value("VIRTUAL");
             if (generated) {
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
+                this.autoIncrement.selected(false);
             } else {
                 this.generatedExpression.clear();
             }

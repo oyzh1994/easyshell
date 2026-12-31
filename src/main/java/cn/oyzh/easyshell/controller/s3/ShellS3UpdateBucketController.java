@@ -134,7 +134,7 @@ public class ShellS3UpdateBucketController extends StageController {
         super.bindListeners();
         this.objectLock.selectedChanged((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.versioning.setSelected(true);
+                this.versioning.selected(true);
                 this.versioning.disable();
             } else {
                 this.versioning.enable();
@@ -142,7 +142,7 @@ public class ShellS3UpdateBucketController extends StageController {
         });
         this.retention.selectedChanged((observable, oldValue, newValue) -> {
             if (newValue) {
-                this.objectLock.setSelected(true);
+                this.objectLock.selected(true);
                 this.objectLock.disable();
                 NodeGroupUtil.enable(this.stage, "retention");
             } else {
@@ -163,12 +163,12 @@ public class ShellS3UpdateBucketController extends StageController {
         this.client = this.getProp("client");
         this.bucket = this.getProp("bucket");
         this.client.fillBucketMetadata(this.bucket);
-        this.name.setText(this.bucket.getName());
-        this.region.setText(this.bucket.getRegion());
-        this.versioning.setSelected(this.bucket.isVersioning());
-        this.objectLock.setSelected(this.bucket.isObjectLock());
+        this.name.text(this.bucket.getName());
+        this.region.text(this.bucket.getRegion());
+        this.versioning.selected(this.bucket.isVersioning());
+        this.objectLock.selected(this.bucket.isObjectLock());
         this.objectLock.disable();
-        this.retention.setSelected(this.bucket.isRetention());
+        this.retention.selected(this.bucket.isRetention());
         this.retention.disable();
         this.retentionMode.select(this.bucket.getRetentionMode());
         this.retentionValidity.setValue(this.bucket.getRetentionValidity());

@@ -46,7 +46,7 @@ public class ShellDb2ProcedureAdvancedController implements ShellDBRoutineAdvanc
         }
         String characteristic = routine.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic) && characteristic.contains("PARALLEL_ENABLE")) {
-            this.parallelEnable.setSelected(true);
+            this.parallelEnable.selected(true);
         }
     }
 

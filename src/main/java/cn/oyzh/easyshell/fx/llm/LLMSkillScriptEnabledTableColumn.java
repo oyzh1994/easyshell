@@ -30,8 +30,8 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
      * 构造LLMSkillScriptEnabledTableColumn实例
      */
     public LLMSkillScriptEnabledTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -52,7 +52,7 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
          */
         private ScriptEnabledCell() {
             this.setAlignment(Pos.CENTER);
-            this.toggleSwitch.setText(null);
+            this.toggleSwitch.text(null);
             this.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
                 if (isScriptModeDisabled()) {
                     MessageBox.warn(disabledTip(), FXUtil.getWindow(this));
@@ -65,7 +65,7 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
                 }
                 if (!LLMSkillStore.INSTANCE.setScriptEnabled(this.skill, newValue)) {
                     this.updating = true;
-                    this.toggleSwitch.setSelected(oldValue);
+                    this.toggleSwitch.selected(oldValue);
                     this.updating = false;
                 }
             });
@@ -74,20 +74,20 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
         @Override
         protected void updateItem(LLMSkill item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
                 this.skill = null;
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.skill = item;
             boolean modeDisabled = isScriptModeDisabled();
             this.updating = true;
-            this.toggleSwitch.setSelected(item.isScriptEnabled());
-            this.toggleSwitch.setDisable(modeDisabled);
+            this.toggleSwitch.selected(item.isScriptEnabled());
+            this.toggleSwitch.disable(modeDisabled);
             this.updating = false;
             this.setTooltip(modeDisabled ? new Tooltip(disabledTip()) : null);
-            super.setGraphic(this.toggleSwitch);
+            super.graphic(this.toggleSwitch);
         }
     }
 

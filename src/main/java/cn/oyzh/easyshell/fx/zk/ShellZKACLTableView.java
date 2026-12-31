@@ -113,7 +113,7 @@ public class ShellZKACLTableView extends FXTableView<ShellZKACLControl> {
     protected void initEvenListener() {
         super.initEvenListener();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, e.getScreenX(), e.getScreenY());
@@ -131,15 +131,15 @@ public class ShellZKACLTableView extends FXTableView<ShellZKACLControl> {
         menuItems.add(add);
 
         FXMenuItem edit = MenuItemHelper.edit(this.editAction);
-        edit.setDisable(rows.isEmpty());
+        edit.disable(rows.isEmpty());
         menuItems.add(edit);
 
         FXMenuItem copy = MenuItemHelper.copy(this.copyAction);
-        copy.setDisable(rows.isEmpty());
+        copy.disable(rows.isEmpty());
         menuItems.add(copy);
 
         FXMenuItem delete = MenuItemHelper.delete(this.deleteAction);
-        delete.setDisable(rows.isEmpty());
+        delete.disable(rows.isEmpty());
         menuItems.add(delete);
 
         return menuItems;

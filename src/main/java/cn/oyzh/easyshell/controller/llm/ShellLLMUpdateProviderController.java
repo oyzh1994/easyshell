@@ -166,9 +166,9 @@ public class ShellLLMUpdateProviderController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.provider = this.getProp("provider");
-        this.name.setText(this.provider.getName());
-        this.baseUrl.setText(this.provider.getBaseUrl());
-        this.sk.setText(this.provider.getSk());
+        this.name.text(this.provider.getName());
+        this.baseUrl.text(this.provider.getBaseUrl());
+        this.sk.text(this.provider.getSk());
         this.apiType.setApiType(this.provider.getApiType());
         this.model.setModels(this.provider.getModels(), this.provider.getDefaultModel());
         LLMProviderTemplate template = LLMProviderTemplateManager.INSTANCE.findMatching(
@@ -185,7 +185,7 @@ public class ShellLLMUpdateProviderController extends StageController {
         super.bindListeners();
         this.template.selectedItemChanged(template -> {
             if (template != null) {
-                this.baseUrl.setText(template.getBaseUrl());
+                this.baseUrl.text(template.getBaseUrl());
                 this.apiType.getSelectionModel().select(template.getApiType());
             }
         });

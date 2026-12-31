@@ -32,8 +32,8 @@ public class ShellMqttMessagesTab extends RichTab {
         if (graphic == null) {
             graphic = new MessageSVGGlyph();
             graphic.setColor(Color.web("#2563EB"));
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

@@ -32,7 +32,7 @@ public class ShellMongoRecordColumn extends ShellRecordColumn<MongoRecord> {
                 null,
                 column.isPrimaryKey());
         this.column = column;
-        this.setCellValueFactory(p -> p.getValue().getProperty(column.getName()));
+        this.cellValueFactory(p -> p.getValue().getProperty(column.getName()));
     }
 
     @Override

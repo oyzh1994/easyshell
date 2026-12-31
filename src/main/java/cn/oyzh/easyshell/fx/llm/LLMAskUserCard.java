@@ -85,8 +85,8 @@ public final class LLMAskUserCard extends FXVBox {
         this.setAlignment(Pos.CENTER_LEFT);
         this.setFillWidth(true);
         this.setMinWidth(0);
-        this.setSpacing(0);
-        this.setPadding(Insets.EMPTY);
+        this.spacing(0);
+        this.padding(Insets.EMPTY);
 
         // 选项与自定义输入互斥：选中选项时清空输入。
         this.toggleGroup.selectedToggleProperty().addListener((observable, oldToggle, newToggle) -> {
@@ -251,12 +251,12 @@ public final class LLMAskUserCard extends FXVBox {
 
         this.backButton = new FXButton(I18nHelper.prevStep());
         this.backButton.getStyleClass().add("llm-ask-back");
-        this.backButton.setOnAction(event -> this.back());
+        this.backButton.onAction(event -> this.back());
 
         this.nextButton = new FXButton(I18nHelper.submit());
         this.nextButton.getStyleClass().addAll("llm-ask-submit", "button-primary");
         this.nextButton.setDefaultButton(true);
-        this.nextButton.setOnAction(event -> this.advance());
+        this.nextButton.onAction(event -> this.advance());
 
         this.actions = new HBox(8, this.hintLabel, spacer, skip, this.backButton, this.nextButton);
         this.actions.setAlignment(Pos.CENTER_LEFT);
@@ -348,9 +348,9 @@ public final class LLMAskUserCard extends FXVBox {
 
             this.stepBadgeLabel.setText(this.isMultiStep()
                     ? (index + 1) + " / " + this.request.stepCount() : ShellI18nHelper.askUserSingleQuestion());
-            this.backButton.setVisible(this.isMultiStep() && index > 0);
-            this.backButton.setManaged(this.backButton.isVisible());
-            this.nextButton.setText(index == this.request.stepCount() - 1
+            this.backButton.visible(this.isMultiStep() && index > 0);
+            this.backButton.managed(this.backButton.isVisible());
+            this.nextButton.text(index == this.request.stepCount() - 1
                     ? I18nHelper.submit() : I18nHelper.nextStep());
             this.actions.setVisible(true);
             this.actions.setManaged(true);

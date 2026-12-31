@@ -118,30 +118,30 @@ public class ShellDBTypeInfoController extends StageController {
             this.stage.close();
             return;
         }
-        this.name.setText(data.getName());
+        this.name.text(data.getName());
         if (data.hasObjectType()) {
             this.objectTypeBox.display();
-            this.objectType.setText(data.getObjectType());
+            this.objectType.text(data.getObjectType());
         }
         if (data.hasDefinition()) {
             this.definitionBox.display();
             this.definition.setDialect(data.getDialect());
-            this.definition.setText(data.getDefinition());
+            this.definition.text(data.getDefinition());
         }
         if (data.hasBodyDefinition()) {
             this.bodyBox.display();
             this.body.setDialect(data.getDialect());
-            this.body.setText(data.getBodyDefinition());
+            this.body.text(data.getBodyDefinition());
         }
         if (data.hasDependencies()) {
             this.dependenciesBox.display();
-            this.dependencies.setText(data.getDependencies());
+            this.dependencies.text(data.getDependencies());
         }
         boolean hasDDL = data.hasCreateDefinition();
-        this.ddlTab.setDisable(!hasDDL);
+        this.ddlTab.disable(!hasDDL);
         if (hasDDL) {
             this.createDefinition.setDialect(data.getDialect());
-            this.createDefinition.setText(data.getCreateDefinition());
+            this.createDefinition.text(data.getCreateDefinition());
         }
     }
 

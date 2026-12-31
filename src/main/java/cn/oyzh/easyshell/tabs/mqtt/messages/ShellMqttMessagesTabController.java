@@ -235,7 +235,7 @@ public class ShellMqttMessagesTabController extends RichTabController {
             this.retainFilter.getSelectionModel().select(0);
         }
         if (this.searchMsg != null) {
-            this.searchMsg.setText(topic == null ? "" : topic);
+            this.searchMsg.text(topic == null ? "" : topic);
         }
         this.reload();
     }
@@ -270,20 +270,20 @@ public class ShellMqttMessagesTabController extends RichTabController {
         }
         if (message == null) {
             if (this.payloadTime != null) {
-                this.payloadTime.setText("");
+                this.payloadTime.text("");
             }
             if (this.propertiesLabel != null) {
-                this.propertiesLabel.setText("");
+                this.propertiesLabel.text("");
             }
             this.payloadArea.text("");
             return;
         }
         if (this.payloadTime != null) {
-            this.payloadTime.setText(message.getDateTimeText());
+            this.payloadTime.text(message.getDateTimeText());
         }
         if (this.propertiesLabel != null) {
             String props = ShellMqttUtil.propertiesSummary(message);
-            this.propertiesLabel.setText(props == null ? "" : props);
+            this.propertiesLabel.text(props == null ? "" : props);
         }
         String format = ShellMqttUtil.detectFormat(message.getPayload());
         String text;
@@ -312,7 +312,7 @@ public class ShellMqttMessagesTabController extends RichTabController {
      */
     private void refreshInfo(int total, int shown) {
         if (this.infoLabel != null) {
-            this.infoLabel.setText(ShellI18nHelper.mqttSubCountText(total, shown));
+            this.infoLabel.text(ShellI18nHelper.mqttSubCountText(total, shown));
         }
     }
 

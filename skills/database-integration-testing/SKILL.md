@@ -340,7 +340,7 @@ python3 scripts/java_member_sorter.py both <ShellXxxClient.java>
 改动或评审任何 `.java` 文件前，先读 `references/java-style-and-comments.md`，这是强制契约。
 核心规则：类与方法尽量注释但**重写方法不写 Javadoc**；`@param`/`@return` 与真实签名对齐；
 `@since` 对齐首次 git 提交日期（`yyyy-MM-dd`）；`@author` 默认 oyzh；
-代码不写全限定类名（同名类冲突除外）；不留连续空行；反射须带 TODO 说明必要性。
+代码不写全限定类名（同名类冲突除外）；方法之间及类成员之间必须保留且只保留单个空行；反射须带 TODO 说明必要性。
 
 审计与机械修复用 `scripts/java_style_audit.py`：
 
@@ -351,7 +351,7 @@ python3 scripts/java_style_audit.py fix --check blank,author,since       # dry-r
 python3 scripts/java_style_audit.py fix --check blank,author,since --apply
 ```
 
-`fix` 只做无歧义机械修复（空行压平、author、since）；`fqref`（同名类需人工判断）与
+`fix` 只做无歧义机械修复（连续空行压平、类成员间缺失空行补齐、author、since）；`fqref`（同名类需人工判断）与
 `reflect`（必要性需人工判断）只出报告不改；补注释用 `java_member_sorter.py doc` 且人工复核语义。
 全文注释停用的历史文件不参与判定。存量问题按「新增/修改代码必须合规，存量 Touch 时修正」
 推进，避免一次性生成数万行噪音注释。

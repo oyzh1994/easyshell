@@ -90,7 +90,7 @@ public class ShellAddJdbcConnectController extends StageController {
             }
             String templateUrl = ShellJdbcHelper.templateUrl(selection.driver());
             if (StringUtil.isNotBlank(templateUrl)) {
-                this.url.setText(templateUrl);
+                this.url.text(templateUrl);
             }
         });
         this.group = this.getProp("group");
@@ -151,7 +151,7 @@ public class ShellAddJdbcConnectController extends StageController {
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
                 nameText = urlText;
-                this.name.setText(nameText);
+                this.name.text(nameText);
             }
             ShellConnect connect = new ShellConnect();
             this.driverPane.applyTo(connect);

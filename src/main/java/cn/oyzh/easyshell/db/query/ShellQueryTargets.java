@@ -2473,6 +2473,7 @@ public final class ShellQueryTargets {
                 });
         return target;
     }
+
     private static ShellQueryTarget duckdbTarget(ShellDBTreeItem<?, ShellDuckdbClient> source,
                                                  ShellDuckdbRootTreeItem root,
                                                  String dbName,
@@ -2584,6 +2585,7 @@ public final class ShellQueryTargets {
                 });
         return target;
     }
+
     /**
      * 构造 H2 查询页目标。
      * <p>
@@ -2915,7 +2917,6 @@ public final class ShellQueryTargets {
         return target;
     }
 
-
     /**
      * 构造补全索引就绪判断，库/模式列表与当前作用域都加载完成后才提示
      *
@@ -2984,6 +2985,7 @@ public final class ShellQueryTargets {
     private static Object familyKey(DBQueryResult result, IrisRecord record) {
         return sequenceKey(result, record, record.getColumns());
     }
+
     private static Object familyKey(DBQueryResult result, DamengRecord record) {
         return sequenceKey(result, record, record.getColumns());
     }
@@ -3094,28 +3096,48 @@ public final class ShellQueryTargets {
     private static final class TargetBuilder implements ShellQueryTarget {
 
         private final Object source;
+
         private final DBDialect dialect;
+
         private final String connectName;
+
         private final String scope;
+
         /**
          * 补全索引作用域，分层方言为「库+模式」，默认与查询页作用域相同
          */
         private String indexScope;
+
         private Supplier<ShellQueryEditor> editorSupplier;
+
         private Function<String, DBQueryResults<?>> executor;
+
         private Function<String, DBQueryResults<?>> explainer;
+
         private Function<String, DBQueryResult> singleExecutor;
+
         private Supplier<Object> infoIdSupplier;
+
         private Function<ShellQuery, Boolean> saveOp;
+
         private Runnable indexOp;
+
         private Supplier<Boolean> indexReadyOp;
+
         private Runnable refreshIndexOp;
+
         private Function<List<? extends DBColumn>, DBRecord> recordOp;
+
         private BiConsumer<DBRecord, DBQueryResult> insertOp;
+
         private BiConsumer<DBRecord, DBQueryResult> updateOp;
+
         private BiPredicate<DBRecord, DBQueryResult> deleteOp;
+
         private BiConsumer<DBQueryResult, String> exportOp;
+
         private final boolean exportable;
+
         /**
          * 绑定的查询对象（H2等方言使用）
          */

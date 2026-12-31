@@ -124,7 +124,7 @@ public class DamengConditionUtil {
         List<Node> list = new ArrayList<>();
         if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
-            node.setDisable(!condition.isRequireCondition());
+            node.disable(!condition.isRequireCondition());
             list.add(node);
         } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node node1 = ShellDamengNodeUtil.generateNode(column, false);

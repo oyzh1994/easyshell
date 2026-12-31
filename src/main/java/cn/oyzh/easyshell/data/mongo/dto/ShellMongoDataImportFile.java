@@ -114,9 +114,9 @@ public class ShellMongoDataImportFile {
      */
     public ChooseFileTextField getFilePathControl() {
         ChooseFileTextField textField = new ChooseFileTextField();
-        textField.setText(this.getFilePath());
+        textField.text(this.getFilePath());
         textField.setOnSelectedFile(this::setFile);
-        this.fileProperty().addListener((observable, oldValue, newValue) -> textField.setText(newValue.getPath()));
+        this.fileProperty().addListener((observable, oldValue, newValue) -> textField.text(newValue.getPath()));
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
     }

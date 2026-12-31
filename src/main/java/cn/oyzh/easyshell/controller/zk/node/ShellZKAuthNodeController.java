@@ -197,8 +197,8 @@ public class ShellZKAuthNodeController extends StageController {
         this.user.addTextChangeListener((observableValue, s, t1) -> {
             // 内容包含“:”，则直接切割字符为用户名密码
             if (t1 != null && t1.contains(":")) {
-                this.user.setText(t1.split(":")[0]);
-                this.password.setText(t1.split(":")[1]);
+                this.user.text(t1.split(":")[0]);
+                this.password.text(t1.split(":")[1]);
             }
         });
     }
@@ -215,7 +215,7 @@ public class ShellZKAuthNodeController extends StageController {
         this.authList.init(this.zkItem.iid());
         // 设置一个摘要用户名
         if (this.zkNode.getDigestACLs().size() == 1) {
-            this.user.setText(this.zkNode.getDigestACLs().getFirst().digestUser());
+            this.user.text(this.zkNode.getDigestACLs().getFirst().digestUser());
         } else if (this.zkNode.aclEmpty() && !this.authList.isItemEmpty()) {// 选中摘要列表认证
             this.authType.select(1);
         }

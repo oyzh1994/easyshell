@@ -17,7 +17,7 @@ public class LLMModelContextWindowComboBox extends FXComboBox<Integer> {
      * 构造LLMModelContextWindowComboBox实例
      */
     public LLMModelContextWindowComboBox() {
-        this.setCellFactory(list -> new ContextWindowCell());
+        this.cellFactory(list -> new ContextWindowCell());
         this.setButtonCell(new ContextWindowCell());
         this.getItems().setAll(LLMModelContextWindowUtil.OPTIONS);
         this.setTokens(LLMModelContextWindowUtil.DEFAULT_TOKENS);
@@ -41,7 +41,7 @@ public class LLMModelContextWindowComboBox extends FXComboBox<Integer> {
     public void setTokens(int tokens) {
         int normalized = LLMModelContextWindowUtil.normalize(tokens);
         this.getSelectionModel().select(normalized);
-        this.setValue(normalized);
+        this.value(normalized);
     }
 
     private static final class ContextWindowCell extends FXListCell<Integer> {

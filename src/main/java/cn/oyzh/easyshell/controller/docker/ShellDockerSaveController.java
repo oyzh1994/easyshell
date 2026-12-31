@@ -116,8 +116,8 @@ public class ShellDockerSaveController extends StageController {
         String imgName = this.image.getImageName();
         imgName = imgName.replaceAll(":", "_").replaceAll("/", "_");
         fPath = fPath + imgName + ".tar";
-        this.imageName.setText(this.image.getImageName());
-        this.name.setText(fPath);
+        this.imageName.text(this.image.getImageName());
+        this.name.text(fPath);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -175,13 +175,13 @@ public class ShellDockerSaveController extends StageController {
                                 if (p > 1) {
                                     p = 1;
                                 }
-                                this.process.setProgress(p);
+                                this.process.progress(p);
                             } else {
                                 process += 0.005;
                                 if (process >= 0.97) {
                                     process = 0.97;
                                 }
-                                this.process.setProgress(process);
+                                this.process.progress(process);
                             }
                         } catch (Exception ex) {
                             ex.printStackTrace();

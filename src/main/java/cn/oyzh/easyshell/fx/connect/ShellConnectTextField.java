@@ -204,7 +204,7 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
     @Override
     public void initNode() {
         this.loadConnects();
-        this.setTipText(I18nHelper.pleaseSelectConnect());
+        this.tipText(I18nHelper.pleaseSelectConnect());
         this.skin().setConverter(new SimpleStringConverter<>() {
             @Override
             public String toString(ShellConnect o) {

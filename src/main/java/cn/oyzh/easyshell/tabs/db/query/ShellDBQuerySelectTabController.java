@@ -136,8 +136,8 @@ public class ShellDBQuerySelectTabController extends RichTabController {
         this.target = target;
         // 不支持的方言隐藏结果导出入口，避免点击静默无响应（通用 JDBC 已提供导出适配器）
         if (!target.exportable()) {
-            this.export.setVisible(false);
-            this.export.setManaged(false);
+            this.export.visible(false);
+            this.export.managed(false);
         }
         if (result.isUpdatable()) {
             if (this.changeListener == null) {

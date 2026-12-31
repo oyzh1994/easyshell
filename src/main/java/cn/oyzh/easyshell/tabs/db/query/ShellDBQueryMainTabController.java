@@ -140,7 +140,7 @@ public class ShellDBQueryMainTabController extends RichTabController {
         // 编辑器是动态插入的，插入后重置分隔位置并允许随父容器伸缩；
         // FXML 里单节点时的 dividerPositions="1" 不会自动应用到新节点。
         SplitPane.setResizableWithParent(this.queryArea, true);
-        this.splitPane.setDividerPositions(1);
+        this.splitPane.dividerPositions(1);
         this.queryArea.setOnKeyPressed(this::queryKeyPressed);
         this.showNode(0);
         this.queryArea.text(query.getContent());
@@ -439,13 +439,13 @@ public class ShellDBQueryMainTabController extends RichTabController {
             this.resultTabPane.disappear();
             if (this.splitPane.isShowDivider()) {
                 this.splitPane.setShowDivider(false);
-                this.splitPane.setDividerPositions(1, 0);
+                this.splitPane.dividerPositions(1, 0);
             }
         } else if (type == 1 || type == 2) {
             this.resultTabPane.display();
             if (!this.splitPane.isShowDivider()) {
                 this.splitPane.setShowDivider(true);
-                this.splitPane.setDividerPositions(0.3, 0.7);
+                this.splitPane.dividerPositions(0.3, 0.7);
             }
         }
     }

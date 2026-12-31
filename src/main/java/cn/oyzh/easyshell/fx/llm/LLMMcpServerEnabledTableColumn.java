@@ -30,8 +30,8 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
      * 构造LLMMcpServerEnabledTableColumn实例
      */
     public LLMMcpServerEnabledTableColumn() {
-        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
-        this.setCellFactory(this.cellFactory());
+        this.cellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.cellFactory(this.cellFactory());
     }
 
     @Override
@@ -70,7 +70,7 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
          */
         private EnabledCell() {
             this.setAlignment(Pos.CENTER);
-            this.toggleSwitch.setText(null);
+            this.toggleSwitch.text(null);
             this.toggleSwitch.selectedChanged((observable, oldValue, newValue) -> {
                 if (this.updating || this.server == null) {
                     return;
@@ -81,7 +81,7 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
                 }
                 if (!LLMMcpServerStore.INSTANCE.setEnabled(this.server, newValue)) {
                     this.updating = true;
-                    this.toggleSwitch.setSelected(oldValue);
+                    this.toggleSwitch.selected(oldValue);
                     this.updating = false;
                     return;
                 }
@@ -97,23 +97,23 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
         @Override
         protected void updateItem(LLMMcpServer item, boolean empty) {
             super.updateItem(item, empty);
-            super.setText(null);
+            super.text(null);
             if (empty || item == null) {
                 this.server = null;
-                super.setGraphic(null);
+                super.graphic(null);
                 return;
             }
             this.server = item;
             boolean selected = item.isEnabled() || item.isEnabling();
             this.updating = true;
             if (this.toggleSwitch.isSelected() != selected) {
-                this.toggleSwitch.setSelected(selected);
+                this.toggleSwitch.selected(selected);
             }
-            this.toggleSwitch.setDisable(
+            this.toggleSwitch.disable(
                     LLMMcpServerEnabledTableColumn.this.allDisabled || item.isEnabling() || item.isChecking());
             this.updating = false;
             if (super.getGraphic() != this.toggleSwitch) {
-                super.setGraphic(this.toggleSwitch);
+                super.graphic(this.toggleSwitch);
             }
         }
     }

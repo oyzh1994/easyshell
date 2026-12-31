@@ -90,7 +90,7 @@ public class ShellS3ShareFileController extends StageController {
                 duration = Duration.ofHours(this.duration.getIntValue());
             }
             String url = this.client.generatePresignedUrl(this.s3File.getBucketName(), this.s3File.getFileKey(), duration);
-            this.shareUrl.setText(url);
+            this.shareUrl.text(url);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
@@ -116,7 +116,7 @@ public class ShellS3ShareFileController extends StageController {
         super.onWindowShown(event);
         this.s3File = this.getProp("s3File");
         this.client = this.getProp("client");
-        this.file.setText(this.s3File.getFileKey());
+        this.file.text(this.s3File.getFileKey());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

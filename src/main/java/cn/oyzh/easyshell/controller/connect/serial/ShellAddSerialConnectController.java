@@ -219,7 +219,7 @@ public class ShellAddSerialConnectController extends StageController {
         String portName = this.portName.getTextTrim();
         // 名称未填，则直接以portName为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(portName);
+            this.name.text(portName);
         }
         try {
             ShellConnect shellConnect = new ShellConnect();

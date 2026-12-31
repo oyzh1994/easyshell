@@ -77,7 +77,7 @@ public class ShellCopyIdKeyController extends StageController {
         for (ShellKey key : this.keys) {
             sb.append(",").append(key.getName());
         }
-        this.keyInfo.setText(sb.substring(1));
+        this.keyInfo.text(sb.substring(1));
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }

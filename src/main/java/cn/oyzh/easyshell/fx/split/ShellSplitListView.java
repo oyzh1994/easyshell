@@ -101,7 +101,7 @@ public class ShellSplitListView extends FXListView<FXHBox> {
     public void unSelectAll() {
         for (FXHBox item : this.getItems()) {
             FXCheckBox checkBox = (FXCheckBox) item.getFirstChild();
-            checkBox.setSelected(false);
+            checkBox.selected(false);
         }
     }
 

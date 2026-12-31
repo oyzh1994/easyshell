@@ -101,8 +101,8 @@ public class ShellMongoBucketDocumentUpdateController extends StageController {
         this.record = this.removeProp("document");
 //        this.filename.setText((String) this.record.getValue("filename"));
 //        this.metadata.setText((String) this.record.getValue("metadata"));
-        this.filename.setText((String) this.record.getFileName());
-        this.metadata.setText((String) this.record.getMetadataJson());
+        this.filename.text((String) this.record.getFileName());
+        this.metadata.text((String) this.record.getMetadataJson());
         //        this.contentType.setText((String) this.record.getValue("contentType"));
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

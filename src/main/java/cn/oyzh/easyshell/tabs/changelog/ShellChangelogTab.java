@@ -28,7 +28,7 @@ public class ShellChangelogTab extends RichTab {
         ChangelogSVGGlyph glyph = (ChangelogSVGGlyph) this.getGraphic();
         if (glyph == null) {
             glyph = new ChangelogSVGGlyph();
-            glyph.setCursor(Cursor.DEFAULT);
+            glyph.cursor(Cursor.DEFAULT);
             this.graphic(glyph);
         }
     }

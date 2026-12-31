@@ -203,7 +203,7 @@ public class ShellZKAuth implements ObjectComparator<ShellZKAuth>, ObjectCopier<
     public FXToggleSwitch getStatusControl() {
         EnabledToggleSwitch toggleSwitch = new EnabledToggleSwitch();
         toggleSwitch.setFontSize(11);
-        toggleSwitch.setSelected(this.isEnable());
+        toggleSwitch.selected(this.isEnable());
         toggleSwitch.selectedChanged((abs, o, n) -> {
             this.setEnable(n);
             ShellZKAuthStore.INSTANCE.replace(this);

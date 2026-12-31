@@ -34,8 +34,8 @@ public class ShellDBTerminalTab extends RichTab {
         TerminalSVGGlyph graphic = (TerminalSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new TerminalSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

@@ -49,7 +49,7 @@ public class ShellValkeyKeyFilterPopupController extends PopupController {
         super.onWindowShown(event);
         String pattern = this.getProp("pattern");
         if (!StringUtil.isBlank(pattern)) {
-            this.keyFilter.setText(pattern);
+            this.keyFilter.text(pattern);
         }
         this.keyFilter.requestFocus();
         this.keyFilter.setHistoryPopup(new ShellValkeyKeyFilterHistoryPopup());

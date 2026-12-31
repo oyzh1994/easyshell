@@ -24,7 +24,7 @@ public class ShellTdengineQueryPromptListView extends ShellQueryPromptListView<S
             label = new SVGLabel(item.getContent(), new TableSVGGlyph());
         }
         if (label != null) {
-            label.setTipText(item.getContent());
+            label.tipText(item.getContent());
         }
         return label;
     }
@@ -34,8 +34,8 @@ public class ShellTdengineQueryPromptListView extends ShellQueryPromptListView<S
         FXLabel label = null;
         if (item.isTableType() && item.getExtContent() != null) {
             label = new FXLabel(item.getExtContent());
-            label.setTextFill(Color.valueOf("#D3D3D3"));
-            label.setTipText(item.getContent());
+            label.textFill(Color.valueOf("#D3D3D3"));
+            label.tipText(item.getContent());
         }
         return label;
     }

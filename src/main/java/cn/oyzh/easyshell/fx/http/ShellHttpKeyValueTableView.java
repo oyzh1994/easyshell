@@ -111,11 +111,11 @@ public class ShellHttpKeyValueTableView extends FXTableView<ShellHttpKeyValue> {
         enabled.setPrefWidth(ENABLED_WIDTH);
         enabled.setMinWidth(ENABLED_WIDTH);
         enabled.setMaxWidth(ENABLED_WIDTH);
-        enabled.setEditable(true);
-        enabled.setSortable(false);
+        enabled.editable(true);
+        enabled.sortable(false);
         enabled.setResizable(false);
-        enabled.setCellValueFactory(cell -> cell.getValue().enabledProperty());
-        enabled.setCellFactory(column -> new TableCell<>() {
+        enabled.cellValueFactory(cell -> cell.getValue().enabledProperty());
+        enabled.cellFactory(column -> new TableCell<>() {
             private final CheckBox checkBox = new CheckBox();
 
             {
@@ -141,36 +141,36 @@ public class ShellHttpKeyValueTableView extends FXTableView<ShellHttpKeyValue> {
 
         // 键列
         FXTableColumn<ShellHttpKeyValue, String> key = new FXTableColumn<>();
-        key.setText(I18nHelper.key());
+        key.text(I18nHelper.key());
         key.setPrefWidth(KEY_WIDTH);
-        key.setEditable(true);
-        key.setSortable(false);
-        key.setCellValueFactory(cell -> cell.getValue().keyProperty());
-        key.setEditable(false);
-        key.setCellFactory(column -> new ShellHttpTextInputCell(
+        key.editable(true);
+        key.sortable(false);
+        key.cellValueFactory(cell -> cell.getValue().keyProperty());
+        key.editable(false);
+        key.cellFactory(column -> new ShellHttpTextInputCell(
                 ShellHttpKeyValue::getKey, ShellHttpKeyValue::setKey,
                 ShellI18nHelper.httpKeyPlaceholder()));
 
         // 值列
         FXTableColumn<ShellHttpKeyValue, String> value = new FXTableColumn<>();
-        value.setText(I18nHelper.value());
+        value.text(I18nHelper.value());
         value.setPrefWidth(VALUE_WIDTH);
-        value.setEditable(true);
-        value.setSortable(false);
-        value.setCellValueFactory(cell -> cell.getValue().valueProperty());
-        value.setEditable(false);
-        value.setCellFactory(column -> new ShellHttpTextInputCell(
+        value.editable(true);
+        value.sortable(false);
+        value.cellValueFactory(cell -> cell.getValue().valueProperty());
+        value.editable(false);
+        value.cellFactory(column -> new ShellHttpTextInputCell(
                 ShellHttpKeyValue::getValue, ShellHttpKeyValue::setValue,
                 ShellI18nHelper.httpValuePlaceholder()));
 
         this.descriptionColumn = new FXTableColumn<>();
-        this.descriptionColumn.setText(ShellI18nHelper.httpDescription());
+        this.descriptionColumn.text(ShellI18nHelper.httpDescription());
         this.descriptionColumn.setPrefWidth(DESCRIPTION_WIDTH);
-        this.descriptionColumn.setEditable(true);
-        this.descriptionColumn.setSortable(false);
-        this.descriptionColumn.setCellValueFactory(cell -> cell.getValue().descriptionProperty());
-        this.descriptionColumn.setEditable(false);
-        this.descriptionColumn.setCellFactory(column -> new ShellHttpTextInputCell(
+        this.descriptionColumn.editable(true);
+        this.descriptionColumn.sortable(false);
+        this.descriptionColumn.cellValueFactory(cell -> cell.getValue().descriptionProperty());
+        this.descriptionColumn.editable(false);
+        this.descriptionColumn.cellFactory(column -> new ShellHttpTextInputCell(
                 ShellHttpKeyValue::getDescription, ShellHttpKeyValue::setDescription,
                 ShellI18nHelper.httpDescriptionPlaceholder()));
 

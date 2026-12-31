@@ -205,7 +205,7 @@ public class ShellAddIpmiConnectController extends StageController {
     @FXML
     private void discover() {
         ShellIpmiDiscoveryController.open(this.getWindow(), (host, port) -> {
-            this.hostIp.setText(host);
+            this.hostIp.text(host);
             this.hostPort.setValue(port);
         });
     }
@@ -262,7 +262,7 @@ public class ShellAddIpmiConnectController extends StageController {
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
-            this.name.setText(host.replace(":", "_"));
+            this.name.text(host.replace(":", "_"));
         }
         try {
             ShellConnect shellConnect = new ShellConnect();

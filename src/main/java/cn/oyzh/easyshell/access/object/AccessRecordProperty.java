@@ -105,7 +105,7 @@ public class AccessRecordProperty extends DBRecordProperty {
         }
         // 重新格式化值
         if (!changed && this.node instanceof BinaryTextFiled filed) {
-            filed.setText(BinaryTextFiled.format(filed.getValue(), filed.getScale()));
+            filed.text(BinaryTextFiled.format(filed.getValue(), filed.getScale()));
         }
         this.setToNullFlag = false;
         super.setChanged(changed);

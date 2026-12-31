@@ -190,7 +190,7 @@ public class ShellIrisTableColumnExtraController extends ShellDBTableColumnExtra
         this.generatedStorage.setItem(List.of("VIRTUAL", "PERSISTED"));
         this.generatedExpression.text(StringUtil.blankToDefault(
                 this.column.getGeneratedExpression(), ""));
-        this.generatedStorage.setValue(StringUtil.blankToDefault(
+        this.generatedStorage.value(StringUtil.blankToDefault(
                 this.column.getGeneratedStorage(), "VIRTUAL"));
         if (this.column.supportValue()) {
             this.valueBox.display();
@@ -210,15 +210,15 @@ public class ShellIrisTableColumnExtraController extends ShellDBTableColumnExtra
         if (!generated && this.column.supportAutoIncrement()
                 && (this.column.isCreated() || this.column.isAutoIncrement())) {
             this.autoIncrementBox.display();
-            this.autoIncrement.setSelected(this.column.isAutoIncrement());
-            this.autoIncrement.setDisable(!this.column.isCreated());
+            this.autoIncrement.selected(this.column.isAutoIncrement());
+            this.autoIncrement.disable(!this.column.isCreated());
         } else {
             this.autoIncrementBox.disappear();
         }
 
         if (this.column.supportUnsigned()) {
             this.unsignedBox.display();
-            this.unsigned.setSelected(this.column.isUnsigned());
+            this.unsigned.selected(this.column.isUnsigned());
         } else {
             this.unsignedBox.disappear();
         }
@@ -248,10 +248,10 @@ public class ShellIrisTableColumnExtraController extends ShellDBTableColumnExtra
         this.ignoreChanged = true;
         try {
             if (generated) {
-                this.generatedStorage.setValue("VIRTUAL");
+                this.generatedStorage.value("VIRTUAL");
                 this.defaultValue.clear();
-                this.autoIncrement.setSelected(false);
-                this.currentTimestamp.setSelected(false);
+                this.autoIncrement.selected(false);
+                this.currentTimestamp.selected(false);
             } else {
                 this.generatedExpression.clear();
                 this.generatedStorage.clearSelection();

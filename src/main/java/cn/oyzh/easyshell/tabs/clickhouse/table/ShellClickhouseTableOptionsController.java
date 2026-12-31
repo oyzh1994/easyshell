@@ -47,11 +47,11 @@ public class ShellClickhouseTableOptionsController implements ShellDBTableOption
     @Override
     public void init(ShellTableTarget<?> target, DBTable table, boolean newData) {
         // ENGINE、ORDER BY、PARTITION BY、PRIMARY KEY、SAMPLE BY 创建后不可在线修改，已有表只读展示
-        this.engine.setEditable(newData);
-        this.orderBy.setEditable(newData);
-        this.partitionBy.setEditable(newData);
-        this.primaryKey.setEditable(newData);
-        this.sampleBy.setEditable(newData);
+        this.engine.editable(newData);
+        this.orderBy.editable(newData);
+        this.partitionBy.editable(newData);
+        this.primaryKey.editable(newData);
+        this.sampleBy.editable(newData);
         if (table instanceof ClickhouseTable clickhouse && !newData) {
             this.engine.text(StringUtil.blankToDefault(clickhouse.getEngine(), "MergeTree"));
             this.orderBy.text(StringUtil.blankToDefault(clickhouse.getOrderBy(), ""));

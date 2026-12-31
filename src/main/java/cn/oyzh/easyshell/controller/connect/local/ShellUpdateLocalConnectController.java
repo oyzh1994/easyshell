@@ -195,15 +195,15 @@ public class ShellUpdateLocalConnectController extends StageController {
         super.onWindowShown(event);
         this.shellConnect = this.getProp("shellConnect");
         this.loginScriptPane.setItems(ShellLoginScriptOptions.getScripts(this.shellConnect));
-        this.name.setText(this.shellConnect.getName());
-        this.remark.setText(this.shellConnect.getRemark());
+        this.name.text(this.shellConnect.getName());
+        this.remark.text(this.shellConnect.getRemark());
         this.osType.selectType(this.shellConnect.getOsType());
-        this.charset.setValue(this.shellConnect.getCharset());
+        this.charset.value(this.shellConnect.getCharset());
         this.termType.select(this.shellConnect.getTermType());
         // 退格
         this.backspaceType.selectType(this.shellConnect.getBackspaceType());
         // alt修饰
-        this.altSendsEscape.setSelected(this.shellConnect.isAltSendsEscape());
+        this.altSendsEscape.selected(this.shellConnect.isAltSendsEscape());
 //        // 背景配置
 //        this.backgroundImage.setText(this.shellConnect.getBackgroundImage());
 //        this.enableBackground.setSelected(this.shellConnect.isEnableBackground());

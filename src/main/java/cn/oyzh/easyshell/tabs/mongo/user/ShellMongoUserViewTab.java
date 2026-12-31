@@ -25,8 +25,8 @@ public class ShellMongoUserViewTab extends ShellMongoBaseTab {
         UserSVGGlyph graphic = (UserSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new UserSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

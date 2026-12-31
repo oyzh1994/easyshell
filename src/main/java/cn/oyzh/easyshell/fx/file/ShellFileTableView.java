@@ -97,7 +97,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
     protected void initEvenListener() {
         super.initEvenListener();
         // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
+        this.onContextMenuRequested(e -> {
             List<? extends MenuItem> items = this.getMenuItems();
             if (CollectionUtil.isNotEmpty(items)) {
                 this.showContextMenu(items, e.getScreenX(), e.getScreenY());
@@ -1164,11 +1164,11 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
             // 重命名文件
             if (this.isSupportRenameAction() && file.isFile()) {
                 FXMenuItem renameFile = MenuItemHelper.renameFile(() -> this.renameFile(files));
-                renameFile.setAccelerator(KeyboardUtil.rename_keyCombination);
+                renameFile.accelerator(KeyboardUtil.rename_keyCombination);
                 menuItems.add(renameFile);
             } else if (this.isSupportRenameDirAction() && file.isDirectory()) { // 重命名目录
                 FXMenuItem renameDir = MenuItemHelper.renameDir(() -> this.renameFile(files));
-                renameDir.setAccelerator(KeyboardUtil.rename_keyCombination);
+                renameDir.accelerator(KeyboardUtil.rename_keyCombination);
                 menuItems.add(renameDir);
             }
             // 文件权限
@@ -1180,13 +1180,13 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         }
         // 刷新文件
         FXMenuItem refreshFile = MenuItemHelper.refreshFile(this::loadFile);
-        refreshFile.setAccelerator(KeyboardUtil.refresh_keyCombination);
+        refreshFile.accelerator(KeyboardUtil.refresh_keyCombination);
         menuItems.add(refreshFile);
         // 删除文件
         if (!files.isEmpty()) {
             if (this.isSupportDeleteAction()) {
                 FXMenuItem deleteFile = MenuItemHelper.deleteFile(() -> this.deleteFile(files));
-                deleteFile.setAccelerator(KeyboardUtil.delete_keyCombination);
+                deleteFile.accelerator(KeyboardUtil.delete_keyCombination);
                 menuItems.add(deleteFile);
             }
         }

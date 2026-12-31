@@ -367,6 +367,7 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
             return false;
         }
     }
+
     @Override
     public boolean existDatabase(String name) {
         if (StringUtil.isBlank(name)) {

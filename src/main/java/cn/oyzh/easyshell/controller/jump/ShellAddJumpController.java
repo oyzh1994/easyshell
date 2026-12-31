@@ -286,9 +286,9 @@ public class ShellAddJumpController extends StageController {
     public void onStageInitialize(StageAdapter stage) {
         super.onStageInitialize(stage);
         if (OSUtil.isWindows()) {
-            this.sshAgent.setText(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.PAGEANT_IDENTITY_AGENT);
         } else {
-            this.sshAgent.setText(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
+            this.sshAgent.text(JSchAgentDescriptors.UNIX_IDENTITY_AGENT);
         }
     }
 }

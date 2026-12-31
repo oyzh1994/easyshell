@@ -48,19 +48,19 @@ public class ShellKingbaseFunctionAdvancedController implements ShellDBRoutineAd
         String characteristic = routine.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic)) {
             if (characteristic.replace("_", "").contains("PARALLELENABLE")) {
-                this.parallelEnable.setSelected(true);
+                this.parallelEnable.selected(true);
             }
             if (characteristic.contains("AGGREGATE")) {
-                this.aggregate.setSelected(true);
+                this.aggregate.selected(true);
             }
             if (characteristic.contains("PIPELINED")) {
-                this.pipelined.setSelected(true);
+                this.pipelined.selected(true);
             }
             if (characteristic.contains("DETERMINISTIC")) {
-                this.deterministic.setSelected(true);
+                this.deterministic.selected(true);
             }
             if (characteristic.replace("_", "").contains("RESULTCACHE")) {
-                this.resultCache.setSelected(true);
+                this.resultCache.selected(true);
             }
         }
     }

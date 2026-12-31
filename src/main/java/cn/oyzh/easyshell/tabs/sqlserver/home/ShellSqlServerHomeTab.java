@@ -29,8 +29,8 @@ public class ShellSqlServerHomeTab extends RichTab {
         SqlServerSVGGlyph graphic = (SqlServerSVGGlyph) this.getGraphic();
         if (graphic == null) {
             graphic = new SqlServerSVGGlyph();
-            graphic.setCursor(Cursor.DEFAULT);
-            this.setGraphic(graphic);
+            graphic.cursor(Cursor.DEFAULT);
+            this.graphic(graphic);
         }
     }
 

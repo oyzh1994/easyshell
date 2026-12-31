@@ -154,15 +154,15 @@ public class ShellMongoDataExportCollection implements DBName {
      */
     public SaveFileTextField getFilePathControl() {
         SaveFileTextField textField = new SaveFileTextField();
-        textField.setText(this.getFilePath());
+        textField.text(this.getFilePath());
         textField.setExtension(this.getExtension());
         textField.setInitFileName(this.fileName());
         textField.setOnSelectedFile(file -> {
-            textField.setText(file.getPath());
+            textField.text(file.getPath());
             textField.setInitFileName(file.getName());
             this.setFilePath(file.getPath());
         });
-        this.filePathProperty().addListener((observable, oldValue, newValue) -> textField.setText(newValue));
+        this.filePathProperty().addListener((observable, oldValue, newValue) -> textField.text(newValue));
         this.extensionProperty().addListener((observable, oldValue, newValue) -> {
             textField.setExtension(newValue);
             textField.setInitFileName(this.fileName());
