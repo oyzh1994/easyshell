@@ -47,6 +47,10 @@ import cn.oyzh.easyshell.jdbc.object.JdbcRecord;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordFilter;
 import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.derby.object.DerbyColumn;
+import cn.oyzh.easyshell.derby.object.DerbyRecord;
+import cn.oyzh.easyshell.derby.object.DerbyRecordFilter;
+import cn.oyzh.easyshell.derby.object.DerbyRecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordFilter;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
@@ -269,6 +273,7 @@ public final class ShellRecordTargets {
             case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
             case HSQLDB -> new HsqldbRecord(columns(columns));
+            case DERBY -> new DerbyRecord(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
             case JDBC -> new JdbcRecord(columns(columns));
             case ACCESS -> new AccessRecord(columns(columns));
@@ -306,6 +311,7 @@ public final class ShellRecordTargets {
             case SQLSERVER -> new SqlServerRecordFilter();
             case H2 -> new H2RecordFilter();
             case HSQLDB -> new HsqldbRecordFilter();
+            case DERBY -> new DerbyRecordFilter();
             case SQLITE -> new SQLiteRecordFilter();
             case JDBC -> new JdbcRecordFilter();
             case ACCESS -> new AccessRecordFilter();
@@ -460,6 +466,11 @@ public final class ShellRecordTargets {
             key.init(c, r);
             return key;
         }
+        if (record instanceof DerbyRecord r && column instanceof DerbyColumn c) {
+            DerbyRecordPrimaryKey key = new DerbyRecordPrimaryKey();
+            key.init(c, r);
+            return key;
+        }
         if (record instanceof SQLiteRecord r && column instanceof SQLiteColumn c) {
             SQLiteRecordPrimaryKey key = new SQLiteRecordPrimaryKey();
             key.init(c, r);
@@ -553,6 +564,9 @@ public final class ShellRecordTargets {
             return c.getComment();
         }
         if (column instanceof H2Column c) {
+            return c.getComment();
+        }
+        if (column instanceof DerbyColumn c) {
             return c.getComment();
         }
         if (column instanceof SQLiteColumn) {

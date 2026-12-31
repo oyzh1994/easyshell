@@ -8,6 +8,8 @@ import cn.oyzh.easyshell.query.firebird.ShellFirebirdQueryResult;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryResult;
 import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryResult;
 import cn.oyzh.easyshell.query.iris.ShellIrisExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryResult;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryResult;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;

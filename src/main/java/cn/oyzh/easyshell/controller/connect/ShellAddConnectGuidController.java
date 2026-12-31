@@ -377,6 +377,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addH2Connect(group);
             } else if (ShellPrototype.HSQLDB.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addHsqldbConnect(group);
+            } else if (ShellPrototype.DERBY.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addDerbyConnect(group);
             } else if (ShellPrototype.DAMENG.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addDamengConnect(group);
             } else if (ShellPrototype.FIREBIRD.equalsIgnoreCase(userData)) {

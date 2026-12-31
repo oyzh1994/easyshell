@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.qa.query;
 
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
@@ -8,9 +9,11 @@ import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import org.junit.BeforeClass;
@@ -51,6 +54,11 @@ public class QueryCompletionIndexLocalMatrixTest {
     @Test
     public void sqliteCompletionIndex() throws Throwable {
         this.run(new SqliteDriver());
+    }
+
+    @Test
+    public void derbyCompletionIndex() throws Throwable {
+        this.run(new DerbyDriver());
     }
 
     private void run(DbDriver driver) throws Throwable {
@@ -200,6 +208,72 @@ public class QueryCompletionIndexLocalMatrixTest {
                 @Override
                 public Set<String> tablesForIsolatedConnect() {
                     return ShellHsqldbQueryUtil.getTables("qa-isolated-" + connectId);
+                }
+            };
+        }
+        if ("derby".equals(driver.id())) {
+            ShellDerbyClient client = (ShellDerbyClient) driver.client();
+            String connectId = client.iid();
+            return new QueryCompletionIndexSupport.Lane() {
+                @Override
+                public String id() {
+                    return driver.id();
+                }
+
+                @Override
+                public void activate() {
+                    ShellDerbyQueryUtil.activateIndex(client);
+                }
+
+                @Override
+                public void refreshIndex() {
+                    ShellDerbyQueryUtil.refreshIndex(client);
+                }
+
+                @Override
+                public void refreshTables() {
+                    ShellDerbyQueryUtil.refreshTables(client);
+                }
+
+                @Override
+                public void refreshViews() {
+                    ShellDerbyQueryUtil.refreshViews(client);
+                }
+
+                @Override
+                public void invalidateOtherScopes() {
+                    ShellDerbyQueryUtil.invalidateOtherScopes(client);
+                }
+
+                @Override
+                public boolean loaded() {
+                    return ShellDerbyQueryUtil.index(connectId).isDatabasesLoaded()
+                            && ShellDerbyQueryUtil.index(connectId).scopeOf(null).isLoaded();
+                }
+
+                @Override
+                public Set<String> tables() {
+                    return ShellDerbyQueryUtil.getTables(connectId);
+                }
+
+                @Override
+                public Set<String> views() {
+                    return ShellDerbyQueryUtil.getViews(connectId);
+                }
+
+                @Override
+                public void execute(String sql) {
+                    driver.execute(sql);
+                }
+
+                @Override
+                public String qname(String name) {
+                    return driver.quote(name);
+                }
+
+                @Override
+                public Set<String> tablesForIsolatedConnect() {
+                    return ShellDerbyQueryUtil.getTables("qa-isolated-" + connectId);
                 }
             };
         }

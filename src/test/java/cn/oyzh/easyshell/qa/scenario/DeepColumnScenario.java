@@ -94,7 +94,7 @@ public class DeepColumnScenario implements Scenario {
                 DBColumn varchar = ScenarioAssert.findColumn(loaded, "c_varchar");
                 DBColumn note = ScenarioAssert.findColumn(loaded, "c_note");
                 ScenarioAssert.isTrue(decimal != null && varchar != null && note != null, "改表前回读字段缺失");
-                if (driver.supportsColumnSizeReadback()) {
+                if (driver.supportsColumnSizeReadback() && driver.supportsColumnTypeAlter()) {
                     decimal.setSize(38);
                     decimal.setDigits(12);
                 }

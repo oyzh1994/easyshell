@@ -82,7 +82,11 @@ import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbRecord;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbRecordPrimaryKey;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.derby.object.DerbyColumn;
+import cn.oyzh.easyshell.derby.object.DerbyRecord;
+import cn.oyzh.easyshell.derby.object.DerbyRecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
@@ -138,9 +142,11 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryEditor;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryUtil;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
@@ -178,9 +184,11 @@ import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.derby.root.ShellDerbyRootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.hsqldb.root.ShellHsqldbRootTreeItem;
 import cn.oyzh.easyshell.trees.hsqldb.schema.ShellHsqldbSchemaTreeItem;
+import cn.oyzh.easyshell.trees.derby.schema.ShellDerbySchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oceanbase.database.ShellOceanbaseDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.polardbx.database.ShellPolardbxDatabaseTreeItem;
@@ -202,6 +210,7 @@ import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.hsqldb.ShellHsqldbViewFactory;
+import cn.oyzh.easyshell.util.derby.ShellDerbyViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.polardbx.ShellPolardbxViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
@@ -1929,6 +1938,12 @@ public final class ShellQueryTargets {
         if (source instanceof ShellDuckdbRootTreeItem item) {
             return duckdbTarget(item, item, item.dbName(), item.schema());
         }
+        if (source instanceof ShellDerbySchemaTreeItem item) {
+            return derbyTarget(item, item.parent(), item.dbName(), item.schema());
+        }
+        if (source instanceof ShellDerbyRootTreeItem item) {
+            return derbyTarget(item, item, item.dbName(), item.schema());
+        }
         if (source instanceof ShellH2SchemaTreeItem item) {
             // 旧实现：return of(item.parent());（把模式节点降级为根节点，保存维度变成 (库,null)，
             // 与查询分组的 (库,模式) 回读维度不一致，原文注释保留待清理）
@@ -2680,6 +2695,107 @@ public final class ShellQueryTargets {
                     exportTable.columns(result.columnList());
                     exportTable.setRecords(records(result));
                     ShellH2ViewFactory.exportData(root.client(), schema, null, 1, exportTable);
+                });
+        return target;
+    }
+
+    private static ShellQueryTarget derbyTarget(ShellDBTreeItem<?, ShellDerbyClient> source,
+                                             ShellDerbyRootTreeItem root,
+                                             String dbName,
+                                             String schema) {
+        TargetBuilder target = builder(source, DBDialect.DERBY, root.connectName(), schema)
+                .indexScope(null)
+                .editor(ShellDerbyQueryEditor::new)
+                .executor(sql -> root.executeSql(schema, sql))
+                .explainer(sql -> root.explainSql(schema, sql))
+                .singleExecutor(sql -> root.executeSingleSql(schema, sql))
+                .infoId(() -> root.connect().getId())
+                .indexReady(indexReady(() -> ShellDerbyQueryUtil.index(root.connect().getId()), null))
+                .index(() -> ShellDerbyQueryUtil.activateIndex(root.client()))
+                .refreshIndex(() -> ShellDerbyQueryUtil.refreshIndex(root.client()))
+                .save(query -> {
+                    query.setDbName(dbName);
+                    query.setSchema(schema);
+                    query.setIid(root.connect().getId());
+                    boolean result;
+                    if (query.isNew()) {
+                        result = ShellQueryStore.INSTANCE.insert(query);
+                        if (result) {
+                            if (source instanceof ShellDerbySchemaTreeItem item) {
+                                item.upsertQuery(query);
+                            } else {
+                                root.upsertQuery(query);
+                            }
+                        }
+                    } else {
+                        result = ShellQueryStore.INSTANCE.update(query);
+                    }
+                    return result;
+                })
+                .insert((record, result) -> {
+                    DerbyRecord r = (DerbyRecord) record;
+                    DerbyRecordPrimaryKey key = (DerbyRecordPrimaryKey) primaryKey(result, r);
+                    DBRecordInsertParam<DerbyRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                    param.setRecord(r.getRecordData());
+                    param.setPrimaryKey(key);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    root.client().insertRecord(param);
+                    if (key != null) {
+                        DBRecordSelectParam<DerbyColumn, DerbyRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(result.dbName());
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    }
+                })
+                .update((record, result) -> {
+                    DerbyRecord r = (DerbyRecord) record;
+                    DerbyRecordPrimaryKey key = (DerbyRecordPrimaryKey) primaryKey(result, r);
+                    DBRecordUpdateParam<DerbyRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    if (key != null) {
+                        DBRecordData recordData = r.getChangedRecordData();
+                        if (!r.isColumnChanged(key.getColumnName())) {
+                            recordData.remove(key.getColumnName());
+                        }
+                        if (recordData.isEmpty()) {
+                            return;
+                        }
+                        param.setUpdateRecord(recordData);
+                        param.setPrimaryKey(key);
+                        root.client().updateRecord(param);
+                        DBRecordSelectParam<DerbyColumn, DerbyRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                        selectParam.setPrimaryKey(key);
+                        selectParam.setDbName(result.dbName());
+                        selectParam.setTableName(result.tableName());
+                        selectParam.setColumns(result.columnList());
+                        ShellRecordUtil.copyValues(r, root.client().selectRecord(selectParam));
+                    } else {
+                        param.setRecord(r.getOriginalRecordData());
+                        param.setUpdateRecord(r.getChangedRecordData());
+                        root.client().updateRecord(param);
+                    }
+                })
+                .delete((record, result) -> {
+                    DerbyRecord r = (DerbyRecord) record;
+                    DerbyRecordPrimaryKey key = (DerbyRecordPrimaryKey) primaryKey(result, r);
+                    DBRecordDeleteParam<DerbyRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                    param.setDbName(result.dbName());
+                    param.setTableName(result.tableName());
+                    param.setPrimaryKey(key);
+                    param.setRecord(r.getOriginalRecordData());
+                    return root.client().deleteRecord(param) == 1;
+                })
+                .export((result, name) -> {
+                    ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                    exportTable.setSelected(true);
+                    exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                    exportTable.columns(result.columnList());
+                    exportTable.setRecords(records(result));
+                    ShellDerbyViewFactory.exportData(root.client(), schema, null, 1, exportTable);
                 });
         return target;
     }

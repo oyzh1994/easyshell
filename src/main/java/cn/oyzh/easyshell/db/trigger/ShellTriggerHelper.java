@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.iris.ShellIrisHelper;
 import cn.oyzh.easyshell.firebird.object.FirebirdTrigger;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbTrigger;
+import cn.oyzh.easyshell.derby.object.DerbyTrigger;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.opengauss.ShellOpenGaussHelper;
@@ -512,6 +513,7 @@ public class ShellTriggerHelper {
             }
             case H2 -> trigger instanceof H2Trigger h2 ? h2.toCreateSql(tableName) : "";
             case HSQLDB -> trigger instanceof HsqldbTrigger hsqldb ? hsqldb.toCreateSql(tableName) : "";
+            case DERBY -> trigger instanceof DerbyTrigger derby ? derby.toCreateSql(tableName) : "";
             case SQLITE -> trigger instanceof SQLiteTrigger sqlite ? sqlite.toCreateSql(tableName) : "";
             default -> "";
         };
@@ -632,6 +634,7 @@ public class ShellTriggerHelper {
             case IRIS -> ShellIrisHelper.triggerSqlBodyFromMetadata(text);
             case H2 -> H2Trigger.extractTriggerBody(text);
             case HSQLDB -> HsqldbTrigger.extractTriggerBody(text);
+            case DERBY -> DerbyTrigger.extractTriggerBody(text);
             case SQLITE -> SQLiteTrigger.extractTriggerBody(text);
             default -> text;
         };

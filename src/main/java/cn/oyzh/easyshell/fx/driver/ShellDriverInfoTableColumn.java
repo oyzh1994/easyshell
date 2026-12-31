@@ -16,6 +16,7 @@ import cn.oyzh.fx.plus.gui.svg.glyph.database.IrisSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.H2SVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.HSqlDBSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.database.DerbySVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.MariadbSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.OceanbaseSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.database.PolardbxSVGGlyph;
@@ -142,6 +143,7 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             case "TDENGINE" -> new TDengineSVGGlyph();
             case "H2" -> new H2SVGGlyph();
             case "HSQLDB" -> new HSqlDBSVGGlyph();
+            case "DERBY" -> new DerbySVGGlyph();
             default -> new DatabaseSVGGlyph();
         };
     }

@@ -187,7 +187,12 @@ public class SchemaChangeParityScenario implements Scenario {
             // SQLite 重建表时若依赖视图仍在，DROP TABLE 后的 RENAME 阶段会校验视图并报
             // 「no such table」。UI 侧的稳妥顺序是先摘视图、改表、再按原定义恢复。
             ScenarioAssert.check(driver, matrix, NAME, "dependent-view-alter-execute", () -> {
-                driver.execute("DROP VIEW IF EXISTS " + vq);
+                // Derby 等方言不支持 DROP VIEW IF EXISTS，先按存在清理：视图由本场景刚建，直接 DROP
+                try {
+                    driver.execute("DROP VIEW " + vq);
+                } catch (Exception ignored) {
+                    // 视图不存在时忽略
+                }
                 List<DBColumn> columns = new ArrayList<>(driver.readColumns(table));
                 DBColumn extra = driver.newColumn("extra");
                 extra.setType("VARCHAR");
@@ -208,7 +213,7 @@ public class SchemaChangeParityScenario implements Scenario {
             });
         } finally {
             try {
-                driver.execute("DROP VIEW IF EXISTS " + driver.quote(view));
+                driver.execute("DROP VIEW " + driver.quote(view));
             } catch (Exception ignored) {
                 // 清理失败不掩盖测试结论
             }
@@ -237,9 +242,14 @@ public class SchemaChangeParityScenario implements Scenario {
                 driver.execute("INSERT INTO " + q + "(\"id\",\"code\") VALUES (1,'A')");
             });
 
-            ScenarioAssert.check(driver, matrix, NAME, "idempotent-duplicate-ddl-rejected", () ->
-                    ScenarioAssert.assertRejected(driver,
-                            "CREATE UNIQUE INDEX " + driver.quote(index) + " ON " + q + "(\"code\")"));
+            if (driver.supportsDuplicateIndexRejection()) {
+                ScenarioAssert.check(driver, matrix, NAME, "idempotent-duplicate-ddl-rejected", () ->
+                        ScenarioAssert.assertRejected(driver,
+                                "CREATE UNIQUE INDEX " + driver.quote(index) + " ON " + q + "(\"code\")"));
+            } else {
+                ScenarioAssert.skip(driver, matrix, NAME, "idempotent-duplicate-ddl-rejected",
+                        driver.id() + " 允许重复创建同名索引");
+            }
 
             ScenarioAssert.check(driver, matrix, NAME, "idempotent-original-index-still-enforces", () -> {
                 ScenarioAssert.assertRejected(driver,

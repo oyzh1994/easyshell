@@ -33,6 +33,7 @@ import cn.oyzh.easyshell.util.duckdb.ShellDuckdbViewFactory;
 import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.util.hsqldb.ShellHsqldbViewFactory;
+import cn.oyzh.easyshell.util.derby.ShellDerbyViewFactory;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
@@ -257,6 +258,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isHsqldbType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellHsqldbViewFactory.transportData(this.value);
+            });
+            items.add(transportData);
+        } else if (this.isDerbyType()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellDerbyViewFactory.transportData(this.value);
             });
             items.add(transportData);
         } else if (this.isDuckdbType()) {
@@ -556,6 +562,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
      */
     public boolean isHsqldbType() {
         return value.isHsqldbType();
+     }
+
+    /**
+     * 是否Apache Derby类型
+     *
+     * @return 结果
+     */
+    public boolean isDerbyType() {
+        return value.isDerbyType();
     }
 
     /**
@@ -846,6 +861,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateH2Connect(this.value);
         } else if (this.isHsqldbType()) {
             ShellViewFactory.updateHsqldbConnect(this.value);
+        } else if (this.isDerbyType()) {
+            ShellViewFactory.updateDerbyConnect(this.value);
         } else if (this.isMariadbType()) {
             ShellViewFactory.updateMariadbConnect(this.value);
         } else if (this.isTidbType()) {

@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.hsqldb.object.HsqldbSequence;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
@@ -27,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
+import cn.oyzh.easyshell.derby.object.DerbySequence;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -74,7 +77,7 @@ public class SequenceLifecycleMatrixTest {
     @Test
     public void sequenceLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver(), new DerbyDriver())) {
             this.driver = d;
             d.open();
             this.ui = new ComponentTestSupport.UiContext(d);
@@ -92,7 +95,7 @@ public class SequenceLifecycleMatrixTest {
     }
 
     private void runScenarios(DbDriver d, CoverageMatrix matrix) {
-        if (!"h2".equals(d.id()) && !"hsqldb".equals(d.id())) {
+        if (!"h2".equals(d.id()) && !"hsqldb".equals(d.id()) && !"derby".equals(d.id())) {
             for (String scenario : List.of("sequence-create-from-design", "sequence-ui-menu-wiring",
                     "sequence-alter-content", "sequence-clone", "sequence-rename", "sequence-drop")) {
                 ScenarioAssert.skip(d, matrix, scenario, "capability", "方言不支持序列对象");
@@ -105,8 +108,8 @@ public class SequenceLifecycleMatrixTest {
             DBSequence sequence = this.sequence(d, CREATED);
             assertTrue("新建序列未回读", sequence != null);
             ScenarioAssert.equals(2, sequence.getIncrementBy().intValue(), "序列步长不正确");
-            Object first = scalar(d, this.nextValueSql(d, CREATED));
-            Object second = scalar(d, this.nextValueSql(d, CREATED));
+            Object first = this.nextValue(d, CREATED);
+            Object second = this.nextValue(d, CREATED);
             ScenarioAssert.equals(2L, ((Number) second).longValue() - ((Number) first).longValue(),
                     "序列步长未生效");
         });
@@ -122,8 +125,8 @@ public class SequenceLifecycleMatrixTest {
             DBSequence sequence = this.sequence(d, CREATED);
             assertTrue("改序列后对象消失", sequence != null);
             ScenarioAssert.equals(5, sequence.getIncrementBy().intValue(), "序列步长未落库");
-            Object first = scalar(d, this.nextValueSql(d, CREATED));
-            Object second = scalar(d, this.nextValueSql(d, CREATED));
+            Object first = this.nextValue(d, CREATED);
+            Object second = this.nextValue(d, CREATED);
             ScenarioAssert.equals(5L, ((Number) second).longValue() - ((Number) first).longValue(),
                     "改序列步长后未生效");
         });
@@ -135,6 +138,16 @@ public class SequenceLifecycleMatrixTest {
                         target.supportsSequenceField(new HsqldbSequence(), ShellSequenceTarget.SequenceField.CACHE));
                 assertTrue("HSQLDB 序列步长字段应保留",
                         target.supportsSequenceField(new HsqldbSequence(), ShellSequenceTarget.SequenceField.INCREMENT));
+            });
+        }
+
+        if ("derby".equals(d.id())) {
+            ScenarioAssert.check(d, matrix, "sequence-cache-unsupported", "Derby 不支持序列缓存，缓存字段应禁用", () -> {
+                ShellSequenceTarget target = (ShellSequenceTarget) this.ui.scopeItem;
+                assertFalse("Derby 序列缓存字段应禁用",
+                        target.supportsSequenceField(new DerbySequence(), ShellSequenceTarget.SequenceField.CACHE));
+                assertTrue("Derby 序列步长字段应保留",
+                        target.supportsSequenceField(new DerbySequence(), ShellSequenceTarget.SequenceField.INCREMENT));
             });
         }
 
@@ -160,12 +173,16 @@ public class SequenceLifecycleMatrixTest {
         });
     }
 
-    private String nextValueSql(DbDriver d, String name) {
+    private Object nextValue(DbDriver d, String name) {
+        if ("derby".equals(d.id())) {
+            return scalar(d, "SELECT NEXT VALUE FOR \"" + this.schema(d) + "\".\"" + name
+                    + "\" AS \"V\" FROM SYSIBM.SYSDUMMY1");
+        }
         if ("hsqldb".equals(d.id())) {
             // HSQLDB 的 SELECT NEXT VALUE FOR 必须带 FROM 子句
-            return "SELECT NEXT VALUE FOR \"" + name + "\" AS \"V\" FROM (VALUES(0))";
+            return scalar(d, "SELECT NEXT VALUE FOR \"" + name + "\" AS \"V\" FROM (VALUES(0))");
         }
-        return "SELECT NEXT VALUE FOR \"" + name + "\" AS \"V\"";
+        return scalar(d, "SELECT NEXT VALUE FOR \"" + name + "\" AS \"V\"");
     }
 
     private void createFromDesignUnchecked(String name, String increment) {
@@ -185,42 +202,72 @@ public class SequenceLifecycleMatrixTest {
     }
 
     /**
-     * H2 使用专用序列设计页（ShellH2SequenceDesignTabController），其保存入口就是
-     * DBSequenceCreateParam / DBSequenceAlertParam + client 方法；这里按同一入口驱动。
+     * H2/Derby 使用公共序列设计页，保存入口是 DBSequenceCreateParam / DBSequenceAlertParam
+     * + client 方法；这里按同一入口驱动。
      */
     private void editFromDesign(String existingName, String targetName, String increment) {
+        String schema = this.schema(this.driver);
         DBSequence original = existingName == null ? null : this.sequence(this.driver, existingName);
         DBSequence sequence;
-        if ("hsqldb".equals(this.driver.id())) {
+        if ("derby".equals(this.driver.id())) {
+            DerbySequence derbySequence = new DerbySequence(targetName);
+            derbySequence.setSchema(schema);
+            sequence = derbySequence;
+        } else if ("hsqldb".equals(this.driver.id())) {
             sequence = new HsqldbSequence(targetName);
         } else {
             sequence = new H2Sequence(targetName);
         }
         sequence.setMinVal(BigInteger.ONE);
         sequence.setIncrementBy(new BigInteger(increment));
-        if (existingName == null) {
-            DBSequenceCreateParam<DBSequence> param =
-                    new DBSequenceCreateParam<>(null, "PUBLIC");
-            param.setSequence(sequence);
-            if ("hsqldb".equals(this.driver.id())) {
-                ((ShellHsqldbClient) this.driver.client()).createSequence(param);
+        if ("derby".equals(this.driver.id())) {
+            ShellDerbyClient client = (ShellDerbyClient) this.driver.client();
+            if (existingName == null) {
+                DBSequenceCreateParam<DBSequence> param = new DBSequenceCreateParam<>(null, schema);
+                param.setSequence(sequence);
+                client.createSequence(param);
             } else {
-                ((ShellH2Client) this.driver.client()).createSequence(param);
+                DBSequenceAlertParam<DBSequence> param = new DBSequenceAlertParam<>(null, schema);
+                param.setSequence(sequence);
+                param.setOriginalSequence(original);
+                client.alertSequence(param);
+            }
+        } else if ("hsqldb".equals(this.driver.id())) {
+            ShellHsqldbClient client = (ShellHsqldbClient) this.driver.client();
+            if (existingName == null) {
+                DBSequenceCreateParam<DBSequence> param = new DBSequenceCreateParam<>(null, "PUBLIC");
+                param.setSequence(sequence);
+                client.createSequence(param);
+            } else {
+                DBSequenceAlertParam<DBSequence> param = new DBSequenceAlertParam<>(null, "PUBLIC");
+                param.setSequence(sequence);
+                param.setOriginalSequence(original);
+                client.alertSequence(param);
             }
         } else {
-            DBSequenceAlertParam<DBSequence> param =
-                    new DBSequenceAlertParam<>(null, "PUBLIC");
-            param.setSequence(sequence);
-            param.setOriginalSequence(original);
-            if ("hsqldb".equals(this.driver.id())) {
-                ((ShellHsqldbClient) this.driver.client()).alertSequence(param);
+            ShellH2Client client = (ShellH2Client) this.driver.client();
+            if (existingName == null) {
+                DBSequenceCreateParam<DBSequence> param = new DBSequenceCreateParam<>(null, "PUBLIC");
+                param.setSequence(sequence);
+                client.createSequence(param);
             } else {
-                ((ShellH2Client) this.driver.client()).alertSequence(param);
+                DBSequenceAlertParam<DBSequence> param = new DBSequenceAlertParam<>(null, "PUBLIC");
+                param.setSequence(sequence);
+                param.setOriginalSequence(original);
+                client.alertSequence(param);
             }
         }
     }
 
+    private String schema(DbDriver d) {
+        return "derby".equals(d.id()) ? d.schema() : "PUBLIC";
+    }
+
     private DBSequence sequence(DbDriver d, String name) {
+        if ("derby".equals(d.id())) {
+            ShellDerbyClient client = (ShellDerbyClient) d.client();
+            return client.selectSequence(new DBSequenceSelectParam(null, d.schema(), name));
+        }
         DBSequenceSelectParam param = new DBSequenceSelectParam(null, "PUBLIC", name);
         if ("hsqldb".equals(d.id())) {
             return ((ShellHsqldbClient) d.client()).selectSequence(param);
@@ -238,7 +285,11 @@ public class SequenceLifecycleMatrixTest {
         }
         for (String name : List.of(SEQUENCE, RENAMED, CLONE, CREATED)) {
             try {
-                d.execute("DROP SEQUENCE \"" + name + "\"");
+                if ("derby".equals(d.id())) {
+                    d.execute("DROP SEQUENCE \"" + d.schema() + "\".\"" + name + "\" RESTRICT");
+                } else {
+                    d.execute("DROP SEQUENCE \"" + name + "\"");
+                }
             } catch (Exception ignored) {
                 // 序列不存在时忽略
             }
@@ -270,9 +321,10 @@ public class SequenceLifecycleMatrixTest {
         }
 
         private void uiClone(DbDriver d, String source, String target) {
-            // H2 cloneSequence 内部有 FXUtil.runWait，不能在 FX 线程调用
+            // cloneSequence 内部有 FXUtil.runWait，不能在 FX 线程调用
+            String schema = "derby".equals(d.id()) ? d.schema() : "PUBLIC";
             d.client().cloneSequence(new DBCloneParam(
-                    null, "PUBLIC", source, target, false));
+                    null, schema, source, target, false));
         }
 
         private void uiRename(String oldName, String newName) {

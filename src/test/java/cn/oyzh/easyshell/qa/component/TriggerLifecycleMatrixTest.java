@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
@@ -67,7 +68,7 @@ public class TriggerLifecycleMatrixTest {
     @Test
     public void triggerLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver(), new DerbyDriver())) {
             this.driver = d;
             d.open();
             this.cleanup();
@@ -277,6 +278,10 @@ public class TriggerLifecycleMatrixTest {
             return "CREATE TRIGGER \"" + name + "\" AFTER INSERT ON \"" + base
                     + "\" FOR EACH STATEMENT BEGIN ATOMIC INSERT INTO \"" + AUDIT
                     + "\" (\"V\") VALUES ('" + value + "'); END";
+        }
+        if ("derby".equals(d.id())) {
+            return "CREATE TRIGGER \"" + name + "\" AFTER INSERT ON \"" + base
+                    + "\" FOR EACH ROW INSERT INTO \"" + AUDIT + "\" (\"V\") VALUES ('" + value + "')";
         }
         // H2 2.x 的 SQL 触发器需包装成 Java Trigger 源码，设计页生成器正是这么做的
         H2Trigger trigger = new H2Trigger(name);

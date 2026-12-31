@@ -39,6 +39,7 @@ import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.jdbc.ShellJdbcClient;
 import cn.oyzh.easyshell.jdbc.object.JdbcDatabase;
@@ -95,6 +96,7 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryUtil;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryUtil;
 import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryUtil;
@@ -373,6 +375,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             }
             case "h2" -> ShellH2QueryUtil.updateIndex((ShellH2Client) client);
             case "hsqldb" -> ShellHsqldbQueryUtil.updateIndex((ShellHsqldbClient) client);
+            case "derby" -> ShellDerbyQueryUtil.updateIndex((ShellDerbyClient) client);
             case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
             case "access" -> ShellAccessQueryUtil.updateIndex((ShellAccessClient) client);
             case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
@@ -483,6 +486,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellHsqldbQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellHsqldbQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellHsqldbQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "derby" -> combine(
+                    names(ShellDerbyQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellDerbyQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellDerbyQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "sqlite" -> combine(
                     names(ShellSqliteQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellSqliteQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),

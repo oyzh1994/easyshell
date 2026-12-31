@@ -12,6 +12,8 @@ import cn.oyzh.easyshell.greatsql.generator.function.GreatsqlFunctionCreateSqlGe
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.function.DerbyFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.function.DerbyFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.function.HsqldbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.function.HsqldbFunctionCreateSqlGenerator;
@@ -121,6 +123,8 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
                         RETURN NULL;
                     END
                     """;
+            // Derby 例程只能引用外部 Java 方法，没有内联定义模板
+            case DERBY -> "";
             default -> "";
         };
     }
@@ -348,6 +352,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case IRIS -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, IrisFunctionCreateSqlGenerator.class);
             case H2 -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, H2FunctionCreateSqlGenerator.class);
             case HSQLDB -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, HsqldbFunctionCreateSqlGenerator.class);
+            case DERBY -> DBFunctionCreateSqlGenerator.generateSqlSingle(param, DerbyFunctionCreateSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
         };
@@ -378,6 +383,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case IRIS -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, IrisFunctionAlertSqlGenerator.class);
             case H2 -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, H2FunctionAlertSqlGenerator.class);
             case HSQLDB -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, HsqldbFunctionAlertSqlGenerator.class);
+            case DERBY -> DBFunctionAlertSqlGenerator.generateSqlSingle(param, DerbyFunctionAlertSqlGenerator.class);
             default ->
                     throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
         };

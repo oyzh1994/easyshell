@@ -239,6 +239,7 @@ public class ShellDBIndexDesignTabController extends RichTabController {
                             || this.getDialect() == DBDialect.CLICKHOUSE
                             || this.getDialect() == DBDialect.CRATEDB
                             || this.getDialect() == DBDialect.TDENGINE
+                            || this.getDialect() == DBDialect.DERBY
             )) {
                 // DuckDB 没有 ALTER INDEX RENAME，设计页修改索引名按重命名处理：
                 // 重建新索引并删除旧索引，否则会残留旧索引且编辑器仍回显旧定义

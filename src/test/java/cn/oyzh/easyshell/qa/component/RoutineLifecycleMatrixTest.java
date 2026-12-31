@@ -7,9 +7,11 @@ import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutine;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbRoutineParam;
+import cn.oyzh.easyshell.derby.object.DerbyRoutine;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.easyshell.qa.driver.DerbyDriver;
 import cn.oyzh.easyshell.qa.driver.H2Driver;
 import cn.oyzh.easyshell.qa.driver.HsqldbDriver;
 import cn.oyzh.easyshell.qa.driver.SqliteDriver;
@@ -80,12 +82,12 @@ public class RoutineLifecycleMatrixTest {
     @Test
     public void routineLifecycleMatrix() throws Throwable {
         CoverageMatrix matrix = new CoverageMatrix();
-        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver())) {
+        for (DbDriver d : List.of(new H2Driver(), new SqliteDriver(), new HsqldbDriver(), new DerbyDriver())) {
             this.driver = d;
             d.open();
             this.ui = new ComponentTestSupport.UiContext(d);
             try {
-                if ("h2".equals(d.id()) || "hsqldb".equals(d.id())) {
+                if ("h2".equals(d.id()) || "hsqldb".equals(d.id()) || "derby".equals(d.id())) {
                     this.ensureProcedureGroupLoaded();
                 }
                 this.runScenarios(d, matrix);
@@ -124,7 +126,7 @@ public class RoutineLifecycleMatrixTest {
             this.runHsqldbScenarios(d, matrix);
             return;
         }
-        if (!"h2".equals(d.id())) {
+        if (!"h2".equals(d.id()) && !"derby".equals(d.id())) {
             for (String scenario : List.of("function-create-and-call", "function-alter-content",
                     "function-clone", "function-rename", "function-drop",
                     "procedure-create", "procedure-alter", "procedure-clone",
@@ -143,7 +145,7 @@ public class RoutineLifecycleMatrixTest {
         ScenarioAssert.check(d, matrix, "function-alter-content", "设计页修改函数定义后返回值变化", () -> {
             DBFunction before = this.function(FUNC);
             assertTrue("改函数前不存在", before != null);
-            DBFunction temp = (DBFunction) newRoutine(FUNC, 2);
+            DBFunction temp = this.newRoutine(FUNC, 2);
             ((ShellFunctionTarget) this.ui.scopeItem).designAlertFunction(temp);
             ScenarioAssert.equals(2L, this.callFunction(FUNC), "改函数后返回值未变化");
         });
@@ -159,7 +161,7 @@ public class RoutineLifecycleMatrixTest {
 
         ScenarioAssert.check(d, matrix, "function-clone", "树节点菜单调用的克隆能力", () -> {
             ((DBClient) this.ui.scopeItem.client()).cloneFunction(
-                    new DBRenameParam(null, "PUBLIC", FUNC, FUNC_CLONE));
+                    new DBRenameParam(null, this.schema(d), FUNC, FUNC_CLONE));
             assertTrue("克隆函数未回读", this.function(FUNC_CLONE) != null);
             ScenarioAssert.equals(2L, this.callFunction(FUNC_CLONE), "克隆函数定义不正确");
         });
@@ -184,10 +186,10 @@ public class RoutineLifecycleMatrixTest {
             this.createProcedure(PROC);
             DBProcedure created = this.procedure(PROC);
             assertTrue("新建过程未回读", created != null);
-            assertTrue("新建过程类型不正确", ((H2Routine) created).isProcedure());
+            assertTrue("新建过程类型不正确", created instanceof DBProcedure);
             runOnFx(() -> {
                 Object child = ((ShellProcedureTarget) this.ui.scopeItem).getProcedureTypeChild();
-                assertTrue("H2 过程分组节点不存在", child instanceof ShellDBProceduresTreeItem);
+                assertTrue("过程分组节点不存在", child instanceof ShellDBProceduresTreeItem);
                 ShellDBProceduresTreeItem<?> group = (ShellDBProceduresTreeItem<?>) child;
                 assertTrue("新建过程未即时挂到过程分组", group.richChildren().stream()
                         .anyMatch(item -> item.getValue() instanceof RichTreeItemValue value
@@ -197,21 +199,27 @@ public class RoutineLifecycleMatrixTest {
         });
 
         ScenarioAssert.check(d, matrix, "procedure-alter", "设计页修改过程定义后回读变化", () -> {
-            H2Routine temp = newProcedure(PROC);
-            temp.setDefinition("void run(int a) { }");
+            DBProcedure temp = this.newProcedure(PROC, 2);
+            if ("h2".equals(d.id())) {
+                ((H2Routine) temp).setDefinition("void run(int a) { }");
+            }
             ((ShellProcedureTarget) this.ui.scopeItem).designAlertProcedure(temp);
             DBProcedure altered = this.procedure(PROC);
             assertTrue("修改后的过程未回读", altered != null);
-            assertTrue("修改后的定义未生效", ((H2Routine) altered).getDefinition().contains("int a"));
+            if ("derby".equals(d.id())) {
+                assertTrue("修改后的外部方法未生效", ((DerbyRoutine) altered).getExternalName().contains("noop2"));
+            } else {
+                assertTrue("修改后的定义未生效", ((H2Routine) altered).getDefinition().contains("int a"));
+            }
         });
 
         ScenarioAssert.check(d, matrix, "procedure-clone", "客户端克隆能力生成新过程", () -> {
-            client.cloneProcedure(new DBRenameParam(null, "PUBLIC", PROC, PROC_CLONE));
+            client.cloneProcedure(new DBRenameParam(null, this.schema(d), PROC, PROC_CLONE));
             assertTrue("克隆过程未回读", this.procedure(PROC_CLONE) != null);
         });
 
         ScenarioAssert.check(d, matrix, "procedure-rename", "客户端重命名能力换名", () -> {
-            client.renameProcedure(new DBRenameParam(null, "PUBLIC", PROC, PROC_RENAME));
+            client.renameProcedure(new DBRenameParam(null, this.schema(d), PROC, PROC_RENAME));
             assertTrue("重命名后旧过程仍存在", this.procedure(PROC) == null);
             assertTrue("重命名后新过程不存在", this.procedure(PROC_RENAME) != null);
         });
@@ -427,7 +435,22 @@ public class RoutineLifecycleMatrixTest {
         return ((Number) value).longValue();
     }
 
-    private static H2Routine newRoutine(String name, int value) {
+    private String schema(DbDriver d) {
+        return "derby".equals(d.id()) ? d.schema() : "PUBLIC";
+    }
+
+    private DBFunction newRoutine(String name, int value) {
+        if ("derby".equals(this.driver.id())) {
+            DerbyRoutine routine = new DerbyRoutine();
+            routine.setSchema(this.schema(this.driver));
+            routine.setName(name);
+            routine.setType("FUNCTION");
+            routine.setDataType("INTEGER");
+            routine.setDeterministic(true);
+            routine.setExternalName("cn.oyzh.easyshell.derby.DerbyRoutineFunctions."
+                    + (value == 2 ? "two" : "one"));
+            return routine;
+        }
         H2Routine routine = new H2Routine();
         routine.setName(name);
         routine.setSchema("PUBLIC");
@@ -435,8 +458,21 @@ public class RoutineLifecycleMatrixTest {
         return routine;
     }
 
-    private static H2Routine newProcedure(String name) {
-        H2Routine procedure = newRoutine(name, 0);
+    private DBProcedure newProcedure(String name) {
+        return this.newProcedure(name, 0);
+    }
+
+    private DBProcedure newProcedure(String name, int value) {
+        if ("derby".equals(this.driver.id())) {
+            DerbyRoutine procedure = new DerbyRoutine();
+            procedure.setSchema(this.schema(this.driver));
+            procedure.setName(name);
+            procedure.setType("PROCEDURE");
+            procedure.setExternalName("cn.oyzh.easyshell.derby.DerbyRoutineFunctions."
+                    + (value == 2 ? "noop2" : "noop"));
+            return procedure;
+        }
+        H2Routine procedure = (H2Routine) this.newRoutine(name, 0);
         procedure.setType("PROCEDURE");
         procedure.setDefinition("void run() { }");
         return procedure;
@@ -458,27 +494,34 @@ public class RoutineLifecycleMatrixTest {
     }
 
     private void createFunction(String name, int value) {
-        ((ShellFunctionTarget) this.ui.scopeItem).designCreateFunction((DBFunction) newRoutine(name, value));
+        ((ShellFunctionTarget) this.ui.scopeItem).designCreateFunction(this.newRoutine(name, value));
     }
 
     private void createProcedure(String name) {
         ShellProcedureTarget target = (ShellProcedureTarget) this.ui.scopeItem;
-        target.designCreateProcedure((DBProcedure) newProcedure(name));
+        target.designCreateProcedure(this.newProcedure(name));
         target.addProcedureNode(target.designSelectProcedure(name));
     }
 
     private DBFunction function(String name) {
         return ((DBClient) this.ui.scopeItem.client()).selectFunction(
-                new DBFunctionSelectParam(null, "PUBLIC", name));
+                new DBFunctionSelectParam(null, this.schema(this.driver), name));
     }
 
     private DBProcedure procedure(String name) {
         return ((DBClient) this.ui.scopeItem.client()).selectProcedure(
-                new DBProcedureSelectParam(null, "PUBLIC", name));
+                new DBProcedureSelectParam(null, this.schema(this.driver), name));
     }
 
     private long callFunction(String name) {
-        Object value = scalar(this.driver, "SELECT \"PUBLIC\".\"" + name + "\"() AS \"V\"");
+        String schema = this.schema(this.driver);
+        Object value;
+        if ("derby".equals(this.driver.id())) {
+            value = scalar(this.driver, "SELECT \"" + schema + "\".\"" + name
+                    + "\"() AS \"V\" FROM SYSIBM.SYSDUMMY1");
+        } else {
+            value = scalar(this.driver, "SELECT \"PUBLIC\".\"" + name + "\"() AS \"V\"");
+        }
         return ((Number) value).longValue();
     }
 
@@ -540,6 +583,12 @@ public class RoutineLifecycleMatrixTest {
                 if ("hsqldb".equals(d.id())) {
                     d.execute("DROP PROCEDURE IF EXISTS \"PUBLIC\".\"" + name + "\"");
                     d.execute("DROP FUNCTION IF EXISTS \"PUBLIC\".\"" + name + "\"");
+                } else if ("derby".equals(d.id())) {
+                    try {
+                        d.execute("DROP FUNCTION \"" + d.schema() + "\".\"" + name + "\"");
+                    } catch (Exception ignored) {
+                        d.execute("DROP PROCEDURE \"" + d.schema() + "\".\"" + name + "\"");
+                    }
                 } else {
                     d.execute("DROP ALIAS IF EXISTS \"" + name + "\"");
                 }

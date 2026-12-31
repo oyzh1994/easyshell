@@ -91,9 +91,11 @@ import cn.oyzh.easyshell.controller.connect.access.ShellUpdateAccessConnectContr
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
+import cn.oyzh.easyshell.controller.connect.derby.ShellAddDerbyConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellUpdateH2ConnectController;
 import cn.oyzh.easyshell.controller.connect.hsqldb.ShellAddHsqldbConnectController;
 import cn.oyzh.easyshell.controller.connect.hsqldb.ShellUpdateHsqldbConnectController;
+import cn.oyzh.easyshell.controller.connect.derby.ShellUpdateDerbyConnectController;
 import cn.oyzh.easyshell.controller.connect.telnet.ShellAddTelnetConnectController;
 import cn.oyzh.easyshell.controller.connect.telnet.ShellUpdateTelnetConnectController;
 import cn.oyzh.easyshell.controller.connect.vnc.ShellAddVNCConnectController;
@@ -775,6 +777,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             JulLog.warn("open HSQLDB connect dialog failed", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增Apache Derby连接
+     *
+     * @param group 分组
+     */
+    public static void addDerbyConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddDerbyConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.warn("open Derby connect dialog failed", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -1598,6 +1616,22 @@ public class ShellViewFactory {
             adapter.display();
         } catch (Exception ex) {
             JulLog.warn("open HSQLDB connect edit dialog failed", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改Apache Derby连接
+     *
+     * @param connect 连接
+     */
+    public static void updateDerbyConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateDerbyConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.warn("open Derby connect edit dialog failed", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }

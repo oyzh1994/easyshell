@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.hsqldb.object.HsqldbColumn;
+import cn.oyzh.easyshell.derby.object.DerbyColumn;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -79,6 +80,8 @@ public class ShellDBNodeUtil {
         if (column instanceof H2Column c) {
             unique = c.isUnique();
         } else if (column instanceof HsqldbColumn c) {
+            unique = c.isUnique();
+        } else if (column instanceof DerbyColumn c) {
             unique = c.isUnique();
         } else if (column instanceof SQLiteColumn c) {
             unique = c.isUnique();
