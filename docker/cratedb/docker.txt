@@ -1,0 +1,73 @@
+# CrateDB Docker 环境
+
+以下命令在 `docker/cratedb` 目录执行。
+
+## 1. 拉取镜像
+
+```bash
+docker pull crate:latest
+```
+
+说明：
+
+- 镜像来自 CrateDB 官方 `crate`（实测 6.5.4，约 700MB）。
+- CrateDB 对外提供 PostgreSQL 线协议（默认 5432，JDBC 驱动 `io.crate:crate-jdbc-standalone`）与 HTTP SQL 接口（默认 4200）。
+- 连接成功后 `SELECT version()` 返回 `6.5.4`，`SELECT current_schema` 默认为 `doc`。
+- CrateDB 不支持事务回滚、`TRUNCATE TABLE`、`CREATE INDEX`、`ALTER COLUMN TYPE`、`UNIQUE`/外键约束；
+  索引在建表语句中内联声明，`INDEX` 源列必须为文本类型；修改表结构后会触发新建表和重建数据。
+
+## 2. 启动
+
+```bash
+docker compose -f docker-compose.yml up -d
+```
+
+说明：
+
+- 不挂载本地文件，数据持久化到命名卷 `easyshell-cratedb-data`。
+- 端口 5432（PostgreSQL 协议）映射到宿主机 15436，HTTP 端口 4200 映射到 14200。
+- 单节点容器默认关闭鉴权，任意用户名均可连接，默认用户 `crate`（空密码）；容器内 `CRATE_HEAP_SIZE=512m` 控制内存。
+
+## 3. 初始化测试对象
+
+容器启动后等待 5432 端口可连接（约 10~20 秒），然后执行：
+
+```bash
+docker exec -i easyshell-cratedb crash --hosts localhost:4200 -U crate --format raw < init.sql
+```
+
+- 脚本可重复执行：按依赖顺序先删除视图、表、再重建对象并写入样例数据。
+- `crash` 会逐条执行 `init.sql` 中的 SQL 语句；`--format raw` 仅输出结果不打印表格。
+
+## 4. 连接
+
+```text
+主机：127.0.0.1
+端口：15436
+用户：crate
+密码：（空）
+数据库：crate
+模式：doc
+驱动：io.crate:crate-jdbc-standalone:2.9.0（io.crate.client.jdbc.CrateDriver）
+JDBC URL：jdbc:crate://127.0.0.1:15436/
+```
+
+## 5. 验证
+
+```bash
+docker exec easyshell-cratedb crash --hosts localhost:4200 -U crate \
+  -c "SELECT count(*) FROM demo.object_test"
+```
+
+或经宿主机 HTTP 接口验证：
+
+```bash
+curl -s -X POST http://127.0.0.1:14200/_sql -H "Content-Type: application/json" \
+  -d '{"stmt":"SELECT count(*) FROM demo.object_test"}'
+```
+
+## 6. 清理
+
+```bash
+docker compose -f docker-compose.yml down -v
+```

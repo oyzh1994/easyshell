@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.db.view;
 
+import cn.oyzh.easyshell.query.cratedb.ShellCrateDBQueryEditor;
+import cn.oyzh.easyshell.cratedb.generator.view.CrateDBViewCreateSqlGenerator;
+import cn.oyzh.easyshell.cratedb.generator.view.CrateDBViewAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.view.AccessViewAlertSqlGenerator;
 import cn.oyzh.easyshell.access.generator.view.AccessViewCreateSqlGenerator;
 import cn.oyzh.easyshell.clickhouse.generator.view.ClickhouseViewAlertSqlGenerator;
@@ -217,6 +220,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case ACCESS -> new ShellAccessQueryEditor();
             case DUCKDB -> new ShellDuckdbQueryEditor();
             case CLICKHOUSE -> new ShellClickhouseQueryEditor();
+            case CRATEDB -> new ShellCrateDBQueryEditor();
             default -> null;
         };
     }
@@ -252,7 +256,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS -> false;
+            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB -> false;
             default -> true;
         };
     }
@@ -313,6 +317,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case ACCESS -> DBViewCreateSqlGenerator.generateSqlSingle(param, AccessViewCreateSqlGenerator.class);
             case DUCKDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, DuckdbViewCreateSqlGenerator.class);
             case CLICKHOUSE -> DBViewCreateSqlGenerator.generateSqlSingle(param, ClickhouseViewCreateSqlGenerator.class);
+            case CRATEDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, CrateDBViewCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
     }
@@ -349,6 +354,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case ACCESS -> DBViewAlertSqlGenerator.generateSqlSingle(param, AccessViewAlertSqlGenerator.class);
             case DUCKDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, DuckdbViewAlertSqlGenerator.class);
             case CLICKHOUSE -> DBViewAlertSqlGenerator.generateSqlSingle(param, ClickhouseViewAlertSqlGenerator.class);
+            case CRATEDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, CrateDBViewAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };
     }

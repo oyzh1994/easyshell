@@ -316,6 +316,7 @@ public class ShellIndexHelper {
         return switch (dialect) {
             case ORACLE -> !"BITMAP".equals(m);
             case IRIS -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
+            case CRATEDB -> false;
             case DAMENG -> !StringUtil.equalsAnyIgnoreCase(m, "BITMAP", "CLUSTER");
             case POSTGRESQL -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
             case OPENGAUSS -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");

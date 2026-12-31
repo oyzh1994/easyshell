@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.terminal;
 
+import cn.oyzh.easyshell.query.cratedb.ShellCrateDBQueryUtil;
+import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.iris.object.IrisSchema;
 import cn.oyzh.easyshell.iris.object.IrisTable;
@@ -205,7 +207,7 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
      */
     private String scope(DBTerminalPane terminal) {
         return switch (terminal.terminalName()) {
-case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse" -> terminal.getDbName();
+case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "clickhouse", "cratedb" -> terminal.getDbName();
             case "dameng", "db2", "oracle", "firebird" -> terminal.getSchema();
             case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
             case "opengauss" -> OpenGaussDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
@@ -370,6 +372,7 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
             case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
             case "access" -> ShellAccessQueryUtil.updateIndex((ShellAccessClient) client);
             case "duckdb" -> ShellDuckdbQueryUtil.updateIndex((ShellDuckdbClient) client);
+            case "cratedb" -> ShellCrateDBQueryUtil.updateIndex((ShellCrateDBClient) client);
             case "clickhouse" -> {
                 ShellClickhouseClient c = (ShellClickhouseClient) client;
                 if (StringUtil.isBlank(scope)) {
@@ -483,6 +486,10 @@ case "mysql", "mariadb", "tidb", "dolt", "greatsql", "oceanbase", "polardbx", "c
                     names(ShellClickhouseQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
                     names(ShellClickhouseQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
                     names(ShellClickhouseQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "cratedb" -> combine(
+                    names(ShellCrateDBQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellCrateDBQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellCrateDBQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
             case "jdbc" -> {
                 // 通用 JDBC 客户端不维护补全索引，直接从 JDBC 元数据取终端当前作用域的库/模式/表/视图
                 if (terminal.getClient() instanceof ShellJdbcClient jdbc) {

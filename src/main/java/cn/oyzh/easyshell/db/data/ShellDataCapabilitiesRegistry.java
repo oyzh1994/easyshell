@@ -190,6 +190,8 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, DUCKDB_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.CLICKHOUSE, new ShellDataCapabilities(DBDialect.CLICKHOUSE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, CLICKHOUSE_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.CRATEDB, new ShellDataCapabilities(DBDialect.CRATEDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, CLICKHOUSE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,
                 "base.collectionName", MONGO_EXPORT_FORMATS, MONGO_IMPORT_FORMATS, MONGO_OBJECTS, "js", "js", true));
         map.put(DBDialect.JDBC, new ShellDataCapabilities(DBDialect.JDBC,

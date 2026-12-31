@@ -722,6 +722,33 @@
 			"artifacts": []
 		},
 		{
+			"id": "cratedb-jdbc",
+			"name": "CrateDB (JDBC)",
+			"type": "CRATEDB",
+			"protocols": [
+				"jdbc"
+			],
+			"tags": [
+				"standard"
+			],
+			"aliases": [
+				"cratedb",
+				"crate"
+			],
+			"maven": "io.crate:crate-jdbc-standalone:2.9.0",
+			"latestVersion": "2.9.0",
+			"jarFile": "crate-jdbc-standalone-2.9.0.jar",
+			"driverClass": "io.crate.client.jdbc.CrateDriver",
+			"urlPatterns": [
+				"jdbc:crate://{host}:{port}"
+			],
+			"defaultPort": 5432,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"dependencyMode": "declared",
+			"artifacts": []
+		},
+		{
 			"id": "hsqldb-jdbc",
 			"name": "HSQLDB (JDBC)",
 			"type": "HSQLDB",

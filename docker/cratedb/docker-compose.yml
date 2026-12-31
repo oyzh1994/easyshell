@@ -1,0 +1,20 @@
+name: easyshell-cratedb
+
+services:
+  cratedb:
+    # CrateDB 单节点测试实例：5432 为 PostgreSQL 协议端口（JDBC），4200 为 HTTP SQL 端口
+    image: crate:latest
+    container_name: easyshell-cratedb
+    hostname: cratedb
+    environment:
+      CRATE_HEAP_SIZE: 512m
+    ports:
+      - "15436:5432"
+      - "14200:4200"
+    volumes:
+      - easyshell-cratedb-data:/data
+    restart: unless-stopped
+
+volumes:
+  easyshell-cratedb-data:
+    name: easyshell-cratedb-data

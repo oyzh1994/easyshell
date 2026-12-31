@@ -81,6 +81,8 @@ import cn.oyzh.easyshell.controller.connect.duckdb.ShellAddDuckdbConnectControll
 import cn.oyzh.easyshell.controller.connect.duckdb.ShellUpdateDuckdbConnectController;
 import cn.oyzh.easyshell.controller.connect.clickhouse.ShellAddClickhouseConnectController;
 import cn.oyzh.easyshell.controller.connect.clickhouse.ShellUpdateClickhouseConnectController;
+import cn.oyzh.easyshell.controller.connect.cratedb.ShellAddCrateDBConnectController;
+import cn.oyzh.easyshell.controller.connect.cratedb.ShellUpdateCrateDBConnectController;
 import cn.oyzh.easyshell.controller.connect.access.ShellUpdateAccessConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
@@ -670,6 +672,22 @@ public class ShellViewFactory {
     public static void addClickhouseConnect(ShellGroup group) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellAddClickhouseConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 新增CrateDB连接
+     *
+     * @param group 分组
+     */
+    public static void addCrateDBConnect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddCrateDBConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("group", group);
             adapter.display();
         } catch (Exception ex) {
@@ -1446,6 +1464,22 @@ public class ShellViewFactory {
     public static void updateClickhouseConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateClickhouseConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.error("Exception caught", ex);
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改CrateDB连接
+     *
+     * @param connect 连接
+     */
+    public static void updateCrateDBConnect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateCrateDBConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {
