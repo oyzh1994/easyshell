@@ -87,9 +87,11 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -1209,11 +1211,15 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
             bucketName += "-" + this.getAppId();
             bucket.setName(bucketName);
         }
-        final String targetBucketName = bucketName;
-        this.withBucketClient(bucketName, client -> {
-            client.makeBucket(MakeBucketArgs.builder().bucket(targetBucketName).region(this.regionId()).objectLock(bucket.isObjectLock()).build());
-            return null;
-        });
+        if ((this.connect.isStandardS3Type() || this.connect.isMinioS3Type()) && "us-east-1".equalsIgnoreCase(this.regionId())) {
+            this.createUseEast1Bucket(bucketName, bucket);
+        } else {
+            final String targetBucketName = bucketName;
+            this.withBucketClient(bucketName, client -> {
+                client.makeBucket(MakeBucketArgs.builder().bucket(targetBucketName).region(this.regionId()).objectLock(bucket.isObjectLock()).build());
+                return null;
+            });
+        }
         if (bucket.isVersioning()) {
             this.setBucketVersioning(bucketName, true);
         }
@@ -1223,6 +1229,62 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
                 this.setBucketRetentionByDays(bucketName, bucket.getRetentionValidity(), mode);
             } else {
                 this.setBucketRetentionByYears(bucketName, bucket.getRetentionValidity(), mode);
+            }
+        }
+    }
+
+    /**
+     * 在 us-east-1 创建桶。MinIO SDK 9.x 在该区域仍会发送 LocationConstraint，
+     * 而标准 S3 要求 us-east-1 省略该约束（否则返回 InvalidLocationConstraint），
+     * 因此这里直接发送不带请求体的 PUT 请求。
+     *
+     * @param bucketName 桶名称
+     * @param bucket     桶对象
+     * @throws Exception 异常
+     */
+    private void createUseEast1Bucket(String bucketName, ShellS3Bucket bucket) throws Exception {
+        String region = this.regionId();
+        HttpUrl endpoint = HttpUrl.get(this.endpoint());
+        HttpUrl url = endpoint.newBuilder().encodedPath("/" + bucketName).build();
+        String host = url.host() + (url.port() != HttpUrl.defaultPort(url.scheme()) ? ":" + url.port() : "");
+        ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
+        String amzDate = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'", Locale.US).format(now);
+        String dateStamp = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.US).format(now);
+        String payloadHash = this.sha256Hex(new byte[0]);
+        Map<String, String> headers = new TreeMap<>();
+        headers.put("host", host);
+        headers.put("x-amz-content-sha256", payloadHash);
+        headers.put("x-amz-date", amzDate);
+        if (bucket.isObjectLock()) {
+            headers.put("x-amz-bucket-object-lock-enabled", "true");
+        }
+        StringBuilder canonicalHeaders = new StringBuilder();
+        StringBuilder signedHeaders = new StringBuilder();
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            canonicalHeaders.append(entry.getKey()).append(":").append(entry.getValue().trim()).append("\n");
+            if (signedHeaders.length() > 0) {
+                signedHeaders.append(";");
+            }
+            signedHeaders.append(entry.getKey());
+        }
+        String canonicalRequest = "PUT\n/" + bucketName + "\n\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + payloadHash;
+        String credentialScope = dateStamp + "/" + region + "/s3/aws4_request";
+        String stringToSign = "AWS4-HMAC-SHA256\n" + amzDate + "\n" + credentialScope + "\n" + this.sha256Hex(canonicalRequest.getBytes(StandardCharsets.UTF_8));
+        byte[] kDate = this.hmacSha256(("AWS4" + this.connect.getPassword()).getBytes(StandardCharsets.UTF_8), dateStamp.getBytes(StandardCharsets.UTF_8));
+        byte[] kRegion = this.hmacSha256(kDate, region.getBytes(StandardCharsets.UTF_8));
+        byte[] kService = this.hmacSha256(kRegion, "s3".getBytes(StandardCharsets.UTF_8));
+        byte[] kSigning = this.hmacSha256(kService, "aws4_request".getBytes(StandardCharsets.UTF_8));
+        String signature = this.toHex(this.hmacSha256(kSigning, stringToSign.getBytes(StandardCharsets.UTF_8)));
+        String authorization = "AWS4-HMAC-SHA256 Credential=" + this.connect.getUser() + "/" + credentialScope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
+        Request.Builder request = new Request.Builder().url(url).header("x-amz-date", amzDate).header("x-amz-content-sha256", payloadHash).header("Authorization", authorization);
+        if (bucket.isObjectLock()) {
+            request.header("x-amz-bucket-object-lock-enabled", "true");
+        }
+        request.put(RequestBody.create(new byte[0], null));
+        try (Response response = this.httpClient.newCall(request.build()).execute()) {
+            String responseText = response.body() == null ? "" : response.body().string();
+            if (!response.isSuccessful()) {
+                throw new IOException("S3 createBucket failed: HTTP " + response.code() + " " + responseText);
             }
         }
     }
@@ -1591,6 +1653,42 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
             host = bucketName + "." + host;
         }
         return endpoint.newBuilder().host(host).encodedQuery("objectWorm").build();
+    }
+
+    /**
+     * 计算SHA256十六进制字符串
+     *
+     * @param data 数据
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
+    private String sha256Hex(byte[] data) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        return this.toHex(digest.digest(data));
+    }
+
+    /**
+     * 转换为十六进制字符串
+     *
+     * @param data 数据
+     * @return 结果字符串
+     */
+    private String toHex(byte[] data) {
+        return HexFormat.of().formatHex(data);
+    }
+
+    /**
+     * 获取hmacSha256
+     *
+     * @param key  键
+     * @param data 数据
+     * @return 结果集合
+     * @throws Exception 异常
+     */
+    private byte[] hmacSha256(byte[] key, byte[] data) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(key, "HmacSHA256"));
+        return mac.doFinal(data);
     }
 
     /**

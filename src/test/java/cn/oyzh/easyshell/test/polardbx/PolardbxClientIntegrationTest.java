@@ -92,17 +92,26 @@ public class PolardbxClientIntegrationTest {
         if (client == null) {
             return;
         }
+        String[] cleanupSqls = {
+                "DROP TRIGGER IF EXISTS `polardbx_it_trigger`",
+                "DROP EVENT IF EXISTS `polardbx_it_event`",
+                "DROP PROCEDURE IF EXISTS `polardbx_it_procedure`",
+                "DROP VIEW IF EXISTS `polardbx_it_view`"
+        };
+        for (String sql : cleanupSqls) {
+            try {
+                client.executeSqlSimple(DB_NAME, null, sql);
+            } catch (Exception ignored) {
+                // Best effort cleanup keeps the integration test repeatable.
+            }
+        }
         try {
-            client.executeSqlSimple(DB_NAME, null, "DROP TRIGGER IF EXISTS `polardbx_it_trigger`");
-            client.executeSqlSimple(DB_NAME, null, "DROP EVENT IF EXISTS `polardbx_it_event`");
-            client.executeSqlSimple(DB_NAME, null, "DROP PROCEDURE IF EXISTS `polardbx_it_procedure`");
             if (client.isPolardbxServer()) {
                 // PolarDB-X 函数为实例级，存放在 mysql 库
                 client.dropFunction(client.function(DB_NAME, null, "polardbx_it_function"));
             } else {
                 client.executeSqlSimple(DB_NAME, null, "DROP FUNCTION IF EXISTS `polardbx_it_function`");
             }
-            client.executeSqlSimple(DB_NAME, null, "DROP VIEW IF EXISTS `polardbx_it_view`");
         } catch (Exception ignored) {
             // Best effort cleanup keeps the integration test repeatable.
         }
