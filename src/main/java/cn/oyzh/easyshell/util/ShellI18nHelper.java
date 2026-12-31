@@ -6472,6 +6472,24 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取国际化文本：shell.derby.dirNotDatabase
+     *
+     * @return 文本
+     */
+    public static String shellDerbyDirNotDatabase() {
+        return I18nResourceBundle.i18nString("shell.derby.dirNotDatabase");
+    }
+
+    /**
+     * 获取国际化文本：shell.derby.createDirNotEmpty
+     *
+     * @return 文本
+     */
+    public static String shellDerbyCreateDirNotEmpty() {
+        return I18nResourceBundle.i18nString("shell.derby.createDirNotEmpty");
+    }
+
+    /**
      * 获取国际化文本：shell.derby.selectFile
      *
      * @return 文本

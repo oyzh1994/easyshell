@@ -42,7 +42,7 @@ JDBC URL：jdbc:derby:memory:<库名>[;create=true]
 
 - 内存库随 JVM 退出即清空；同一 JVM 内使用相同库名可复用。
 - 文件模式数据库目录不存在时，需 `createIfMissing=true` 才自动创建，否则明确报错。
-
+- 目标目录已存在时：是 Derby 数据库目录（含 `service.properties`）则直接打开；为空目录且勾选 `createIfMissing` 时先移除空目录再创建；非空且非数据库目录会明确提示改用尚不存在的路径（Derby 的 `;create=true` 不支持已有目录）。
 ## 连接（网络服务）
 
 启动 Derby Network Server（示例使用离线 jar 目录 `/tmp/derby-jars`）：
@@ -66,11 +66,18 @@ JDBC URL：jdbc:derby://127.0.0.1:1527/<库名>[;create=true]
 
 ## 初始化测试对象
 
-连接后执行 `init.sql`（先建 `object_test` 6 行、`complex_types` 1 行）；
-表设计深度用例执行 `init-table-design-deep.sql`。脚本面向空库执行，
-重复初始化前先删除对应表或使用新的数据库目录/库名。
-Derby 不支持 `DROP TABLE IF EXISTS`、`COMMENT ON`、`CREATE OR REPLACE VIEW`，
-脚本与生成器均按 Derby 10.17 方言处理。
+连接后执行 `init.sql`：创建 `object_test`（4 行，含 1 条自引用外键、2 条检查约束、2 条显式索引）、
+`trigger_target`（2 行审计样例，含索引）、`complex_types`（3 行，覆盖 Derby 支持的基础/大对象/生成列类型）三张表，
+2 个触发器（AFTER INSERT、NO CASCADE BEFORE UPDATE）、3 个视图、2 个序列、2 个函数与 2 个过程。
+表设计深度用例执行 `init-table-design-deep.sql`（复合主键、复合外键、检查约束与索引）。
+脚本面向空库执行，重复初始化前先删除对应表或使用新的数据库目录/库名。
+
+Derby 10.17 注意事项：
+- 不支持 `DROP TABLE IF EXISTS`、`COMMENT ON`、`CREATE OR REPLACE VIEW`，脚本与生成器均按 Derby 方言处理；
+- 每张表最多一条自引用外键，故 `object_test` 仅 `PARENT_CODE` 建自引用外键（`OWNER_CODE` 为普通列）；
+- Derby 会为外键列自动创建支撑索引并静默合并同列显式索引，第二条显式索引建在 `OWNER_CODE` 上；
+- 触发器动作只能是 `CALL` 存储过程（不支持 SIGNAL 或直接 SQL），脚本用 JDK 静态方法注册无副作用外部过程；
+  如需审计写入 `trigger_target`，需将自定义 Java 过程类部署到 Derby 服务端 classpath。
 
 ## 说明
 

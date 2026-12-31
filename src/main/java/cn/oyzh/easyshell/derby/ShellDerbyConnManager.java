@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.conn.DBConnManager;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -56,17 +57,39 @@ public class ShellDerbyConnManager extends DBConnManager {
     }
 
     /**
-     * 嵌入式模式下校验数据库目录状态。
+     * 准备嵌入式模式下的数据库目录。
+     *
+     * <p>Derby 的 {@code create=true} 要求目标目录尚不存在：目录已存在时，
+     * 只有本身是 Derby 数据库目录（包含 service.properties）才可直接打开；
+     * 若用户勾选不存在时创建且目录为空目录，则移除空目录交给 Derby 重建；
+     * 其它情况明确报错，避免直接暴露 Derby 的 XBM0J 底层异常。</p>
      *
      * @param directory 数据库目录
      * @param config    配置
+     * @return 目录是否已经是 Derby 数据库
      */
-    private void prepareDirectory(Path directory, ShellDerbyConnConfig config) {
+    private boolean prepareDirectory(Path directory, ShellDerbyConnConfig config) {
         if (Files.exists(directory)) {
             if (!Files.isDirectory(directory)) {
                 throw new IllegalArgumentException("Derby database path is not a directory: " + directory);
             }
-            return;
+            if (ShellDerbyHelper.isDatabaseDirectory(directory)) {
+                return true;
+            }
+            if (config.isCreateIfMissing() && !config.isReadOnly()
+                    && directory.getParent() != null
+                    && ShellDerbyHelper.isEmptyDirectory(directory)) {
+                try {
+                    Files.delete(directory);
+                    return false;
+                } catch (IOException ex) {
+                    throw new IllegalArgumentException("Derby database directory exists and cannot be removed for creation: "
+                            + directory + " (" + ex.getMessage() + ")", ex);
+                }
+            }
+            throw new IllegalArgumentException("Derby database directory exists but is not a Derby database: "
+                    + directory + " (missing " + ShellDerbyHelper.SERVICE_PROPERTIES
+                    + "; choose a non-existent path to create a new database)");
         }
         if (config.isReadOnly() || !config.isCreateIfMissing()) {
             throw new IllegalArgumentException("Derby database directory does not exist: " + directory
@@ -76,6 +99,7 @@ public class ShellDerbyConnManager extends DBConnManager {
         if (parent != null && Files.exists(parent) && !Files.isWritable(parent)) {
             throw new IllegalArgumentException("Derby database directory is not writable: " + parent);
         }
+        return false;
     }
 
     @Override
@@ -98,9 +122,9 @@ public class ShellDerbyConnManager extends DBConnManager {
      */
     private String fileConnectionString(ShellDerbyConnConfig config) {
         Path directory = config.resolveFilePath();
-        this.prepareDirectory(directory, config);
+        boolean existingDatabase = this.prepareDirectory(directory, config);
         StringBuilder builder = new StringBuilder("jdbc:derby:").append(directory);
-        if (config.isCreateIfMissing()) {
+        if (!existingDatabase && config.isCreateIfMissing()) {
             builder.append(";create=true");
         }
         return builder.toString();

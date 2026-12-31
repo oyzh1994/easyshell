@@ -236,8 +236,22 @@ public class ShellAddDerbyConnectController extends StageController {
                             + " " + file, this.getWindow());
                     return null;
                 }
-                if (!Boolean.TRUE.equals(this.createIfMissing.isSelected())
-                        && !Files.isDirectory(file)) {
+                if (Files.isDirectory(file)) {
+                    // Derby 创建数据库要求目标目录不存在：已存在的目录只有本身是
+                    // Derby 数据库（含 service.properties）才可打开；否则给明确提示
+                    if (!ShellDerbyHelper.isDatabaseDirectory(file)) {
+                        if (!Boolean.TRUE.equals(this.createIfMissing.isSelected())) {
+                            MessageBox.warn(ShellI18nHelper.shellDerbyDirNotDatabase()
+                                    + " " + file, this.getWindow());
+                            return null;
+                        }
+                        if (!ShellDerbyHelper.isEmptyDirectory(file)) {
+                            MessageBox.warn(ShellI18nHelper.shellDerbyCreateDirNotEmpty()
+                                    + " " + file, this.getWindow());
+                            return null;
+                        }
+                    }
+                } else if (!Boolean.TRUE.equals(this.createIfMissing.isSelected())) {
                     MessageBox.warn(ShellI18nHelper.shellDerbyFileNotExist()
                             + " " + file, this.getWindow());
                     return null;

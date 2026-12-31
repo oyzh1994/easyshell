@@ -8,11 +8,13 @@ import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.trigger.DBTriggers;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 public class ShellDerbyEmbeddedSmokeTest {
 
@@ -32,6 +34,26 @@ public class ShellDerbyEmbeddedSmokeTest {
         connect.setConnectTimeOut(10);
         connect.setEnvironment("urlMode=file\ncreateIfMissing=true\n");
         return connect;
+    }
+
+    @Test
+    public void embeddedCreateInExistingEmptyDirectory() throws Throwable {
+        // Derby 的 create=true 要求目标目录不存在：GUI 选择了已存在的空目录时，
+        // 连接管理器应自动清理空目录并由 Derby 成功创建数据库
+        Path parent = Files.createTempDirectory("derby-embedded-emptydir-");
+        Path dir = parent.resolve("db");
+        Files.createDirectories(dir);
+        ShellDerbyClient client = new ShellDerbyClient(connect(dir));
+        client.start(10000);
+        try {
+            client.executeSqlSimple(null, "APP", "CREATE TABLE T_EMPTY (ID INT)");
+            Assert.assertTrue("数据库目录应创建 service.properties",
+                    Files.isRegularFile(dir.resolve(ShellDerbyHelper.SERVICE_PROPERTIES)));
+            Assert.assertEquals(List.of("T_EMPTY"),
+                    client.selectTables(new DBTableSelectParam(null, "APP")).stream().map(t -> t.getName()).toList());
+        } finally {
+            client.close();
+        }
     }
 
     @Test

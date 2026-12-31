@@ -100,6 +100,10 @@ Derby 按**专用协议**接入（独立包 `cn.oyzh.easyshell.derby`），不�
 
 - `ShellConnect.type/typeOs = ShellPrototype.DERBY`，图标 `DerbySVGGlyph`。
 - 文件模式：`host` 为数据库目录绝对路径；`environment`：`urlMode=file`、`createIfMissing=true|false`。
+  - Derby 的 `;create=true` 要求目标目录尚不存在：目录已存在时先按 `service.properties` 判断是否为 Derby 数据库。
+  - 已存在的 Derby 数据库目录直接打开（不追加 `create=true`）。
+  - 目录已存在且为空目录、勾选“不存在时创建”且非只读时，连接前移除空目录，交给 Derby 重建；创建成功后目录恢复为数据库目录。
+  - 目录已存在但非空且不是 Derby 数据库，或未勾选创建时，新增/修改连接页直接提示，连接管理器也给出明确错误，避免暴露 `XBM0J` 底层异常。
 - 内存模式：`host` 为库名；`environment`：`urlMode=mem`、`createIfMissing=true|false`。
 - 网络模式：`host`/`port`/`database` 为主机/端口/库名；`environment`：`urlMode=tcp`、`createIfMissing=true|false`；支持 `host:port` 合并写法与 SSL。
 - 用户名默认 `APP`，密码按连接保存。

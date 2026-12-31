@@ -116,14 +116,57 @@ public class ShellDerbyUtilTest {
 
     @Test
     public void testConnectionStrings() throws Exception {
-        // 文件模式：已存在目录不带 create=true
+        // 文件模式：已存在的 Derby 数据库目录直接打开，不带 create=true
         Path directory = this.tempDir.resolve("filedb");
         Files.createDirectories(directory);
+        Files.writeString(directory.resolve(ShellDerbyHelper.SERVICE_PROPERTIES), "# Derby\n");
         ShellDerbyConnManager manager = new ShellDerbyConnManager();
         manager.setConfig(ShellDerbyHelper.connConfig(
                 this.connect(directory.toString(), "urlMode=file\ncreateIfMissing=false\n")));
         Assert.assertEquals("jdbc:derby:" + directory.toAbsolutePath().normalize(),
                 manager.getConnectionString());
+        // 已存在数据库目录且开启创建时仍直接打开，不追加 create=true
+        ShellDerbyConnManager managerExisting = new ShellDerbyConnManager();
+        managerExisting.setConfig(ShellDerbyHelper.connConfig(
+                this.connect(directory.toString(), "urlMode=file\ncreateIfMissing=true\n")));
+        Assert.assertEquals("jdbc:derby:" + directory.toAbsolutePath().normalize(),
+                managerExisting.getConnectionString());
+
+        // 已存在空目录但未开启创建：明确报错（不是 Derby 数据库）
+        Path empty = this.tempDir.resolve("emptydb");
+        Files.createDirectories(empty);
+        ShellDerbyConnManager managerEmpty = new ShellDerbyConnManager();
+        managerEmpty.setConfig(ShellDerbyHelper.connConfig(
+                this.connect(empty.toString(), "urlMode=file\ncreateIfMissing=false\n")));
+        try {
+            managerEmpty.getConnectionString();
+            Assert.fail("should reject existing empty directory without createIfMissing");
+        } catch (IllegalArgumentException ex) {
+            Assert.assertTrue(ex.getMessage().contains("not a Derby database"));
+        }
+
+        // 已存在空目录且开启创建：移除空目录后由 Derby 重建，附加 create=true
+        ShellDerbyConnManager managerEmptyCreate = new ShellDerbyConnManager();
+        managerEmptyCreate.setConfig(ShellDerbyHelper.connConfig(
+                this.connect(empty.toString(), "urlMode=file\ncreateIfMissing=true\n")));
+        Assert.assertEquals("jdbc:derby:" + empty.toAbsolutePath().normalize() + ";create=true",
+                managerEmptyCreate.getConnectionString());
+        Assert.assertFalse("空目录应被移除以便 Derby 创建数据库", Files.exists(empty));
+
+        // 已存在非空且非数据库目录：即使开启创建也明确拒绝
+        Path nonDb = this.tempDir.resolve("non-distdb");
+        Files.createDirectories(nonDb);
+        Files.writeString(nonDb.resolve("readme.txt"), "not a derby database");
+        ShellDerbyConnManager managerNonDb = new ShellDerbyConnManager();
+        managerNonDb.setConfig(ShellDerbyHelper.connConfig(
+                this.connect(nonDb.toString(), "urlMode=file\ncreateIfMissing=true\n")));
+        try {
+            managerNonDb.getConnectionString();
+            Assert.fail("should reject existing non-empty non-derby directory");
+        } catch (IllegalArgumentException ex) {
+            Assert.assertTrue(ex.getMessage().contains("not a Derby database"));
+        }
+        Assert.assertTrue("非空目录不应被修改", Files.exists(nonDb.resolve("readme.txt")));
 
         // 文件不存在且未开启创建时报错
         Path missing = this.tempDir.resolve("missingdb");
@@ -155,6 +198,24 @@ public class ShellDerbyUtilTest {
         ShellDerbyConnManager manager5 = new ShellDerbyConnManager();
         manager5.setConfig(ShellDerbyHelper.connConfig(tcp));
         Assert.assertEquals("jdbc:derby://127.0.0.1:1527/testdb;create=true", manager5.getConnectionString());
+    }
+
+    @Test
+    public void testDatabaseDirectoryHelpers() throws Exception {
+        Path dir = this.tempDir.resolve("helpers");
+        Assert.assertFalse(ShellDerbyHelper.isDatabaseDirectory(dir));
+        Files.createDirectories(dir);
+        Assert.assertFalse(ShellDerbyHelper.isDatabaseDirectory(dir));
+        Assert.assertTrue(ShellDerbyHelper.isEmptyDirectory(dir));
+        Files.writeString(dir.resolve(ShellDerbyHelper.SERVICE_PROPERTIES), "# Derby\n");
+        Assert.assertTrue(ShellDerbyHelper.isDatabaseDirectory(dir));
+        Assert.assertFalse(ShellDerbyHelper.isEmptyDirectory(dir));
+        Path file = this.tempDir.resolve("plain.txt");
+        Files.writeString(file, "x");
+        Assert.assertFalse(ShellDerbyHelper.isDatabaseDirectory(file));
+        Assert.assertFalse(ShellDerbyHelper.isEmptyDirectory(file));
+        Assert.assertFalse(ShellDerbyHelper.isDatabaseDirectory(null));
+        Assert.assertFalse(ShellDerbyHelper.isEmptyDirectory(null));
     }
 
     @Test

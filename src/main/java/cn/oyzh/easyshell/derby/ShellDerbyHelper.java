@@ -11,6 +11,9 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -28,6 +31,11 @@ import java.util.Properties;
  * @since 2026-11-03
  */
 public final class ShellDerbyHelper {
+
+    /**
+     * Derby 数据库目录标志文件。
+     */
+    public static final String SERVICE_PROPERTIES = "service.properties";
 
     /**
      * 构造ShellDerbyHelper实例
@@ -257,6 +265,33 @@ public final class ShellDerbyHelper {
         return Path.of(filePath.trim()).toAbsolutePath().normalize();
     }
 
+    /**
+     * 判断目录是否已经是 Derby 数据库目录。
+     *
+     * @param directory 目录
+     * @return 是否为 Derby 数据库目录
+     */
+    public static boolean isDatabaseDirectory(Path directory) {
+        return directory != null && Files.isDirectory(directory)
+                && Files.isRegularFile(directory.resolve(SERVICE_PROPERTIES));
+    }
+
+    /**
+     * 判断目录是否为空目录。
+     *
+     * @param directory 目录
+     * @return 是否为空目录
+     */
+    public static boolean isEmptyDirectory(Path directory) {
+        if (directory == null || !Files.isDirectory(directory)) {
+            return false;
+        }
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
+            return !stream.iterator().hasNext();
+        } catch (IOException ex) {
+            return false;
+        }
+    }
 
     public static boolean environmentBoolean(String env, String key, boolean defaultValue) {
         String value = parseEnvironment(env).getProperty(key);
