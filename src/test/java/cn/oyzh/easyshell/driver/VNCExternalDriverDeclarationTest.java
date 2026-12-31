@@ -30,7 +30,7 @@ public class VNCExternalDriverDeclarationTest {
     /**
      * jfxvnc 运行库版本，与 fx-vnc/pom.xml 的 jfxvnc.version 及清单声明一致。
      */
-    private static final String JFXVNC_VERSION = "2.0.0-rc10";
+    private static final String JFXVNC_VERSION = "2.0.0";
 
     /**
      * netty 版本：全工程（jfxvnc 与 etcd 的 jetcd/grpc 共用）统一由 pom 的 netty-bom 锁定为 4.2.22.Final。

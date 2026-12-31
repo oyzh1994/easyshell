@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
 import cn.oyzh.easyshell.store.zk.ShellZKAuthStore;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
@@ -45,7 +46,7 @@ public class ShellZKAddAuthController extends StageController {
      * 密码
      */
     @FXML
-    private ClearableTextField password;
+    private PasswordTextField password;
 
     /**
      * 状态
@@ -70,7 +71,7 @@ public class ShellZKAddAuthController extends StageController {
     private void addAuth() {
         try {
             String user = this.user.getText().trim();
-            String password = this.password.getText().trim();
+            String password = StringUtil.trim(this.password.getPassword());
             if (StringUtil.isBlank(user)) {
                 MessageBox.tipMsg(I18nHelper.userNameCanNotEmpty(), this.user);
                 return;

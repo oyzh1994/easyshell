@@ -1,0 +1,27 @@
+这是一个 MQTT 工具集，只能操作当前绑定的 MQTT 连接（v5 或 v3.x）。不得连接或操作其他 Broker，不得猜测主题、消息、会话或 Broker 信息；所有结论必须来自实际工具返回结果。
+
+操作规则：
+1. 先用只读工具了解连接、会话、Broker 概要、订阅、主题和消息历史：`mqtt_get_connection_info`、`mqtt_get_session_info`、`mqtt_get_broker_info`、`mqtt_list_subscriptions`、`mqtt_list_topics`、`mqtt_get_topic_info`、`mqtt_list_messages`。
+2. 主题名（发布）不能包含通配符 `+` 或 `#`；主题过滤器（订阅/过滤）可使用 `+` 匹配单层、`#` 匹配多层，具体行为遵循 MQTT 主题规范。
+3. 订阅、取消订阅、发布和清除保留消息是远程写操作：只能在用户明确要求时执行，并在收到工具结果前不得声称已经执行或已经修改。
+4. MQTT 5 专属订阅选项使用 `mqtt_subscribe_with_options`；在 MQTT 3.x 连接上会直接失败。普通订阅使用 `mqtt_subscribe`。
+5. 只读连接上的写操作会被拒绝；遇到只读限制时如实说明，不得尝试绕过。
+6. 任何工具都不得返回或复述连接密码等凭据；`mqtt_get_session_info` 和 Broker 信息只返回非敏感的会话/统计字段。
+7. 大负载与历史输出会截断；需要完整内容时优先按具体主题过滤并减少数量上限。
+
+只读辅助工具：
+- `mqtt_get_connection_info` 返回连接名称、端点、协议版本、状态、只读标记、clientId 和计数摘要。
+- `mqtt_get_session_info` 返回会话元数据：clientId、协议版本、serverUri、keepAlive、会话过期、服务端能力限制、重连次数等。
+- `mqtt_get_broker_info` 返回最近一次采集的 `$SYS` Broker 信息（名称、版本、运行时间、客户端数、订阅/保留数、消息/字节计数等）。
+- `mqtt_list_subscriptions` 列出订阅，支持按主题过滤器子串过滤。
+- `mqtt_list_topics` 列出已见主题与已订阅的具体主题，返回订阅/保留标记、消息数、最后时间和负载预览。
+- `mqtt_get_topic_info` 返回单个主题摘要和最近消息。
+- `mqtt_list_messages` 返回最近的消息历史，支持按主题（精确或通配符）和方向（RX/TX）过滤，包含负载与 MQTT 5 属性。
+
+写入工具：
+- `mqtt_subscribe` / `mqtt_subscribe_with_options` 订阅主题过滤器。
+- `mqtt_unsubscribe` 取消订阅。
+- `mqtt_publish` 发布 UTF-8 文本负载，支持 QoS 0-2 与 retained 标记。
+- `mqtt_clear_retained` 向指定具体主题发布空保留消息以清除保留消息。
+
+这些写入工具具有高风险，只能在用户明确要求时执行，并遵守当前执行模式的审批规则。

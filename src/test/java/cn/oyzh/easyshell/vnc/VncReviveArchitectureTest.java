@@ -14,7 +14,7 @@ import static org.junit.Assert.fail;
  * jfxvnc 2.0 复活改造的架构回归测试。
  *
  * <p>以源码断言守护本轮改造的关键约束：入口切到 jfxvnc 实现、依赖下沉到 fx-vnc、
- * 上游 rc10 已内置修复且无本地覆盖类、旧代码存档隔离。全部为静态检查，不依赖外部服务，始终可跑。</p>
+ * 上游 2.0.0 已内置修复且无本地覆盖类、旧代码存档隔离。全部为静态检查，不依赖外部服务，始终可跑。</p>
  *
  * @author oyzh
  * @since 2026-12-22
@@ -84,11 +84,11 @@ public class VncReviveArchitectureTest {
         assertTrue("fx-vnc 应声明 jfxvnc-ui", fxVncPom.contains("<artifactId>jfxvnc-ui</artifactId>"));
         assertTrue("fx-vnc 应声明代理依赖 netty-handler-proxy", fxVncPom.contains("<artifactId>netty-handler-proxy</artifactId>"));
         assertTrue("代理依赖须锁 4.1.142.Final 与 jfxvnc netty 对齐", fxVncPom.contains("4.1.142.Final"));
-        assertTrue("fx-vnc 应升级到 2.0.0-rc10", fxVncPom.contains("<jfxvnc.version>2.0.0-rc10</jfxvnc.version>"));
+        assertTrue("fx-vnc 应升级到 2.0.0", fxVncPom.contains("<jfxvnc.version>2.0.0</jfxvnc.version>"));
     }
 
     /**
-     * 上游 2.0.0-rc10 已内置全部本地 hook 修复：不再保留同名同包覆盖类，
+     * 上游 2.0.0 已内置全部本地 hook 修复：不再保留同名同包覆盖类，
      * 旧 hook 整段注释存档到 legacy，代理接线改用上游 getRenderProtocol/getConfiguration。
      */
     @Test
@@ -107,7 +107,7 @@ public class VncReviveArchitectureTest {
             String text = read(legacy.resolve(rel));
             String live = text.replaceAll("(?m)^\\s*//.*$", "").trim();
             assertTrue("存档 hook 应为整段注释: " + rel, live.isEmpty());
-            assertTrue("存档 hook 应写明取代说明: " + rel, text.contains("2.0.0-rc10"));
+            assertTrue("存档 hook 应写明取代说明: " + rel, text.contains("2.0.0"));
         }
         String connection = read(EASYSHELL.resolve("src/main/java/cn/oyzh/easyshell/vnc/ShellVNCConnection.java"));
         assertTrue("代理接线应使用上游 getRenderProtocol()", connection.contains("getRenderProtocol()"));
@@ -185,7 +185,7 @@ public class VncReviveArchitectureTest {
                 drivers.contains("org.jfxvnc.net.rfb.render.ProtocolConfiguration"));
         assertTrue("清单应列出 jfxvnc-ui", drivers.contains("org.jfxvnc:jfxvnc-ui:"));
         assertTrue("清单应列出 netty 全家桶（netty-handler-proxy）", drivers.contains("io.netty:netty-handler-proxy:"));
-        assertTrue("清单版本应对齐上游 2.0.0-rc10", drivers.contains("org.jfxvnc:jfxvnc-net:2.0.0-rc10"));
+        assertTrue("清单版本应对齐上游 2.0.0", drivers.contains("org.jfxvnc:jfxvnc-net:2.0.0"));
         // 发行包排除 jfxvnc + netty（各一次，位于 excludes 而非 dependencies）
         assertTrue("发行包应排除 jfxvnc-net", appPom.split("<artifactId>jfxvnc-net</artifactId>", -1).length == 2);
         assertTrue("发行包应排除 netty-handler", appPom.split("<artifactId>netty-handler</artifactId>", -1).length == 2);

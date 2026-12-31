@@ -4,6 +4,7 @@
 <?import cn.oyzh.fx.plus.gui.button.SubmitButton?>
 <?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.PasswordTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
@@ -30,12 +31,12 @@
             <Insets left="30" top="10"/>
         </VBox.margin>
     </InfoLabel>
-    <ClearableTextField fx:id="password" realHeight="30" flexWidth="100% - 140" require="true"
+    <PasswordTextField fx:id="password" realHeight="30" flexWidth="100% - 140" require="true"
                         tipText="%base.passwordTip">
         <VBox.margin>
             <Insets left="30" top="5"/>
         </VBox.margin>
-    </ClearableTextField>
+    </PasswordTextField>
     <InfoLabel text="%base.status" >
         <VBox.margin>
             <Insets left="30" top="10"/>

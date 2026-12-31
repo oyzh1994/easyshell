@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.controller.tool;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKAuthUtil;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.controller.SubStageController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.validator.ValidatorUtil;
@@ -28,7 +29,7 @@ public class ShellToolZookeeperTabController extends SubStageController {
      * 密码
      */
     @FXML
-    private ClearableTextField pwd;
+    private PasswordTextField pwd;
 
     /**
      * 摘要
@@ -47,12 +48,12 @@ public class ShellToolZookeeperTabController extends SubStageController {
                 ValidatorUtil.validFail(this.user);
                 return;
             }
-            if (StringUtil.isBlank(this.pwd.getText())) {
+            if (StringUtil.isBlank(this.pwd.getPassword())) {
 //                this.pwd.requestFocus();
                 ValidatorUtil.validFail(this.pwd);
                 return;
             }
-            String digest1 = ShellZKAuthUtil.digest(this.user.getText(), this.pwd.getText());
+            String digest1 = ShellZKAuthUtil.digest(this.user.getText(), this.pwd.getPassword());
             this.digest.setText(digest1);
         } catch (Exception ex) {
             ex.printStackTrace();

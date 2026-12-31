@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.util.zk.ShellZKAuthUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.easyshell.zk.ShellZKNode;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -53,7 +54,7 @@ public class ShellZKAuthNodeController extends StageController {
      * 密码
      */
     @FXML
-    private ClearableTextField password;
+    private PasswordTextField password;
 
     /**
      * 节点路径
@@ -120,7 +121,7 @@ public class ShellZKAuthNodeController extends StageController {
             String user = null, password = null;
             if (this.authType1.isVisible()) {
                 user = this.user.getText().trim();
-                password = this.password.getText().trim();
+                password = StringUtil.trim(this.password.getPassword());
                 if (StringUtil.isBlank(user)) {
                     MessageBox.tipMsg(I18nHelper.userNameCanNotEmpty(), this.user);
                     return;

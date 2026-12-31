@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.tabs.etcd;
 
+import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.etcd.ShellEtcdClient;
+import cn.oyzh.easyshell.etcd.ShellEtcdLLMTools;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.tabs.ShellConnectTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * etcd连接标签页
@@ -15,7 +19,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-12-24
  */
-public class ShellEtcdTab extends ShellConnectTab {
+public class ShellEtcdTab extends ShellConnectTab implements LLMTabCapability {
 
     @Override
     public String getTabTitle() {
@@ -57,6 +61,27 @@ public class ShellEtcdTab extends ShellConnectTab {
     @Override
     public ShellEtcdClient client() {
         return this.controller().getClient();
+    }
+
+    private final String tabId = UUIDUtil.uuidSimple();
+
+    @Override
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    @Override
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellEtcdLLMTools> getToolsFunc() {
+        return () -> {
+            ShellEtcdLLMTools llmTools = new ShellEtcdLLMTools();
+            llmTools.setClient(this.controller().getClient());
+            return llmTools;
+        };
     }
 
     /**

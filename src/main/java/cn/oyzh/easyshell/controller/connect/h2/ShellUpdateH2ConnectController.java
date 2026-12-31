@@ -277,7 +277,7 @@ public class ShellUpdateH2ConnectController extends StageController {
                 this.shellConnect.setHost(hostValue + ":" + this.port.getIntValue());
                 this.shellConnect.setDatabase(this.database.getTextTrim());
                 this.shellConnect.setUser(this.user.getTextTrim());
-                this.shellConnect.setPassword(this.password.getText());
+                this.shellConnect.setPassword(this.password.getPassword());
             }
             this.shellConnect.setOsType(ShellPrototype.H2);
             this.shellConnect.setConnectTimeOut(this.connectTimeOut.getIntValue());

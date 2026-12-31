@@ -20,7 +20,8 @@
 13. 方法之间以及类成员之间必须保留且只保留单个空行，不多也不少：不得连续出现两个及以上空行，也不得省略空行；类成员含字段、构造方法、方法、初始化块和嵌套类型（涉及修改的代码按此格式把关）。
 14. 代码文件头注释的 `@since` 日期统一为该文件首次提交的日期（可用 `git log --diff-filter=A --format=%as -- <file>` 查），`@author` 统一为 `oyzh`；外部引入的库除外，内部库均以 `cn.oyzh` 开头。
 15. `ShellConnect` 除非用户明确说明，不得额外增加字段，协议特有配置统一使用 `extras` 扩展字段（`putExtra`/`getExtra`），并由协议选项类封装存取（如 `ShellWslOptions`、`ShellIpmiOptions`）。
-16. 在 Java 代码中（不含 FXML）操作 FX 组件属性时，优先使用 UI 线程安全的同参方法，不要直接调用原生 `setXxx`：如 `setText` 用 `text(String)`、`setSelected` 用 `selected(boolean)`、`setValue` 用 `value(T)`、`setProgress` 用 `progress(double)`、`setDisable` 用 `disable(boolean)`、`setVisible` 用 `visible(boolean)`、`setManaged` 用 `managed(boolean)`、`setPromptText` 用 `promptText(String)`、`setEditable` 用 `editable(boolean)`、`setBackground` 用 `background(Background)`、`setTextFill` 用 `textFill(Paint)`、`setGraphic` 用 `graphic(Node)`、`setTipText` 用 `tipText(String)`、`setTipKeyCombination` 用 `tipKeyCombination(...)`、`setCursor` 用 `cursor(Cursor)`、`setSpacing` 用 `spacing(double)`、`setPadding` 用 `padding(Insets)`、`setClosable` 用 `closable(boolean)`、`setAccelerator` 用 `accelerator(...)`、`setConverter` 用 `converter(...)`、`setCellValueFactory` 用 `cellValueFactory(...)`、`setCellFactory` 用 `cellFactory(...)` 等；若 `fx-plus` 组件缺少对应同参安全方法，先补齐到对应组件或适配器（通常通过 `FXUtil.runWait` 封装），再在业务代码调用。组件实现内部的 `super.setXxx`、确无封装能力或非 FX 组件属性除外。
+16. `PasswordTextField` 获取内容必须调用 `getPassword()`，禁止使用 `getText()` 及其它基于显示文本的读取方法（如 `getTextTrim()`）；`getText()` 返回的是掩码显示文本，不是真实密码。
+17. 在 Java 代码中（不含 FXML）操作 FX 组件属性时，优先使用 UI 线程安全的同参方法，不要直接调用原生 `setXxx`：如 `setText` 用 `text(String)`、`setSelected` 用 `selected(boolean)`、`setValue` 用 `value(T)`、`setProgress` 用 `progress(double)`、`setDisable` 用 `disable(boolean)`、`setVisible` 用 `visible(boolean)`、`setManaged` 用 `managed(boolean)`、`setPromptText` 用 `promptText(String)`、`setEditable` 用 `editable(boolean)`、`setBackground` 用 `background(Background)`、`setTextFill` 用 `textFill(Paint)`、`setGraphic` 用 `graphic(Node)`、`setTipText` 用 `tipText(String)`、`setTipKeyCombination` 用 `tipKeyCombination(...)`、`setCursor` 用 `cursor(Cursor)`、`setSpacing` 用 `spacing(double)`、`setPadding` 用 `padding(Insets)`、`setClosable` 用 `closable(boolean)`、`setAccelerator` 用 `accelerator(...)`、`setConverter` 用 `converter(...)`、`setCellValueFactory` 用 `cellValueFactory(...)`、`setCellFactory` 用 `cellFactory(...)` 等；若 `fx-plus` 组件缺少对应同参安全方法，先补齐到对应组件或适配器（通常通过 `FXUtil.runWait` 封装），再在业务代码调用。组件实现内部的 `super.setXxx`、确无封装能力或非 FX 组件属性除外。
 
 ## 硬性规则
 - **发布前必跑性能评估**：每个版本发布前都要跑基准测试（启动 PWS/类数量/内存），内存回归是硬性门禁。1.2.7 曾因"驱动类被提前加载"多加载 1600 个类、多占 16MB，已修（延迟初始化驱动）；1.2.8 又暴露自动升级检查多加载 ~17MB（见 2026-12-23 日志）。排查内存必须先做开关对照实验，禁止静态推测归因。macOS 基线见 `agents/performance-baseline-macos.md`（脚本 `tools/perf-baseline-macos.sh`，基于 libproc + 外部 jcmd，2026-12-23 新包+调参后稳定 Footprint 233.22MB / 峰值 301.55MB / 6563 类 / Metaspace 32.69MB，阈值 >250MB 需排查）。
@@ -40,6 +41,13 @@
 - 工具窗口协议驱动页（telnet/zk/IPMI）统一走 `ShellToolController.initDriverToolTabs()` / `ShellProtocolModules.newToolTab(protocol)`；禁共享 FXML 写 `fx:include`；驱动可用性用 `classpathAvailable || driverJarsLoadable`。
 - i18n：easyshell ascii+`\uXXXX`+LF+`%s`，base-i18n latin-1+CRLF+`{0}`，8 语言同步；新增 FXML 文案须同步 8 个资源包。
 - SVGLoader 只解析 `<path d>` fill/stroke/opacity，图标须纯 path。
+
+## About 页面依赖说明（about.fxml）
+- 新增/接入协议或驱动（`src/main/resources/driver/drivers.json` 的 `drivers` 或 `protocols` 任一条目）时，必须同步补全 `src/main/resources/fxml/about.fxml` 依赖页（`FixedTab text="%base.dependency"`）：每个驱动/库一条 `InfoLabel`（名称）+ 紧随其后的 `FXHyperlink`（链接），结构照抄相邻条目（`VBox.margin` 分别为 `Insets left="30" top="10"` / `top="5"`），新条目追加到列表末尾，已存在的不重复添加。
+- 链接优先级：GitHub / Gitee 仓库地址 > 项目官网 > Maven 仓库地址（mvnrepository）。
+- 多个协议/驱动条目共用同一依赖库时只保留一条（MySQL/TiDB/Dolt/GreatSQL/PolarDB-X 共用 `Mysql Client`；QuestDB 复用 `PostgreSQL` 的 pgjdbc；MQTT v3/v5 共用 `Mqtt Client`；FTP/Rsh/Rlogin/Telnet 共用 commons-net）。
+- 命名沿用既有风格：数据库为 `Xxx Client`（如 `Clickhouse Client`、`CrateDB Client`、`DuckDB Client`、`Firebird Client`、`IRIS Client`、`Kingbase Client`、`OpenGauss Client`、`Derby Client`、`HSQLDB Client`、`Trino Client`、`TDengine Client`），协议/工具类按用途命名（`Etcd Client`、`Mqtt Client`、`LLM Client`、`Excel(POI)`、`QR Code(ZXing)`）。
+- 停用/替换的依赖沿用「旧代码不删除」：原位置用 `<!-- -->` 整段注释，不直接删行；误合并产生的重复条目应清理。
 
 ## LLM
 - 供应商新增/编辑（`ShellLLMAdd/UpdateProviderController`）：`LLMModelTextField.getModelsForSave()` 把手动输入模型合并进 `models`，`getEffectiveDefaultModel()` 存为 `defaultModel`；`setModels(models, selected)` 保留列表外默认模型回显，`setModels(models)` 仅当当前文本仍在新列表中才保留选中。

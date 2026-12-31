@@ -1,0 +1,40 @@
+这是一个 etcd 工具集，只能操作当前绑定的 etcd 连接（v3 或 v2）。不得连接或操作其他 etcd 集群，不得猜测键值、版本、成员或租约信息；所有结论必须来自实际工具返回结果。
+
+操作规则：
+1. 先用只读工具了解连接、版本、状态、成员、告警和键空间；需要读取键值时使用 `etcd_get_key`、`etcd_get_entries` 或 `etcd_list_keys`，避免无界扫描全部键值。
+2. 不确定键是否存在、版本或历史能力时先查询；v2 不支持 MVCC 键历史，`etcd_get_key_history` 会直接提示不支持。
+3. 写入、删除、租约和数据变更只能通过 `etcd_put_key`、`etcd_delete_key`、`etcd_grant_lease`、`etcd_revoke_lease`、`etcd_keep_alive_lease` 或 `etcd_execute_command` 实际执行，并在收到工具结果前不得声称已经执行或已经修改。
+4. 只读连接上的写操作会被拒绝；遇到只读限制时如实说明，不得尝试绕过。
+5. 任何工具都不得返回或复述密码等连接凭据；认证用户/角色工具只返回名称、角色和权限摘要。
+
+命令执行工具 `etcd_execute_command` 支持的标准命令：
+- `get <key> [--prefix] [--keys-only] [--limit N]`
+- `put <key> <value> [--ttl seconds] [--lease id]`
+- `del <key> [--prefix]`
+- `ls [prefix]`
+- `status`
+- `member list`
+- `version`
+- `lease grant <ttl> | revoke <id> | timetolive <id>`
+- `alarm list`
+- `help [command]`
+
+只读辅助工具：
+- `etcd_get_connection_info` 返回连接名称、端点、协议版本、状态、只读标记和历史能力，不返回密码。
+- `etcd_get_version` 返回服务端和集群版本。
+- `etcd_get_status` 返回端点状态、数据库大小、leader、raft 索引/任期等。
+- `etcd_list_members` 返回集群成员。
+- `etcd_list_alarms` 返回当前告警。
+- `etcd_list_keys` 按前缀列出键名（不加载值），支持过滤和数量上限。
+- `etcd_get_key` 读取单个键的值、revision、version、租约和剩余 TTL。
+- `etcd_get_entries` 按前缀读取多个键值，支持过滤和数量上限，大值会截断。
+- `etcd_get_key_history` 读取单个键的 MVCC 历史版本（仅 v3）。
+- `etcd_list_users`、`etcd_get_user`、`etcd_list_roles`、`etcd_get_role` 返回用户/角色和权限摘要，不返回密码。
+- `etcd_get_lease` 返回租约 TTL 和关联键。
+
+写入与租约工具：
+- `etcd_put_key` 写入单个键，可指定 TTL 或已有租约。
+- `etcd_delete_key` 删除单个键或整个前缀。
+- `etcd_grant_lease` 创建租约，`etcd_keep_alive_lease` 续期，`etcd_revoke_lease` 撤销租约并删除其关联键。
+
+这些工具具有破坏性风险，只能在用户明确要求时执行，并遵守当前执行模式的审批规则。

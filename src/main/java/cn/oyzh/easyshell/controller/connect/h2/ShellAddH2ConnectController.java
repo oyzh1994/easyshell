@@ -223,7 +223,7 @@ public class ShellAddH2ConnectController extends StageController {
                 hostValue = hostText + ":" + this.port.getIntValue();
                 connect.setDatabase(databaseText);
                 connect.setUser(this.user.getTextTrim());
-                connect.setPassword(this.password.getText());
+                connect.setPassword(this.password.getPassword());
             } else {
                 String filePathText = this.filePath.getTextTrim();
                 if (StringUtil.isBlank(filePathText)) {
