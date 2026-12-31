@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.util.zk.ShellZKNodeUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.plus.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
@@ -156,7 +157,7 @@ public class ShellZKAddNodeController extends StageController {
      * 摘要权限密码
      */
     @FXML
-    private ClearableTextField digestPassword;
+    private PasswordTextField digestPassword;
 
     /**
      * 添加zk节点
@@ -282,7 +283,7 @@ public class ShellZKAddNodeController extends StageController {
                 MessageBox.tipMsg(I18nHelper.userNameCanNotEmpty(), this.digestUser);
                 return null;
             }
-            String password = this.digestPassword.getText().trim();
+            String password = StringUtil.trim(this.digestPassword.getPassword());
             if (StringUtil.isBlank(password)) {
                 MessageBox.tipMsg(I18nHelper.passwordCanNotEmpty(), this.digestPassword);
                 return null;
@@ -336,7 +337,7 @@ public class ShellZKAddNodeController extends StageController {
         // 文本监听器
         ChangeListener<String> info1listener = (observableValue, s, t1) -> {
             String user = this.digestUser.getText().trim();
-            String password = this.digestPassword.getTextTrim();
+            String password = StringUtil.trim(this.digestPassword.getPassword());
             if (StringUtil.isNotBlank(user) && StringUtil.isNotBlank(password)) {
                 String digest = ShellZKAuthUtil.digest(user, password);
                 this.digestText.setText(digest);

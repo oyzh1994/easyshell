@@ -10,6 +10,7 @@
 <?import cn.oyzh.fx.plus.gui.svg.glyph.JSONSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.svg.glyph.PasteSVGGlyph?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.PasswordTextField?>
 <?import cn.oyzh.fx.plus.gui.text.field.DisabledTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
@@ -167,12 +168,12 @@
                                 <Insets left="30" top="5"/>
                             </HBox.margin>
                         </ClearableTextField>
-                        <ClearableTextField tipText="%base.password" fx:id="digestPassword" realHeight="30"
+                        <PasswordTextField tipText="%base.password" fx:id="digestPassword" realHeight="30"
                                             flexWidth="50% - 115">
                             <HBox.margin>
                                 <Insets left="5" top="5"/>
                             </HBox.margin>
-                        </ClearableTextField>
+                        </PasswordTextField>
                     </FXHBox>
                     <FXHBox>
                         <VBox.margin>

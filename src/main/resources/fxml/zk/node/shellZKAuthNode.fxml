@@ -6,6 +6,7 @@
 <?import cn.oyzh.fx.plus.gui.button.UnLockButton?>
 <?import cn.oyzh.fx.plus.gui.label.InfoLabel?>
 <?import cn.oyzh.fx.plus.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.gui.text.field.PasswordTextField?>
 <?import cn.oyzh.fx.plus.gui.text.field.DisabledTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
@@ -44,16 +45,16 @@
             </VBox.margin>
         </InfoLabel>
         <FXHBox>
-            <ClearableTextField fx:id="user" realHeight="30" flexWidth="50% - 105" tipText="%base.passwordTip">
+            <ClearableTextField fx:id="user" realHeight="30" flexWidth="50% - 105" tipText="%base.userNameTip">
                 <HBox.margin>
                     <Insets left="30" top="5"/>
                 </HBox.margin>
             </ClearableTextField>
-            <ClearableTextField fx:id="password" realHeight="30" flexWidth="50% - 105" tipText="%base.passwordTip">
+            <PasswordTextField fx:id="password" realHeight="30" flexWidth="50% - 105" tipText="%base.passwordTip">
                 <HBox.margin>
                     <Insets left="10" top="5"/>
                 </HBox.margin>
-            </ClearableTextField>
+            </PasswordTextField>
             <FXCheckBox text="%base.save" fx:id="saveInfo1" selected="true">
                 <HBox.margin>
                     <Insets left="10" top="10"/>
