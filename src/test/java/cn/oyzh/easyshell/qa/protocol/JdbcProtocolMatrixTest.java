@@ -132,6 +132,28 @@ public class JdbcProtocolMatrixTest {
                 System.getProperty("dameng.schema", env("DAMENG_SCHEMA", "SYSDBA")), "\"");
     }
 
+    @Test
+    public void derbyProtocol() throws Throwable {
+        // Derby 驱动 jar 由隔离驱动器加载，裸 DriverManager 路径需要把驱动 jar 放进线程上下文类加载器，
+        // 供门面驱动 ShellDerbyDriver 反射加载 NetworkClient 实现。
+        Path driverDir = Path.of(System.getProperty("user.home"), ".easyshell_dev", "drivers",
+                "derby-jdbc-remote-10.17.1.0");
+        assertTrue("Derby driver dir missing: " + driverDir, Files.isDirectory(driverDir));
+        List<URL> jars = new java.util.ArrayList<>();
+        try (java.util.stream.Stream<Path> stream = Files.list(driverDir)) {
+            for (Path path : stream.filter(p -> p.toString().endsWith(".jar")).toList()) {
+                jars.add(path.toUri().toURL());
+            }
+        }
+        ClassLoader oldLoader = Thread.currentThread().getContextClassLoader();
+        try (URLClassLoader loader = new URLClassLoader(jars.toArray(new URL[0]), oldLoader)) {
+            Thread.currentThread().setContextClassLoader(loader);
+            live("DERBY", "derby", "jdbc:derby://%s:%d/%s", "APP", "\"");
+        } finally {
+            Thread.currentThread().setContextClassLoader(oldLoader);
+        }
+    }
+
     private void live(String prefix, String id, String urlPattern, String schema, String quote) throws Throwable {
         live(prefix, id, urlPattern, schema, quote, "");
     }
@@ -300,6 +322,12 @@ public class JdbcProtocolMatrixTest {
                                 || reader.getTransactionIsolation() == Connection.TRANSACTION_READ_UNCOMMITTED)) {
                             ScenarioAssert.skip(c.id, matrix, "jdbc-isolation-two-connections", "capability",
                                     "READ_UNCOMMITTED 允许脏读，无法验证不可见性");
+                            return;
+                        }
+                        // Derby 使用锁并发控制：未提交的写入会阻塞其他连接的读取（锁等待），而非返回旧快照
+                        if ("derby".equals(c.id)) {
+                            ScenarioAssert.skip(c.id, matrix, "jdbc-isolation-two-connections", "capability",
+                                    "Derby 锁并发控制下未提交写入阻塞其他连接读取，无法验证不可见性");
                             return;
                         }
                         createTable(writer, c, qt);

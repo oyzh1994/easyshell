@@ -23,6 +23,8 @@ import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.table.DerbyTableAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.table.DerbyTableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.table.HsqldbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.table.HsqldbTableCreateSqlGenerator;
@@ -174,6 +176,9 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         if (dialect == DBDialect.QUESTDB) {
             return "LONG";
         }
+        if (dialect == DBDialect.DERBY) {
+            return "VARCHAR(255)";
+        }
         return dialect == DBDialect.H2 || dialect == DBDialect.SQLITE || dialect == DBDialect.ACCESS ? "TEXT" : null;
     }
 
@@ -321,6 +326,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case IRIS -> DBTableCreateSqlGenerator.generateSqlSingle(param, IrisTableCreateSqlGenerator.class);
             case H2 -> DBTableCreateSqlGenerator.generateSqlSingle(param, H2TableCreateSqlGenerator.class);
             case HSQLDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, HsqldbTableCreateSqlGenerator.class);
+            case DERBY -> DBTableCreateSqlGenerator.generateSqlSingle(param, DerbyTableCreateSqlGenerator.class);
             case SQLITE -> DBTableCreateSqlGenerator.generateSqlSingle(param, SQLiteTableCreateSqlGenerator.class);
             case ACCESS -> DBTableCreateSqlGenerator.generateSqlSingle(param, AccessTableCreateSqlGenerator.class);
             case DUCKDB -> DBTableCreateSqlGenerator.generateSqlSingle(param, DuckdbTableCreateSqlGenerator.class);
@@ -358,6 +364,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
             case IRIS -> DBTableAlertSqlGenerator.generateSqlSingle(param, IrisTableAlertSqlGenerator.class);
             case H2 -> DBTableAlertSqlGenerator.generateSqlSingle(param, H2TableAlertSqlGenerator.class);
             case HSQLDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, HsqldbTableAlertSqlGenerator.class);
+            case DERBY -> DBTableAlertSqlGenerator.generateSqlSingle(param, DerbyTableAlertSqlGenerator.class);
             case SQLITE -> DBTableAlertSqlGenerator.generateSqlSingle(param, SQLiteTableAlertSqlGenerator.class);
             case ACCESS -> DBTableAlertSqlGenerator.generateSqlSingle(param, AccessTableAlertSqlGenerator.class);
             case DUCKDB -> DBTableAlertSqlGenerator.generateSqlSingle(param, DuckdbTableAlertSqlGenerator.class);
@@ -388,7 +395,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         // return true;
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.CRATEDB
-                && dialect != DBDialect.QUESTDB;
+                && dialect != DBDialect.QUESTDB && dialect != DBDialect.DERBY;
     }
 
     /**
@@ -402,7 +409,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
     default boolean supportTableComment() {
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.IRIS
-                && dialect != DBDialect.CRATEDB && dialect != DBDialect.QUESTDB;
+                && dialect != DBDialect.CRATEDB && dialect != DBDialect.QUESTDB && dialect != DBDialect.DERBY;
     }
 
     /**
@@ -424,7 +431,7 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
         DBDialect dialect = this.getDialect();
         return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB || dialect == DBDialect.DOLT
                 || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.POLARDBX
-                || dialect == DBDialect.H2 || dialect == DBDialect.HSQLDB;
+                || dialect == DBDialect.H2 || dialect == DBDialect.HSQLDB || dialect == DBDialect.DERBY;
     }
 
     /**
@@ -484,8 +491,8 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
      */
     default boolean showForeignKeyDatabase() {
         DBDialect dialect = this.getDialect();
-        return dialect != DBDialect.H2 && dialect != DBDialect.HSQLDB && dialect != DBDialect.SQLITE
-                && dialect != DBDialect.ACCESS && dialect != DBDialect.QUESTDB;
+        return dialect != DBDialect.H2 && dialect != DBDialect.HSQLDB && dialect != DBDialect.DERBY
+                && dialect != DBDialect.SQLITE && dialect != DBDialect.ACCESS && dialect != DBDialect.QUESTDB;
     }
 
     /**

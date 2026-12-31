@@ -7,6 +7,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Map;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,6 +71,25 @@ public final class HsqldbGeneratorUtil {
     }
 
     /**
+     * 转换例程参数标识符。
+     * <p>
+     * HSQLDB 将未加引号的标识符折叠为大写，而设计页始终以引号形式输出参数名；
+     * 若直接按原名加引号，小写参数会变成大小写敏感，函数体内的未加引号引用
+     * （如 {@code RETURN a + v}）会报对象不存在。这里对简单标识符按 HSQLDB 的折叠规则
+     * 统一转成大写后再加引号，使函数体内的未加引号参数引用能够命中参数定义。
+     *
+     * @param name 参数名称
+     * @return 参数标识符
+     */
+    public static String parameterIdentifier(String name) {
+        String value = unquote(StringUtil.blankToDefault(name, "").trim());
+        if (value.matches("[A-Za-z_][A-Za-z0-9_$]*")) {
+            value = value.toUpperCase(Locale.ROOT);
+        }
+        return quote(value);
+    }
+
+    /**
      * 转换SQL字面量
      *
      * @param value 数据值
@@ -88,6 +108,9 @@ public final class HsqldbGeneratorUtil {
                 builder.append(String.format(Locale.ROOT, "%02X", item));
             }
             return builder.append("'").toString();
+        }
+        if (value instanceof UUID) {
+            return "'" + value + "'";
         }
         return String.valueOf(DBUtil.wrapData(value, DBDialect.HSQLDB));
     }

@@ -109,7 +109,8 @@ public class ShellDBRoutineParamBase extends DBRoutineParamBase {
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.HSQLDB
-                || dialect == DBDialect.IRIS;
+                || dialect == DBDialect.IRIS
+                || dialect == DBDialect.DERBY;
     }
 
     /**

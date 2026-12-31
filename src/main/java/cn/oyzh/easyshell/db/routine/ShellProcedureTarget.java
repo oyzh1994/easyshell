@@ -11,6 +11,8 @@ import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.greatsql.generator.procedure.GreatsqlProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.greatsql.generator.procedure.GreatsqlProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.procedure.DerbyProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.procedure.DerbyProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.procedure.HsqldbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.procedure.HsqldbProcedureCreateSqlGenerator;
@@ -104,7 +106,16 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
                         System.out.println(value);
                     }
                     """;
-            case HSQLDB -> "INSERT INTO t(name) VALUES (value);";
+            case HSQLDB -> """
+                    BEGIN ATOMIC
+                        -- Routine body goes here...
+
+                        DECLARE dummy INTEGER;
+                        SET dummy = 0;
+                    END
+                    """;
+            // Derby 过程只能引用外部 Java 方法，没有内联定义模板
+            case DERBY -> "";
             default -> "";
         };
     }
@@ -221,6 +232,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case IRIS -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, IrisProcedureCreateSqlGenerator.class);
             case H2 -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, H2ProcedureCreateSqlGenerator.class);
             case HSQLDB -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, HsqldbProcedureCreateSqlGenerator.class);
+            case DERBY -> DBProcedureCreateSqlGenerator.generateSqlSingle(param, DerbyProcedureCreateSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure create preview is not supported by " + this.getDialect());
         };
     }
@@ -250,6 +262,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case IRIS -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, IrisProcedureAlertSqlGenerator.class);
             case H2 -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, H2ProcedureAlertSqlGenerator.class);
             case HSQLDB -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, HsqldbProcedureAlertSqlGenerator.class);
+            case DERBY -> DBProcedureAlertSqlGenerator.generateSqlSingle(param, DerbyProcedureAlertSqlGenerator.class);
             default -> throw new UnsupportedOperationException("Procedure alert preview is not supported by " + this.getDialect());
         };
     }

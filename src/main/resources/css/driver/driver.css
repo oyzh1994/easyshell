@@ -422,6 +422,8 @@
 }
 
 .driver-progress-label {
+    /* macOS 下 System 粗体的 % 字形会被 JavaFX 按字宽裁切掉右侧，改用 Helvetica Neue 粗体显示完整 */
+    -fx-font-family: "Helvetica Neue";
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;

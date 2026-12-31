@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.greatsql.ShellGreatsqlQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryEditor;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.dolt.ShellDoltQueryEditor;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryEditor;
@@ -84,6 +85,7 @@ public interface ShellRoutineTarget extends DBDialectObject {
             case IRIS -> new ShellIrisQueryEditor();
             case H2 -> new ShellH2QueryEditor();
             case HSQLDB -> new ShellHsqldbQueryEditor();
+            case DERBY -> new ShellDerbyQueryEditor();
             default -> null;
         };
     }
@@ -163,6 +165,18 @@ public interface ShellRoutineTarget extends DBDialectObject {
     default boolean supportRoutineParams() {
         DBDialect dialect = this.getDialect();
         return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE;
+    }
+
+    /**
+     * 方言是否支持设计页的定义编辑器（例程体/源码）。
+     * <p>
+     * Derby 的函数/过程只能绑定到 JVM classpath 上的 Java 方法（{@code EXTERNAL NAME}），
+     * 不支持内联源码，方法名由高级面板维护；展示空定义页签只会误导用户输入源码。
+     *
+     * @return 是否支持定义编辑器
+     */
+    default boolean supportRoutineDefinition() {
+        return this.getDialect() != DBDialect.DERBY;
     }
 
     ///**

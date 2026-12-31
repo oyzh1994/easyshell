@@ -90,7 +90,7 @@ public class ColumnTypeScenario implements Scenario {
                 String q = driver.quote(table);
                 driver.execute("INSERT INTO " + q + "(\"id\",\"v\") VALUES (1," + item.literal() + ")");
                 String read = ScenarioAssert.queryString(driver,
-                        "SELECT CAST(\"v\" AS VARCHAR) AS \"value\" FROM " + q + " WHERE \"id\"=1");
+                        "SELECT " + driver.castToText("\"v\"") + " AS \"value\" FROM " + q + " WHERE \"id\"=1");
                 ScenarioAssert.isTrue(read != null && !read.isBlank(),
                         "字段回读为空，type=" + item.type() + " value=" + read);
             });
@@ -100,7 +100,7 @@ public class ColumnTypeScenario implements Scenario {
                 driver.execute("INSERT INTO " + q + "(\"id\",\"v\") VALUES (1," + item.literal() + ")");
                 // CHAR 定长类型会右填充空格，TRIM 后再比较（非产品缺陷）。
                 String read = ScenarioAssert.queryString(driver,
-                        "SELECT TRIM(CAST(\"v\" AS VARCHAR)) AS \"value\" FROM " + q + " WHERE \"id\"=1");
+                        "SELECT TRIM(" + driver.castToText("\"v\"") + ") AS \"value\" FROM " + q + " WHERE \"id\"=1");
                 if ("DOUBLE".equals(item.type()) && read != null) {
                     // HSQLDB 等方言把 DOUBLE 转字符串输出为科学计数法（3.5E0），按数值比较
                     read = new BigDecimal(read.trim()).stripTrailingZeros().toPlainString();

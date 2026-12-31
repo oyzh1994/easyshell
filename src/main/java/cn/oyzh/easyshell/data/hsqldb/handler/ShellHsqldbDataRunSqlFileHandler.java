@@ -28,6 +28,9 @@ public class ShellHsqldbDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     + "(?:(?:\"((?:[^\"]|\"\")*+)\"|([A-Za-z_][\\w$]*))\\s*\\.\\s*)?"
                     + "(?:\"((?:[^\"]|\"\")*+)\"|([A-Za-z_][\\w$]*))");
 
+    private static final Pattern UUID_LITERAL = Pattern.compile(
+            "(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+
     private final ShellHsqldbClient client;
 
     /**
@@ -58,12 +61,21 @@ public class ShellHsqldbDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                 try {
                     sql = HsqldbSqlSchemaRewriter.rewriteStatement(
                             sql, sourceSchema, this.schema);
+                    sql = this.quoteUuidLiterals(sql);
                     // 新增记录用批量处理，避免逐条事务提交
                     if (StringUtil.startWithIgnoreCase(sql.stripLeading(), "INSERT INTO ")) {
                         this.addInsert(sql);
                     } else {
-                        // 先执行已缓存的插入，保证 SQL 文件的执行顺序
-                        this.doBatchInsert();
+                        // 先执行已缓存的插入，保证 SQL 文件的执行顺序；
+                        // 批量插入失败不能阻断当前 DDL，否则后面的依赖对象会级联报错
+                        try {
+                            this.doBatchInsert();
+                        } catch (Exception ex) {
+                            this.exception(ex);
+                            if (!this.isContinueWithErrors()) {
+                                break;
+                            }
+                        }
                         if (this.isSchemaStatement(sql)) {
                             // 目标 schema 尚不存在时不能先切换到该 schema，这里固定用客户端默认模式执行
                             this.client.executeSqlSimple(null, this.client.schema(), sql);
@@ -147,6 +159,86 @@ public class ShellHsqldbDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
         }
         return "DROP TRIGGER IF EXISTS "
                 + HsqldbGeneratorUtil.qualified(schema, trigger);
+    }
+
+    /**
+     * 兼容旧版转储中未加引号的 UUID 字面量。
+     *
+     * @param sql SQL
+     * @return 处理后的 SQL
+     */
+    private String quoteUuidLiterals(String sql) {
+        if (StringUtil.isBlank(sql) || sql.indexOf('-') < 0) {
+            return sql;
+        }
+        StringBuilder result = new StringBuilder(sql.length() + 8);
+        int index = 0;
+        while (index < sql.length()) {
+            char ch = sql.charAt(index);
+            if (ch == '\'' || ch == '"') {
+                int end = this.skipQuoted(sql, index, ch);
+                result.append(sql, index, end);
+                index = end;
+            } else if (ch == '-' && index + 1 < sql.length() && sql.charAt(index + 1) == '-') {
+                int end = sql.indexOf('\n', index);
+                end = end < 0 ? sql.length() : end;
+                result.append(sql, index, end);
+                index = end;
+            } else if (ch == '/' && index + 1 < sql.length() && sql.charAt(index + 1) == '*') {
+                int end = sql.indexOf("*/", index + 2);
+                end = end < 0 ? sql.length() : end + 2;
+                result.append(sql, index, end);
+                index = end;
+            } else if (isIdentifierPart(ch) && (index == 0 || !isIdentifierPart(sql.charAt(index - 1)))) {
+                Matcher matcher = UUID_LITERAL.matcher(sql);
+                matcher.region(index, sql.length());
+                if (matcher.lookingAt()
+                        && (matcher.end() == sql.length() || !isIdentifierPart(sql.charAt(matcher.end())))) {
+                    result.append('\'').append(matcher.group()).append('\'');
+                    index = matcher.end();
+                    continue;
+                }
+                result.append(ch);
+                index++;
+            } else {
+                result.append(ch);
+                index++;
+            }
+        }
+        return result.toString();
+    }
+
+    /**
+     * 判断是否为标识符字符。
+     *
+     * @param ch 字符
+     * @return 是否满足条件
+     */
+    private static boolean isIdentifierPart(char ch) {
+        return Character.isLetterOrDigit(ch) || ch == '_' || ch == '$';
+    }
+
+    /**
+     * 获取跳过引号内容后的位置。
+     *
+     * @param sql   SQL
+     * @param start 起始位置
+     * @param quote 引号
+     * @return 结束位置
+     */
+    private int skipQuoted(String sql, int start, char quote) {
+        int index = start + 1;
+        while (index < sql.length()) {
+            if (sql.charAt(index) == quote) {
+                if (index + 1 < sql.length() && sql.charAt(index + 1) == quote) {
+                    index += 2;
+                    continue;
+                }
+                return index + 1;
+            }
+            index++;
+        }
+        return sql.length();
     }
 
     /**

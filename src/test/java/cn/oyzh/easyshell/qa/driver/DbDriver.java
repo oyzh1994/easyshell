@@ -194,6 +194,53 @@ public interface DbDriver extends AutoCloseable {
     }
 
     /**
+     * 将任意类型表达式转换为文本的 SQL 片段，供测试回读非字符列。
+     *
+     * @param expr 表达式
+     * @return 转文本表达式
+     */
+    default String castToText(String expr) {
+        return "CAST(" + expr + " AS VARCHAR(32672))";
+    }
+
+    /**
+     * 重复执行同一唯一索引 DDL 是否会被数据库拒绝。
+     *
+     * @return 会被拒绝返回 true
+     */
+    default boolean supportsDuplicateIndexRejection() {
+        return true;
+    }
+
+    /**
+     * 该方言是否支持修改字段类型/精度（ALTER COLUMN SET DATA TYPE 覆盖类型转换与精度变更）。
+     */
+    default boolean supportsColumnTypeAlter() {
+        return true;
+    }
+
+    /**
+     * 该方言是否支持缩短字段长度（如 VARCHAR 长度由大变小时通过 ALTER 收缩）。
+     */
+    default boolean supportsColumnSizeShrink() {
+        return true;
+    }
+
+    /**
+     * 该方言是否支持在已建表上切换自增属性（创建后取消或开启自增）。
+     */
+    default boolean supportsAutoIncrementAlter() {
+        return true;
+    }
+
+    /**
+     * 该方言是否支持 BEFORE 触发器内执行 INSERT/UPDATE/DELETE 数据修改语句。
+     */
+    default boolean supportsBeforeTriggerDml() {
+        return true;
+    }
+
+    /**
      * 配置「随当前时间戳更新」。
      */
     default void configureUpdateOnCurrentTimestamp(DBColumn column, boolean value) {
@@ -313,13 +360,6 @@ public interface DbDriver extends AutoCloseable {
      * 该方言触发器是否支持触发方式（BEFORE/AFTER + INSERT/UPDATE/DELETE）。
      */
     default boolean supportsTriggerPolicy() {
-        return true;
-    }
-
-    /**
-     * BEFORE 触发器体内是否允许修改其他表（HSQLDB 仅允许修改 NEW 行）。
-     */
-    default boolean supportsBeforeTriggerDml() {
         return true;
     }
 

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.trees.hsqldb.schema;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
 import cn.oyzh.easyshell.hsqldb.generator.sequence.HsqldbSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.sequence.HsqldbSequenceSqlGenerator;
@@ -188,6 +189,12 @@ public class ShellHsqldbSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public boolean supportsSequenceOrder() {
         return false;
+    }
+
+    @Override
+    public boolean supportsSequenceField(DBSequence sequence, ShellSequenceTarget.SequenceField field) {
+        // HSQLDB 2.x 的 CREATE/ALTER SEQUENCE 不支持 CACHE 子句，禁用缓存字段避免填写后被忽略
+        return field != ShellSequenceTarget.SequenceField.CACHE;
     }
 
     @Override

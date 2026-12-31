@@ -128,6 +128,11 @@ public class ColumnAlterScenario implements Scenario {
         driver.dropTableIfExists(table);
         try {
             List<DBColumn> base = createBase(driver, matrix, table, "VARCHAR", 20, "type", null);
+            if (!driver.supportsColumnTypeAlter()) {
+                ScenarioAssert.skip(driver, matrix, NAME, "type",
+                        driver.id() + " 不支持修改字段基类型");
+                return;
+            }
             ScenarioAssert.check(driver, matrix, NAME, "type-execute", () -> {
                 DBColumn v = ScenarioAssert.findColumn(base, "v");
                 v.setType("BIGINT");
@@ -138,7 +143,7 @@ public class ColumnAlterScenario implements Scenario {
                 String q = driver.quote(table);
                 driver.execute("INSERT INTO " + q + "(\"id\",\"v\") VALUES (1,99)");
                 String read = ScenarioAssert.queryString(driver,
-                        "SELECT CAST(\"v\" AS VARCHAR) AS \"value\" FROM " + q + " WHERE \"id\"=1");
+                        "SELECT CAST(\"v\" AS VARCHAR(32672)) AS \"value\" FROM " + q + " WHERE \"id\"=1");
                 ScenarioAssert.equals("99", read, "改类型未生效");
             });
         } finally {

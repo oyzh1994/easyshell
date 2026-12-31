@@ -94,7 +94,7 @@ public class TriggerScenario implements Scenario {
                 if (old != null) {
                     old.setDeleted(true);
                 }
-                triggers.add(driver.newTrigger(source, "trg_bi", "BEFORE INSERT",
+                triggers.add(driver.newTrigger(source, "trg_bi", policy(driver),
                         driver.triggerBody(log, "BI")));
                 driver.saveAlter(driver.alertParam(source, columns, List.of(), triggers,
                         List.of(), List.of()), source);
@@ -102,10 +102,14 @@ public class TriggerScenario implements Scenario {
             ScenarioAssert.check(driver, matrix, NAME, "change-policy-behavior", () -> {
                 String q = driver.quote(source);
                 driver.execute("DELETE FROM " + driver.quote(log));
-                driver.execute("INSERT INTO " + q + "(\"id\",\"val\") VALUES (2,20)");
+                if (driver.supportsBeforeTriggerDml()) {
+                    driver.execute("INSERT INTO " + q + "(\"id\",\"val\") VALUES (2,20)");
+                } else {
+                    driver.execute("UPDATE " + q + " SET \"val\"=21 WHERE \"id\"=1");
+                }
                 String bi = ScenarioAssert.queryString(driver,
                         "SELECT \"event\" AS \"value\" FROM " + driver.quote(log) + " WHERE \"event\"='BI'");
-                ScenarioAssert.equals("BI", bi, "BEFORE INSERT 触发器未触发");
+                ScenarioAssert.equals("BI", bi, "触发器改方式后未触发");
                 long aiCount = ScenarioAssert.queryLong(driver,
                         "SELECT COUNT(*) AS \"value\" FROM " + driver.quote(log) + " WHERE \"event\"='AI'");
                 ScenarioAssert.equals(0L, aiCount, "旧 AFTER INSERT 触发器仍在触发");
@@ -191,5 +195,12 @@ public class TriggerScenario implements Scenario {
                     "SELECT COUNT(*) AS \"value\" FROM " + driver.quote(log));
             ScenarioAssert.equals(0L, count, "删触发器后仍在写日志");
         });
+    }
+
+    /**
+     * 触发器方式：普通方言用 BEFORE INSERT，BEFORE 触发器不允许 DML 的方言改测 AFTER UPDATE。
+     */
+    private static String policy(DbDriver driver) {
+        return driver.supportsBeforeTriggerDml() ? "BEFORE INSERT" : "AFTER UPDATE";
     }
 }

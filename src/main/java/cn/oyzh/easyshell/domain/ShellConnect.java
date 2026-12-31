@@ -1442,6 +1442,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      */
     public boolean isHsqldbType() {
         return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.HSQLDB);
+     }
+
+    /**
+     * 是否Apache Derby类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isDerbyType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.DERBY);
     }
 
     /**

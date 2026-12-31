@@ -52,6 +52,7 @@ import cn.oyzh.easyshell.kingbase.ShellKingbaseClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.telnet.ShellTelnetClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 // vnc入口切回jfxvnc 2.x实现（vnc包），旧的vnc1实现保留源码、仅移除入口引用
@@ -165,6 +166,8 @@ public class ShellClientUtil {
             client = new ShellH2Client(connect);
         } else if (connect.isHsqldbType()) {
             client = new ShellHsqldbClient(connect);
+        } else if (connect.isDerbyType()) {
+            client = new ShellDerbyClient(connect);
         } else if (connect.isMariadbType()) {
             client = new ShellMariadbClient(connect);
         } else if (connect.isTidbType()) {

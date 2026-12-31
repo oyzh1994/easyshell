@@ -58,7 +58,7 @@ public class ColumnAttributeScenario implements Scenario {
                         + "VALUES (1,12.34,'Alpha',20)");
                 ScenarioAssert.equals("12.34",
                         ScenarioAssert.queryString(driver,
-                                "SELECT CAST(\"amount\" AS VARCHAR) AS \"value\" FROM " + q + " WHERE \"id\"=1"),
+                                "SELECT " + driver.castToText("\"amount\"") + " AS \"value\" FROM " + q + " WHERE \"id\"=1"),
                         "金额写入与预期不符");
                 if (driver.supportsColumnCheck()) {
                     ScenarioAssert.assertRejected(driver,
@@ -95,10 +95,10 @@ public class ColumnAttributeScenario implements Scenario {
                 DBColumn score = ScenarioAssert.findColumn(loaded, "score");
                 ScenarioAssert.isTrue(id != null && amount != null && label != null && score != null,
                         "改表前回读字段不完整");
-                if (driver.supportsAutoIncrement() && id != null) {
+                if (driver.supportsAutoIncrement() && driver.supportsAutoIncrementAlter() && id != null) {
                     driver.configureAutoIncrement(id, false);
                 }
-                if (amount != null) {
+                if (amount != null && driver.supportsColumnTypeAlter()) {
                     amount.setSize(20);
                     amount.setDigits(4);
                 }
@@ -112,7 +112,7 @@ public class ColumnAttributeScenario implements Scenario {
                     driver.setColumnCheck(score, "\"score\" >= 10");
                 }
                 String sql = driver.previewAlter(driver.alertParam(table, loaded)).toUpperCase();
-                if (driver.supportsColumnSizeReadback()) {
+                if (driver.supportsColumnSizeReadback() && driver.supportsColumnTypeAlter()) {
                     ScenarioAssert.isTrue(sql.matches("(?s).*(?:DECIMAL|NUMERIC)\\s*\\(\\s*20\\s*,\\s*4\\s*\\).*"),
                             "改表未体现新的字段长度/小数位: " + sql);
                 }
@@ -124,10 +124,10 @@ public class ColumnAttributeScenario implements Scenario {
                 DBColumn amount = ScenarioAssert.findColumn(loaded, "amount");
                 DBColumn label = ScenarioAssert.findColumn(loaded, "label");
                 DBColumn score = ScenarioAssert.findColumn(loaded, "score");
-                if (driver.supportsAutoIncrement() && id != null) {
+                if (driver.supportsAutoIncrement() && driver.supportsAutoIncrementAlter() && id != null) {
                     driver.configureAutoIncrement(id, false);
                 }
-                if (amount != null) {
+                if (amount != null && driver.supportsColumnTypeAlter()) {
                     amount.setSize(20);
                     amount.setDigits(4);
                 }

@@ -20,6 +20,8 @@ import cn.oyzh.easyshell.iris.generator.view.IrisViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.view.DerbyViewAlertSqlGenerator;
+import cn.oyzh.easyshell.derby.generator.view.DerbyViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.view.HsqldbViewAlertSqlGenerator;
 import cn.oyzh.easyshell.hsqldb.generator.view.HsqldbViewCreateSqlGenerator;
@@ -57,6 +59,7 @@ import cn.oyzh.easyshell.query.duckdb.ShellDuckdbQueryEditor;
 import cn.oyzh.easyshell.query.clickhouse.ShellClickhouseQueryEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.hsqldb.ShellHsqldbQueryEditor;
+import cn.oyzh.easyshell.query.derby.ShellDerbyQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.oceanbase.ShellOceanbaseQueryEditor;
 import cn.oyzh.easyshell.query.polardbx.ShellPolardbxQueryEditor;
@@ -219,6 +222,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case IRIS -> new ShellIrisQueryEditor();
             case H2 -> new ShellH2QueryEditor();
             case HSQLDB -> new ShellHsqldbQueryEditor();
+            case DERBY -> new ShellDerbyQueryEditor();
             case SQLITE -> new ShellSqliteQueryEditor();
             case ACCESS -> new ShellAccessQueryEditor();
             case DUCKDB -> new ShellDuckdbQueryEditor();
@@ -260,7 +264,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             return false;
         }
         return switch (dialect) {
-            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB, QUESTDB -> false;
+            case MYSQL, MARIADB, TIDB, DOLT, GREATSQL, H2, HSQLDB, DERBY, SQLITE, ACCESS, OCEANBASE, POLARDBX, CLICKHOUSE, IRIS, CRATEDB, QUESTDB -> false;
             default -> true;
         };
     }
@@ -317,6 +321,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             // case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewCreateSqlGenerator.createViewPreview(param);
             case HSQLDB -> HsqldbViewCreateSqlGenerator.createViewPreview(param);
+            case DERBY -> DBViewCreateSqlGenerator.generateSqlSingle(param, DerbyViewCreateSqlGenerator.class);
             case SQLITE -> DBViewCreateSqlGenerator.generateSqlSingle(param, SQLiteViewCreateSqlGenerator.class);
             case ACCESS -> DBViewCreateSqlGenerator.generateSqlSingle(param, AccessViewCreateSqlGenerator.class);
             case DUCKDB -> DBViewCreateSqlGenerator.generateSqlSingle(param, DuckdbViewCreateSqlGenerator.class);
@@ -355,6 +360,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             // case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
             case H2 -> H2ViewAlertSqlGenerator.alertViewPreview(param);
             case HSQLDB -> HsqldbViewAlertSqlGenerator.alertViewPreview(param);
+            case DERBY -> DBViewAlertSqlGenerator.generateSqlSingle(param, DerbyViewAlertSqlGenerator.class);
             case SQLITE -> DBViewAlertSqlGenerator.generateSqlSingle(param, SQLiteViewAlertSqlGenerator.class);
             case ACCESS -> DBViewAlertSqlGenerator.generateSqlSingle(param, AccessViewAlertSqlGenerator.class);
             case DUCKDB -> DBViewAlertSqlGenerator.generateSqlSingle(param, DuckdbViewAlertSqlGenerator.class);

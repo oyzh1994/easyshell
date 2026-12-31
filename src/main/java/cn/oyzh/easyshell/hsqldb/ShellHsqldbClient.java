@@ -6,6 +6,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -103,6 +104,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -742,21 +744,429 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
                 ? DBIndexs.of(this.selectIndexes(this.indexesParam(null, schema, originalName))) : param.getIndexes());
         alertParam.setTriggers(param.getTriggers() == null
                 ? DBTriggers.of(this.selectTriggers(DBTriggerSelectParam.of(null, schema, originalName))) : param.getTriggers());
+        boolean columnRenamed = hasColumnRename(param.getColumns());
         Map<String, HsqldbView> savedViews = this.loadReferencedViews(schema, originalName);
-        for (HsqldbView view : savedViews.values()) {
-            this.executeSqlSimple(null, this.schema(), "DROP VIEW IF EXISTS "
-                    + HsqldbGeneratorUtil.qualified(schema, view.getName()) + " CASCADE");
-        }
+        Map<String, HsqldbTrigger> savedTriggers = new LinkedHashMap<>();
+        Map<String, HsqldbRoutine> savedRoutines = new LinkedHashMap<>();
+        Exception failure = null;
         try {
+            for (HsqldbView view : savedViews.values()) {
+                this.executeSqlSimple(null, this.schema(), "DROP VIEW IF EXISTS "
+                        + HsqldbGeneratorUtil.qualified(schema, view.getName()) + " CASCADE");
+            }
+            if (columnRenamed) {
+                // Hsqldb 重命名列前会校验表是否被引用，且拒绝存在 SQL 触发器的表；
+                // 未在本次保存中删除/改写的触发器与引用该表的例程需要先临时移除，保存后再恢复。
+                savedTriggers = this.loadUntouchedTriggers(alertParam, schema, originalName);
+                savedRoutines = this.loadReferencedRoutines(schema, originalName);
+                for (HsqldbTrigger trigger : savedTriggers.values()) {
+                    this.executeSqlSimple(null, this.schema(), "DROP TRIGGER IF EXISTS "
+                            + HsqldbGeneratorUtil.qualified(schema, trigger.getName()));
+                }
+                this.dropRoutines(schema, savedRoutines);
+            }
             String sql = DBTableAlertSqlGenerator.generateSqlSingle(alertParam, HsqldbTableAlertSqlGenerator.class);
             if (StringUtil.isNotBlank(sql)) {
                 this.executeSqlSimple(null, this.schema(), sql);
             }
         } catch (Exception ex) {
-            this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<DBColumn>(param.getColumns()));
-            throw new ShellException(ex);
+            failure = ex;
         }
-        this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<DBColumn>(param.getColumns()));
+        Map<String, String> columnRenames = renamedColumns(param.getColumns());
+        this.restoreTableDependents(schema, savedViews, savedRoutines, savedTriggers,
+                originalName, target.getName(), param.getColumns(), columnRenames, failure);
+        if (failure != null) {
+            if (failure instanceof ShellException shellException) {
+                throw shellException;
+            }
+            throw new ShellException(failure);
+        }
+    }
+
+    /**
+     * 判断本次表保存是否包含列重命名。
+     *
+     * @param columns 目标字段集合
+     * @return 存在列重命名时返回 true
+     */
+    private static boolean hasColumnRename(List<? extends DBColumn> columns) {
+        if (CollectionUtil.isEmpty(columns)) {
+            return false;
+        }
+        for (DBColumn column : columns) {
+            if (column == null || column.isDeleted() || column.isCreated()) {
+                continue;
+            }
+            String original = StringUtil.blankToDefault(column.originalName(), column.getName());
+            if (StringUtil.isNotBlank(original) && !StringUtil.equals(original, column.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 收集列重命名产生的字段名称映射。
+     *
+     * @param columns 目标字段集合
+     * @return 原字段名到新字段名的映射
+     */
+    private static Map<String, String> renamedColumns(List<? extends DBColumn> columns) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (CollectionUtil.isEmpty(columns)) {
+            return result;
+        }
+        for (DBColumn column : columns) {
+            if (column == null || column.isDeleted() || column.isCreated()) {
+                continue;
+            }
+            String original = StringUtil.blankToDefault(column.originalName(), column.getName());
+            if (StringUtil.isNotBlank(original) && StringUtil.isNotBlank(column.getName())
+                    && !StringUtil.equals(original, column.getName())) {
+                result.put(original, column.getName());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 收集列重命名时需要临时移除的未变更触发器。
+     * <p>
+     * 本次保存中删除或改写定义的触发器由改表 SQL 自行处理，其余仍留在表上的 SQL 触发器
+     * 会阻止 Hsqldb 重命名列，必须提前临时移除并在保存后恢复。
+     *
+     * @param param     改表参数
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 触发器名称与触发器
+     */
+    private Map<String, HsqldbTrigger> loadUntouchedTriggers(DBTableAlertParam<?> param,
+                                                             String schema, String tableName) {
+        Map<String, HsqldbTrigger> result = new LinkedHashMap<>();
+        for (HsqldbTrigger trigger : this.loadTriggers(schema)) {
+            if (trigger == null || StringUtil.isBlank(trigger.getName())
+                    || !StringUtil.equalsIgnoreCase(trigger.getTableName(), tableName)) {
+                continue;
+            }
+            if (isTriggerManagedByAlert(trigger.getName(), param.getTriggers())) {
+                continue;
+            }
+            result.put(trigger.getName().toUpperCase(Locale.ROOT), trigger);
+        }
+        return result;
+    }
+
+    /**
+     * 判断触发器是否已由改表 SQL 负责删除/重建。
+     *
+     * @param triggerName 触发器名称
+     * @param triggers    改表参数中的触发器集合
+     * @return 由改表 SQL 处理时返回 true
+     */
+    private static boolean isTriggerManagedByAlert(String triggerName, List<? extends DBTrigger> triggers) {
+        if (CollectionUtil.isEmpty(triggers)) {
+            return false;
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null || trigger.isCreated()) {
+                continue;
+            }
+            String original = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
+            if (StringUtil.equalsIgnoreCase(original, triggerName)
+                    && (trigger.isDeleted() || trigger.isChangedDefinition())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 加载引用指定表的例程（函数/存储过程）。
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 例程标识与例程
+     */
+    private Map<String, HsqldbRoutine> loadReferencedRoutines(String schema, String tableName) {
+        Map<String, HsqldbRoutine> result = new LinkedHashMap<>();
+        for (HsqldbSchema item : this.selectSchemas(null)) {
+            if (item == null || StringUtil.isBlank(item.getName())
+                    || "INFORMATION_SCHEMA".equalsIgnoreCase(item.getName())
+                    || "SYSTEM_LOBS".equalsIgnoreCase(item.getName())) {
+                continue;
+            }
+            for (String type : List.of("PROCEDURE", "FUNCTION")) {
+                for (HsqldbRoutine routine : this.selectRoutines(null, item.getName(), type, false)) {
+                    if (routine == null) {
+                        continue;
+                    }
+                    String body = StringUtil.blankToDefault(routine.getBody(), routine.getDefinition());
+                    if (StringUtil.isNotBlank(body) && HsqldbGeneratorUtil.referencesTable(body, tableName)) {
+                        result.put(routineKey(routine), routine);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 例程唯一标识（类型 + 名称）。
+     *
+     * @param routine 例程
+     * @return 标识
+     */
+    private static String routineKey(HsqldbRoutine routine) {
+        String kind = routine.isProcedure() ? "PROCEDURE" : "FUNCTION";
+        return kind + ":" + StringUtil.blankToDefault(routine.getName(), "").toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * 按依赖顺序临时删除例程。
+     * <p>
+     * Hsqldb 不允许删除仍被其他例程引用的过程/函数；被引用的例程先删会失败，
+     * 因此逐轮重试，直到全部删除或一轮内没有任何进展。
+     *
+     * @param schema   模式名称
+     * @param routines 例程集合
+     */
+    private void dropRoutines(String schema, Map<String, HsqldbRoutine> routines) {
+        if (routines == null || routines.isEmpty()) {
+            return;
+        }
+        List<HsqldbRoutine> pending = new ArrayList<>(routines.values());
+        while (!pending.isEmpty()) {
+            List<HsqldbRoutine> retry = new ArrayList<>();
+            Exception firstError = null;
+            for (HsqldbRoutine routine : pending) {
+                try {
+                    this.executeSqlSimple(null, this.schema(),
+                            HsqldbRoutineSqlGenerator.drop(schema, routine.getName(),
+                                    routine.isProcedure() ? "PROCEDURE" : "FUNCTION"));
+                } catch (Exception ex) {
+                    retry.add(routine);
+                    if (firstError == null) {
+                        firstError = ex;
+                    }
+                }
+            }
+            if (retry.size() == pending.size()) {
+                if (firstError != null) {
+                    throw new ShellException(firstError);
+                }
+                return;
+            }
+            pending = retry;
+        }
+    }
+
+    /**
+     * 恢复改表期间临时移除的视图、例程与触发器。
+     *
+     * @param schema        模式名称
+     * @param savedViews    视图快照
+     * @param savedRoutines 例程快照
+     * @param savedTriggers 触发器快照
+     * @param oldTableName  原表名称
+     * @param newTableName  新表名称
+     * @param targetColumns 目标字段集合
+     * @param columnRenames 列重命名映射
+     * @param primaryFailure 导致改表失败的原始异常，成功时为 null
+     */
+    private void restoreTableDependents(String schema, Map<String, HsqldbView> savedViews,
+                                        Map<String, HsqldbRoutine> savedRoutines,
+                                        Map<String, HsqldbTrigger> savedTriggers,
+                                        String oldTableName, String newTableName,
+                                        List<? extends DBColumn> targetColumns,
+                                        Map<String, String> columnRenames, Throwable primaryFailure) {
+        if (savedRoutines != null && !savedRoutines.isEmpty()) {
+            this.restoreRoutines(schema, savedRoutines, oldTableName, newTableName, columnRenames, primaryFailure);
+        }
+        if (savedViews != null && !savedViews.isEmpty()) {
+            try {
+                this.restoreViews(schema, savedViews, oldTableName, newTableName,
+                        targetColumns == null ? List.of() : new ArrayList<>(targetColumns));
+            } catch (Exception ex) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(ex);
+                } else {
+                    throw ex;
+                }
+            }
+        }
+        if (savedTriggers != null && !savedTriggers.isEmpty()) {
+            this.restoreTriggers(schema, savedTriggers, oldTableName, newTableName, columnRenames, primaryFailure);
+        }
+    }
+
+    /**
+     * 恢复改表期间临时移除的例程，列改名时按新列名重写失败的原始定义。
+     *
+     * @param schema         模式名称
+     * @param saved          例程快照
+     * @param oldTableName   原表名称
+     * @param newTableName   新表名称
+     * @param columnRenames  列重命名映射
+     * @param primaryFailure 导致改表失败的原始异常，成功时为 null
+     */
+    private void restoreRoutines(String schema, Map<String, HsqldbRoutine> saved,
+                                 String oldTableName, String newTableName,
+                                 Map<String, String> columnRenames, Throwable primaryFailure) {
+        Set<String> existing = new HashSet<>();
+        try {
+            for (String type : List.of("PROCEDURE", "FUNCTION")) {
+                for (HsqldbRoutine routine : this.selectRoutines(null, schema, type, false)) {
+                    if (routine != null) {
+                        existing.add(routineKey(routine));
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            if (primaryFailure != null) {
+                primaryFailure.addSuppressed(ex);
+                return;
+            }
+            throw ex;
+        }
+        List<HsqldbRoutine> pending = new ArrayList<>();
+        for (Map.Entry<String, HsqldbRoutine> entry : saved.entrySet()) {
+            if (!existing.contains(entry.getKey())) {
+                pending.add(entry.getValue());
+            }
+        }
+        while (!pending.isEmpty()) {
+            List<HsqldbRoutine> retry = new ArrayList<>();
+            Exception firstError = null;
+            for (HsqldbRoutine routine : pending) {
+                try {
+                    this.createRoutineWithRenameFallback(routine, oldTableName, newTableName, columnRenames);
+                } catch (Exception ex) {
+                    retry.add(routine);
+                    if (firstError == null) {
+                        firstError = ex;
+                    }
+                }
+            }
+            if (retry.size() == pending.size()) {
+                if (firstError != null) {
+                    if (primaryFailure != null) {
+                        primaryFailure.addSuppressed(firstError);
+                    } else {
+                        throw new ShellException(firstError);
+                    }
+                }
+                return;
+            }
+            pending = retry;
+        }
+    }
+
+    /**
+     * 创建例程；列改名导致原始定义无法创建时，改用重写列引用后的定义重试。
+     *
+     * @param routine       例程
+     * @param oldTableName  原表名称
+     * @param newTableName  新表名称
+     * @param columnRenames 列重命名映射
+     */
+    private void createRoutineWithRenameFallback(HsqldbRoutine routine, String oldTableName, String newTableName,
+                                                 Map<String, String> columnRenames) {
+        String sql = HsqldbRoutineSqlGenerator.create(routine);
+        sql = HsqldbGeneratorUtil.replaceTableReference(sql, oldTableName, newTableName);
+        try {
+            this.executeSqlSimple(null, this.schema(), sql);
+        } catch (RuntimeException originalError) {
+            if (columnRenames == null || columnRenames.isEmpty()) {
+                throw originalError;
+            }
+            String rewritten = HsqldbGeneratorUtil.replaceColumnReferences(sql, columnRenames);
+            if (StringUtil.equals(rewritten, sql)) {
+                throw originalError;
+            }
+            try {
+                this.executeSqlSimple(null, this.schema(), rewritten);
+            } catch (RuntimeException rewrittenError) {
+                rewrittenError.addSuppressed(originalError);
+                throw rewrittenError;
+            }
+        }
+    }
+
+    /**
+     * 恢复改表期间临时移除的触发器，列改名时按新列名重写失败的原始定义。
+     *
+     * @param schema         模式名称
+     * @param saved          触发器快照
+     * @param oldTableName   原表名称
+     * @param newTableName   新表名称
+     * @param columnRenames  列重命名映射
+     * @param primaryFailure 导致改表失败的原始异常，成功时为 null
+     */
+    private void restoreTriggers(String schema, Map<String, HsqldbTrigger> saved,
+                                 String oldTableName, String newTableName,
+                                 Map<String, String> columnRenames, Throwable primaryFailure) {
+        Set<String> existing = new HashSet<>();
+        for (HsqldbTrigger trigger : this.loadTriggers(schema)) {
+            if (trigger != null && StringUtil.isNotBlank(trigger.getName())
+                    && StringUtil.equalsIgnoreCase(trigger.getTableName(), newTableName)) {
+                existing.add(trigger.getName().toUpperCase(Locale.ROOT));
+            }
+        }
+        Exception firstError = null;
+        for (Map.Entry<String, HsqldbTrigger> entry : saved.entrySet()) {
+            if (existing.contains(entry.getKey())) {
+                continue;
+            }
+            try {
+                this.createTriggerWithRenameFallback(entry.getValue(), schema, oldTableName, newTableName, columnRenames);
+            } catch (Exception ex) {
+                if (firstError == null) {
+                    firstError = ex;
+                }
+            }
+        }
+        if (firstError != null) {
+            if (primaryFailure != null) {
+                primaryFailure.addSuppressed(firstError);
+            } else {
+                throw new ShellException(firstError);
+            }
+        }
+    }
+
+    /**
+     * 创建触发器；列改名导致原始定义无法创建时，改用重写列引用后的定义重试。
+     *
+     * @param trigger       触发器
+     * @param schema        模式名称
+     * @param oldTableName  原表名称
+     * @param newTableName  新表名称
+     * @param columnRenames 列重命名映射
+     */
+    private void createTriggerWithRenameFallback(HsqldbTrigger trigger, String schema,
+                                                 String oldTableName, String newTableName,
+                                                 Map<String, String> columnRenames) {
+        String definition = trigger.normalizedDefinition(oldTableName, newTableName);
+        definition = HsqldbGeneratorUtil.replaceTableReference(definition, oldTableName, newTableName);
+        definition = HsqldbGeneratorUtil.stripSemicolon(
+                HsqldbGeneratorUtil.qualifyCreateTrigger(definition, schema));
+        try {
+            this.executeSqlSimple(null, this.schema(), definition);
+        } catch (RuntimeException originalError) {
+            if (columnRenames == null || columnRenames.isEmpty()) {
+                throw originalError;
+            }
+            String rewritten = HsqldbGeneratorUtil.replaceColumnReferences(definition, columnRenames);
+            if (StringUtil.equals(rewritten, definition)) {
+                throw originalError;
+            }
+            try {
+                this.executeSqlSimple(null, this.schema(), rewritten);
+            } catch (RuntimeException rewrittenError) {
+                rewrittenError.addSuppressed(originalError);
+                throw rewrittenError;
+            }
+        }
     }
 
     /**
@@ -3069,6 +3479,20 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     private List<HsqldbRoutine> selectRoutines(String dbName, String schema, String routineType) {
+        return this.selectRoutines(dbName, schema, routineType, true);
+    }
+
+    /**
+     * 查询对象
+     *
+     * @param dbName      库名称，可为空
+     * @param schema      模式名称，可为空
+     * @param routineType 参数
+     * @param bindClient  是否把例程参数绑定到界面控件
+     * @return 结果
+     */
+    private List<HsqldbRoutine> selectRoutines(String dbName, String schema, String routineType,
+                                               boolean bindClient) {
         String sql = """
                 SELECT
                     ROUTINE_SCHEMA, ROUTINE_NAME, SPECIFIC_NAME, ROUTINE_TYPE, DATA_TYPE,
@@ -3101,7 +3525,9 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
                             HsqldbRoutineParam returnParam = new HsqldbRoutineParam();
                             returnParam.setReturnParam(true);
                             returnParam.setFunctionParam(true);
-                            returnParam.setDbClient(this);
+                            if (bindClient) {
+                                returnParam.setDbClient(this);
+                            }
                             String typeIdentifier = resultSet.getString("DTD_IDENTIFIER");
                             if (StringUtil.isBlank(typeIdentifier)) {
                                 typeIdentifier = resultSet.getString("DATA_TYPE");
@@ -3112,7 +3538,7 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
                             routine.setReturnParam(returnParam);
                             routine.setDataType(returnParam.getType());
                         }
-                        this.loadRoutineParams(connection, routine);
+                        this.loadRoutineParams(connection, routine, bindClient);
                         routines.add(routine);
                     }
                 }
@@ -3130,6 +3556,18 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
      * @param routine    例程
      */
     private void loadRoutineParams(Connection connection, HsqldbRoutine routine) throws SQLException {
+        this.loadRoutineParams(connection, routine, true);
+    }
+
+    /**
+     * 查询例程参数信息。
+     *
+     * @param connection 连接
+     * @param routine    例程
+     * @param bindClient 是否把参数绑定到界面控件
+     */
+    private void loadRoutineParams(Connection connection, HsqldbRoutine routine,
+                                   boolean bindClient) throws SQLException {
         String sql = """
                 SELECT
                     PARAMETER_NAME, PARAMETER_MODE, DTD_IDENTIFIER, DATA_TYPE, ORDINAL_POSITION
@@ -3145,7 +3583,9 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     HsqldbRoutineParam param = new HsqldbRoutineParam();
-                    param.setDbClient(this);
+                    if (bindClient) {
+                        param.setDbClient(this);
+                    }
                     String parameterName = resultSet.getString("PARAMETER_NAME");
                     if (StringUtil.isNotBlank(parameterName)) {
                         param.setName(parameterName);
@@ -3888,11 +4328,15 @@ public class ShellHsqldbClient implements ShellBaseClient, DBClient {
     private List<DBColumnValue> insertRecordValues(DBRecordData recordData) {
         List<DBColumnValue> values = new ArrayList<>();
         for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
-            if (entry.getValue() == null || entry.getKey().isGenerated()) {
+            DBColumn column = entry.getKey();
+            if (column.isGenerated()) {
                 continue;
             }
-            values.add(new DBColumnValue(entry.getKey().getName(),
-                    ShellHsqldbDataUtil.jdbcValue(entry.getKey(), entry.getValue())));
+            Object value = ShellHsqldbDataUtil.jdbcValue(column, entry.getValue());
+            if (value == null || ShellRecordUtil.isUnresolvedDefaultExpression(column, value)) {
+                continue;
+            }
+            values.add(new DBColumnValue(column.getName(), value));
         }
         return values;
     }

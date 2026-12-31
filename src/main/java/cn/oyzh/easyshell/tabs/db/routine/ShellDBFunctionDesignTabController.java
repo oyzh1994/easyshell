@@ -213,6 +213,14 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
             DBStatusListenerManager.unbindListener(this.definition, this.listener);
             this.definitionTab.content(this.definition);
         }
+        // 不支持定义编辑器的方言（如 Derby 只能绑定外部 Java 方法）直接移除定义页签
+        if (!this.target.supportRoutineDefinition()) {
+            this.definition = null;
+            if (this.definitionTab != null && this.tabPane != null) {
+                this.tabPane.removeTab(this.definitionTab);
+            }
+            return;
+        }
         this.definition = this.target.newDefinitionEditor();
         if (this.definition == null) {
             return;

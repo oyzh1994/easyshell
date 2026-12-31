@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.hsqldb.ShellHsqldbClient;
+import cn.oyzh.easyshell.derby.ShellDerbyClient;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.oceanbase.ShellOceanbaseClient;
@@ -43,6 +44,7 @@ import cn.oyzh.easyshell.terminal.firebird.FirebirdTerminalPane;
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 import cn.oyzh.easyshell.terminal.hsqldb.ShellHsqldbTerminalPane;
+import cn.oyzh.easyshell.terminal.derby.ShellDerbyTerminalPane;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
 import cn.oyzh.easyshell.terminal.oceanbase.OceanbaseTerminalPane;
 import cn.oyzh.easyshell.terminal.polardbx.PolardbxTerminalPane;
@@ -266,6 +268,12 @@ public final class ShellTerminalTargets {
                 if (item.getDialect() == DBDialect.HSQLDB) {
                     ShellHsqldbTerminalPane pane = new ShellHsqldbTerminalPane();
                     pane.init((ShellHsqldbClient) client, scope);
+                    return finish(pane);
+                }
+                // Derby：数据库终端
+                if (item.getDialect() == DBDialect.DERBY) {
+                    ShellDerbyTerminalPane pane = new ShellDerbyTerminalPane();
+                    pane.init((ShellDerbyClient) client, scope);
                     return finish(pane);
                 }
                 // 通用 JDBC：数据库终端
