@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.util.llm;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.store.ShellConnectStore;
 import org.junit.Test;
 
 import java.util.List;
@@ -23,8 +24,6 @@ public class ShellLLMConnectUtilTest {
     @Test
     public void excludesUnsupportedConnectTypes() {
         for (String type : List.of(
-                ShellPrototype.ETCD,
-                ShellPrototype.MQTT,
                 ShellPrototype.RDP,
                 ShellPrototype.VNC,
                 ShellPrototype.TELNET,
@@ -46,6 +45,8 @@ public class ShellLLMConnectUtilTest {
                 ShellPrototype.POSTGRESQL,
                 ShellPrototype.REDIS,
                 ShellPrototype.ZOOKEEPER,
+                ShellPrototype.ETCD,
+                ShellPrototype.MQTT,
                 ShellPrototype.S3,
                 ShellPrototype.IPMI,
                 ShellPrototype.MONGO,
@@ -57,8 +58,15 @@ public class ShellLLMConnectUtilTest {
                 ShellPrototype.LOCAL,
                 ShellPrototype.WSL,
                 ShellPrototype.RSH,
-                ShellPrototype.MOSH)) {
+                ShellPrototype.MOSH,
+                ShellPrototype.HSQLDB,
+                ShellPrototype.DERBY,
+                ShellPrototype.QUESTDB,
+                ShellPrototype.CRATEDB,
+                ShellPrototype.TDENGINE,
+                ShellPrototype.CLICKHOUSE)) {
             assertTrue(type, ShellLLMConnectUtil.supports(this.connect(type)));
+            assertTrue(type, ShellConnectStore.isLLMSupported(this.connect(type)));
         }
     }
 

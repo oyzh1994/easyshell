@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.tabs.mqtt;
 
+import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
+import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.mqtt.ShellMqttClient;
+import cn.oyzh.easyshell.mqtt.ShellMqttLLMTools;
 import cn.oyzh.easyshell.tabs.ShellConnectTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * MQTT连接标签页
@@ -15,7 +19,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-12-26
  */
-public class ShellMqttTab extends ShellConnectTab {
+public class ShellMqttTab extends ShellConnectTab implements LLMTabCapability {
 
     @Override
     public String getTabTitle() {
@@ -55,6 +59,27 @@ public class ShellMqttTab extends ShellConnectTab {
     @Override
     public ShellMqttClient client() {
         return this.controller().getClient();
+    }
+
+    private final String tabId = UUIDUtil.uuidSimple();
+
+    @Override
+    public String getTabId() {
+        return this.tabId;
+    }
+
+    @Override
+    public String getTabName() {
+        return this.getTabTitle();
+    }
+
+    @Override
+    public Supplier<ShellMqttLLMTools> getToolsFunc() {
+        return () -> {
+            ShellMqttLLMTools llmTools = new ShellMqttLLMTools();
+            llmTools.setClient(this.controller().getClient());
+            return llmTools;
+        };
     }
 
     /**

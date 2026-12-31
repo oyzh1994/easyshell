@@ -485,6 +485,74 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
         return connects.stream().filter(ShellConnect::isFileType).collect(Collectors.toList());
     }
 
+    /**
+     * 加载支持大模型的连接
+     *
+     * @return 支持大模型的连接
+     */
+    public List<ShellConnect> loadLLMSupported() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnectStore::isLLMSupported).collect(Collectors.toList());
+    }
+
+    /**
+     * 判断连接是否支持大模型
+     *
+     * @param connect 连接
+     * @return 是否支持
+     */
+    public static boolean isLLMSupported(ShellConnect connect) {
+        if (connect == null) {
+            return false;
+        }
+        return connect.isSSHType()
+                || connect.isLocalType()
+                || connect.isWslType()
+                || connect.isSFTPType()
+                || connect.isFTPType()
+                || connect.isS3Type()
+                || connect.isSMBType()
+                || connect.isWebdavType()
+                || connect.isRedisType()
+                || connect.isValkeyType()
+                || connect.isZKType()
+                || connect.isEtcdType()
+                || connect.isMqttType()
+                || connect.isMongoType()
+                || connect.isIpmiType()
+                || connect.isRshType()
+                || connect.isMoshType()
+                || connect.isHttpType()
+                || connect.isMysqlType()
+                || connect.isMariadbType()
+                || connect.isTidbType()
+                || connect.isDoltType()
+                || connect.isGreatsqlType()
+                || connect.isOceanbaseType()
+                || connect.isPolardbxType()
+                || connect.isSqliteType()
+                || connect.isH2Type()
+                || connect.isHsqldbType()
+                || connect.isDerbyType()
+                || connect.isDamengType()
+                || connect.isFirebirdType()
+                || connect.isQuestdbType()
+                || connect.isPostgresqlType()
+                || connect.isOpenGaussType()
+                || connect.isKingbaseType()
+                || connect.isSqlServerType()
+                || connect.isIrisType()
+                || connect.isOracleType()
+                || connect.isDb2Type()
+                || connect.isJdbcType()
+                || connect.isAccessType()
+                || connect.isDuckdbType()
+                || connect.isClickhouseType()
+                || connect.isCrateDBType()
+                || connect.isTdengineType();
+    }
+
     @Override
     protected Class<ShellConnect> modelClass() {
         return ShellConnect.class;

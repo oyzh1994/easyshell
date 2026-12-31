@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.util.llm;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,51 +26,7 @@ public final class ShellLLMConnectUtil {
      * @return 是否支持
      */
     public static boolean supports(ShellConnect connect) {
-        if (connect == null) {
-            return false;
-        }
-        return connect.isSSHType()
-                || connect.isLocalType()
-                || connect.isWslType()
-                || connect.isSFTPType()
-                || connect.isFTPType()
-                || connect.isS3Type()
-                || connect.isSMBType()
-                || connect.isWebdavType()
-                || connect.isRedisType()
-                || connect.isValkeyType()
-                || connect.isZKType()
-                || connect.isMongoType()
-                || connect.isIpmiType()
-                || connect.isRshType()
-                || connect.isMoshType()
-                || connect.isHttpType()
-                || connect.isMysqlType()
-                || connect.isMariadbType()
-                || connect.isTidbType()
-                || connect.isDoltType()
-                || connect.isGreatsqlType()
-                || connect.isOceanbaseType()
-                || connect.isPolardbxType()
-                || connect.isSqliteType()
-                || connect.isH2Type()
-                || connect.isDerbyType()
-                || connect.isDamengType()
-                || connect.isFirebirdType()
-                || connect.isQuestdbType()
-                || connect.isPostgresqlType()
-                || connect.isOpenGaussType()
-                || connect.isKingbaseType()
-                || connect.isSqlServerType()
-                || connect.isIrisType()
-                || connect.isOracleType()
-                || connect.isDb2Type()
-                || connect.isJdbcType()
-                || connect.isAccessType()
-                || connect.isDuckdbType()
-                || connect.isClickhouseType()
-                || connect.isCrateDBType()
-                || connect.isTdengineType();
+        return ShellConnectStore.isLLMSupported(connect);
     }
 
     /**
@@ -80,16 +35,6 @@ public final class ShellLLMConnectUtil {
      * @return 连接列表
      */
     public static List<ShellConnect> loadSupportedConnects() {
-        List<ShellConnect> connects = ShellConnectStore.INSTANCE.load();
-        if (connects == null || connects.isEmpty()) {
-            return List.of();
-        }
-        List<ShellConnect> result = new ArrayList<>();
-        for (ShellConnect connect : connects) {
-            if (supports(connect)) {
-                result.add(connect);
-            }
-        }
-        return result;
+        return ShellConnectStore.INSTANCE.loadLLMSupported();
     }
 }
