@@ -89,6 +89,22 @@ public class HsqldbIntegrationArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/fx/connect/ShellConnectTextField.java"),
                 StandardCharsets.UTF_8);
         assertTrue(connectTextField.contains("ShellPrototype.HSQLDB"));
+        String addController = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/controller/connect/hsqldb/ShellAddHsqldbConnectController.java"),
+                StandardCharsets.UTF_8);
+        String updateController = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/controller/connect/hsqldb/ShellUpdateHsqldbConnectController.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(addController.contains("connect.setUser(this.user.getTextTrim());"));
+        assertTrue(addController.contains("connect.setPassword(this.password.getText());"));
+        assertFalse(addController.contains("connect.setUser(null);"));
+        assertFalse(addController.contains("connect.setPassword(null);"));
+        assertTrue(updateController.contains("this.user.setText(this.shellConnect.getUser());"));
+        assertTrue(updateController.contains("this.password.setText(this.shellConnect.getPassword());"));
+        assertTrue(updateController.contains("this.shellConnect.setUser(this.user.getTextTrim());"));
+        assertTrue(updateController.contains("this.shellConnect.setPassword(this.password.getText());"));
+        assertFalse(updateController.contains("this.shellConnect.setUser(null);"));
+        assertFalse(updateController.contains("this.shellConnect.setPassword(null);"));
     }
 
     @Test

@@ -225,8 +225,6 @@ public class ShellAddHsqldbConnectController extends StageController {
                 }
                 hostValue = hostText + ":" + this.port.getIntValue();
                 connect.setDatabase(databaseText);
-                connect.setUser(this.user.getTextTrim());
-                connect.setPassword(this.password.getText());
             } else {
                 String filePathText = this.filePath.getTextTrim();
                 if (StringUtil.isBlank(filePathText)) {
@@ -254,8 +252,6 @@ public class ShellAddHsqldbConnectController extends StageController {
                 }
                 hostValue = ShellHsqldbHelper.databasePath(file.toString()).toString();
                 connect.setDatabase(null);
-                connect.setUser(null);
-                connect.setPassword(null);
             }
             String nameText = this.name.getTextTrim();
             if (StringUtil.isBlank(nameText)) {
@@ -267,6 +263,8 @@ public class ShellAddHsqldbConnectController extends StageController {
             }
             connect.setName(nameText);
             connect.setHost(hostValue);
+            connect.setUser(this.user.getTextTrim());
+            connect.setPassword(this.password.getText());
             connect.setEnvironment(environmentText);
             connect.setRemark(this.remark.getTextTrim());
             return connect;
