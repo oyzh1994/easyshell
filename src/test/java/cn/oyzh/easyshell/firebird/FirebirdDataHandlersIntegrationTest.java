@@ -54,6 +54,20 @@ public class FirebirdDataHandlersIntegrationTest {
     @AfterClass
     public static void tearDown() {
         if (client != null) {
+            for (String sql : List.of(
+                    "DROP VIEW V_DUMP_COMPLEX",
+                    "DROP TRIGGER TRG_DUMP_COMPLEX",
+                    "DROP TABLE DUMP_CHILD",
+                    "DROP TABLE DUMP_COMPLEX",
+                    "DROP TABLE DUMP_PARENT",
+                    "DROP FUNCTION F_DUMP",
+                    "DROP PROCEDURE P_DUMP",
+                    "DROP SEQUENCE DUMP_SEQ")) {
+                try {
+                    client.executeSqlSimple(null, SCHEMA, sql);
+                } catch (Exception ignored) {
+                }
+            }
             client.close();
         }
     }

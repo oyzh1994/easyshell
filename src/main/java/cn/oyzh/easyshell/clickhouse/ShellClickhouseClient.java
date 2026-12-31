@@ -132,12 +132,7 @@ public class ShellClickhouseClient implements ShellBaseClient, DBClient {
     @Override
     public Connection connection(String database, String schema) throws Exception {
         String db = this.databaseName(database);
-        Connection connection = this.getConnManager().connection(db);
-        if (connection == null || connection.isClosed()) {
-            connection = this.getConnManager().newConnection(db);
-        }
-        this.getConnManager().recordScope(db, null);
-        return connection;
+        return DBClient.super.connection(db, null);
     }
 
     @Override

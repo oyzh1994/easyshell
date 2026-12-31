@@ -31,6 +31,21 @@ public class ShellIpmiRawHistoryStoreTest {
     private static Path workDirectory;
 
     /**
+     * 原有数据库文件
+     */
+    private static String previousDbFile;
+
+    /**
+     * 原有数据库方言属性
+     */
+    private static String previousDbDialect;
+
+    /**
+     * 原有数据库方言
+     */
+    private static JdbcDialect previousDialect;
+
+    /**
      * 初始化临时数据库
      *
      * @throws Exception 异常
@@ -38,6 +53,9 @@ public class ShellIpmiRawHistoryStoreTest {
     @BeforeClass
     public static void beforeClass() throws Exception {
         workDirectory = Files.createTempDirectory("easyshell-ipmi-raw-history-");
+        previousDbFile = System.getProperty(JdbcConst.DB_FILE);
+        previousDbDialect = System.getProperty(JdbcConst.DB_DIALECT);
+        previousDialect = JdbcManager.dialect;
         JdbcManager.destroy();
         JdbcConst.dbFile(workDirectory.resolve("db").toString());
         JdbcConst.dbDialect(JdbcDialect.SQLITE);
@@ -52,6 +70,17 @@ public class ShellIpmiRawHistoryStoreTest {
     @AfterClass
     public static void afterClass() throws Exception {
         JdbcManager.destroy();
+        if (previousDbFile != null) {
+            JdbcConst.dbFile(previousDbFile);
+        } else {
+            System.clearProperty(JdbcConst.DB_FILE);
+        }
+        if (previousDbDialect != null) {
+            JdbcConst.dbDialect(JdbcDialect.valueOf(previousDbDialect));
+        } else {
+            System.clearProperty(JdbcConst.DB_DIALECT);
+        }
+        JdbcManager.dialect = previousDialect;
         if (workDirectory != null) {
             try (Stream<Path> paths = Files.walk(workDirectory)) {
                 paths.sorted(Comparator.reverseOrder()).forEach(path -> {

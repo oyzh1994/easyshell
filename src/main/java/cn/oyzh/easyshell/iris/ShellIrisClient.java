@@ -2412,7 +2412,7 @@ public class ShellIrisClient implements ShellBaseClient, DBClient {
     public Connection connection(String database, String schema) {
         String ns = this.resolveNs(database);
         try {
-            return this.getConnManager().connection(ns);
+            return DBClient.super.connection(ns, null);
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
