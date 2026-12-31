@@ -57,6 +57,7 @@ public final class ShellLLMConnectUtil {
                 || connect.isH2Type()
                 || connect.isDamengType()
                 || connect.isFirebirdType()
+                || connect.isQuestdbType()
                 || connect.isPostgresqlType()
                 || connect.isOpenGaussType()
                 || connect.isKingbaseType()

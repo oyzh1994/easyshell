@@ -173,6 +173,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadDamengType();
         } else if (ShellPrototype.FIREBIRD.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadFirebirdType();
+        } else if (ShellPrototype.QUESTDB.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadQuestdbType();
         } else if (ShellPrototype.IRIS.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadIrisType();
         } else if (ShellPrototype.POSTGRESQL.equalsIgnoreCase(this.filterMode)) {

@@ -55,6 +55,8 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.access.object.AccessRecord;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecord;
+import cn.oyzh.easyshell.questdb.object.QuestdbRecordPrimaryKey;
 import cn.oyzh.easyshell.access.object.AccessRecordPrimaryKey;
 import cn.oyzh.easyshell.firebird.object.FirebirdColumn;
 import cn.oyzh.easyshell.firebird.object.FirebirdRecord;
@@ -64,6 +66,7 @@ import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.util.access.ShellAccessViewFactory;
+import cn.oyzh.easyshell.util.questdb.ShellQuestdbViewFactory;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.OpenGaussDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.KingbaseDataAdapter;
@@ -155,6 +158,9 @@ import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.opengauss.ShellOpenGaussQueryUtil;
 import cn.oyzh.easyshell.query.kingbase.ShellKingbaseQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryEditor;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryEditor;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryResult;
+import cn.oyzh.easyshell.query.questdb.ShellQuestdbQueryUtil;
 import cn.oyzh.easyshell.query.access.ShellAccessQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
@@ -188,6 +194,7 @@ import cn.oyzh.easyshell.jdbc.object.JdbcRecordPrimaryKey;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryEditor;
 import cn.oyzh.easyshell.query.jdbc.ShellJdbcQueryUtil;
 import cn.oyzh.easyshell.trees.access.root.ShellAccessRootTreeItem;
+import cn.oyzh.easyshell.trees.questdb.root.ShellQuestdbRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.firebird.ShellFirebirdViewFactory;
@@ -2236,6 +2243,98 @@ public final class ShellQueryTargets {
                         ShellAccessViewFactory.exportData(item.client(), null, 1, exportTable);
                     });
         }
+        if (source instanceof ShellQuestdbRootTreeItem item) {
+            return builder(item, DBDialect.QUESTDB, item.connectName(), item.dbName())
+                    .editor(ShellQuestdbQueryEditor::new)
+                    .executor(item::executeSql)
+                    .explainer(item::explainSql)
+                    .singleExecutor(item::executeSingleSql)
+                    .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellQuestdbQueryUtil.index(item.connect().getId()), null))
+                    .index(() -> ShellQuestdbQueryUtil.activateIndex(item.client()))
+                    .refreshIndex(() -> ShellQuestdbQueryUtil.refreshIndex(item.client()))
+                    .save(query -> {
+                        query.setDbName(item.dbName());
+                        query.setSchema(null);
+                        query.setIid(item.connect().getId());
+                        boolean result;
+                        if (query.isNew()) {
+                            result = ShellQueryStore.INSTANCE.insert(query);
+                            if (result) {
+                                item.upsertQuery(query);
+                            }
+                        } else {
+                            result = ShellQueryStore.INSTANCE.update(query);
+                        }
+                        return result;
+                    })
+                    .insert((record, result) -> {
+                        QuestdbRecord r = (QuestdbRecord) record;
+                        QuestdbRecordPrimaryKey key = (QuestdbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordInsertParam<QuestdbRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
+                        param.setRecord(r.getRecordData());
+                        param.setPrimaryKey(key);
+                        param.setDbName(result.dbName());
+                        param.setTableName(questdbTableName(result));
+                        item.client().insertRecord(param);
+                        if (key != null) {
+                            DBRecordSelectParam<DBColumn, QuestdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(questdbTableName(result));
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        }
+                    })
+                    .update((record, result) -> {
+                        QuestdbRecord r = (QuestdbRecord) record;
+                        QuestdbRecordPrimaryKey key = (QuestdbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordUpdateParam<QuestdbRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(questdbTableName(result));
+                        if (key != null) {
+                            DBRecordData recordData = r.getChangedRecordData();
+                            if (!r.isColumnChanged(key.getColumnName())) {
+                                recordData.remove(key.getColumnName());
+                            }
+                            if (recordData.isEmpty()) {
+                                return;
+                            }
+                            param.setUpdateRecord(recordData);
+                            param.setPrimaryKey(key);
+                            item.client().updateRecord(param);
+                            DBRecordSelectParam<DBColumn, QuestdbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
+                            selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(result.dbName());
+                            selectParam.setTableName(questdbTableName(result));
+                            selectParam.setColumns(result.columnList());
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
+                        } else {
+                            param.setRecord(r.getOriginalRecordData());
+                            param.setUpdateRecord(r.getChangedRecordData());
+                            item.client().updateRecord(param);
+                        }
+                    })
+                    .delete((record, result) -> {
+                        QuestdbRecord r = (QuestdbRecord) record;
+                        QuestdbRecordPrimaryKey key = (QuestdbRecordPrimaryKey) primaryKey(result, r);
+                        DBRecordDeleteParam<QuestdbRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
+                        param.setDbName(result.dbName());
+                        param.setTableName(questdbTableName(result));
+                        param.setPrimaryKey(key);
+                        param.setRecord(r.getOriginalRecordData());
+                        return item.client().deleteRecord(param) == 1;
+                    })
+                    .export((result, name) -> {
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
+                        exportTable.setSelected(true);
+                        exportTable.setName(StringUtil.isBlank(name) ? "query_result" : name);
+                        exportTable.columns(result.columnList());
+                        exportTable.setRecords(records(result));
+                        ShellQuestdbViewFactory.exportData(item.client(), null, 1, exportTable);
+                    });
+        }
+
         return null;
     }
 
@@ -2730,6 +2829,20 @@ public final class ShellQueryTargets {
     }
 
     /**
+     * 获取 QuestDB 查询结果的可写入表名（简单单表查询视图映射回基础表）。
+     *
+     * @param result 执行结果
+     * @return 表名
+     */
+    private static String questdbTableName(DBQueryResult result) {
+        if (result instanceof ShellQuestdbQueryResult queryResult
+                && StringUtil.isNotBlank(queryResult.getUpdatableTable())) {
+            return queryResult.getUpdatableTable();
+        }
+        return result.tableName();
+    }
+
+    /**
      * 获取主键（不含序列回退）。
      *
      * @param result 执行结果
@@ -3110,7 +3223,7 @@ public final class ShellQueryTargets {
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.DOLT
                     || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.POLARDBX
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.HSQLDB || this.dialect == DBDialect.SQLITE
-                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS
+                    || this.dialect == DBDialect.JDBC || this.dialect == DBDialect.ACCESS || this.dialect == DBDialect.QUESTDB
                     ? result.dbName() : result.schema();
         }
 

@@ -24,6 +24,28 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  questdb-target:
+    # 传输测试的目标实例（源实例 18812，目标实例 18813）
+    image: questdb/questdb:latest
+    container_name: easyshell-questdb-target
+    hostname: questdb-target
+    environment:
+      QDB_PG_USER: easyshell
+      QDB_PG_PASSWORD: QuestDB@2026
+    ports:
+      - "18813:8812"
+    volumes:
+      - easyshell-questdb-target-data:/var/lib/questdb
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8812' 2>/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
 volumes:
   easyshell-questdb-data:
     name: easyshell-questdb-data
+  easyshell-questdb-target-data:
+    name: easyshell-questdb-target-data

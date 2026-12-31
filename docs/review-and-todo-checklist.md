@@ -1,6 +1,6 @@
 # EasyShell 代码审查与遗留 TODO 整改清单
 
-> 更新时间：2026-12-30
+> 更新时间：2026-12-31
 > 范围：`easyshell`、`base`、`fx-base` 三仓库中 `cn.oyzh` 开头或所属的 `cn.oyzh.*` 活动源码、测试与 i18n 资源。
 > 约定：`[x]` 表示已完成并验证，`[ ]` 表示待处理。
 
@@ -178,3 +178,11 @@
 - [x] Docker 环境交付：`docker/cratedb/`（`docker-compose.yml`、`docker.txt`、`README.md`、`init.sql`），容器 `easyshell-cratedb`（`crate:latest` 实测 6.5.4），端口 `15436:5432` / `14200:4200`；`init.sql` 经 `crash` 在真容器连续执行两遍全部 OK，覆盖 `demo.object_test`、`demo.complex_types`（21 列全类型 + 生成列）、两个视图、FULLTEXT/PLAIN 索引与 CHECK 约束；已写入 `docker/README.md`、`docs/regression-runbook.md` 与本 skill。
 - [x] 真库回归：`CrateDbProtocolIntegrationTest` 7、`CrateDbLLMToolsIntegrationTest` 5、`CrateDbDesignAndUiIntegrationTest` 6、`CrateDbDataWorkflowIntegrationTest` 5、`CrateDBInitScriptIntegrationTest` 1、真实 JavaFX `CrateDbUiIntegrationTest` 10，合计 34/34 PASS；UI 覆盖主页版本、作用域树与同名表跨 schema 隔离、表设计（列/索引/检查/表选项保存回读/生成列）、视图设计（隐藏注释与空白高级页签）、记录 CRUD 与复杂数组/对象写回、查询执行与结果主键更新、终端标准命令、索引设计保存/重建/改名/新建。
 - [x] 共享守卫与入口测试通过（`QueryIndexScopeTest`、`ShellAddConnectGuidFxmlTest`、`ShellDriverFxmlTest`、`I18nResourceIntegrityTest` 等，硬编码计数已同步 CrateDB）；三仓改动保持未 commit / 未 push。
+
+### 2.13 QuestDB 专用协议接入验证（2026-12-31）
+
+- [x] QuestDB 走独立专用协议：`base-common` 新增 `SqlDatabase.QUESTDB` / `SqlLexicalProfile.QUESTDB` / `QuestdbSqlDialect`；fx-db 新增 `DBDialect.QUESTDB(true, false, SINGLE, DATABASE, false)` 与 `JdbcDriverUtil`、`DBUtil`、`DBColumnUtil`、`DBDataUtil`、`DBBaseSqlParser` 分支；`cn.oyzh.easyshell.questdb` 全套专用包（`ShellQuestdbClient`/`ShellQuestdbConnManager`/`ShellQuestdbLLMTools`/对象/DDL 生成器/查询/补全/数据工作流/树/Tab/终端/连接页/FXML/`questdb_tool.txt`），`questdb-jdbc` 驱动 `42.7.15` 标记为 `standard` 且不进通用 JDBC 模板；图标 `QuestDBSVGGlyph`（纯 `<path>` `QuestDB.svg`）。未写入通用 JDBC 兼容路径。
+- [x] 真库实测缺陷修复：`QuestdbDdlUtil.tableSuffix` 关闭 WAL 时显式输出 `BYPASS WAL`（QuestDB 10.4 默认 `cairo.wal.enabled.default=true`，否则分区表仍建为 WAL 表）；`ShellQuestdbDataUtil.literal(value, column)` 对 DECIMAL/NUMERIC 列输出 `CAST('值' AS DECIMAL(p,s))`，修复裸小数字面量被解析为 DOUBLE 写 DECIMAL 列报 `inconvertible types: DOUBLE -> DECIMAL` 及 `DECIMAL = STRING` 无匹配运算符的问题，覆盖导入/转储/传输/查询导出/记录页 SQL。
+- [x] 能力边界与行为记录：不支持主键/唯一/检查/外键、触发器、例程、序列、表列注释、生成列、自增列、默认值、行级 DELETE、视图更新与 `RENAME VIEW`；`SET TYPE WAL/BYPASS WAL` 为延迟转换（重启或表重开后生效）；`TTL n DAYS` 归一化回读为 `1 WEEK`；`UPDATE` 返回候选行数；无主键记录页按全部原值条件更新。以上均写入 `docs/questdb/requirements-and-design.md`、QA 矩阵 SKIP 单元格与 `docs/regression-runbook.md`。
+- [x] 测试覆盖：新增 `QuestdbClientIntegrationTest`（4）、`QuestdbDataWorkflowIntegrationTest`（8，含全格式导出/导入往返、导入错误停止/继续、转储重复恢复、跨实例表/视图传输与同连接拒绝、混合 SQL 文件）、`QuestdbQueryAndUiIntegrationTest`（2，真实 JavaFX 树/查询目标/终端与补全索引生命周期）、`QuestdbIntegrationArchitectureTest`（9，含 `BYPASS WAL` 与 DECIMAL `CAST` 回归断言）、`QuestdbQaMatrixTest`（HTML/矩阵报告：28 PASS / 0 FAIL / 7 SKIP，SKIP 均为数据库能力限制）；共享守卫与静态方言/UI 矩阵回归通过。
+- [x] 提交前质量门禁：三仓 `git diff --check` 退出码 0；新增主代码无 `var`、无代码内全限定类名、无 `printStackTrace()`/`System.out`、无硬编码中文文案（i18n 8 语言同步且 `I18nResourceIntegrityTest` 通过）；`@Override` 方法无 Javadoc；`mvn -o -q compile` 通过；`tools/dbclient-param-audit.py --raw-ddl` 无业务层手写 DDL。

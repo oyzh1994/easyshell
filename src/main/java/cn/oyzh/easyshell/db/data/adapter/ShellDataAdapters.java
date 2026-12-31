@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.firebird.ShellFirebirdClient;
+import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -55,6 +56,8 @@ public final class ShellDataAdapters {
     private static final ShellDataAdapter DAMENG = new DamengDataAdapter();
 
     private static final ShellDataAdapter FIREBIRD = new FirebirdDataAdapter();
+
+    private static final ShellDataAdapter QUESTDB = new QuestdbDataAdapter();
 
     private static final ShellDataAdapter IRIS = new IrisDataAdapter();
 
@@ -132,6 +135,9 @@ public final class ShellDataAdapters {
         }
         if (client instanceof ShellFirebirdClient) {
             return FIREBIRD;
+        }
+        if (client instanceof ShellQuestdbClient) {
+            return QUESTDB;
         }
         if (client instanceof ShellIrisClient) {
             return IRIS;
@@ -223,6 +229,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.FIREBIRD) {
             return FIREBIRD;
+        }
+        if (dialect == DBDialect.QUESTDB) {
+            return QUESTDB;
         }
         if (dialect == DBDialect.IRIS) {
             return IRIS;
@@ -330,6 +339,9 @@ public final class ShellDataAdapters {
         }
         if (dialect == DBDialect.FIREBIRD) {
             return ShellPrototype.FIREBIRD;
+        }
+        if (dialect == DBDialect.QUESTDB) {
+            return ShellPrototype.QUESTDB;
         }
         if (dialect == DBDialect.IRIS) {
             return ShellPrototype.IRIS;

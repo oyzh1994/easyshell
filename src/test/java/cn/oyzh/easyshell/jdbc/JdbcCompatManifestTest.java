@@ -61,8 +61,10 @@ public class JdbcCompatManifestTest {
     public void compatTemplatesDeclared() {
         List<String> ids = ShellJdbcHelper.templates().stream().map(JdbcDriver::getId).toList();
         assertTrue(ids.containsAll(List.of(
-                "questdb-jdbc", "hsqldb-jdbc",
                 "trino-jdbc", "derby-jdbc")));
+        assertTrue(!ids.contains("hsqldb-jdbc"));
+        assertTrue(!ids.contains("questdb-jdbc"));
+        assertTrue(!ids.contains("taos-jdbcdriver"));
         assertTrue(!ids.contains("duckdb-jdbc"));
         assertTrue(ShellJdbcDriverContext.SUPPORTED_TYPES.containsAll(List.of(
                 "KINGBASE", "OPENGAUSS", "OCEANBASE", "TIDB", "DOLT", "CLICKHOUSE", "QUESTDB", "DUCKDB", "HSQLDB",
@@ -78,18 +80,18 @@ JdbcDriver dolt = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> 
         assertTrue(!dolt.hasTag(ShellJdbcHelper.TAG_COMPAT));
         assertEquals("DOLT", dolt.getType());
         assertEquals("CLICKHOUSE", standard("clickhouse-jdbc").getType());
-        assertEquals("QUESTDB", template("questdb-jdbc").getType());
+        assertEquals("QUESTDB", standard("questdb-jdbc").getType());
         assertEquals("DUCKDB", standard("duckdb-jdbc").getType());
-        assertEquals("HSQLDB", template("hsqldb-jdbc").getType());
+        assertEquals("HSQLDB", standard("hsqldb-jdbc").getType());
         assertEquals("TRINO", template("trino-jdbc").getType());
         assertEquals("TDENGINE", standard("taos-jdbcdriver").getType());
         assertEquals("DERBY", template("derby-jdbc").getType());
         assertTrue(standard("clickhouse-jdbc").isVersionVerified());
         assertEquals("com.clickhouse.jdbc.ClickHouseDriver", standard("clickhouse-jdbc").getDriverClass());
         assertEquals("org.duckdb.DuckDBDriver", standard("duckdb-jdbc").getDriverClass());
-        assertEquals("org.hsqldb.jdbc.JDBCDriver", template("hsqldb-jdbc").getDriverClass());
+        assertEquals("org.hsqldb.jdbc.JDBCDriver", standard("hsqldb-jdbc").getDriverClass());
 
-        assertEquals("org.postgresql.Driver", template("questdb-jdbc").getDriverClass());
+        assertEquals("org.postgresql.Driver", standard("questdb-jdbc").getDriverClass());
         assertEquals("io.trino.jdbc.TrinoDriver", template("trino-jdbc").getDriverClass());
         assertEquals("com.taosdata.jdbc.ws.WebSocketDriver", standard("taos-jdbcdriver").getDriverClass());
         assertEquals("org.apache.derby.iapi.jdbc.AutoloadedDriver", template("derby-jdbc").getDriverClass());
@@ -149,7 +151,8 @@ JdbcDriver dolt = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> 
         for (String id : List.of("mysql-6-or-later", "mysql-5.x", "mariadb-latest", "mariadb-3.x",
                 "postgresql-42", "h2-2-to-2.4", "h2-2.5-or-later", "h2-1.x", "sqlite-3",
                 "oracle-23", "sqlserver-13", "db2-jcc", "dm-8-jre11",
-                "opengauss-jdbc", "oceanbase-jdbc", "duckdb-jdbc", "greatsql-jdbc", "dolt-jdbc")) {
+                "opengauss-jdbc", "oceanbase-jdbc", "duckdb-jdbc", "greatsql-jdbc", "dolt-jdbc",
+                "questdb-jdbc")) {
             JdbcDriver driver = ShellJdbcDriverContext.MANAGER.list().stream()
                     .filter(item -> id.equals(item.getId()))
                     .findFirst().orElse(null);
@@ -166,10 +169,10 @@ JdbcDriver dolt = ShellJdbcDriverContext.MANAGER.list().stream().filter(item -> 
         assertEquals("jdbc:clickhouse://127.0.0.1:8123/database?compress=0",
                 ShellJdbcHelper.templateUrl(standard("clickhouse-jdbc")));
         assertEquals("jdbc:postgresql://127.0.0.1:8812/database",
-                ShellJdbcHelper.templateUrl(template("questdb-jdbc")));
+                ShellJdbcHelper.templateUrl(standard("questdb-jdbc")));
         assertEquals("jdbc:duckdb:./data", ShellJdbcHelper.templateUrl(standard("duckdb-jdbc")));
         assertEquals("jdbc:hsqldb:hsql://127.0.0.1:9001/database",
-                ShellJdbcHelper.templateUrl(template("hsqldb-jdbc")));
+                ShellJdbcHelper.templateUrl(standard("hsqldb-jdbc")));
         assertEquals("jdbc:trino://127.0.0.1:8080/database",
                 ShellJdbcHelper.templateUrl(template("trino-jdbc")));
         assertEquals("jdbc:TAOS-WS://127.0.0.1:6041/database",

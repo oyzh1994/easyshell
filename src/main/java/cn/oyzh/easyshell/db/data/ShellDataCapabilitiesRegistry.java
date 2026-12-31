@@ -170,6 +170,9 @@ public final class ShellDataCapabilitiesRegistry {
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.FIREBIRD, new ShellDataCapabilities(DBDialect.FIREBIRD,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
+        // QuestDB 仅支持表与视图，无模式层级（单作用域），查询结果不展示脚本
+        map.put(DBDialect.QUESTDB, new ShellDataCapabilities(DBDialect.QUESTDB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.IRIS, new ShellDataCapabilities(DBDialect.IRIS,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, IRIS_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,

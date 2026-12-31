@@ -1565,6 +1565,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否 QuestDB 类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isQuestdbType() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.QUESTDB);
+    }
+
+    /**
      * 是否 ClickHouse 类型
      *
      * @return 结果

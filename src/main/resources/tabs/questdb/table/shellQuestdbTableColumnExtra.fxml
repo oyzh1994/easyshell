@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.fx.plus.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.questdb.table.ShellQuestdbTableColumnExtraController"
+        realHeight="100">
+    <FXHBox flexWidth="100%" realHeight="30" fx:id="indexedBox" managed="false" visible="false">
+        <AccentLabel realHeight="25" realWidth="110" text="%shell.questdb.columnIndexed">
+            <HBox.margin>
+                <Insets left="10" top="5"/>
+            </HBox.margin>
+        </AccentLabel>
+        <FXCheckBox fx:id="indexed" prefHeight="25" text="%shell.questdb.columnIndexed">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </FXCheckBox>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="30" fx:id="designatedBox" managed="false" visible="false">
+        <AccentLabel realHeight="25" realWidth="110" text="%shell.questdb.columnDesignated">
+            <HBox.margin>
+                <Insets left="10" top="5"/>
+            </HBox.margin>
+        </AccentLabel>
+        <FXCheckBox fx:id="designated" prefHeight="25" text="%shell.questdb.columnDesignated">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </FXCheckBox>
+    </FXHBox>
+    <FXHBox flexWidth="100%" realHeight="30" fx:id="upsertKeyBox" managed="false" visible="false">
+        <AccentLabel realHeight="25" realWidth="110" text="%shell.questdb.columnUpsertKey">
+            <HBox.margin>
+                <Insets left="10" top="5"/>
+            </HBox.margin>
+        </AccentLabel>
+        <FXCheckBox fx:id="upsertKey" prefHeight="25" text="%shell.questdb.columnUpsertKey">
+            <HBox.margin>
+                <Insets left="5" top="5"/>
+            </HBox.margin>
+        </FXCheckBox>
+    </FXHBox>
+</FXVBox>

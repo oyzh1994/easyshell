@@ -5,6 +5,8 @@ import cn.oyzh.easyshell.cratedb.ShellCrateDBClient;
 import cn.oyzh.easyshell.iris.ShellIrisClient;
 import cn.oyzh.easyshell.terminal.iris.IrisTerminalPane;
 import cn.oyzh.easyshell.access.ShellAccessClient;
+import cn.oyzh.easyshell.questdb.ShellQuestdbClient;
+import cn.oyzh.easyshell.terminal.questdb.ShellQuestdbTerminalPane;
 import cn.oyzh.easyshell.clickhouse.ShellClickhouseClient;
 import cn.oyzh.easyshell.tdengine.ShellTdengineClient;
 import cn.oyzh.easyshell.terminal.tdengine.TdengineTerminalPane;
@@ -290,11 +292,17 @@ public final class ShellTerminalTargets {
                     pane.init((ShellClickhouseClient) client, scope);
                     return finish(pane);
                 }
-        if (item.getDialect() == DBDialect.TDENGINE) {
-            TdengineTerminalPane pane = new TdengineTerminalPane();
-            pane.init((ShellTdengineClient) client, scope);
-            return finish(pane);
-        }
+                if (item.getDialect() == DBDialect.TDENGINE) {
+                    TdengineTerminalPane pane = new TdengineTerminalPane();
+                    pane.init((ShellTdengineClient) client, scope);
+                    return finish(pane);
+                }
+                // QuestDB：数据库终端
+                if (item.getDialect() == DBDialect.QUESTDB) {
+                    ShellQuestdbTerminalPane pane = new ShellQuestdbTerminalPane();
+                    pane.init((ShellQuestdbClient) client, scope);
+                    return finish(pane);
+                }
                 // SQLite：数据库终端
                 if (item.getDialect() == DBDialect.DUCKDB) {
                     ShellDuckdbTerminalPane pane = new ShellDuckdbTerminalPane();

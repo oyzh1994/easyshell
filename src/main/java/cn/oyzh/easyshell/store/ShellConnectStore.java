@@ -365,6 +365,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载questdb类型连接
+     *
+     * @return questdb类型连接
+     */
+    public List<ShellConnect> loadQuestdbType() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isQuestdbType).collect(Collectors.toList());
+    }
+
+    /**
      * 加载PostgreSQL类型
      *
      * @return PostgreSQL类型连接

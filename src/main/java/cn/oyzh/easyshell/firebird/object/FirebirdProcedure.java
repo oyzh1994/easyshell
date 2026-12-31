@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.firebird.object;
 
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
-import org.xbill.DNS.dnssec.R;
 
 /**
  * 达梦存储过程
