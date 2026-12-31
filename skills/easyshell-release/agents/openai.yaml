@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyShell Release"
+  short_description: "Run EasyShell release readiness checks"
+  default_prompt: "Use $easyshell-release to run the EasyShell release readiness checks and fix issues."
