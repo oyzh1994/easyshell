@@ -1197,6 +1197,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case ACCESS -> "/tabs/access/table/shellAccessTableColumnExtra.fxml";
             case DUCKDB -> "/tabs/duckdb/table/shellDuckdbTableColumnExtra.fxml";
             case CLICKHOUSE -> "/tabs/clickhouse/table/shellClickhouseTableColumnExtra.fxml";
+            case CRATEDB -> "/tabs/cratedb/table/shellCrateDBTableColumnExtra.fxml";
+            case TDENGINE -> "/tabs/tdengine/table/shellTdengineTableColumnExtra.fxml";
             default -> throw new UnsupportedOperationException("Unsupported table design dialect: " + this.getDialect());
         };
     }
